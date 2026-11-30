@@ -1,3 +1,4 @@
+import { dashboardSchema } from "./dashboard-schema";
 import { sourceIdentity } from "@/lib/sources";
 import { SORT_FIELDS, sortRecords } from "@/lib/record-sort";
 import type { RecordReadOptions } from "@/lib/record-sort";
@@ -78,7 +79,6 @@ import type {
   SavedDashboardSummary,
   SavedWidget,
   TopSeller,
-  TrustSummary,
   UpdateCategoryInput,
   PaymentRow,
   DeletedSaleRow,
@@ -1892,6 +1892,7 @@ export const demoApi: Api = {
   },
 
   async listDashboards(options?: { signal?: AbortSignal }): Promise<SavedDashboardSummary[]> {
+    loadDemoDashboards();
     await delay(300, options?.signal);
     return savedDashboards.map((d) => ({
       id: d.id,
@@ -1905,17 +1906,19 @@ export const demoApi: Api = {
   },
 
   async getDashboard(id: string, options?: { signal?: AbortSignal }): Promise<DashboardDocument> {
+    loadDemoDashboards();
     await delay(300, options?.signal);
     const found = savedDashboards.find((d) => d.id === id);
     if (!found) throw new ApiError("VALIDATION_FAILED", `No dashboard with id ${id}.`);
-    return found;
+    return structuredClone(found);
   },
 
   async saveDashboard(input: SaveDashboardInput): Promise<DashboardDocument> {
+    loadDemoDashboards();
     await delay(400);
     const now = new Date().toISOString();
     const created: DashboardDocument = {
-      id: `dash-${Date.now()}`,
+      id: `dash-${crypto.randomUUID()}`,
       schemaVersion: 2,
       title: input.title,
       description: input.description ?? null,
@@ -1929,10 +1932,13 @@ export const demoApi: Api = {
       updatedAt: now,
     };
     savedDashboards = [created, ...savedDashboards];
-    return created;
+    recordDemoRevision(created);
+    persistDemoDashboards();
+    return structuredClone(created);
   },
 
   async updateDashboard(id: string, input: SaveDashboardInput): Promise<DashboardDocument> {
+    loadDemoDashboards();
     await delay(400);
     const found = savedDashboards.find((d) => d.id === id);
     if (!found) throw new ApiError("VALIDATION_FAILED", `No dashboard with id ${id}.`);
@@ -1943,40 +1949,49 @@ export const demoApi: Api = {
     found.filters = input.filters ?? emptyFilters();
     found.visibility = input.visibility ?? "PRIVATE";
     found.updatedAt = new Date().toISOString();
-    return { ...found };
+    recordDemoRevision(found);
+    persistDemoDashboards();
+    return structuredClone(found);
   },
 
   async deleteDashboard(id: string): Promise<void> {
+    loadDemoDashboards();
     await delay(300);
     savedDashboards = savedDashboards.filter((d) => d.id !== id);
+    delete demoDashboardRevisions[id];
+    persistDemoDashboards();
   },
 
   async renderDashboard(id: string, options?: { signal?: AbortSignal }): Promise<RenderedWidget[]> {
+    loadDemoDashboards();
     await delay(300, options?.signal);
     const found = savedDashboards.find((d) => d.id === id);
     if (!found) throw new ApiError("VALIDATION_FAILED", `No dashboard with id ${id}.`);
     // Demo renders each saved widget as the fixed daily-sales time-series spec (the demo has no
     // real metric query runtime), so the shape mirrors the live RenderedWidget contract.
-    return found.widgets.map((w) => ({
+    return found.widgets.filter(w => w.renderType !== "heading" && w.renderType !== "text").map((w) => ({
       widgetId: w.id,
-      widget: demoWidgetSpec(),
+      widget: demoWidgetSpec(w, found.filters),
       deniedResource: null,
-      trust: demoTrust(),
+      trust: null,
+      notices: ["Illustrative demo data, not live reporting."],
     }));
   },
 
   async listDashboardTemplates(options?: { signal?: AbortSignal }): Promise<DashboardTemplate[]> {
+    loadDemoDashboards();
     await delay(300, options?.signal);
     return demoTemplates;
   },
 
   async createDashboardFromTemplate(templateId: string): Promise<DashboardDocument> {
+    loadDemoDashboards();
     await delay(400);
     const template = demoTemplates.find((t) => t.id === templateId);
     if (!template) throw new ApiError("VALIDATION_FAILED", `Unknown template: ${templateId}`);
     const now = new Date().toISOString();
     const created: DashboardDocument = {
-      id: `dash-${Date.now()}`,
+      id: `dash-${crypto.randomUUID()}`,
       schemaVersion: 2,
       title: template.name,
       description: template.description,
@@ -1990,35 +2005,47 @@ export const demoApi: Api = {
       updatedAt: now,
     };
     savedDashboards = [created, ...savedDashboards];
-    return created;
+    recordDemoRevision(created);
+    persistDemoDashboards();
+    return structuredClone(created);
   },
 
   async listDashboardRevisions(id: string, options?: { signal?: AbortSignal }): Promise<DashboardRevisionSummary[]> {
+    loadDemoDashboards();
     await delay(300, options?.signal);
     const found = savedDashboards.find((d) => d.id === id);
     if (!found) throw new ApiError("VALIDATION_FAILED", `No dashboard with id ${id}.`);
-    return [{ revision: 1, createdBy: found.createdBy, createdAt: found.createdAt }];
+    return (demoDashboardRevisions[id] ?? [found]).map((d,index)=>({revision:index+1,createdBy:d.createdBy,createdAt:d.updatedAt})).reverse();
   },
 
   async restoreDashboardRevision(id: string, revision: number): Promise<DashboardDocument> {
+    loadDemoDashboards();
     await delay(400);
     const found = savedDashboards.find((d) => d.id === id);
     if (!found) throw new ApiError("VALIDATION_FAILED", `No dashboard with id ${id}.`);
-    if (revision !== 1) {
+    const snapshot = demoDashboardRevisions[id]?.[revision - 1];
+    if (!snapshot) {
       throw new ApiError("VALIDATION_FAILED", `No revision ${revision} for dashboard ${id}.`);
     }
-    return { ...found, updatedAt: new Date().toISOString() };
+    const restored = {...structuredClone(snapshot),updatedAt:new Date().toISOString()};
+    savedDashboards = savedDashboards.map(d=>d.id===id?restored:d);
+    recordDemoRevision(restored);
+    persistDemoDashboards();
+    return structuredClone(restored);
   },
 
   async toggleDashboardPin(id: string): Promise<DashboardDocument> {
+    loadDemoDashboards();
     await delay(300);
     const found = savedDashboards.find((d) => d.id === id);
     if (!found) throw new ApiError("VALIDATION_FAILED", `No dashboard with id ${id}.`);
     found.pinned = !found.pinned;
-    return { ...found };
+    persistDemoDashboards();
+    return structuredClone(found);
   },
 
   async getDashboardSharing(id: string, options?: { signal?: AbortSignal }): Promise<DashboardSharing> {
+    loadDemoDashboards();
     await delay(300, options?.signal);
     const found = savedDashboards.find((d) => d.id === id);
     if (!found) throw new ApiError("VALIDATION_FAILED", `No dashboard with id ${id}.`);
@@ -2026,10 +2053,12 @@ export const demoApi: Api = {
   },
 
   async setDashboardSharing(id: string, sharing: DashboardSharing): Promise<DashboardSharing> {
+    loadDemoDashboards();
     await delay(400);
     const found = savedDashboards.find((d) => d.id === id);
     if (!found) throw new ApiError("VALIDATION_FAILED", `No dashboard with id ${id}.`);
     found.visibility = sharing.visibility;
+    persistDemoDashboards();
     return { ...sharing };
   },
 
@@ -2743,44 +2772,55 @@ async function buildDemoQueryResult(plan: QueryPlan): Promise<QueryResult> {
 }
 
 let savedDashboards: DashboardDocument[] = [];
+let demoDashboardRevisions: Record<string, DashboardDocument[]> = {};
+function recordDemoRevision(d: DashboardDocument) {
+  demoDashboardRevisions[d.id] = [...(demoDashboardRevisions[d.id] ?? []), structuredClone(d)];
+}
+let committedDemoDashboards: DashboardDocument[] = [];
+let committedDemoRevisions: Record<string, DashboardDocument[]> = {};
+let demoDashboardsLoaded = false;
+function loadDemoDashboards() {
+  if (demoDashboardsLoaded || typeof window === "undefined") return;
+  demoDashboardsLoaded = true;
+  try {
+    const stored = window.localStorage.getItem("goldys-demo-dashboards-v1");
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      const result = dashboardSchema.array().safeParse(parsed.dashboards ?? parsed);
+      if (result.success) savedDashboards = result.data;
+      const revisions = dashboardSchema.array().array().safeParse(parsed.revisions);
+      if (revisions.success) demoDashboardRevisions = Object.fromEntries(revisions.data.filter(r=>r.length).map(r=>[r[0].id,r]));
+    }
+  } catch { /* Demo storage is optional; live dashboards always use the server. */ }
+  for (const d of savedDashboards) if (!demoDashboardRevisions[d.id]?.length) demoDashboardRevisions[d.id] = [structuredClone(d)];
+  committedDemoDashboards = structuredClone(savedDashboards);
+  committedDemoRevisions = structuredClone(demoDashboardRevisions);
+}
+function persistDemoDashboards() {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem("goldys-demo-dashboards-v1", JSON.stringify({dashboards:savedDashboards,revisions:Object.values(demoDashboardRevisions)}));
+    committedDemoDashboards = structuredClone(savedDashboards);
+    committedDemoRevisions = structuredClone(demoDashboardRevisions);
+  }
+  catch {
+    savedDashboards = structuredClone(committedDemoDashboards);
+    demoDashboardRevisions = structuredClone(committedDemoRevisions);
+    throw new ApiError("VALIDATION_FAILED", "Demo changes could not be saved in this browser. Free some storage and retry."); }
+}
 
 const emptyFilters = (): DashboardFilters => ({ dateRange: null, comparison: null, dimensions: [] });
 
-/** The fixed spec the demo render endpoint returns for every saved widget. */
-function demoWidgetSpec(): WidgetSpec {
-  return {
-    schemaVersion: 2,
-    id: "demo-sales",
-    type: "time-series",
-    title: "Daily sales",
-    description: "Resolved gross sales per day.",
-    series: [
-      {
-        key: "grossSales",
-        label: "Gross sales",
-        points: [
-          { x: "2026-10-01", y: 9582.11 },
-          { x: "2026-10-02", y: 33909.35 },
-          { x: "2026-10-03", y: 43618.92 },
-          { x: "2026-10-04", y: 29605.13 },
-          { x: "2026-10-05", y: 10865.72 },
-        ],
-      },
-    ],
-    yFormat: "currency",
-  };
-}
-
-/** A representative trust summary for the demo render endpoint (verified, freshly resolved). */
-function demoTrust(): TrustSummary {
-  return {
-    state: "VERIFIED",
-    freshness: "FRESH",
-    authoritativeSource: "Lightspeed",
-    resolvedAt: new Date().toISOString(),
-    lastIngestionAt: new Date().toISOString(),
-    threshold: null,
-  };
+/** Illustrative values follow the selected block shape and period, never a live source. */
+function demoWidgetSpec(w: SavedWidget, filters: DashboardFilters): WidgetSpec {
+  const title = w.queries.map(q => q.metric.replaceAll(/[._]/g, " ")).join(" + ") || "Saved report";
+  const base = {schemaVersion: 2 as const, id: w.id, title, description: "Illustrative demo data"};
+  const samples: Record<string, number | null> = {"sales.net": 21840, "sales.gross": 24024, "reservations.covers": 320, "labour.cost": null, "inventory.purchases": 4100, "inventory.wastage": 0};
+  const value = (metric: string) => samples[metric] ?? null;
+  if (w.renderType === "stat") return {...base,type:"stat",value:value(w.queries[0]?.metric),format:w.queries[0]?.metric.startsWith("sales.") ? "currency" : "number",hint:"Demo only; missing inputs remain missing."};
+  if (w.renderType === "query" || w.renderType === "table") return {...base,type:"table",columns:[{key:"metric",label:"Measure"},{key:"value",label:"Demo value",format:"number"}],rows:w.queries.map(q=>({metric:q.metric,value:value(q.metric)}))};
+  if (w.renderType === "ranked-list") return {...base,type:"ranked-list",items:[]};
+  return {...base,type:w.renderType === "bar-chart" ? "bar-chart" : "time-series",series:w.queries.map(q=>({key:q.metric,label:q.metric,points:[{x:filters.dateRange?.from ?? q.range.from,y:value(q.metric)},{x:filters.dateRange?.to ?? q.range.to,y:value(q.metric)}]})),yFormat:w.queries[0]?.metric.startsWith("sales.") ? "currency" : "number"};
 }
 
 function demoQuery(metric: string): MetricQuery {

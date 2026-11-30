@@ -728,6 +728,8 @@ export interface WidgetLayout {
 
 /** One persisted widget: a bounded set of semantic queries plus a render type and a grid span. */
 export interface SavedWidget {
+  /** Plain text for heading and explanatory text blocks; never HTML. */
+  content?: string | null;
   id: string;
   renderType: string;
   queries: MetricQuery[];
@@ -761,6 +763,7 @@ export interface SavedDashboardSummary {
 }
 
 export interface DashboardDocument {
+  canEdit?: boolean | null;
   id: string;
   schemaVersion: number;
   title: string;

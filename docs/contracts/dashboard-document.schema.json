@@ -31,18 +31,40 @@
     },
     "visibility": { "enum": ["PRIVATE", "SHARED", "ORG_WIDE"] },
     "pinned": { "type": "boolean" },
+    "canEdit": { "type": ["boolean", "null"] },
     "widgets": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["id", "renderType", "queries", "layout"],
+        "allOf": [
+          {
+            "if": { "properties": { "renderType": { "enum": ["heading", "text"] } } },
+            "then": { "required": ["content"], "properties": { "content": { "type": "string" }, "queries": { "maxItems": 0 }, "savedQueryId": { "type": "null" } } },
+            "else": { "properties": { "content": { "type": "null" } } }
+          },
+          {
+            "if": { "properties": { "renderType": { "const": "heading" } } },
+            "then": { "properties": { "content": { "maxLength": 200 } } }
+          },
+          {
+            "if": { "properties": { "renderType": { "const": "query" } } },
+            "then": { "required": ["savedQueryId"], "properties": { "savedQueryId": { "type": "string" }, "queries": { "maxItems": 0 } } }
+          },
+          {
+            "if": { "properties": { "renderType": { "enum": ["stat", "time-series", "bar-chart", "table", "ranked-list"] } } },
+            "then": { "properties": { "queries": { "minItems": 1 } } }
+          }
+        ],
         "properties": {
           "id": { "type": "string", "minLength": 1 },
-          "renderType": { "enum": ["stat","time-series","bar-chart","table","ranked-list"] },
+          "renderType": { "enum": ["stat","time-series","bar-chart","table","ranked-list","query","heading","text"] },
+          "content": { "type": ["string", "null"], "maxLength": 5000 },
+          "savedQueryId": { "type": ["string", "null"] },
           "queries": {
             "type": "array",
-            "minItems": 1,
+            "minItems": 0,
             "maxItems": 4,
             "items": {
               "type": "object",

@@ -1,21 +1,21 @@
 "use client";
 
+import { DashboardBlocks, DashboardBlockPicker, isTextBlock } from "./dashboard-blocks";
+import { DashboardWidgetSettings } from "./dashboard-widget-settings";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { dashboardWrites } from "./dashboard-writes";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { DataQualifications } from "@/components/data-display/data-qualifications";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowDown,
   ArrowLeft,
-  ArrowUp,
-  Copy,
   History,
-  Plus,
+  Settings2,
   RotateCcw,
   Save,
   Trash2,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -31,25 +31,14 @@ import {
 import { ErrorState } from "@/components/states/error-state";
 import { LoadingState } from "@/components/states/loading-state";
 import { PermissionDenied } from "@/components/states/permission-denied";
-import { WidgetRenderer } from "@/components/widgets/widget-renderer";
 import type {
   Api,
   DashboardDocument,
   DashboardFilters,
-  MetricQuery,
   SavedWidget,
   SaveDashboardInput,
   Visibility,
 } from "@/lib/api/types";
-
-const RENDER_TYPE_LABELS: Record<string, string> = {
-  stat: "Stat",
-  "time-series": "Time series",
-  "bar-chart": "Bar chart",
-  table: "Table",
-  "ranked-list": "Ranked list",
-  query: "Saved query",
-};
 
 const COMPARISON_OPTIONS: { value: string; label: string }[] = [
   { value: "PREVIOUS_DAY", label: "Previous day" },
@@ -81,35 +70,6 @@ function freshWidgetId(): string {
   return `w-${Date.now().toString(36)}-${widgetIdCounter}`;
 }
 
-function defaultRange(): { from: string; to: string; calendar: "TRADING" | "CALENDAR" } {
-  const today = new Date();
-  const from = new Date(
-    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 6),
-  )
-    .toISOString()
-    .slice(0, 10);
-  return { from, to: today.toISOString().slice(0, 10), calendar: "CALENDAR" };
-}
-
-function defaultQuery(): MetricQuery {
-  return { metric: "sales.gross", range: defaultRange(), grain: "DAY", dimensions: [], comparison: null };
-}
-
-/** The widget "Add widget" creates until a metric catalogue endpoint exists on the frontend. */
-function defaultWidget(): SavedWidget {
-  return { id: freshWidgetId(), renderType: "time-series", queries: [defaultQuery()], layout: { w: 6, h: 2 } };
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
-
-function widgetSummary(widget: SavedWidget): string {
-  if (widget.savedQueryId) return `Saved query ${widget.savedQueryId.slice(0, 8)}…`;
-  const metrics = widget.queries.map((q) => q.metric).join(", ");
-  return metrics || "no query";
-}
-
 interface DashboardEditorProps {
   api: Api;
   dashboardId: string;
@@ -128,15 +88,26 @@ function editableFields(d: DashboardDocument) {
 function useDirtyDashboardGuard(dirty: boolean) {
   useEffect(() => {
     if (!dirty) return;
-    const unload = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    const unload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    const retainedUrl = new URL(window.location.href);
+    const retainedState = window.history.state;
+    const historyNavigation = (event: PopStateEvent) => {
+      const next = new URL(window.location.href);
+      if (next.pathname === retainedUrl.pathname && next.searchParams.get("dashboard") === retainedUrl.searchParams.get("dashboard")) return;
+      if (!window.confirm("Discard unsaved dashboard changes?")) {
+        event.stopImmediatePropagation();
+        window.history.pushState(retainedState, "", retainedUrl);
+      }
+    };
     const navigate = (event: MouseEvent) => {
       const link = (event.target as Element).closest?.("a[href]");
       if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       if (!window.confirm("Discard unsaved dashboard changes?")) { event.preventDefault(); event.stopPropagation(); }
     };
     window.addEventListener("beforeunload", unload);
+    window.addEventListener("popstate", historyNavigation, true);
     document.addEventListener("click", navigate, true);
-    return () => { window.removeEventListener("beforeunload", unload); document.removeEventListener("click", navigate, true); };
+    return () => { window.removeEventListener("beforeunload", unload); window.removeEventListener("popstate", historyNavigation, true); document.removeEventListener("click", navigate, true); };
   }, [dirty]);
 }
 
@@ -147,6 +118,11 @@ function useDirtyDashboardGuard(dirty: boolean) {
  * routes through `updateDashboard`; the preview re-runs `renderDashboard`.
  */
 export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: DashboardEditorProps) {
+  const [editing, setEditing] = useState(true);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [panel, setPanel] = useState<string | null>(null);
+  const [deletedBlock, setDeletedBlock] = useState<{widget: SavedWidget; index: number} | null>(null);
+  const templates = useQuery({ queryKey: ["listDashboardTemplates"], queryFn: ({ signal }) => api.listDashboardTemplates({ signal }) });
   const [doc, setDoc] = useState<DashboardDocument | null>(null);
   const queryClient = useQueryClient();
   const writes = dashboardWrites(api, queryClient);
@@ -171,10 +147,9 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
   const [dimensions, setDimensions] = useState<string[]>([]);
   const [widgets, setWidgets] = useState<SavedWidget[]>([]);
 
-  const rendered = preview.data ?? null;
-  const previewLoading = preview.isPending;
+  const rendered = preview.isFetching ? null : preview.data ?? null;
+  const previewLoading = preview.isFetching;
   const savedQueries = queryList.data ?? [];
-  const [queryToAdd, setQueryToAdd] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
@@ -183,7 +158,9 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
 
   function applyDocument(d: DashboardDocument) {
     const fields = editableFields(d);
+    setDeletedBlock(null);
     setDoc(d);
+    if (d.canEdit === false) setEditing(false);
     setTitle(fields.title);
     setDescription(fields.description);
     setVisibility(fields.visibility);
@@ -209,7 +186,32 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
   const dirty = baseline.current !== "" && edits !== baseline.current;
   useDirtyDashboardGuard(dirty);
 
-  const layoutByWidgetId = new Map(widgets.map((w) => [w.id, w.layout]));
+  const panelPushed = useRef(false);
+  const panelTrigger = useRef<HTMLElement | null>(null);
+  function openPanel(value: string | null) {
+    if (value === null && panelPushed.current) { panelPushed.current = false; window.history.back(); return; }
+    if (value && panel === null) panelTrigger.current = document.activeElement as HTMLElement;
+    setPanel(value);
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set("block", value); else url.searchParams.delete("block");
+    if (value && panel === null) { panelPushed.current = true; window.history.pushState(window.history.state, "", url); }
+    else window.history.replaceState(window.history.state, "", url);
+  }
+  useEffect(() => {
+    const sync = () => setPanel(new URL(window.location.href).searchParams.get("block"));
+    sync(); window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  function patchWidget(id: string, patch: Partial<SavedWidget>) {
+    setWidgets(ws => ws.map(w => w.id === id ? {...w, ...patch} : w));
+  }
+  function addBlock(widget: Omit<SavedWidget, "id">) {
+    setWidgets(ws => [...ws, {...widget, id: freshWidgetId()}]);
+    setPickerOpen(false);
+  }
+  const invalid = !title.trim() || Boolean(fromDate) !== Boolean(toDate) || Boolean(fromDate && toDate && fromDate > toDate) || widgets.length > 100;
+  const selectedWidget = widgets.find(w => w.id === panel);
+
 
   function buildFilters(): DashboardFilters {
     return {
@@ -221,7 +223,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
   }
 
   async function save() {
-    if (saving) return;
+    if (saving || invalid || doc?.canEdit === false) return;
     const submitted = latestEdits.current;
     setSaving(true);
     setSaveError(null);
@@ -259,7 +261,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
   }
 
   async function restore(revision: number) {
-    if (saving || !window.confirm(dirty ? "Discard your unsaved changes and restore this revision?" : "Restore this revision?")) return;
+    if (saving || doc?.canEdit === false || !window.confirm(dirty ? "Discard your unsaved changes and restore this revision?" : "Restore this revision?")) return;
     const submitted = latestEdits.current;
     setSaving(true);
     setSaveError(null);
@@ -274,20 +276,9 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
     }
   }
 
-  function addWidget() {
-    setWidgets((ws) => [...ws, defaultWidget()]);
-  }
-
-  function addQueryWidget() {
-    if (!queryToAdd) return;
-    setWidgets((ws) => [
-      ...ws,
-      { id: freshWidgetId(), renderType: "query", queries: [], layout: { w: 12, h: 2 }, savedQueryId: queryToAdd },
-    ]);
-    setQueryToAdd("");
-  }
-
   function removeWidget(id: string) {
+    const index = widgets.findIndex(w => w.id === id);
+    if (index >= 0) setDeletedBlock({widget: widgets[index], index});
     setWidgets((ws) => ws.filter((w) => w.id !== id));
   }
 
@@ -296,13 +287,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
       const idx = ws.findIndex((w) => w.id === id);
       if (idx < 0) return ws;
       const src = ws[idx];
-      const copy: SavedWidget = {
-        id: freshWidgetId(),
-        renderType: src.renderType,
-        queries: src.queries.map((q) => ({ ...q, dimensions: [...q.dimensions] })),
-        layout: { ...src.layout },
-        savedQueryId: src.savedQueryId,
-      };
+      const copy: SavedWidget = { ...structuredClone(src), id: freshWidgetId() };
       return [...ws.slice(0, idx + 1), copy, ...ws.slice(idx + 1)];
     });
   }
@@ -318,83 +303,43 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
     });
   }
 
-  function resizeWidget(id: string, dw: number, dh: number) {
-    setWidgets((ws) =>
-      ws.map((w) =>
-        w.id === id
-          ? {
-              ...w,
-              layout: { w: clamp(w.layout.w + dw, 1, 12), h: clamp(w.layout.h + dh, 1, 4) },
-            }
-          : w,
-      ),
-    );
-  }
-
   if (detail.isPending) return <LoadingState rows={3} />;
   if (detail.isLoadingError) return <ErrorState title="Couldn't load dashboard" message={detail.error.message} onRetry={() => { void detail.refetch(); }} />;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-2">
+    <div className="mx-auto w-full max-w-5xl space-y-6" onKeyDown={e => {
+      const target = e.target as HTMLElement;
+      if (editing && e.key === "/" && !target.closest("input,textarea,[role=dialog],[role=combobox]")) { e.preventDefault(); setPickerOpen(true); }
+    }}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
         <div className="flex items-center gap-2">
-          {onClose ? (
-            <Button variant="ghost" size="sm" onClick={() => { if (!dirty || window.confirm("Discard unsaved dashboard changes?")) onClose?.(); }}>
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Library
-            </Button>
-          ) : null}
-          <h2 className="text-lg font-semibold">{doc?.title ?? title}</h2>
+          {onClose ? <Button variant="ghost" size="sm" onClick={() => { if (!dirty || window.confirm("Discard unsaved dashboard changes?")) onClose(); }}><ArrowLeft className="size-4" />Library</Button> : null}
+          <Tabs value={editing ? "edit" : "view"} onValueChange={value => setEditing(value === "edit")}><TabsList aria-label="Dashboard mode"><TabsTrigger value="edit" disabled={doc?.canEdit === false}>Edit</TabsTrigger><TabsTrigger value="view">View</TabsTrigger></TabsList></Tabs>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={openRevisions}>
-            <History className="h-4 w-4" aria-hidden="true" />
-            Revisions
-          </Button>
-          {onDeleted ? (
-            <Button variant="outline" size="sm" onClick={deleteDashboard} disabled={saving}>
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              Delete
-            </Button>
-          ) : null}
-          <Button size="sm" onClick={save} disabled={saving}>
-            <Save className="h-4 w-4" aria-hidden="true" />
-            {saving ? "Saving…" : "Save"}
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <span role="status" className="text-xs text-muted-foreground">{saving ? "Saving…" : dirty ? "Unsaved changes" : savedAt ? "Saved." : "All changes saved"}</span>
+          <Button aria-label="Revisions" variant="ghost" size="sm" onClick={openRevisions}><History className="size-4" /><span className="hidden sm:inline">Revisions</span></Button>
+          {editing ? <><Button aria-label="Settings" variant="ghost" size="sm" onClick={() => openPanel("settings")}><Settings2 className="size-4" /><span className="hidden sm:inline">Settings</span></Button><Button variant="brand" size="sm" onClick={save} disabled={saving || invalid}><Save className="size-4" />{saving ? "Saving…" : "Save"}</Button></> : null}
         </div>
       </div>
-
-      {preview.error ? <ErrorState title="Preview unavailable" message={preview.error.message} onRetry={() => { void preview.refetch(); }} /> : null}
+      {saveError ? <div role="alert" className="rounded-lg border border-destructive p-4 text-sm"><p>{saveError}</p><p className="mt-1 text-muted-foreground">Your edits are still here. Try saving again.</p><Button className="mt-3" variant="outline" size="sm" onClick={save} disabled={saving || invalid}>Retry save</Button></div> : null}
+      {preview.error ? <ErrorState title="Reports unavailable" message={preview.error.message} onRetry={() => { void preview.refetch(); }} /> : null}
       {history.error ? <ErrorState title="Revision history unavailable" message={history.error.message} onRetry={() => { void history.refetch(); }} /> : null}
-      {queryList.error ? <ErrorState title="Saved queries unavailable" message={queryList.error.message} onRetry={() => { void queryList.refetch(); }} /> : null}
-      {saveError ? (
-        <div role="alert" className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {saveError}
-        </div>
-      ) : null}
-      {savedAt ? (
-        <p className="text-xs text-muted-foreground" role="status">
-          Saved.
-        </p>
-      ) : null}
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="dash-title">Title</Label>
-            <Input id="dash-title" value={title} onChange={(e) => setTitle(e.target.value)} />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="dash-description">Description</Label>
-            <Input
-              id="dash-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="What this dashboard shows"
-            />
-          </div>
-
+      {doc?.canEdit === false ? <PermissionDenied subject="editing this dashboard" /> : null}
+      <div className="space-y-2 py-4">
+        {editing ? <><Label className="sr-only" htmlFor="dash-title">Title</Label><Input id="dash-title" maxLength={200} value={title} placeholder="Untitled dashboard" onChange={e => setTitle(e.target.value)} className="h-auto border-transparent px-2 py-2 text-2xl md:text-2xl font-semibold tracking-tight shadow-none hover:border-input" /><Label className="sr-only" htmlFor="dash-description">Description</Label><Textarea id="dash-description" maxLength={500} rows={2} value={description} onChange={e => setDescription(e.target.value)} placeholder="What should someone know before reading this dashboard?" className="min-h-16 resize-y border-transparent px-2 text-sm text-muted-foreground shadow-none hover:border-input" /></> : <><h1 className="break-words text-2xl font-semibold tracking-tight">{title}</h1>{description ? <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{description}</p> : null}</>}
+        {editing && invalid ? <p className="text-sm text-destructive">{!title.trim() ? "Give your dashboard a title before saving." : widgets.length > 100 ? "Use up to 100 blocks per dashboard." : "Choose both dates in order, or clear both."}</p> : null}
+        <p className="px-2 text-xs text-muted-foreground">{fromDate && toDate ? `${fromDate} – ${toDate}` : "Each report uses its saved period"}{dirty && !editing ? " · Preview includes unsaved changes" : ""}</p>
+      </div>
+      {deletedBlock ? <div className="flex items-center gap-3 text-sm" role="status">Block deleted.<Button size="sm" variant="outline" onClick={() => { setWidgets(ws => { const next = [...ws]; next.splice(Math.min(deletedBlock.index, next.length), 0, deletedBlock.widget); return next; }); setDeletedBlock(null); }}>Undo delete</Button><Button size="sm" variant="ghost" onClick={() => setDeletedBlock(null)}>Dismiss</Button></div> : null}
+      <DashboardBlocks widgets={widgets} rendered={rendered ?? []} editing={editing} loading={previewLoading} failed={Boolean(preview.error)} patch={patchWidget} move={moveWidget} duplicate={duplicateWidget} remove={removeWidget} configure={openPanel} add={() => setPickerOpen(true)} stale={w => {
+        if (isTextBlock(w)) return false;
+        const saved = doc?.widgets.find(v => v.id === w.id);
+        return !saved || JSON.stringify([saved.queries,saved.renderType,saved.savedQueryId,doc?.filters]) !== JSON.stringify([w.queries,w.renderType,w.savedQueryId,buildFilters()]);
+      }} />
+      <DashboardBlockPicker open={pickerOpen} onOpenChange={setPickerOpen} templates={templates.data ?? []} queries={savedQueries} add={addBlock} error={templates.error?.message ?? queryList.error?.message} retry={() => { void templates.refetch(); void queryList.refetch(); }} />
+      <Sheet open={panel !== null && doc?.canEdit !== false} onOpenChange={open => { if (!open) openPanel(null); }}><SheetContent onCloseAutoFocus={e => { e.preventDefault(); panelTrigger.current?.focus(); }} className="overflow-y-auto sm:max-w-lg"><SheetHeader><SheetTitle>{panel === "settings" ? "Dashboard settings" : "Configure widget"}</SheetTitle><SheetDescription>Changes stay in your draft until you save.</SheetDescription></SheetHeader><div className="mt-6 space-y-6">
+      {panel === "settings" ? <>
           <div className="flex flex-col gap-2">
             <Label htmlFor="dash-visibility">Visibility</Label>
             <Select value={visibility} onValueChange={(v) => setVisibility(v as Visibility)}>
@@ -477,114 +422,11 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
             </div>
           </fieldset>
 
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <Label>Widgets</Label>
-              <div className="flex items-center gap-2">
-                {savedQueries.length > 0 ? (
-                  <>
-                    <select
-                      aria-label="Add saved query"
-                      value={queryToAdd}
-                      onChange={(e) => setQueryToAdd(e.target.value)}
-                      className="rounded-md border bg-background px-2 py-1 text-sm"
-                    >
-                      <option value="">Saved query…</option>
-                      {savedQueries.map((q) => (
-                        <option key={q.id} value={q.id}>
-                          {q.title}
-                        </option>
-                      ))}
-                    </select>
-                    <Button variant="outline" size="sm" onClick={addQueryWidget} disabled={!queryToAdd}>
-                      Add query
-                    </Button>
-                  </>
-                ) : null}
-                <Button variant="outline" size="sm" onClick={addWidget}>
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Add widget
-                </Button>
-              </div>
-            </div>
-            {widgets.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No widgets yet. Add one to get started.</p>
-            ) : (
-              <ol className="flex flex-col gap-2">
-                {widgets.map((w, index) => (
-                  <li key={w.id} className="rounded-md border p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="secondary">{RENDER_TYPE_LABELS[w.renderType] ?? w.renderType}</Badge>
-                        <span className="text-sm">{widgetSummary(w)}</span>
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        {w.layout.w}×{w.layout.h}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => moveWidget(w.id, -1)} disabled={index === 0} aria-label="Move up">
-                        <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => moveWidget(w.id, 1)} disabled={index === widgets.length - 1} aria-label="Move down">
-                        <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => duplicateWidget(w.id)} aria-label="Duplicate widget">
-                        <Copy className="h-4 w-4" aria-hidden="true" />
-                      </Button>
-                      <span className="mx-1 text-xs text-muted-foreground">Width</span>
-                      <Button variant="outline" size="sm" onClick={() => resizeWidget(w.id, -1, 0)} aria-label="Decrease width">
-                        −
-                      </Button>
-                      <span className="w-6 text-center text-xs tabular-nums">{w.layout.w}</span>
-                      <Button variant="outline" size="sm" onClick={() => resizeWidget(w.id, 1, 0)} aria-label="Increase width">
-                        +
-                      </Button>
-                      <span className="mx-1 text-xs text-muted-foreground">Height</span>
-                      <Button variant="outline" size="sm" onClick={() => resizeWidget(w.id, 0, -1)} aria-label="Decrease height">
-                        −
-                      </Button>
-                      <span className="w-6 text-center text-xs tabular-nums">{w.layout.h}</span>
-                      <Button variant="outline" size="sm" onClick={() => resizeWidget(w.id, 0, 1)} aria-label="Increase height">
-                        +
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => removeWidget(w.id)} aria-label="Remove widget">
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </section>
 
-        <section className="flex flex-col gap-3">
-          <h3 className="text-sm font-semibold text-muted-foreground">Preview</h3>
-          {previewLoading ? (
-            <LoadingState rows={2} />
-          ) : rendered && rendered.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12">
-              {rendered.map((rw) => {
-                const layout = layoutByWidgetId.get(rw.widgetId) ?? { w: 6, h: 2 };
-                const span = clamp(layout.w, 1, 12);
-                return (
-                  <div key={rw.widgetId} style={{ gridColumn: `span ${span}` }} className="min-w-0">
-                    {rw.deniedResource ? (
-                      <PermissionDenied subject={rw.deniedResource} />
-                    ) : rw.widget ? (
-                      <DataQualifications label={rw.widget.title} scope={rw.widget.id} notices={rw.notices}><WidgetRenderer widget={rw.widget} trust={rw.trust} /></DataQualifications>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">This dashboard has no renderable widgets.</p>
-          )}
-        </section>
-      </div>
-
+        <p className="text-xs text-muted-foreground">Sharing a dashboard does not grant access to its data. Shared visibility uses the dashboard’s existing role grants.</p>
+        {onDeleted ? <Button variant="outline" onClick={deleteDashboard} disabled={saving}><Trash2 className="size-4" />Delete dashboard</Button> : null}
+      </> : selectedWidget ? <DashboardWidgetSettings widget={selectedWidget} onChange={patch => patchWidget(selectedWidget.id,patch)} /> : <p>This block is no longer on the page.</p>}
+      <Button className="w-full" onClick={() => openPanel(null)}>Done</Button></div></SheetContent></Sheet>
       {revisionsOpen ? (
         <section className="rounded-md border p-3">
           <h3 className="text-sm font-semibold">Revisions</h3>
@@ -602,7 +444,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
                       {r.createdBy} · {r.createdAt}
                     </span>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => restore(r.revision)} disabled={saving}>
+                  <Button variant="outline" size="sm" onClick={() => restore(r.revision)} disabled={saving || doc?.canEdit === false}>
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     Restore
                   </Button>
@@ -612,6 +454,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
           )}
         </section>
       ) : null}
+
     </div>
   );
 }

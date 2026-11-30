@@ -17,7 +17,8 @@ public record SavedWidget(
     String renderType,
     List<MetricQuery> queries,
     WidgetLayout layout,
-    UUID savedQueryId) {
+    UUID savedQueryId,
+    String content) {
   public SavedWidget {
     Objects.requireNonNull(id, "id");
     Objects.requireNonNull(renderType, "renderType");
@@ -25,8 +26,22 @@ public record SavedWidget(
     Objects.requireNonNull(layout, "layout");
   }
 
+  public SavedWidget(
+      String id,
+      String renderType,
+      List<MetricQuery> queries,
+      WidgetLayout layout,
+      UUID savedQueryId) {
+    this(id, renderType, queries, layout, savedQueryId, null);
+  }
+
+  @com.fasterxml.jackson.annotation.JsonIgnore
+  public boolean isText() {
+    return "heading".equals(renderType) || "text".equals(renderType);
+  }
+
   /** Compatibility constructor: a metric widget carries no saved query. */
   public SavedWidget(String id, String renderType, List<MetricQuery> queries, WidgetLayout layout) {
-    this(id, renderType, queries, layout, null);
+    this(id, renderType, queries, layout, null, null);
   }
 }

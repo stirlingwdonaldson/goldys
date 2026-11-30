@@ -129,6 +129,24 @@ class DashboardSharingTest {
     assertThat(service.sharing(OWNER, "a@b.com", d.id()).roles()).containsExactly(boh);
   }
 
+  @Test
+  void sharedReadAccessDoesNotAdvertiseEditingOrPermitWrites() {
+    var d = service.create(OWNER, "a@b.com", input());
+    when(repo.findById(d.id())).thenReturn(Optional.of(lastSaved.get()));
+    var viewer = new UserRole(new DepartmentCode("BOH"), new SeniorityCode("MANAGER"));
+    service.setSharing(OWNER, "a@b.com", d.id(), Visibility.ORG_WIDE, List.of());
+    org.mockito.Mockito.doThrow(AccessDeniedException.forResource("dashboards"))
+        .when(permissions)
+        .require(
+            viewer,
+            new com.goldys.platform.auth.ResourceKey("dashboards"),
+            com.goldys.platform.auth.PermissionAction.WRITE);
+    assertThat(service.get(viewer, "viewer@example.test", d.id()).canEdit()).isFalse();
+    assertThat(service.get(OWNER, "a@b.com", d.id()).canEdit()).isTrue();
+    assertThatThrownBy(() -> service.update(viewer, "viewer@example.test", d.id(), input()))
+        .isInstanceOf(AccessDeniedException.class);
+  }
+
   private static SavedDashboardApplicationService.DashboardInput input() {
     return new SavedDashboardApplicationService.DashboardInput(
         "Sales",

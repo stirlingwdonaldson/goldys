@@ -1,7 +1,7 @@
 "use client";
 
 import { dashboardWrites } from "./dashboard-writes";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus } from "lucide-react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import {
@@ -44,6 +44,16 @@ export function DashboardsPageView({ api }: { api: Api }) {
   const templates = useQuery({ queryKey: ["listDashboardTemplates"], queryFn: ({ signal }) => api.listDashboardTemplates({ signal }) });
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  useEffect(() => { setSelectedId(new URL(window.location.href).searchParams.get("dashboard")); }, []);
+  function openDashboard(id: string | null) {
+    setSelectedId(id);
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("dashboard", id); else url.searchParams.delete("dashboard");
+    url.searchParams.delete("block");
+    window.history.replaceState(window.history.state, "", url);
+  }
+  const blank = useMutation({ mutationFn: () => writes.save({title:"Untitled dashboard",description:null,layout:"grid",visibility:"PRIVATE",filters:{dateRange:null,comparison:null,dimensions:[]},widgets:[]}), onSuccess: d => openDashboard(d.id), onError: e => setActionError(e.message) });
+  const newButton = <Button variant="brand" disabled={blank.isPending} onClick={() => blank.mutate()}><Plus className="size-4" />{blank.isPending ? "Creating…" : "New dashboard"}</Button>;
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [creating, setCreating] = useState<string | null>(null);
 
@@ -55,7 +65,7 @@ export function DashboardsPageView({ api }: { api: Api }) {
     mutationFn: writes.createFromTemplate,
     onSuccess: created => {
       setTemplatesOpen(false);
-      setSelectedId(created.id);
+      openDashboard(created.id);
     },
     onError: error => setActionError(error.message),
     onSettled: () => setCreating(null),
@@ -127,8 +137,8 @@ export function DashboardsPageView({ api }: { api: Api }) {
       <DashboardEditor
         api={api}
         dashboardId={selectedId}
-        onClose={() => setSelectedId(null)}
-        onDeleted={() => setSelectedId(null)}
+        onClose={() => openDashboard(null)}
+        onDeleted={() => openDashboard(null)}
       />
     );
   }
@@ -136,14 +146,15 @@ export function DashboardsPageView({ api }: { api: Api }) {
   if (!list.data || list.data.length === 0) {
     return (
       <>
+        {actionError ? <p role="alert">{actionError}</p> : null}
         <EmptyState
           title="No saved dashboards"
-          description="Start from a template, or ask Goldy's a reporting question and save the answer as a dashboard."
-          action={
-            <Button onClick={() => setTemplatesOpen(true)}>
+          description="Create a page of reports and notes, or start from a template."
+          action={<div className="flex flex-wrap gap-2">{newButton}
+            <Button variant="outline" onClick={() => setTemplatesOpen(true)}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               New from template
-            </Button>
+            </Button></div>
           }
         />
         {templateDialog}
@@ -159,8 +170,8 @@ export function DashboardsPageView({ api }: { api: Api }) {
         title="Custom dashboards"
         description="Saved reporting views, rendered live."
         actions={
-          <>
-            <Button onClick={() => setTemplatesOpen(true)}>
+          <>{newButton}
+            <Button variant="outline" onClick={() => setTemplatesOpen(true)}>
           <Plus className="h-4 w-4" aria-hidden="true" />
           New from template
         </Button>
@@ -174,7 +185,7 @@ export function DashboardsPageView({ api }: { api: Api }) {
           <DashboardCard
             key={d.id}
             dashboard={d}
-            onOpen={() => setSelectedId(d.id)}
+            onOpen={() => openDashboard(d.id)}
             onTogglePin={() => togglePin(d.id)}
           />
         ))}
