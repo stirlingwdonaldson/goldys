@@ -14,8 +14,10 @@ doc describes layout intent only, not final field lists.
 
 ## 1. Design principles
 
-- **Built on shadcn/ui, with Goldy's own visual direction.** Components stay
-  shadcn primitives. Global styling (inset panel, ink plus one gold accent,
+- **Goldy's components built on shadcn/ui.** Screens compose the product
+  components; shadcn/Radix primitives provide their implementation foundations.
+  Follow the [component-first workflow](../../DESIGN.md#component-first-implementation).
+  Global styling (inset panel, ink plus one gold accent,
   soft status pills, source identity tiles, Geist type) and component
   choices follow [`ui-direction.md`](ui-direction.md), which
   supersedes the earlier "shadcn unmodified" rule.
@@ -244,8 +246,10 @@ Implementation references: weekly-report
 [`FieldCatalogue`](../../frontend/app/(app)/weekly-report/report-details.tsx),
 [`TargetsEditor`](../../frontend/app/(app)/weekly-report/targets-editor.tsx) and
 [`useReportPanel`](../../frontend/app/(app)/weekly-report/use-report-panel.ts).
-These remain page-local examples; extract shared behavior when a second screen
-needs it rather than copying the implementation or inventing an abstraction early.
+These are existing page-local examples, not a precedent for new inline controls.
+When adopting or changing this pattern, put the required interaction in a named
+component following [DESIGN.md](../../DESIGN.md#component-first-implementation);
+keep its API limited to the current task.
 
 For adoption, verify hover/focus/tap access, nested Escape, focus return, Back,
 reload and shared URLs; check desktop and narrow widths, permission denial and
