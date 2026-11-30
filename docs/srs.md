@@ -41,6 +41,34 @@ source. Existing code or a passing test alone does not certify operational meani
 Detailed source groups: BR-001–010, ACC-001–008, INT-001–007, REL-001–006 and
 NFR-001–012, subject to the scoped dispositions and unresolved policies.
 
+## Venue hours and sales attribution
+
+Owner-confirmed regular trading hours, 30 November 2026, in Australia/Melbourne:
+
+| Opening day | Opens | Closes |
+| --- | --- | --- |
+| Monday | 3:00 PM | 1:30 AM Tuesday |
+| Tuesday | 3:00 PM | 1:30 AM Wednesday |
+| Wednesday | 3:00 PM | 1:30 AM Thursday |
+| Thursday | 3:00 PM | 1:30 AM Friday |
+| Friday | 12:00 PM | 1:30 AM Saturday |
+| Saturday | 12:00 PM | 1:30 AM Sunday |
+| Sunday | 12:00 PM | 11:00 PM Sunday |
+
+Sales/payments with an evidenced occurrence instant belong to the opening day through
+30 minutes after closing, inclusive. Thus Sunday at 1:30 AM and 2:00 AM belong to
+Saturday. Sunday payments through 11:30 PM remain Sunday; Monday after midnight has
+no Sunday carryover. The grace period is 30 elapsed minutes across daylight-saving
+changes, normally ending at 2:00 AM after Monday–Saturday trading. Outside the
+overnight grace window use the local calendar date; never discard an out-of-hours
+payment. Calendar/payroll dates remain separate. Date-only source reports retain
+their supplied dates; do not infer timestamps or silently reattribute history.
+
+**Acceptance:** verify all seven regular hours and closing-day offsets, Sunday
+1:30 AM, the inclusive grace boundary, the first instant after it, Sunday/Monday
+boundaries, and Melbourne standard/daylight-saving transitions. Regular hours do
+not establish historical opening dates, holiday exceptions or source completeness.
+
 ## Reporting and distribution
 
 **RPT-001:** Weekly and reusable custom reports identify their definition/version,
