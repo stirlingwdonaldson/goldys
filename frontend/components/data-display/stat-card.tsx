@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { ArrowDownRight, ArrowUpRight, CircleHelp } from "lucide-react";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { InformationHint } from "./information-hint";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Sparkline } from "./sparkline";
@@ -36,23 +36,7 @@ export function StatCard({ label, value, hint, icon: Icon, help, delta, spark, f
       <div className="flex items-center gap-2 text-ui text-muted-foreground">
         {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
         <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
-        {help ? (
-          <HoverCard openDelay={150}>
-            <HoverCardTrigger asChild>
-              <button
-                type="button"
-                className="ml-auto rounded-full text-muted-foreground/70 hover:text-foreground"
-                aria-label={`What is ${label}?`}
-              >
-                <CircleHelp className="size-3.5" aria-hidden="true" />
-              </button>
-            </HoverCardTrigger>
-            <HoverCardContent className="w-72 text-sm">
-              <p className="font-medium">{label}</p>
-              <p className="mt-1 text-muted-foreground">{help}</p>
-            </HoverCardContent>
-          </HoverCard>
-        ) : null}
+        {help ? <InformationHint label={`What is ${label}?`}>{help}</InformationHint> : null}
       </div>
       <p className="text-kpi tabular-nums">{value}</p>
       {delta || hint ? (

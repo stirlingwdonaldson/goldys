@@ -1,5 +1,6 @@
 "use client";
 
+import { ProviderLabel } from "@/components/conversations/provider-label";
 import { AnswerText } from "./answer-text";
 import { dashboardWrites } from "@/components/dashboards/dashboard-writes";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -177,6 +178,7 @@ export function AnswerBlock({ summary, answer, error, api, onRetry }: AnswerBloc
   if (error) return <AnswerError error={error} onRetry={onRetry} />;
   return (
     <div className="space-y-4">
+      {answer ? <ProviderLabel provider={answer.provider} model={answer.model} /> : null}
       {summary ? <AnswerText text={summary} /> : null}
 
       {answer ? <QueryNotes notices={answer.notices} hasConflict={hasConflict ?? false} /> : null}

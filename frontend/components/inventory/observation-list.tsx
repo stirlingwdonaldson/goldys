@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { InformationHint } from "@/components/data-display/information-hint";
 import type { Api, InventoryObservation } from "@/lib/api";
 import { useState } from "react";
 import { useApi } from "@/lib/demo-mode";
@@ -23,7 +25,7 @@ export function ObservationList({ from: initialFrom, to: initialTo, apiOverride 
   const [page, setPage] = useState(0);
   const result = useQuery({ queryKey: ["getInventoryObservations", from, to, kind, page, 50], queryFn: ({ signal }) => (apiOverride ?? queryApi).getInventoryObservations(from, to, kind, page, 50, { signal }) });
   return <div className="flex flex-col gap-3">
-    <p className="text-sm text-muted-foreground">Counts and waste retain source units and dates. Quantities are not added across units. Source values have an unverified currency, tax and valuation basis.</p>
+    <div className="flex items-center gap-1 text-sm text-muted-foreground"><p>Dated observations · valuation unverified</p><InformationHint label="About stock and waste observations">Counts and waste retain source units and dates. Quantities are not added across units. Source values have an unverified currency, tax and valuation basis.</InformationHint></div>
     <div className="flex flex-wrap gap-3">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="observation-from">From</Label>
@@ -52,7 +54,7 @@ export function ObservationList({ from: initialFrom, to: initialTo, apiOverride 
       : <ErrorState title="Couldn't load observations" message={result.error.message} onRetry={result.refetch} />
       : result.data ? <>
         <DataQualifications label="Inventory observation coverage" notices={result.data.notices} />
-        {result.data.observations.length === 0 ? <EmptyState title="No recorded observations" description="No observations match this range and kind; this does not establish zero stock or waste." /> :
+        {result.data.observations.length === 0 ? <EmptyState title="No recorded observations" description="No observations match this range and kind. Stock counts appear on their recorded date: widen the date range to find earlier counts. An empty range does not establish zero stock or waste." action={<Button asChild variant="outline"><Link href="/data-health">Check source collection</Link></Button>} /> :
           <ObservationTable rows={result.data.observations} page={page} />}
         <div className="flex gap-2"><Button variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous observations</Button><Button variant="outline" disabled={!result.data.hasMore} onClick={() => setPage(page + 1)}>Next observations</Button></div>
       </> : null}

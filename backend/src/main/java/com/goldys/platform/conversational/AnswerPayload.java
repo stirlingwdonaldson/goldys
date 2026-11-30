@@ -12,7 +12,18 @@ public record AnswerPayload(
     List<TraceEntry> trace,
     Instant asOf,
     List<String> notices,
-    DashboardDraft draft) {
+    DashboardDraft draft,
+    String provider,
+    String model) {
+
+  public AnswerPayload(
+      List<WidgetSpec> widgets,
+      List<TraceEntry> trace,
+      Instant asOf,
+      List<String> notices,
+      DashboardDraft draft) {
+    this(widgets, trace, asOf, notices, draft, null, null);
+  }
 
   public AnswerPayload {
     widgets = widgets == null ? List.of() : List.copyOf(widgets);

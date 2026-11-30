@@ -55,6 +55,7 @@ public class ConversationalAiConfig {
       ObjectMapper mapper,
       @org.springframework.beans.factory.annotation.Qualifier("venueCalendarClock")
           java.time.Clock clock) {
-    return new ChatClientAssistantService(chatClient, tools, dispatcher, callbacks, mapper, clock);
+    return new ChatClientAssistantService(
+        chatClient, tools, dispatcher, callbacks, mapper, clock, "openai");
   }
 }

@@ -225,6 +225,9 @@ export interface UomUnitCost {
 
 /** Purchases and WET grouped by supplier over a period (mirrors `semantic.SupplierCogs`). */
 export interface SupplierCogs {
+  wetLineCount?: number;
+  wetApplicability?: "APPLICABLE" | "NOT_APPLICABLE" | "UNKNOWN";
+  wetLines?: { invoiceId: string | null; invoiceNumber: string | null; product: string; applicability: "APPLICABLE" | "NOT_APPLICABLE" | "UNKNOWN"; amount: number | string | null }[];
   supplierId?: string | null;
   invoicesWithoutLines?: number;
   notices?: string[];
@@ -826,6 +829,8 @@ export interface DashboardSharing {
 
 /** A compact row for the Ask Goldy's conversation list (mirrors `ConversationService.ThreadSummary`). */
 export interface ConversationThreadSummary {
+  provider?: string | null;
+  model?: string | null;
   id: string;
   title: string;
   updatedAt: string;
@@ -835,6 +840,8 @@ export interface ConversationThreadSummary {
 
 /** One persisted message in a thread (mirrors the `ConversationMessage` entity's JSON). */
 export interface ConversationMessage {
+  provider?: string | null;
+  model?: string | null;
   id: string;
   threadId: string;
   role: "user" | "assistant";
@@ -1343,7 +1350,15 @@ export interface ClassifiedWasteLine {
   itemRole: string; businessArea: string; lifecycle: string;
 }
 
+export interface VenueSettings {
+  address: string;
+  revision: number;
+  hours: { day: string; opensAt: string | null; closesAt: string | null; closesNextDay: boolean; closed: boolean }[];
+}
+
 export interface Api extends WorkspaceApi {
+  getVenueSettings(options?: { signal?: AbortSignal }): Promise<VenueSettings>;
+  saveVenueSettings(settings: VenueSettings): Promise<VenueSettings>;
   getReportingReviewQueue(domain: "SALES" | "SALES_BASIS" | "WASTAGE", from: string, to: string, page: number): Promise<ReportingReviewQueue>;
   getReportingMappings(to: string): Promise<ReportingMapping[]>;
   previewReportingMapping(mapping: ReportingMapping, through: string): Promise<ReportingMappingPreview>;

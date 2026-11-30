@@ -98,7 +98,8 @@ public class ChatController {
         String text = assistantText.toString();
         if (!text.isBlank()) {
           try {
-            conversations.complete(userId, threadId, text, payload.trace());
+            conversations.complete(
+                userId, threadId, text, payload.trace(), payload.provider(), payload.model());
           } catch (RuntimeException e) {
             send(emitter, new ConversationEvent.Error("Something went wrong saving the answer."));
             return;

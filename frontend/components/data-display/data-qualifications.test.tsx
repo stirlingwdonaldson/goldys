@@ -21,7 +21,6 @@ describe("DataQualifications", () => {
     expect(toggle).toHaveAttribute("aria-checked", "false");
     fireEvent.click(toggle);
     expect(screen.getByRole("status")).toHaveTextContent("Incomplete — known subtotals only");
-    expect(screen.getByText(/Ratio unavailable/)).toBeInTheDocument();
     expect(localStorage.getItem("goldys-show-incomplete-notices")).toBe("true");
     unmount();
     render(<Example />);
@@ -41,7 +40,8 @@ describe("DataQualifications", () => {
 
   it("keeps other qualification cards visible", () => {
     render(<DataQualifications notices={["Wages only"]} />);
-    expect(screen.getByRole("status")).toHaveTextContent("Wages only");
+    fireEvent.click(screen.getByRole("button", { name: "Data quality: source notes" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Wages only");
     expect(screen.queryByText(/Incomplete/)).not.toBeInTheDocument();
   });
 });
@@ -49,8 +49,9 @@ describe("DataQualifications", () => {
 it("respects an existing enabled preference and deduplicates mixed notices", () => {
   localStorage.setItem("goldys-show-incomplete-notices", "true");
   render(<IncompleteNoticesProvider><DataQualifications notices={["Partial coverage", "Wages only", "Wages only"]} /></IncompleteNoticesProvider>);
-  expect(screen.getByRole("status")).toHaveTextContent("Partial coverage");
-  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  expect(screen.getByRole("button", { name: /Data quality: incomplete/ })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Data quality: source notes" }));
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
 });
 
 it("renders nothing for empty notices", () => {
@@ -61,9 +62,10 @@ it("renders nothing for empty notices", () => {
 it("keeps mixed interpretation notices visible while replacing only incomplete content", () => {
   render(<DataQualifications label="Invoice subtotal" scope="INV-1 · 1 November 2026" notices={["Incomplete: missing invoice lines", "Excludes GST", "Identity needs review", "Filtered to CTB"]}><span>$123 partial</span></DataQualifications>);
   expect(screen.queryByText("$123 partial")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Invoice subtotal: source notes" }));
   expect(screen.getByText("Excludes GST")).toBeVisible();
   expect(screen.getByText("Identity needs review")).toBeVisible();
-  expect(screen.getByRole("button", { name: /Invoice subtotal: incomplete/ })).toBeVisible();
+  expect(screen.getByRole("button", { name: /Invoice subtotal: incomplete/ })).toBeInTheDocument();
 });
 
 it("opens scoped evidence directly by keyboard-equivalent button activation", async () => {
@@ -83,6 +85,7 @@ it("keeps complete zero values and access warnings visible", () => {
 it("classifies metric-prefixed coverage independently of tax and identity evidence", () => {
   render(<DataQualifications label="Labour" notices={["labour.hours.actual: Incomplete subtotal: missing dates", "labour.cost: Wages only", "Supplier relationship unresolved; no number-only attribution applied"]}><span>Partial labour total</span></DataQualifications>);
   expect(screen.queryByText("Partial labour total")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Labour: source notes" }));
   expect(screen.getByText("labour.cost: Wages only")).toBeInTheDocument();
   expect(screen.getByText("Supplier relationship unresolved; no number-only attribution applied")).toBeInTheDocument();
 });

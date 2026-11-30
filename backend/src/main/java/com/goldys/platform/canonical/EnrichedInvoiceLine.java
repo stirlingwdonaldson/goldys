@@ -26,7 +26,45 @@ public record EnrichedInvoiceLine(
     BigDecimal lineGstAmount,
     BigDecimal lineTaxRate,
     Boolean incGst,
-    java.util.UUID invoiceId) {
+    java.util.UUID invoiceId,
+    String category) {
+
+  public EnrichedInvoiceLine(
+      String invoiceNumber,
+      LocalDate invoiceDate,
+      String productNameKey,
+      String stockCode,
+      BigDecimal quantity,
+      BigDecimal unitCost,
+      BigDecimal lineTotal,
+      String uom,
+      BigDecimal unitQuantity,
+      BigDecimal packSize,
+      BigDecimal wetAmount,
+      BigDecimal lineTotalIncTax,
+      BigDecimal lineGstAmount,
+      BigDecimal lineTaxRate,
+      Boolean incGst,
+      java.util.UUID invoiceId) {
+    this(
+        invoiceNumber,
+        invoiceDate,
+        productNameKey,
+        stockCode,
+        quantity,
+        unitCost,
+        lineTotal,
+        uom,
+        unitQuantity,
+        packSize,
+        wetAmount,
+        lineTotalIncTax,
+        lineGstAmount,
+        lineTaxRate,
+        incGst,
+        invoiceId,
+        null);
+  }
 
   public EnrichedInvoiceLine(
       String invoiceNumber,

@@ -2,6 +2,7 @@
 
 import { Suspense, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { InformationHint } from "./information-hint";
 import { useIncompleteNotices } from "@/lib/incomplete-notices";
 import { useInvestigationUrl } from "@/lib/use-investigation-url";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,19 @@ export function isIncompleteNotice(notice: string) {
   // PeriodMetricReader prefixes evidence with its catalogue metric ID.
   const message = notice.trim().replace(/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+:\s*/i, "");
   return /^(no attributed line detail;|incomplete(?:\b|:)|partial coverage\b|\d+ day\(s\) unresolved\b|ratio unavailable: missing inputs\b|no shared coverage for\b|unreconciled:|missing inputs\b)/i.test(message);
+}
+/** Preserve the consequence inline; supporting detail belongs in the local information control. */
+function qualificationSummary(notices: string[]) {
+  return [...new Set(notices.map(notice => {
+    if (/^WET incomplete/i.test(notice)) return "WET amounts missing";
+    if (/^Food cost % unavailable/i.test(notice)) return "Food cost % unavailable";
+    if (/applicability is unverified/i.test(notice)) return "Tax applicability unknown";
+    if (notice.length <= 90) return notice;
+    if (/unresolved|identity.*review/i.test(notice)) return "Attribution unresolved";
+    if (/unavailable/i.test(notice)) return "Result unavailable";
+    if (/unverified|unknown/i.test(notice)) return "Evidence unverified";
+    return "Source qualifications apply";
+  }))].join(" · ");
 }
 interface Props {
   notices?: string[] | null;
@@ -26,16 +40,20 @@ export function DataQualifications({ notices, label = "Data quality", scope, chi
   const { showIncomplete } = useIncompleteNotices();
   const unique = [...new Set(notices ?? [])];
   const incomplete = unique.filter(isIncompleteNotice);
-  const visible = unique.filter(notice => !isIncompleteNotice(notice));
+  const access = unique.filter(notice => /permission|not permitted|access denied/i.test(notice));
+  const visible = unique.filter(notice => !isIncompleteNotice(notice) && !access.includes(notice));
   return <>
+    {access.map(notice => <p key={notice} role="status" className="text-sm text-muted-foreground">{notice}</p>)}
     {incomplete.length ? <Suspense fallback={<span className="text-sm text-muted-foreground">{label}: incomplete</span>}>
       <IssueControl notices={incomplete} label={label} scope={scope} recovery={recovery} evidence={children} />
     </Suspense> : null}
+    {showIncomplete && incomplete.length ? <p role="status" className="text-xs text-muted-foreground">Incomplete — known subtotals only.</p> : null}
     {(!incomplete.length || showIncomplete) ? children : null}
-    {(visible.length || (showIncomplete && incomplete.length)) ? <div role="status" className="rounded-md border p-3 text-sm text-muted-foreground">
-      {showIncomplete && incomplete.length ? <strong className="text-foreground">Incomplete — known subtotals only. </strong> : null}
-      <ul className="list-inside list-disc">{(showIncomplete ? unique : visible).map(notice => <li key={notice}>{notice}</li>)}</ul>
+    {visible.length ? <div role="status" className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+      <span>{qualificationSummary(visible)}</span>
+      <InformationHint label={`${label}: source notes`}><ul className="list-inside list-disc space-y-2">{visible.map(notice => <li key={notice}>{notice}</li>)}</ul></InformationHint>
     </div> : null}
+
   </>;
 }
 
@@ -49,7 +67,7 @@ function IssueControl({ notices, label, scope, recovery, evidence }: { notices: 
   return <>
     <HoverCard open={hint && !open} onOpenChange={setHint} openDelay={150} closeDelay={300}>
       <HoverCardTrigger asChild>
-        <Button ref={trigger} variant="outline" size="sm" className="h-auto min-h-8 max-w-full whitespace-normal py-1 text-left" aria-label={`${label}: incomplete — view issue`} aria-haspopup="dialog" onFocus={() => setHint(true)} onClick={inspect} onKeyDown={event => { if (event.key === "Escape") { setHint(false); event.stopPropagation(); } }}>
+        <Button ref={trigger} variant="outline" size="sm" className="h-auto min-h-8 max-w-full self-start whitespace-normal py-1 text-left" aria-label={`${label}: incomplete — view issue`} aria-haspopup="dialog" onFocus={() => setHint(true)} onClick={inspect} onKeyDown={event => { if (event.key === "Escape") { setHint(false); event.stopPropagation(); } }}>
           {label}: incomplete
         </Button>
       </HoverCardTrigger>

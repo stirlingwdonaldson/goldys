@@ -104,7 +104,8 @@ public class CanonicalInventoryQuery {
         l.lineGstAmount(),
         l.lineTaxRate(),
         l.incGst(),
-        l.invoiceLogicalId());
+        l.invoiceLogicalId(),
+        l.category());
   }
 
   private static InvoiceLineView toView(CanonicalInvoiceLine l) {

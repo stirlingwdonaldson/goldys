@@ -38,6 +38,35 @@ public class ConversationMessage {
   @Column(name = "created_at", nullable = false)
   private Instant createdAt;
 
+  @Column(name = "provider")
+  private String provider;
+
+  @Column(name = "model")
+  private String model;
+
+  @JsonProperty("provider")
+  public String provider() {
+    return provider;
+  }
+
+  @JsonProperty("model")
+  public String model() {
+    return model;
+  }
+
+  public static ConversationMessage assistant(
+      UUID threadId,
+      String content,
+      List<AnswerPayload.TraceEntry> trace,
+      Instant at,
+      String provider,
+      String model) {
+    ConversationMessage message = create(threadId, "assistant", content, trace, at);
+    message.provider = provider;
+    message.model = model;
+    return message;
+  }
+
   protected ConversationMessage() {}
 
   private ConversationMessage(

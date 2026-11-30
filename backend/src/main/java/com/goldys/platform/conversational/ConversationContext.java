@@ -21,6 +21,16 @@ public class ConversationContext {
   private final List<MetricProvenance> metricEvidence = new CopyOnWriteArrayList<>();
   private final Instant asOf = Instant.now();
   private volatile DashboardDraft draft;
+  private volatile String provider;
+  private volatile String model;
+
+  public void recordModel(String provider, String model) {
+    if (model != null && !model.isBlank()) {
+      this.provider = provider;
+      this.model = model;
+    }
+  }
+
   private volatile boolean toolInvoked;
   private volatile boolean hasUnqualifiedDataResult;
   private volatile boolean hasNumericValue;
@@ -91,6 +101,12 @@ public class ConversationContext {
 
   public AnswerPayload toAnswerPayload() {
     return new AnswerPayload(
-        List.copyOf(widgets), List.copyOf(trace), asOf, List.copyOf(notices), draft);
+        List.copyOf(widgets),
+        List.copyOf(trace),
+        asOf,
+        List.copyOf(notices),
+        draft,
+        provider,
+        model);
   }
 }

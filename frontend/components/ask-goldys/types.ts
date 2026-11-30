@@ -43,6 +43,8 @@ export interface DashboardDraft {
 }
 
 export interface AnswerPayload {
+  provider?: string | null;
+  model?: string | null;
   widgets: WidgetSpec[];
   trace: TraceEntry[];
   asOf: string;

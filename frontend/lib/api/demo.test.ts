@@ -549,3 +549,12 @@ it("rolls back failed demo saves and retains restorable text revisions", async (
   await demoApi.deleteDashboard(created.id);
   expect(localStorage.getItem("goldys-demo-dashboards-v1")).not.toContain(created.id);
 });
+
+it("venue settings round-trip overnight hours and reject invalid or stale saves", async () => {
+  const before = await demoApi.getVenueSettings();
+  const updated = await demoApi.saveVenueSettings({ ...before, address: "66 Goldys Street, Collingwood, VIC 3066" });
+  expect(updated.revision).toBe(before.revision + 1);
+  expect(updated.hours[0].closesNextDay).toBe(true);
+  await expect(demoApi.saveVenueSettings(before)).rejects.toThrow("Reload before saving");
+  await expect(demoApi.saveVenueSettings({ ...updated, hours: updated.hours.map((h, i) => i === 0 ? { ...h, closesNextDay: false } : h) })).rejects.toThrow("Closing must follow opening");
+});

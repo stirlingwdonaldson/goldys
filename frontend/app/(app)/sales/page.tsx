@@ -72,14 +72,11 @@ function SalesContent() {
 
   return (
     <div ref={container} tabIndex={-1} className="flex min-w-0 flex-col gap-6">
-      <PageHeader title="Sales" description="Resolved net sales trend and separate daily observations from each source." />
+      <PageHeader help={<> <p className="mt-2 text-muted-foreground">The trend uses resolved net sales excluding GST. The table shows individual source observations; do not add competing sources together. Trace opens the resolved gross-sales evidence for that date, rather than just the selected source. Missing amounts are unavailable, not zero. No prior-period comparison is shown.</p> </>} title="Sales" description="Resolved net sales trend and separate daily observations from each source." />
 
       <SalesTrend points={trend.data?.points ?? []} notices={trend.data?.notices} provenance={trend.data?.provenance} />
 
-      <details className="rounded-lg border p-3 text-sm">
-        <summary className="cursor-pointer font-medium">How to read sales and trace a figure</summary>
-        <p className="mt-2 text-muted-foreground">The trend uses resolved net sales excluding GST. The table shows individual source observations; do not add competing sources together. Trace opens the resolved gross-sales evidence for that date, rather than just the selected source. Missing amounts are unavailable, not zero. No prior-period comparison is shown.</p>
-      </details>
+
       {total === 0 ? (
         <EmptyState
           title="No sales data"

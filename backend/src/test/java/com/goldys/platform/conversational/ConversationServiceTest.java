@@ -365,7 +365,7 @@ class ConversationServiceTest {
 
     List<AnswerPayload.TraceEntry> trace =
         List.of(new AnswerPayload.TraceEntry("TOOL", "desc", List.of()));
-    service.complete(USER, thread.id(), "Sales were down 4%.", trace);
+    service.complete(USER, thread.id(), "Sales were down 4%.", trace, "openai", "response-model");
 
     ArgumentCaptor<ConversationMessage> messageCaptor =
         ArgumentCaptor.forClass(ConversationMessage.class);
@@ -375,6 +375,8 @@ class ConversationServiceTest {
     assertThat(saved.role()).isEqualTo("assistant");
     assertThat(saved.content()).isEqualTo("Sales were down 4%.");
     assertThat(saved.toolTrace()).isEqualTo(trace);
+    assertThat(saved.provider()).isEqualTo("openai");
+    assertThat(saved.model()).isEqualTo("response-model");
     assertThat(thread.lastMessageAt()).isNotNull();
     assertThat(thread.updatedAt()).isNotNull();
   }

@@ -39,7 +39,21 @@ final class InvoicePurchaseBreakdown {
       if (line.invoiceId() != null) withLines.add(line.invoiceId());
       b.total = add(b.total, line.lineTotal());
       b.wet = add(b.wet, line.wetAmount());
-      if (line.wetAmount() == null) b.missingWet++;
+      String applicability = wetApplicability(line);
+      b.wetLineCount++;
+      if ("APPLICABLE".equals(applicability)) b.applicable++;
+      // shortcut: first 50 source lines per supplier; use the invoice browser for remaining
+      // evidence.
+      if (b.wetLines.size() < 50)
+        b.wetLines.add(
+            new SupplierCogs.WetLine(
+                line.invoiceId(),
+                line.invoiceNumber(),
+                line.productNameKey(),
+                applicability,
+                line.wetAmount()));
+      if (line.wetAmount() == null && "APPLICABLE".equals(applicability)) b.missingWet++;
+      if ("UNKNOWN".equals(applicability)) b.unknownApplicability++;
     }
     for (InvoiceMetadataView header : headers) {
       if (inRange(header.invoiceDate(), from, to) && !withLines.contains(header.invoiceId()))
@@ -59,19 +73,46 @@ final class InvoicePurchaseBreakdown {
                     + " invoices have no lines in this period; header totals are shown separately");
           if (b.missingWet > 0)
             notices.add(
-                "WET incomplete: "
-                    + b.missingWet
-                    + " lines have unknown WET; shown amount is a known subtotal");
+                "WET incomplete: applicable purchase lines lack a recorded amount. Inspect supplier purchase details.");
+          if (b.unknownApplicability > 0)
+            notices.add(
+                "Purchase tax applicability is unverified for unclassified lines. Inspect supplier purchase details; no missing tax amount is inferred.");
           if (id == null)
             notices.add("Supplier relationship unresolved; no number-only attribution applied");
           result.add(
               new SupplierCogs(
-                  b.name, b.total, b.wet, id, b.invoices, b.missingLines, List.copyOf(notices)));
+                  b.name,
+                  b.total,
+                  b.wet,
+                  id,
+                  b.invoices,
+                  b.missingLines,
+                  List.copyOf(notices),
+                  List.copyOf(b.wetLines),
+                  b.wetLineCount,
+                  b.applicable > 0
+                      ? "APPLICABLE"
+                      : b.unknownApplicability > 0 || b.wetLineCount == 0
+                          ? "UNKNOWN"
+                          : "NOT_APPLICABLE"));
         });
     result.sort(
         Comparator.comparing(
             SupplierCogs::lineTotal, Comparator.nullsLast(Comparator.reverseOrder())));
     return result;
+  }
+
+  /** No product-name or supplier-name inference. Unrecognized source categories remain unknown. */
+  static String wetApplicability(EnrichedInvoiceLine line) {
+    // An observed charge is retained even if the source category is absent or contradictory.
+    if (line.wetAmount() != null && line.wetAmount().signum() != 0) return "APPLICABLE";
+    String category =
+        line.category() == null ? "" : line.category().strip().toUpperCase(Locale.ROOT);
+    return switch (category) {
+      case "WINE", "RED WINE", "WHITE WINE", "SPARKLING WINE", "ROSE WINE" -> "APPLICABLE";
+      case "BEER", "SPIRITS", "FOOD", "CLEANING", "NON-ALCOHOLIC" -> "NOT_APPLICABLE";
+      default -> "UNKNOWN";
+    };
   }
 
   private static BigDecimal add(BigDecimal a, BigDecimal b) {
@@ -84,7 +125,8 @@ final class InvoicePurchaseBreakdown {
 
   private static final class Bucket {
     final String name;
-    int invoices, missingLines, missingWet;
+    int invoices, missingLines, missingWet, unknownApplicability, applicable, wetLineCount;
+    final List<SupplierCogs.WetLine> wetLines = new ArrayList<>();
     BigDecimal total, wet;
 
     Bucket(String name) {
