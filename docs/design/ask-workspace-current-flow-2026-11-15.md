@@ -6,7 +6,7 @@ Date: 2026-11-15. Research baseline supplied by the parent task: `origin/main` a
 
 ## End-to-end flow
 
-1. The app header mounts [app-header.tsx — `AppHeader`](../../frontend/components/app-shell/app-header.tsx) and [ask-goldys-drawer.tsx — `AskGoldysDrawer`](../../frontend/components/ask-goldys/ask-goldys-drawer.tsx). The drawer is visually owner-only (`isOwner`); Ctrl/Cmd-J and `goldys:open-ask` open it. Closing hides the conversation; New chat resets its local state. It is not a route-addressable analysis workspace. No stop button is exposed.
+1. The app header mounts [app-header.tsx — `AppHeader`](../../frontend/components/app-shell/app-header.tsx) and [ask-goldys-drawer.tsx — `AskGoldysDrawer`](https://github.com/stirlingwdonaldson/goldys/blob/807a4e742aa70d20d99a3ab277eda01daf61da94/frontend/components/ask-goldys/ask-goldys-drawer.tsx). The drawer is visually owner-only (`isOwner`); Ctrl/Cmd-J and `goldys:open-ask` open it. Closing hides the conversation; New chat resets its local state. It is not a route-addressable analysis workspace. No stop button is exposed.
 
 2. [use-ask-goldys.ts — `useAskGoldys`](../../frontend/components/ask-goldys/use-ask-goldys.ts) creates a client UUID per chat, sends only `{threadId,message}`, retains every local `ChatTurn` including answer payload, and rejects duplicate submits while a controller is active. Generation checks suppress stale callbacks after reset/unmount. [stream-lifecycle.ts — `registerThreadStream / stopThreadStream`](../../frontend/lib/stream-lifecycle.ts) tracks one AbortController per thread in this browser module. This is neither a cross-tab nor server concurrency lock.
 
@@ -165,7 +165,7 @@ These are existing regression suites to carry forward or adapt, not a claim they
 
 - [answer-block.test.tsx](../../frontend/components/ask-goldys/answer-block.test.tsx)
 
-- [ask-goldys-drawer.test.tsx](../../frontend/components/ask-goldys/ask-goldys-drawer.test.tsx)
+- [ask-goldys-drawer.test.tsx](https://github.com/stirlingwdonaldson/goldys/blob/807a4e742aa70d20d99a3ab277eda01daf61da94/frontend/components/ask-goldys/ask-goldys-drawer.test.tsx)
 
 - [stream.test.ts](../../frontend/components/ask-goldys/stream.test.ts)
 

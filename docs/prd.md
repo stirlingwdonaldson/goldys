@@ -43,7 +43,7 @@ thresholds and quality targets remain undecided unless separately confirmed.
 
 Out of active scope: second-pub planning and live multi-venue operation; staffing
 recommendations; independent actual-attendance tracking; service-stage/timing
-analysis; staff application access; payroll obligations, payments and settlement reporting. Safety, licence, competency and incident-control
+analysis; staff application access; payroll obligations, payroll payments and payroll settlement reporting. Safety, licence, competency and incident-control
 features remain future candidates. Customer balances, deposits, vouchers, credits
 and outstanding tabs remain undecided.
 
