@@ -15,7 +15,9 @@ Data flows raw ledger → bitemporal canonical → reconciliation → resolved p
 - Source work: read the relevant `docs/connectors/source-access.md` and
   `matching-and-identity.md` sections. Prove real sample/schema access before design;
   stop dependent work if unavailable. Parsers need measured hit rates on real samples.
-- UI work: `DESIGN.md` and the applicable design reference. Keep the visual style,
+- UI work: read `DESIGN.md` and follow its component-first workflow before writing
+  markup. Reuse or extend Goldy's components; create missing shared controls rather
+  than assembling primitives in pages. Keep the visual style,
   desktop-first owner/manager workflows, accessibility and visible missing/denied states.
 - Detailed requirements: search `docs/requirements/dispositions.md` by ID, then read
   only that source section. Source snapshots, old plans and audits never override scope.
@@ -49,7 +51,9 @@ then installed dependencies. Avoid speculative abstractions and unrelated cleanu
 These also retain the distinct Karpathy-inspired assumption/scope/verification
 principles (attribution in `docs/agents/skills.md`).
 
-Finish the whole requested behaviour with the least code. Preserve trust-boundary
+Finish the whole requested behaviour with the smallest maintainable change. Shared
+UI components needed for the current task are part of that change, even on first use;
+reducing line count does not justify bypassing them. Preserve trust-boundary
 validation, error handling, security, accessibility and data-loss protections.
 Nontrivial new logic leaves a small meaningful test or assert-based self-check.
 Comment non-obvious reasons; use `shortcut: <limit>, <when to upgrade>` for a known

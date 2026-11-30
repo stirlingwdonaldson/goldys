@@ -71,9 +71,11 @@ doesn't fit, collapse it:
   truncates the page name. The collection chip shows "3/4 runs completed" below `xl`
   and the full sentence at `xl`, with the full text in its tooltip. Ask
   Goldy's links to `/ask-goldys` and is icon-only below `lg`.
-- **Tables:** headers and cells never wrap. Use the shared `Table` primitive so
-  wide tables scroll inside their container. Keep cell metadata inline; put long
-  descriptions and source detail outside the row or in an accessible popover.
+- **Tables:** headers and cells never wrap. Use `DataTable` for record lists,
+  or a shared specialised presentation component for report matrices. Their
+  internal `Table` primitive keeps wide tables scrolling inside the container.
+  Keep cell metadata inline; put long descriptions and source detail outside the
+  row or in an accessible popover.
   Do not override the global no-wrap rule or insert forced line breaks in cells.
 - **Lists:** reconciliation rows put the source values on their own line
   below `lg` instead of wrapping inside a cell. Status pills stay short
@@ -84,8 +86,10 @@ doesn't fit, collapse it:
 
 ## Shared building blocks
 
-Use these before writing new markup. If a pattern appears twice, it belongs
-here rather than in a page file.
+Use these before writing new markup. Follow the
+[component-first workflow](../../DESIGN.md#component-first-implementation): extend
+an existing component or create the missing shared control on first use. Pages
+compose these components; they do not assemble the underlying primitives.
 
 **Styling rules.** Colours, radii, shadows and type steps come from tokens:
 `globals.css` variables and the Tailwind theme (`text-2xs`, `text-ui`,
@@ -109,6 +113,8 @@ values like `text-[13px]` or raw palette colours like `amber-700`.
 | Feedback | `useToast()`, backed by Sonner (`components/feedback/toast.tsx`) |
 | Sub-views and filters | `Tabs` (segmented) and `ToggleGroup` (`attached` for a joined control), never hand-rolled buttons |
 | Choosing between options with detail | `RadioCard` in `components/ui/radio-group.tsx` |
+| Dropdown selection | Reuse a matching feature control; otherwise create a shared labelled selector built on `components/ui/select.tsx`. Pages pass options/value/actions instead of composing trigger/content/items |
+| Dates and reporting ranges | `components/ui/date-picker.tsx` and `components/ui/time-range-selector.tsx`; extend the matching control for required behaviour |
 | Keyboard hints | `components/ui/kbd.tsx` (`Kbd`) |
 | Irreversible actions | Confirm in a `Dialog` that names the consequence |
 | Lists of records | `components/data-table/data-table.tsx` (TanStack) with the column factories in `components/data-table/columns.tsx`: `dateColumn`, `sourceColumn`, `currencyColumn`, `numberColumn`, `traceColumn` |
