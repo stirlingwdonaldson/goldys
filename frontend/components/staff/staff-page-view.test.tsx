@@ -34,7 +34,8 @@ describe("StaffPageView", () => {
   it("renders roster for everyone and labor cost for an Owner", () => {
     render(<StaffPageView seniority="OWNER" />);
     expect(screen.getByText("Rostering & hours")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Labour cost: incomplete/ })).toBeInTheDocument();
+    expect(screen.getByText("No wages recorded for this period.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /incomplete/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/owner only/i)).not.toBeInTheDocument();
   });
 
@@ -92,4 +93,24 @@ it("shows upcoming team rosters even when period totals are missing", () => {
   expect(screen.getByText("Kitchen")).toBeInTheDocument();
   expect(screen.getByText("2026-10-10 · Upcoming")).toBeInTheDocument();
   expect(screen.queryByText("Connect Tanda")).not.toBeInTheDocument();
+});
+
+it("keeps recorded figures visible when dates and ratio inputs are unavailable", () => {
+  const notice = "labour.actual_hours: Partial coverage: 8 of 30 days";
+  render(<StaffPageView seniority="OWNER" labour={loaded({ ...summary, variance: null,
+    notices: [notice, "labour.foh_percent: Ratio unavailable: missing inputs"],
+  })} />);
+  expect(screen.getByText("1,231.5 h")).toBeVisible();
+  expect(screen.getByText("$41,872.40")).toBeVisible();
+  expect(screen.getByText(/recorded subtotals, not full-period totals/)).toBeVisible();
+  expect(screen.getByText("About these figures")).toBeVisible();
+  expect(screen.getByText(notice)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /incomplete/i })).not.toBeInTheDocument();
+});
+
+it("retains request failures instead of treating them as no records", () => {
+  render(<StaffPageView seniority="OWNER" labour={loaded(null, new ApiError("UNAVAILABLE", "Source request failed"))} />);
+  expect(screen.getByText("Couldn't load labour figures")).toBeVisible();
+  expect(screen.getByText("Source request failed")).toBeVisible();
+  expect(screen.queryByText("No wages recorded for this period.")).not.toBeInTheDocument();
 });

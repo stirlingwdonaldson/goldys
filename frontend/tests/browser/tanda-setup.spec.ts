@@ -40,7 +40,7 @@ for (const width of [1440, 390]) {
         from: "2026-10-28", to: "2026-11-26", scheduledHours: 195.5, actualHours: 21,
         labourCost: 168.53, variance: null, hoursPerCover: null, labourCostPerCover: null,
         fohLabourCostPercent: null, bohLabourCostPercent: null,
-        notices: ["Recorded source observations; some days and costs are missing."],
+        notices: ["labour.actual_hours: Partial coverage: 8 of 30 days", "labour.foh_percent: Ratio unavailable: missing inputs"],
         days: ["Kitchen", "Bar", "Floor", "Bussy", "FOH Managers", "Kitchen Managers", "Admin"].map((department, i) => ({
           date: "2026-11-27", department, scheduledHours: i + 5, actualHours: null,
           scheduledCost: 200 + i * 50, actualCost: null, authoritativeSource: "TANDA", hasConflict: false,
@@ -53,6 +53,12 @@ for (const width of [1440, 390]) {
     for (const name of ["Kitchen", "Bar", "Floor", "Bussy", "FOH Managers", "Kitchen Managers", "Admin"]) {
       await expect(page.getByRole("cell", { name, exact: true })).toBeVisible();
     }
+    await expect(page.getByText("195.5 h", { exact: true })).toBeVisible();
+    await expect(page.getByText("$168.53", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /incomplete/i })).toHaveCount(0);
+    await page.getByText("About these figures", { exact: true }).click();
+    await expect(page.getByText("labour.actual_hours: Partial coverage: 8 of 30 days", { exact: true })).toBeVisible();
+    await page.getByText("About these figures", { exact: true }).click();
     await expect(page.getByText("Connect Tanda", { exact: true })).toHaveCount(0);
     await expect(page.getByText("FOH, % of sales", { exact: true })).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
