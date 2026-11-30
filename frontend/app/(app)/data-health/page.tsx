@@ -12,7 +12,7 @@ import { useToast } from "@/components/feedback/toast";
 import { useShellStatus } from "@/components/app-shell/shell-status";
 import { PageHeader } from "@/components/layout/page-header";
 import { SourceTile } from "@/components/sources/source-tile";
-import { connectorDisplayName, connectorIssue, groupConnectors, uploadTargetFor, opentableDatasetLabel, sourceIdentity, type SourceGroup } from "@/lib/sources";
+import { connectorDisplayName, connectorIssue, connectorDisplayStatus, groupConnectors, uploadTargetFor, opentableDatasetLabel, sourceIdentity, type SourceGroup } from "@/lib/sources";
 import { formatAgo, formatDateTime } from "@/lib/format";
 import { InlineError } from "@/components/states/inline-error";
 import { Section } from "@/components/layout/section";
@@ -195,7 +195,7 @@ export default function DataHealthPage() {
                 {failing} {failing === 1 ? "source needs" : "sources need"} attention
               </Badge>
             ) : (
-              <Badge variant="success">All sources healthy</Badge>
+              <Badge variant="neutral">No import errors reported</Badge>
             )
           }
           description="When each source last delivered data, and what to do when one stops."
@@ -341,6 +341,7 @@ function ConnectorCard({
   retryingInvoices: boolean;
 }) {
   const failed = group.status === "failed";
+  const notes = group.connectors.filter((c) => connectorDisplayStatus(c) === "notes");
   const isSync = onSync !== undefined;
   // Sources arrive as codes ("LIGHTSPEED"); the card is named by the source system.
   const name = sourceIdentity(group.source).label;
@@ -396,7 +397,7 @@ function ConnectorCard({
         </div>
       </div>
 
-      {group.connectors.filter((connector) => connector.failure).map((connector) => {
+      {group.connectors.filter((connector) => connector.failure && connectorDisplayStatus(connector) !== "notes").map((connector) => {
         const failure = connector.failure!;
         const issue = connectorIssue(failure.type);
         return (
@@ -414,6 +415,26 @@ function ConnectorCard({
         </Alert>
         );
       })}
+      {notes.length > 0 ? (
+        <details className="rounded-lg bg-muted/40 p-3 text-sm">
+          <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Source notes ({notes.length})
+          </summary>
+          <p className="mt-2 text-xs text-muted-foreground">Coverage and metadata limitations. These do not indicate an import failure.</p>
+          <ul className="mt-3 space-y-4">
+            {notes.map((connector) => {
+              const failure = connector.failure!;
+              const issue = connectorIssue(failure.type);
+              return <li key={connector.connectorName} className="space-y-1">
+                <p className="font-medium">{issue.title}</p>
+                <p className="text-muted-foreground">{failure.message}</p>
+                <p className="text-muted-foreground">{issue.guidance}</p>
+                <p className="text-xs text-muted-foreground">{connector.connectorName} · {formatDateTime(failure.at)} · <Link href="/logs" className="underline underline-offset-2">View run details</Link></p>
+              </li>;
+            })}
+          </ul>
+        </details>
+      ) : null}
       {!group.failure && failed ? (
         <Alert variant="destructive" className="border-0 bg-destructive-soft">
           <AlertTriangle aria-hidden="true" />

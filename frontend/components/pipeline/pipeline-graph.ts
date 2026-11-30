@@ -1,6 +1,7 @@
 import { Boxes, CheckCircle2, Database, GitMerge, Plug } from "lucide-react";
-import type { ConnectorRunStatus, ConnectorStatus, EntityDescriptor } from "@/lib/api/types";
+import type { ConnectorStatus, EntityDescriptor } from "@/lib/api/types";
 import { RESOLVED_SCREENS } from "@/lib/data-layers";
+import { connectorDisplayStatus, type ConnectorDisplayStatus } from "@/lib/sources";
 import { sourceLabel } from "@/lib/rule-logic";
 import type { ColumnGraph, FlowTone } from "@/components/flow/types";
 
@@ -21,8 +22,9 @@ export interface PipelineInput {
   ruleCount: number | null;
 }
 
-const CONNECTOR_TONE: Record<ConnectorRunStatus, FlowTone> = {
+const CONNECTOR_TONE: Record<ConnectorDisplayStatus, FlowTone> = {
   success: "ok",
+  notes: "info",
   no_new_data: "ok",
   running: "info",
   partial: "warn",
@@ -30,8 +32,9 @@ const CONNECTOR_TONE: Record<ConnectorRunStatus, FlowTone> = {
   never_run: "missing",
 };
 
-const CONNECTOR_LABEL: Record<ConnectorRunStatus, string> = {
+const CONNECTOR_LABEL: Record<ConnectorDisplayStatus, string> = {
   success: "Last run succeeded",
+  notes: "Source notes",
   no_new_data: "No new data",
   running: "Running",
   partial: "Partial run",
@@ -54,12 +57,13 @@ function count(n: number | null, one: string, many: string): string {
  */
 export function buildPipelineGraph(input: PipelineInput): ColumnGraph {
   const sources = input.connectors.map((c) => {
-    const tone = CONNECTOR_TONE[c.status];
+    const status = connectorDisplayStatus(c);
+    const tone = CONNECTOR_TONE[status];
     return {
       id: `src:${c.source}`,
       data: {
         title: sourceLabel(c.source),
-        subtitle: CONNECTOR_LABEL[c.status],
+        subtitle: CONNECTOR_LABEL[status],
         detail: c.failure?.message ?? c.connectorName,
         icon: Plug,
         tone,
@@ -123,7 +127,8 @@ export function buildPipelineGraph(input: PipelineInput): ColumnGraph {
   const edges: ColumnGraph["edges"] = [];
   for (const c of input.connectors) {
     const n = input.rawCountBySource[c.source] ?? null;
-    const tone = CONNECTOR_TONE[c.status];
+    const status = connectorDisplayStatus(c);
+    const tone = CONNECTOR_TONE[status];
     edges.push({
       source: `src:${c.source}`,
       target: "raw",

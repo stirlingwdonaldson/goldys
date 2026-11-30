@@ -27,8 +27,17 @@ for (const width of [1440, 390]) {
       return route.fulfill({ status: 503, json: { code: "UNAVAILABLE", message: "Not included in this fixture" } });
     });
     await page.goto("/data-health");
-    await expect(page.getByText("2 sources need attention", { exact: true })).toBeVisible();
-    await expect(page.getByText("Receipt metadata needs review", { exact: true })).toBeVisible();
+    await expect(page.getByText("1 source needs attention", { exact: true })).toBeVisible();
+    const lightspeed = page.getByRole("group", { name: "Lightspeed", exact: true });
+    await expect(lightspeed.getByText("Source notes", { exact: true })).toBeVisible();
+    await expect(lightspeed.getByRole("alert")).toHaveCount(0);
+    const noteTitle = lightspeed.getByText("Receipt numbers or staff names absent from this delivery", { exact: true });
+    await expect(noteTitle).not.toBeVisible();
+    await lightspeed.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(noteTitle).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(noteTitle).not.toBeVisible();
     await expect(page.getByText("Some invoices need review", { exact: true })).toBeVisible();
     await expect(page.getByText("PDF enrichment is incomplete", { exact: true })).toBeVisible();
     await expect(page.getByText(/figures.*are missing until it succeeds/i)).toHaveCount(0);
@@ -41,5 +50,10 @@ for (const width of [1440, 390]) {
     await expect(page.getByText("Some invoices need review", { exact: true })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `/tmp/goldys-ingestion-health-${width}.png`, fullPage: true });
+    await page.route("**/api/connectors", route => route.fulfill({ json: [feeds[0]] }));
+    await page.reload();
+    await expect(page.getByText("No import errors reported", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /1 of 1 latest runs completed without errors/ })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Lightspeed", exact: true }).getByRole("alert")).toHaveCount(0);
   });
 }
