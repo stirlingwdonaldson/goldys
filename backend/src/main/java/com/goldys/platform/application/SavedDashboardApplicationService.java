@@ -117,7 +117,17 @@ public class SavedDashboardApplicationService {
   }
 
   public DashboardDocument get(UserRole role, String email, UUID id) {
-    return toDocument(requireVisible(role, email, id));
+    SavedDashboard dashboard = requireVisible(role, email, id);
+    boolean editable = dashboard.createdBy().equals(email);
+    if (!editable) {
+      try {
+        permissions.require(role, RESOURCE, PermissionAction.WRITE);
+        editable = true;
+      } catch (AccessDeniedException ignored) {
+        // Read access does not imply permission to change a dashboard.
+      }
+    }
+    return toDocument(dashboard, editable);
   }
 
   @Transactional
@@ -254,7 +264,10 @@ public class SavedDashboardApplicationService {
   /** Re-runs each widget's stored queries, authorizing per metric at render time. */
   public List<RenderedWidget> render(UserRole role, String email, UUID id) {
     SavedDashboard d = requireVisible(role, email, id);
-    return d.widgets().stream().map(w -> renderWidget(role, w, d.filters())).toList();
+    return d.widgets().stream()
+        .filter(w -> !w.isText())
+        .map(w -> renderWidget(role, w, d.filters()))
+        .toList();
   }
 
   private RenderedWidget renderWidget(UserRole role, SavedWidget w, DashboardFilters filters) {
@@ -464,7 +477,16 @@ public class SavedDashboardApplicationService {
     if (input.visibility() == null) {
       throw new IllegalArgumentException("Dashboard visibility is required.");
     }
+    if (input.title().length() > 200
+        || (input.description() != null && input.description().length() > 500)) {
+      throw new IllegalArgumentException("Dashboard title or description is too long.");
+    }
+    if (input.widgets() == null || input.widgets().size() > 100) {
+      throw new IllegalArgumentException("A dashboard supports up to 100 blocks.");
+    }
+    Set<String> ids = new java.util.HashSet<>();
     for (SavedWidget w : input.widgets()) {
+      if (!ids.add(w.id())) throw new IllegalArgumentException("Block ids must be unique.");
       if (w.id() == null || w.id().isBlank()) {
         throw new IllegalArgumentException("Widget id is required.");
       }
@@ -473,6 +495,10 @@ public class SavedDashboardApplicationService {
   }
 
   private DashboardDocument toDocument(SavedDashboard d) {
+    return toDocument(d, true);
+  }
+
+  private DashboardDocument toDocument(SavedDashboard d, boolean canEdit) {
     return new DashboardDocument(
         d.id(),
         DOCUMENT_SCHEMA_VERSION,
@@ -485,7 +511,8 @@ public class SavedDashboardApplicationService {
         d.pinned(),
         d.createdBy(),
         d.createdAt(),
-        d.updatedAt());
+        d.updatedAt(),
+        canEdit);
   }
 
   private void writeRevision(SavedDashboard saved, String actorEmail) {
@@ -560,7 +587,8 @@ public class SavedDashboardApplicationService {
       boolean pinned,
       String createdBy,
       Instant createdAt,
-      Instant updatedAt) {}
+      Instant updatedAt,
+      Boolean canEdit) {}
 
   /** One widget's render outcome: a resolved spec, or the metric that denied it. */
   public record RenderedWidget(

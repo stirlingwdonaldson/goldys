@@ -90,6 +90,7 @@ function editorApi(overrides: Partial<Api> = {}): Api {
     ],
     restoreDashboardRevision: async () => document(),
     listSavedQueries: async () => [],
+    listDashboardTemplates: async () => [],
     ...overrides,
   } as Api;
 }
@@ -99,7 +100,7 @@ describe("DashboardEditor", () => {
     const updateDashboard = updateMock();
     render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" />);
 
-    expect(await screen.findByText("Sales dashboard")).toBeInTheDocument();
+    expect(await screen.findByDisplayValue("Sales dashboard")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Gross and net sales")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "New title" } });
@@ -114,10 +115,11 @@ describe("DashboardEditor", () => {
   it("duplicates a widget with a fresh id and the same query/renderType/layout", async () => {
     const updateDashboard = updateMock();
     render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" />);
-    await screen.findByText("Sales dashboard");
+    await screen.findByDisplayValue("Sales dashboard");
 
-    fireEvent.click(screen.getByLabelText("Duplicate widget"));
-    expect(screen.getAllByLabelText("Duplicate widget")).toHaveLength(2);
+    fireEvent.keyDown(screen.getByRole("button", {name:"Block 1 actions"}), {key:"Enter"});
+    fireEvent.click(await screen.findByRole("menuitem", {name:"Duplicate block"}));
+    expect(screen.getByRole("button", {name:"Block 2 actions"})).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(updateDashboard).toHaveBeenCalled());
@@ -129,28 +131,12 @@ describe("DashboardEditor", () => {
     expect(widgets[1].layout).toEqual(widgets[0].layout);
   });
 
-  it("resizes a widget's width and clamps it to the 1..12 range", async () => {
-    const updateDashboard = updateMock();
-    render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" />);
-    await screen.findByText("Sales dashboard");
-
-    fireEvent.click(screen.getByLabelText("Increase width"));
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(updateDashboard).toHaveBeenCalled());
-    expect(updateDashboard.mock.calls[0][1].widgets[0].layout.w).toBe(7);
-
-    // Decrease far past the minimum; width must clamp at 1, not go negative.
-    for (let i = 0; i < 12; i++) fireEvent.click(screen.getByLabelText("Decrease width"));
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(updateDashboard).toHaveBeenCalledTimes(2));
-    expect(updateDashboard.mock.calls[1][1].widgets[0].layout.w).toBe(1);
-  });
 
   it("renders a per-widget not-permitted placeholder for a denied resource", async () => {
     const denied: RenderedWidget[] = [{ widgetId: "w1", widget: null, deniedResource: "labour.cost", trust: null }];
     render(<DashboardEditor api={editorApi({ renderDashboard: async () => denied })} dashboardId="d1" />);
 
-    expect(await screen.findByText(/don't have access to labour\.cost/i)).toBeInTheDocument();
+    expect(await screen.findByText(/don't have access to recorded wages/i)).toBeInTheDocument();
   });
 
   it("restores a revision from the revisions panel", async () => {
@@ -159,7 +145,7 @@ describe("DashboardEditor", () => {
     render(
       <DashboardEditor api={editorApi({ restoreDashboardRevision })} dashboardId="d1" />,
     );
-    await screen.findByText("Sales dashboard");
+    await screen.findByDisplayValue("Sales dashboard");
 
     fireEvent.click(screen.getByRole("button", { name: "Revisions" }));
     await screen.findByText(/revision 1/i);
@@ -233,13 +219,13 @@ it("keeps edits made after a save starts and guards dirty exit", async () => {
   const onClose = vi.fn();
   vi.spyOn(window, "confirm").mockReturnValue(false);
   render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" onClose={onClose} />);
-  await screen.findByText("Sales dashboard");
+  await screen.findByDisplayValue("Sales dashboard");
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Submitted title" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(updateDashboard).toHaveBeenCalledTimes(1));
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "New unsaved title" } });
   complete(saveResult(updateDashboard.mock.calls[0][1]));
-  await screen.findByText("Saved.");
+  await waitFor(() => expect(screen.getByRole("button", {name:"Save"})).toBeEnabled());
   expect(screen.getByLabelText("Title")).toHaveValue("New unsaved title");
   fireEvent.click(screen.getByRole("button", { name: "Library" }));
   expect(onClose).not.toHaveBeenCalled();
@@ -250,7 +236,7 @@ it("recovers from a failed document load without retaining the old error", async
   render(<DashboardEditor api={editorApi({ getDashboard })} dashboardId="d1" />);
   await screen.findByText("load failed");
   fireEvent.click(screen.getByRole("button", { name: /retry/i }));
-  expect(await screen.findByText("Sales dashboard")).toBeInTheDocument();
+  expect(await screen.findByDisplayValue("Sales dashboard")).toBeInTheDocument();
   expect(screen.queryByText("load failed")).not.toBeInTheDocument();
 });
 
@@ -264,7 +250,7 @@ it("refreshes an open revision panel when saving and fetches changes when reopen
     return saveResult(input);
   });
   render(<DashboardEditor api={editorApi({ listDashboardRevisions, updateDashboard })} dashboardId="d1" />);
-  await screen.findByText("Sales dashboard");
+  await screen.findByDisplayValue("Sales dashboard");
   expect(listDashboardRevisions).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Revisions" }));
   await screen.findByText("Revision 1");

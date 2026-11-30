@@ -49,6 +49,36 @@ class DashboardVersioningTest {
   }
 
   @Test
+  void textBlocksRoundTripAndRestoreWithoutRunningQueries() {
+    var heading =
+        new SavedWidget(
+            "heading", "heading", List.of(), new WidgetLayout(12, 1), null, "Weekly review");
+    var note =
+        new SavedWidget(
+            "note",
+            "text",
+            List.of(),
+            new WidgetLayout(12, 1),
+            null,
+            "Purchases are not consumed cost. <script>plain text</script>");
+    var input =
+        new SavedDashboardApplicationService.DashboardInput(
+            "Review",
+            null,
+            "grid",
+            DashboardFilters.empty(),
+            Visibility.PRIVATE,
+            List.of(heading, note));
+    var created = service.create(OWNER, "a@b.com", input);
+    assertThat(service.get(OWNER, "a@b.com", created.id()).widgets())
+        .containsExactly(heading, note);
+    assertThat(service.render(OWNER, "a@b.com", created.id())).isEmpty();
+    service.update(OWNER, "a@b.com", created.id(), inputWithTitle("Changed"));
+    assertThat(service.restore(OWNER, "a@b.com", created.id(), 1).widgets())
+        .containsExactly(heading, note);
+  }
+
+  @Test
   void restoreWritesANewRevisionAndRoundTripsLocalDate() {
     var input = inputWithTitle("original");
 

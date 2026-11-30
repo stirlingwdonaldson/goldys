@@ -1,3 +1,4 @@
+import { savedWidgetSchema } from "./dashboard-schema";
 import { describe, it, expect } from "vitest";
 import { dashboardSchema, renderedWidgetsSchema } from "./dashboard-schema";
 import { demoApi } from "./demo";
@@ -22,4 +23,12 @@ describe("dashboard wire contracts", () => {
     expect(dashboardSchema.safeParse({ ...doc, schemaVersion: 99 }).success).toBe(false);
     expect(dashboardSchema.safeParse({ ...doc, widgets: [{ id: "w", renderType: "stat", queries: [], layout: { w: 0, h: 1 } }] }).success).toBe(false);
   });
+});
+
+
+it("round-trips plain text blocks and rejects queries hidden in notes", () => {
+  const note = {id:"note",renderType:"text",content:"<script>plain text</script>",queries:[],layout:{w:12,h:1}};
+  expect(savedWidgetSchema.parse(note)).toEqual(note);
+  expect(savedWidgetSchema.safeParse({...note,savedQueryId:"secret"}).success).toBe(false);
+  expect(savedWidgetSchema.safeParse({...note,renderType:"heading",content:"x".repeat(201)}).success).toBe(false);
 });

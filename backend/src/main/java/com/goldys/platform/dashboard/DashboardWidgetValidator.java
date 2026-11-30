@@ -40,6 +40,20 @@ public class DashboardWidgetValidator {
    * dimensions, throwing {@link IllegalArgumentException} on the first violation.
    */
   public void validate(SavedWidget widget) {
+    if (widget.isText()) {
+      int limit = "heading".equals(widget.renderType()) ? 200 : 5000;
+      if (widget.content() == null
+          || widget.content().length() > limit
+          || !widget.queries().isEmpty()
+          || widget.savedQueryId() != null) {
+        throw new IllegalArgumentException(
+            "Text blocks require bounded text and cannot contain queries.");
+      }
+      return;
+    }
+    if (widget.content() != null) {
+      throw new IllegalArgumentException("Only text blocks may contain text.");
+    }
     if (widget.savedQueryId() != null) {
       if (!"query".equals(widget.renderType())) {
         throw new IllegalArgumentException("A saved-query widget must render as 'query'.");

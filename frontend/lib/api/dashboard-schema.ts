@@ -7,10 +7,14 @@ export const metricQuerySchema = z.object({
   dimensions: z.array(z.string()), comparison: z.string().nullable(),
 });
 export const savedWidgetSchema = z.object({
-  id: z.string().min(1), renderType: z.enum(["stat", "time-series", "bar-chart", "table", "ranked-list", "query"]),
+  id: z.string().min(1), renderType: z.enum(["stat", "time-series", "bar-chart", "table", "ranked-list", "query", "heading", "text"]),
   queries: z.array(metricQuerySchema), layout: z.object({ w: z.number().int().min(1).max(12), h: z.number().int().positive() }),
+  content: z.string().max(5000).nullable().optional(),
   savedQueryId: z.string().nullable().optional(),
 }).superRefine((widget, ctx) => {
+  if (widget.renderType === "heading" || widget.renderType === "text") {
+    if (widget.content == null || widget.queries.length || widget.savedQueryId || (widget.renderType === "heading" && widget.content.length > 200)) ctx.addIssue({ code: "custom", path: ["content"], message: "Invalid text block" });
+  }
   if (widget.renderType === "query" && !widget.savedQueryId) ctx.addIssue({ code: "custom", path: ["savedQueryId"], message: "Query widgets require a saved query" });
 });
 export const dashboardFiltersSchema = z.object({ dateRange: rangeSchema.nullable(), comparison: z.string().nullable(), dimensions: z.array(z.string()) });
@@ -20,6 +24,7 @@ export const trustSchema = z.object({
   authoritativeSource: z.string().nullable(), resolvedAt: z.string().nullable(), lastIngestionAt: z.string().nullable(), threshold: z.iso.duration().nullable(),
 });
 export const dashboardSchema = z.object({
+  canEdit: z.boolean().nullable().optional(),
   id: z.string(), schemaVersion: z.literal(2), title: z.string(), description: z.string().nullable(), layout: z.string(),
   widgets: z.array(savedWidgetSchema), filters: dashboardFiltersSchema, visibility: z.enum(["PRIVATE", "SHARED", "ORG_WIDE"]),
   pinned: z.boolean(), createdBy: z.string(), createdAt: z.string(), updatedAt: z.string(),

@@ -182,6 +182,7 @@ class SavedDashboardControllerTest {
         pinned,
         "owner@example.com",
         Instant.EPOCH,
-        Instant.EPOCH);
+        Instant.EPOCH,
+        true);
   }
 }

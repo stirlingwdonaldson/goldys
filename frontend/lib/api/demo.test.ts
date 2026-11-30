@@ -535,3 +535,17 @@ describe("user management fixtures", () => {
     expect((await demoApi.listUsers()).some(user => user.id === created.id)).toBe(true);
   });
 });
+
+it("rolls back failed demo saves and retains restorable text revisions", async () => {
+  const created = await demoApi.saveDashboard({title:"Storage recovery",widgets:[{id:"note",renderType:"text",content:"Original note",queries:[],layout:{w:12,h:1}}]});
+  const storage = vi.spyOn(Storage.prototype,"setItem").mockImplementation(() => { throw new Error("Quota full"); });
+  await expect(demoApi.updateDashboard(created.id,{title:"Failed change",widgets:[]})).rejects.toThrow(/could not be saved/);
+  expect((await demoApi.getDashboard(created.id)).title).toBe("Storage recovery");
+  expect(await demoApi.listDashboardRevisions(created.id)).toHaveLength(1);
+  storage.mockRestore();
+  await demoApi.updateDashboard(created.id,{title:"Saved change",widgets:[]});
+  const restored = await demoApi.restoreDashboardRevision(created.id,1);
+  expect(restored.widgets[0].content).toBe("Original note");
+  await demoApi.deleteDashboard(created.id);
+  expect(localStorage.getItem("goldys-demo-dashboards-v1")).not.toContain(created.id);
+});
