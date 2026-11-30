@@ -114,7 +114,7 @@ treating an unknown value as zero.
 | **reconciled sales** | Synonym for **resolved** sales — the authoritative post-reconciliation value. `sales.gross`/`sales.net` *are* the reconciled figure. One name. |
 | **POS-only sales** | **Not a business metric.** Lightspeed's raw unreconciled figure, already surfaced on the Sales screen as per-source *provenance*. Catalogue rule: business metrics are always resolved; single-source raw figures are reconciliation provenance. |
 | **sales excluding refunds** | `sales.excluding_refunds` — **defined but deferred** (refunds not ingested; see §11). |
-| **trading-day vs calendar-day sales** | Not distinct metric IDs — a *time-semantics* parameter. Sales metrics are queried with a `Calendar ∈ {TRADING, CALENDAR}`. Receipt attribution uses the simplified 02:00 Melbourne cutoff; date-only source reports retain their supplied dates. See the time semantics below. |
+| **trading-day vs calendar-day sales** | Not distinct metric IDs — a *time-semantics* parameter. Sales metrics are queried with a `Calendar ∈ {TRADING, CALENDAR}`. Receipt attribution uses the owner-confirmed closing time plus 30 minutes in Melbourne; date-only source reports retain their supplied dates. See the time semantics below. |
 
 ## Persistent notes and version
 
@@ -125,7 +125,7 @@ today is on `sales.gross`: **"gross includes GST"**.
 
 - `sales.excluding_refunds` — refunds are not ingested, so no `MetricId` exists yet.
 - `budget` / `forecast` comparisons — no data source.
-- More detailed service-period boundaries remain undecided; the current simplified cutoff is 02:00 Australia/Melbourne for evidenced receipt instants.
+- More detailed service-period boundaries remain undecided; regular opening hours and payment grace are confirmed in [the SRS](../srs.md#venue-hours-and-sales-attribution).
 - Arbitrary department/labour dimension split — FOH/BOH are distinct metric IDs today; a free
   department dimension is a future extension, not this pass.
 - Grafana-style dashboard variables — future extension; the query/panel model accommodates it
@@ -146,9 +146,13 @@ retain their explicitly named gross-sales denominator. Standard dashboard percen
 use the same catalogue calculations as series. Missing base values yield labelled known subtotals;
 ratios with incomplete coverage are unavailable until a validated uncertainty estimate can support
 the owner's five-percentage-point allowance. No statistical confidence policy has yet been adopted.
-Sales reporting defaults to evidenced net sales. The simplified all-days trading cutoff is 02:00
-Australia/Melbourne; date-only source reports retain their supplied attribution because no close
-instant is available to shift them safely. Receipt recency is not business-evidence eligibility.
+Sales reporting defaults to evidenced net sales. Owner-confirmed regular hours use a 30-minute
+payment grace after closing, inclusive: normally 02:00 the following morning for Monday–Saturday
+and 23:30 Sunday, in Australia/Melbourne. Grace uses elapsed minutes across DST changes. Sunday
+01:30 belongs to Saturday; Monday after midnight does not belong to Sunday. See
+[venue hours and attribution](../srs.md#venue-hours-and-sales-attribution). Date-only source reports
+retain their supplied attribution because no close instant is available to shift them safely.
+Receipt recency is not business-evidence eligibility.
 
 ### Product grouping
 

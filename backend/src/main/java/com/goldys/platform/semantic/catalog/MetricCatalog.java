@@ -131,7 +131,7 @@ public class MetricCatalog {
                     DAY_WEEK_MONTH,
                     Set.of(),
                     "reconciliation.sales",
-                    "Gross includes GST. Trading policy: 02:00 Australia/Melbourne every day (simplified); date-only source reports retain supplied attribution until close-time evidence is available"),
+                    "Gross includes GST. Trading policy: Australia/Melbourne closing plus 30 minutes inclusive (Mon–Sat 01:30 next day, Sun 23:00); date-only source reports retain supplied attribution until close-time evidence is available"),
                 base(
                     MetricId.SALES_NET,
                     "Net sales",
@@ -142,7 +142,7 @@ public class MetricCatalog {
                     DAY_WEEK_MONTH,
                     Set.of(),
                     "reconciliation.sales",
-                    "Excludes evidenced GST. Trading policy: 02:00 Australia/Melbourne every day (simplified); date-only source reports cannot be reattributed without close times"),
+                    "Excludes evidenced GST. Trading policy: Australia/Melbourne closing plus 30 minutes inclusive (Mon–Sat 01:30 next day, Sun 23:00); date-only source reports cannot be reattributed without close times"),
                 base(
                     MetricId.SALES_GST,
                     "GST",
