@@ -5,6 +5,7 @@ import type {
   RecomputeStatus,
 } from "@/lib/api/types";
 import { formatDay, humanizeKey } from "@/lib/format";
+import { connectorDisplayStatus } from "@/lib/sources";
 import { sourceLabel } from "@/lib/rule-logic";
 
 /**
@@ -142,6 +143,7 @@ function decisionItems(input: WorkQueueInput): WorkItem[] {
 
 function sourceItems(input: WorkQueueInput): WorkItem[] {
   return (input.connectors ?? []).flatMap<WorkItem>((c) => {
+    if (connectorDisplayStatus(c) === "notes") return [];
     const name = sourceLabel(c.source);
     const base = { category: "source" as const, href: "/data-health", focus: focusForSource(c.source) };
     if (c.status === "failed") {
@@ -164,8 +166,8 @@ function sourceItems(input: WorkQueueInput): WorkItem[] {
           ...base,
           id: `source:${c.source}`,
           severity: "medium",
-          title: `${name} only partly loaded`,
-          detail: "The latest run skipped some records. Check Data health for what was missed.",
+          title: `${name} needs review`,
+          detail: c.failure?.message ?? "The latest run needs review. Check Data health for the processing outcome.",
           at: c.lastRunAt,
         },
       ];

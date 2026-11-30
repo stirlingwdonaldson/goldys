@@ -11,7 +11,7 @@ const config: Config = {
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
-    "./lib/sources.ts",
+    "./lib/**/*.{ts,tsx}",
   ],
   theme: {
     container: {

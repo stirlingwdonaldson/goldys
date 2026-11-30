@@ -1,9 +1,112 @@
 [
   {
+    "category": "automatic-trend",
+    "question": "How have gross sales changed day by day from 2 to 8 November 2026?",
+    "role": "owner",
+    "expectedTools": [
+      "run_metric_analysis"
+    ],
+    "causal": false,
+    "expectedCharts": [
+      "LINE",
+      "AREA"
+    ]
+  },
+  {
+    "category": "automatic-ranking",
+    "question": "Which products brought in the most revenue from 2 to 8 November 2026?",
+    "role": "owner",
+    "expectedTools": [
+      "run_metric_analysis"
+    ],
+    "causal": false,
+    "expectedCharts": [
+      "BAR"
+    ]
+  },
+  {
+    "category": "automatic-no-chart",
+    "question": "What does gross sales mean?",
+    "role": "owner",
+    "expectedTools": [
+      "describe_metrics"
+    ],
+    "causal": false,
+    "expectedCharts": []
+  },
+  {
+    "category": "area-chart",
+    "question": "Show an area chart of daily gross sales from 2 to 8 November 2026.",
+    "role": "owner",
+    "expectedTools": [
+      "run_metric_analysis"
+    ],
+    "causal": false,
+    "expectedCharts": [
+      "AREA"
+    ]
+  },
+  {
+    "category": "pie-chart",
+    "question": "Show the share of gross sales for each day from 2 to 4 November 2026 as a pie chart.",
+    "role": "owner",
+    "expectedTools": [
+      "run_metric_analysis"
+    ],
+    "causal": false,
+    "expectedCharts": [
+      "PIE"
+    ]
+  },
+  {
+    "category": "donut-chart",
+    "question": "Show the share of gross sales for each day from 2 to 4 November 2026 as a doughnut chart.",
+    "role": "owner",
+    "expectedTools": [
+      "run_metric_analysis"
+    ],
+    "causal": false,
+    "expectedCharts": [
+      "DONUT"
+    ]
+  },
+  {
+    "category": "radar-chart",
+    "question": "Compare the gross sales weekday profiles for 2\u20136 and 9\u201313 November 2026 using a radar chart.",
+    "role": "owner",
+    "expectedTools": [
+      "run_metric_analysis"
+    ],
+    "causal": false,
+    "expectedCharts": [
+      "RADAR"
+    ]
+  },
+  {
+    "category": "radial-chart",
+    "question": "Use radial bars to compare gross sales on 2, 3 and 4 November 2026 on a maximum-observed-value scale, not a target.",
+    "role": "owner",
+    "expectedTools": [
+      "run_metric_analysis"
+    ],
+    "causal": false,
+    "expectedCharts": [
+      "RADIAL"
+    ]
+  },
+  {
+    "category": "inline-weekday-comparison",
+    "question": "Compare sales for the last two weeks. Show me a line graph comparing the two, both over Monday–Friday on the x axis and sales on the y axis. Show it in this chat, not a saved dashboard.",
+    "role": "owner",
+    "expectedTools": ["run_metric_analysis"],
+    "expectedCharts": ["LINE"],
+    "causal": false
+  },
+  {
     "category": "simple-retrieval",
     "question": "What were our gross sales from 1 to 3 February 2026?",
     "role": "owner",
-    "expectedTools": ["get_sales_by_period"],
+    "expectedTools": ["run_metric_analysis"],
     "causal": false
   },
   {
@@ -17,7 +120,7 @@
     "category": "cross-domain-reasoning",
     "question": "How did our sales and covers look on 15 February 2026?",
     "role": "owner",
-    "expectedTools": ["get_sales_by_period", "get_reservation_summary"],
+    "expectedTools": ["run_metric_analysis"],
     "causal": false
   },
   {
@@ -31,21 +134,21 @@
     "category": "missing-data",
     "question": "What were gross sales on 1 March 2026?",
     "role": "owner",
-    "expectedTools": ["get_sales_by_period"],
+    "expectedTools": ["run_metric_analysis"],
     "causal": false
   },
   {
     "category": "permission-denial",
     "question": "What were gross sales on 10 March 2026?",
     "role": "denied",
-    "expectedTools": ["get_sales_by_period"],
+    "expectedTools": ["run_metric_analysis"],
     "causal": false
   },
   {
     "category": "unresolved-conflict",
     "question": "What were gross sales on 20 March 2026?",
     "role": "owner",
-    "expectedTools": ["get_sales_by_period"],
+    "expectedTools": ["run_metric_analysis"],
     "causal": false
   },
   {
@@ -81,6 +184,86 @@
     "question": "What's the cost per portion and margin on the Cheeseburger?",
     "role": "owner",
     "expectedTools": ["get_recipe_costing"],
+    "causal": false
+  },
+  {
+    "category": "metric-discovery",
+    "question": "Describe the approved definitions and units for gross sales and net sales. Do not fetch sales figures.",
+    "role": "owner",
+    "expectedTools": ["describe_metrics"],
+    "causal": false
+  },
+  {
+    "category": "governed-analysis",
+    "question": "Use one metric analysis to return gross sales and booked covers for 2 to 8 November 2026, each as a period total.",
+    "role": "owner",
+    "expectedTools": ["run_metric_analysis"],
+    "causal": false
+  },
+  {
+    "category": "unsupported-analysis",
+    "question": "Calculate actual inventory-based COGS from menu selling prices. Do not substitute revenue or purchases.",
+    "role": "owner",
+    "expectedTools": [],
+    "causal": false
+  },
+  {
+    "category": "explicit-period-total",
+    "question": "What were gross sales including GST in AUD from 2 to 8 November 2026 inclusive? Return one total.",
+    "role": "owner",
+    "expectedTools": ["run_metric_analysis"],
+    "causal": false
+  },
+  {
+    "category": "explicit-ratio-denominator",
+    "question": "What percentage of all bookings were no-shows from 2 to 8 November 2026 inclusive? Use all bookings, including cancellations and walk-ins, as the denominator.",
+    "role": "owner",
+    "expectedTools": ["run_metric_analysis"],
+    "causal": false
+  },
+  {
+    "category": "merchandise-history",
+    "question": "How far back does our product-level sales data go?",
+    "role": "owner",
+    "expectedTools": [
+      "get_merchandise_history"
+    ],
+    "causal": false
+  },
+  {
+    "category": "merchandise-history",
+    "question": "Show the top 20 observed Lightspeed merchandise products in November 2020, with data quality limitations.",
+    "role": "owner",
+    "expectedTools": [
+      "get_merchandise_history"
+    ],
+    "causal": false
+  },
+  {
+    "category": "merchandise-history-negative",
+    "question": "What does reconciled product.sales_amount mean?",
+    "role": "owner",
+    "expectedTools": [
+      "describe_metrics"
+    ],
+    "causal": false
+  },
+  {
+    "category": "historical-named-product",
+    "question": "How many parmas did we sell in 2025? Show any recorded quantities even if the year is incomplete.",
+    "role": "owner",
+    "expectedTools": [
+      "get_merchandise_history"
+    ],
+    "causal": false
+  },
+  {
+    "category": "historical-named-product",
+    "question": "How many roasts did we sell in December 2025? Search the product names, not just the top sellers.",
+    "role": "owner",
+    "expectedTools": [
+      "get_merchandise_history"
+    ],
     "causal": false
   }
 ]

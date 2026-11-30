@@ -34,7 +34,13 @@ public class CanonicalSaleItemRepair {
         .map(
             s ->
                 new Snapshot(
-                    s.id(), s.repairInput(), s.validFrom(), s.validTo(), s.saleClosedTime()))
+                    s.id(),
+                    s.repairInput(),
+                    s.validFrom(),
+                    s.validTo(),
+                    s.saleClosedTime(),
+                    s.logicalEntityId(),
+                    s.recordedAt()))
         .toList();
   }
 
@@ -65,10 +71,42 @@ public class CanonicalSaleItemRepair {
     publisher.publishEvent(new SaleItemRecorded(previous.tradingDate()));
   }
 
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void correctFinancials(
+      Snapshot expected, BigDecimal quantity, BigDecimal amount, BigDecimal tax, UUID rawId) {
+    repository.lockForWrite();
+    repository.lockSourceIdentity(expected.fact().sourceSystem(), expected.fact().receiptLineId());
+    CanonicalSaleItem previous =
+        repository
+            .lockCurrentSourceFact(expected.fact().sourceSystem(), expected.fact().receiptLineId())
+            .orElseThrow();
+    Snapshot actual =
+        new Snapshot(
+            previous.id(),
+            previous.repairInput(),
+            previous.validFrom(),
+            previous.validTo(),
+            previous.saleClosedTime(),
+            previous.logicalEntityId(),
+            previous.recordedAt());
+    if (!actual.equals(expected))
+      throw new IllegalStateException(
+          "Financial correction no longer matches the reviewed full version");
+    Instant now = Instant.now();
+    CanonicalSaleItem successor =
+        new CanonicalSaleItem(previous, quantity, amount, tax, rawId, now);
+    previous.supersede(now);
+    repository.saveAndFlush(previous);
+    repository.save(successor);
+    publisher.publishEvent(new SaleItemRecorded(previous.tradingDate()));
+  }
+
   public record Snapshot(
       UUID versionId,
       SaleItemInput fact,
       Instant validFrom,
       Instant validTo,
-      java.time.LocalTime saleClosedTime) {}
+      java.time.LocalTime saleClosedTime,
+      UUID logicalEntityId,
+      Instant recordedAt) {}
 }

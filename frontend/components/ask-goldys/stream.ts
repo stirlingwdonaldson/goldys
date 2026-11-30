@@ -71,14 +71,14 @@ export async function streamChat(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Accept: "text/event-stream",
+      Accept: "text/event-stream, application/json",
       ...(csrf ? { "X-XSRF-TOKEN": csrf } : {}),
     },
     credentials: "same-origin",
     body: JSON.stringify({ threadId, message }),
   });
 
-  if (!response.ok) {
+  if (!response.ok || response.redirected || response.type === "opaqueredirect") {
     await readApiResponse("/api/conversational/chat", response, { responseType: "void" });
     return;
   }

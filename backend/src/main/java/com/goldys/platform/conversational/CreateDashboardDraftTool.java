@@ -40,10 +40,16 @@ public class CreateDashboardDraftTool implements ReportingTool {
 
   @Override
   public String description() {
-    return "Propose a saved dashboard draft: a title, an optional description, optional "
+    return "Only use when the user explicitly asks to create, save or update a dashboard. "
+        + "A request for a chart or graph in chat is not a dashboard request; use reporting tools instead. "
+        + "Propose a saved dashboard draft: a title, an optional description, optional "
         + "dashboard-level filters, and an ordered list of widgets. Each widget names a "
         + "renderType, one or more metric queries (metric, date range, grain, dimensions, "
-        + "comparison) and a grid layout. The draft is validated but not saved.";
+        + "comparison) and a grid layout. renderType must be lowercase: stat, time-series, bar-chart, table, or ranked-list. "
+        + "A net-sales total widget example is {id:'net',renderType:'stat',layout:{w:4,h:2},"
+        + "queries:[{metric:'sales.net',range:{from:'2026-11-02',to:'2026-11-08',calendar:'TRADING'},"
+        + "grain:'TOTAL',dimensions:[]}]}. Filters use {dateRange:{from,to,calendar},dimensions:[]}. "
+        + "Omit unused optional fields instead of sending null. Use the requested dates. Never use KPI or LINE as renderType. The draft is validated but not saved.";
   }
 
   @Override
@@ -54,6 +60,19 @@ public class CreateDashboardDraftTool implements ReportingTool {
   @Override
   public ResourceKey resource() {
     return new ResourceKey("dashboards");
+  }
+
+  @Override
+  public java.util.Set<com.goldys.platform.semantic.catalog.MetricId> referencedMetrics(
+      ToolInput input) {
+    if (!(input instanceof CreateDashboardDraftInput draft)) {
+      throw new IllegalArgumentException("Expected CreateDashboardDraftInput");
+    }
+    // Draft metadata is governed too; no query executes merely to authorize the proposal.
+    return draft.widgets().stream()
+        .flatMap(widget -> widget.queries().stream())
+        .map(com.goldys.platform.semantic.catalog.MetricQuery::metric)
+        .collect(java.util.stream.Collectors.toUnmodifiableSet());
   }
 
   @Override

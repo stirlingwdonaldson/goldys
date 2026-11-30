@@ -50,41 +50,71 @@ public class MetricCatalog {
           MetricId.PRODUCT_SALES_AMOUNT,
               Set.of(MetricId.PRODUCT_SALES_QUANTITY, MetricId.PRODUCT_TOP_SELLERS));
 
-  /** The base operands each derived metric is computed from; empty for base metrics. */
-  private static final Map<MetricId, Set<MetricId>> CONSTITUENTS =
+  /** Ordered arithmetic operands shared by evaluation, trust and permission traversal. */
+  private static final Map<MetricId, DerivedFormula> FORMULAS =
       Map.ofEntries(
           Map.entry(
+              MetricId.RESERVATIONS_NO_SHOW_SHARE_ALL_BOOKINGS,
+              new DerivedFormula(
+                  DerivedFormula.Operation.RATIO,
+                  MetricId.RESERVATIONS_NO_SHOWS,
+                  MetricId.RESERVATIONS_BOOKINGS)),
+          Map.entry(
               MetricId.RESERVATIONS_NO_SHOW_RATE,
-              Set.of(MetricId.RESERVATIONS_NO_SHOWS, MetricId.RESERVATIONS_EXPECTED_BOOKINGS)),
+              new DerivedFormula(
+                  DerivedFormula.Operation.RATIO,
+                  MetricId.RESERVATIONS_NO_SHOWS,
+                  MetricId.RESERVATIONS_EXPECTED_BOOKINGS)),
           Map.entry(
               MetricId.RESERVATIONS_BOOKING_TO_COVER_CONVERSION,
-              Set.of(MetricId.RESERVATIONS_ATTENDED, MetricId.RESERVATIONS_BOOKINGS)),
+              new DerivedFormula(
+                  DerivedFormula.Operation.RATIO,
+                  MetricId.RESERVATIONS_ATTENDED,
+                  MetricId.RESERVATIONS_BOOKINGS)),
           Map.entry(
               MetricId.RESERVATIONS_AVG_PARTY_SIZE,
-              Set.of(MetricId.RESERVATIONS_COVERS, MetricId.RESERVATIONS_ATTENDED)),
+              new DerivedFormula(
+                  DerivedFormula.Operation.RATIO,
+                  MetricId.RESERVATIONS_COVERS,
+                  MetricId.RESERVATIONS_ATTENDED)),
           Map.entry(
               MetricId.SALES_AVERAGE_SPEND_PER_COVER,
-              Set.of(MetricId.SALES_GROSS, MetricId.RESERVATIONS_COVERS)),
-          Map.entry(MetricId.SALES_FOOD_SHARE, Set.of(MetricId.SALES_FOOD, MetricId.SALES_NET)),
+              new DerivedFormula(
+                  DerivedFormula.Operation.RATIO,
+                  MetricId.SALES_GROSS,
+                  MetricId.RESERVATIONS_COVERS)),
+          Map.entry(
+              MetricId.SALES_FOOD_SHARE,
+              new DerivedFormula(
+                  DerivedFormula.Operation.RATIO, MetricId.SALES_FOOD, MetricId.SALES_NET)),
           Map.entry(
               MetricId.LABOUR_HOURS_PER_COVER,
-              Set.of(MetricId.LABOUR_ACTUAL_HOURS, MetricId.RESERVATIONS_COVERS)),
+              new DerivedFormula(
+                  DerivedFormula.Operation.RATIO,
+                  MetricId.LABOUR_ACTUAL_HOURS,
+                  MetricId.RESERVATIONS_COVERS)),
           Map.entry(
               MetricId.LABOUR_COST_PER_COVER,
-              Set.of(MetricId.LABOUR_COST, MetricId.RESERVATIONS_COVERS)),
+              new DerivedFormula(
+                  DerivedFormula.Operation.RATIO,
+                  MetricId.LABOUR_COST,
+                  MetricId.RESERVATIONS_COVERS)),
           Map.entry(
               MetricId.LABOUR_HOURS_VARIANCE,
-              Set.of(MetricId.LABOUR_SCHEDULED_HOURS, MetricId.LABOUR_ACTUAL_HOURS)),
-          Map.entry(
-              MetricId.LABOUR_FOH_PERCENT, Set.of(MetricId.LABOUR_COST, MetricId.SALES_GROSS)),
-          Map.entry(
-              MetricId.LABOUR_BOH_PERCENT, Set.of(MetricId.LABOUR_COST, MetricId.SALES_GROSS)),
-          Map.entry(
-              MetricId.INVENTORY_FOOD_COST_PERCENT,
-              Set.of(MetricId.INVENTORY_PURCHASES, MetricId.SALES_GROSS)),
-          Map.entry(
-              MetricId.PRODUCT_TOP_SELLERS,
-              Set.of(MetricId.PRODUCT_SALES_AMOUNT, MetricId.PRODUCT_SALES_QUANTITY)));
+              new DerivedFormula(
+                  DerivedFormula.Operation.DIFFERENCE,
+                  MetricId.LABOUR_SCHEDULED_HOURS,
+                  MetricId.LABOUR_ACTUAL_HOURS)));
+
+  // Bespoke reads retain their explicit lineage, including the withdrawn food-cost metric.
+  private static final Map<MetricId, Set<MetricId>> SPECIAL_CONSTITUENTS =
+      Map.of(
+          MetricId.LABOUR_FOH_PERCENT, Set.of(MetricId.LABOUR_COST, MetricId.SALES_GROSS),
+          MetricId.LABOUR_BOH_PERCENT, Set.of(MetricId.LABOUR_COST, MetricId.SALES_GROSS),
+          MetricId.INVENTORY_FOOD_COST_PERCENT,
+              Set.of(MetricId.INVENTORY_PURCHASES, MetricId.SALES_GROSS),
+          MetricId.PRODUCT_TOP_SELLERS,
+              Set.of(MetricId.PRODUCT_SALES_AMOUNT, MetricId.PRODUCT_SALES_QUANTITY));
 
   private final Map<MetricId, MetricDefinition> byId;
 
@@ -171,14 +201,14 @@ public class MetricCatalog {
                 base(
                     MetricId.RESERVATIONS_ATTENDED,
                     "Attended parties",
-                    "Resolved attended",
+                    "Declared attended reservation parties, not verified individual people",
                     "attended",
                     "count",
                     "resolved_reservation_day",
                     DAY_WEEK_MONTH,
                     Set.of(Dimension.SERVICE_PERIOD),
                     "reservations.metrics",
-                    null),
+                    "Counts reservation parties, not verified people or walk-ins. A zero does not establish zero actual attendance."),
                 base(
                     MetricId.RESERVATIONS_COVERS,
                     "Attendance proxy",
@@ -189,7 +219,7 @@ public class MetricCatalog {
                     DAY_WEEK_MONTH,
                     Set.of(Dimension.SERVICE_PERIOD),
                     "reservations.metrics",
-                    null),
+                    "Attendance proxy from stated party sizes, not booked covers or verified arrivals. A zero does not establish zero actual attendance."),
                 base(
                     MetricId.RESERVATIONS_BOOKED_COVERS,
                     "Booked covers",
@@ -288,7 +318,7 @@ public class MetricCatalog {
                     DAY_WEEK_MONTH,
                     Set.of(Dimension.PRODUCT),
                     "reconciliation.sales",
-                    null),
+                    "Product amount tax basis is source-qualified; do not relabel it as net or ex-GST without tax evidence."),
                 base(
                     MetricId.PRODUCT_SALES_QUANTITY,
                     "Product sales quantity",
@@ -355,6 +385,13 @@ public class MetricCatalog {
                     Set.of(),
                     "sale-items.metrics",
                     null),
+                derived(
+                    MetricId.RESERVATIONS_NO_SHOW_SHARE_ALL_BOOKINGS,
+                    "No-shows as share of all bookings",
+                    "declared no_shows ÷ all bookings (including cancellations and walk-ins)",
+                    "%",
+                    "reservations.metrics",
+                    "Distinct from operational no-show rate, whose denominator is expected bookings"),
                 derived(
                     MetricId.RESERVATIONS_NO_SHOW_RATE,
                     "No-show rate",
@@ -454,6 +491,19 @@ public class MetricCatalog {
     return byId.keySet();
   }
 
+  /** Validates a plan before any executor reads data; shared by single and composed queries. */
+  public void validateQuery(MetricQuery query) {
+    MetricDefinition definition = definition(query.metric());
+    if (!definition.allowedGrains().contains(query.grain())) {
+      throw new IllegalArgumentException(
+          "grain " + query.grain() + " is not allowed for " + query.metric().value());
+    }
+    if (!definition.validDimensions().containsAll(query.dimensions())) {
+      throw new IllegalArgumentException(
+          "dimensions " + query.dimensions() + " are not allowed for " + query.metric().value());
+    }
+  }
+
   /** The metrics a result's provenance points to, so the model can chain a "why" question. */
   public Set<MetricId> related(MetricId id) {
     return RELATED.getOrDefault(id, Set.of());
@@ -461,7 +511,14 @@ public class MetricCatalog {
 
   /** The base operands a derived metric is computed from; empty for base metrics. */
   public Set<MetricId> constituents(MetricId id) {
-    return CONSTITUENTS.getOrDefault(id, Set.of());
+    DerivedFormula formula = formula(id);
+    return formula == null
+        ? SPECIAL_CONSTITUENTS.getOrDefault(id, Set.of())
+        : Set.of(formula.left(), formula.right());
+  }
+
+  DerivedFormula formula(MetricId id) {
+    return FORMULAS.get(id);
   }
 
   /** All permission resources contributing to a metric, including transitive operands. */

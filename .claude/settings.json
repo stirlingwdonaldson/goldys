@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path // .tool_response.filePath' | { read -r f; case \"$f\" in *backend/src/*.java) (cd backend && ./gradlew -q spotlessApply) ;; esac; } 2>/dev/null || true"
+            "command": "python3 ops/agents/format_java.py"
           }
         ]
       }

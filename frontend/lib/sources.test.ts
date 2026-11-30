@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { connectorDisplayName, groupConnectors, isLegacyCsvDrop, sourceIdentity, uploadTargetFor } from "./sources";
+import { connectorDisplayName, connectorDisplayStatus, groupConnectors, isLegacyCsvDrop, sourceIdentity, uploadTargetFor } from "./sources";
 import type { ConnectorStatus } from "@/lib/api";
 
 describe("sourceIdentity", () => {
@@ -9,6 +9,7 @@ describe("sourceIdentity", () => {
     expect(sourceIdentity("Cooking the Books").initials).toBe("CB");
     expect(sourceIdentity("opentable").label).toBe("OpenTable");
     expect(sourceIdentity("deputy").initials).toBe("DP");
+    expect(sourceIdentity("TANDA").initials).toBe("TA");
   });
   it("falls back to initials and a neutral tile for unknown sources", () => {
     const s = sourceIdentity("Square POS");
@@ -88,5 +89,35 @@ describe("groupConnectors", () => {
     ])[0];
     expect(ctb.syncable).toBe(false);
     expect(ctb.runnable).toBe(true);
+  });
+});
+
+
+describe("coverage note presentation", () => {
+  const note = connector({ source: "LIGHTSPEED", connectorName: "mapping", status: "partial", failureCount: 1,
+    failure: { type: "RECEIPT_EVIDENCE_UNVERIFIED", message: "Coverage unverified", at: "2026-11-30T00:00:00Z" } });
+
+  it("keeps qualification evidence without marking the source as failing", () => {
+    const [group] = groupConnectors([note]);
+    expect(group.status).toBe("notes");
+    expect(group.connectors[0]).toBe(note);
+    expect(note.status).toBe("partial");
+  });
+
+  it.each(["INVOICE_IDENTITY_WITHHELD", "INVOICE_REVISION_WITHHELD", "PROCESSING_CANONICALIZED_FAILED", "UNKNOWN_FAILURE", "TANDA_MAPPING_PENDING"])("keeps %s actionable", (type) => {
+    expect(connectorDisplayStatus({ ...note, failure: { ...note.failure!, type } })).toBe("partial");
+  });
+
+  it("never downgrades outright failures or multiple issues from the last message alone", () => {
+    expect(connectorDisplayStatus({ ...note, status: "failed" })).toBe("failed");
+    expect(connectorDisplayStatus({ ...note, failureCount: 2 })).toBe("partial");
+    expect(connectorDisplayStatus({ ...note, failure: null })).toBe("partial");
+    expect(connectorDisplayStatus({ ...note, status: "running" })).toBe("running");
+  });
+
+  it("keeps another failed or partial feed prominent in a mixed source", () => {
+    const failure = connector({ source: "LIGHTSPEED", connectorName: "sales", status: "failed" });
+    expect(groupConnectors([note, failure])[0].status).toBe("failed");
+    expect(groupConnectors([note, { ...failure, status: "partial" }])[0].status).toBe("partial");
   });
 });

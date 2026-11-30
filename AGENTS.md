@@ -15,7 +15,9 @@ Data flows raw ledger → bitemporal canonical → reconciliation → resolved p
 - Source work: read the relevant `docs/connectors/source-access.md` and
   `matching-and-identity.md` sections. Prove real sample/schema access before design;
   stop dependent work if unavailable. Parsers need measured hit rates on real samples.
-- UI work: `DESIGN.md` and the applicable design reference. Keep the visual style,
+- UI work: read `DESIGN.md` and follow its component-first workflow before writing
+  markup. Reuse or extend Goldy's components; create missing shared controls rather
+  than assembling primitives in pages. Keep the visual style,
   desktop-first owner/manager workflows, accessibility and visible missing/denied states.
 - Detailed requirements: search `docs/requirements/dispositions.md` by ID, then read
   only that source section. Source snapshots, old plans and audits never override scope.
@@ -36,8 +38,12 @@ and `docs/agents/domain.md`; pinned upstream provenance: `docs/agents/skills.md`
 
 Keep the six Goldy's recipes: `new-connector`, `add-domain`, `add-metric`,
 `add-reporting-tool`, `add-migration`, `frontend-api-method`. Use the matching recipe
-for those changes. Use targeted Ripwire navigation/checks where useful; generate
-large knowledge graphs only for an explicit architecture/onboarding need.
+for those changes. Project recipes and the selected planning workflow lead task
+routing. Use global specialists, including Ripwire, when requested or when they resolve a specific task
+need; avoid stacking overlapping workflows. Generate large knowledge graphs only
+for an explicit architecture/onboarding need. Codex is the primary supported host;
+Claude Code and OpenCode share these instructions. For independent review, follow
+`docs/agents.md`; reserve specialist parallel reviews for substantial or sensitive changes.
 
 ## Smallest complete change
 
@@ -49,7 +55,9 @@ then installed dependencies. Avoid speculative abstractions and unrelated cleanu
 These also retain the distinct Karpathy-inspired assumption/scope/verification
 principles (attribution in `docs/agents/skills.md`).
 
-Finish the whole requested behaviour with the least code. Preserve trust-boundary
+Finish the whole requested behaviour with the smallest maintainable change. Shared
+UI components needed for the current task are part of that change, even on first use;
+reducing line count does not justify bypassing them. Preserve trust-boundary
 validation, error handling, security, accessibility and data-loss protections.
 Nontrivial new logic leaves a small meaningful test or assert-based self-check.
 Comment non-obvious reasons; use `shortcut: <limit>, <when to upgrade>` for a known
@@ -66,7 +74,9 @@ Run Spotless on edited Java; extend architecture checks for new packages/domains
 Frontend: Bun only. Run `bun run typecheck && bun run lint && bun run test && bun run build`
 for frontend changes. Do not run build and typecheck concurrently. Every API method
 needs live and demo implementations; missing values stay missing, never zero.
-Docs/skill-only work needs link, requirement-preservation and skill-discovery checks.
+Docs/skill-only work: run `python3 ops/agents/check.py` for local links, requirement
+preservation and static skill discovery; use the behavioural checks in
+`docs/agents/skills.md` when changing workflow instructions.
 See `docs/operations/testing.md` for complete commands and CI.
 
 Flyway owns schema; Hibernate validates. Never edit applied migrations. Raw bytes,

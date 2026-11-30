@@ -1,0 +1,5 @@
+Sales Data Receipt Line ID,Sales Data Sale Closed Date,Products Product Name,Products Product Number,Site Numeric ID,Sales Data Total Ex Tax,Sales Data Total Inc Tax,Sales Data Total Tax,Sales Data Product Quantity
+90000000000001,2023-12-31,Test product 1,,96181,9.09,10,0.91,1
+90000000000002,2023-12-31,Test product 2,,96181,0,0,0,1
+90000000000003,2023-12-31,Test product 3,,96181,18.18,20,1.82,1
+90000000000004,2023-12-31,Test product 4,,96181,0,0,0,1

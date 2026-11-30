@@ -42,6 +42,31 @@ import com.tngtech.archunit.lang.ArchRule;
     packages = "com.goldys.platform",
     importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureBoundariesTest {
+  @ArchTest
+  static final ArchRule tandaRemainsAnIsolatedReadOnlyAdapter =
+      noClasses()
+          .that()
+          .resideInAPackage("..connectors.tanda..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "..api..",
+              "..application..",
+              "..reconciliation..",
+              "..reporting..",
+              "..connectors.ctb..",
+              "..connectors.opentable..",
+              "..connectors.lightspeed..");
+
+  @ArchTest
+  static final ArchRule workspaceNeverReadsSourcePersistence =
+      noClasses()
+          .that()
+          .resideInAPackage("..workspace..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "..canonical..", "..ingestion..", "..reconciliation..", "org.springframework.ai..");
 
   /** The semantic layer is a leaf: interfaces and metric records with no platform dependencies. */
   @ArchTest

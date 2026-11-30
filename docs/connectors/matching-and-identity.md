@@ -1,5 +1,9 @@
 # Matching & Identity Strategies
 
+The separately guarded [2025/2023 historical recovery](../operations/lightspeed-history-recovery.md)
+adds thirteen original hashes, missing-only insertion and fourteen reviewed financial corrections.
+Existing metadata and bitemporal history are preserved.
+
 The [bounded five-day Lightspeed repair](../operations/lightspeed-five-day-repair.md)
 uses the existing `LIGHTSPEED` receipt-line identity. Missing keys may be inserted;
 only the documented sauce quantity correction may supersede an existing version,
@@ -76,19 +80,30 @@ so a second source can be added later without re-deriving these decisions.
 
 ## Labour entry (`canonical_labour_entry`)
 
-- **Source:** `DEPUTY` (raw webhook; canonicalization deferred until the payload schema is
-  confirmed).
-- **Logical identity:** `UUID.nameUUIDFromBytes("labour:" + sourceRecordRef)`.
-- **Source identity:** `(source_system = DEPUTY, source_record_ref = Deputy shift/timesheet id)`.
-  Provisional until the first payload is observed.
-- **Matching strategy:** deterministic single source.
-- **Confidence:** n/a.
-- **Manual resolution path:** `LabourOverrideService.save(...)` sets an override for a
-  `(trading_date, department)`, replacing the computed actual hours.
+- **Source:** `TANDA` replaces Deputy. Existing historical identities are unchanged.
+- **Logical/source identity:** `tanda:schedule:<id>` and `tanda:shift:<id>`, derived
+  from verified source IDs, never names or pay-period array positions.
+- **Measures:** roster and worked observations are separate. A missing counterpart
+  does not contribute a fabricated zero. Unknown hours/cost propagate within each
+  measure. Team names remain Tanda's native names; no FOH/BOH regrouping.
+- **Refresh:** only a fully captured, validated window may atomically supersede its
+  previous observations, including entries no longer visible in that window. Source
+  corrections reproject both old and new dates. Raw evidence remains immutable.
+- **Matching strategy:** deterministic single source; repeated timesheet envelopes
+  deduplicate by shift ID and latest source update timestamp.
+- **Manual resolution:** `LabourOverrideService.save(...)` replaces actual hours for
+  `(trading_date, department)`; permissions remain unchanged.
+- **Validation/limits:** [Tanda reporting](tanda.md).
 
 ## Invoice metadata (`canonical_invoice`)
 
 - **Source:** CTB Custom Invoice Export CSV. The AJAX invoice feed remains raw-only.
+- **Invalid identity:** the observed CTB placeholder `Unknown` (case-insensitive),
+  blank or absent invoice numbers cannot establish a CSV invoice identity. The
+  invoice is held with raw evidence retained, even before a collision occurs.
+  Expected legacy supplier/line-parent ambiguities also hold only that invoice;
+  unrelated invoices in the file continue. Historical dates alone are not rejected
+  or corrected by inference. See the [recovery procedure](../operations/ingestion-recovery-2026-11-25.md).
 - **Source identity:** supplier source code (fallback `name:<normalised supplier name>` when no
   code exists), followed by `::` and invoice number. A fallback name is visible and unverified;
   no cross-supplier alias or rename is inferred from it. Different known supplier codes remain
@@ -111,12 +126,24 @@ so a second source can be added later without re-deriving these decisions.
   the signature is an export occurrence key, not a verified enduring CTB line ID.
 - Parentage is `invoice_logical_id`. A legacy ordinal line can be re-keyed only through a
   one-to-one match on its existing CSV values under an unambiguous parent. Structural successors
-  preserve logical identity, known valid time and PDF enrichment. Unknown legacy values that
-  differ from replayed source values require separately reviewed repair.
-- **Default export policy:** absent lines are retained. A known subset or identical/reordered
-  delivery is safe; changed/additional occurrences on an existing invoice are withheld explicitly
-  because complete-versus-partial and revision semantics have not been confirmed. Header/line
-  validation is atomic; a failure leaves raw bytes and a failed processing stage available.
+  preserve logical identity, known valid time and PDF enrichment. Legacy values are never filled
+  by inference; newly observed revisions must satisfy the acceptance checks below.
+- **Default export policy:** absent lines are retained. Identical, reordered and subset deliveries
+  stay idempotent. For changed occurrences, match unchanged content first, then pair a correction
+  only when stock code plus normalized product name identify exactly one unmatched old and new
+  occurrence. New occurrences are additions. The net amount of corrections/additions must agree
+  with the change in the source ex-tax invoice header; both header observations must exist.
+  This compares changes rather than assuming discounts/freight make gross line sums equal the
+  header. No source amount is adjusted to balance it.
+- The rounding allowance is half a cent per changed before/after line amount plus both header
+  amounts, capped at five cents per invoice; it is never a percentage of invoice value. A balanced
+  change is not proof of complete source population and never authorizes deleting omitted lines.
+  Corrections preserve line logical identity and historical versions, retain independent PDF
+  category/UOM enrichment and clear stale PDF monetary/tax enrichment. Replays create no versions.
+- Header/line validation is atomic per invoice. Unmatched ambiguous corrections, unknown header
+  totals and changes outside the allowance produce `INVOICE_REVISION_WITHHELD`, identified by
+  one-based invoice position. Unrelated invoices continue. The run stays PARTIAL and SFTP retains
+  the file for review/retry. Unexpected processing errors still stop the file.
 - `app.ctb-invoice-csv.complete-invoice-snapshots=true` permits authoritative replacement only
   after source completeness is confirmed. It defaults false. Tests that exercise replacement
   declare that policy for their fixtures; it is not a production policy.
@@ -156,7 +183,7 @@ so a second source can be added later without re-deriving these decisions.
   `(source_system, source_record_ref)`.
 - **Confidence:** n/a (single source).
 - **Manual resolution path:** not wired.
-- Fresh detail pages are captured raw-first, with stable parent references. Changed totals, short pages, repeated identities and page limits fail the affected stocktake rather than publishing partial new counts. Exact repetitions across pages do not prove completeness: the 3–4 November audit found seven source populations whose advertised totals exceed the unique rows returned even by a single large response. They remain held; duplicates are never used to satisfy the advertised population. Counts retain source units and values; separate stocktakes are not summed into a current balance. Removal of a previously observed source line is not inferred from absence; count completeness remains qualified.
+- Fresh detail pages are captured raw-first, with stable parent references. Delivery checks compare advertised totals with all returned occurrences before deduplication. Within one stocktake capture, repeated `id` values are accepted only when their original UTF-8 JSON entry text is byte-for-byte identical (including unmapped fields); the first occurrence supplies canonical lineage and is published once. Different contents for the same identity, changed totals, short pages and page limits fail the affected stocktake before new counts are published. The 15 November 2026 owner-approved policy treats exact source repetitions as harmless delivery duplicates, not evidence that CTB promises a unique population. This supersedes the conservative hold recorded in the 3–4 November audit; it does not certify source completeness or header/detail value agreement. Counts retain source units and values; separate stocktakes are not summed into a current balance. Removal of a previously observed source line is not inferred from absence; count completeness remains qualified.
 
 ## Wastage (`canonical_wastage`)
 
@@ -241,6 +268,7 @@ retry safe. No historical repair or production replay is run by this code change
 - **Matching strategy:** deterministic single source; no cross-source matching.
 - **Confidence:** n/a (single source).
 - **Manual resolution path:** not yet wired.
+- **Report validation:** repeated sale/type/register/created-date keys in one delivery are held with `UNSAFE_PAYMENT_GRAIN` before any canonical writes, including identical rows. Null type/register codes normalize to empty strings as in canonical identity. Amount is already grouped; payment_count is not a multiplier. See [comparison and release behavior](../operations/sales-payment-comparison.md).
 
 ## Deleted sale (`canonical_deleted_sale`)
 

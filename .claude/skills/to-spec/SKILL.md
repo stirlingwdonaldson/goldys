@@ -11,7 +11,7 @@ Goldy’s integration: follow `docs/agents/skills.md`; use the host skill loader
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Read `docs/agents/issue-tracker.md` for the configured tracker, labels and publication authorization. If it is unavailable, prepare the brief in the conversation and report the missing configuration before publishing.
 
 ## Process
 
@@ -19,7 +19,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-Check with the user that these seams match their expectations.
+Use established test seams without another confirmation. Ask only if a material unresolved decision changes the behaviour or acceptance criteria; otherwise record consequential assumptions in the brief.
 
 3. Write the spec using the template below, then publish it to the project issue tracker. Label bounded implementation work `ready-for-agent`; unresolved human decisions are `ready-for-human`. Link the authoritative repo PRD/SRS rather than copying them.
 

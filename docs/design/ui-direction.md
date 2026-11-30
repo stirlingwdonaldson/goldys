@@ -70,10 +70,12 @@ doesn't fit, collapse it:
 - **Header:** the breadcrumb drops the section crumb below `md` and
   truncates the page name. The collection chip shows "3/4 runs completed" below `xl`
   and the full sentence at `xl`, with the full text in its tooltip. Ask
-  Goldy's is icon-only below `lg`.
-- **Tables:** headers and cells never wrap. Use the shared `Table` primitive so
-  wide tables scroll inside their container. Keep cell metadata inline; put long
-  descriptions and source detail outside the row or in an accessible popover.
+  Goldy's links to `/ask-goldys` and is icon-only below `lg`.
+- **Tables:** headers and cells never wrap. Use `DataTable` for record lists,
+  or a shared specialised presentation component for report matrices. Their
+  internal `Table` primitive keeps wide tables scrolling inside the container.
+  Keep cell metadata inline; put long descriptions and source detail outside the
+  row or in an accessible popover.
   Do not override the global no-wrap rule or insert forced line breaks in cells.
 - **Lists:** reconciliation rows put the source values on their own line
   below `lg` instead of wrapping inside a cell. Status pills stay short
@@ -84,8 +86,10 @@ doesn't fit, collapse it:
 
 ## Shared building blocks
 
-Use these before writing new markup. If a pattern appears twice, it belongs
-here rather than in a page file.
+Use these before writing new markup. Follow the
+[component-first workflow](../../DESIGN.md#component-first-implementation): extend
+an existing component or create the missing shared control on first use. Pages
+compose these components; they do not assemble the underlying primitives.
 
 **Styling rules.** Colours, radii, shadows and type steps come from tokens:
 `globals.css` variables and the Tailwind theme (`text-2xs`, `text-ui`,
@@ -109,6 +113,8 @@ values like `text-[13px]` or raw palette colours like `amber-700`.
 | Feedback | `useToast()`, backed by Sonner (`components/feedback/toast.tsx`) |
 | Sub-views and filters | `Tabs` (segmented) and `ToggleGroup` (`attached` for a joined control), never hand-rolled buttons |
 | Choosing between options with detail | `RadioCard` in `components/ui/radio-group.tsx` |
+| Dropdown selection | Reuse a matching feature control; otherwise create a shared labelled selector built on `components/ui/select.tsx`. Pages pass options/value/actions instead of composing trigger/content/items |
+| Dates and reporting ranges | `components/ui/date-picker.tsx` and `components/ui/time-range-selector.tsx`; extend the matching control for required behaviour |
 | Keyboard hints | `components/ui/kbd.tsx` (`Kbd`) |
 | Irreversible actions | Confirm in a `Dialog` that names the consequence |
 | Lists of records | `components/data-table/data-table.tsx` (TanStack) with the column factories in `components/data-table/columns.tsx`: `dateColumn`, `sourceColumn`, `currencyColumn`, `numberColumn`, `traceColumn` |
@@ -139,6 +145,42 @@ values like `text-[13px]` or raw palette colours like `amber-700`.
 - **H10:** Metric definitions are a hover away, and Ask Goldy's is in the
   header and ⌘K.
 
+## Ask Goldy's
+
+Ask Goldy's lives at `/ask-goldys`, reached from the sidebar, header, command
+palette or ⌘J. The page uses a viewport-height conversation with a centred
+`max-w-3xl` reading column and bottom composer, built from shadcn controls and
+MessageScroller. User messages use muted bubbles; answers and their evidence
+stay on the page surface. Enter sends; Shift+Enter inserts a newline.
+
+The Pi feature flags still choose the workspace or legacy chat. Pi investigations
+remain URL-selected with `?investigation=<id>`, with saved investigations behind
+a Collapsible and New chat starting a fresh question. Leaving the page never
+stops server work. Legacy transcripts remain under Conversations. Owner-only
+access and visible denied, missing-data and uncertain-delivery states remain.
+The composer uses one round send/stop control: empty while working shows Stop;
+typing a follow-up restores Send. Empty Enter never stops work. Waiting and running
+states use staggered dots with reduced-motion support. Recorded providers have local
+brand marks and model labels; unknown historical providers remain explicitly unknown.
+Investigation history shows the saved question, date and state. Owner-authorised
+archive recovery is read-only and offers a new-chat action; files and model-context
+reuse keep their existing access checks.
+
+Answers use a shared CommonMark/GFM renderer with fixed typography, scrollable tables
+and code blocks. Raw HTML and remote images are inert; clickable public citations
+retain the approved HTTPS government-domain policy. Long responses show a bounded
+plain-text preview with a keyboard-accessible “Read full answer” disclosure; expansion
+retains the complete response. Intermediate updates and reporting evidence sit under
+“Investigation activity” for each user exchange. Explicit supporting charts from metric analysis appear directly below the answer;
+multiple charts can accompany an answer when units differ. Without these, the latest
+legacy line/bar chart remains visible. Earlier exploratory results stay in activity.
+Multi-series line charts show a persistent date/series legend and expandable data table. Reporting qualifications, missing
+periods and trust indicators sit in a separate, initially collapsed “Data notes”
+disclosure per exchange, including full provenance. Dashboard save actions remain visible
+when a dashboard is explicitly requested; a graph request uses reporting charts in chat.
+The worker leads with a brief conclusion including material limitations; disclosure
+also bounds older or unexpectedly verbose responses without relying on that prompt.
+
 ## Not yet done (needs backend or a decision)
 
 - **Undo on overrides.** There is no endpoint to remove or supersede an
@@ -152,9 +194,19 @@ values like `text-[13px]` or raw palette colours like `amber-700`.
 - **Global period picker** ("Last 7 days vs prior"). It needs reporting
   endpoints that take a period.
 
-The Settings switch “Show incomplete data notices” controls explanatory cards
-about missing inputs and partial coverage. It defaults off and persists in browser
-storage; other qualification cards remain visible. This is an intentional user
-preference, restored after the UX audit removed it. Home labels booking-size attendance as a proxy and
+The Settings switch “Show incomplete data” defaults off and persists in browser
+storage. Affected incomplete results and expanded explanations sit behind a named
+issue control; hover or focus gives a summary, and activation opens URL-backed
+Sheet evidence with reporting scope and available recovery actions. Complete
+observations and unrelated tax/identity/filter warnings stay visible. Permission
+denial keeps its own explicit state. Enabling the preference shows qualified
+incomplete observations inline as well. Home labels booking-size attendance as a proxy and
 invoice purchases separately from consumed cost. A zero reconciliation count does
 not establish verified or complete evidence.
+
+Ask Goldy's considers a visual for every answer and selects among the shadcn/Recharts
+line, area, bar, pie (including doughnut), radar and radial families. It keeps prose-only,
+single-value and unavailable answers uncharted. Charts use the shared card, colour,
+formatting and disclosure patterns; marks are deterministic, legends persist and exact
+values remain available in “View chart data”. Missing points are gaps, not zero. Radial
+scales explicitly describe their observed maximum rather than implying progress to a target.

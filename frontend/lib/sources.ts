@@ -14,6 +14,7 @@ export interface SourceIdentity {
 }
 
 const KNOWN: { match: RegExp; identity: SourceIdentity }[] = [
+  { match: /tanda/i, identity: { label: "Tanda", initials: "TA", className: "bg-source-deputy-soft text-source-deputy" } },
   {
     match: /lightspeed|kounta/i,
     identity: { label: "Lightspeed", initials: "LS", className: "bg-source-lightspeed-soft text-source-lightspeed" },
@@ -98,25 +99,65 @@ export function opentableDatasetLabel(connectorName: string): string {
 }
 
 /** How bad a run status is, for aggregating several connectors under one source. */
-const STATUS_SEVERITY: Record<ConnectorRunStatus, number> = {
+export type ConnectorDisplayStatus = ConnectorRunStatus | "notes";
+
+/** Only known, solitary coverage qualifications are informational; unknown/mixed failures stay visible. */
+export function connectorDisplayStatus(c: ConnectorStatus): ConnectorDisplayStatus {
+  if (c.status === "partial" && c.failureCount === 1 &&
+      (c.failure?.type === "RECEIPT_EVIDENCE_UNVERIFIED" || c.failure?.type === "SALE_ITEM_METADATA_UNOBSERVED")) {
+    return "notes";
+  }
+  return c.status;
+}
+
+const STATUS_SEVERITY: Record<ConnectorDisplayStatus, number> = {
   success: 0,
-  no_new_data: 1,
-  never_run: 1,
-  running: 2,
-  partial: 3,
-  failed: 4,
+  notes: 1,
+  no_new_data: 2,
+  never_run: 2,
+  running: 3,
+  partial: 4,
+  failed: 5,
 };
 
 /** Connectors grouped under one source system, with an aggregate status. */
 export interface SourceGroup {
   source: string;
   connectors: ConnectorStatus[];
-  status: ConnectorRunStatus;
+  status: ConnectorDisplayStatus;
   lastRunAt: string | null;
   failureCount: number;
   failure: ConnectorStatus["failure"];
   runnable: boolean;
   syncable: boolean;
+}
+
+/** A qualification is not proof that processing failed or that financial rows are absent. */
+export function connectorIssue(type: string): { title: string; guidance: string; qualification: boolean } {
+  switch (type) {
+    case "TANDA_MAPPING_PENDING":
+      return { title: "Tanda reporting awaits validation", qualification: true, guidance: "Source evidence is retained. Validate shift identity, breaks, costs and team mappings before publishing labour figures." };
+    case "TANDA_NOT_CONFIGURED":
+    case "TANDA_TOKEN_FILE":
+      return { title: "Connect Tanda", qualification: false, guidance: "Use the hidden token prompt in ops/tanda-token.py, configure TANDA_TOKEN_FILE, then run Tanda again." };
+    case "SALE_ITEM_METADATA_UNOBSERVED":
+      return { title: "Receipt numbers or staff names absent from this delivery", qualification: true,
+        guidance: "Sales can still be imported. Previously stored metadata and separate receipt mappings may supply these fields." };
+    case "RECEIPT_EVIDENCE_UNVERIFIED":
+      return { title: "Receipt coverage is unverified", qualification: true,
+        guidance: "The delivery does not establish complete receipt coverage. This is a coverage limitation, not an import failure; retrying unchanged data will not verify it." };
+    case "INVOICE_IDENTITY_WITHHELD":
+    case "INVOICE_REVISION_WITHHELD":
+      return { title: "Some invoices need review", qualification: false,
+        guidance: "The export is retained. Review the held invoices, then retry the invoice files. Other invoices can still be processed." };
+    case "PDF_ENRICHMENT_INCOMPLETE":
+    case "PROCESSING_ENRICHED_FAILED":
+      return { title: "PDF enrichment is incomplete", qualification: false,
+        guidance: "The PDF is retained. Review invoice flags and model access before retrying. This does not establish that the invoice itself is missing." };
+    default:
+      return { title: "Processing needs attention", qualification: false,
+        guidance: "Review the run details before retrying. This status alone does not establish which figures are missing." };
+  }
 }
 
 /**
@@ -136,8 +177,11 @@ export function groupConnectors(connectors: ConnectorStatus[]): SourceGroup[] {
   return [...bySource.entries()].map(([, members]) => ({
     source: members[0].source,
     connectors: members,
-    status: members.reduce<ConnectorRunStatus>(
-      (worst, m) => (STATUS_SEVERITY[m.status] > STATUS_SEVERITY[worst] ? m.status : worst),
+    status: members.reduce<ConnectorDisplayStatus>(
+      (worst, m) => {
+        const status = connectorDisplayStatus(m);
+        return STATUS_SEVERITY[status] > STATUS_SEVERITY[worst] ? status : worst;
+      },
       "success",
     ),
     lastRunAt: members.reduce<string | null>((latest, m) => {

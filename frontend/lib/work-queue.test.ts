@@ -93,3 +93,15 @@ describe("defaultFocus", () => {
     expect(defaultFocus(null)).toBe("venue");
   });
 });
+
+
+it("does not claim coverage notes skipped records, while retaining genuine holds", () => {
+  const items = buildWorkQueue({ ...empty, connectors: [
+    { source: "LIGHTSPEED", connectorName: "mapping", status: "partial", failureCount: 1, lastRunAt: null, runnable: false,
+      failure: { type: "RECEIPT_EVIDENCE_UNVERIFIED", message: "Coverage unverified", at: "2026-11-30T00:00:00Z" } },
+    { source: "CTB", connectorName: "invoices", status: "partial", failureCount: 1, lastRunAt: null, runnable: true,
+      failure: { type: "INVOICE_IDENTITY_WITHHELD", message: "Invoice identity needs review", at: "2026-11-30T00:00:00Z" } },
+  ] });
+  expect(items).toHaveLength(1);
+  expect(items[0].detail).toBe("Invoice identity needs review");
+});

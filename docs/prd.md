@@ -27,7 +27,7 @@ remain in external systems. Architectural safeguards remain in
 | Replenishment | Warn about shortages before the next delivery and suggest explainable quantities for human review; never place orders. |
 | Cost and profit | Distinguish purchases, theoretical recipe costs, actual inventory-based COGS, gross margin and operating profit. Prime cost requires validated actual COGS and labour cost on comparable bases. Publish each only with supported meaning and inputs. |
 | Supplier oversight | Explain orders, deliveries, invoices and credits; show payment status where evidence supports it. |
-| Labour | Roster, hours and cost analysis. Wages and full employment cost are separate. Weekly-report inclusion awaits reliable data and validated meaning. |
+| Labour | Tanda is the workforce source, replacing Deputy (owner direction, 26 November 2026). Roster, hours and cost analysis. Wages and full employment cost are separate. Weekly-report inclusion awaits reliable data and validated meaning. |
 | Reservations | Bookings and recorded reservation outcomes; booked party size is not independently verified attendance. |
 | Reviews | Ratings, full text, themes and sentiment, traceable to source reviews. |
 | Business interaction | Existing Ask Goldy's and saved-dashboard capabilities remain; reusable reports and operational workflows build on governed data rather than creating a second calculation path. |
@@ -43,7 +43,7 @@ thresholds and quality targets remain undecided unless separately confirmed.
 
 Out of active scope: second-pub planning and live multi-venue operation; staffing
 recommendations; independent actual-attendance tracking; service-stage/timing
-analysis; staff application access; payroll obligations, payments and settlement reporting. Safety, licence, competency and incident-control
+analysis; staff application access; payroll obligations, payroll payments and payroll settlement reporting. Safety, licence, competency and incident-control
 features remain future candidates. Customer balances, deposits, vouchers, credits
 and outstanding tabs remain undecided.
 

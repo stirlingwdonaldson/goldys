@@ -51,11 +51,9 @@ working; resolve at most one non-research ticket per session. Grilling requires
 the human; do not answer on their behalf. On resolution, comment, close and add a
 short named link to Decisions so far; graduate newly sharp questions and blockers.
 
-Until the documentation PR is merged, use `codex/docs-skills-reconciliation` and
-the map's pinned published commit/reference links. Start in a checkout of that
-branch; refresh skill discovery or restart the host if the skills do not appear.
-If the baseline cannot be fetched, stop dependent work rather than substituting
-the older main-branch PRD. After merge, fresh sessions on updated main inherit it.
+Use a separate task worktree based on updated `origin/main`; the documentation and
+skills reconciliation was merged in PR #251 on 4 November 2026. Refresh host skill
+discovery after changing checkouts.
 
 ```bash
 gh api --paginate repos/stirlingwdonaldson/goldys/issues/249/sub_issues --jq '.[] | if .issue_dependencies_summary.blocked_by == null then error("Dependency summary unavailable; inspect native blockers") else select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | {number, title, type: [.labels[].name | select(startswith("wayfinder:"))][0]} end'

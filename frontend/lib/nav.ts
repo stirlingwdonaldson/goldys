@@ -56,6 +56,7 @@ export const NAV_GROUPS: NavGroup[] = [
         keywords: ["inbox", "tasks", "alerts", "attention", "to do", "queue"],
       },
       { title: "Reconciliation", href: "/reconciliation", icon: Scale, keywords: ["conflicts", "exceptions", "overrides", "decisions"] },
+      { title: "Ask Goldy’s", href: "/ask-goldys", icon: MessagesSquare, keywords: ["ask", "chat", "investigations"] },
       { title: "Conversations", href: "/conversations", icon: MessagesSquare, keywords: ["ask", "chat", "threads"] },
     ],
   },
@@ -66,7 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { title: "Kitchen", href: "/kitchen", icon: ChefHat, keywords: ["food cost", "stock", "invoices", "suppliers"] },
       { title: "Invoices", href: "/invoices", icon: ReceiptText, keywords: ["supplier invoices", "pdf", "purchases", "documents"] },
       { title: "Products", href: "/products", icon: Package, keywords: ["catalogue", "categories", "classification", "menu"] },
-      { title: "Staff & labour", href: "/staff", icon: Users, keywords: ["roster", "wages", "deputy"] },
+      { title: "Staff & labour", href: "/staff", icon: Users, keywords: ["roster", "wages", "tanda"] },
     ],
   },
   {

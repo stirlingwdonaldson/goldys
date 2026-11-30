@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { connectorDisplayStatus } from "@/lib/sources";
 import { cn } from "@/lib/utils";
 import { formatRecentTime } from "@/lib/format";
 import { StatusDot } from "@/components/ui/status-dot";
@@ -13,9 +14,9 @@ export function FreshnessChip() {
 
   const failing = connectors.filter(isFailing).length;
   const completed = connectors.filter((c) =>
-    c.lastRunAt != null && (c.status === "success" || c.status === "no_new_data")
+    c.lastRunAt != null && (c.status === "success" || c.status === "no_new_data" || connectorDisplayStatus(c) === "notes")
   ).length;
-  const statuses = connectors.map((c) => `${c.source}: ${c.status.replaceAll("_", " ")}`).join("; ");
+  const statuses = connectors.map((c) => `${c.source}: ${connectorDisplayStatus(c).replaceAll("_", " ")}`).join("; ");
   const latest = connectors
     .map((c) => c.lastRunAt)
     .filter((t): t is string => t != null)

@@ -12,11 +12,12 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { AskGoldysDrawer } from "@/components/ask-goldys/ask-goldys-drawer";
+import { AskGoldysLink } from "@/components/ask-goldys/ask-goldys-link";
 import { findNav } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "./current-user-provider";
 import { FreshnessChip } from "./freshness-chip";
+
 
 export function AppHeader() {
   const { user } = useCurrentUser();
@@ -56,7 +57,7 @@ export function AppHeader() {
       </Breadcrumb>
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <FreshnessChip />
-        <AskGoldysDrawer seniority={user?.seniority} />
+        <AskGoldysLink seniority={user?.seniority} />
       </div>
     </header>
   );

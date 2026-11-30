@@ -1,6 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
 import { demoApi } from "./demo";
 
+it("retrying invoice files does not invent successful connector recovery", async () => {
+  const before = structuredClone(await demoApi.listConnectorStatuses());
+  await demoApi.retryInvoiceFiles();
+  expect(await demoApi.listConnectorStatuses()).toEqual(before);
+});
+
 describe("demoApi sales-detail lists", () => {
   it("filters payments by payment type", async () => {
     const page = await demoApi.listPayments({ paymentType: "Tyro" }, 0, 20);
@@ -186,7 +192,7 @@ describe("demoApi platform map", () => {
     const tones = Object.fromEntries(
       map.nodes.filter((n) => n.kind === "source").map((n) => [n.id, n.tone]),
     );
-    expect(tones).toMatchObject({ "source:CTB": "fail", "source:OPENTABLE": "warn", "source:DEPUTY": "missing" });
+    expect(tones).toMatchObject({ "source:CTB": "fail", "source:OPENTABLE": "warn", "source:TANDA": "missing" });
     const ids = new Set(map.nodes.map((n) => n.id));
     expect(ids.size).toBe(map.nodes.length);
     for (const e of map.edges) {
@@ -470,6 +476,13 @@ describe("qualified invoice demo identity", () => {
 });
 
 describe("demo dashboard qualifications", () => {
+  it("does not warn for observed dates or claim verified source completeness", async () => {
+    const result = await demoApi.getSalesTrend("2026-10-01", "2026-10-03");
+    expect(result.notices).toEqual([]);
+    expect(result.provenance.coverage?.expectedTradingPopulationKnown).toBe(false);
+    expect(result.points[0].total).toBe(0);
+  });
+
   it("keeps the requested sales grid, explicit zero, unresolved and absent amounts", async () => {
     const result = await demoApi.getSalesTrend("2026-10-01", "2026-10-06");
     expect(result.points).toHaveLength(6);

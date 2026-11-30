@@ -5,7 +5,9 @@ Entry point for design tools and agents. The approved, authoritative design docs
 - [`docs/design/ui-direction.md`](docs/design/ui-direction.md): visual direction, tokens,
   responsive rules, shared building blocks. Tokens live in `frontend/app/globals.css`.
 - [`docs/design/design-system.md`](docs/design/design-system.md): principles, screen
-  inventory, reconciliation / data-table / node-graph interaction patterns.
+  inventory, reconciliation / data-table / node-graph interaction patterns. For
+  dashboard and admin explanations, edits or drill-ins, use its
+  [information hints, actions and detail panels](docs/design/design-system.md#information-hints-actions-and-detail-panels).
 
 Read both before changing UI. Refinement preserves this direction; replacing it needs an
 approved spec first.
@@ -23,7 +25,42 @@ approved spec first.
 - **Status vs identity colours.** Status pills (`success`, `conflict`, `missing`,
   `info`, `failed`) carry state; source tiles (Lightspeed violet, CTB teal, OpenTable
   magenta, Deputy blue) carry identity only. Conflicts are orange, never gold.
-- **Desktop-first, light mode only**, shadcn/ui primitives, Geist type, `tabular-nums` on
-  every figure, en-AU formatting via `frontend/lib/format.ts`.
+- **Desktop-first, light mode only**, Goldy's components built on shadcn/ui and Radix,
+  Geist type, `tabular-nums` on every figure, en-AU formatting via
+  `frontend/lib/format.ts`.
 - **Detail opens in a right-hand Sheet** with its state in the URL, not a page swap.
 - Platform: `web` only.
+
+## Component-first implementation
+
+For every frontend change, including small fixes and API-driven screens:
+
+1. Inspect the [shared building blocks](docs/design/ui-direction.md#shared-building-blocks)
+   and search `frontend/components/` for the interaction before writing JSX. Read
+   the closest component and its callers to understand its supported states.
+2. Compose screens from Goldy's components for tables, dropdowns, filters, forms,
+   dates, actions, feedback and detail panels. Reuse the existing component; extend
+   its API when the required behaviour is missing. Basic shared controls such as
+   `Button` and `Input` may be used directly when they fully express the interaction.
+3. If no suitable component exists, build a named component in
+   `frontend/components/` as part of the task, then consume it from the screen.
+   Put domain-specific compositions in the corresponding feature folder and
+   general controls with the shared components. First use is enough: do not wait
+   for a second screen to establish consistent styling, labels and states.
+4. Keep shadcn/Radix and semantic HTML as implementation foundations inside those
+   components. Pages supply data, actions and layout; they do not rebuild table
+   mechanics, select trigger/content/item markup, or bespoke native form controls.
+   Custom means Goldy's presentation and behaviour, with established keyboard,
+   focus and accessibility handling preserved. Avoid empty wrappers that merely
+   rename a primitive without owning a meaningful UI contract.
+5. Before finishing, identify which components were reused, extended or added.
+   Check the changed screen for duplicated controls and raw `<table>`/`<select>`
+   markup. Verify keyboard/focus behaviour, narrow-width overflow and relevant
+   loading, empty, missing, failed and denied states. Explain any necessary
+   exception with its concrete limitation; fewer lines is not an exception.
+
+A reusable record list uses `DataTable` and its column factories. A specialised
+report matrix may need its own shared presentation component built on `Table`;
+it does not need artificial sorting or paging. A dropdown should expose its
+options, value, label and change handler through a Goldy's control, with the
+primitive composition owned there. Keep new APIs limited to the current need.

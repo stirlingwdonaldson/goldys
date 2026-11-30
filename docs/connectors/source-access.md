@@ -1,5 +1,9 @@
 # Source Access & Ingestion Paths
 
+The separately guarded [2025/2023 historical recovery](../operations/lightspeed-history-recovery.md)
+adds thirteen original hashes, missing-only insertion and fourteen reviewed financial corrections.
+Existing metadata and bitemporal history are preserved.
+
 The explicit five-file Lightspeed historical repair is documented in
 [`../operations/lightspeed-five-day-repair.md`](../operations/lightspeed-five-day-repair.md).
 Its authenticated preview/apply routes are separate from scheduled webhooks; they
@@ -19,7 +23,7 @@ read-only: the platform never writes back to a source system (per
 | Lightspeed (O-Series / Kounta) | Back office is server-rendered (no usable public API on this plan); Lightspeed Insights (Looker) can email/webhook scheduled reports | Email + password form (back office) | Scheduled Insights reports pushed to `POST /api/ingest/lightspeed`, `/lightspeed-products`, `/lightspeed-zreport`, `/lightspeed-payments`, `/lightspeed-deleted-sales`, `/lightspeed-sale-items` (token-gated webhooks). The back-office CSV scrape below is the documented fallback |
 | Cooking the Books (CTB) | Authenticated internal AJAX endpoints (ASP.NET MVC + ExtJS; no public API) | `POST /Account/Login` → session cookie | `CtbConnector` pull (daily 4am + "run now"), Custom Invoice Export CSV + invoice PDFs via the SFTP drop (`CtbSftpPull`), or CSV upload to `POST /api/ingest/ctb-invoices` |
 | OpenTable | GuestCenter only; partner-gated API. GuestCenter's own JSON endpoints back its reports | Human sign-in (GuestCenter → Okta → password + hCaptcha) in a live view of the VM's browser | Assisted session (primary): owner signs in from Data health, then the backend pulls reservations, reviews and menu items from the JSON endpoints (off unless `OPENTABLE_API_ENABLED`). Fallback: rich CSV exports posted to `POST /api/ingest/opentable-reservations`, `/opentable-reviews`, or `/opentable-menu-items` (token-gated webhooks, or in-app multipart upload); the thin `POST /api/ingest/opentable` is deprecated (raw-only). See [`opentable.md`](opentable.md) |
-| Deputy | Self-serve OAuth REST API + webhooks | OAuth client (owner-registered) | Webhook to `POST /api/ingest/deputy`, raw-ledger only until the payload schema is confirmed |
+| Tanda | Official v2 REST API; public OpenAPI verified 26 November 2026 | Personal bearer token in a private mounted file | GET-only `tanda-api` capture; validated rosters/worked shifts feed daily reporting with native teams. Optional startup/hourly refresh; see [Tanda setup](tanda.md). Deputy is retired |
 | MarketMan (history only) | Buyer-portal internal API + official API v3 (`api.marketman.com/v3`) | Session cookie (buyer portal) or `AUTH_TOKEN` header (v3) | Not built. One-time historical pull of pre-CTB numbers, see [`../decisions/marketman-history-only.md`](../decisions/marketman-history-only.md) |
 
 ## Lightspeed (O-Series / Kounta)
@@ -82,6 +86,12 @@ Notes:
   flow into CTB — a cross-check target, not the source of truth.
 
 ## Cooking the Books (CTB)
+
+Invoice SFTP failures and bounded recovery are described in the
+[25 November recovery procedure](../operations/ingestion-recovery-2026-11-25.md).
+Identical failed files automatically back off for six hours; corrected bytes and
+the explicit invoice-file retry bypass that delay. Raw delivery references and
+processing outcomes remain visible independently of the daily revenue pull.
 
 Base: `https://web.cookingthebooks.com.au`
 
@@ -359,6 +369,8 @@ searchType=1. It captures all complete pages before validating product identity.
 changing or invalid totals and repeated observations reject complete-day publication. Blank codes
 remain unresolved even when `parentStockCode` is present. Legacy replay must not group pages merely
 by adjacent timestamps or day: explicit report membership and completeness are required.
+For explicitly selected complete retained reports, see the permission-gated
+[CTB detail recovery preview/apply procedure](../operations/ctb-product-detail-recovery.md).
 
 The invoice parser retains source `LineUnitCost`, `LineTotal`, `LineTax`, `LineDiscount`,
 `LineTaxFlag`, `InvoiceFreightExTax`, `InvoiceTaxFlag`, `DocumentType` and outlet context without
@@ -370,6 +382,22 @@ canonical source amounts stay unchanged and purchase summaries explicitly qualif
 Open holds prevent automatic PDF-gap inserts and CSV-driven PDF-line pruning; a later observation
 does not silently clear an earlier hold. Credits retain supplied signs, never an inferred flip.
 Invoice replacement/deletion semantics and individual PDF/source discrepancies remain unresolved.
+Invoice revisions now accept unambiguous corrections/additions when the net CSV line change
+reconciles with the source header change. Unchanged lines match first; corrections need a unique
+stock-code/product-name pair. Both header observations are required, omitted lines remain, and
+source amounts are never changed to force a balance. Half-cent rounding per changed before/after
+amount and both headers is capped at five cents for the whole invoice. This handles the observed
+one-cent adjustment and zero-quantity/zero-value delivery-fee addition without asserting complete
+snapshot semantics or changing discount interpretation. Independent amount-basis qualifications
+remain visible. Unknown or unreconciled revisions are held individually while unrelated invoices
+continue; a real hold still leaves the run PARTIAL and retains the SFTP file for review/retry.
+
+Read-only source validation on 13 November 2026 used the retained 40-invoice, 175-line CSV with
+the actual Java parser/importer in isolated PostgreSQL 16. The predecessor was reconstructed from
+the two held canonical versions (one-cent adjustment and absent zero-value fee); all 175 source
+lines parsed and imported, both revisions succeeded and repeat import created no line versions.
+This validates the observed delivery, not every CTB export or upstream source completeness.
+No production replay or configuration change is part of this implementation.
 
 ## Lightspeed ongoing sale-line metadata qualification
 
@@ -423,11 +451,20 @@ Feed transaction observations retain their source-local timestamp independently.
 Fresh login and stocktake endpoints succeeded: 30 headers and all three pages of
 stocktake 40 (443 lines) parsed with the existing parser. The first deployed refresh
 had not yet run. The user-triggered application **Run now** recovered 23 stocktakes /
-8,575 count lines. Seven older stocktakes remain held: each advertises nine more
-rows than a single large response returns, while normal pages contain nine repeated
-identities. Those responses do not establish a complete unique population. The
-existing guard is retained, with a clearer diagnostic; no deduplication or invented
-stock identities are used to force completeness.
+8,575 count lines. At that audit, seven older stocktakes were held because each
+advertised nine more occurrences than unique identities returned; normal pages
+contained nine exact repetitions. See the [historical audit](../audits/ctb-stock-cogs-2026-11-03/README.md).
+
+On 15 November, read-only inspection of the latest production capture confirmed
+nine byte-identical repeated entries per affected stocktake, with no conflicting
+copies. The owner approved accepting exact repetitions. Stocktake refresh now checks
+page sizes and total delivered occurrences before deduplicating by parent-scoped
+line identity and original entry bytes. Identical copies within or across pages
+publish once, retaining the first copy's raw lineage. Conflicting copies, changing
+totals, short pages and page-limit exhaustion still fail the affected stocktake.
+This does not establish header/detail value agreement or remove previously observed
+lines absent from a later response. Implementation does not deploy this policy or
+replay held production observations automatically.
 
 `Sale/SearchSaleItemsByDateRange` supplies `costPerUnit` and `totalFoodCost` beside
 sold quantities. The complete seven-day real sample has 1,034/1,034 rows parsed and
@@ -437,3 +474,7 @@ report uses only supported source cost estimates, with partial subtotals and cov
 it does not replace missing costs with current recipes. Historical cost effectiveness,
 yields and complete capture remain unverified. The variance endpoint still returns
 an explicit unsuccessful envelope. See the [audit](../audits/ctb-stock-cogs-2026-11-03/README.md).
+
+## Sales/payment comparison safeguards (12 November 2026)
+
+The existing merchandise and receipt-mapping webhook contracts remain separate; no new endpoint is required. Payment deliveries now reject duplicate CSV headers, missing required amounts and repeated canonical payment keys before publication. For source/report configuration, presentation precision, validation failures and historical-repair limits, see [sales/payment comparison](../operations/sales-payment-comparison.md). These implementation changes do not activate source schedules or repair production history.

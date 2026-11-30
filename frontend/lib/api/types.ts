@@ -1,3 +1,5 @@
+import type { RecordReadOptions } from "@/lib/record-sort";
+import type { WorkspaceApi } from "./workspace";
 import type { CustomLogic, ResolutionRule, RuleStrategy } from "@/lib/rule-logic";
 
 export type { CustomLogic, ResolutionRule, RuleStrategy };
@@ -173,6 +175,17 @@ export interface DailyCovers {
  * Every figure is null when nothing resolved for the period — never a fabricated zero. The
  * department percentages are fractions (0.28 = 28%) of gross sales.
  */
+export interface LabourDay {
+  date: string;
+  department: string;
+  scheduledHours: number | null;
+  actualHours: number | null;
+  scheduledCost: number | null;
+  actualCost: number | null;
+  authoritativeSource: string;
+  hasConflict: boolean;
+}
+
 export interface LabourSummary {
   from: string;
   to: string;
@@ -185,6 +198,7 @@ export interface LabourSummary {
   fohLabourCostPercent: number | null;
   bohLabourCostPercent: number | null;
   notices?: string[];
+  days?: LabourDay[];
 }
 
 /**
@@ -992,6 +1006,7 @@ export interface SaleItemFilter {
 
 /** Optional filter for the Daily-sales list (from/to are inclusive ISO dates). */
 export interface SalesFilter {
+  source?: string;
   from?: string;
   to?: string;
 }
@@ -1325,7 +1340,7 @@ export interface ClassifiedWasteLine {
   itemRole: string; businessArea: string; lifecycle: string;
 }
 
-export interface Api {
+export interface Api extends WorkspaceApi {
   getReportingReviewQueue(domain: "SALES" | "SALES_BASIS" | "WASTAGE", from: string, to: string, page: number): Promise<ReportingReviewQueue>;
   getReportingMappings(to: string): Promise<ReportingMapping[]>;
   previewReportingMapping(mapping: ReportingMapping, through: string): Promise<ReportingMappingPreview>;
@@ -1345,6 +1360,7 @@ export interface Api {
   getProductRecord(date: string, product: string, options?: { signal?: AbortSignal }): Promise<ReconciliationRecord>;
   listConnectorStatuses(options?: { signal?: AbortSignal }): Promise<ConnectorStatus[]>;
   runConnector(source: string): Promise<ConnectorStatus>;
+  retryInvoiceFiles(): Promise<void>;
   /** Uploads a CSV drop for one connector (the OpenTable GuestCenter datasets). */
   uploadConnectorCsv(connectorName: string, file: File): Promise<void>;
   /** Fails with NOT_CONFIGURED when the assisted sync isn't enabled on this deployment. */
@@ -1365,7 +1381,7 @@ export interface Api {
   listRuleAudit(options?: { signal?: AbortSignal }): Promise<RuleAuditEntry[]>;
   listReconciliationAudit(page: number, size: number, options?: { signal?: AbortSignal }): Promise<DataPage<ReconciliationAuditEntry>>;
   listProducts(options?: { signal?: AbortSignal }): Promise<string[]>;
-  listDailySales(filter: SalesFilter, page: number, size: number, options?: { signal?: AbortSignal }): Promise<DataPage<DailySales>>;
+  listDailySales(filter: SalesFilter, page: number, size: number, options?: RecordReadOptions): Promise<DataPage<DailySales>>;
   getLatestSales(options?: { signal?: AbortSignal }): Promise<LatestSales>;
   getReservationSummary(date: string, options?: { signal?: AbortSignal }): Promise<ReservationSummary | undefined>;
   getInventoryObservations(from: string, to: string, kind: "ALL" | "COUNT" | "WASTE", page: number, size: number, options?: { signal?: AbortSignal }): Promise<InventoryObservationPage>;
@@ -1382,7 +1398,7 @@ export interface Api {
   listInvoices(
     filter: InvoiceFilter,
     page: number,
-    size: number, options?: { signal?: AbortSignal }): Promise<DataPage<InvoiceSummary>>;
+    size: number, options?: RecordReadOptions): Promise<DataPage<InvoiceSummary>>;
   getInvoice(invoiceNumber: string, options?: { signal?: AbortSignal }): Promise<InvoiceDetail>;
   getInvoiceById(invoiceId: string, options?: { signal?: AbortSignal }): Promise<InvoiceDetail>;
   getInvoiceDocuments(invoiceId: string, options?: { signal?: AbortSignal }): Promise<InvoiceDocument[]>;
@@ -1419,16 +1435,16 @@ export interface Api {
     size: number, options?: { signal?: AbortSignal }): Promise<DataPage<RawRecordSummary>>;
   getRawRecord(id: string, options?: { signal?: AbortSignal }): Promise<RawRecordDetail>;
   listCanonicalEntities(options?: { signal?: AbortSignal }): Promise<EntityDescriptor[]>;
-  listCanonicalRows(entity: string, page: number, size: number, options?: { signal?: AbortSignal }): Promise<DataPage<GenericRow>>;
+  listCanonicalRows(entity: string, page: number, size: number, options?: RecordReadOptions): Promise<DataPage<GenericRow>>;
   listResolvedDomains(options?: { signal?: AbortSignal }): Promise<EntityDescriptor[]>;
-  listResolvedRows(domain: string, page: number, size: number, options?: { signal?: AbortSignal }): Promise<DataPage<GenericRow>>;
-  listPayments(filter: PaymentFilter, page: number, size: number, options?: { signal?: AbortSignal }): Promise<DataPage<PaymentRow>>;
+  listResolvedRows(domain: string, page: number, size: number, options?: RecordReadOptions): Promise<DataPage<GenericRow>>;
+  listPayments(filter: PaymentFilter, page: number, size: number, options?: RecordReadOptions): Promise<DataPage<PaymentRow>>;
   listDeletedSales(
     filter: DeletedSaleFilter,
     page: number,
-    size: number, options?: { signal?: AbortSignal }): Promise<DataPage<DeletedSaleRow>>;
+    size: number, options?: RecordReadOptions): Promise<DataPage<DeletedSaleRow>>;
   getSaleCosting(saleNumber: string, from: string, to: string, options?: { signal?: AbortSignal }): Promise<SaleCosting>;
-  listSaleItems(filter: SaleItemFilter, page: number, size: number, options?: { signal?: AbortSignal }): Promise<DataPage<SaleItemRow>>;
+  listSaleItems(filter: SaleItemFilter, page: number, size: number, options?: RecordReadOptions): Promise<DataPage<SaleItemRow>>;
   getPaymentMix(from: string, to: string, options?: { signal?: AbortSignal }): Promise<PaymentMix[]>;
   getDeletedSaleTotals(from: string, to: string, options?: { signal?: AbortSignal }): Promise<DeletedSaleDay[]>;
   getSaleItemMix(from: string, to: string, options?: { signal?: AbortSignal }): Promise<SaleItemMix[]>;
@@ -1515,6 +1531,10 @@ export interface WeeklyReportRow {
 }
 
 export interface WeeklyTarget { id: string; value: number; effectiveFrom: string; source: string }
+export interface WeeklyReportAssessment {
+  outcome: "MEETS_TARGET" | "BELOW_TARGET" | "ABOVE_LIMIT" | "OUTSIDE_RANGE" | "WITHHELD" | "UNAVAILABLE" | "SOURCE_QUALIFIED" | "TARGET";
+  reason: "INCOMPLETE_EVIDENCE" | "NO_EFFECTIVE_TARGET" | "BASIS_MISMATCH" | "COMPARISON_UNAVAILABLE" | null;
+}
 export interface WeeklyWastage {
   lines: number; valuedLines: number; value: number | null;
   reasonCoverageLines: number | null; reasonCoverageValue: number | null;
@@ -1526,6 +1546,7 @@ export interface WeeklyReportWeek {
   end: string;
   dates: string[];
   rows: WeeklyReportRow[];
+  assessments: Record<string, WeeklyReportAssessment>;
   targets: WeeklyTarget[];
   wastage: WeeklyWastage;
   stockCounts: WeeklyStockCount[];
@@ -1584,7 +1605,7 @@ export type MissingDataStatus =
 
 /**
  * Trust and freshness summary for a metric over a range (mirrors the backend `TrustSummary` record).
- * `threshold` is the backend `Duration`, serialized by Jackson as a numeric count of milliseconds.
+ * `threshold` is the backend `Duration`, serialized as an ISO 8601 duration (for example, `PT48H`).
  */
 export interface TrustSummary {
   state: TrustState;
@@ -1592,7 +1613,7 @@ export interface TrustSummary {
   authoritativeSource: string | null;
   resolvedAt: string | null;
   lastIngestionAt: string | null;
-  threshold: number | null;
+  threshold: string | null;
 }
 
 /**

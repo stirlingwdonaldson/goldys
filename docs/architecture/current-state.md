@@ -32,6 +32,7 @@ semantic layer.
 | Package | Role | May depend on |
 |---|---|---|
 | `api` | REST controllers (thin adapters: identity + delegation + JSON) | `application`, `auth`, `connectors` (webhook ingest) |
+| `workspace` | Opt-in Pi job admission, private thread discovery, native snapshot persistence and private worker bridge | `auth`, `reporting`, existing conversational dashboard-draft value/validation types; no source persistence or Spring AI |
 | `conversational` | SSE "Ask Goldy's" endpoint + tool callbacks | `reporting`, `auth`, `api` (shared `NotConfiguredException`), `dashboard` (value records), `semantic` (catalog) |
 | `reporting` | Fixed reporting tools (`ReportingTool`) + dispatch + widget spec | `semantic`, `auth` |
 | `application` | Use-case services: composition + authorization + response mapping | `semantic`, `reconciliation`, `canonical`, `ingestion`, `auth`, `connectors`, `dashboard`, `reporting` |
@@ -102,6 +103,33 @@ Resources in use: `reconciliation.sales`, `reconciliation.status`, `connectors`,
 `inventory.stock`, `conversational.chat`, `conversational.threads`, `dashboards`, `users`.
 Each metric in the catalogue names its required resource (`docs/metrics/catalog.md`). Owner grants are explicit. V84 also seeded approved aggregate manager reads and forecasting grants; later account management restricts the supported account flow to owners. Target scope now includes owners/managers, but new manager mappings remain undecided. Do not infer new grants from product scope or historical seeds.
 
+### Conversation policy generations (V116–V120)
+
+V116 retains account/role policy revisions across revoke/regrant cycles.
+`WorkspaceAuthorization` obtains the current active account and policy under shared
+locks, then enforces the caller's resource through `PermissionService`. Workspace
+threads use `workspace.investigations`; V120 legacy threads use their existing
+`conversational.threads` resource. A changed or unknown stamp blocks model-context
+reuse. Historical reads are also blocked unless an explicit archive recovery grant applies.
+V124 seeds `conversational.archive-recovery` READ for `ALL × OWNER` only, following
+the owner's 25 November 2026 approval. It permits reading owned legacy titles, previews
+and transcripts after the normal active-account and `conversational.threads` checks.
+It does not authorize context reuse, publication, renaming or access to another user's
+threads. Stamps are never backfilled; revoking recovery immediately restores the
+historical read fence. The same explicit recovery grant permits owned Pi transcript,
+prompt and follow-up reads through the browser archive endpoints; recovered jobs are
+marked `readOnly`. Worker claims, heartbeats, publication, continuation and file access
+retain the original policy checks, including the strict internal job-read method.
+
+V118/V119 reporting evidence stores observed permission checks and response bindings,
+not a second transcript. New or changed native reporting results must match the
+current job's evidence, registered tool and response digest in both model-visible text
+and structured details. Unchanged committed entries retain their existing provenance;
+unknown prose/summary/file dependencies never become authorized merely by carrying an
+evidence ID. Pi remains the sole workspace session/context engine. See the
+[implementation record](../design/pi-workspace-implementation-2026-11-15.md) and
+[rollout gates](../operations/pi-workspace-rollout.md).
+
 ## User management
 
 The single role is an owner, represented by the existing `ALL × OWNER` permission pair; there is
@@ -129,15 +157,15 @@ owner screen; `/change-password` is the forced-change screen.
 ## Shared widget / dashboard runtime
 
 A versioned, typed widget contract (`com.goldys.platform.widget`, schema version 2) is the only
-thing the frontend renders. It is a discriminated union of `stat`, `time-series`, `bar-chart`,
+thing the frontend renders. It is a discriminated union of `stat`, `time-series`, `bar-chart`, `chart`,
 `table`, and `ranked-list` widgets — data, never code. The AI never emits React/JSX/SQL/handlers;
 tools return widget specs built from semantic data.
 
 - **Backend** produces widget specs from `ReportingTool`s (e.g. `get_sales_by_period` → a
   time-series spec). Each spec carries a `WidgetQuery` (tool id + bounded input) so it can be
   re-run.
-- **Frontend** renders every widget through one `WidgetRegistry` (Recharts-backed components) plus a
-  `WidgetRenderer`. Both the built-in dashboard and Ask Goldy's answers use it; unknown/malformed
+- **Frontend** renders every widget through an exhaustive `WidgetRenderer` over types inferred from
+  the runtime widget schema. Both the built-in dashboard and Ask Goldy's answers use it; unknown/malformed
   widgets degrade to a notice (validated at the SSE boundary via `parseWidgetSpecs`).
 - **Saved dashboards** (`saved_dashboard` table) persist query configuration only, never embedded
   data. Each document carries `filters` (dashboard-level reusable filters), `visibility`
@@ -245,3 +273,12 @@ are semantic ports; application services authorize their reads. Receipt-number q
 return groups, with transaction-specific costing withheld without a source identity bridge.
 The existing merchandise payment-join guard remains unchanged. See
 [operations](../operations/lightspeed-separated-feeds.md) for the manual import and qualification contract.
+
+## Tanda capture (26 November 2026)
+
+`connectors.tanda` is a fixed-origin, read-only `SourceConnector`. The existing
+connector permission gate and runner own manual capture; bytes enter the ledger
+before shape validation. A fully captured, validated window publishes independent roster
+and worked observations through the canonical facade, then resolved daily team totals.
+Native Tanda teams remain unchanged. An opt-in startup/hourly refresh uses the same
+runner. See [setup and validation](../connectors/tanda.md).

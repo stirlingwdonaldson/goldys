@@ -81,6 +81,8 @@ of live behaviour.
 | Backend | `./gradlew test spotlessCheck build` on Temurin 25 |
 | Frontend | `bun install --frozen-lockfile`, then `typecheck`, `lint`, `test`, `build` |
 | Docker | builds the backend and frontend images |
+| Forecast | CPU tests with fake TimesFM; no model weights |
+| Agent guidance | offline documentation/skill checks and helper regression tests |
 
 Run the frontend tests locally before pushing frontend changes, as well as in CI.
 
@@ -113,3 +115,58 @@ Playwright, or select an existing compatible executable using `PLAYWRIGHT_CHROMI
 The tests cover pending-save edits, dirty exit, explorer Apply/history, shared-read request counts,
 and chat cancellation. Traces are retained only on failure under ignored `frontend/test-results/`.
 These local fixture checks do not establish production source completeness or operational acceptance.
+
+## Pi worker (local migration slice)
+
+From `agent-worker/`, run `bun install --frozen-lockfile --ignore-scripts`, then
+`bun run typecheck && bun test && bun run build`. These synthetic released-SDK
+checks need no provider credentials. PostgreSQL workspace lifecycle/auth/schema
+checks live in `WorkspaceJobsIntegrationTest`. They do not establish real
+sandbox containment or provider billing; see the [implementation evidence](../design/pi-workspace-implementation-2026-11-15.md).
+
+### Workspace preview browser checks
+
+From `frontend/`, build with `NEXT_PUBLIC_WORKSPACE_PREVIEW=true bun run build`, then
+run `NEXT_PUBLIC_WORKSPACE_PREVIEW=true bun run test:browser -- workspace.spec.ts`.
+The test intercepts all application API calls with synthetic records and starts only
+the local frontend server; no Spring worker, provider or production data is used.
+Without the build flag the preview entry point remains absent and this test is skipped.
+The fixture covers durable reconnect, queued editing/removal, Stop, explicit Retry,
+revoked history and desktop/narrow layouts. It does not prove actual worker cancellation
+or sandbox containment. Use the existing worker/backend tests for their respective seams.
+
+
+## Agent guidance
+
+From the repository root, using Python 3.12+ (standard library only):
+
+```bash
+python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
+python3 ops/agents/check.py
+```
+
+The checks cover local inline Markdown file targets, preserved requirement source
+hashes, complete/unique dispositions and category counts, the shared skill symlink,
+inventory, invocation policies and pinned installed hashes. Preserved source docs
+are hash-checked rather than link-rewritten. Historical code links should pin their
+original revision when files have moved. Remote URLs, heading anchors, prose
+cross-references and live host discovery remain manual checks. For changed workflow
+behaviour, use the cases in [Agent skills](../agents/skills.md#maintaining-and-verifying-guidance).
+
+When deliberately adapting a pinned skill, review its diff and update only the
+changed `installed_files` hashes in `docs/agents/matt-skills.lock.json`. Keep the
+upstream commit and `upstream_files` hashes intact. Compute a replacement with
+`sha256sum .claude/skills/<skill>/<file>`; the check fails until the recorded installed
+hash agrees. Hash agreement establishes provenance, not behavioural correctness.
+
+Generic Codex-only frontmatter validators may reject the preserved Claude
+`disable-model-invocation` field. Keep the native metadata: the project checker
+cross-checks it against OpenCode and Codex invocation policies. Static checks do
+not replace a host registration smoke check.
+
+The Claude Java hook uses `ops/agents/format_java.py` to pass only the edited file
+inside this checkout to Spotless's IDE hook, matching OpenCode's file-scoped
+formatter. Regression tests use a fake formatter and temporary files; they check
+path containment and error propagation without running Gradle. Full backend
+completion still requires `test spotlessCheck`. Neither formatter configuration
+nor command deny lists establish a production isolation boundary.
