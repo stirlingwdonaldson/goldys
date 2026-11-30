@@ -6,6 +6,17 @@ on:
   pull_request:
 
 jobs:
+  agent-guidance:
+    name: Agent guidance (links, requirements, skills)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
+      - run: python3 ops/agents/check.py
+
   backend:
     name: Backend (test, format, build)
     runs-on: ubuntu-24.04
