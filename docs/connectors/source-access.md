@@ -1,5 +1,9 @@
 # Source Access & Ingestion Paths
 
+The separately guarded [2025/2023 historical recovery](../operations/lightspeed-history-recovery.md)
+adds thirteen original hashes, missing-only insertion and fourteen reviewed financial corrections.
+Existing metadata and bitemporal history are preserved.
+
 The explicit five-file Lightspeed historical repair is documented in
 [`../operations/lightspeed-five-day-repair.md`](../operations/lightspeed-five-day-repair.md).
 Its authenticated preview/apply routes are separate from scheduled webhooks; they
