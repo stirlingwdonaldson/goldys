@@ -3,12 +3,12 @@ name: frontend-api-method
 description: Add a backend call to the Goldy's frontend through the typed Api contract, with both live and demo implementations. Use whenever a screen or component needs data from a new or changed backend endpoint.
 ---
 
-Screens never call `fetch` directly. They go through the `Api` interface so demo mode
-(`NEXT_PUBLIC_DEMO_MODE`, default on) and live mode behave the same.
-
 Choose the UI component using `DESIGN.md`'s component-first workflow. Reuse or
 extend a Goldy's component, or create the missing shared control before composing
 the screen. API wiring is not a reason to fall back to primitive UI.
+
+Screens never call `fetch` directly. They go through the `Api` interface so demo mode
+(`NEXT_PUBLIC_DEMO_MODE`, default on) and live mode behave the same.
 
 ## Steps
 
