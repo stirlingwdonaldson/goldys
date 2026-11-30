@@ -1,12 +1,9 @@
-import { Percent, Users } from "lucide-react";
 import { LabourDaysTable } from "./labour-days-table";
-import { AwaitingData } from "@/components/states/awaiting-data";
 import { ErrorState } from "@/components/states/error-state";
 import { LoadingState } from "@/components/states/loading-state";
 import { PermissionDenied } from "@/components/states/permission-denied";
 import type { ApiError, LabourSummary } from "@/lib/api";
 import { isOwner } from "@/lib/roles";
-import { DataQualifications } from "@/components/data-display/data-qualifications";
 import { PageHeader } from "@/components/layout/page-header";
 import { Section } from "@/components/layout/section";
 import { StatCard } from "@/components/data-display/stat-card";
@@ -82,43 +79,55 @@ export function StaffPageView({ seniority, labour }: StaffPageViewProps) {
         </section>
       )}
 
+      <LabourCoverage summary={labour?.data} />
+
       {s ? (
-        <Section title="Hours, last 30 days"><DataQualifications label="Hours" scope="Last 30 days" notices={s.notices}>
+        <Section title="Hours, last 30 days">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <StatCard label="Scheduled (recorded)" value={formatHours(s.scheduledHours)} />
             <StatCard label="Actual (recorded)" value={formatHours(s.actualHours)} />
             <StatCard label="Roster variance" value={formatHours(s.variance)} />
             <StatCard label="Hours per attendance proxy" value={formatNumber(s.hoursPerCover, 2)} />
           </div>
-        </DataQualifications></Section>
+        </Section>
       ) : (
-        <AwaitingData
-          label="Rostering & hours"
-          description="Scheduled vs. actual hours."
-          reason="Awaiting validated Tanda reporting."
-          icon={Users}
-        />
+        <Section title="Rostering & hours">
+          <p className="text-sm text-muted-foreground">No roster or worked hours recorded for this period.</p>
+        </Section>
       )}
 
 
       {!canSeeWageTotals ? (
         <OwnerOnlyTile label="Labour cost" />
       ) : s ? (
-        <Section title="Labour cost, last 30 days"><DataQualifications label="Wages" scope="Last 30 days" notices={s.notices}>
+        <Section title="Labour cost, last 30 days">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <StatCard label="Labour cost (wages only)" value={formatCurrency(s.labourCost)} />
+            <StatCard label="Recorded wages" value={formatCurrency(s.labourCost)} />
             <StatCard label="Wages per attendance proxy" value={formatCurrency(s.labourCostPerCover)} />
           </div>
-        </DataQualifications></Section>
+        </Section>
       ) : (
-        <AwaitingData
-          label="Labour cost"
-          description="Labour cost as a % of sales."
-          reason="Awaiting validated Tanda reporting."
-          icon={Percent}
-        />
+        <Section title="Labour cost">
+          <p className="text-sm text-muted-foreground">No wages recorded for this period.</p>
+        </Section>
       )}
       <LabourDaysTable summary={s} showWages={canSeeWageTotals} />
     </div>
+  );
+}
+
+function LabourCoverage({ summary }: { summary?: LabourSummary | null }) {
+  if (!summary) return null;
+  const notices = [...new Set(summary.notices ?? [])];
+  return (
+    <section aria-label="Labour data coverage" className="space-y-2 text-sm text-muted-foreground">
+      <p className="max-w-prose">Figures reflect available records. Where dates or shifts are unavailable, these are recorded subtotals, not full-period totals. A dash means no figure is available, not zero. Earlier dates may have no records if Tanda was introduced recently.</p>
+      {notices.length ? (
+        <details>
+          <summary className="cursor-pointer underline underline-offset-4">About these figures</summary>
+          <ul className="mt-2 list-inside list-disc space-y-1">{notices.map(notice => <li key={notice}>{notice}</li>)}</ul>
+        </details>
+      ) : null}
+    </section>
   );
 }
