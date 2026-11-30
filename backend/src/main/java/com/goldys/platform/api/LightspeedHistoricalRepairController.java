@@ -4,6 +4,8 @@ import com.goldys.platform.application.LightspeedHistoricalRepairApplicationServ
 import com.goldys.platform.auth.AccountUserDetails;
 import com.goldys.platform.auth.CurrentUserService;
 import com.goldys.platform.connectors.lightspeed.LightspeedHistoricalRepair;
+import com.goldys.platform.connectors.lightspeed.LightspeedHistoryManifest;
+import com.goldys.platform.connectors.lightspeed.LightspeedHistoryRecovery;
 import java.io.IOException;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -40,6 +42,31 @@ public class LightspeedHistoricalRepairController {
       @AuthenticationPrincipal AccountUserDetails user)
       throws IOException {
     return repair.apply(currentUser.roleOf(user), read(file), approvedSha256);
+  }
+
+  @PostMapping(value = "/manifest-preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  LightspeedHistoryRecovery.Preview historyPreview(
+      @RequestParam("file") MultipartFile file,
+      @RequestParam("mode") LightspeedHistoryRecovery.Mode mode,
+      @AuthenticationPrincipal AccountUserDetails user)
+      throws IOException {
+    return repair.historyPreview(currentUser.roleOf(user), readHistory(file), mode);
+  }
+
+  @PostMapping(value = "/manifest-apply", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  LightspeedHistoryRecovery.Result historyApply(
+      @RequestParam("file") MultipartFile file,
+      @RequestParam("mode") LightspeedHistoryRecovery.Mode mode,
+      @RequestParam("approvedPreviewSha256") String sha256,
+      @AuthenticationPrincipal AccountUserDetails user)
+      throws IOException {
+    return repair.historyApply(currentUser.roleOf(user), readHistory(file), mode, sha256);
+  }
+
+  private static byte[] readHistory(MultipartFile file) throws IOException {
+    if (file.getSize() > LightspeedHistoryManifest.MAX_BYTES)
+      throw new IllegalArgumentException("Export exceeds manifest size");
+    return file.getBytes();
   }
 
   private static byte[] read(MultipartFile file) throws IOException {

@@ -202,9 +202,9 @@ public class IngestionService {
               characterEncoding,
               fetcherIdentity,
               sourceRecordRef);
-      // SFTP delivery success requires its processing stage, not merely a durable raw capture.
+      // File delivery and guarded recovery require processing, not merely a durable raw capture.
       // A crash before that stage leaves RUNNING for the existing startup recovery to expose.
-      if (sourceRecordRef == null || !sourceRecordRef.startsWith("sftp:")) {
+      if (!requiresProcessingStage(sourceRecordRef)) {
         runs.complete(runId, null, CLOCK.instant());
       }
       return rawId;
@@ -241,13 +241,17 @@ public class IngestionService {
     if (outcome == IngestionStageOutcome.FAILED) {
       runs.recordProcessingFailure(record.ingestionRunId(), stage, CLOCK.instant());
     }
-    if (record.sourceRecordRef() != null
-        && record.sourceRecordRef().startsWith("sftp:")
+    if (requiresProcessingStage(record.sourceRecordRef())
         && (outcome == IngestionStageOutcome.FAILED
             || stage == IngestionStageKind.CANONICALIZED
             || stage == IngestionStageKind.ENRICHED)) {
       runs.complete(record.ingestionRunId(), null, CLOCK.instant());
     }
+  }
+
+  private static boolean requiresProcessingStage(String reference) {
+    return reference != null
+        && (reference.startsWith("sftp:") || reference.startsWith("lightspeed-history:"));
   }
 
   /** Record a safe, operator-facing qualification without rejecting successfully parsed facts. */

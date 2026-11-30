@@ -1,0 +1,548 @@
+{
+  "files": [
+    {
+      "file": "goldys-melbourne-sale-lines-2023-12-31.csv",
+      "sha256": "a0f7754d108b726e88cb773de9979397f700dd74a3b5292ab619be7fd226ccc1",
+      "rows": 4,
+      "quantity": "4",
+      "amount": "36.0",
+      "tax": "3.27",
+      "ex_tax": "32.73",
+      "first": "2023-12-31",
+      "last": "2023-12-31",
+      "observed_days": 1,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 4,
+      "negative_quantity_rows": 0,
+      "zero_amount_rows": 2
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-01.csv",
+      "sha256": "3db16d4f507173bf2d0ed8efb234d3a2549b432fa5635da4cf6cfc727bb69d15",
+      "rows": 32076,
+      "quantity": "35154",
+      "amount": "490278.19",
+      "tax": "44444.51",
+      "ex_tax": "445833.68",
+      "first": "2025-01-01",
+      "last": "2025-01-31",
+      "observed_days": 30,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 32076,
+      "negative_quantity_rows": 49,
+      "zero_amount_rows": 1810
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-02.csv",
+      "sha256": "29dd9634bdfde0e60e3732b34bec15ff726e41bdcc8de3530e0b0f097ccedfeb",
+      "rows": 29793,
+      "quantity": "31946.0",
+      "amount": "433973.46",
+      "tax": "39328.65",
+      "ex_tax": "394644.81",
+      "first": "2025-02-01",
+      "last": "2025-02-28",
+      "observed_days": 28,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 29793,
+      "negative_quantity_rows": 72,
+      "zero_amount_rows": 1492
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-03.csv",
+      "sha256": "4d114b92645b9ecb97fd923b6b752d1165943a3a09595783fda3fe14e0fd11d6",
+      "rows": 32772,
+      "quantity": "37352.5",
+      "amount": "506152.26",
+      "tax": "45830.39",
+      "ex_tax": "460321.87",
+      "first": "2025-03-01",
+      "last": "2025-03-31",
+      "observed_days": 31,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 32772,
+      "negative_quantity_rows": 69,
+      "zero_amount_rows": 1930
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-04.csv",
+      "sha256": "9dba2c05848739468105d820da6d292758cf1bf9c6ddaf07cf1b5832ca853317",
+      "rows": 29359,
+      "quantity": "32138",
+      "amount": "463563.71",
+      "tax": "42036.19",
+      "ex_tax": "421527.52",
+      "first": "2025-04-01",
+      "last": "2025-04-30",
+      "observed_days": 30,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 29359,
+      "negative_quantity_rows": 65,
+      "zero_amount_rows": 1918
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-05.csv",
+      "sha256": "0acb33d686b980255173d36068ae74c35e6adfe528c639bc1366f28b2e6cb5ed",
+      "rows": 36276,
+      "quantity": "40948.0",
+      "amount": "569671.44",
+      "tax": "51666.63",
+      "ex_tax": "518004.81",
+      "first": "2025-05-01",
+      "last": "2025-05-31",
+      "observed_days": 31,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 36276,
+      "negative_quantity_rows": 50,
+      "zero_amount_rows": 2212
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-06.csv",
+      "sha256": "76f2edf7a6f73163a09a69305187626e8b77149d9f9f51e9b7467529976b7c3b",
+      "rows": 31331,
+      "quantity": "34054",
+      "amount": "488500.38",
+      "tax": "44314.94",
+      "ex_tax": "444185.44",
+      "first": "2025-06-01",
+      "last": "2025-06-30",
+      "observed_days": 30,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 31331,
+      "negative_quantity_rows": 85,
+      "zero_amount_rows": 1921
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-07.csv",
+      "sha256": "5d7c961b871c8bb353793daf24411746a64fdc1fa0ded50230a42ea58d05d939",
+      "rows": 31361,
+      "quantity": "34384.5",
+      "amount": "477452.25",
+      "tax": "43297.89",
+      "ex_tax": "434154.36",
+      "first": "2025-07-01",
+      "last": "2025-07-31",
+      "observed_days": 31,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 31361,
+      "negative_quantity_rows": 35,
+      "zero_amount_rows": 1893
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-08.csv",
+      "sha256": "1e519009aa3f5f970177378d8079ee39e4801e489ba64b4da886201142eac8c4",
+      "rows": 35806,
+      "quantity": "39136",
+      "amount": "565812.66",
+      "tax": "51310.36",
+      "ex_tax": "514502.30",
+      "first": "2025-08-01",
+      "last": "2025-08-31",
+      "observed_days": 31,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 35806,
+      "negative_quantity_rows": 40,
+      "zero_amount_rows": 1974
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-09.csv",
+      "sha256": "fc6bfebb9d8f7440211f137d55346f5fd93c2e2043ae78652fb93da3b456abec",
+      "rows": 32965,
+      "quantity": "36778.0",
+      "amount": "519611.51",
+      "tax": "46979.07",
+      "ex_tax": "472632.44",
+      "first": "2025-09-01",
+      "last": "2025-09-30",
+      "observed_days": 30,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 32965,
+      "negative_quantity_rows": 51,
+      "zero_amount_rows": 1800
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-10.csv",
+      "sha256": "23ee0c60a16acea6d03027deeb5162788e9bca40447ced3166fbe1f98ce4e2ac",
+      "rows": 36162,
+      "quantity": "39111.5",
+      "amount": "559326.40",
+      "tax": "50574.83",
+      "ex_tax": "508751.57",
+      "first": "2025-10-01",
+      "last": "2025-10-31",
+      "observed_days": 31,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 36162,
+      "negative_quantity_rows": 43,
+      "zero_amount_rows": 2068
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-11.csv",
+      "sha256": "888683cb807a74db1004247f100f39745022e704ccdde43b1d5840a69f087873",
+      "rows": 39858,
+      "quantity": "44533.5",
+      "amount": "646076.52",
+      "tax": "58454.21",
+      "ex_tax": "587622.31",
+      "first": "2025-11-01",
+      "last": "2025-11-30",
+      "observed_days": 30,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 39858,
+      "negative_quantity_rows": 31,
+      "zero_amount_rows": 2129
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-12.csv",
+      "sha256": "6dabf7b212c2891f8318e938e617afc2995fe1a3669e0b57a9ca2dbca8269d0a",
+      "rows": 43497,
+      "quantity": "48781",
+      "amount": "720371.60",
+      "tax": "65175.01",
+      "ex_tax": "655196.59",
+      "first": "2025-12-01",
+      "last": "2025-12-31",
+      "observed_days": 30,
+      "sites": [
+        "96181"
+      ],
+      "blank_product_number": 43497,
+      "negative_quantity_rows": 66,
+      "zero_amount_rows": 1923
+    }
+  ],
+  "corrections": [
+    {
+      "source_record_ref": "28215830800001",
+      "expected_version_id": "cb99acee-45c0-4cf7-8107-16d199a7ca1f",
+      "expected_raw_record_id": "cd8007e5-ec17-4dc1-9c45-abe539be72dd",
+      "baseline_sha256": "dcfc517c55697c57b3f8347a4a872b3537e30e89b37517619e2c18e13c65701f",
+      "closed_date": "2025-12-31",
+      "fields": {
+        "quantity_sold": {
+          "before": 4.0,
+          "after": "2"
+        },
+        "amount": {
+          "before": 296.0,
+          "after": "148"
+        },
+        "total_tax": {
+          "before": 26.92,
+          "after": "13.46"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "27572432140014",
+      "expected_version_id": "0406cd8c-b88c-40e0-96a1-00d0dd841ce8",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "20a50606894d70bf7c8ca31e834dd47420685e0b3913a07417e2deb5615548f9",
+      "closed_date": "2025-10-29",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 0.0,
+          "after": "0"
+        },
+        "total_tax": {
+          "before": 0.0,
+          "after": "0"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "27572432140010",
+      "expected_version_id": "3219b535-c64b-48c0-9e02-f1b84c78420a",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "2059adf392b6ca131337c5be1474eacffe449101753aa767408342726483baf3",
+      "closed_date": "2025-10-29",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 0.0,
+          "after": "0"
+        },
+        "total_tax": {
+          "before": 0.0,
+          "after": "0"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "27572432140012",
+      "expected_version_id": "da10849b-15c9-4c09-ac6c-1bb2ecdd102f",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "5b7bee7fcb099f5e8db11a82ecb3cc72134824a2166a8b05b2e0a07b1d36fc6e",
+      "closed_date": "2025-10-29",
+      "fields": {
+        "quantity_sold": {
+          "before": 4.0,
+          "after": "2"
+        },
+        "amount": {
+          "before": 0.0,
+          "after": "0"
+        },
+        "total_tax": {
+          "before": 0.0,
+          "after": "0"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "27150582380002",
+      "expected_version_id": "20754582-1a82-43d9-b4f3-2c68e4bfb216",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "d604e285fed2aa57fcbf2e5076826d0495f0c27f781a176ba91d2dd916aa64be",
+      "closed_date": "2025-09-19",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 0.0,
+          "after": "0"
+        },
+        "total_tax": {
+          "before": 0.0,
+          "after": "0"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "27150582380007",
+      "expected_version_id": "1bef99d2-b771-4025-8928-11c357c5ef8a",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "5ae5358c2951a36adaf6bfa64c8e577e2febe5c4d244c86afa25b066a9864620",
+      "closed_date": "2025-09-19",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 0.0,
+          "after": "0"
+        },
+        "total_tax": {
+          "before": 0.0,
+          "after": "0"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "26716041740010",
+      "expected_version_id": "ae2ed90d-30af-4eac-a9c3-48bd15cf19c3",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "34619995bdf3007b1ebdf673d3630e4905cf5cf817f9be13151091ffa1aba218",
+      "closed_date": "2025-08-08",
+      "fields": {
+        "quantity_sold": {
+          "before": 4.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 18.0,
+          "after": "4.5"
+        },
+        "total_tax": {
+          "before": 1.64,
+          "after": "0.41"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "26709289050002",
+      "expected_version_id": "fe135061-dcec-4d56-813b-292c9f7f971b",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "615eebd521ba1839a81c0b62daa96c4cf4bc426ddc2a5facee9b68be0375d612",
+      "closed_date": "2025-08-07",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 4.0,
+          "after": "2"
+        },
+        "total_tax": {
+          "before": 0.36,
+          "after": "0.18"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "26709289050005",
+      "expected_version_id": "e1e33703-0760-4187-8257-01229901393e",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "5f3aabdd74c9bdb7ab63be7b2551b0c2f94210d68255786b3a4d26466fa4d363",
+      "closed_date": "2025-08-07",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 0.0,
+          "after": "0"
+        },
+        "total_tax": {
+          "before": 0.0,
+          "after": "0"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "26481225550004",
+      "expected_version_id": "dc0241f4-6ef3-4f5a-b592-e352273acc33",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "9bbcdeb10005cbc1b60756eded31ea101e97bf2cc82ab89b7a89867db4aea4ea",
+      "closed_date": "2025-07-16",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 8.0,
+          "after": "4"
+        },
+        "total_tax": {
+          "before": 0.72,
+          "after": "0.36"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "25808128500032",
+      "expected_version_id": "ee780bc3-eec7-4151-aa36-ef0b906174fe",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "b9a555c08f931cce1eb8588c54f222e1e26ed9dc6a9f4c7fc0ef75d1f3ac137d",
+      "closed_date": "2025-05-11",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 0.0,
+          "after": "0"
+        },
+        "total_tax": {
+          "before": 0.0,
+          "after": "0"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "25804981210002",
+      "expected_version_id": "698d9905-d8e0-418f-8197-9224724c6a89",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "15592d8c366a836a0698d38d4cd56dade03f47b551128c0fe1d08f7099c06814",
+      "closed_date": "2025-05-11",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 0.0,
+          "after": "0"
+        },
+        "total_tax": {
+          "before": 0.0,
+          "after": "0"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "25804981210004",
+      "expected_version_id": "7084730b-527a-4823-a893-91c4cad4710a",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "136305a09318536d46e962ef5a6e3878e8cdbe7e03a935445915f49be8e823a0",
+      "closed_date": "2025-05-11",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 0.0,
+          "after": "0"
+        },
+        "total_tax": {
+          "before": 0.0,
+          "after": "0"
+        }
+      },
+      "preserve_all_other_fields": true
+    },
+    {
+      "source_record_ref": "25698813020008",
+      "expected_version_id": "e486d5dd-ec52-4ca1-9898-933ada3bc683",
+      "expected_raw_record_id": "7914fe16-6408-46a4-8c83-16a23147950e",
+      "baseline_sha256": "c810490420464fd5c9a65e1ca3ae636f9fa40d3426477a36b67d763bc9c67baf",
+      "closed_date": "2025-05-01",
+      "fields": {
+        "quantity_sold": {
+          "before": 2.0,
+          "after": "1"
+        },
+        "amount": {
+          "before": 0.0,
+          "after": "0"
+        },
+        "total_tax": {
+          "before": 0.0,
+          "after": "0"
+        }
+      },
+      "preserve_all_other_fields": true
+    }
+  ]
+}

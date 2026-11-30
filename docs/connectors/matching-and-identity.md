@@ -1,5 +1,9 @@
 # Matching & Identity Strategies
 
+The separately guarded [2025/2023 historical recovery](../operations/lightspeed-history-recovery.md)
+adds thirteen original hashes, missing-only insertion and fourteen reviewed financial corrections.
+Existing metadata and bitemporal history are preserved.
+
 The [bounded five-day Lightspeed repair](../operations/lightspeed-five-day-repair.md)
 uses the existing `LIGHTSPEED` receipt-line identity. Missing keys may be inserted;
 only the documented sauce quantity correction may supersede an existing version,

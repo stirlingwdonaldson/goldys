@@ -113,6 +113,18 @@ class CanonicalSaleItem extends BitemporalEntity {
     adjustment = previous.adjustment;
   }
 
+  CanonicalSaleItem(
+      CanonicalSaleItem previous,
+      BigDecimal quantity,
+      BigDecimal amount,
+      BigDecimal tax,
+      UUID rawId,
+      Instant at) {
+    this(previous, quantity, rawId, at);
+    this.amount = amount;
+    this.totalTax = tax;
+  }
+
   SaleItemInput repairInput() {
     return new SaleItemInput(
         sourceSystem(),

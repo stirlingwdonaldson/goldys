@@ -1,0 +1,15 @@
+Read-only Lightspeed verification for Goldy's historical recovery
+
+Use the existing signed-in Lightspeed O-Series / Insights account. Do not change transactions, report definitions, schedules, integrations, permissions or source settings. Do not upload/import anything. OpenTable is out of scope.
+
+The original exports are already staged on ai-vm at /home/stiring/goldys-lightspeed-handoff-20261126/original-downloads. Preserve them. Do not create financial exports containing payment joins or manually deduplicate rows.
+
+Please gather evidence for these remaining facts:
+1. Record the selected company/account name and numeric company ID if displayed. Record the site page or selector showing Goldy's Tavern and its numeric site ID. All staged sale lines use 96181; 35 retained receipt-evidence batches also declare 96181 / Goldy's Tavern, but the upstream company association has not been independently captured.
+2. Inspect the Sale Closed Date field's definition/help and query timezone for the historical exports. Establish whether this is the local calendar date or a business date shifted at 02:00. Record evidence, not an assumption. If date-only reports cannot establish the boundary, report that limitation. Do not shift existing CSV dates.
+3. Confirm the annual Sales By Product control's timezone and date basis. Its 2025 totals are quantity 454317, sales including tax 6440790.38, tax 583412.68, across 706 product rows. Capture the filter context.
+4. If possible, export separate monthly Sales By Product controls for each month of 2025 with the same site/date basis/timezone as the original sale lines. Use All Results, unformatted, and verify no truncation. Preserve each original download and record its filters. These controls strengthen month-level verification; do not infer missing product IDs or manufacture balancing rows.
+
+5. Check whether 28 January 2025 and 25 December 2025 were closed/no-sales days. The new sale-line exports and retained daily/product/line records have no entries for those dates. Do not assume that absence proves closure. If source sales exist, report the discrepancy and preserve an untouched safe sale-line export for each date.
+
+Return a short evidence manifest with exact selections, any unresolved facts, and the untouched original downloads. Do not send passwords, session cookies, API tokens or other credentials. No production change is authorized by this prompt.
