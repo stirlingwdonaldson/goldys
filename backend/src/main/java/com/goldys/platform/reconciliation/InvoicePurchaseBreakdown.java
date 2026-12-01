@@ -38,6 +38,7 @@ final class InvoicePurchaseBreakdown {
               supplier, key -> new Bucket(key == null ? "Unknown" : header.supplierName()));
       if (line.invoiceId() != null) withLines.add(line.invoiceId());
       b.total = add(b.total, line.lineTotal());
+      if (line.lineTotal() == null) b.missingAmounts++;
       b.wet = add(b.wet, line.wetAmount());
       String applicability = wetApplicability(line);
       b.wetLineCount++;
@@ -64,13 +65,17 @@ final class InvoicePurchaseBreakdown {
         (id, b) -> {
           List<String> notices = new ArrayList<>();
           notices.add(
-              "Incomplete: known ex-tax invoice-line purchases only; source coverage is unverified");
+              "Known ex-tax invoice-line purchases; external source coverage is unverified");
           notices.add(
               "Source line amounts may precede discounts; final purchase costs are unverified");
           if (b.missingLines > 0)
             notices.add(
-                b.missingLines
+                "Incomplete: "
+                    + b.missingLines
                     + " invoices have no lines in this period; header totals are shown separately");
+          if (b.missingAmounts > 0)
+            notices.add(
+                "Incomplete: " + b.missingAmounts + " purchase lines have no recorded amount");
           if (b.missingWet > 0)
             notices.add(
                 "WET incomplete: applicable purchase lines lack a recorded amount. Inspect supplier purchase details.");
@@ -78,7 +83,8 @@ final class InvoicePurchaseBreakdown {
             notices.add(
                 "Purchase tax applicability is unverified for unclassified lines. Inspect supplier purchase details; no missing tax amount is inferred.");
           if (id == null)
-            notices.add("Supplier relationship unresolved; no number-only attribution applied");
+            notices.add(
+                "Incomplete: supplier relationship unresolved; no number-only attribution applied");
           result.add(
               new SupplierCogs(
                   b.name,
@@ -125,7 +131,13 @@ final class InvoicePurchaseBreakdown {
 
   private static final class Bucket {
     final String name;
-    int invoices, missingLines, missingWet, unknownApplicability, applicable, wetLineCount;
+    int invoices,
+        missingLines,
+        missingAmounts,
+        missingWet,
+        unknownApplicability,
+        applicable,
+        wetLineCount;
     final List<SupplierCogs.WetLine> wetLines = new ArrayList<>();
     BigDecimal total, wet;
 

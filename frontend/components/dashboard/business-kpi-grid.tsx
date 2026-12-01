@@ -1,4 +1,5 @@
-import { CalendarDays, Percent, Scale, TrendingUp, Trophy, Utensils } from "lucide-react";
+import { CalendarDays, Scale, TrendingUp, Trophy, Utensils } from "lucide-react";
+import { LabourCard, type DashboardLabourState } from "./labour-card";
 import { DataQualifications } from "@/components/data-display/data-qualifications";
 import { Badge } from "@/components/ui/badge";
 import { AwaitingData } from "@/components/states/awaiting-data";
@@ -25,6 +26,8 @@ interface BusinessKpiGridProps {
   /** The recent top sellers, used for the top-seller tile. */
   topSellers?: TopSeller[];
   topSellerNotices?: string[];
+  labour?: DashboardLabourState;
+  topSellerScope?: string;
 }
 
 // Definition from docs/metrics/catalog.md (`sales.net`).
@@ -54,7 +57,7 @@ export function weekOnWeek(latest: { date: string | null; total: number | null }
 /**
  * The dashboard's five business KPI tiles. The Sales tile shows the latest resolved daily total
  * once data lands; the rest show resolved figures once their reporting data lands, or a
- * placeholder until then. Labour cost stays a placeholder until Tanda is connected.
+ * placeholder until then. Wages use the separately authorised Tanda summary.
  */
 export function BusinessKpiGrid({
   seniority,
@@ -64,6 +67,8 @@ export function BusinessKpiGrid({
   foodCost,
   topSellers = [],
   topSellerNotices,
+  labour,
+  topSellerScope,
 }: BusinessKpiGridProps) {
   const isOwnerRole = isOwner(seniority) || seniority?.trim().toUpperCase() === "MANAGER";
   const unavailableDays = salesTrend.filter((p) => p.total == null).length;
@@ -104,14 +109,9 @@ export function BusinessKpiGrid({
         />
       )}
       {isOwnerRole ? (
-        <AwaitingData
-          label="Labour cost %"
-          description="Scheduled vs. actual hours and labour % of sales."
-          reason="Awaiting Tanda reporting."
-          icon={Percent}
-        />
+        <LabourCard state={labour} />
       ) : (
-        <OwnerOnlyTile label="Labour cost %" />
+        <OwnerOnlyTile label="Recorded wages" />
       )}
       {coversToday?.covers == null ? (
         <AwaitingData
@@ -137,12 +137,12 @@ export function BusinessKpiGrid({
           icon={Trophy}
         />
       ) : (
-        <div><DataQualifications label="Leading product" scope="Trailing 30 days" notices={topSellerNotices}><StatCard
+        <div><DataQualifications label="Leading product" scope={topSellerScope ?? "Last 30 completed days"} notices={topSellerNotices}><StatCard
           label="Top sellers"
           value={formatCurrency(topSellers[0].amount)}
           hint={topSellers[0].name}
           icon={Trophy}
-          help="The highest known-revenue product over the trailing 30 days; see coverage for ranking limits."
+          help={`The highest known-revenue product for ${topSellerScope ?? "the last 30 completed days"}; see coverage for ranking limits.`}
         /></DataQualifications></div>
       )}
       {foodCost?.purchases == null ? (
@@ -156,7 +156,7 @@ export function BusinessKpiGrid({
         <StatCard
           label="Invoice purchases"
           value={formatCurrency(foodCost.purchases)}
-          hint={`Recorded waste ${formatCurrency(foodCost.wastage)} · last 30 days`}
+          hint={`Recorded waste ${formatCurrency(foodCost.wastage)} · last 30 completed days`}
           icon={Utensils}
           help="Invoice purchases are not COGS. Food cost % is unavailable until consumed cost and valuation are evidenced."
         />

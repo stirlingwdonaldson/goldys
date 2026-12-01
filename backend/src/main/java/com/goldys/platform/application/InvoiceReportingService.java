@@ -164,10 +164,12 @@ public class InvoiceReportingService {
             ? null
             : header.amountExTax().subtract(lineSubtotal);
     List<String> notices = new java.util.ArrayList<>();
-    notices.add(
-        "Incomplete: known ex-tax invoice-line subtotal; export completeness is unverified");
+    notices.add("Known ex-tax invoice-line subtotal; external export coverage is unverified");
     if (lines.isEmpty())
-      notices.add("No attributed line detail; header amount is separate source evidence");
+      notices.add(
+          "Incomplete: no attributed line detail; header amount is separate source evidence");
+    if (lines.stream().anyMatch(l -> l.lineTotal() == null))
+      notices.add("Incomplete: some attributed invoice lines have no recorded amount");
     if (difference != null && difference.abs().compareTo(new BigDecimal("0.02")) > 0)
       notices.add("Unreconciled: known lines differ from the source ex-tax header amount");
     boolean ambiguous = invoices.hasAmbiguousInvoiceNumber(header.invoiceNumber());

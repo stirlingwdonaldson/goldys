@@ -6,7 +6,7 @@ describe("BusinessKpiGrid", () => {
   it("renders all five business tiles for an Owner, including labor", () => {
     render(<BusinessKpiGrid seniority="OWNER" />);
     expect(screen.getByText("Sales")).toBeInTheDocument();
-    expect(screen.getByText("Labour cost %")).toBeInTheDocument();
+    expect(screen.getByText("Recorded wages")).toBeInTheDocument();
     expect(screen.getByText("Attendance proxy today")).toBeInTheDocument();
     expect(screen.getByText("Top sellers")).toBeInTheDocument();
     expect(screen.getByText("Invoice purchases")).toBeInTheDocument();
@@ -15,7 +15,7 @@ describe("BusinessKpiGrid", () => {
 
   it("shows aggregate labour to managers", () => {
     render(<BusinessKpiGrid seniority="MANAGER" />);
-    expect(screen.getByRole("button", { name: /Labour cost %: incomplete/ })).toBeInTheDocument();
+    expect(screen.getByText("Recorded wages")).toBeInTheDocument();
     expect(screen.queryByText(/owner only/i)).not.toBeInTheDocument();
     expect(screen.getByText("Sales")).toBeInTheDocument();
     expect(screen.getByText("Attendance proxy today")).toBeInTheDocument();
