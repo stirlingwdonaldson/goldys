@@ -157,7 +157,7 @@ function InvoicesContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
+      <PageHeader help={<> <p className="mt-2 text-muted-foreground">Open an invoice to inspect its recorded lines and, where available, download the source PDF. Invoice purchases do not establish consumed food cost or current usable stock. Missing PDFs or values remain unavailable; they are not zero.</p> </>}
         title="Invoices"
         description="Supplier invoices — browse the list, inspect line detail, and download the original PDF."
       />
@@ -182,10 +182,7 @@ function InvoicesContent() {
         </div>
 
         <p className="text-sm text-muted-foreground">{range.from} to {range.to}, inclusive · invoice dates. No comparison period is shown.</p>
-        <details className="rounded-lg border p-3 text-sm">
-          <summary className="cursor-pointer font-medium">How to inspect invoice evidence</summary>
-          <p className="mt-2 text-muted-foreground">Open an invoice to inspect its recorded lines and, where available, download the source PDF. Invoice purchases do not establish consumed food cost or current usable stock. Missing PDFs or values remain unavailable; they are not zero.</p>
-        </details>
+
         <QueryRegion query={invoices} subject="Supplier invoices">
         {items.length === 0 ? (
           <EmptyState

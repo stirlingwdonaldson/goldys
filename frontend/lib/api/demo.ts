@@ -1,4 +1,5 @@
 import { dashboardSchema } from "./dashboard-schema";
+import { validateVenueSettings } from "./venue-settings";
 import { sourceIdentity } from "@/lib/sources";
 import { SORT_FIELDS, sortRecords } from "@/lib/record-sort";
 import type { RecordReadOptions } from "@/lib/record-sort";
@@ -12,6 +13,7 @@ import type { WidgetSpec } from "@/components/widgets/types";
 import type {
   ActivityPoint,
   Api,
+  VenueSettings,
   AssignmentRow,
   CategoryNode,
   CategorySuggestion,
@@ -327,6 +329,7 @@ let demoThreads: ConversationThreadSummary[] = [
     id: "thread-1",
     title: "What were sales last week?",
     updatedAt: "2026-10-05T09:12:00Z",
+    provider: "openai", model: "demo-model",
     lastPreview: "Gross sales were $43,691.48 last week, up 4% on the week before…",
   },
   {
@@ -350,7 +353,7 @@ const demoThreadMessages: Record<string, ConversationMessage[]> = {
     {
       id: "m2",
       threadId: "thread-1",
-      role: "assistant",
+      role: "assistant", provider: "openai", model: "demo-model",
       content: "Gross sales were $43,691.48 last week, up 4% on the week before.",
       toolTrace: [
         { tool: "query_metric", description: "sales.gross over the last trading week", provenance: [] },
@@ -1261,7 +1264,20 @@ let demoUsers: ManagedUser[] = [
   },
 ];
 
+let demoVenueSettings: VenueSettings = {
+  address: "66 Goldys Street, Collingwood, VIC 3066", revision: 0,
+  hours: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"].map((day, i) => ({ day, opensAt: i < 4 ? "15:00" : "12:00", closesAt: i === 6 ? "23:00" : "01:30", closesNextDay: i !== 6, closed: false })),
+};
+
 export const demoApi: Api = {
+  async getVenueSettings() { await delay(300); return structuredClone(demoVenueSettings); },
+  async saveVenueSettings(settings) {
+    await delay(300);
+    validateVenueSettings(settings);
+    if (settings.revision !== demoVenueSettings.revision) throw new Error("Venue details changed since you opened them. Reload before saving.");
+    demoVenueSettings = structuredClone({ ...settings, revision: settings.revision + 1 });
+    return structuredClone(demoVenueSettings);
+  },
   ...createWorkspaceDemo(),
   getWeeklyTargets: async week => { await delay(300); return demoWeeklyTargets(week); },
   saveWeeklyTargets: async input => { await delay(300); return saveDemoWeeklyTargets(input); },
@@ -1691,9 +1707,9 @@ export const demoApi: Api = {
         { uom: null, lineTotal: 890.0, quantity: 120, unitCost: 7.42 },
       ],
       cogsBySupplier: [
-        { supplier: "Paramount Liquor", lineTotal: 9240.0, wetAmount: 610.5 },
-        { supplier: "Oranges & Lemons", lineTotal: 4820.5, wetAmount: 0 },
-        { supplier: "Sealane Beverages", lineTotal: 1240.0, wetAmount: 0 },
+        { supplier: "Paramount Liquor", lineTotal: 9240.0, wetAmount: 610.5, wetApplicability: "APPLICABLE", wetLineCount: 1, wetLines: [{ invoiceId: "demo-wine", invoiceNumber: "DEMO-WINE", product: "Wine purchase", applicability: "APPLICABLE", amount: 610.5 }] },
+        { supplier: "Oranges & Lemons", lineTotal: 4820.5, wetAmount: null, wetApplicability: "NOT_APPLICABLE", wetLineCount: 1, wetLines: [{ invoiceId: "demo-food", invoiceNumber: "DEMO-FOOD", product: "Produce", applicability: "NOT_APPLICABLE", amount: null }] },
+        { supplier: "Sealane Beverages", lineTotal: 1240.0, wetAmount: null, wetApplicability: "UNKNOWN", wetLineCount: 1, wetLines: [{ invoiceId: "demo-unclassified", invoiceNumber: "DEMO-UNKNOWN", product: "Unclassified purchase", applicability: "UNKNOWN", amount: null }] },
       ],
     };
   },

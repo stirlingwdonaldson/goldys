@@ -46,8 +46,9 @@ export const provenanceSchema = z.object({
 });
 export const traceSchema = z.array(z.object({ tool: z.string(), description: z.string(), provenance: z.array(provenanceSchema) }));
 export const answerSchema = z.object({
+  provider: z.string().nullable().optional(), model: z.string().nullable().optional(),
   widgets: z.array(widgetSchema), trace: traceSchema, asOf: z.string(), notices: z.array(z.string()), draft: draftSchema.nullable().optional(),
 });
 export const threadSchema = z.object({ id: z.string(), title: z.string(), messages: z.array(z.object({
-  id: z.string(), threadId: z.string(), role: z.enum(["user", "assistant"]), content: z.string(), toolTrace: traceSchema, createdAt: z.string(),
+  id: z.string(), threadId: z.string(), role: z.enum(["user", "assistant"]), content: z.string(), toolTrace: traceSchema, createdAt: z.string(), provider: z.string().nullable().optional(), model: z.string().nullable().optional(),
 })) });

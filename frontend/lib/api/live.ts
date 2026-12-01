@@ -15,6 +15,7 @@ import { isApiError } from "./errors";
 import type {
   ActivityPoint,
   Api,
+  VenueSettings,
   AssignmentRow,
   CategoryNode,
   ConnectorStatus,
@@ -84,6 +85,8 @@ function dateRangeQuery(from?: string, to?: string): string {
 
 /** Real backend calls. The demo fixtures stay behind the `demo` flag; these hit the live endpoints. */
 export const liveApi: Api = {
+  getVenueSettings: (options) => fetchApi<VenueSettings>("/api/venue-settings", { signal: options?.signal }),
+  saveVenueSettings: (settings) => fetchApi<VenueSettings>("/api/venue-settings", { method: "PUT", body: JSON.stringify(settings) }),
   ...workspaceLive,
   getWeeklyTargets: week => fetchApi(`/api/reports/weekly/targets?week=${encodeURIComponent(week)}`),
   saveWeeklyTargets: input => fetchApi("/api/reports/weekly/targets", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) }),

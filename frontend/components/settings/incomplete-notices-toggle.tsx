@@ -10,7 +10,7 @@ export function IncompleteNoticesToggle() {
       <div>
         <p id="incomplete-notices-label" className="text-sm font-medium">Show incomplete data</p>
         <p id="incomplete-notices-description" className="text-sm text-muted-foreground">
-          Show affected observations and expanded explanations. When off, a compact issue control remains available.
+          Show affected observations inline. Completeness status stays visible; explanations are available from information controls.
         </p>
       </div>
       <Switch checked={showIncomplete} onCheckedChange={setShowIncomplete}

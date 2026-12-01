@@ -45,8 +45,8 @@ describe("DashboardPage", () => {
     // The KPI grid renders the single resolved value; if the page reverted to
     // summing `listDailySales` rows, this resolved figure would not appear.
     expect(screen.getByText("$10,865.72")).toBeInTheDocument();
-    expect(screen.getByText("Incomplete sales subtotal")).toBeInTheDocument();
-    expect(screen.getByText("Incomplete product subtotal")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Net sales coverage: incomplete/ })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Top sellers: incomplete/ }).length).toBeGreaterThan(0);
     expect(screen.queryByText("Connector activity")).not.toBeInTheDocument();
   });
 });

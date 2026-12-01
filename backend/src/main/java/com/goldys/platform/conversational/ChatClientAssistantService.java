@@ -9,7 +9,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.ToolCallAdvisor;
@@ -40,6 +39,7 @@ public class ChatClientAssistantService implements AssistantService {
   private final ReportingToolCallbacks callbacks;
   private final ObjectMapper mapper;
   private final Clock clock;
+  private final String provider;
 
   public ChatClientAssistantService(
       ChatClient chatClient,
@@ -48,6 +48,18 @@ public class ChatClientAssistantService implements AssistantService {
       ReportingToolCallbacks callbacks,
       ObjectMapper mapper,
       Clock clock) {
+    this(chatClient, tools, dispatcher, callbacks, mapper, clock, null);
+  }
+
+  public ChatClientAssistantService(
+      ChatClient chatClient,
+      List<ReportingTool> tools,
+      ToolDispatcher dispatcher,
+      ReportingToolCallbacks callbacks,
+      ObjectMapper mapper,
+      Clock clock,
+      String provider) {
+    this.provider = provider;
     this.chatClient = chatClient;
     this.tools = tools;
     this.dispatcher = dispatcher;
@@ -136,7 +148,12 @@ public class ChatClientAssistantService implements AssistantService {
             .messages(context)
             .toolCallbacks(toolCallbacks.toArray(ToolCallback[]::new));
     if (!toolCallbacks.isEmpty()) request = request.advisors(boundedToolCallAdvisor(accumulator));
-    return request.stream().content().filter(Objects::nonNull);
+    return request.stream()
+        .chatResponse()
+        .doOnNext(response -> accumulator.recordModel(provider, response.getMetadata().getModel()))
+        .mapNotNull(
+            response ->
+                response.getResult() == null ? null : response.getResult().getOutput().getText());
   }
 
   private Flux<String> finishFromEvidence(List<Message> context, ConversationContext accumulator) {

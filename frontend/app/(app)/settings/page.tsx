@@ -1,3 +1,4 @@
+import { VenueSettingsPanel } from "@/components/settings/venue-settings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IdentityCard } from "@/components/app-shell/identity-card";
@@ -10,7 +11,8 @@ export const metadata: Metadata = { title: "Settings" };
 export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Settings" description="Account and access." />
+      <PageHeader title="Settings" description="Venue details, account and access." />
+      <VenueSettingsPanel />
       <IdentityCard />
       <DemoModeToggle />
       <IncompleteNoticesToggle />

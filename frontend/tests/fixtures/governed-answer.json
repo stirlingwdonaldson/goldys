@@ -208,5 +208,7 @@
   ],
   "asOf": "1970-01-01T00:00:00Z",
   "notices": [],
-  "draft": null
+  "draft": null,
+  "provider": null,
+  "model": null
 }

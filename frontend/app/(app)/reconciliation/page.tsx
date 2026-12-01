@@ -142,7 +142,7 @@ function ReconciliationContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
+      <PageHeader help={<> <p className="mt-2 text-muted-foreground">Conflict means sources report different values; missing means a source has no value. Review the source evidence before deciding. Saving a choice changes Goldy&apos;s resolved view and records your reason; it does not correct the source system.</p> </>}
         title="Reconciliation"
         status={<ExceptionStatus daily={dailyQuery} product={productQuery} />}
         description="Figures where your sources disagree or one is missing. Fields that agree are hidden. Open totals cover these exception lists, not source completeness."
@@ -194,10 +194,7 @@ function ReconciliationContent() {
         </div>
       </div>
 
-      <details className="rounded-lg border p-3 text-sm">
-        <summary className="cursor-pointer font-medium">How to review exceptions</summary>
-        <p className="mt-2 text-muted-foreground">Conflict means sources report different values; missing means a source has no value. Review the source evidence before deciding. Saving a choice changes Goldy&apos;s resolved view and records your reason; it does not correct the source system.</p>
-      </details>
+
       <p className="text-sm text-muted-foreground">Status counts and search apply to this page only. Use the page controls to inspect other exceptions. A page with no matches does not establish that the other pages have no matches.</p>
       <ExceptionResults result={currentQuery}
         kind={tab}

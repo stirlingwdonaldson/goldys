@@ -90,8 +90,13 @@ class ConversationRepositoryTest {
 
     ConversationMessage message =
         messages.save(
-            ConversationMessage.create(
-                thread.id(), "assistant", "Food cost is 32% this week.", trace, Instant.now()));
+            ConversationMessage.assistant(
+                thread.id(),
+                "Food cost is 32% this week.",
+                trace,
+                Instant.now(),
+                "openai",
+                "recorded-model"));
 
     List<ConversationMessage> reread = messages.findByThreadIdOrderByCreatedAtAsc(thread.id());
     assertThat(reread).hasSize(1);
@@ -100,6 +105,8 @@ class ConversationRepositoryTest {
     assertThat(reread.get(0).content()).isEqualTo("Food cost is 32% this week.");
     // The JSONB tool_trace round-trips to the exact TraceEntry list that went in.
     assertThat(reread.get(0).toolTrace()).isEqualTo(trace);
+    assertThat(reread.get(0).provider()).isEqualTo("openai");
+    assertThat(reread.get(0).model()).isEqualTo("recorded-model");
   }
 
   @Test

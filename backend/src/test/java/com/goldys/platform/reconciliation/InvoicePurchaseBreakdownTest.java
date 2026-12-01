@@ -49,6 +49,70 @@ class InvoicePurchaseBreakdownTest {
   }
 
   @Test
+  void boundsDetailsWithoutTruncatingTotalsOrApplicability() {
+    var lines = new ArrayList<EnrichedInvoiceLine>();
+    for (int i = 0; i < 50; i++) lines.add(withCategory(line(a, "1", null), "BEER"));
+    lines.add(withCategory(line(a, "5", "2"), "WINE"));
+    var result =
+        InvoicePurchaseBreakdown.summarize(
+                List.of(header(a, supplier, "A", "55")), lines, date, date)
+            .getFirst();
+    assertThat(result.wetLines()).hasSize(50);
+    assertThat(result.wetLineCount()).isEqualTo(51);
+    assertThat(result.wetApplicability()).isEqualTo("APPLICABLE");
+    assertThat(result.lineTotal()).isEqualByComparingTo("55");
+    assertThat(result.wetAmount()).isEqualByComparingTo("2");
+  }
+
+  @Test
+  void applicabilityNeverComesFromNamesAndRecordedAmountsArePreserved() {
+    var unknown = line(a, "100", null);
+    assertThat(InvoicePurchaseBreakdown.wetApplicability(unknown)).isEqualTo("UNKNOWN");
+    assertThat(InvoicePurchaseBreakdown.wetApplicability(withCategory(unknown, "WINE")))
+        .isEqualTo("APPLICABLE");
+    assertThat(InvoicePurchaseBreakdown.wetApplicability(withCategory(unknown, "BEER")))
+        .isEqualTo("NOT_APPLICABLE");
+    assertThat(InvoicePurchaseBreakdown.wetApplicability(withCategory(unknown, "CIDER")))
+        .isEqualTo("UNKNOWN");
+    assertThat(
+            InvoicePurchaseBreakdown.wetApplicability(withCategory(line(a, "100", "-2"), "BEER")))
+        .isEqualTo("APPLICABLE");
+    var result =
+        InvoicePurchaseBreakdown.summarize(
+                List.of(header(a, supplier, "Mixed", "110")),
+                List.of(withCategory(unknown, "BEER"), withCategory(unknown, "WINE"), unknown),
+                date,
+                date)
+            .getFirst();
+    assertThat(result.wetLines())
+        .extracting(x -> x.applicability())
+        .containsExactly("NOT_APPLICABLE", "APPLICABLE", "UNKNOWN");
+    assertThat(result.wetAmount()).isNull();
+    assertThat(result.notices()).anyMatch(n -> n.contains("WET incomplete"));
+  }
+
+  private EnrichedInvoiceLine withCategory(EnrichedInvoiceLine l, String category) {
+    return new EnrichedInvoiceLine(
+        l.invoiceNumber(),
+        l.invoiceDate(),
+        l.productNameKey(),
+        l.stockCode(),
+        l.quantity(),
+        l.unitCost(),
+        l.lineTotal(),
+        l.uom(),
+        l.unitQuantity(),
+        l.packSize(),
+        l.wetAmount(),
+        l.lineTotalIncTax(),
+        l.lineGstAmount(),
+        l.lineTaxRate(),
+        l.incGst(),
+        l.invoiceId(),
+        category);
+  }
+
+  @Test
   void mixedHeaderAvailabilityDoesNotChangePurchaseTaxBasis() {
     var result =
         InvoicePurchaseBreakdown.summarize(
@@ -81,7 +145,7 @@ class InvoicePurchaseBreakdownTest {
             x -> {
               assertThat(x.lineTotal()).isEqualByComparingTo("90");
               assertThat(x.wetAmount()).isEqualByComparingTo("0");
-              assertThat(x.notices()).anyMatch(n -> n.contains("WET incomplete"));
+              assertThat(x.notices()).anyMatch(n -> n.contains("applicability is unverified"));
             });
   }
 

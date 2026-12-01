@@ -113,11 +113,23 @@ public class ConversationService {
   @Transactional
   public void complete(
       UUID userId, UUID threadId, String assistantText, List<AnswerPayload.TraceEntry> trace) {
+    complete(userId, threadId, assistantText, trace, null, null);
+  }
+
+  @Transactional
+  public void complete(
+      UUID userId,
+      UUID threadId,
+      String assistantText,
+      List<AnswerPayload.TraceEntry> trace,
+      String provider,
+      String model) {
     Objects.requireNonNull(assistantText, "assistantText");
     ConversationThread thread = requireThread(userId, threadId);
     requirePolicy(thread, authorization.require(userId, RESOURCE, PermissionAction.WRITE));
     Instant now = CLOCK.instant();
-    messages.save(ConversationMessage.create(thread.id(), "assistant", assistantText, trace, now));
+    messages.save(
+        ConversationMessage.assistant(thread.id(), assistantText, trace, now, provider, model));
     thread.touch(now);
     threads.save(thread);
   }
@@ -290,7 +302,15 @@ public class ConversationService {
         preview = preview.substring(0, PREVIEW_LENGTH) + "\u2026";
       }
     }
-    return new ThreadSummary(thread.id(), thread.title(), thread.updatedAt(), preview);
+    ConversationMessage answer =
+        history.stream().filter(m -> "assistant".equals(m.role())).reduce((a, b) -> b).orElse(null);
+    return new ThreadSummary(
+        thread.id(),
+        thread.title(),
+        thread.updatedAt(),
+        preview,
+        answer == null ? null : answer.provider(),
+        answer == null ? null : answer.model());
   }
 
   private static String titleFor(String message) {
@@ -302,7 +322,12 @@ public class ConversationService {
   }
 
   /** A compact row for the thread list. */
-  public record ThreadSummary(UUID id, String title, Instant updatedAt, String lastPreview) {}
+  public record ThreadSummary(
+      UUID id, String title, Instant updatedAt, String lastPreview, String provider, String model) {
+    public ThreadSummary(UUID id, String title, Instant updatedAt, String lastPreview) {
+      this(id, title, updatedAt, lastPreview, null, null);
+    }
+  }
 
   /** A thread and its full message history, for the owning user. */
   public record ThreadView(UUID id, String title, List<ConversationMessage> messages) {

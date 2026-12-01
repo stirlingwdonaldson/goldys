@@ -1,5 +1,6 @@
 "use client";
 
+import { PurchaseTaxDetails } from "@/components/inventory/purchase-tax-details";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useApi } from "@/lib/demo-mode";
 import { useQuery } from "@tanstack/react-query";
@@ -42,7 +43,7 @@ const supplierColumns: ColumnDef<SupplierCogs>[] = [
     enableHiding: false,
   },
   currencyColumn("lineTotal", "Invoice purchases", (r) => r.lineTotal),
-  currencyColumn("wetAmount", "WET", (r) => r.wetAmount),
+  { id: "purchaseTax", header: "Purchase tax", meta: { title: "Purchase tax" }, cell: ({ row }) => <PurchaseTaxDetails supplier={row.original} /> },
 ];
 
 const flagColumns: ColumnDef<InvoiceIngestFlag>[] = [
@@ -111,13 +112,15 @@ export default function KitchenPage() {
         description="Invoice purchases, recorded waste, and supplier spend."
       />
 
-      <p className="text-sm text-muted-foreground">Food cost % is unavailable until consumed cost and valuation are evidenced. Invoice purchases are not COGS. Unit cost is unavailable for mixed items or unknown conversion bases.</p>
+      <Section title="Purchase and waste totals" help={<p>Invoice purchases are not consumed cost. Food cost percentage needs valued opening and closing inventory plus complete movements. Comparable unit costs need matching items and units.</p>}>
+      <p className="text-sm text-muted-foreground">Food cost % unavailable · consumed cost and valuation are not established.</p>
       {summary.isPending ? <LoadingState rows={1} /> : null}
       {summary.error ? (
         <InlineError>Couldn&apos;t load the 30-day totals. Refresh the page to try again.</InlineError>
       ) : null}
-      {summary.data ? <DataQualifications label="Kitchen totals" scope={`${from} to ${to}`} notices={summary.data.notices}><SummaryStats s={summary.data} /></DataQualifications> : null}
+      {summary.data ? <DataQualifications label="Kitchen totals" scope={`${from} to ${to}`} notices={(summary.data.notices ?? []).filter(notice => !notice.startsWith("Food cost % unavailable"))}><SummaryStats s={summary.data} /></DataQualifications> : null}
 
+      </Section>
       <Section title="Stock count and waste observations"><ObservationList from={from} to={to} /></Section>
 
       <Section title="Purchase lineage">

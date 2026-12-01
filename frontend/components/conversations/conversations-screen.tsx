@@ -33,7 +33,7 @@ import { formatDateTime } from "@/lib/format";
 function formatUpdatedAt(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return date.toLocaleDateString("en-AU", { year: "numeric", month: "short", day: "numeric" });
 }
 
 /** Newest first (the backend already returns this order; sorted defensively). */
@@ -153,7 +153,7 @@ function ThreadRow({ thread, api, onOpen, onChanged }: ThreadRowProps) {
   }
 
   return (
-    <li className="group flex items-start gap-3 rounded-lg border p-4">
+    <li className="group flex items-start gap-3 rounded-xl border p-5">
       <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <button
@@ -164,10 +164,12 @@ function ThreadRow({ thread, api, onOpen, onChanged }: ThreadRowProps) {
           {thread.title}
         </button>
         {thread.lastPreview ? (
-          <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{thread.lastPreview}</p>
+          <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{thread.lastPreview}</p>
         ) : null}
-        <p className="mt-1 text-xs text-muted-foreground">Updated {formatUpdatedAt(thread.updatedAt)}</p>
-        <ProviderLabel />
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-xs text-muted-foreground">Updated {formatUpdatedAt(thread.updatedAt)}</p>
+          <ProviderLabel provider={thread.provider} model={thread.model} />
+        </div>
         {error ? (
           <p role="alert" className="mt-1 text-xs text-destructive">
             {error}
@@ -320,7 +322,7 @@ function MessageBlock({ message }: { message: ConversationMessage }) {
     <li className={`flex flex-col gap-1 rounded-lg border p-4 ${isUser ? "bg-muted/40" : ""}`}>
       <div className="flex items-center gap-2">
         <Badge variant={isUser ? "secondary" : "outline"}>{isUser ? "You" : "Goldy's"}</Badge>
-        {!isUser ? <ProviderLabel /> : null}
+        {!isUser ? <ProviderLabel provider={message.provider} model={message.model} /> : null}
         <span className="text-xs tabular-nums text-muted-foreground">{formatDateTime(message.createdAt)}</span>
       </div>
       <p className="whitespace-pre-wrap text-sm">{message.content}</p>

@@ -101,13 +101,10 @@ function ReservationsContent() {
 
   return (
     <div ref={container} tabIndex={-1} className="flex min-w-0 flex-col gap-6">
-      <PageHeader title="Reservations" description="Bookings and attendance proxies for a stated calendar date; daily covers are shown separately." />
+      <PageHeader help={<> <p className="mt-2 text-muted-foreground">Bookings count reservations; covers are an attendance proxy, not a verified headcount. Declared no-shows and cancelled bookings are separate states. Rates without a usable denominator are unavailable. Trace a daily covers row to inspect its sources and resolution before using the figure.</p> </>} title="Reservations" description="Bookings and attendance proxies for a stated calendar date; daily covers are shown separately." />
 
       <p className="text-sm text-muted-foreground">Summary for {summary.data?.date ?? summaryDate}. Requests use the browser&apos;s calendar, not a configured trading-day calendar. No prior-period comparison is shown.</p>
-      <details className="rounded-lg border p-3 text-sm">
-        <summary className="cursor-pointer font-medium">How to read reservation measures</summary>
-        <p className="mt-2 text-muted-foreground">Bookings count reservations; covers are an attendance proxy, not a verified headcount. Declared no-shows and cancelled bookings are separate states. Rates without a usable denominator are unavailable. Trace a daily covers row to inspect its sources and resolution before using the figure.</p>
-      </details>
+
       {summary.data ? (
         <SummaryStats s={summary.data} />
       ) : (

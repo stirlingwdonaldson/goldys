@@ -81,7 +81,8 @@ class InvoiceReadIntegrationTest {
         .allSatisfy(
             s -> {
               assertThat(s.wetAmount()).isNull();
-              assertThat(s.notices()).anyMatch(n -> n.contains("WET incomplete"));
+              assertThat(s.notices())
+                  .anyMatch(n -> n.contains("Purchase tax applicability is unverified"));
             });
     assertThat(graph.invoicesForSupplierId(owner, headers.getFirst().supplierId(), day, day))
         .allSatisfy(n -> assertThat(n.invoiceId()).isNotNull());
