@@ -1005,7 +1005,7 @@ const demoInvoiceSummaries: Omit<InvoiceDetail, "lines">[] = [
   supplierId: `20000000-0000-0000-0000-${String(["Paramount Liquor", "Oranges & Lemons", "Sealane Beverages"].indexOf(item.supplierName) + 1).padStart(12, "0")}`,
   canReadDocuments: true,
   pdfStatus: item.hasPdf ? "AVAILABLE" as const : "NOT_LINKED" as const,
-  notices: ["Incomplete: known ex-tax invoice-line subtotal; demo source coverage is unverified"],
+  notices: ["Known ex-tax invoice-line subtotal; demo source coverage is unverified"],
 }));
 
 function graphInvoiceFixtures(supplier: string, from: string, to: string, byId: boolean): InvoiceGraphNode[] {
@@ -1188,6 +1188,7 @@ const DEMO_SALES: SalesTrendPoint[] = [
   { date: "2026-10-05", total: 9880.28 },
 ];
 function demoDashboardRange(from: string | undefined, to: string | undefined, days: number) {
+  // Fixed last completed fixture date; explicit requests preserve their full scope.
   const end = to ?? "2026-10-05";
   const start = new Date(`${end}T00:00:00Z`);
   start.setUTCDate(start.getUTCDate() - days + 1);
@@ -1731,7 +1732,7 @@ export const demoApi: Api = {
     const matching = examples.filter(row => row.date >= from && row.date <= to && (kind === "ALL" || row.kind === kind));
     return { observations: matching.slice(page * size, (page + 1) * size), page, size,
       hasMore: matching.length > (page + 1) * size,
-      notices: ["Incomplete example observations; source population unverified. Counts are dated observations, not current balances. Source values retain an unverified currency, tax and valuation basis."] };
+      notices: ["Recorded example observations; external source coverage is unverified. Counts are dated observations, not current balances. Source values retain an unverified currency, tax and valuation basis."] };
   },
 
   async getInventorySummary(from: string, to: string, options?: { signal?: AbortSignal }): Promise<InventorySummary> {
@@ -1744,10 +1745,10 @@ export const demoApi: Api = {
     void from;
     void to;
     return [
-      { supplierId: "20000000-0000-0000-0000-000000000001", notices: ["Incomplete: known purchases only"], name: "Paramount Liquor", invoiceCount: 214, totalSpend: 9240.0 },
-      { supplierId: "20000000-0000-0000-0000-000000000002", notices: ["Incomplete: known purchases only"], name: "Oranges & Lemons", invoiceCount: 98, totalSpend: 4820.5 },
-      { supplierId: "20000000-0000-0000-0000-000000000003", notices: ["Incomplete: known purchases only"], name: "Sealane Beverages", invoiceCount: 51, totalSpend: 1240.0 },
-      { name: "Unknown", invoiceCount: 0, totalSpend: 12.4 },
+      { supplierId: "20000000-0000-0000-0000-000000000001", notices: ["Known ex-tax invoice-line purchases; external source coverage is unverified"], name: "Paramount Liquor", invoiceCount: 214, totalSpend: 9240.0 },
+      { supplierId: "20000000-0000-0000-0000-000000000002", notices: ["Known ex-tax invoice-line purchases; external source coverage is unverified"], name: "Oranges & Lemons", invoiceCount: 98, totalSpend: 4820.5 },
+      { supplierId: "20000000-0000-0000-0000-000000000003", notices: ["Known ex-tax invoice-line purchases; external source coverage is unverified"], name: "Sealane Beverages", invoiceCount: 51, totalSpend: 1240.0 },
+      { name: "Unknown", invoiceCount: 0, totalSpend: 12.4, notices: ["Incomplete: supplier relationship unresolved; no number-only attribution applied"] },
     ];
   },
 

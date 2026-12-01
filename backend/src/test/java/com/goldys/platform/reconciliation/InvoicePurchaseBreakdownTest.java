@@ -36,7 +36,7 @@ class InvoicePurchaseBreakdownTest {
         "sku",
         BigDecimal.ONE,
         BigDecimal.ONE,
-        new BigDecimal(total),
+        total == null ? null : new BigDecimal(total),
         "EACH",
         null,
         null,
@@ -46,6 +46,42 @@ class InvoicePurchaseBreakdownTest {
         null,
         null,
         parent);
+  }
+
+  @Test
+  void unverifiedCoverageDoesNotAssertMissingPurchasesButMissingParentsStillDo() {
+    var known =
+        InvoicePurchaseBreakdown.summarize(
+                List.of(header(a, supplier, "A", "110")), List.of(line(a, "100", null)), date, date)
+            .getFirst();
+    assertThat(known.lineTotal()).isEqualByComparingTo("100");
+    assertThat(known.notices()).noneMatch(n -> n.startsWith("Incomplete:"));
+    assertThat(known.notices()).anyMatch(n -> n.contains("external source coverage is unverified"));
+    var missing =
+        InvoicePurchaseBreakdown.summarize(
+                List.of(header(a, supplier, "A", "110")), List.of(), date, date)
+            .getFirst();
+    assertThat(missing.lineTotal()).isNull();
+    assertThat(missing.notices()).anyMatch(n -> n.startsWith("Incomplete: 1 invoices"));
+    var unknown =
+        InvoicePurchaseBreakdown.summarize(List.of(), List.of(line(null, "100", null)), date, date)
+            .getFirst();
+    assertThat(unknown.notices())
+        .contains(
+            "Incomplete: supplier relationship unresolved; no number-only attribution applied");
+  }
+
+  @Test
+  void missingLineAmountRemainsIncompleteAlongsideKnownPurchases() {
+    var result =
+        InvoicePurchaseBreakdown.summarize(
+                List.of(header(a, supplier, "A", "110")),
+                List.of(line(a, "100", null), line(a, null, null)),
+                date,
+                date)
+            .getFirst();
+    assertThat(result.lineTotal()).isEqualByComparingTo("100");
+    assertThat(result.notices()).contains("Incomplete: 1 purchase lines have no recorded amount");
   }
 
   @Test

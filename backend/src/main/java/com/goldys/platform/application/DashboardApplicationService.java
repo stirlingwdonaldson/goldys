@@ -158,9 +158,10 @@ public class DashboardApplicationService {
         result.provenance());
   }
 
-  /** An explicit range when supplied, otherwise the trailing {@code trailingDays} ending today. */
+  /** Default to completed venue dates; explicit ranges still expose today's missing inputs. */
   private TimeRange defaultRange(LocalDate from, LocalDate to, int trailingDays) {
-    LocalDate end = to != null ? to : venueClock.today();
+    LocalDate end =
+        to != null ? to : from == null ? venueClock.today().minusDays(1) : venueClock.today();
     LocalDate start = from != null ? from : end.minusDays(trailingDays - 1L);
     return new TimeRange(start, end, Calendar.CALENDAR);
   }
@@ -181,7 +182,7 @@ public class DashboardApplicationService {
         .orElseGet(() -> new CoversToday(null, null, null));
   }
 
-  /** Food-cost over the trailing window, as purchases ÷ resolved gross sales. */
+  /** Recorded purchases over the trailing completed-day window, not consumed cost. */
   private FoodCost foodCost(UserRole role) {
     TimeRange range = defaultRange(null, null, TOP_SELLERS_WINDOW_DAYS);
     InventoryReportingService.InventorySummary s =

@@ -114,11 +114,26 @@ class DashboardApplicationServiceTest {
 
     assertThat(sellers.items()).hasSize(1);
     assertThat(sellers.notices()).containsExactly("Incomplete subtotal");
-    verify(productMetrics).qualifiedTopSellers(SEP_13.minusDays(29), SEP_13, 5);
+    verify(productMetrics).qualifiedTopSellers(SEP_13.minusDays(30), SEP_13.minusDays(1), 5);
     assertThat(sellers.items().get(0).name()).isEqualTo("chips");
     assertThat(sellers.items().get(0).quantitySold()).isEqualByComparingTo("10");
     assertThat(sellers.items().get(0).amount()).isEqualByComparingTo("50");
     assertThat(sellers.items().get(0).hasConflict()).isTrue();
+  }
+
+  @Test
+  void explicitRangesIncludingTodayKeepTheirMissingDateQualifications() {
+    var coverage =
+        new MetricCoverage(
+            SEP_13.minusDays(1), SEP_13, List.of(SEP_13.minusDays(1)), List.of(), List.of(SEP_13));
+    when(productMetrics.qualifiedTopSellers(any(), any(), eq(5)))
+        .thenReturn(new ProductRanking(List.of(), coverage, coverage.notices()));
+    var result = service.topSellers(OWNER, SEP_13.minusDays(1), SEP_13, 5);
+    verify(productMetrics).qualifiedTopSellers(SEP_13.minusDays(1), SEP_13, 5);
+    assertThat(result.coverage().absentDates()).containsExactly(SEP_13);
+    assertThat(result.notices()).anyMatch(n -> n.startsWith("Incomplete subtotal"));
+    service.topSellers(OWNER, SEP_13, null, 5);
+    verify(productMetrics).qualifiedTopSellers(SEP_13, SEP_13, 5);
   }
 
   @Test
@@ -142,7 +157,7 @@ class DashboardApplicationServiceTest {
         .query(
             new com.goldys.platform.semantic.catalog.MetricQuery(
                 MetricId.SALES_NET,
-                new TimeRange(SEP_13.minusDays(13), SEP_13, Calendar.CALENDAR),
+                new TimeRange(SEP_13.minusDays(14), SEP_13.minusDays(1), Calendar.CALENDAR),
                 TimeGrain.DAY,
                 java.util.Set.of(),
                 null));

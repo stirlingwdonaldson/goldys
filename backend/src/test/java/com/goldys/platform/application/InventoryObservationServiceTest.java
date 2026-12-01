@@ -22,8 +22,10 @@ class InventoryObservationServiceTest {
     var result = service.observations(role, date, date, "ALL", 0, 50);
     verify(permissions).require(role, new ResourceKey("inventory.stock"), PermissionAction.READ);
     verify(permissions).require(role, new ResourceKey("inventory.cost"), PermissionAction.READ);
-    assertThat(result.notices()).anyMatch(s -> s.contains("Incomplete"));
+    assertThat(result.notices()).anyMatch(s -> s.contains("coverage is unverified"));
     assertThat(result.observations()).isEmpty();
+    assertThat(result.notices()).noneMatch(n -> n.startsWith("Incomplete"));
+    assertThat(result.notices()).anyMatch(n -> n.contains("not a stock balance"));
   }
 
   @Test

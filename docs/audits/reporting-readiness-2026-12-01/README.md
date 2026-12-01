@@ -133,3 +133,48 @@ and Excel must retain matching availability and qualification decisions.
 This audit made no production writes, source pulls, deploys or configuration changes.
 The follow-up code changes are recorded separately below; neither commits nor tests
 establish deployed behavior. Production replay/deployment requires separate approval.
+
+## Local fixes following the audit
+
+The dashboard's default sales/product/purchase range now ends yesterday in the
+venue timezone. Explicit ranges, including today, retain their missing-date
+qualifications. This removes an avoidable default-window gap; it does not certify
+historical completeness.
+
+The dashboard now queries the existing authorised labour summary for the displayed
+reporting range and shows **Recorded wages** instead of the fixed awaiting-Tanda
+placeholder. Wage failures and permission denials remain local to that card.
+Missing totals remain missing, source notices respect the incomplete-data display
+preference, and the card links to team-level evidence. This is not a new labour
+percentage, payroll total, oncost calculation or FOH/BOH allocation.
+
+Inventory and supplier-purchase notices now distinguish unverified external
+coverage from known missing evidence. Missing invoice lines, supplier relationships
+and line amounts still produce incomplete notices. Demo responses use the same
+qualification language. No completeness gate or cost calculation was relaxed.
+
+The stocktake membership issue, historical recovery, invoice identity extraction,
+source-cost/classification gaps, payroll basis and missing source history remain
+open for the reasons above. No production repairs or source pulls were performed.
+
+### Local verification
+
+- Backend full test and Spotless run passed: 2,189 tests reported, six skipped,
+  zero failures/errors. Final warning/test refinements then passed the four focused
+  reporting test classes and Spotless.
+- Frontend typecheck, lint and production build passed. All 905 tests across 152
+  files passed with two workers. An earlier higher-concurrency run had two
+  timing-sensitive failures in authentication-focus and Excel export tests; neither
+  recurred in the full rerun.
+- Documentation checks passed (731 local link targets, source hashes, requirement
+  dispositions and skill checks); whitespace and UI detector checks passed.
+- Independent read-only review approved after optional-notice handling and the
+  incomplete-data preference were covered by regression tests.
+- Ripwire identified similar test setup and dashboard-function growth. These
+  advisory findings were reviewed and retained to keep the change focused. Its
+  impacted-test scan is not proof that tests ran; execution evidence is above.
+- Browser regression passed against the local production build with fixture
+  responses: wages use the displayed range, desktop/mobile views render without
+  horizontal overflow, and wage denial preserves sales while hiding stale wages.
+  Both screenshots were visually inspected. This did not exercise production auth
+  or prove live source completeness.

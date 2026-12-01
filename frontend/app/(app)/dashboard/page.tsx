@@ -24,6 +24,13 @@ export default function DashboardPage() {
   // One bootstrap request replaces the previous five independent fetches.
   const { data, isPending: loading, error, refetch: reload } = useQuery({ queryKey: ["getDashboardBootstrap"], queryFn: ({ signal }) => queryApi.getDashboardBootstrap({ signal }) });
   const { user } = useCurrentUser();
+  const wageRange = data?.topSellers.coverage;
+  // Wage permissions/failures must not prevent the sales dashboard from rendering.
+  const labour = useQuery({
+    queryKey: ["getLabourSummary", wageRange?.from, wageRange?.to],
+    queryFn: ({ signal }) => queryApi.getLabourSummary(wageRange!.from, wageRange!.to, { signal }),
+    enabled: !!wageRange && ["OWNER", "MANAGER"].includes(user?.seniority?.trim().toUpperCase() ?? ""),
+  });
   const queue = useWorkQueue();
   const [focus, setFocus] = useFocus();
 
@@ -52,7 +59,7 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Home"
-        description="Resolved sales and source qualifications."
+        description="Sales and product trends cover completed days. Today's attendance is shown separately."
         actions={<><Button asChild variant="outline" size="sm"><Link href="/my-work">View attention work</Link></Button><FocusSwitcher value={focus} onChange={setFocus} /></>}
       />
 
@@ -77,6 +84,8 @@ export default function DashboardPage() {
         foodCost={data.foodCost}
         topSellers={data.topSellers.items}
         topSellerNotices={data.topSellers.notices}
+        topSellerScope={wageRange ? `${wageRange.from} to ${wageRange.to}` : undefined}
+        labour={{ data: labour.data, loading: labour.isPending, error: labour.error, reload: labour.refetch }}
       />
 
       <section>

@@ -45,7 +45,7 @@ public class InventoryObservationService {
         size,
         more,
         List.of(
-            "Incomplete observation listing: expected source population is unverified; this page is not a stock balance",
+            "Recorded observations: external source coverage is unverified; this page is not a stock balance",
             "Counts apply only at their recorded dates; stocktake partial/locked state is unknown when absent",
             "Quantities retain source units; source costs have unverified currency, tax and valuation bases"));
   }
