@@ -274,11 +274,20 @@ return groups, with transaction-specific costing withheld without a source ident
 The existing merchandise payment-join guard remains unchanged. See
 [operations](../operations/lightspeed-separated-feeds.md) for the manual import and qualification contract.
 
-## Tanda capture (26 November 2026)
+## Tanda capture (2 December 2026)
 
 `connectors.tanda` is a fixed-origin, read-only `SourceConnector`. The existing
 connector permission gate and runner own manual capture; bytes enter the ledger
-before shape validation. A fully captured, validated window publishes independent roster
-and worked observations through the canonical facade, then resolved daily team totals.
-Native Tanda teams remain unchanged. An opt-in startup/hourly refresh uses the same
-runner. See [setup and validation](../connectors/tanda.md).
+before shape validation. V128 capture/page/member receipts bind the original capture
+order and retained byte/request evidence. The canonical facade serializes publication,
+orders source/team revisions, and commits independent roster/worked facts, membership
+and old/new-date projections atomically. Native team IDs remain separate from labels.
+
+Unproven absence/empty membership, legacy unordered facts, stale/conflicting revisions
+and ambiguous team identity hold the whole capture, preserving prior figures and raw
+pages. This can stop ordinary refresh, including otherwise valid corrections. An
+opt-in startup/hourly refresh uses the same guard; deployment does not authorize legacy
+bootstrap or history replay. See [setup and validation](../connectors/tanda.md) and the
+[local implementation handoff](../plans/incomplete-data-2026-12-02/implementation-handoff.md)
+for verification, limitations and rollout gates. This describes local repository
+capability, not a deployed V128 or accepted payroll population.
