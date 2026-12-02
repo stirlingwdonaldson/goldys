@@ -1,0 +1,42 @@
+[
+  {
+    "file": "README.md",
+    "sha256": "a66cab2d25accc98f40898fdc9f5e00a68e0305be0e64713a63389930362d68e",
+    "bytes": 2404
+  },
+  {
+    "file": "implementation-handoff.md",
+    "sha256": "ce1badf305e0704b65fc6a1c06934ac3450308bbc47eadbd71986aad89fd76cd",
+    "bytes": 7843
+  },
+  {
+    "file": "laptop-checklist.md",
+    "sha256": "eb85f315575a276dbd0f197e980275fd36539f1ce3e68856d695c3dafe2ed545",
+    "bytes": 4169
+  },
+  {
+    "file": "lightspeed-control-matrix.json",
+    "sha256": "fc59544df6e291f39c24855f22c1a6324e9b85a64add2c9f051483ad031352d2",
+    "bytes": 22686
+  },
+  {
+    "file": "lightspeed-controls.md",
+    "sha256": "aa6691d7b688ebdff5d2e74b36ffda2ffbe7ee32cafda00a7aa00c57bc77cbd7",
+    "bytes": 8635
+  },
+  {
+    "file": "reference-hashes.json",
+    "sha256": "7a3ab81e52b186df9107030437ccff28dcacb2f23341b94171d547f1819f2f10",
+    "bytes": 2247
+  },
+  {
+    "file": "regression-evidence.json",
+    "sha256": "2ffe2b036fb434b6e3ac3a520dfec8c051e87265d61b85259b3148a5828a7cb6",
+    "bytes": 3685
+  },
+  {
+    "file": "regression-references.md",
+    "sha256": "15ba5924e6cc4b6046223a3c17da522c130ff05f05efeccd73588b436ebdf8f7",
+    "bytes": 5685
+  }
+]

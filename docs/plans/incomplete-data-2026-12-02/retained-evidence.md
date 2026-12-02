@@ -1,5 +1,12 @@
 # W7 retained OpenTable and recipe evidence — 2 December 2026
 
+> Later evidence supersedes the pending selected-page checks below: the finalized
+> [lineage handoff](lineage-evidence/implementation-handoff.md) verifies 286 selected
+> OpenTable IDs and the 1 December projection, plus exact current lineage for 674
+> recipe compositions. No recovery is required for those checked scopes. This is
+> not full external completeness or freshness acceptance.
+
+
 Existing committed aggregates support a bounded assessment now. OpenTable needs
 run-to-canonical controls; the latest retained recipe compositions already match
 canonical lineage and provide no reason to replay them. Neither finding establishes

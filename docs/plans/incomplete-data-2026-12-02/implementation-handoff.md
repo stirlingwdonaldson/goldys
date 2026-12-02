@@ -1,5 +1,13 @@
 # Local next-phase implementation — 2 December 2026
 
+> Superseded evidence and release decision: see [release readiness](release-readiness.md)
+> and the [final lineage handoff](lineage-evidence/README.md), observed 2 December
+> 2026 at 17:00–17:13 Melbourne. Retained originals are sufficient for continued
+> local preparation: no replacement original export is justified. Large Lightspeed
+> recovery occurred only in rehearsals. The release review below supplements the
+> original implementation results; it does not authorize recovery.
+
+
 This is the current continuation of the [next-phase proposal](next-phase.md), based on PR 293
 (`d73e5cdf`). It supersedes implementation-status statements in that proposal and the historical
 [programme handoff](programme-handoff.md), but does not supersede their source, business or recovery
@@ -168,11 +176,12 @@ committed separately after integrated verification.
    and recovery-specific backup/restore/compensation arrangement. Name original hashes, exact
    windows, MISSING mode, expected holds/changes and deployed resource limits. Reconcile missing-only
    results before seeking separate correction approval. Do not use dated candidate counts as targets.
-5. **Later evidence, kept separate:** approve a retained OpenTable run/page/reused-raw/parsing/full-field
-   comparison before considering another pull. Recipe replay is unnecessary for the examined groups.
+5. **Later evidence, kept separate:** the finalized lineage review already proves the selected OpenTable 286-ID page
+   and one-day projection; only unexamined fields/pages/reviews and external controls remain. Recipe replay is unnecessary for the examined groups.
    Invoice repair needs independent supplier/account/invoice identity and spend controls before
-   implementation; obtain the original anomalous 1989 document rather than correcting it by plausibility.
-   Stock snapshot membership, 18 July detail page membership, historical costs and waste originals
+   implementation; inspect the laptop inventory for the anomalous 1989 document first; request that
+   specific missing document only if absent, and never correct it by plausibility.
+   Stock snapshot membership, 18 July detail page membership, historical costs and reason-preserving publication of the 89 already-retained waste pages
    remain their own gates in the [proposal](next-phase.md#follow-on-gates-retain-w0w10-dependencies).
 
 ## Business decisions and production approvals
