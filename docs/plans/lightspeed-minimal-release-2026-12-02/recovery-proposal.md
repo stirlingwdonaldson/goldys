@@ -1,10 +1,12 @@
 # B — Missing-only Lightspeed recovery proposal
 
-**NOT AUTHORIZED. No apply, source retrieval or production preview has been performed.**
+**EXECUTION NOT AUTHORIZED. Read-only evidence is authorized; no apply, source retrieval or authenticated production preview has been performed.**
+
+Fresh production baseline and resource findings supersede the earlier preparation status below: see [fresh findings](fresh-read-only-findings.md), [aggregate baseline](fresh-baseline-summary.json), [independent evidence review](fresh-evidence-review.md) and [backup assessment](backup-readiness-review.md).
 This proposal is separate from [software publication](software-release.md). It permits no
 financial corrections, automatic mode transition, Tanda rollout or waste/invoice/stock repair.
 
-## Locally completed evidence
+## Earlier local preparation (before the fresh read-only pass)
 
 [Machine-readable approval packet](missing-only-approval-packet.json) pins exactly thirteen
 retained original files, full SHA-256, byte sizes, row counts and site 96181. The final lineage
@@ -27,8 +29,7 @@ original export is justified.** Check existing laptop evidence before any target
 
 The large 369,517-insert recovery and fourteen corrections were isolated rehearsals, not
 production execution. The dated 41,743 current 2025 facts are not a fresh baseline. None of
-these figures is an approved insert count. The packet deliberately leaves fresh baseline,
-preview digest, expected missing/retained/held populations and authorizations **null**.
+these figures is an approved insert count. At that preparation stage, baseline, preview digest and expected populations were unfilled. The fresh packet now records observed exact-key baselines; approved preview digests and execution populations remain **null**.
 Missing-only must preserve existing financial mismatches; full annual post-correction totals
 are not an acceptance target for this proposal. There are no proposed financial successors.
 
@@ -54,8 +55,8 @@ the operation. Do not change policy/whitelist or expected-version checks to forc
 | Twelve monthly financial/adjustment controls | Missing | One existing suitably scoped annual report grouped monthly can cover all twelve. Explain returns/discount/cancellation treatment and shared-model dependence; never assume zero adjustments. |
 | Independent native receipt-line identity/population assurance | Missing for each scope | Locate existing independent identity controls or a justified reviewer-approved alternative. Product row counts and equal totals do not establish identities; no silent waiver. |
 | 28 January and 25 December 2025 absence | Unresolved | Contemporary closure or complete verified-empty evidence. Leave unobserved unless proven; seek only specifically missing records if controls establish a deficiency. |
-| Fresh exact production baseline and previews | Not authorized | Bounded read-only population/full-field baseline, timestamp/hash, deployed version and one MISSING preview per original. Record each full plan/digest, retained/missing/conflict sets and qualifications. The read-only preview endpoint is separate from operator run. Do not run the operator to obtain approval previews. |
-| Deployed compatibility/resource limits and concurrency | Not authorized | Confirm v2 policy, whitelist, multipart/proxy/body/deadline/heap/disk/DB limits and authenticated permission. Agree quiet/concurrency window and finite abort thresholds; client limits are not deployment measurements. |
+| Fresh exact production baseline and previews | Read authorized; exact-key baseline completed, endpoint previews pending owner session | Bounded read-only population/full-field baseline, timestamp/hash, deployed version and one MISSING preview per original. Record each full plan/digest, retained/missing/conflict sets and qualifications. The read-only preview endpoint is separate from operator run. Do not run the operator to obtain approval previews. |
+| Deployed compatibility/resource limits and concurrency | Read authorized; partial metadata completed | Confirm v2 policy, whitelist, multipart/proxy/body/deadline/heap/disk/DB limits and authenticated permission. Agree quiet/concurrency window and finite abort thresholds; client limits are not deployment measurements. |
 | Recovery-specific backup/restore | Not arranged | Named responsible operator, current consistent recoverable backup/checkpoint, exact recovery objective, restore scope/RPO/RTO, integrity and isolated restore rehearsal, storage/access/retention and incident approval. Generic infrastructure backups are insufficient evidence. |
 | Receipt discovery, reconciliation and compensation readiness | Procedure exists; current evidence missing | Establish no unresolved prior operation, locate all matching immutable plans/receipts, prove server completion, and prepare exact bitemporal compensation objectives/preview procedure. Any compensation needs separate approval. |
 | Final missing-only execution approval | Not authorized | Bind immutable tool/server versions, original hashes, baseline/preview digests, exact insert/retain/hold sets, limits, checkpoint frequency, operator/window and acceptance criteria. Stale preview requires new validation, not reuse of approval by inference. |
@@ -63,8 +64,7 @@ the operation. Do not change policy/whitelist or expected-version checks to forc
 The read-only preview is `POST /api/connectors/lightspeed/historical-repair/manifest-preview`
 with multipart `file` and `mode=MISSING`, under the existing authenticated permission.
 Do not call `manifest-apply`. No request was made here. The contract is documented in the existing
-[runbook](../../operations/lightspeed-history-recovery.md). Approvals must cover bounded
-read-only production evidence first; a later approval covers exact mutation. Backup creation,
+[runbook](../../operations/lightspeed-history-recovery.md). The current user request authorizes bounded read-only production evidence; a later approval must cover exact mutation. Backup creation,
 source contact and restoration are not inferred from permission to read a preview.
 
 ## Proposed execution and verification — do not execute
@@ -101,7 +101,7 @@ After every prerequisite is satisfied and explicit scope-bound approval is grant
 ## Decision
 
 **Hold historical execution.** The local originals/control packet is ready for review, but
-fresh authorized production evidence, recovery-specific backup/restore arrangements, external
+authenticated endpoint previews and remaining compatibility evidence, recovery-specific backup/restore arrangements, external
 control qualification and exact execution approval remain outstanding. The independent
 operator software improvement does not need these data-operation gates to be reviewed for
 publication. No reporting completeness or financial/payroll acceptance is claimed.
