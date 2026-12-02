@@ -71,6 +71,35 @@ class CanonicalInvoice extends BitemporalEntity {
   protected CanonicalInvoice() {}
 
   private CanonicalInvoice(
+      CanonicalInvoice previous, SupplierIdentity supplier, UUID rawRecordId, Instant recordedAt) {
+    super(previous, rawRecordId, recordedAt);
+    this.supplierLogicalId = supplier.logicalEntityId();
+    this.supplierSourceRef = supplier.sourceRecordRef();
+    this.supplierName = previous.supplierName;
+    this.invoiceNumber = previous.invoiceNumber;
+    this.invoiceDate = previous.invoiceDate;
+    this.dueDate = previous.dueDate;
+    this.totalAmount = previous.totalAmount;
+    this.purchaseNumber = previous.purchaseNumber;
+    this.pdfFilename = previous.pdfFilename;
+    this.accountNumber = previous.accountNumber;
+    this.taxCode = previous.taxCode;
+    this.amountExTax = previous.amountExTax;
+    this.gstAmount = previous.gstAmount;
+    this.freightAmount = previous.freightAmount;
+    this.freightGstAmount = previous.freightGstAmount;
+  }
+
+  CanonicalInvoice withSupplier(SupplierIdentity supplier, UUID rawRecordId, Instant recordedAt) {
+    return new CanonicalInvoice(this, supplier, rawRecordId, recordedAt);
+  }
+
+  boolean conflictsWithSupplier(SupplierIdentity supplier) {
+    return (supplierLogicalId != null && !supplierLogicalId.equals(supplier.logicalEntityId()))
+        || (supplierSourceRef != null && !supplierSourceRef.equals(supplier.sourceRecordRef()));
+  }
+
+  private CanonicalInvoice(
       UUID logicalEntityId,
       String sourceSystem,
       String sourceRecordRef,

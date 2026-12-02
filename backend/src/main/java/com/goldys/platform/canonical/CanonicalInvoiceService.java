@@ -37,17 +37,18 @@ class CanonicalInvoiceService {
 
   @Transactional
   InvoiceIdentity recordAt(InvoiceInput input, Instant recordedAt) {
-    return recordObservationAt(input, recordedAt).identity();
+    return recordObservationAt(input, recordedAt, false).identity();
   }
 
   record Observation(InvoiceIdentity identity, BigDecimal previousAmountExTax) {}
 
   @Transactional
   Observation recordCsvHeader(InvoiceInput input) {
-    return recordObservationAt(input, CLOCK.instant());
+    return recordObservationAt(input, CLOCK.instant(), true);
   }
 
-  private Observation recordObservationAt(InvoiceInput input, Instant recordedAt) {
+  private Observation recordObservationAt(
+      InvoiceInput input, Instant recordedAt, boolean csvObservation) {
     String sourceSystem = input.sourceSystem();
     SupplierIdentity supplier =
         suppliers.recordAt(
@@ -77,7 +78,20 @@ class CanonicalInvoiceService {
 
     if (current.isPresent()) {
       CanonicalInvoice existing = current.get();
+      boolean explicitSupplier =
+          csvObservation && input.supplierCode() != null && !input.supplierCode().isBlank();
+      if (explicitSupplier && existing.conflictsWithSupplier(supplier)) {
+        throw new InvoiceIdentityWithheldException();
+      }
       if (existing.sameFact(input)) {
+        // A fresh supplier-qualified observation can complete a missing relationship without
+        // changing the original fact's identity, valid interval or financial/enrichment fields.
+        if (explicitSupplier
+            && (existing.supplierLogicalId() == null || existing.supplierSourceRef() == null)) {
+          existing.supersede(recordedAt);
+          repository.saveAndFlush(existing);
+          repository.save(existing.withSupplier(supplier, input.rawRecordId(), recordedAt));
+        }
         return new Observation(
             new InvoiceIdentity(
                 existing.logicalEntityId(),
