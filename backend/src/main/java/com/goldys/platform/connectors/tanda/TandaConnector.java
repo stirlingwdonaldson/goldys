@@ -82,38 +82,8 @@ public class TandaConnector implements SourceConnector {
         };
     LocalDate today = clock.today();
     LocalDate from = today.minusDays(historyDays - 1L);
-    String window = "from=" + from + "&to=" + today.plusDays(14);
-    capture("locations", "locations", false, token, recordingSink);
-    capture("departments", "departments", true, token, recordingSink);
-    capture("users?show_inactive=true&show_wages=true", "users", true, token, recordingSink);
-    // Tanda rejects schedule windows more than seven days apart.
-    for (LocalDate start = from; !start.isAfter(today.plusDays(14)); start = start.plusDays(7)) {
-      LocalDate end = start.plusDays(6);
-      if (end.isAfter(today.plusDays(14))) end = today.plusDays(14);
-      capture(
-          "schedules?from="
-              + start
-              + "&to="
-              + end
-              + "&show_costs=true&show_award_interpretation=true",
-          "schedules",
-          true,
-          token,
-          recordingSink);
-    }
-    capture("leave?" + window + "&include_inactive=true", "leave", true, token, recordingSink);
-    // Timesheets are pay-period envelopes. Overlapping dates intentionally remain raw evidence,
-    // never summed. The mapper deduplicates source shift IDs across these envelopes.
-    for (LocalDate day = from; !day.isAfter(today); day = day.plusDays(1)) {
-      capture(
-          "timesheets/on/"
-              + day
-              + "?show_costs=true&include_oncosts=true"
-              + "&show_award_interpretation=true&show_variance=true&skip_status_update=true",
-          "timesheets",
-          true,
-          token,
-          recordingSink);
+    for (var request : TandaCapturePlan.regular(today, historyDays)) {
+      capture(request.endpoint(), request.dataset(), request.paged(), token, recordingSink);
     }
     var inputs = new TandaLabourMapper().map(pages, from, today.plusDays(14), clock.zone());
     labour.synchronize("TANDA", from, today.plusDays(14), inputs);
