@@ -1,5 +1,7 @@
 # Incomplete-data implementation and recovery plan — 2 December 2026
 
+Continuation after PR 293 deployment: [next-phase plan](next-phase.md). It distinguishes the published baseline from recovery and acceptance still outstanding; earlier implementation-status statements below are dated evidence.
+
 ## Outcome and priority
 
 Recover and explain **every date range from each platform's first use through the present**, with weekly reports and exports as the first delivery surface. A completed week is an acceptance example, not the history boundary. First-use dates still require evidence; neither the oldest retained record nor an import's success establishes them.
