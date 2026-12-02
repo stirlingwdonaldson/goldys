@@ -38,7 +38,7 @@ class LightspeedProductIngestServiceTest {
 
   @Test
   void recordsParsedAndCanonicalizedStagesOnSuccess() {
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any()))
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
         .thenReturn(UUID.randomUUID());
     when(parser.parse(any(), any()))
         .thenReturn(
@@ -49,37 +49,45 @@ class LightspeedProductIngestServiceTest {
     service().ingest(body());
 
     verify(ingestion)
-        .recordStage(any(), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.SUCCESS));
+        .recordProcessingStage(
+            any(), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.SUCCESS));
     verify(ingestion)
-        .recordStage(
+        .recordProcessingStage(
             any(), eq(IngestionStageKind.CANONICALIZED), eq(IngestionStageOutcome.SUCCESS));
   }
 
   @Test
   void recordsEmptyParseWithoutFabricatingCanonicalRows() {
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any()))
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
         .thenReturn(UUID.randomUUID());
     when(parser.parse(any(), any())).thenReturn(List.of());
 
     service().ingest(body());
 
     verify(ingestion)
-        .recordStage(any(), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.EMPTY));
+        .recordProcessingStage(
+            any(), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.EMPTY));
     verify(ingestion)
-        .recordStage(any(), eq(IngestionStageKind.CANONICALIZED), eq(IngestionStageOutcome.EMPTY));
+        .recordProcessingStage(
+            any(), eq(IngestionStageKind.CANONICALIZED), eq(IngestionStageOutcome.EMPTY));
     verify(canonical, never()).record(any());
   }
 
   @Test
   void recordsParseFailure() {
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any()))
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
         .thenReturn(UUID.randomUUID());
     when(parser.parse(any(), any())).thenThrow(new RuntimeException("boom"));
 
     assertThatThrownBy(() -> service().ingest(body())).isInstanceOf(RuntimeException.class);
 
     verify(ingestion)
-        .recordStage(any(), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.FAILED));
-    verify(ingestion, never()).recordStage(any(), eq(IngestionStageKind.CANONICALIZED), any());
+        .recordProcessingStage(
+            any(),
+            eq(IngestionStageKind.PARSED),
+            eq(IngestionStageOutcome.FAILED),
+            org.mockito.ArgumentMatchers.any());
+    verify(ingestion, never())
+        .recordProcessingStage(any(), eq(IngestionStageKind.CANONICALIZED), any());
   }
 }

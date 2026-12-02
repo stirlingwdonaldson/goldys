@@ -30,7 +30,7 @@ public class LightspeedReceiptEvidenceIngestService {
   public ImportResult ingest(byte[] bytes, ReceiptImportScope scope, boolean mapping) {
     String dataset = mapping ? "lightspeed-receipt-mapping" : "lightspeed-sales-feed";
     UUID rawId =
-        ingestion.ingestPush(
+        ingestion.ingestPushForProcessing(
             "LIGHTSPEED", dataset, FetchMethod.MANUAL, "text/csv", bytes, "UTF-8", dataset);
     return process(rawId, bytes, scope, mapping);
   }
@@ -38,7 +38,7 @@ public class LightspeedReceiptEvidenceIngestService {
   public ImportResult ingestMappingWebhook(byte[] body, long siteNumber, String siteName) {
     String dataset = "lightspeed-receipt-mapping";
     UUID rawId =
-        ingestion.ingestPush(
+        ingestion.ingestPushForProcessing(
             "LIGHTSPEED",
             dataset,
             FetchMethod.FILE_EXPORT,
@@ -52,7 +52,8 @@ public class LightspeedReceiptEvidenceIngestService {
       csv = LightspeedEnvelope.csv(body);
       scope = parser.observedMappingScope(csv, siteNumber, siteName);
     } catch (RuntimeException e) {
-      ingestion.recordStage(rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED);
+      ingestion.recordProcessingStage(
+          rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED, e);
       throw e;
     }
     return process(rawId, csv, scope, true);
@@ -86,12 +87,13 @@ public class LightspeedReceiptEvidenceIngestService {
             scopeRawId,
             "PARENT_IMPORT_FAILED",
             "Linked receipt payload failed validation; inspect its retained evidence.");
-      ingestion.recordStage(rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED);
+      ingestion.recordProcessingStage(
+          rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED, e);
       if (e instanceof RuntimeException runtime) throw runtime;
       throw new IllegalStateException("Could not retain receipt import scope");
     }
     int rows = mappings.size() + transactions.size();
-    ingestion.recordStage(
+    ingestion.recordProcessingStage(
         rawId,
         IngestionStageKind.PARSED,
         rows == 0 ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
@@ -103,10 +105,11 @@ public class LightspeedReceiptEvidenceIngestService {
           scopeRawId,
           "PARENT_IMPORT_FAILED",
           "Linked receipt payload failed canonical processing; inspect its retained evidence.");
-      ingestion.recordStage(rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
+      ingestion.recordProcessingStage(
+          rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED, e);
       throw e;
     }
-    ingestion.recordStage(
+    ingestion.recordProcessingStage(
         rawId,
         IngestionStageKind.CANONICALIZED,
         rows == 0 ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);

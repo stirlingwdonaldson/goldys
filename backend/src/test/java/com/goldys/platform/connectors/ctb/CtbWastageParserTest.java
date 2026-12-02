@@ -19,6 +19,52 @@ class CtbWastageParserTest {
   private static final UUID RAW = UUID.randomUUID();
   private final CtbWastageParser parser = new CtbWastageParser();
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"{}", "{\"data\":null}", "{\"data\":{}}", "null", ""})
+  void rejectsMissingOrMalformedDataArray(String json) {
+    assertThatThrownBy(() -> parser.parse(bytes(json), RAW))
+        .isInstanceOf(ConnectorFetchException.class);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"wastageRecordId", "wastageRecordDetailId", "quantity", "recordDate"})
+  void invalidFieldsDoNotExposeSourceValues(String field) {
+    String json =
+        "{\"data\":[{\"wastageRecordId\":7,\"wastageRecordDetailId\":1,"
+            + "\"recordDate\":\"2026-10-05\",\"stockDesc\":\"Test\",\"quantity\":1}]}";
+    String invalid =
+        json.replaceFirst(
+            "\"" + field + "\":(\"[^\"]*\"|[0-9]+)",
+            "\"" + field + "\":\"PRIVATE-SOURCE-SENTINEL\"");
+    assertThatThrownBy(() -> parser.parse(bytes(invalid), RAW))
+        .isInstanceOf(ConnectorFetchException.class)
+        .hasMessageNotContaining("PRIVATE-SOURCE-SENTINEL")
+        .hasNoCause();
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"wastageRecordId", "wastageRecordDetailId"})
+  void overflowingNativeIdentityCannotWrapIntoAnotherIdentity(String field) {
+    String json =
+        "{\"data\":[{\"wastageRecordId\":7,\"wastageRecordDetailId\":1,"
+            + "\"recordDate\":\"2026-10-05\",\"stockDesc\":\"Test\",\"quantity\":1}]}";
+    String invalid = json.replaceFirst("\"" + field + "\":[0-9]+", "\"" + field + "\":4294967297");
+    assertThatThrownBy(() -> parser.parse(bytes(invalid), RAW))
+        .isInstanceOf(ConnectorFetchException.class)
+        .hasMessageContaining("out of range");
+  }
+
+  @Test
+  void malformedJsonDoesNotRetainPrivateParserCause() {
+    assertThatThrownBy(() -> parser.parse(bytes("{\"data\":[PRIVATE-SOURCE-SENTINEL"), RAW))
+        .isInstanceOf(ConnectorFetchException.class)
+        .hasMessage("Non-JSON CTB wastage response")
+        .hasNoCause();
+  }
+
   @Test
   void parsesWastageFields() {
     String json =

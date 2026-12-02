@@ -1,13 +1,17 @@
 package com.goldys.platform.canonical;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.goldys.platform.support.PostgresContainerConfiguration;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -19,6 +23,8 @@ class CanonicalInvoiceIntegrationTest {
 
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalInvoiceService invoiceService;
+  @Autowired CanonicalInvoiceIngest invoiceIngest;
+  @Autowired CanonicalInvoiceRepository invoiceRepository;
   @Autowired CanonicalInvoiceLineService lineService;
   @Autowired CanonicalInvoiceLineRepository lineRepository;
 
@@ -41,6 +47,98 @@ class CanonicalInvoiceIntegrationTest {
                 "select count(*) from canonical_invoice where superseded_at is null",
                 Integer.class))
         .isEqualTo(1);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"supplier_logical_id", "supplier_source_ref", "both"})
+  void freshQualifiedCsvCompletesMissingSupplierLinksWithoutChangingTheFact(String missing) {
+    InvoiceInput input = qualifiedInvoice();
+    InvoiceIdentity identity = invoiceIngest.recordCsv(input, List.of(), false);
+    String columns =
+        missing.equals("both")
+            ? "supplier_logical_id=null,supplier_source_ref=null"
+            : missing + "=null";
+    jdbc.update("update canonical_invoice set " + columns + " where superseded_at is null");
+    CanonicalInvoice original = invoiceRepository.findAllCurrent().getFirst();
+
+    input = qualifiedInvoice();
+    invoiceIngest.recordCsv(input, List.of(), false);
+    CanonicalInvoice successor = invoiceRepository.findAllCurrent().getFirst();
+
+    assertThat(successor.id()).isNotEqualTo(original.id());
+    assertThat(successor.logicalEntityId()).isEqualTo(original.logicalEntityId());
+    assertThat(successor.sourceRecordRef()).isEqualTo(original.sourceRecordRef());
+    assertThat(successor.validFrom()).isEqualTo(original.validFrom());
+    assertThat(successor.validTo()).isEqualTo(original.validTo());
+    assertThat(successor.rawRecordId()).isEqualTo(input.rawRecordId());
+    assertThat(successor.sameFact(input)).isTrue();
+    assertThat(successor.supplierLogicalId()).isEqualTo(identity.supplierLogicalId());
+    assertThat(successor.supplierSourceRef()).isEqualTo(identity.supplierSourceRef());
+    assertThat(
+            jdbc.queryForObject(
+                "select superseded_at from canonical_invoice where id=?",
+                java.time.OffsetDateTime.class,
+                original.id()))
+        .isNotNull();
+
+    invoiceIngest.recordCsv(input, List.of(), false);
+    assertThat(invoiceRepository.findAllCurrent().getFirst().id()).isEqualTo(successor.id());
+    assertThat(jdbc.queryForObject("select count(*) from canonical_invoice", Integer.class))
+        .isEqualTo(2);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"supplier_logical_id", "supplier_source_ref"})
+  void freshQualifiedCsvHoldsConflictingSupplierLinks(String column) {
+    InvoiceInput input = qualifiedInvoice();
+    invoiceIngest.recordCsv(input, List.of(), false);
+    Object conflicting = column.equals("supplier_logical_id") ? UUID.randomUUID() : "OTHER";
+    jdbc.update(
+        "update canonical_invoice set " + column + "=? where superseded_at is null", conflicting);
+    UUID original = invoiceRepository.findAllCurrent().getFirst().id();
+
+    assertThatThrownBy(() -> invoiceIngest.recordCsv(input, List.of(), false))
+        .isInstanceOf(InvoiceIdentityWithheldException.class);
+    assertThat(invoiceRepository.findAllCurrent().getFirst().id()).isEqualTo(original);
+    assertThat(jdbc.queryForObject("select count(*) from canonical_invoice", Integer.class))
+        .isEqualTo(1);
+  }
+
+  private InvoiceInput qualifiedInvoice() {
+    return new InvoiceInput(
+        "CTB",
+        "INV-QUALIFIED",
+        "Supplier A",
+        "SUP-A",
+        LocalDate.of(2026, 9, 20),
+        LocalDate.of(2026, 10, 20),
+        new BigDecimal("123.20"),
+        "PO-1",
+        "ACCOUNT",
+        "GST",
+        new BigDecimal("100"),
+        new BigDecimal("10"),
+        new BigDecimal("12"),
+        new BigDecimal("1.20"),
+        "invoice.pdf",
+        rawRecord());
+  }
+
+  @Test
+  void nameFallbackObservationDoesNotCompleteMissingSupplierLinks() {
+    InvoiceInput input = invoice("INV-NAME", "Supplier A", "2026-09-20", "120.00");
+    invoiceIngest.recordCsv(input, List.of(), false);
+    jdbc.update(
+        "update canonical_invoice set supplier_logical_id=null,supplier_source_ref=null"
+            + " where superseded_at is null");
+    UUID original = invoiceRepository.findAllCurrent().getFirst().id();
+
+    invoiceIngest.recordCsv(input, List.of(), false);
+
+    CanonicalInvoice current = invoiceRepository.findAllCurrent().getFirst();
+    assertThat(current.id()).isEqualTo(original);
+    assertThat(current.supplierLogicalId()).isNull();
+    assertThat(current.supplierSourceRef()).isNull();
   }
 
   @Test

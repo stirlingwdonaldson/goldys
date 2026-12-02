@@ -17,7 +17,7 @@ class LightspeedIngestServiceTest {
     var ingestion = mock(IngestionService.class);
     var canonical = mock(CanonicalDailySalesIngest.class);
     UUID raw = UUID.randomUUID();
-    when(ingestion.ingestPush(
+    when(ingestion.ingestPushForProcessing(
             anyString(), anyString(), any(), anyString(), any(), anyString(), anyString()))
         .thenReturn(raw);
     doThrow(new IllegalStateException("database unavailable")).when(canonical).record(any());
@@ -34,10 +34,16 @@ class LightspeedIngestServiceTest {
     var service =
         new LightspeedIngestService(ingestion, canonical, new LightspeedInsightsCsvParser());
     assertThatThrownBy(() -> service.ingest(body)).isInstanceOf(IllegalStateException.class);
-    verify(ingestion).recordStage(raw, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
     verify(ingestion)
-        .recordStage(raw, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
+        .recordProcessingStage(raw, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
+    verify(ingestion)
+        .recordProcessingStage(
+            org.mockito.ArgumentMatchers.eq(raw),
+            org.mockito.ArgumentMatchers.eq(IngestionStageKind.CANONICALIZED),
+            org.mockito.ArgumentMatchers.eq(IngestionStageOutcome.FAILED),
+            org.mockito.ArgumentMatchers.any());
     verify(ingestion, never())
-        .recordStage(raw, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
+        .recordProcessingStage(
+            raw, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
   }
 }

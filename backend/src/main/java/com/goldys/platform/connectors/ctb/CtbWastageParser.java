@@ -33,9 +33,6 @@ public class CtbWastageParser {
 
   public List<WastageInput> parse(byte[] json, UUID rawRecordId) {
     JsonNode data = data(json);
-    if (data == null) {
-      return List.of();
-    }
     List<WastageInput> out = new ArrayList<>();
     for (JsonNode n : data) {
       out.add(
@@ -58,16 +55,19 @@ public class CtbWastageParser {
     return new ArrayList<>(new LinkedHashSet<>(out));
   }
 
-  private static JsonNode data(byte[] json) {
+  static JsonNode data(byte[] json) {
     JsonNode root;
     try {
       root = MAPPER.readTree(json);
     } catch (Exception e) {
       throw new ConnectorFetchException(
-          "CONNECTOR_SCHEMA_MISMATCH", "Not JSON: " + e.getMessage(), e);
+          "CONNECTOR_SCHEMA_MISMATCH", "Non-JSON CTB wastage response");
     }
-    JsonNode data = root.get("data");
-    return (data != null && data.isArray()) ? data : null;
+    JsonNode data = root == null ? null : root.get("data");
+    if (data == null || !data.isArray())
+      throw new ConnectorFetchException(
+          "CONNECTOR_SCHEMA_MISMATCH", "CTB wastage response requires a data array");
+    return data;
   }
 
   private static LocalDate requiredDate(JsonNode n) {
@@ -84,8 +84,7 @@ public class CtbWastageParser {
         // try the next accepted format
       }
     }
-    throw new ConnectorFetchException(
-        "CONNECTOR_SCHEMA_MISMATCH", "Bad wastage record date '" + n.asText() + "'");
+    throw new ConnectorFetchException("CONNECTOR_SCHEMA_MISMATCH", "Invalid wastage record date");
   }
 
   /**
@@ -97,12 +96,15 @@ public class CtbWastageParser {
     return id == null || id <= 0 ? null : id;
   }
 
-  private static int requiredInt(JsonNode n, String field) {
+  static int requiredInt(JsonNode n, String field) {
     if (n == null || n.isNull()) {
       throw new ConnectorFetchException(
           "CONNECTOR_SCHEMA_MISMATCH", "Missing integer field " + field);
     }
     if (n.isIntegralNumber()) {
+      if (!n.canConvertToInt())
+        throw new ConnectorFetchException(
+            "CONNECTOR_SCHEMA_MISMATCH", "Integer field is out of range: " + field);
       return n.asInt();
     }
     String s = n.asText();
@@ -110,7 +112,7 @@ public class CtbWastageParser {
       return Integer.parseInt(s.trim());
     } catch (NumberFormatException e) {
       throw new ConnectorFetchException(
-          "CONNECTOR_SCHEMA_MISMATCH", "Bad integer field " + field + ": '" + s + "'", e);
+          "CONNECTOR_SCHEMA_MISMATCH", "Invalid integer field " + field);
     }
   }
 
@@ -131,7 +133,7 @@ public class CtbWastageParser {
       return new BigDecimal(s.trim());
     } catch (NumberFormatException e) {
       throw new ConnectorFetchException(
-          "CONNECTOR_SCHEMA_MISMATCH", "Bad decimal field " + field + ": '" + s + "'", e);
+          "CONNECTOR_SCHEMA_MISMATCH", "Invalid decimal field " + field);
     }
   }
 

@@ -1,6 +1,7 @@
 package com.goldys.platform.ingestion;
 
 import com.goldys.platform.semantic.RawRecordSummary;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -9,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -19,6 +21,15 @@ import org.springframework.data.repository.query.Param;
  * package, not by holding JPA entities.
  */
 interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
+  /** Serialize lifecycle decisions before reading counters, failure evidence or terminal state. */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select r from IngestionRun r where r.id = :id")
+  Optional<IngestionRun> findByIdForUpdate(UUID id);
+
+  // Concurrent startup recovery must take its per-run locks in the same order.
+  @Query("select r.id from IngestionRun r where r.status = :status order by r.id")
+  List<UUID> findIdsByStatus(IngestionStatus status);
+
   List<IngestionRun> findAllByOrderByStartedAtDesc();
 
   List<IngestionRun> findByStartedAtGreaterThanEqual(Instant startedAt);

@@ -42,7 +42,7 @@ class LightspeedProductCatalogIngestServiceTest {
 
   @Test
   void persistsRawRecordWithFetcherIdentity() {
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any()))
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
         .thenReturn(UUID.randomUUID());
     when(parser.parse(any())).thenReturn(List.of());
 
@@ -50,7 +50,7 @@ class LightspeedProductCatalogIngestServiceTest {
 
     ArgumentCaptor<byte[]> bytes = ArgumentCaptor.forClass(byte[].class);
     verify(ingestion)
-        .ingestPush(
+        .ingestPushForProcessing(
             eq("LIGHTSPEED"),
             eq("lightspeed-product-catalog"),
             eq(FetchMethod.FILE_EXPORT),
@@ -64,7 +64,8 @@ class LightspeedProductCatalogIngestServiceTest {
   @Test
   void recordsProductsClosesAbsentAndMatches() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
     when(parser.parse(any()))
         .thenReturn(
             List.of(

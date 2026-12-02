@@ -5,6 +5,7 @@ import com.goldys.platform.canonical.ProductInput;
 import com.goldys.platform.canonical.ProductMappingIngest;
 import com.goldys.platform.canonical.SourceProductInput;
 import com.goldys.platform.ingestion.FetchMethod;
+import com.goldys.platform.ingestion.IngestionProcessing;
 import com.goldys.platform.ingestion.IngestionService;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -41,7 +42,7 @@ public class LightspeedProductCatalogIngestService {
 
   public void ingest(byte[] csv) {
     UUID rawId =
-        ingestion.ingestPush(
+        ingestion.ingestPushForProcessing(
             "LIGHTSPEED",
             "lightspeed-product-catalog",
             FetchMethod.FILE_EXPORT,
@@ -50,7 +51,12 @@ public class LightspeedProductCatalogIngestService {
             StandardCharsets.UTF_8.name(),
             "lightspeed-product-catalog");
 
-    List<LightspeedProduct> rows = parser.parse(csv);
+    IngestionProcessing processing = IngestionProcessing.forPush(ingestion);
+    List<LightspeedProduct> rows = processing.parse(rawId, () -> parser.parse(csv));
+    processing.canonicalize(rawId, List.of(rows), ignored -> recordCatalog(rows, rawId));
+  }
+
+  private void recordCatalog(List<LightspeedProduct> rows, UUID rawId) {
 
     List<ProductInput> inputs =
         rows.stream()

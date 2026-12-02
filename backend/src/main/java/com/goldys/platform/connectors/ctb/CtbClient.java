@@ -374,9 +374,12 @@ public class CtbClient {
           "CTB " + action + " failed (HTTP " + response.status() + "): " + truncate(body, 500));
     }
     int total = json.path("totalCount").asInt(json.path("data").size());
-    if (action.equals("Sale/SearchSaleItemsByDateRange")
+    if ((action.equals("Sale/SearchSaleItemsByDateRange")
+            || action.equals("WastageRecord/SearchWastageRecords")
+            || action.equals("WastageRecord/GetWastageRecordDetailByWastageRecordId"))
         && (!json.path("totalCount").isIntegralNumber()
-            || !json.path("totalCount").canConvertToInt())) total = -1;
+            || !json.path("totalCount").canConvertToInt()
+            || json.path("totalCount").asInt() < 0)) total = -1;
     return new CtbPage(body, total);
   }
 

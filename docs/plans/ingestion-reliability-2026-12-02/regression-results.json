@@ -1,0 +1,134 @@
+{
+  "unit": {
+    "tests": 146,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 15
+  },
+  "pg": {
+    "tests": 103,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 10
+  },
+  "retained": {
+    "tests": 49,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 2
+  },
+  "before-unit": {
+    "tests": 73,
+    "failures": 23,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 4,
+    "failed_cases": [
+      "[1] field=wastageRecordId",
+      "[2] field=wastageRecordDetailId",
+      "[3] field=quantity",
+      "[4] field=recordDate",
+      "[1] json={}",
+      "[2] json={\"data\":null}",
+      "[3] json={\"data\":{}}",
+      "[4] json=null",
+      "[5] json=",
+      "[1] field=wastageRecordId",
+      "[2] field=wastageRecordDetailId",
+      "[1] scenario=empty",
+      "[2] scenario=changed-total",
+      "[3] scenario=invalid-total",
+      "[4] scenario=parent",
+      "[5] scenario=conflict",
+      "[6] scenario=shape",
+      "[1] id=1.5",
+      "[2] id=4294967297",
+      "[1] body={}",
+      "[2] body={\"totalCount\":null}",
+      "[3] body={\"totalCount\":\"1\"}",
+      "[4] body={\"totalCount\":1.5}"
+    ]
+  },
+  "before-pg": {
+    "tests": 57,
+    "failures": 9,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 6,
+    "failures_by_case": [
+      {
+        "suite": "com.goldys.platform.ingestion.PushProcessingIntegrationTest",
+        "test": "actualSaleItemIngressRemainsPendingIfProcessStopsBeforeFirstStage()",
+        "message": "org.opentest4j.AssertionFailedError: \nexpected: RUNNING\n but was: SUCCESS"
+      },
+      {
+        "suite": "com.goldys.platform.ingestion.IngestionRunConcurrencyIntegrationTest",
+        "test": "concurrentCompletionCannotOverwriteAProcessingFailureWithSuccess()",
+        "message": "org.opentest4j.AssertionFailedError: \nexpected: PARTIAL\n but was: SUCCESS"
+      },
+      {
+        "suite": "com.goldys.platform.ingestion.CtbWastageCaptureIntegrationTest",
+        "test": "shortLaterPageRetainsEvidenceAndCannotBeHiddenBySuccessfulParent()",
+        "message": "org.opentest4j.AssertionFailedError: \nexpected: PARTIAL\n but was: SUCCESS"
+      },
+      {
+        "suite": "com.goldys.platform.connectors.lightspeed.LightspeedSaleItemRecoveryIntegrationTest",
+        "test": "legacyBackfillCannotReplaceNewerFactsOrInsertUnreviewedMissingLines()",
+        "message": "org.opentest4j.AssertionFailedError: \nexpected: 1L\n but was: 3L"
+      },
+      {
+        "suite": "com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest",
+        "test": "[1] missing=supplier_logical_id",
+        "message": "java.lang.AssertionError: \nExpecting actual:\n  9777e148-138e-4a3f-8afb-7d2d190918dc\nnot to be equal to:\n  9777e148-138e-4a3f-8afb-7d2d190918dc\n"
+      },
+      {
+        "suite": "com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest",
+        "test": "[2] missing=supplier_source_ref",
+        "message": "java.lang.AssertionError: \nExpecting actual:\n  739a6c21-5b17-43ce-b682-017af11faad3\nnot to be equal to:\n  739a6c21-5b17-43ce-b682-017af11faad3\n"
+      },
+      {
+        "suite": "com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest",
+        "test": "[3] missing=both",
+        "message": "java.lang.AssertionError: \nExpecting actual:\n  047be709-506c-47b9-8708-b119f46da31a\nnot to be equal to:\n  047be709-506c-47b9-8708-b119f46da31a\n"
+      },
+      {
+        "suite": "com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest",
+        "test": "[1] column=supplier_logical_id",
+        "message": "java.lang.AssertionError: \nExpecting code to raise a throwable."
+      },
+      {
+        "suite": "com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest",
+        "test": "[2] column=supplier_source_ref",
+        "message": "java.lang.AssertionError: \nExpecting code to raise a throwable."
+      }
+    ]
+  },
+  "tanda-focused": {
+    "tests": 52,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 3
+  },
+  "main-full": {
+    "tests": 2306,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 8,
+    "suites": 456,
+    "skipped_cases": [
+      "com.goldys.platform.connectors.ctb.CtbRecipeLiveAccessTest.everyListedRecipeCanBeReadAndItsCompositionParsed()",
+      "com.goldys.platform.connectors.ctb.CtbRecipeLiveAccessTest.authenticatedClientCanReadCompleteRecipesAndTraverseTheFolderCatalog()",
+      "com.goldys.platform.connectors.ctb.CtbRetainedCaptureRehearsalTest.originalPagesPassOccurrenceParsingAndRefreshTransportValidation()",
+      "com.goldys.platform.connectors.ctb.CtbRetainedWasteParserRehearsalTest.parsesMissingRetainedIdentitiesDatesAndAmountsWithoutClaimingReasonFidelity()",
+      "com.goldys.platform.connectors.ctb.eval.LlmInvoicePdfExtractorEvalTest.extractsTheFixtureLinesExactly()",
+      "com.goldys.platform.connectors.lightspeed.LightspeedHistoryFullRehearsalIntegrationTest.fullReviewedManifestThroughAuthenticatedOperation()",
+      "com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest.measuresRetainedReportCoverage()",
+      "com.goldys.platform.conversational.eval.LiveLlmEvalTest.scoresTheQuestionSet()"
+    ],
+    "failed_cases": []
+  }
+}

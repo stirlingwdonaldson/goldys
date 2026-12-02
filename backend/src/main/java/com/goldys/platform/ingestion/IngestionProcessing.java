@@ -13,9 +13,19 @@ import java.util.function.Supplier;
  */
 public final class IngestionProcessing {
   private final IngestionService ingestion;
+  private final boolean processingPush;
 
   public IngestionProcessing(IngestionService ingestion) {
+    this(ingestion, false);
+  }
+
+  private IngestionProcessing(IngestionService ingestion, boolean processingPush) {
     this.ingestion = ingestion;
+    this.processingPush = processingPush;
+  }
+
+  public static IngestionProcessing forPush(IngestionService ingestion) {
+    return new IngestionProcessing(ingestion, true);
   }
 
   public <T> List<T> parse(UUID rawId, Supplier<List<T>> parser) {
@@ -40,7 +50,9 @@ public final class IngestionProcessing {
       return action.get();
     } catch (RuntimeException failure) {
       try {
-        ingestion.recordStage(rawId, stage, IngestionStageOutcome.FAILED);
+        if (processingPush)
+          ingestion.recordProcessingStage(rawId, stage, IngestionStageOutcome.FAILED, failure);
+        else ingestion.recordStage(rawId, stage, IngestionStageOutcome.FAILED);
       } catch (RuntimeException accountingFailure) {
         failure.addSuppressed(accountingFailure);
       }
@@ -49,7 +61,11 @@ public final class IngestionProcessing {
   }
 
   private void complete(UUID rawId, IngestionStageKind stage, boolean empty) {
-    ingestion.recordStage(
-        rawId, stage, empty ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
+    recordStage(rawId, stage, empty ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
+  }
+
+  private void recordStage(UUID rawId, IngestionStageKind stage, IngestionStageOutcome outcome) {
+    if (processingPush) ingestion.recordProcessingStage(rawId, stage, outcome);
+    else ingestion.recordStage(rawId, stage, outcome);
   }
 }

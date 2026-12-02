@@ -416,7 +416,12 @@ class CtbConnectorTest {
     String detail =
         Files.readString(Path.of("src/test/resources/fixtures/ctb/wastage_detail_sample.json"));
     when(client.getWastageRecordDetail(anyInt(), anyInt(), anyInt()))
-        .thenReturn(new CtbClient.CtbPage(detail, 3));
+        .thenAnswer(
+            call ->
+                new CtbClient.CtbPage(
+                    detail.replace(
+                        "\"wastageRecordId\":149", "\"wastageRecordId\":" + call.getArgument(0)),
+                    3));
     CanonicalWastageIngest ingest = mock(CanonicalWastageIngest.class);
     List<FetchedPayload> written = new ArrayList<>();
     List<UUID> rawIds = new ArrayList<>();
@@ -487,15 +492,92 @@ class CtbConnectorTest {
     when(client.searchWastageRecords(anyInt(), anyInt()))
         .thenReturn(new CtbClient.CtbPage("{\"data\":[{\"wastageRecordId\":9}]}", 1));
     when(client.getWastageRecordDetail(anyInt(), anyInt(), anyInt()))
-        .thenReturn(new CtbClient.CtbPage("{\"data\":[]}", 450));
-
-    wastageConnector(client, mock(CanonicalWastageIngest.class))
-        .fetch(null, payload -> UUID.randomUUID());
-
-    verify(client).getWastageRecordDetail(9, 0, 200);
-    verify(client).getWastageRecordDetail(9, 200, 200);
+        .thenAnswer(call -> new CtbClient.CtbPage(wastePage(call.getArgument(1), 450), 450));
+    var ingest = mock(CanonicalWastageIngest.class);
+    wastageConnector(client, ingest).fetch(null, payload -> UUID.randomUUID());
     verify(client).getWastageRecordDetail(9, 400, 200);
-    verify(client, times(3)).getWastageRecordDetail(eq(9), anyInt(), anyInt());
+    verify(ingest)
+        .recordAll(
+            org.mockito.ArgumentMatchers.argThat(
+                rows ->
+                    rows.size() == 450
+                        && rows.stream()
+                            .allMatch(
+                                row ->
+                                    row.reason().equals("Spoilage")
+                                        && row.cost() == null
+                                        && row.rawRecordId() != null)));
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"empty", "changed-total", "invalid-total", "parent", "conflict", "shape"})
+  void incompleteWasteCaptureRetainsRawAndPublishesNothing(String scenario) {
+    var client = emptyClient();
+    when(client.searchWastageRecords(anyInt(), anyInt()))
+        .thenReturn(new CtbClient.CtbPage("{\"data\":[{\"wastageRecordId\":9}]}", 1));
+    when(client.getWastageRecordDetail(anyInt(), anyInt(), anyInt()))
+        .thenAnswer(
+            call -> {
+              int start = call.getArgument(1);
+              String json = wastePage(start, 201);
+              int total = 201;
+              if (start == 200) {
+                switch (scenario) {
+                  case "empty" -> json = "{\"data\":[]}";
+                  case "changed-total" -> total = 202;
+                  case "invalid-total" -> total = -1;
+                  case "parent" ->
+                      json = json.replace("\"wastageRecordId\":9", "\"wastageRecordId\":8");
+                  case "conflict" ->
+                      json =
+                          json.replace(
+                                  "\"wastageRecordDetailId\":201", "\"wastageRecordDetailId\":1")
+                              .replace("Spoilage", "Breakage");
+                  case "shape" -> json = "{\"data\":null}";
+                }
+              }
+              return new CtbClient.CtbPage(json, total);
+            });
+    var ingest = mock(CanonicalWastageIngest.class);
+    List<FetchedPayload> raw = new ArrayList<>();
+    assertThatThrownBy(
+            () ->
+                wastageConnector(client, ingest)
+                    .fetch(
+                        null,
+                        payload -> {
+                          raw.add(payload);
+                          return UUID.randomUUID();
+                        }))
+        .isInstanceOf(ConnectorFetchException.class);
+    assertThat(raw).filteredOn(p -> p.fetcherIdentity().equals("ctb-wastage-detail")).hasSize(2);
+    verify(ingest, never()).recordAll(any());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"1.5", "4294967297"})
+  void invalidHeaderIdentityCannotSelectAnotherWasteParent(String id) {
+    var client = emptyClient();
+    when(client.searchWastageRecords(0, 200))
+        .thenReturn(new CtbClient.CtbPage("{\"data\":[{\"wastageRecordId\":" + id + "}]}", 1));
+    assertThatThrownBy(
+            () ->
+                wastageConnector(client, mock(CanonicalWastageIngest.class))
+                    .fetch(null, payload -> UUID.randomUUID()))
+        .isInstanceOf(ConnectorFetchException.class);
+    verify(client, never()).getWastageRecordDetail(anyInt(), anyInt(), anyInt());
+  }
+
+  private static String wastePage(int start, int total) {
+    List<String> rows = new ArrayList<>();
+    for (int id = start + 1; id <= Math.min(start + 200, total); id++)
+      rows.add(
+          "{\"wastageRecordId\":9,\"wastageRecordDetailId\":"
+              + id
+              + ",\"recordDate\":\"2026-10-05\",\"stockDesc\":\"Test stock\",\"quantity\":1,"
+              + "\"cost\":null,\"reason\":\"Spoilage\"}");
+    return "{\"data\":[" + String.join(",", rows) + "]}";
   }
 
   @Test
@@ -510,7 +592,9 @@ class CtbConnectorTest {
     when(client.getWastageRecordDetail(eq(2), anyInt(), anyInt()))
         .thenReturn(new CtbClient.CtbPage("not json", 1));
     when(client.getWastageRecordDetail(eq(1), anyInt(), anyInt()))
-        .thenReturn(new CtbClient.CtbPage(good, 3));
+        .thenReturn(
+            new CtbClient.CtbPage(
+                good.replace("\"wastageRecordId\":149", "\"wastageRecordId\":1"), 3));
     CanonicalWastageIngest ingest = mock(CanonicalWastageIngest.class);
     List<String> refs = new ArrayList<>();
 

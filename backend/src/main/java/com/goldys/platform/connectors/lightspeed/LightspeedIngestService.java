@@ -30,7 +30,7 @@ public class LightspeedIngestService {
 
   public void ingest(byte[] body) {
     UUID rawId =
-        ingestion.ingestPush(
+        ingestion.ingestPushForProcessing(
             "LIGHTSPEED",
             "lightspeed-insights",
             FetchMethod.FILE_EXPORT,
@@ -53,12 +53,13 @@ public class LightspeedIngestService {
     try {
       sales = parser.parse(LightspeedEnvelope.csv(body));
     } catch (RuntimeException e) {
-      ingestion.recordStage(rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED);
+      ingestion.recordProcessingStage(
+          rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED, e);
       throw e;
     }
     IngestionStageOutcome outcome =
         sales.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS;
-    ingestion.recordStage(rawId, IngestionStageKind.PARSED, outcome);
+    ingestion.recordProcessingStage(rawId, IngestionStageKind.PARSED, outcome);
     try {
       for (LightspeedInsightsSale sale : sales) {
         // Net, tax and gross already include adjustments; never add adjustment measures again.
@@ -72,10 +73,11 @@ public class LightspeedIngestService {
                 rawId));
       }
     } catch (RuntimeException e) {
-      ingestion.recordStage(rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
+      ingestion.recordProcessingStage(
+          rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED, e);
       throw e;
     }
-    ingestion.recordStage(rawId, IngestionStageKind.CANONICALIZED, outcome);
+    ingestion.recordProcessingStage(rawId, IngestionStageKind.CANONICALIZED, outcome);
     if (sales.isEmpty())
       ingestion.recordQualification(
           rawId,
