@@ -19,7 +19,6 @@ import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import com.goldys.platform.ingestion.port.FetchedPayload;
 import com.goldys.platform.ingestion.port.IngestionSink;
 import com.goldys.platform.ingestion.port.SourceConnector;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -381,7 +380,15 @@ public class CtbConnector implements SourceConnector {
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchWastageRecords(start, PAGE_SIZE);
       writeRaw(page.json(), "ctb-wastage", sink);
-      ids.addAll(readIds(page.json(), "wastageRecordId"));
+      JsonNode data = CtbWastageParser.data(page.json().getBytes(StandardCharsets.UTF_8));
+      validateWastePage(page, data.size(), start, total);
+      List<Integer> pageIds = new ArrayList<>();
+      for (JsonNode row : data)
+        pageIds.add(CtbWastageParser.requiredInt(row.get("wastageRecordId"), "wastageRecordId"));
+      if (pageIds.size() != data.size() || pageIds.stream().anyMatch(id -> id <= 0))
+        throw new ConnectorFetchException(
+            "CONNECTOR_SCHEMA_MISMATCH", "Invalid wastage header identity");
+      ids.addAll(pageIds);
       total = page.totalCount();
       pages++;
       if (start + PAGE_SIZE >= total) {
@@ -390,6 +397,10 @@ public class CtbConnector implements SourceConnector {
       start += PAGE_SIZE;
     }
     throwIfTruncated("ctb-wastage", pages, start, total);
+
+    if (ids.stream().distinct().count() != ids.size())
+      throw new ConnectorFetchException(
+          "CONNECTOR_TRUNCATED", "Wastage headers repeat identities; population is incomplete");
 
     // Sort explicitly rather than relying on CTB's response order.
     List<Integer> recent =
@@ -409,14 +420,16 @@ public class CtbConnector implements SourceConnector {
    * The facade is idempotent and supersedes per (record, line), so re-pulling daily is safe.
    */
   private void pullWastageDetail(int wastageRecordId, IngestionSink sink) {
-    List<WastageInput> lines = new ArrayList<>();
+    List<WastePage> captured = new ArrayList<>();
     int start = 0;
     int pages = 0;
     int total = -1;
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.getWastageRecordDetail(wastageRecordId, start, PAGE_SIZE);
       UUID rawId = writeRaw(page.json(), "ctb-wastage-detail", "wastage:" + wastageRecordId, sink);
-      lines.addAll(wastageParser.parse(page.json().getBytes(StandardCharsets.UTF_8), rawId));
+      JsonNode data = CtbWastageParser.data(page.json().getBytes(StandardCharsets.UTF_8));
+      validateWastePage(page, data.size(), start, total);
+      captured.add(new WastePage(data, rawId));
       total = page.totalCount();
       pages++;
       if (start + PAGE_SIZE >= total) {
@@ -425,26 +438,44 @@ public class CtbConnector implements SourceConnector {
       start += PAGE_SIZE;
     }
     throwIfTruncated("ctb-wastage-detail for " + wastageRecordId, pages, start, total);
+    // Validate the whole parent before the transactional writer can accept any receipt.
+    Map<Integer, JsonNode> observations = new LinkedHashMap<>();
+    List<WastageInput> lines = new ArrayList<>();
+    for (WastePage page : captured) {
+      for (JsonNode row : page.data()) {
+        List<WastageInput> parsed =
+            wastageParser.parse(
+                MAPPER
+                    .createObjectNode()
+                    .set("data", MAPPER.createArrayNode().add(row))
+                    .toString()
+                    .getBytes(StandardCharsets.UTF_8),
+                page.rawId());
+        WastageInput line = parsed.getFirst();
+        if (line.wastageRecordId() != wastageRecordId || line.lineId() <= 0)
+          throw new ConnectorFetchException(
+              "CONNECTOR_SCHEMA_MISMATCH",
+              "Wastage detail identity differs from its requested parent");
+        JsonNode previous = observations.putIfAbsent(line.lineId(), row);
+        if (previous != null && !previous.equals(row))
+          throw new ConnectorFetchException(
+              "CONNECTOR_SCHEMA_MISMATCH",
+              "Conflicting observations for one wastage detail identity");
+        if (previous == null) lines.add(line);
+      }
+    }
     wastageIngest.recordAll(lines);
   }
 
-  private static List<Integer> readIds(String json, String field) {
-    try {
-      JsonNode data = MAPPER.readTree(json).path("data");
-      List<Integer> ids = new ArrayList<>();
-      if (data.isArray()) {
-        for (JsonNode item : data) {
-          JsonNode id = item.get(field);
-          if (id != null && id.canConvertToInt()) {
-            ids.add(id.asInt());
-          }
-        }
-      }
-      return ids;
-    } catch (IOException e) {
-      throw new ConnectorFetchException("CONNECTOR_SCHEMA_MISMATCH", "Non-JSON CTB response", e);
-    }
+  private static void validateWastePage(CtbClient.CtbPage page, int rows, int start, int total) {
+    if (page.totalCount() < 0
+        || (total >= 0 && total != page.totalCount())
+        || rows != Math.min(PAGE_SIZE, page.totalCount() - start))
+      throw new ConnectorFetchException(
+          "CONNECTOR_TRUNCATED", "Wastage page differs from its advertised population");
   }
+
+  private record WastePage(JsonNode data, UUID rawId) {}
 
   /**
    * Supplier statements use a rolling 12-month window. Single-shot: {@code SearchStatement} returns
