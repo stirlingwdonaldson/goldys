@@ -51,10 +51,13 @@ class LightspeedAllSalesIngestServiceTest {
             () -> service.ingest("broken".getBytes(StandardCharsets.UTF_8)))
         .isInstanceOf(com.goldys.platform.ingestion.port.ConnectorFetchException.class);
     verify(ingestion)
-        .recordStage(
-            null,
-            com.goldys.platform.ingestion.IngestionStageKind.PARSED,
-            com.goldys.platform.ingestion.IngestionStageOutcome.FAILED);
+        .recordProcessingStage(
+            org.mockito.ArgumentMatchers.isNull(),
+            org.mockito.ArgumentMatchers.eq(
+                com.goldys.platform.ingestion.IngestionStageKind.PARSED),
+            org.mockito.ArgumentMatchers.eq(
+                com.goldys.platform.ingestion.IngestionStageOutcome.FAILED),
+            org.mockito.ArgumentMatchers.any());
   }
 
   @Test
@@ -77,7 +80,7 @@ class LightspeedAllSalesIngestServiceTest {
     service.ingest(body);
 
     verify(ingestion)
-        .ingestPush(
+        .ingestPushForProcessing(
             "LIGHTSPEED",
             "lightspeed-all-sales",
             FetchMethod.FILE_EXPORT,

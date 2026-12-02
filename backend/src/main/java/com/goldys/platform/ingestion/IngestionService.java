@@ -189,6 +189,49 @@ public class IngestionService {
       String characterEncoding,
       String fetcherIdentity,
       String sourceRecordRef) {
+    return ingestPush(
+        sourceSystem,
+        connectorName,
+        fetchMethod,
+        contentType,
+        bytes,
+        characterEncoding,
+        fetcherIdentity,
+        sourceRecordRef,
+        false);
+  }
+
+  /** Persist evidence but leave the push RUNNING until its processing stages finish. */
+  public UUID ingestPushForProcessing(
+      String sourceSystem,
+      String connectorName,
+      FetchMethod fetchMethod,
+      String contentType,
+      byte[] bytes,
+      String characterEncoding,
+      String fetcherIdentity) {
+    return ingestPush(
+        sourceSystem,
+        connectorName,
+        fetchMethod,
+        contentType,
+        bytes,
+        characterEncoding,
+        fetcherIdentity,
+        null,
+        true);
+  }
+
+  private UUID ingestPush(
+      String sourceSystem,
+      String connectorName,
+      FetchMethod fetchMethod,
+      String contentType,
+      byte[] bytes,
+      String characterEncoding,
+      String fetcherIdentity,
+      String sourceRecordRef,
+      boolean processingRequired) {
     UUID runId = runs.start(sourceSystem, connectorName, null, CLOCK.instant());
     try {
       runs.recordFetched(runId);
@@ -204,7 +247,7 @@ public class IngestionService {
               sourceRecordRef);
       // File delivery and guarded recovery require processing, not merely a durable raw capture.
       // A crash before that stage leaves RUNNING for the existing startup recovery to expose.
-      if (!requiresProcessingStage(sourceRecordRef)) {
+      if (!processingRequired && !requiresProcessingStage(sourceRecordRef)) {
         runs.complete(runId, null, CLOCK.instant());
       }
       return rawId;
@@ -255,6 +298,15 @@ public class IngestionService {
 
   /** Record a dataset-stage outcome for the run that owns {@code rawId}. */
   public void recordStage(UUID rawId, IngestionStageKind stage, IngestionStageOutcome outcome) {
+    recordStage(rawId, stage, outcome, false);
+  }
+
+  private void recordStage(
+      UUID rawId, IngestionStageKind stage, IngestionStageOutcome outcome, boolean processingPush) {
+    if (outcome == IngestionStageOutcome.FAILED) {
+      runs.recordFailedStage(rawId, stage, CLOCK.instant(), processingPush, null);
+      return;
+    }
     RawRecord record =
         rawRecords
             .findById(rawId)
@@ -267,9 +319,6 @@ public class IngestionService {
             stage,
             outcome,
             CLOCK.instant()));
-    if (outcome == IngestionStageOutcome.FAILED) {
-      runs.recordProcessingFailure(record.ingestionRunId(), stage, CLOCK.instant());
-    }
     if (requiresProcessingStage(record.sourceRecordRef())
         && (outcome == IngestionStageOutcome.FAILED
             || stage == IngestionStageKind.CANONICALIZED
@@ -278,7 +327,26 @@ public class IngestionService {
     }
   }
 
-  private static boolean requiresProcessingStage(String reference) {
+  /** Explicit push lifecycle: intermediate parse success does not finish the delivery. */
+  public void recordProcessingStage(
+      UUID rawId, IngestionStageKind stage, IngestionStageOutcome outcome) {
+    recordStage(rawId, stage, outcome, true);
+    if (outcome != IngestionStageOutcome.FAILED
+        && (stage == IngestionStageKind.CANONICALIZED || stage == IngestionStageKind.ENRICHED)) {
+      RawRecord record = rawRecords.findById(rawId).orElseThrow();
+      runs.complete(record.ingestionRunId(), null, CLOCK.instant());
+    }
+  }
+
+  /** Retain a classified reason without copying exception text or source values into health. */
+  public void recordProcessingStage(
+      UUID rawId, IngestionStageKind stage, IngestionStageOutcome outcome, Throwable failure) {
+    if (outcome != IngestionStageOutcome.FAILED)
+      throw new IllegalArgumentException("Failure diagnostics require a failed stage");
+    runs.recordFailedStage(rawId, stage, CLOCK.instant(), true, failure);
+  }
+
+  static boolean requiresProcessingStage(String reference) {
     return reference != null
         && (reference.startsWith("sftp:") || reference.startsWith("lightspeed-history:"));
   }

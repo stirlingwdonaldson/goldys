@@ -40,7 +40,7 @@ class RawPayloadService {
       String sourceRecordRef) {
     Objects.requireNonNull(payloadBytes, "payloadBytes");
     IngestionRun run =
-        runs.findById(ingestionRunId)
+        runs.findByIdForUpdate(ingestionRunId)
             .orElseThrow(
                 () -> new IllegalArgumentException("Unknown ingestion run " + ingestionRunId));
 

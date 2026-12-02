@@ -54,7 +54,7 @@ public class LightspeedPaymentIngestService {
 
   public void ingest(byte[] body) {
     UUID rawId =
-        ingestion.ingestPush(
+        ingestion.ingestPushForProcessing(
             "LIGHTSPEED",
             "lightspeed-payments",
             FetchMethod.FILE_EXPORT,
@@ -67,10 +67,11 @@ public class LightspeedPaymentIngestService {
     try {
       payments = parsePayments(body);
     } catch (RuntimeException e) {
-      ingestion.recordStage(rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED);
+      ingestion.recordProcessingStage(
+          rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED, e);
       throw e;
     }
-    ingestion.recordStage(
+    ingestion.recordProcessingStage(
         rawId,
         IngestionStageKind.PARSED,
         payments.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
@@ -78,10 +79,11 @@ public class LightspeedPaymentIngestService {
     try {
       recordPayments(payments, rawId);
     } catch (RuntimeException e) {
-      ingestion.recordStage(rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
+      ingestion.recordProcessingStage(
+          rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED, e);
       throw e;
     }
-    ingestion.recordStage(
+    ingestion.recordProcessingStage(
         rawId,
         IngestionStageKind.CANONICALIZED,
         payments.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);

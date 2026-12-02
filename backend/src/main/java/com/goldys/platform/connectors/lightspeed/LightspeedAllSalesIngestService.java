@@ -40,14 +40,14 @@ public class LightspeedAllSalesIngestService {
       CanonicalDailySalesIngest canonical,
       LightspeedAllSalesCsvParser parser) {
     this.ingestion = ingestion;
-    this.processing = new IngestionProcessing(ingestion);
+    this.processing = IngestionProcessing.forPush(ingestion);
     this.canonical = canonical;
     this.parser = parser;
   }
 
   public void ingest(byte[] body) {
     UUID rawId =
-        ingestion.ingestPush(
+        ingestion.ingestPushForProcessing(
             "LIGHTSPEED",
             "lightspeed-all-sales",
             FetchMethod.FILE_EXPORT,
@@ -64,7 +64,8 @@ public class LightspeedAllSalesIngestService {
 
     if (sales.isEmpty()) {
       log.warn("Lightspeed all-sales webhook delivered an empty report (no data rows)");
-      ingestion.recordStage(rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.EMPTY);
+      ingestion.recordProcessingStage(
+          rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.EMPTY);
       return;
     }
 

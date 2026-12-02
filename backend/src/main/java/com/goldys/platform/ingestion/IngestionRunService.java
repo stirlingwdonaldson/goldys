@@ -1,5 +1,6 @@
 package com.goldys.platform.ingestion;
 
+import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -17,10 +18,18 @@ import org.springframework.transaction.annotation.Transactional;
 class IngestionRunService {
   private final IngestionRunRepository runs;
   private final IngestionFailureRepository failures;
+  private final IngestionStageRepository stages;
+  private final RawRecordRepository rawRecords;
 
-  IngestionRunService(IngestionRunRepository runs, IngestionFailureRepository failures) {
+  IngestionRunService(
+      IngestionRunRepository runs,
+      IngestionFailureRepository failures,
+      IngestionStageRepository stages,
+      RawRecordRepository rawRecords) {
     this.runs = runs;
     this.failures = failures;
+    this.stages = stages;
+    this.rawRecords = rawRecords;
   }
 
   /**
@@ -61,20 +70,66 @@ class IngestionRunService {
             ingestionRunId, run.sourceSystem(), failureType, detail, stackTrace, occurredAt));
   }
 
-  /** A stage failure survives the caller's rollback and is visible in connector health. */
-  @Transactional(propagation = Propagation.REQUIRES_NEW)
-  void recordProcessingFailure(UUID runId, IngestionStageKind stage, Instant occurredAt) {
+  private void recordProcessingFailure(
+      UUID runId, IngestionStageKind stage, Instant occurredAt, String detail) {
     IngestionRun run = require(runId);
     failures.save(
         IngestionFailure.record(
             runId,
             run.sourceSystem(),
             "PROCESSING_" + stage.name() + "_FAILED",
-            "Processing failed at " + stage.name(),
+            detail,
             null,
             occurredAt));
     run.processingFailed(stage);
     runs.save(run);
+  }
+
+  /** Failed stage evidence commits together even if the canonical transaction rolls back. */
+  @Transactional(propagation = Propagation.REQUIRES_NEW)
+  void recordFailedStage(
+      UUID rawId, IngestionStageKind stage, Instant at, boolean completePush, Throwable failure) {
+    RawRecord record =
+        rawRecords
+            .findById(rawId)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown raw record " + rawId));
+    // Acquire the run lock before child inserts can acquire FK key-share locks. Concurrent
+    // failed stages must not both insert first and then deadlock while upgrading the parent lock.
+    require(record.ingestionRunId());
+    stages.save(
+        IngestionStage.create(
+            record.ingestionRunId(),
+            record.sourceSystem(),
+            record.fetcherIdentity(),
+            stage,
+            IngestionStageOutcome.FAILED,
+            at));
+    recordProcessingFailure(record.ingestionRunId(), stage, at, processingDetail(stage, failure));
+    if (completePush || IngestionService.requiresProcessingStage(record.sourceRecordRef()))
+      complete(record.ingestionRunId(), null, at);
+  }
+
+  private static String processingDetail(IngestionStageKind stage, Throwable failure) {
+    String prefix = "Processing failed at " + stage.name();
+    if (failure == null) return prefix;
+    // Older parsers interpolate source values in messages. Only fixed reason text is safe here.
+    if (failure instanceof ConnectorFetchException classified) {
+      return prefix
+          + ": "
+          + switch (classified.failureType()) {
+            case "UNSAFE_REPORT_GRAIN" ->
+                "UNSAFE_REPORT_GRAIN; use the verified receipt-line report without payment joins";
+            case "UNSAFE_DAILY_SALES_BASIS" ->
+                "UNSAFE_DAILY_SALES_BASIS; use verified sale-closed dates instead of reconciliation dates";
+            case "LEGACY_SALE_ITEM_REPLAY_WITHHELD" ->
+                "LEGACY_SALE_ITEM_REPLAY_WITHHELD; review one retained raw ID with bounded insert-only recovery to preserve newer facts";
+            case "CONNECTOR_SCHEMA_MISMATCH" ->
+                "CONNECTOR_SCHEMA_MISMATCH; review retained report headers and required values before retrying";
+            default -> "CLASSIFIED_SOURCE_FAILURE; review retained evidence before retrying";
+          };
+    }
+    return prefix
+        + ": PROCESSING_EXCEPTION; review server diagnostics and retained evidence before retrying";
   }
 
   /** A source qualification remains visible even when canonicalization succeeds. */
@@ -121,8 +176,12 @@ class IngestionRunService {
    */
   @Transactional
   int recoverDanglingRuns(Instant now) {
-    var dangling = runs.findByStatus(IngestionStatus.RUNNING);
-    for (IngestionRun run : dangling) {
+    // Select IDs so locking/rechecking cannot reuse a stale managed RUNNING snapshot.
+    var dangling = runs.findIdsByStatus(IngestionStatus.RUNNING);
+    int recovered = 0;
+    for (UUID id : dangling) {
+      IngestionRun run = require(id);
+      if (run.status() != IngestionStatus.RUNNING) continue;
       failures.save(
           IngestionFailure.record(
               run.id(),
@@ -132,12 +191,13 @@ class IngestionRunService {
               null,
               now));
       complete(run.id(), null, now);
+      recovered++;
     }
-    return dangling.size();
+    return recovered;
   }
 
   private IngestionRun require(UUID ingestionRunId) {
-    return runs.findById(ingestionRunId)
+    return runs.findByIdForUpdate(ingestionRunId)
         .orElseThrow(() -> new IllegalArgumentException("Unknown ingestion run " + ingestionRunId));
   }
 }

@@ -11,8 +11,6 @@ import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -24,7 +22,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class LightspeedSaleItemIngestService {
-  private static final Logger log = LoggerFactory.getLogger(LightspeedSaleItemIngestService.class);
 
   private final IngestionService ingestion;
   private final CanonicalSaleItemIngest canonical;
@@ -49,7 +46,7 @@ public class LightspeedSaleItemIngestService {
 
   private void ingest(byte[] body, boolean csv) {
     UUID rawId =
-        ingestion.ingestPush(
+        ingestion.ingestPushForProcessing(
             "LIGHTSPEED",
             "lightspeed-sale-items",
             csv ? FetchMethod.MANUAL : FetchMethod.FILE_EXPORT,
@@ -62,10 +59,11 @@ public class LightspeedSaleItemIngestService {
     try {
       items = csv ? validateItems(body) : parseItems(body);
     } catch (RuntimeException e) {
-      ingestion.recordStage(rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED);
+      ingestion.recordProcessingStage(
+          rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED, e);
       throw e;
     }
-    ingestion.recordStage(
+    ingestion.recordProcessingStage(
         rawId,
         IngestionStageKind.PARSED,
         items.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
@@ -89,28 +87,27 @@ public class LightspeedSaleItemIngestService {
     try {
       recordItems(items, rawId);
     } catch (RuntimeException e) {
-      ingestion.recordStage(rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
+      ingestion.recordProcessingStage(
+          rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED, e);
       throw e;
     }
-    ingestion.recordStage(
+    ingestion.recordProcessingStage(
         rawId,
         IngestionStageKind.CANONICALIZED,
         items.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
   }
 
-  /**
-   * Re-parse one already-persisted raw payload into canonical rows, without re-persisting it. Used
-   * to recover sale-items reports that were stored before the {@code maxStringLength} fix but never
-   * successfully canonicalized. Idempotent: a re-parsed row whose facts are unchanged is a no-op at
-   * the canonical layer. An unparseable payload (e.g. a source-side truncated report) is logged and
-   * skipped rather than aborting the pass.
-   */
+  /** Legacy broad replay cannot establish whether retained facts precede a correction. */
   public void backfill(RawLedgerQuery.RawPayload payload) {
-    try {
-      recordItems(parseItems(payload.bytes()), payload.id());
-    } catch (RuntimeException e) {
-      log.warn("Lightspeed sale-items replay failed for raw record {}", payload.id(), e);
-    }
+    ingestion.recordQualification(
+        payload.id(),
+        "LEGACY_SALE_ITEM_REPLAY_WITHHELD",
+        "Unbounded sale-item replay is withheld to preserve newer facts; review one retained raw ID with the bounded insert-only recovery runner.");
+    ingestion.recordProcessingStage(
+        payload.id(),
+        IngestionStageKind.CANONICALIZED,
+        IngestionStageOutcome.FAILED,
+        new ConnectorFetchException("LEGACY_SALE_ITEM_REPLAY_WITHHELD", "Legacy replay withheld"));
   }
 
   /** Parse and validate a retained report without changing ledger/canonical state. */
@@ -132,11 +129,11 @@ public class LightspeedSaleItemIngestService {
         if (canonical.recordMissing(input(item, payload.id()))) inserted++;
       }
     } catch (RuntimeException e) {
-      ingestion.recordStage(
+      ingestion.recordProcessingStage(
           payload.id(), IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
       throw e;
     }
-    ingestion.recordStage(
+    ingestion.recordProcessingStage(
         payload.id(),
         IngestionStageKind.CANONICALIZED,
         items.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);

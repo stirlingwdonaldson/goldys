@@ -66,13 +66,14 @@ class LightspeedPaymentIngestServiceTest {
   @Test
   void persistsRawThenParsesAndCanonicalizes() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
     when(parser.parse(any())).thenReturn(List.of(payment()));
 
     service().ingest(body());
 
     verify(ingestion)
-        .ingestPush(
+        .ingestPushForProcessing(
             eq("LIGHTSPEED"),
             eq("lightspeed-payments"),
             eq(FetchMethod.FILE_EXPORT),
@@ -82,24 +83,27 @@ class LightspeedPaymentIngestServiceTest {
             eq("lightspeed-payments"));
     verify(canonical).record(any(PaymentInput.class));
     verify(ingestion)
-        .recordStage(eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.SUCCESS));
+        .recordProcessingStage(
+            eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.SUCCESS));
     verify(ingestion)
-        .recordStage(
+        .recordProcessingStage(
             eq(rawId), eq(IngestionStageKind.CANONICALIZED), eq(IngestionStageOutcome.SUCCESS));
   }
 
   @Test
   void recordsEmptyParseWithoutFabricatingCanonicalRows() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
     when(parser.parse(any())).thenReturn(List.of());
 
     service().ingest(body());
 
     verify(ingestion)
-        .recordStage(eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.EMPTY));
+        .recordProcessingStage(
+            eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.EMPTY));
     verify(ingestion)
-        .recordStage(
+        .recordProcessingStage(
             eq(rawId), eq(IngestionStageKind.CANONICALIZED), eq(IngestionStageOutcome.EMPTY));
     verify(canonical, never()).record(any());
   }
@@ -107,14 +111,20 @@ class LightspeedPaymentIngestServiceTest {
   @Test
   void recordsParseFailure() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
     when(parser.parse(any())).thenThrow(new RuntimeException("boom"));
 
     assertThatThrownBy(() -> service().ingest(body())).isInstanceOf(RuntimeException.class);
 
     verify(ingestion)
-        .recordStage(eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.FAILED));
-    verify(ingestion, never()).recordStage(any(), eq(IngestionStageKind.CANONICALIZED), any());
+        .recordProcessingStage(
+            eq(rawId),
+            eq(IngestionStageKind.PARSED),
+            eq(IngestionStageOutcome.FAILED),
+            org.mockito.ArgumentMatchers.any());
+    verify(ingestion, never())
+        .recordProcessingStage(any(), eq(IngestionStageKind.CANONICALIZED), any());
   }
 
   @Test
@@ -124,7 +134,8 @@ class LightspeedPaymentIngestServiceTest {
 
     service().backfill(new RawLedgerQuery.RawPayload(rawId, body()));
 
-    verify(ingestion, never()).ingestPush(any(), any(), any(), any(), any(), any(), any());
+    verify(ingestion, never())
+        .ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any());
     verify(canonical).record(any(PaymentInput.class));
   }
 
@@ -141,7 +152,8 @@ class LightspeedPaymentIngestServiceTest {
   @Test
   void rejectsEvenIdenticalRepeatedRowsWithoutGuessingWhetherTheyAreSeparatePayments() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
     when(parser.parse(any())).thenReturn(List.of(payment(), payment()));
     assertThatThrownBy(() -> service().ingest(body()))
         .hasFieldOrPropertyWithValue("failureType", "UNSAFE_PAYMENT_GRAIN");

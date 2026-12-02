@@ -64,7 +64,8 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void uniqueButMultipliedSaleNumberReportIsHeldAfterRawPersistence() throws Exception {
     var raw = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(raw);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(raw);
     var realParser = new LightspeedSaleItemCsvParser();
     byte[] csv =
         java.nio.file.Files.readAllBytes(
@@ -81,7 +82,12 @@ class LightspeedSaleItemIngestServiceTest {
                                     java.util.Map.of(
                                         "data", new String(csv, StandardCharsets.UTF_8))))))
         .hasFieldOrPropertyWithValue("failureType", "UNSAFE_REPORT_GRAIN");
-    verify(ingestion).recordStage(raw, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED);
+    verify(ingestion)
+        .recordProcessingStage(
+            org.mockito.ArgumentMatchers.eq(raw),
+            org.mockito.ArgumentMatchers.eq(IngestionStageKind.PARSED),
+            org.mockito.ArgumentMatchers.eq(IngestionStageOutcome.FAILED),
+            org.mockito.ArgumentMatchers.any());
     verify(canonical, never()).record(any());
     assertThatThrownBy(
             () ->
@@ -101,7 +107,8 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void verifiedAdjustmentsAreNotAppliedTwiceAndRefundSignsArePreserved() throws Exception {
     var raw = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(raw);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(raw);
     String csv =
         java.nio.file.Files.readString(
             java.nio.file.Path.of(
@@ -138,13 +145,14 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void persistsRawThenParsesAndCanonicalizes() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
     when(parser.parse(any())).thenReturn(List.of(item()));
 
     service().ingest(body());
 
     verify(ingestion)
-        .ingestPush(
+        .ingestPushForProcessing(
             eq("LIGHTSPEED"),
             eq("lightspeed-sale-items"),
             eq(FetchMethod.FILE_EXPORT),
@@ -154,24 +162,27 @@ class LightspeedSaleItemIngestServiceTest {
             eq("lightspeed-sale-items"));
     verify(canonical).record(any(SaleItemInput.class));
     verify(ingestion)
-        .recordStage(eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.SUCCESS));
+        .recordProcessingStage(
+            eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.SUCCESS));
     verify(ingestion)
-        .recordStage(
+        .recordProcessingStage(
             eq(rawId), eq(IngestionStageKind.CANONICALIZED), eq(IngestionStageOutcome.SUCCESS));
   }
 
   @Test
   void recordsEmptyParseWithoutFabricatingCanonicalRows() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
     when(parser.parse(any())).thenReturn(List.of());
 
     service().ingest(body());
 
     verify(ingestion)
-        .recordStage(eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.EMPTY));
+        .recordProcessingStage(
+            eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.EMPTY));
     verify(ingestion)
-        .recordStage(
+        .recordProcessingStage(
             eq(rawId), eq(IngestionStageKind.CANONICALIZED), eq(IngestionStageOutcome.EMPTY));
     verify(canonical, never()).record(any());
   }
@@ -179,20 +190,27 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void recordsParseFailure() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
     when(parser.parse(any())).thenThrow(new RuntimeException("boom"));
 
     assertThatThrownBy(() -> service().ingest(body())).isInstanceOf(RuntimeException.class);
 
     verify(ingestion)
-        .recordStage(eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.FAILED));
-    verify(ingestion, never()).recordStage(any(), eq(IngestionStageKind.CANONICALIZED), any());
+        .recordProcessingStage(
+            eq(rawId),
+            eq(IngestionStageKind.PARSED),
+            eq(IngestionStageOutcome.FAILED),
+            org.mockito.ArgumentMatchers.any());
+    verify(ingestion, never())
+        .recordProcessingStage(any(), eq(IngestionStageKind.CANONICALIZED), any());
   }
 
   @Test
   void extractsAttachmentDataBeyondDefaultJacksonStringLimit() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
     when(parser.parse(any())).thenReturn(List.of());
 
     // The real "all data, ever" reports carry attachment.data well over Jackson's default 20MB
@@ -206,30 +224,24 @@ class LightspeedSaleItemIngestServiceTest {
   }
 
   @Test
-  void backfillReParsesWithoutRePersisting() {
+  void legacyBackfillIsHeldBeforeParsingOrWriting() {
     UUID rawId = UUID.randomUUID();
-    when(parser.parse(any())).thenReturn(List.of(item()));
-
     service().backfill(new RawLedgerQuery.RawPayload(rawId, body()));
-
-    verify(ingestion, never()).ingestPush(any(), any(), any(), any(), any(), any(), any());
-    verify(canonical).record(any(SaleItemInput.class));
-  }
-
-  @Test
-  void backfillSkipsAnUnparseablePayload() {
-    UUID rawId = UUID.randomUUID();
-    when(parser.parse(any())).thenThrow(new RuntimeException("truncated source payload"));
-
-    service().backfill(new RawLedgerQuery.RawPayload(rawId, body()));
-
-    verify(canonical, never()).record(any());
+    org.mockito.Mockito.verifyNoInteractions(parser, canonical);
+    verify(ingestion).recordQualification(eq(rawId), eq("LEGACY_SALE_ITEM_REPLAY_WITHHELD"), any());
+    verify(ingestion)
+        .recordProcessingStage(
+            eq(rawId),
+            eq(IngestionStageKind.CANONICALIZED),
+            eq(IngestionStageOutcome.FAILED),
+            any());
   }
 
   @Test
   void refusesConflictingComponentsBeforeCanonicalWritesButKeepsRecoveryPreview() throws Exception {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
     String csv =
         "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Sales Data Product Quantity,Sales Data Total Inc Tax,Sales Adjustments Adjustment Reason\n"
             + "L1,2026-10-21,1,20,discount\nL1,2026-10-21,1,20,surcharge\n";
@@ -244,7 +256,12 @@ class LightspeedSaleItemIngestServiceTest {
         .hasSize(2);
     assertThatThrownBy(() -> real.ingest(body)).hasMessageContaining("Conflicting rows");
     verify(canonical, never()).record(any());
-    verify(ingestion).recordStage(rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED);
+    verify(ingestion)
+        .recordProcessingStage(
+            org.mockito.ArgumentMatchers.eq(rawId),
+            org.mockito.ArgumentMatchers.eq(IngestionStageKind.PARSED),
+            org.mockito.ArgumentMatchers.eq(IngestionStageOutcome.FAILED),
+            org.mockito.ArgumentMatchers.any());
   }
 
   @Test
