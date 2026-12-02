@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/tmp/goldys-next-phase/backend/src/test/java/com/goldys/platform/ingestion/PushProcessingIntegrationTest.java",
+    "sha256": "de07e77a2ef7d4e279cc637cc44d3c5c4f2ed1166d470b60984186e84b82c463",
+    "bytes": 2430
+  },
+  {
+    "path": "/tmp/goldys-next-phase/backend/src/test/java/com/goldys/platform/connectors/lightspeed/LightspeedSaleItemCsvParserTest.java",
+    "sha256": "2dcedbddd32ff6d8975efc2c2e714fe7d6be432e6344117afdd97993f632c473",
+    "bytes": 8501
+  },
+  {
+    "path": "/tmp/goldys-ctb-waste-sanitized-20261202/manifest.json",
+    "sha256": "d32ee86c670d0e9576004c00dfca4fef5f4e89f06126dd4c1151de97ea64d864",
+    "bytes": 26340
+  },
+  {
+    "path": "/tmp/goldys-next-phase/ops/audits/ctb-waste-retained-20261202/README.md",
+    "sha256": "3317a1fbf1707cc4a691c20a61068b4cd10c99e5353be99fff8e928570134d07",
+    "bytes": 3399
+  },
+  {
+    "path": "/tmp/goldys-next-phase/backend/src/test/java/com/goldys/platform/connectors/ctb/CtbRetainedWasteParserRehearsalTest.java",
+    "sha256": "0505b4f48730f79277f39ab0a7d4a2fa9204cdf5741041e16c47fbb81787579f",
+    "bytes": 3208
+  },
+  {
+    "path": "/tmp/goldys-next-phase/backend/src/test/resources/fixtures/ctb/invoice-identity-hold.csv",
+    "sha256": "0732edd80db5b08c32b0978c1747bc602829af9568827413785497afb4ce22d4",
+    "bytes": 2479
+  },
+  {
+    "path": "/tmp/goldys-next-phase/backend/src/test/java/com/goldys/platform/connectors/ctb/InvoiceRelationshipRehearsalIntegrationTest.java",
+    "sha256": "f7f9b75acc1060bf0cc5169ecfc5155c9062f1ffaa319e49f4ffb333a6749bff",
+    "bytes": 9096
+  },
+  {
+    "path": "/tmp/goldys-next-phase/backend/src/test/java/com/goldys/platform/connectors/ctb/InvoiceRelationshipPreviewIntegrationTest.java",
+    "sha256": "dc0906a3818c7f2c3498cab5252e9c4582186045c0d4273fa4c450dac91621ae",
+    "bytes": 11667
+  },
+  {
+    "path": "/tmp/goldys-next-phase/docs/plans/incomplete-data-2026-12-02/invoice-repair-design.md",
+    "sha256": "847026ee29c35df28d37d3a371fe3503735c0378aa61c7bee0fb84c83f68064b",
+    "bytes": 13821
+  },
+  {
+    "path": "/tmp/goldys-next-phase/docs/plans/incomplete-data-2026-12-02/implementation-handoff.md",
+    "sha256": "dc0c99102664ae8c2ded382ca642fdadd4e14a05a06025da955afee3d754f25a",
+    "bytes": 15951
+  }
+]

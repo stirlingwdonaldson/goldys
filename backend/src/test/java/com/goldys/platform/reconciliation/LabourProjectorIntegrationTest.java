@@ -28,7 +28,7 @@ class LabourProjectorIntegrationTest {
 
   @BeforeEach
   void clean() {
-    jdbc.update("truncate table canonical_labour_entry");
+    jdbc.update("truncate table tanda_labour_capture_member, canonical_labour_entry");
     jdbc.update("truncate table resolved_labour_day");
     jdbc.update("truncate table labour_override");
   }
@@ -65,11 +65,11 @@ class LabourProjectorIntegrationTest {
   }
 
   @Test
-  void independentObservationsPreserveMissingHoursAndSnapshotRetiresRemovedShifts() {
+  void independentLegacyMeasuresPreserveMissingHours() {
     LocalDate date = LocalDate.of(2026, 11, 26);
     var roster =
         new LabourInput(
-            "TANDA",
+            "DEPUTY",
             "tanda:schedule:1",
             "staff-1",
             "Bar",
@@ -84,7 +84,7 @@ class LabourProjectorIntegrationTest {
             com.goldys.platform.canonical.LabourMeasure.ROSTER);
     var worked =
         new LabourInput(
-            "TANDA",
+            "DEPUTY",
             "tanda:shift:1",
             "staff-1",
             "Bar",
@@ -97,19 +97,67 @@ class LabourProjectorIntegrationTest {
             null,
             rawRecord(),
             com.goldys.platform.canonical.LabourMeasure.WORKED);
-    ingest.synchronize("TANDA", date, date, List.of(roster, worked));
+    ingest.record(roster);
+    ingest.record(worked);
     assertThat(row(date, "Bar").scheduledHours()).isEqualByComparingTo("8");
     assertThat(row(date, "Bar").actualHours()).isEqualByComparingTo("7.5");
     assertThat(row(date, "Bar").actualCost()).isEqualByComparingTo("190");
-    assertThat(row(date, "Bar").authoritativeSource()).isEqualTo("TANDA");
-    ingest.synchronize("TANDA", date, date, List.of(roster));
+    assertThat(row(date, "Bar").authoritativeSource()).isEqualTo("DEPUTY");
+    ingest.record(
+        new LabourInput(
+            "DEPUTY",
+            "tanda:shift:1",
+            "staff-1",
+            "Bar",
+            date,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            rawRecord(),
+            com.goldys.platform.canonical.LabourMeasure.WORKED));
     assertThat(row(date, "Bar").actualHours()).isNull();
     assertThat(row(date, "Bar").actualCost()).isNull();
     assertThat(
             jdbc.queryForObject(
-                "select count(*) from canonical_labour_entry where source_system='TANDA' and superseded_at is not null",
+                "select count(*) from canonical_labour_entry where source_system='DEPUTY' and superseded_at is not null",
                 Integer.class))
         .isEqualTo(1);
+  }
+
+  @Test
+  void rebuildPagesDatesAndAllowsMoreThanFiftyThousandFactsAcrossHistory() {
+    seedHistory(50115, 257);
+    projector.recomputeAll();
+    assertThat(resolved.count()).isEqualTo(257);
+    assertThat(row(LocalDate.of(2020, 1, 1), "History").actualHours()).isEqualByComparingTo("195");
+    assertThat(row(LocalDate.of(2020, 1, 1).plusDays(256), "History").actualHours())
+        .isEqualByComparingTo("195");
+  }
+
+  @Test
+  void oversizedSingleDateRollsBackEntireRebuild() {
+    recordLabour("prior", "FOH", "8", "7", "200");
+    seedHistory(50001, 1);
+    org.assertj.core.api.Assertions.assertThatThrownBy(projector::recomputeAll)
+        .hasMessageContaining("exceeds 50000");
+    assertThat(resolved.count()).isEqualTo(1);
+    assertThat(row(LocalDate.of(2026, 9, 20), "FOH").actualHours()).isEqualByComparingTo("7");
+  }
+
+  private void seedHistory(int facts, int days) {
+    jdbc.update(
+        """
+        insert into canonical_labour_entry
+          (id, logical_entity_id, source_system, source_record_ref, raw_record_id,
+           valid_from, recorded_at, department, labour_date, actual_hours, measure)
+        select gen_random_uuid(), gen_random_uuid(), 'DEPUTY', 'history-' || n, ?,
+           now(), now(), 'History', date '2020-01-01' + (n % ?), 1, 'WORKED'
+        from generate_series(0, ? - 1) n
+        """,
+        rawRecord(), days, facts);
   }
 
   private ResolvedLabourDay row(LocalDate date, String department) {

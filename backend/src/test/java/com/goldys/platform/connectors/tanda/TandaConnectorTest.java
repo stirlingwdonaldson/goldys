@@ -20,8 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 class TandaConnectorTest {
   @TempDir Path directory;
   private final TandaClient client = mock(TandaClient.class);
-  private final com.goldys.platform.canonical.CanonicalLabourIngest labour =
-      mock(com.goldys.platform.canonical.CanonicalLabourIngest.class);
+  private final TandaPublicationService publication = mock(TandaPublicationService.class);
   private final VenueClock clock =
       VenueClock.fixed(ZoneId.of("Australia/Melbourne"), Instant.parse("2026-11-25T14:00:00Z"));
 
@@ -29,7 +28,7 @@ class TandaConnectorTest {
     Path token = directory.resolve("token");
     Files.writeString(token, "test-token-not-a-real-credential");
     Files.setPosixFilePermissions(token, PosixFilePermissions.fromString("rw-------"));
-    return new TandaConnector(client, token.toString(), 1, clock, labour);
+    return new TandaConnector(client, token.toString(), 1, clock, publication);
   }
 
   @Test
@@ -70,7 +69,8 @@ class TandaConnectorTest {
     verify(client).get(contains("from=2026-12-03&to=2026-12-09"), anyString());
     verify(client).get(contains("from=2026-12-10&to=2026-12-10"), anyString());
     assertThat(captured.getLast().sourceRecordRef()).contains("skip_status_update=true");
-    verify(labour).synchronize(eq("TANDA"), any(), any(), eq(java.util.List.of()));
+    verify(publication).publish(any());
+    verify(publication, times(captured.size())).retain(any(), anyInt(), anyInt(), any());
   }
 
   @Test
@@ -94,13 +94,15 @@ class TandaConnectorTest {
             ConnectorFetchException.class,
             e -> assertThat(e.failureType()).isEqualTo("TANDA_RATE_LIMITED"));
     assertThat(captured).hasSize(2);
+    verify(publication).hold(any(), eq("TANDA_RATE_LIMITED"));
+    verify(publication, never()).publish(any());
   }
 
   @Test
   void missingTokenFailsBeforeNetworkAccess() {
     assertThatThrownBy(
             () ->
-                new TandaConnector(client, "", 1, clock, labour)
+                new TandaConnector(client, "", 1, clock, publication)
                     .fetch(null, p -> UUID.randomUUID()))
         .isInstanceOfSatisfying(
             ConnectorFetchException.class,
@@ -118,7 +120,8 @@ class TandaConnectorTest {
     Files.createSymbolicLink(directory.resolve("link"), directory.resolve("token"));
     assertThatThrownBy(
             () ->
-                new TandaConnector(client, directory.resolve("link").toString(), 1, clock, labour)
+                new TandaConnector(
+                        client, directory.resolve("link").toString(), 1, clock, publication)
                     .fetch(null, p -> UUID.randomUUID()))
         .isInstanceOf(ConnectorFetchException.class);
     verifyNoInteractions(client);

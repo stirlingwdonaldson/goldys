@@ -1,0 +1,107 @@
+{
+  "kind": "observed-state evidence, NOT executable fixtures or apply manifest",
+  "source": "/tmp/goldys-lineage-investigation/parity.json",
+  "source_sha256": "aa2ba06c3c73ee58be6cf63a629fd1cbe6f1109c175b3a07c2bcc97d1ce1ba16",
+  "observations": [
+    {
+      "data": [
+        {
+          "read_only": "on",
+          "observed_at": "2026-12-02T17:05:16.448359+11:00",
+          "lock_timeout": "1s",
+          "default_read_only": "on",
+          "statement_timeout": "30s"
+        }
+      ],
+      "section": "session"
+    },
+    {
+      "data": [
+        {
+          "origin": null,
+          "line_raw_id": "9f06e990-0439-4485-96bb-3e8ba74d7855",
+          "line_fetcher": "ctb-invoices",
+          "header_fetcher": "ctb-invoices",
+          "line_logical_id": "40c8d1a6-14bf-3aa2-a0b2-900e25fd02f4",
+          "line_raw_length": 731034,
+          "line_raw_sha256": "fad6025a77d96beb8c232eeb0ee49175f2c13aca1b409a25fda524ccba14738f",
+          "line_version_id": "0002d72a-8ddd-490a-97f3-4da31c1f6377",
+          "header_raw_sha256": "fad6025a77d96beb8c232eeb0ee49175f2c13aca1b409a25fda524ccba14738f",
+          "supplier_logical_id": null,
+          "header_line_same_raw": true,
+          "header_line_date_equal": true,
+          "candidate_header_raw_id": "9f06e990-0439-4485-96bb-3e8ba74d7855",
+          "header_has_supplier_ref": false,
+          "line_original_hash_matches": true,
+          "candidate_header_logical_id": "74b4272c-bafe-31a3-ab95-8db194132aec",
+          "candidate_header_version_id": "53305750-1d3a-4856-82f5-cf609b713c32"
+        }
+      ],
+      "section": "ctb_0"
+    },
+    {
+      "data": [
+        {
+          "occurrences": 270,
+          "expected_pages": 89,
+          "verified_pages": 89,
+          "missing_canonical": 270,
+          "reason_differences": 0,
+          "distinct_identities": 270,
+          "found_bounded_pages": 89,
+          "missing_source_date": 0,
+          "quantity_differences": 0,
+          "unit_cost_differences": 0,
+          "source_reason_populated": 115,
+          "exact_raw_lineage_matches": 0,
+          "source_reason_field_present": 270
+        }
+      ],
+      "section": "ctb_1"
+    },
+    {
+      "data": [
+        {
+          "line": "68",
+          "parent": "10",
+          "raw_id": "f8056881-d62c-4bea-b30a-3b010b2e2a93",
+          "payload_sha256": "26c33ca117ab49132b22696b1fb43e5a3dea5d15cff55ff3befd3b0605e23833",
+          "canonical_raw_id": null,
+          "expected_identity": "wastage:10:68",
+          "source_record_ref": "wastage:10",
+          "payload_byte_length": 473,
+          "canonical_has_reason": false,
+          "canonical_version_id": null,
+          "original_hash_matches": true
+        }
+      ],
+      "section": "ctb_2"
+    },
+    {
+      "data": [
+        {
+          "stage": "PARSED",
+          "raw_id": "154d8cef-a26d-4a86-acd5-832b913d73b2",
+          "dataset": "lightspeed-sale-items",
+          "outcome": "FAILED",
+          "occurred_at": "2026-10-10T17:19:06.216275+11:00",
+          "ingestion_run_id": "6a5cbd1f-9b61-4f84-b7d8-667bb9807d71"
+        },
+        {
+          "stage": "PARSED",
+          "raw_id": "4005cbc2-6464-43d5-a979-b58782c454c3",
+          "dataset": "lightspeed-sale-items",
+          "outcome": "FAILED",
+          "occurred_at": "2026-10-10T17:13:42.148242+11:00",
+          "ingestion_run_id": "f28d1769-216f-4588-8591-2bc0ad7c866d"
+        }
+      ],
+      "section": "october_stages"
+    },
+    {
+      "data": [],
+      "section": "october_failures"
+    }
+  ],
+  "warning": "Zero waste differences are vacuous because all270 are absent. Invoice candidate is not proven match. Original October failure cause unknown."
+}

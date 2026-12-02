@@ -17,14 +17,23 @@ public class CanonicalLabourQuery {
     this.repository = repository;
   }
 
-  /** All current labour facts, mapped to views. */
-  public List<LabourView> currentLabour() {
-    return repository.findAllCurrent().stream().map(CanonicalLabourQuery::toView).toList();
-  }
-
   /** Current labour facts whose labour date falls in {@code dates}. */
   public List<LabourView> currentLabourForDates(Collection<LocalDate> dates) {
-    return currentLabour().stream().filter(v -> dates.contains(v.labourDate())).toList();
+    if (dates.isEmpty()) return List.of();
+    var current =
+        repository.findCurrentForDates(
+            dates, org.springframework.data.domain.PageRequest.of(0, 50001));
+    if (current.size() > 50000)
+      throw new IllegalStateException("Labour projection exceeds 50000 current facts");
+    return current.stream().map(CanonicalLabourQuery::toView).toList();
+  }
+
+  /** Bounded keyset page for rebuilding history without loading all facts. */
+  public List<LocalDate> currentDatesAfter(LocalDate after) {
+    var page = org.springframework.data.domain.PageRequest.of(0, 256);
+    return after == null
+        ? repository.findCurrentDates(page)
+        : repository.findCurrentDatesAfter(after, page);
   }
 
   private static LabourView toView(CanonicalLabourEntry e) {

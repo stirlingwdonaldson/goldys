@@ -1,0 +1,18 @@
+{
+  "tests": 2289,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 8,
+  "suites": 457,
+  "skipped_cases": [
+    "com.goldys.platform.connectors.ctb.CtbRecipeLiveAccessTest.everyListedRecipeCanBeReadAndItsCompositionParsed()",
+    "com.goldys.platform.connectors.ctb.CtbRecipeLiveAccessTest.authenticatedClientCanReadCompleteRecipesAndTraverseTheFolderCatalog()",
+    "com.goldys.platform.connectors.ctb.CtbRetainedCaptureRehearsalTest.originalPagesPassOccurrenceParsingAndRefreshTransportValidation()",
+    "com.goldys.platform.connectors.ctb.CtbRetainedWasteParserRehearsalTest.parsesMissingRetainedIdentitiesDatesAndAmountsWithoutClaimingReasonFidelity()",
+    "com.goldys.platform.connectors.ctb.eval.LlmInvoicePdfExtractorEvalTest.extractsTheFixtureLinesExactly()",
+    "com.goldys.platform.connectors.lightspeed.LightspeedHistoryFullRehearsalIntegrationTest.fullReviewedManifestThroughAuthenticatedOperation()",
+    "com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest.measuresRetainedReportCoverage()",
+    "com.goldys.platform.conversational.eval.LiveLlmEvalTest.scoresTheQuestionSet()"
+  ],
+  "failed_cases": []
+}

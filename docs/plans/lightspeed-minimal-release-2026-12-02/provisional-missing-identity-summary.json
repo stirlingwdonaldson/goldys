@@ -1,0 +1,80 @@
+[
+  {
+    "scope": "2023-12-31",
+    "proposed_absent_identities": 4,
+    "identity_set_sha256": "037ae512eecb65b29f9162a2d17631b538c692ec4e8ebcb55cdbb9c492b4dc09",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-01",
+    "proposed_absent_identities": 29481,
+    "identity_set_sha256": "0cb4e6673b957e27b14356058daacad6760f18134bbbef8504141c258cf0248b",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-02",
+    "proposed_absent_identities": 27579,
+    "identity_set_sha256": "3f36c71ac857d78f56cfb147d2fa740786ffe1c90a97f4422b1b03efdfcc5674",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-03",
+    "proposed_absent_identities": 30163,
+    "identity_set_sha256": "863c773e161e631ffb34e6fd2bdfbf6c8b99ee3ebed916012608615f2e84a80d",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-04",
+    "proposed_absent_identities": 26734,
+    "identity_set_sha256": "5f54205655a9ac1a1c89715468995474385c2e7cd816ee46f536055f029f73d1",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-05",
+    "proposed_absent_identities": 33189,
+    "identity_set_sha256": "9bb561ea681b833fea4d452c84e9877b3833a61958aeeb5c673baf032b41daf5",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-06",
+    "proposed_absent_identities": 28575,
+    "identity_set_sha256": "9a1cfacdecb56b789905e526c494398cf730693919890f760321e353fa945afb",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-07",
+    "proposed_absent_identities": 27299,
+    "identity_set_sha256": "08dcf6655865e872c0d3e4b5115c9f3c6dd4c17ebe7d02be22e53c1235300ab2",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-08",
+    "proposed_absent_identities": 31874,
+    "identity_set_sha256": "c2f12d16741b731d95a19004448fbc6cc415c182b4190681fc150f2f001e0aa6",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-09",
+    "proposed_absent_identities": 30369,
+    "identity_set_sha256": "d9b3af2393b6e074b8db5f411dda23f01c29893c6ac2fa02f17d29a066856661",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-10",
+    "proposed_absent_identities": 33280,
+    "identity_set_sha256": "638a1dd8e5ce3a50efbfac48e5b12ad119b13078f084d213b4ae189adc448513",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-11",
+    "proposed_absent_identities": 32821,
+    "identity_set_sha256": "7932eee06ae2e3e6cf762c95ee7bbf4918b06a07d6e25804581f15edb76c58a0",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  },
+  {
+    "scope": "2025-12",
+    "proposed_absent_identities": 38149,
+    "identity_set_sha256": "66dab52b6161a5ff858366ab0bc3e76ebf0299a06fada6d096d232787936a4dd",
+    "status": "PROVISIONAL_BASELINE_ONLY_NOT_SERVER_PREVIEW_OR_APPLY_APPROVAL"
+  }
+]

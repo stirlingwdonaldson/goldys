@@ -1,5 +1,16 @@
 import { demoWeeklyReport } from "../../lib/api/weekly-report-demo";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Route } from "@playwright/test";
+import { demoActualObservationReport } from "../../lib/actual-observation-report";
+
+// The page also requests a separate report. Give it a valid fixture so these
+// weekly-flow tests do not crash on an unrelated, invalid [] response.
+function fulfillOtherApi(route: Route) {
+  const url = new URL(route.request().url());
+  if (url.pathname === "/api/reports/actual-observations") {
+    return route.fulfill({ json: demoActualObservationReport(url.searchParams.get("from")!, url.searchParams.get("to")!) });
+  }
+  return route.fulfill({ json: [] });
+}
 
 for (const width of [1280, 800, 390]) {
   test(`weekly report and Excel download at ${width}px`, async ({ page }) => {
@@ -26,7 +37,12 @@ for (const width of [1280, 800, 390]) {
     await expect(summary.getByText("$90,000.00", { exact: true })).toBeVisible();
     await expect(targets.getByText("Below target", { exact: true })).toHaveCount(0);
     await expect(targets.getByText("Incomplete comparison evidence", { exact: true })).toHaveCount(4);
-    await expect(page.locator("details")).toHaveCount(0);
+    // Weekly details remain in the drawer; the separate actual-observation report has
+    // its own collapsed daily disclosure on this page.
+    await expect(page.getByRole("dialog", { name: "Report detail", exact: true })).not.toBeVisible();
+    const actualDisclosure = page.getByRole("region", { name: "Actual observations for any date range" }).locator("details");
+    await expect(actualDisclosure).toHaveCount(1);
+    await expect(actualDisclosure).not.toHaveAttribute("open");
     await page.getByRole("button", { name: /Wastage reasons.*recorded lines/ }).click();
     let detail = page.getByRole("dialog", { name: "Report detail", exact: true });
     await expect(detail.getByRole("cell", { name: /^No reason recorded/ })).toBeVisible();
@@ -89,8 +105,8 @@ test("live weekly-report permission denial cannot produce a download", async ({ 
   await page.route("**/api/**", route => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/me") return route.fulfill({ json: { displayName: "Fixture Owner", department: "ALL", seniority: "OWNER" } });
-    if (path === "/api/reports/weekly") return route.fulfill({ status: 403, json: { code: "NOT_PERMITTED", message: "Inventory cost access required" } });
-    return route.fulfill({ json: [] });
+    if (path === "/api/reports/weekly" || path === "/api/reports/actual-observations") return route.fulfill({ status: 403, json: { code: "NOT_PERMITTED", message: "Inventory cost access required" } });
+    return fulfillOtherApi(route);
   });
   await page.goto("/weekly-report");
   await expect(page.getByText("You don't have access to the weekly report", { exact: true })).toBeVisible();
@@ -127,7 +143,7 @@ test("retained real completed week matches API snapshot and Excel download", asy
       });
     if (path === "/api/reports/weekly")
       return route.fulfill({ json: snapshot });
-    return route.fulfill({ json: [] });
+    return fulfillOtherApi(route);
   });
   await page.goto("/weekly-report?from=2026-10-26&weeks=1");
   await expect(
@@ -202,7 +218,7 @@ test("loading, request failure, retry and refresh use only the loaded snapshot",
       }
       return route.fulfill({ json: snapshot });
     }
-    return route.fulfill({ json: [] });
+    return fulfillOtherApi(route);
   });
   await page.goto("/weekly-report?from=2026-10-26&weeks=1");
   await expect(page.locator('[aria-busy="true"]').first()).toBeVisible();
@@ -239,7 +255,8 @@ test("missing values remain explicit and URL week controls still select the repo
   await page.route("**/api/**", route => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/me") return route.fulfill({ json: { displayName: "Fixture Owner", department: "ALL", seniority: "OWNER" } });
-    return route.fulfill({ json: path === "/api/reports/weekly" ? snapshot : [] });
+    if (path === "/api/reports/weekly") return route.fulfill({ json: snapshot });
+    return fulfillOtherApi(route);
   });
   await page.goto("/weekly-report?from=2026-10-26&weeks=1");
   await expect(page.getByText("85 / 85 fields unavailable", { exact: true })).toBeVisible();

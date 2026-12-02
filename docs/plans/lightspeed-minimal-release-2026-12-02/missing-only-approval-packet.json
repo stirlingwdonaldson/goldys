@@ -6,7 +6,7 @@
   "software_base": "d73e5cdf",
   "control_observed_at": "2026-12-02T17:13:30.470344+11:00",
   "retained_hashes_reverified_at": "2026-12-02T06:39:37.602563+00:00",
-  "local_verification": "Streaming SHA-256 and size of retained originals and controls; per-file manifest hash/row-count agreement. No fresh parsing, production preview or source retrieval. Row/population figures inherited from finalized lineage inspection.",
+  "local_verification": "Original hashes, sizes, row counts and unique numeric identities freshly reverified; bounded READ ONLY REPEATABLE READ production exact-key full-history baseline captured. No authenticated preview, apply or source retrieval.",
   "original_rows_total": 411260,
   "original_bytes_total": 29042758,
   "files": [
@@ -19,11 +19,21 @@
       "original_rows": 4,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 4,
+        "current_rows": 0,
+        "current_identities": 0,
+        "duplicate_current_rows": 0,
+        "absent_identities": 4,
+        "history_rows": 0
+      },
+      "provisional_missing_identity_set_sha256": "037ae512eecb65b29f9162a2d17631b538c692ec4e8ebcb55cdbb9c492b4dc09",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-01",
@@ -34,11 +44,21 @@
       "original_rows": 32076,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "a77291529bc47c9e1b5b239f9f52669ba2ae6732e63998e008353dad21a3da1d",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 32076,
+        "current_rows": 2595,
+        "current_identities": 2595,
+        "duplicate_current_rows": 0,
+        "absent_identities": 29481,
+        "history_rows": 2595
+      },
+      "provisional_missing_identity_set_sha256": "0cb4e6673b957e27b14356058daacad6760f18134bbbef8504141c258cf0248b",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-02",
@@ -49,11 +69,21 @@
       "original_rows": 29793,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "204ca76e67e1835d33504d7d699bb58b86048d7f286a0fae4b0cb0564065ae1f",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 29793,
+        "current_rows": 2214,
+        "current_identities": 2214,
+        "duplicate_current_rows": 0,
+        "absent_identities": 27579,
+        "history_rows": 2214
+      },
+      "provisional_missing_identity_set_sha256": "3f36c71ac857d78f56cfb147d2fa740786ffe1c90a97f4422b1b03efdfcc5674",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-03",
@@ -64,11 +94,21 @@
       "original_rows": 32772,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "2a83d1ec84cc135aeb2587c1ff69b96f0de15a3a670d517f05ff3b1d6b95032c",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 32772,
+        "current_rows": 2609,
+        "current_identities": 2609,
+        "duplicate_current_rows": 0,
+        "absent_identities": 30163,
+        "history_rows": 2609
+      },
+      "provisional_missing_identity_set_sha256": "863c773e161e631ffb34e6fd2bdfbf6c8b99ee3ebed916012608615f2e84a80d",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-04",
@@ -79,11 +119,21 @@
       "original_rows": 29359,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "bafec3df7884e4f8c440a82e07fdbd7e3995f5efd27e3d557ce16c5d269360a8",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 29359,
+        "current_rows": 2625,
+        "current_identities": 2625,
+        "duplicate_current_rows": 0,
+        "absent_identities": 26734,
+        "history_rows": 2625
+      },
+      "provisional_missing_identity_set_sha256": "5f54205655a9ac1a1c89715468995474385c2e7cd816ee46f536055f029f73d1",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-05",
@@ -94,11 +144,21 @@
       "original_rows": 36276,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "cbf488fb7af0697611d92a53d9889b7a6ca4b1d085e003aac5fa3f74e05fb93f",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 36276,
+        "current_rows": 3087,
+        "current_identities": 3087,
+        "duplicate_current_rows": 0,
+        "absent_identities": 33189,
+        "history_rows": 3087
+      },
+      "provisional_missing_identity_set_sha256": "9bb561ea681b833fea4d452c84e9877b3833a61958aeeb5c673baf032b41daf5",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-06",
@@ -109,11 +169,21 @@
       "original_rows": 31331,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "f9c36ca2f70d05407b6477acc422f21232d1b5cd1ed352b29eace29845a94acd",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 31331,
+        "current_rows": 2756,
+        "current_identities": 2756,
+        "duplicate_current_rows": 0,
+        "absent_identities": 28575,
+        "history_rows": 2756
+      },
+      "provisional_missing_identity_set_sha256": "9a1cfacdecb56b789905e526c494398cf730693919890f760321e353fa945afb",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-07",
@@ -124,11 +194,21 @@
       "original_rows": 31361,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "79a0a278e65e41f299fb459b850969955fa49d6eb42d2fb9917f4fd4c6770e6f",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 31361,
+        "current_rows": 4062,
+        "current_identities": 4062,
+        "duplicate_current_rows": 0,
+        "absent_identities": 27299,
+        "history_rows": 4062
+      },
+      "provisional_missing_identity_set_sha256": "08dcf6655865e872c0d3e4b5115c9f3c6dd4c17ebe7d02be22e53c1235300ab2",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-08",
@@ -139,11 +219,21 @@
       "original_rows": 35806,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "a8f7c4dcab1adfdc43f3b764506f6d0d299ce623a3e7e8fb3bea04c6db209bda",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 35806,
+        "current_rows": 3932,
+        "current_identities": 3932,
+        "duplicate_current_rows": 0,
+        "absent_identities": 31874,
+        "history_rows": 3932
+      },
+      "provisional_missing_identity_set_sha256": "c2f12d16741b731d95a19004448fbc6cc415c182b4190681fc150f2f001e0aa6",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-09",
@@ -154,11 +244,21 @@
       "original_rows": 32965,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "63b9881d5103ddac90db1c89355419680ca7672d25d787fd61c0b61bd46a4b65",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 32965,
+        "current_rows": 2596,
+        "current_identities": 2596,
+        "duplicate_current_rows": 0,
+        "absent_identities": 30369,
+        "history_rows": 2596
+      },
+      "provisional_missing_identity_set_sha256": "d9b3af2393b6e074b8db5f411dda23f01c29893c6ac2fa02f17d29a066856661",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-10",
@@ -169,11 +269,21 @@
       "original_rows": 36162,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "5f1a0efe79f233db060ed28d7ee1aadefa62666639d1c534f8114094848ccbc5",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 36162,
+        "current_rows": 2882,
+        "current_identities": 2882,
+        "duplicate_current_rows": 0,
+        "absent_identities": 33280,
+        "history_rows": 2882
+      },
+      "provisional_missing_identity_set_sha256": "638a1dd8e5ce3a50efbfac48e5b12ad119b13078f084d213b4ae189adc448513",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-11",
@@ -184,11 +294,21 @@
       "original_rows": 39858,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "f7f71d3e5d99a8e8ad6930a0f885fea172c73c6ab33e4eba63ae9b30c253bee3",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 39858,
+        "current_rows": 7037,
+        "current_identities": 7037,
+        "duplicate_current_rows": 0,
+        "absent_identities": 32821,
+        "history_rows": 7037
+      },
+      "provisional_missing_identity_set_sha256": "7932eee06ae2e3e6cf762c95ee7bbf4918b06a07d6e25804581f15edb76c58a0",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     },
     {
       "scope": "2025-12",
@@ -199,16 +319,26 @@
       "original_rows": 43497,
       "site": "96181",
       "control_status": "partially satisfied",
-      "production_baseline_sha256": null,
+      "production_baseline_sha256": "3cb0276f44f3de0ed37d4563033f4a67388a96c77d140025d95f1edb17ca1b18",
       "approved_preview_sha256": null,
       "expected_missing_insertions": null,
       "expected_retained_rows": null,
-      "expected_holds": null
+      "expected_holds": null,
+      "observed_exact_key_baseline": {
+        "original_rows": 43497,
+        "current_rows": 5348,
+        "current_identities": 5348,
+        "duplicate_current_rows": 0,
+        "absent_identities": 38149,
+        "history_rows": 5367
+      },
+      "provisional_missing_identity_set_sha256": "66dab52b6161a5ff858366ab0bc3e76ebf0299a06fada6d096d232787936a4dd",
+      "proposed_change_status": "Baseline-derived exact identities only; server preview and final execution approval pending"
     }
   ],
   "pending_authorizations": {
-    "production_read_preview": null,
-    "recovery_specific_backup_restore": null,
+    "production_read_preview": "AUTHORIZED read-only previews; owner subsequently deferred authentication. Baseline completed; all thirteen endpoint previews pending. Separate backup/isolated restore authorization is recorded below; no apply or production restore authority.",
+    "recovery_specific_backup_restore": "AUTHORIZED: online read-only checkpoint plus isolated restore validation only; no production restore/data loss approval.",
     "missing_only_apply": null,
     "compensation": null
   },
@@ -217,7 +347,7 @@
     "monthly_financial_adjustment_controls": null,
     "independent_identity_population_controls": null,
     "absent_date_controls": null,
-    "deployed_binary_and_resource_limits": null,
+    "deployed_binary_and_resource_limits": "Binary equivalence VERIFIED by identical entire locally built/deployed JAR; container/DB/host metadata observed. Effective private runtime overrides and authenticated response limits remain unresolved.",
     "receipt_reconciliation_checkpoint": null
   },
   "prohibited_scope": [
@@ -225,5 +355,59 @@
     "vendor retrieval",
     "V128/Tanda rollout",
     "waste/invoice/stock repair"
-  ]
+  ],
+  "read_only_evidence": {
+    "observed_at": "2026-12-02T18:05:37.646573+11:00",
+    "scope": "Exact original identities, all dates/sites, all canonical versions; excludes identities outside originals. Not an endpoint preview or approved insertion population.",
+    "baseline_sha256": "69cffd80ff4b6e40c6ad39ab8d686ae83a4c509c762dee7cda3c8a01eed217a4",
+    "baseline_script_sha256": "c7a2f97368b95fcf7dd3c41f64264b3b49054bab7765aae07709c6647fee1094",
+    "private_directory": "/tmp/goldys-lightspeed-readonly-20261202",
+    "metadata": {
+      "at": "2026-12-02T18:05:37.646573+11:00",
+      "kind": "metadata",
+      "version": "PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "isolation": "repeatable read",
+      "migration": "127",
+      "read_only": "on",
+      "database_bytes": 3707739159,
+      "default_read_only": "on"
+    },
+    "aggregate": {
+      "current_rows": 41743,
+      "absent_identities": 369517,
+      "history_rows": 41762,
+      "duplicate_current_rows": 0
+    },
+    "endpoint_previews": "PENDING: owner requested continuing without authentication step; no authenticated requests or bypass performed."
+  },
+  "publication": {
+    "pr": 294,
+    "head": "6ce6c19742b794869d89c2bfbbc952a8e2bc7a55",
+    "merged_main_commit": "b3c28bd23c515cafa7548bb2d9cdff136383c523",
+    "main_ci_run": 46830886069,
+    "main_ci": "all seven checks successful",
+    "deployment": "not performed"
+  },
+  "deployed_artifact_equivalence": {
+    "sha256": "d97417221b25870f44702764914d82117c9e9a31e0e28ce062508966f08a9a40",
+    "local_reviewed_artifact_identical": true,
+    "entries": 1750,
+    "libraries": 133,
+    "effective_runtime_overrides": "unverified"
+  },
+  "checkpoint_validation": {
+    "status": "RESTORED_CONTROLS_MATCH",
+    "snapshot": "2026-12-02T07:21:41.936414+00:00",
+    "dump_sha256": "b8e2ce4d7bcc55d5c3422a2b963ce58ca5b553457ac554e734c70632068bf0eb",
+    "dump_bytes": 1467606117,
+    "all_raw_records_checked": 76686,
+    "provisional_identity_sets_match": true,
+    "summary": "isolated-restore-summary.json",
+    "limitations": [
+      "No application boot, projection rebuild or authenticated HTTP smoke",
+      "Role owners/ACLs intentionally not restored; this is data/schema integrity validation, not full service restore",
+      "No off-VM copy or accepted RPO/RTO",
+      "Zero new-format recovery receipts: strict receipt graph verifier not exercised; future receipts require post-apply validation"
+    ]
+  }
 }

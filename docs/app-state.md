@@ -7,6 +7,11 @@ login/reporting are user-confirmed. Other operational acceptance is limited to t
 [evidence record](operations/pi-production-followup-2026-11-16.md). This does not
 re-certify the older source/data capability baseline below.
 
+Local update, 2 December 2026: [next-phase implementation](plans/incomplete-data-2026-12-02/implementation-handoff.md)
+adds guarded Tanda capture/publication with explicit whole-window holds, an explicit-mode
+Lightspeed operator and reporting acceptance preparation. These changes are not published
+or deployed; source completeness and authenticated owner acceptance remain unestablished.
+
 | Area | Exists in the repository | Remaining boundary |
 |---|---|---|
 | Data foundation | Immutable byte-faithful raw ledger, bitemporal canonical entities, reconciliation and resolved semantic projections; table-driven permissions. | Operational completeness and semantic correctness need dated evidence; infrastructure alone does not certify measures. |

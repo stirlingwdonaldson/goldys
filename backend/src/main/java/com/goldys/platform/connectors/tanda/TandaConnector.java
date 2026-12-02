@@ -1,6 +1,5 @@
 package com.goldys.platform.connectors.tanda;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.goldys.platform.config.VenueClock;
 import com.goldys.platform.ingestion.FetchMethod;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
@@ -18,24 +17,23 @@ import org.springframework.stereotype.Component;
 
 /**
  * Tanda evidence capture and validated roster/worked observations. Re-fetches the bounded window to
- * retain corrections; absence never deletes prior evidence.
+ * retain corrections; unproven membership changes hold the window and preserve prior facts.
  */
 @Component
 public class TandaConnector implements SourceConnector {
-  private static final ObjectMapper JSON = new ObjectMapper();
   private final TandaClient client;
   private final String tokenFile;
   private final VenueClock clock;
   private final int historyDays;
-  private final com.goldys.platform.canonical.CanonicalLabourIngest labour;
+  private final TandaPublicationService publication;
 
   @org.springframework.beans.factory.annotation.Autowired
   public TandaConnector(
       @Value("${tanda.token-file:}") String tokenFile,
       @Value("${tanda.history-days:30}") int historyDays,
       VenueClock clock,
-      com.goldys.platform.canonical.CanonicalLabourIngest labour) {
-    this(new TandaClient(), tokenFile, historyDays, clock, labour);
+      TandaPublicationService publication) {
+    this(new TandaClient(), tokenFile, historyDays, clock, publication);
   }
 
   TandaConnector(
@@ -43,8 +41,8 @@ public class TandaConnector implements SourceConnector {
       String tokenFile,
       int historyDays,
       VenueClock clock,
-      com.goldys.platform.canonical.CanonicalLabourIngest labour) {
-    this.labour = java.util.Objects.requireNonNull(labour);
+      TandaPublicationService publication) {
+    this.publication = java.util.Objects.requireNonNull(publication);
     if (historyDays < 1 || historyDays > 366)
       throw new IllegalArgumentException("Tanda history days must be 1–366");
     this.client = client;
@@ -66,52 +64,55 @@ public class TandaConnector implements SourceConnector {
   @Override
   public void fetch(String watermark, IngestionSink sink) {
     String token = readToken();
-    var pages = new java.util.ArrayList<TandaLabourMapper.Page>();
-    IngestionSink recordingSink =
-        payload -> {
-          var rawId = sink.accept(payload);
-          try {
-            pages.add(
-                new TandaLabourMapper.Page(
-                    payload.fetcherIdentity().substring(6), JSON.readTree(payload.bytes()), rawId));
-          } catch (IOException e) {
-            throw new ConnectorFetchException(
-                "TANDA_SCHEMA_MISMATCH", "Invalid Tanda JSON; raw evidence retained");
-          }
-          return rawId;
-        };
     LocalDate today = clock.today();
     LocalDate from = today.minusDays(historyDays - 1L);
-    for (var request : TandaCapturePlan.regular(today, historyDays)) {
-      capture(request.endpoint(), request.dataset(), request.paged(), token, recordingSink);
+    var receipt = publication.begin(from, today, today.plusDays(14), clock.zone());
+    try {
+      var plan = TandaCapturePlan.regular(today, historyDays);
+      for (int ordinal = 0; ordinal < plan.size(); ordinal++) {
+        capture(plan.get(ordinal), ordinal, receipt, token, sink);
+      }
+      publication.publish(receipt);
+    } catch (RuntimeException e) {
+      publication.hold(
+          receipt,
+          e instanceof ConnectorFetchException failure
+              ? failure.failureType()
+              : "TANDA_CAPTURE_FAILED");
+      throw e;
     }
-    var inputs = new TandaLabourMapper().map(pages, from, today.plusDays(14), clock.zone());
-    labour.synchronize("TANDA", from, today.plusDays(14), inputs);
   }
 
   private void capture(
-      String endpoint, String dataset, boolean paged, String token, IngestionSink sink) {
+      TandaCapturePlan.Request request,
+      int ordinal,
+      java.util.UUID receipt,
+      String token,
+      IngestionSink sink) {
     for (int page = 1; page <= 1000; page++) {
-      String path =
-          endpoint
-              + (paged
-                  ? (endpoint.contains("?") ? "&" : "?") + "page=" + page + "&page_size=100"
-                  : "");
+      String path = TandaPublicationService.path(request, page);
       byte[] bytes = client.get(path, token);
-      sink.accept(
-          new FetchedPayload(
-              FetchMethod.API, "application/json", bytes, "UTF-8", "tanda-" + dataset, path));
+      var rawId =
+          sink.accept(
+              new FetchedPayload(
+                  FetchMethod.API,
+                  "application/json",
+                  bytes,
+                  "UTF-8",
+                  "tanda-" + request.dataset(),
+                  path));
+      publication.retain(receipt, ordinal, page, rawId);
       int count;
       try {
-        var data = JSON.readTree(bytes);
+        var data = new com.fasterxml.jackson.databind.ObjectMapper().readTree(bytes);
         if (data == null || !data.isArray()) throw new IOException();
         count = data.size();
       } catch (IOException e) {
         throw new ConnectorFetchException(
             "TANDA_SCHEMA_MISMATCH",
-            "Tanda " + dataset + " was not an array. Raw response retained for review.");
+            "Tanda " + request.dataset() + " was not an array. Raw response retained for review.");
       }
-      if (!paged || count < 100) return;
+      if (!request.paged() || count < 100) return;
     }
     throw new ConnectorFetchException(
         "TANDA_PAGE_LIMIT", "Tanda pagination exceeded the capture limit; data is incomplete.");

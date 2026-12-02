@@ -8,7 +8,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -44,16 +43,19 @@ public class LabourProjector {
   @Transactional
   public void recomputeAll() {
     resolved.deleteAllInBatch();
-    Set<LocalDate> dates = new LinkedHashSet<>();
-    for (LabourView v : labour.currentLabour()) {
-      dates.add(v.labourDate());
+    LocalDate after = null;
+    while (true) {
+      List<LocalDate> dates = labour.currentDatesAfter(after);
+      if (dates.isEmpty()) return;
+      // The fact budget belongs to one day, not the venue's lifetime history.
+      for (LocalDate date : dates) project(Set.of(date));
+      after = dates.getLast();
     }
-    project(dates);
   }
 
   @Transactional
   public void recompute(LocalDate... dates) {
-    project(Set.of(dates));
+    for (LocalDate date : Set.of(dates)) project(Set.of(date));
   }
 
   private void project(Set<LocalDate> dates) {

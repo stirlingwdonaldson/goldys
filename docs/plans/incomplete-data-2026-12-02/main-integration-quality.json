@@ -1,0 +1,810 @@
+{
+  "baseline": "ref-pair",
+  "regressions": 109,
+  "minor": 9,
+  "acked": 0,
+  "stale": 4,
+  "preexisting-worse": 40,
+  "new-symbol": 69,
+  "gating": 31,
+  "register-macro-excluded": 0,
+  "api-new-surface": 0,
+  "at": null,
+  "base_ref": "b933d7b9da6e08f3aef3ead04a2fc739de56e2af",
+  "target_ref": "91f82bb23f19ae6b59b8d6ce7ffa3fdb804e2b02",
+  "churn": "unavailable",
+  "renames": 0,
+  "rename_window_commits": 0,
+  "acked_by_rename": 0,
+  "acked_by_content": 0,
+  "r": [
+    {
+      "kind": "complexity",
+      "sym": "build",
+      "was": 0,
+      "now": 31,
+      "p": "ops/audits/next-phase-controls-20261202/build.py:57",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "complexity",
+      "sym": "capture",
+      "was": 0,
+      "now": 27,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:562",
+      "gating": true
+    },
+    {
+      "kind": "complexity",
+      "sym": "validateTanda",
+      "was": 0,
+      "now": 35,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourEntryService.java:200",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "complexity",
+      "sym": "verifyAndPublish",
+      "was": 0,
+      "now": 32,
+      "p": "backend/src/main/java/com/goldys/platform/connectors/tanda/TandaPublicationService.java:122",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "ops/audits/next-phase-controls-20261202/test_build.py::DossierTest::setUp",
+      "p": "ops/audits/next-phase-controls-20261202/test_build.py:10",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "ops/audits/next-phase-controls-20261202/test_build.py::DossierTest::test_a_held_month_never_certifies_neighbours_or_an_absent_day",
+      "p": "ops/audits/next-phase-controls-20261202/test_build.py:46",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "ops/audits/next-phase-controls-20261202/test_build.py::DossierTest::test_absence_lists_and_populated_incomplete_months_come_from_inventory",
+      "p": "ops/audits/next-phase-controls-20261202/test_build.py:34",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "ops/audits/next-phase-controls-20261202/test_build.py::DossierTest::test_byte_change_invalidates_even_if_json_values_unchanged",
+      "p": "ops/audits/next-phase-controls-20261202/test_build.py:59",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "ops/audits/next-phase-controls-20261202/test_build.py::DossierTest::test_receipts_are_not_later_opentable_parity_or_recipe_population",
+      "p": "ops/audits/next-phase-controls-20261202/test_build.py:81",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "ops/audits/next-phase-controls-20261202/test_build.py::DossierTest::test_reproduces_committed_output_and_preserves_unknowns",
+      "p": "ops/audits/next-phase-controls-20261202/test_build.py:23",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "ops/audits/next-phase-controls-20261202/test_build.py::DossierTest::test_reviewed_repinned_mismatched_rehearsal_and_stale_baseline_fail",
+      "p": "ops/audits/next-phase-controls-20261202/test_build.py:65",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "TandaPublicationService",
+      "p": "backend/src/main/java/com/goldys/platform/connectors/tanda/TandaPublicationService.java:32",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "aggregateCaptureBudgetHoldsBeforeAccumulatingLargeDecodedPages",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaCapturePlanTest.java:101",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "clean",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:67",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "concurrentOverlappingWindowsSerializeAndRetryDoesNotDuplicate",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:394",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "dateProjectionNeverLoadsUnrelatedHistory",
+      "p": "backend/src/test/java/com/goldys/platform/canonical/CanonicalLabourQueryTest.java:12",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "disabledPublicationRetainsOrdinaryCaptureAndReportsPartialWithoutFacts",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaIngestionPathIntegrationTest.java:89",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "disjointWindowCannotReuseKnownOrUnknownNativeTeamsHistoricalLabel",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:294",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "emptyPartialFailedAndTamperedProofCannotPublish",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:193",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "freshPopulationPublishesAndAuthenticatedStatusReportsSuccess",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaIngestionPathIntegrationTest.java:46",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "independentLegacyMeasuresPreserveMissingHours",
+      "p": "backend/src/test/java/com/goldys/platform/reconciliation/LabourProjectorIntegrationTest.java:68",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "legacyHoldRetainsEveryRawPageAndAppearsAsPartialWithoutPublishingAnyMember",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorAcceptanceIntegrationTest.java:207",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "legacyStateAndPublicFacadeBypassesFailClosedWithoutInventingRevision",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:365",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "legacyV127FactsHoldFreshCapturePreserveFactsAndSurfacePartialStatus",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaIngestionPathIntegrationTest.java:67",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "missingCostStaysUnknownAndObservedZeroDurationStaysZero",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaLabourMapperTest.java:85",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "missingRosterAndWorkedRevisionsAndEqualDuplicateConflictHold",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:175",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "movedObservationReprojectsOldAndNewDatesEvenAcrossCaptureBoundary",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:220",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "olderCaptureCannotReplaceNewerSourceRevision",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:105",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "oversizedDateProjectionFailsInsteadOfTruncating",
+      "p": "backend/src/test/java/com/goldys/platform/canonical/CanonicalLabourQueryTest.java:25",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "oversizedSingleDateRollsBackEntireRebuild",
+      "p": "backend/src/test/java/com/goldys/platform/reconciliation/LabourProjectorIntegrationTest.java:141",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "prepareIsolatedTransportAndOwner",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaIngestionPathIntegrationTest.java:135",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "projectionFailureRollsBackFactsMembershipAndPublicationButKeepsPages",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:461",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "publicationPreservesIndependentMeasuresUnknownHoursObservedZeroAndNativeEvidence",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:73",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "publicationSwitchHoldsWithoutLosingCapturedPages",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:449",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "publishTanda",
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourIngest.java:23",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "publishTanda",
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourEntryService.java:122",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "rebuildPagesDatesAndAllowsMoreThanFiftyThousandFactsAcrossHistory",
+      "p": "backend/src/test/java/com/goldys/platform/reconciliation/LabourProjectorIntegrationTest.java:131",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "seedLegacyState",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorAcceptanceIntegrationTest.java:169",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "sourceRejectionBeforePersistenceIsFailedAndVisibleWithEmptyHeldCapture",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorAcceptanceIntegrationTest.java:252",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "sourceRevisionOrdersCorrectionsAndEqualConflictsHoldWholeWindow",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:144",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "staleAndNewerAbsenceBothPreservePublishedMembership",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:127",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "start",
+      "p": "docs/plans/lightspeed-minimal-release-2026-12-02/preview-only-owner.test.js:38",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "syntheticHttp",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorAcceptanceIntegrationTest.java:97",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "tandaConnector",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorAcceptanceIntegrationTest.java:102",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "teamRenameNeedsTeamRevisionAndNativeLabelCollisionHolds",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:265",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "unseenShiftCannotReintroduceOlderTeamMetadataAcrossDisjointDates",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:333",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "dead-code",
+      "sym": "unusedOldRawPagesCannotAcquireNewCaptureOrderingEvenThroughForgedManifest",
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:418",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "duplication",
+      "members": "ops/audits/lifetime-coverage/test_inventory.py::InventoryTest::setUp | ops/audits/next-phase-controls-20261202/test_build.py::DossierTest::setUp",
+      "tokens": 115,
+      "p": "ops/audits/lifetime-coverage/test_inventory.py:10",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "CanonicalInvoiceLineService | CanonicalInvoiceRelationshipPreview | CanonicalLabourEntryService | CanonicalReviewService | CanonicalStockCountService | CdpTargets | CtbDetailBackfillConnector | CtbRecipeReplay | CtbStocktakeRefresh | DeletedSaleReportingService | InventoryOverrideService | InventoryProjector | InventoryReportingService | InvoiceController | InvoiceRelationshipPreview | JdkWebSocketCdpTransport | LabourOverrideService | LabourProjector | LabourReportingService | LightspeedIngestService | LightspeedPaymentIngestService | LightspeedSaleItemIngestService | LlmInvoicePdfExtractor | OpenTableApiClient | OpenTableReservationsCsvIngestService | PaymentReportingService | Product | ProductMappingIngest | ProductReportingMappingService | RecipeCostCanonicalizationRunner | RecipeDefinitionIngest | RecipeDefinitionProjector | RecipeIngredientCanonicalizationRunner | ReservationOverrideService | SaleItemReportingService | SalesReportingService | SourceProductSaleFactRepair | ThreadController | VenueSettingsService | WeeklyReportController | WorkspaceDatasets",
+      "tokens": 20,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalInvoiceLineService.java:35",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "EnrichedInvoiceLine | ForecastDay | LabourInput",
+      "tokens": 37,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/EnrichedInvoiceLine.java:69",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "RecipeFieldFact | sourceEvidence",
+      "tokens": 26,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/RecipeFieldFact.java:19",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "assertHeldStatus | dashboardDocumentSchemaIsV2ClosedAndVersioned",
+      "tokens": 87,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaIngestionPathIntegrationTest.java:213",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "assertHeldStatus | withdrawingTaxAssumptionWithholdsRatesButRetainsSourceCosts",
+      "tokens": 76,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaIngestionPathIntegrationTest.java:213",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "captureSourceFields | sourceEvidence",
+      "tokens": 34,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/SourceProductSaleFact.java:63",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "current | currentDefinitions | currentEnrichedLines | currentInvoiceLines | currentInvoices | listFlags | listOpenFlags",
+      "tokens": 25,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/RecipeSectionIngest.java:47",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "currentLabourForDates | selectedPdfs",
+      "tokens": 106,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourQuery.java:21",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "facts | snapshot",
+      "tokens": 18,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/ctb/InvoiceRelationshipRehearsalIntegrationTest.java:171",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "heartbeat | sameFact",
+      "tokens": 22,
+      "p": "backend/src/main/java/com/goldys/platform/workspace/WorkspaceWorkerController.java:129",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "login | malformedJsonReturnsBadRequest",
+      "tokens": 82,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorAcceptanceIntegrationTest.java:304",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "login | missingRangeReturnsBadRequestNotServerError",
+      "tokens": 82,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorAcceptanceIntegrationTest.java:304",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "login | owner",
+      "tokens": 82,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorAcceptanceIntegrationTest.java:304",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "mapping | seedHistory",
+      "tokens": 23,
+      "p": "backend/src/test/java/com/goldys/platform/classification/ProductReportingIntegrationTest.java:726",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "olderCaptureCannotReplaceNewerSourceRevision | sourceRevisionOrdersCorrectionsAndEqualConflictsHoldWholeWindow",
+      "tokens": 227,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:105",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "duplication",
+      "members": "readJson | textWithinLimit",
+      "tokens": 126,
+      "p": "ops/recovery/lightspeed-history-20261126/browser-recovery.js:235",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "sameFact | sameObservation",
+      "tokens": 174,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalInvoice.java:188",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "sameFact | tools",
+      "tokens": 22,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourEntry.java:151",
+      "gating": true
+    },
+    {
+      "kind": "duplication",
+      "members": "statusForTanda | tandaStatus",
+      "tokens": 83,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaIngestionPathIntegrationTest.java:220",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "new-clone-of-reused-helper",
+      "sym": "current | currentDefinitions | currentEnrichedLines | currentInvoiceLines | currentInvoices | listFlags | listOpenFlags",
+      "was": 0,
+      "now": 21,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/RecipeSectionIngest.java:47",
+      "gating": true
+    },
+    {
+      "kind": "new-clone-of-reused-helper",
+      "sym": "currentLabourForDates | selectedPdfs",
+      "was": 0,
+      "now": 3,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourQuery.java:21",
+      "gating": true
+    },
+    {
+      "kind": "new-clone-of-reused-helper",
+      "sym": "heartbeat | sameFact",
+      "was": 0,
+      "now": 23,
+      "p": "backend/src/main/java/com/goldys/platform/workspace/WorkspaceWorkerController.java:129",
+      "gating": true
+    },
+    {
+      "kind": "new-clone-of-reused-helper",
+      "sym": "mapping | seedHistory",
+      "was": 0,
+      "now": 5,
+      "p": "backend/src/test/java/com/goldys/platform/classification/ProductReportingIntegrationTest.java:726",
+      "gating": true
+    },
+    {
+      "kind": "new-clone-of-reused-helper",
+      "sym": "sameFact | sameObservation",
+      "was": 0,
+      "now": 23,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalInvoice.java:188",
+      "gating": true
+    },
+    {
+      "kind": "new-clone-of-reused-helper",
+      "sym": "sameFact | tools",
+      "was": 0,
+      "now": 23,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourEntry.java:151",
+      "gating": true
+    },
+    {
+      "kind": "params",
+      "sym": "LabourInput",
+      "was": 12,
+      "now": 13,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/LabourInput.java:26",
+      "sev": "minor"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "ops/audits/next-phase-controls-20261202/test_build.py::DossierTest::DossierTest",
+      "was": 0,
+      "now": 72,
+      "p": "ops/audits/next-phase-controls-20261202/test_build.py:9",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "ArchitectureBoundariesTest",
+      "was": 458,
+      "now": 466,
+      "p": "backend/src/test/java/com/goldys/platform/architecture/ArchitectureBoundariesTest.java:44",
+      "sev": "minor"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "CanonicalLabourEntry",
+      "was": 137,
+      "now": 160,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourEntry.java:20",
+      "sev": "minor"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "CanonicalLabourEntryService",
+      "was": 86,
+      "now": 272,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourEntryService.java:18",
+      "gating": true
+    },
+    {
+      "kind": "verbosity",
+      "sym": "ConnectorRunnerTest",
+      "was": 208,
+      "now": 209,
+      "p": "backend/src/test/java/com/goldys/platform/ingestion/ConnectorRunnerTest.java:21",
+      "sev": "minor"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "LabourProjector",
+      "was": 123,
+      "now": 125,
+      "p": "backend/src/main/java/com/goldys/platform/reconciliation/LabourProjector.java:27",
+      "sev": "minor"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "LabourProjectorIntegrationTest",
+      "was": 124,
+      "now": 169,
+      "p": "backend/src/test/java/com/goldys/platform/reconciliation/LabourProjectorIntegrationTest.java:22",
+      "gating": true
+    },
+    {
+      "kind": "verbosity",
+      "sym": "RawLedgerQuery",
+      "was": 112,
+      "now": 144,
+      "p": "backend/src/main/java/com/goldys/platform/ingestion/RawLedgerQuery.java:11",
+      "gating": true
+    },
+    {
+      "kind": "verbosity",
+      "sym": "TandaCapturePlanTest",
+      "was": 85,
+      "now": 104,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaCapturePlanTest.java:12",
+      "sev": "minor"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "TandaConnector",
+      "was": 111,
+      "now": 113,
+      "p": "backend/src/main/java/com/goldys/platform/connectors/tanda/TandaConnector.java:23",
+      "sev": "minor"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "TandaConnectorAcceptanceIntegrationTest",
+      "was": 0,
+      "now": 276,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorAcceptanceIntegrationTest.java:82",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "TandaConnectorTest",
+      "was": 101,
+      "now": 104,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorTest.java:20",
+      "sev": "minor"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "TandaIngestionPathSupport",
+      "was": 0,
+      "now": 150,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaIngestionPathIntegrationTest.java:124",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "TandaLabourMapper",
+      "was": 135,
+      "now": 151,
+      "p": "backend/src/main/java/com/goldys/platform/connectors/tanda/TandaLabourMapper.java:15",
+      "sev": "minor"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "TandaLabourMapperTest",
+      "was": 69,
+      "now": 113,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaLabourMapperTest.java:13",
+      "gating": true
+    },
+    {
+      "kind": "verbosity",
+      "sym": "TandaPublicationService",
+      "was": 0,
+      "now": 198,
+      "p": "backend/src/main/java/com/goldys/platform/connectors/tanda/TandaPublicationService.java:21",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "TandaStaleWindowCharacterizationIntegrationTest",
+      "was": 169,
+      "now": 542,
+      "p": "backend/src/test/java/com/goldys/platform/connectors/tanda/TandaStaleWindowCharacterizationIntegrationTest.java:55",
+      "gating": true
+    },
+    {
+      "kind": "verbosity",
+      "sym": "build",
+      "was": 0,
+      "now": 101,
+      "p": "ops/audits/next-phase-controls-20261202/build.py:57",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "checkpoint_original_identity_controls",
+      "was": 0,
+      "now": 80,
+      "p": "docs/plans/lightspeed-minimal-release-2026-12-02/isolated-restore-summary.json:63",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "collect",
+      "was": 0,
+      "now": 70,
+      "p": "docs/plans/lightspeed-minimal-release-2026-12-02/preview-only-owner.js:151",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "controls",
+      "was": 0,
+      "now": 64,
+      "p": "docs/plans/incomplete-data-2026-12-02/lineage-evidence/lightspeed-control-matrix.json:7",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "dated_rehearsal",
+      "was": 0,
+      "now": 61,
+      "p": "ops/audits/next-phase-controls-20261202/dossier.json:12",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "earlier_observations",
+      "was": 0,
+      "now": 1140,
+      "p": "ops/audits/next-phase-controls-20261202/dossier.json:1314",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "files",
+      "was": 0,
+      "now": 132,
+      "p": "docs/plans/lightspeed-minimal-release-2026-12-02/fresh-baseline-summary.json:13",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "files",
+      "was": 0,
+      "now": 785,
+      "p": "ops/audits/next-phase-controls-20261202/dossier.json:73",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "files",
+      "was": 197,
+      "now": 327,
+      "p": "docs/plans/lightspeed-minimal-release-2026-12-02/missing-only-approval-packet.json:12",
+      "gating": true
+    },
+    {
+      "kind": "verbosity",
+      "sym": "headline_absences",
+      "was": 0,
+      "now": 428,
+      "p": "ops/audits/next-phase-controls-20261202/dossier.json:881",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "independentLegacyMeasuresPreserveMissingHours",
+      "was": 0,
+      "now": 62,
+      "p": "backend/src/test/java/com/goldys/platform/reconciliation/LabourProjectorIntegrationTest.java:68",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "lifetime",
+      "was": 0,
+      "now": 434,
+      "p": "ops/audits/next-phase-controls-20261202/dossier.json:878",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "observations",
+      "was": 0,
+      "now": 101,
+      "p": "docs/plans/incomplete-data-2026-12-02/lineage-evidence/regression-evidence.json:5",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "publishTanda",
+      "was": 0,
+      "now": 78,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourEntryService.java:122",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "retained_opentable",
+      "was": 0,
+      "now": 1223,
+      "p": "ops/audits/next-phase-controls-20261202/dossier.json:1313",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "scopes",
+      "was": 0,
+      "now": 366,
+      "p": "docs/plans/incomplete-data-2026-12-02/lineage-evidence/lightspeed-control-matrix.json:77",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "validateTanda",
+      "was": 0,
+      "now": 93,
+      "p": "backend/src/main/java/com/goldys/platform/canonical/CanonicalLabourEntryService.java:200",
+      "origin": "new-symbol"
+    },
+    {
+      "kind": "verbosity",
+      "sym": "verifyAndPublish",
+      "was": 0,
+      "now": 82,
+      "p": "backend/src/main/java/com/goldys/platform/connectors/tanda/TandaPublicationService.java:122",
+      "origin": "new-symbol"
+    }
+  ],
+  "sa": [
+    {
+      "kind": "duplication",
+      "key": "9042670aaaea26e6",
+      "why": "finding-gone"
+    },
+    {
+      "kind": "duplication",
+      "key": "b1c38555d6ebcffa",
+      "why": "finding-gone"
+    },
+    {
+      "kind": "duplication",
+      "key": "d5ae343da9fc6c9f",
+      "why": "finding-gone"
+    },
+    {
+      "kind": "new-clone-of-reused-helper",
+      "key": "d5ae343da9fc6c9f",
+      "why": "finding-gone"
+    }
+  ]
+}

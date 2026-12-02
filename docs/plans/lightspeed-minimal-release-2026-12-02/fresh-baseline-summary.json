@@ -1,0 +1,145 @@
+{
+  "metadata": {
+    "at": "2026-12-02T18:05:37.646573+11:00",
+    "kind": "metadata",
+    "version": "PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "isolation": "repeatable read",
+    "migration": "127",
+    "read_only": "on",
+    "database_bytes": 3707739159,
+    "default_read_only": "on"
+  },
+  "baseline_sha256": "69cffd80ff4b6e40c6ad39ab8d686ae83a4c509c762dee7cda3c8a01eed217a4",
+  "files": [
+    {
+      "scope": "2023-12-31",
+      "original_rows": 4,
+      "current_rows": 0,
+      "current_identities": 0,
+      "duplicate_current_rows": 0,
+      "absent_identities": 4,
+      "history_rows": 0,
+      "baseline_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "scope": "2025-01",
+      "original_rows": 32076,
+      "current_rows": 2595,
+      "current_identities": 2595,
+      "duplicate_current_rows": 0,
+      "absent_identities": 29481,
+      "history_rows": 2595,
+      "baseline_sha256": "a77291529bc47c9e1b5b239f9f52669ba2ae6732e63998e008353dad21a3da1d"
+    },
+    {
+      "scope": "2025-02",
+      "original_rows": 29793,
+      "current_rows": 2214,
+      "current_identities": 2214,
+      "duplicate_current_rows": 0,
+      "absent_identities": 27579,
+      "history_rows": 2214,
+      "baseline_sha256": "204ca76e67e1835d33504d7d699bb58b86048d7f286a0fae4b0cb0564065ae1f"
+    },
+    {
+      "scope": "2025-03",
+      "original_rows": 32772,
+      "current_rows": 2609,
+      "current_identities": 2609,
+      "duplicate_current_rows": 0,
+      "absent_identities": 30163,
+      "history_rows": 2609,
+      "baseline_sha256": "2a83d1ec84cc135aeb2587c1ff69b96f0de15a3a670d517f05ff3b1d6b95032c"
+    },
+    {
+      "scope": "2025-04",
+      "original_rows": 29359,
+      "current_rows": 2625,
+      "current_identities": 2625,
+      "duplicate_current_rows": 0,
+      "absent_identities": 26734,
+      "history_rows": 2625,
+      "baseline_sha256": "bafec3df7884e4f8c440a82e07fdbd7e3995f5efd27e3d557ce16c5d269360a8"
+    },
+    {
+      "scope": "2025-05",
+      "original_rows": 36276,
+      "current_rows": 3087,
+      "current_identities": 3087,
+      "duplicate_current_rows": 0,
+      "absent_identities": 33189,
+      "history_rows": 3087,
+      "baseline_sha256": "cbf488fb7af0697611d92a53d9889b7a6ca4b1d085e003aac5fa3f74e05fb93f"
+    },
+    {
+      "scope": "2025-06",
+      "original_rows": 31331,
+      "current_rows": 2756,
+      "current_identities": 2756,
+      "duplicate_current_rows": 0,
+      "absent_identities": 28575,
+      "history_rows": 2756,
+      "baseline_sha256": "f9c36ca2f70d05407b6477acc422f21232d1b5cd1ed352b29eace29845a94acd"
+    },
+    {
+      "scope": "2025-07",
+      "original_rows": 31361,
+      "current_rows": 4062,
+      "current_identities": 4062,
+      "duplicate_current_rows": 0,
+      "absent_identities": 27299,
+      "history_rows": 4062,
+      "baseline_sha256": "79a0a278e65e41f299fb459b850969955fa49d6eb42d2fb9917f4fd4c6770e6f"
+    },
+    {
+      "scope": "2025-08",
+      "original_rows": 35806,
+      "current_rows": 3932,
+      "current_identities": 3932,
+      "duplicate_current_rows": 0,
+      "absent_identities": 31874,
+      "history_rows": 3932,
+      "baseline_sha256": "a8f7c4dcab1adfdc43f3b764506f6d0d299ce623a3e7e8fb3bea04c6db209bda"
+    },
+    {
+      "scope": "2025-09",
+      "original_rows": 32965,
+      "current_rows": 2596,
+      "current_identities": 2596,
+      "duplicate_current_rows": 0,
+      "absent_identities": 30369,
+      "history_rows": 2596,
+      "baseline_sha256": "63b9881d5103ddac90db1c89355419680ca7672d25d787fd61c0b61bd46a4b65"
+    },
+    {
+      "scope": "2025-10",
+      "original_rows": 36162,
+      "current_rows": 2882,
+      "current_identities": 2882,
+      "duplicate_current_rows": 0,
+      "absent_identities": 33280,
+      "history_rows": 2882,
+      "baseline_sha256": "5f1a0efe79f233db060ed28d7ee1aadefa62666639d1c534f8114094848ccbc5"
+    },
+    {
+      "scope": "2025-11",
+      "original_rows": 39858,
+      "current_rows": 7037,
+      "current_identities": 7037,
+      "duplicate_current_rows": 0,
+      "absent_identities": 32821,
+      "history_rows": 7037,
+      "baseline_sha256": "f7f71d3e5d99a8e8ad6930a0f885fea172c73c6ab33e4eba63ae9b30c253bee3"
+    },
+    {
+      "scope": "2025-12",
+      "original_rows": 43497,
+      "current_rows": 5348,
+      "current_identities": 5348,
+      "duplicate_current_rows": 0,
+      "absent_identities": 38149,
+      "history_rows": 5367,
+      "baseline_sha256": "3cb0276f44f3de0ed37d4563033f4a67388a96c77d140025d95f1edb17ca1b18"
+    }
+  ]
+}
