@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { LabourExplorer } from "./labour-explorer";
 import { LabourDaysTable } from "./labour-days-table";
 import { ErrorState } from "@/components/states/error-state";
 import { LoadingState } from "@/components/states/loading-state";
@@ -11,9 +13,10 @@ import { OwnerOnlyTile } from "@/components/states/owner-only";
 import { formatCurrency, formatHours, formatNumber } from "@/lib/format";
 
 interface StaffPageViewProps {
+  periodControl?: ReactNode;
   /** Current user's seniority; gates the Owner-only labour-cost surface. */
   seniority?: string;
-  /** The 30-day labour summary request. Omitted → the "awaiting data" placeholders. */
+  /** The selected-period labour summary request. Omitted → the "awaiting data" placeholders. */
   labour?: {
     data: LabourSummary | null;
     loading: boolean;
@@ -42,11 +45,11 @@ function isEmpty(s: LabourSummary): boolean {
  * closed: an absent seniority locks the labour-cost surface even if the backend
  * returned cost figures.
  */
-export function StaffPageView({ seniority, labour }: StaffPageViewProps) {
+export function StaffPageView({ seniority, labour, periodControl }: StaffPageViewProps) {
   const canSeeWageTotals = isOwner(seniority) || seniority?.trim().toUpperCase() === "MANAGER";
-  const header = <PageHeader title="Staff & labour" description="Roster, hours, and labour cost." />;
+  const header = <PageHeader title="Staff & labour" description="Review coverage, compare teams, and understand wage costs." actions={periodControl} />;
 
-  if (labour?.loading) return <LoadingState rows={3} />;
+  if (labour?.loading) return <div className="flex flex-col gap-6">{header}<LoadingState rows={3} /></div>;
   if (labour?.error) {
     return (
       <div className="flex flex-col gap-6">
@@ -82,7 +85,7 @@ export function StaffPageView({ seniority, labour }: StaffPageViewProps) {
       <LabourCoverage summary={labour?.data} />
 
       {s ? (
-        <Section title="Hours, last 30 days">
+        <Section title="Hours, selected period · all teams">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <StatCard label="Scheduled (recorded)" value={formatHours(s.scheduledHours)} />
             <StatCard label="Actual (recorded)" value={formatHours(s.actualHours)} />
@@ -100,7 +103,7 @@ export function StaffPageView({ seniority, labour }: StaffPageViewProps) {
       {!canSeeWageTotals ? (
         <OwnerOnlyTile label="Labour cost" />
       ) : s ? (
-        <Section title="Labour cost, last 30 days">
+        <Section title="Labour cost, selected period · all teams">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <StatCard label="Recorded wages" value={formatCurrency(s.labourCost)} />
             <StatCard label="Wages per attendance proxy" value={formatCurrency(s.labourCostPerCover)} />
@@ -111,6 +114,7 @@ export function StaffPageView({ seniority, labour }: StaffPageViewProps) {
           <p className="text-sm text-muted-foreground">No wages recorded for this period.</p>
         </Section>
       )}
+      {s ? <LabourExplorer key={`${s.from}:${s.to}`} summary={s} showWages={canSeeWageTotals} /> : null}
       <LabourDaysTable summary={s} showWages={canSeeWageTotals} />
     </div>
   );
