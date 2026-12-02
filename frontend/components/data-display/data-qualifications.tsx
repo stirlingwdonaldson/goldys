@@ -2,6 +2,7 @@
 
 import { Suspense, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { CircleAlert, ArrowRight } from "lucide-react";
 import { InformationHint } from "./information-hint";
 import { useIncompleteNotices } from "@/lib/incomplete-notices";
 import { useInvestigationUrl } from "@/lib/use-investigation-url";
@@ -21,6 +22,7 @@ function qualificationSummary(notices: string[]) {
     if (/^WET incomplete/i.test(notice)) return "WET amounts missing";
     if (/^Food cost % unavailable/i.test(notice)) return "Food cost % unavailable";
     if (/applicability is unverified/i.test(notice)) return "Tax applicability unknown";
+    if (/^Ranked by known sales; full-period ranking unverified/i.test(notice)) return "Ranking unverified";
     if (notice.length <= 90) return notice;
     if (/unresolved|identity.*review/i.test(notice)) return "Attribution unresolved";
     if (/unavailable/i.test(notice)) return "Result unavailable";
@@ -49,7 +51,7 @@ export function DataQualifications({ notices, label = "Data quality", scope, chi
     </Suspense> : null}
     {showIncomplete && incomplete.length ? <p role="status" className="text-xs text-muted-foreground">Incomplete — known subtotals only.</p> : null}
     {(!incomplete.length || showIncomplete) ? children : null}
-    {visible.length ? <div role="status" className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+    {visible.length ? <div role="status" className="flex items-start justify-between gap-2 text-xs leading-relaxed text-muted-foreground">
       <span>{qualificationSummary(visible)}</span>
       <InformationHint label={`${label}: source notes`}><ul className="list-inside list-disc space-y-2">{visible.map(notice => <li key={notice}>{notice}</li>)}</ul></InformationHint>
     </div> : null}
@@ -67,13 +69,16 @@ function IssueControl({ notices, label, scope, recovery, evidence }: { notices: 
   return <>
     <HoverCard open={hint && !open} onOpenChange={setHint} openDelay={150} closeDelay={300}>
       <HoverCardTrigger asChild>
-        <Button ref={trigger} variant="outline" size="sm" className="h-auto min-h-8 max-w-full self-start whitespace-normal py-1 text-left" aria-label={`${label}: incomplete — view issue`} aria-haspopup="dialog" onFocus={() => setHint(true)} onClick={inspect} onKeyDown={event => { if (event.key === "Escape") { setHint(false); event.stopPropagation(); } }}>
-          {label}: incomplete
+        <Button ref={trigger} variant="outline" size="sm" className="h-auto min-h-9 max-w-full justify-start gap-2 self-start whitespace-normal border-status-conflict/20 bg-status-conflict-soft px-3 py-2 text-left text-status-conflict hover:bg-status-conflict-soft hover:text-status-conflict" aria-label={`${label}: incomplete — view issue`} aria-haspopup="dialog" onFocus={() => setHint(true)} onBlur={() => setHint(false)} onClick={inspect} onKeyDown={event => { if (event.key === "Escape") { setHint(false); event.stopPropagation(); } }}>
+          <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
+          <span>{label}: incomplete</span>
+          <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
         </Button>
       </HoverCardTrigger>
-      <HoverCardContent className="w-80 text-sm" onEscapeKeyDown={() => setHint(false)}>
-        <p>{notices[0]}</p>
-        <Button variant="link" className="mt-1 h-auto p-0" onClick={inspect}>View full issue for {label}</Button>
+      <HoverCardContent align="start" className="w-80 max-w-[calc(100vw-2rem)] space-y-2 text-xs leading-relaxed" onEscapeKeyDown={() => setHint(false)}>
+        <p className="font-medium text-foreground">{label}: incomplete</p>
+        <p className="text-muted-foreground">{notices[0].replace(/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+:\s*/i, "")}</p>
+        <Button variant="link" aria-label={`View full issue for ${label}`} className="h-auto max-w-full whitespace-normal p-0 text-xs" onClick={inspect}>View full issue</Button>
       </HoverCardContent>
     </HoverCard>
     <Sheet open={open} onOpenChange={value => { if (!value) panel.closePanel("issue"); }}>
