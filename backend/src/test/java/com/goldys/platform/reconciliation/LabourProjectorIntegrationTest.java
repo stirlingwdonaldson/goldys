@@ -127,6 +127,39 @@ class LabourProjectorIntegrationTest {
         .isEqualTo(1);
   }
 
+  @Test
+  void rebuildPagesDatesAndAllowsMoreThanFiftyThousandFactsAcrossHistory() {
+    seedHistory(50115, 257);
+    projector.recomputeAll();
+    assertThat(resolved.count()).isEqualTo(257);
+    assertThat(row(LocalDate.of(2020, 1, 1), "History").actualHours()).isEqualByComparingTo("195");
+    assertThat(row(LocalDate.of(2020, 1, 1).plusDays(256), "History").actualHours())
+        .isEqualByComparingTo("195");
+  }
+
+  @Test
+  void oversizedSingleDateRollsBackEntireRebuild() {
+    recordLabour("prior", "FOH", "8", "7", "200");
+    seedHistory(50001, 1);
+    org.assertj.core.api.Assertions.assertThatThrownBy(projector::recomputeAll)
+        .hasMessageContaining("exceeds 50000");
+    assertThat(resolved.count()).isEqualTo(1);
+    assertThat(row(LocalDate.of(2026, 9, 20), "FOH").actualHours()).isEqualByComparingTo("7");
+  }
+
+  private void seedHistory(int facts, int days) {
+    jdbc.update(
+        """
+        insert into canonical_labour_entry
+          (id, logical_entity_id, source_system, source_record_ref, raw_record_id,
+           valid_from, recorded_at, department, labour_date, actual_hours, measure)
+        select gen_random_uuid(), gen_random_uuid(), 'DEPUTY', 'history-' || n, ?,
+           now(), now(), 'History', date '2020-01-01' + (n % ?), 1, 'WORKED'
+        from generate_series(0, ? - 1) n
+        """,
+        rawRecord(), days, facts);
+  }
+
   private ResolvedLabourDay row(LocalDate date, String department) {
     List<ResolvedLabourDay> rows =
         resolved.findByTradingDateBetweenOrderByTradingDateAscDepartmentAsc(date, date);

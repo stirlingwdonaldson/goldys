@@ -37,6 +37,17 @@ interface CanonicalLabourEntryRepository extends BitemporalRepository<CanonicalL
       java.util.Collection<java.time.LocalDate> dates,
       org.springframework.data.domain.Pageable limit);
 
+  @Query(
+      "select distinct e.labourDate from CanonicalLabourEntry e where e.supersededAt is null "
+          + "order by e.labourDate")
+  List<java.time.LocalDate> findCurrentDates(org.springframework.data.domain.Pageable limit);
+
+  @Query(
+      "select distinct e.labourDate from CanonicalLabourEntry e where e.supersededAt is null "
+          + "and e.labourDate > :after order by e.labourDate")
+  List<java.time.LocalDate> findCurrentDatesAfter(
+      java.time.LocalDate after, org.springframework.data.domain.Pageable limit);
+
   @Query("select e from CanonicalLabourEntry e where e.supersededAt is null")
   List<CanonicalLabourEntry> findAllCurrent();
 }
