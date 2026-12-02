@@ -1,0 +1,769 @@
+{
+  "snapshot": [
+    {
+      "read_only": "on",
+      "captured_at": "2026-12-02T12:50:57.589596+11:00",
+      "default_read_only": "on"
+    }
+  ],
+  "headline_gaps": [
+    {
+      "missing_date": "2020-11-25"
+    },
+    {
+      "missing_date": "2020-12-01"
+    },
+    {
+      "missing_date": "2020-12-22"
+    },
+    {
+      "missing_date": "2020-12-23"
+    },
+    {
+      "missing_date": "2020-12-24"
+    },
+    {
+      "missing_date": "2020-12-25"
+    },
+    {
+      "missing_date": "2020-12-26"
+    },
+    {
+      "missing_date": "2020-12-27"
+    },
+    {
+      "missing_date": "2020-12-28"
+    },
+    {
+      "missing_date": "2020-12-29"
+    },
+    {
+      "missing_date": "2020-12-30"
+    },
+    {
+      "missing_date": "2020-12-31"
+    },
+    {
+      "missing_date": "2021-01-01"
+    },
+    {
+      "missing_date": "2021-01-02"
+    },
+    {
+      "missing_date": "2021-01-03"
+    },
+    {
+      "missing_date": "2021-01-04"
+    },
+    {
+      "missing_date": "2021-01-05"
+    },
+    {
+      "missing_date": "2021-02-08"
+    },
+    {
+      "missing_date": "2021-02-14"
+    },
+    {
+      "missing_date": "2021-03-08"
+    },
+    {
+      "missing_date": "2021-04-03"
+    },
+    {
+      "missing_date": "2021-04-04"
+    },
+    {
+      "missing_date": "2021-04-05"
+    },
+    {
+      "missing_date": "2021-05-24"
+    },
+    {
+      "missing_date": "2021-05-28"
+    },
+    {
+      "missing_date": "2021-05-29"
+    },
+    {
+      "missing_date": "2021-06-01"
+    },
+    {
+      "missing_date": "2021-06-02"
+    },
+    {
+      "missing_date": "2021-06-14"
+    },
+    {
+      "missing_date": "2021-07-21"
+    },
+    {
+      "missing_date": "2021-07-22"
+    },
+    {
+      "missing_date": "2021-07-24"
+    },
+    {
+      "missing_date": "2021-07-25"
+    },
+    {
+      "missing_date": "2021-07-26"
+    },
+    {
+      "missing_date": "2021-07-27"
+    },
+    {
+      "missing_date": "2021-08-07"
+    },
+    {
+      "missing_date": "2021-08-08"
+    },
+    {
+      "missing_date": "2021-08-10"
+    },
+    {
+      "missing_date": "2021-08-12"
+    },
+    {
+      "missing_date": "2021-08-16"
+    },
+    {
+      "missing_date": "2021-08-17"
+    },
+    {
+      "missing_date": "2021-08-19"
+    },
+    {
+      "missing_date": "2021-08-21"
+    },
+    {
+      "missing_date": "2021-08-22"
+    },
+    {
+      "missing_date": "2021-08-23"
+    },
+    {
+      "missing_date": "2021-08-24"
+    },
+    {
+      "missing_date": "2021-08-25"
+    },
+    {
+      "missing_date": "2021-08-26"
+    },
+    {
+      "missing_date": "2021-08-27"
+    },
+    {
+      "missing_date": "2021-08-28"
+    },
+    {
+      "missing_date": "2021-08-29"
+    },
+    {
+      "missing_date": "2021-08-30"
+    },
+    {
+      "missing_date": "2021-08-31"
+    },
+    {
+      "missing_date": "2021-09-01"
+    },
+    {
+      "missing_date": "2021-09-02"
+    },
+    {
+      "missing_date": "2021-09-03"
+    },
+    {
+      "missing_date": "2021-09-04"
+    },
+    {
+      "missing_date": "2021-09-05"
+    },
+    {
+      "missing_date": "2021-09-06"
+    },
+    {
+      "missing_date": "2021-09-07"
+    },
+    {
+      "missing_date": "2021-09-09"
+    },
+    {
+      "missing_date": "2021-09-10"
+    },
+    {
+      "missing_date": "2021-09-11"
+    },
+    {
+      "missing_date": "2021-09-12"
+    },
+    {
+      "missing_date": "2021-09-13"
+    },
+    {
+      "missing_date": "2021-09-15"
+    },
+    {
+      "missing_date": "2021-09-16"
+    },
+    {
+      "missing_date": "2021-09-17"
+    },
+    {
+      "missing_date": "2021-09-18"
+    },
+    {
+      "missing_date": "2021-09-19"
+    },
+    {
+      "missing_date": "2021-09-20"
+    },
+    {
+      "missing_date": "2021-09-21"
+    },
+    {
+      "missing_date": "2021-09-22"
+    },
+    {
+      "missing_date": "2021-09-23"
+    },
+    {
+      "missing_date": "2021-09-24"
+    },
+    {
+      "missing_date": "2021-09-25"
+    },
+    {
+      "missing_date": "2021-09-26"
+    },
+    {
+      "missing_date": "2021-09-27"
+    },
+    {
+      "missing_date": "2021-09-28"
+    },
+    {
+      "missing_date": "2021-09-29"
+    },
+    {
+      "missing_date": "2021-09-30"
+    },
+    {
+      "missing_date": "2021-10-01"
+    },
+    {
+      "missing_date": "2021-10-02"
+    },
+    {
+      "missing_date": "2021-10-03"
+    },
+    {
+      "missing_date": "2021-10-04"
+    },
+    {
+      "missing_date": "2021-10-06"
+    },
+    {
+      "missing_date": "2021-10-07"
+    },
+    {
+      "missing_date": "2021-10-08"
+    },
+    {
+      "missing_date": "2021-10-09"
+    },
+    {
+      "missing_date": "2021-10-10"
+    },
+    {
+      "missing_date": "2021-10-11"
+    },
+    {
+      "missing_date": "2021-10-12"
+    },
+    {
+      "missing_date": "2021-10-13"
+    },
+    {
+      "missing_date": "2021-10-14"
+    },
+    {
+      "missing_date": "2021-10-17"
+    },
+    {
+      "missing_date": "2021-10-18"
+    },
+    {
+      "missing_date": "2021-10-19"
+    },
+    {
+      "missing_date": "2021-10-20"
+    },
+    {
+      "missing_date": "2021-10-21"
+    },
+    {
+      "missing_date": "2021-10-25"
+    },
+    {
+      "missing_date": "2021-12-24"
+    },
+    {
+      "missing_date": "2021-12-25"
+    },
+    {
+      "missing_date": "2021-12-26"
+    },
+    {
+      "missing_date": "2021-12-27"
+    },
+    {
+      "missing_date": "2021-12-29"
+    },
+    {
+      "missing_date": "2021-12-30"
+    },
+    {
+      "missing_date": "2021-12-31"
+    },
+    {
+      "missing_date": "2022-01-01"
+    },
+    {
+      "missing_date": "2022-01-02"
+    },
+    {
+      "missing_date": "2022-01-03"
+    },
+    {
+      "missing_date": "2022-01-04"
+    },
+    {
+      "missing_date": "2022-01-05"
+    },
+    {
+      "missing_date": "2022-01-06"
+    },
+    {
+      "missing_date": "2022-01-07"
+    },
+    {
+      "missing_date": "2022-01-08"
+    },
+    {
+      "missing_date": "2022-01-09"
+    },
+    {
+      "missing_date": "2022-01-10"
+    },
+    {
+      "missing_date": "2022-01-11"
+    },
+    {
+      "missing_date": "2022-01-12"
+    },
+    {
+      "missing_date": "2022-01-13"
+    },
+    {
+      "missing_date": "2022-01-14"
+    },
+    {
+      "missing_date": "2022-01-15"
+    },
+    {
+      "missing_date": "2022-01-16"
+    },
+    {
+      "missing_date": "2022-01-17"
+    },
+    {
+      "missing_date": "2022-01-18"
+    },
+    {
+      "missing_date": "2022-01-31"
+    },
+    {
+      "missing_date": "2022-02-07"
+    },
+    {
+      "missing_date": "2022-02-21"
+    },
+    {
+      "missing_date": "2022-02-28"
+    },
+    {
+      "missing_date": "2022-03-14"
+    },
+    {
+      "missing_date": "2022-03-28"
+    },
+    {
+      "missing_date": "2022-04-04"
+    },
+    {
+      "missing_date": "2022-04-16"
+    },
+    {
+      "missing_date": "2022-04-17"
+    },
+    {
+      "missing_date": "2022-04-18"
+    },
+    {
+      "missing_date": "2022-04-25"
+    },
+    {
+      "missing_date": "2022-05-02"
+    },
+    {
+      "missing_date": "2022-05-09"
+    },
+    {
+      "missing_date": "2022-05-16"
+    },
+    {
+      "missing_date": "2022-05-23"
+    },
+    {
+      "missing_date": "2022-05-30"
+    },
+    {
+      "missing_date": "2022-06-27"
+    },
+    {
+      "missing_date": "2022-06-28"
+    },
+    {
+      "missing_date": "2022-06-29"
+    },
+    {
+      "missing_date": "2022-07-04"
+    },
+    {
+      "missing_date": "2022-07-18"
+    },
+    {
+      "missing_date": "2022-07-25"
+    },
+    {
+      "missing_date": "2022-08-01"
+    },
+    {
+      "missing_date": "2022-08-08"
+    },
+    {
+      "missing_date": "2022-08-15"
+    },
+    {
+      "missing_date": "2022-08-29"
+    },
+    {
+      "missing_date": "2022-09-05"
+    },
+    {
+      "missing_date": "2022-09-12"
+    },
+    {
+      "missing_date": "2022-09-19"
+    },
+    {
+      "missing_date": "2022-09-26"
+    },
+    {
+      "missing_date": "2022-10-10"
+    },
+    {
+      "missing_date": "2022-10-17"
+    },
+    {
+      "missing_date": "2022-10-24"
+    },
+    {
+      "missing_date": "2022-10-31"
+    },
+    {
+      "missing_date": "2022-11-07"
+    },
+    {
+      "missing_date": "2022-11-14"
+    },
+    {
+      "missing_date": "2022-11-21"
+    },
+    {
+      "missing_date": "2022-12-12"
+    },
+    {
+      "missing_date": "2022-12-25"
+    },
+    {
+      "missing_date": "2022-12-26"
+    },
+    {
+      "missing_date": "2022-12-27"
+    },
+    {
+      "missing_date": "2022-12-28"
+    },
+    {
+      "missing_date": "2022-12-29"
+    },
+    {
+      "missing_date": "2022-12-30"
+    },
+    {
+      "missing_date": "2022-12-31"
+    },
+    {
+      "missing_date": "2023-01-01"
+    },
+    {
+      "missing_date": "2023-01-02"
+    },
+    {
+      "missing_date": "2023-01-03"
+    },
+    {
+      "missing_date": "2023-01-04"
+    },
+    {
+      "missing_date": "2023-01-05"
+    },
+    {
+      "missing_date": "2023-01-06"
+    },
+    {
+      "missing_date": "2023-01-07"
+    },
+    {
+      "missing_date": "2023-01-08"
+    },
+    {
+      "missing_date": "2023-01-09"
+    },
+    {
+      "missing_date": "2023-01-10"
+    },
+    {
+      "missing_date": "2023-01-16"
+    },
+    {
+      "missing_date": "2023-01-30"
+    },
+    {
+      "missing_date": "2023-02-06"
+    },
+    {
+      "missing_date": "2023-02-13"
+    },
+    {
+      "missing_date": "2023-02-20"
+    },
+    {
+      "missing_date": "2023-02-27"
+    },
+    {
+      "missing_date": "2023-03-06"
+    },
+    {
+      "missing_date": "2023-03-13"
+    },
+    {
+      "missing_date": "2023-03-20"
+    },
+    {
+      "missing_date": "2023-03-27"
+    },
+    {
+      "missing_date": "2023-04-03"
+    },
+    {
+      "missing_date": "2023-04-10"
+    },
+    {
+      "missing_date": "2023-04-17"
+    },
+    {
+      "missing_date": "2023-05-01"
+    },
+    {
+      "missing_date": "2023-05-08"
+    },
+    {
+      "missing_date": "2023-05-22"
+    },
+    {
+      "missing_date": "2023-12-25"
+    },
+    {
+      "missing_date": "2024-02-05"
+    },
+    {
+      "missing_date": "2024-12-25"
+    },
+    {
+      "missing_date": "2025-01-28"
+    },
+    {
+      "missing_date": "2025-12-25"
+    },
+    {
+      "missing_date": "2026-01-27"
+    },
+    {
+      "missing_date": "2026-04-01"
+    },
+    {
+      "missing_date": "2026-06-15"
+    },
+    {
+      "missing_date": "2026-06-16"
+    },
+    {
+      "missing_date": "2026-06-17"
+    }
+  ],
+  "headline_quality": [
+    {
+      "max": "2026-12-01",
+      "min": "2020-11-23",
+      "dates": 1994,
+      "null_net": 0,
+      "conflicts": 0
+    }
+  ],
+  "lightspeed_2025": [
+    {
+      "gross": "185640.24",
+      "lines": 41743,
+      "quantity": "43181.000000"
+    }
+  ],
+  "retained_2025": [
+    {
+      "bytes": 235903051,
+      "copies": 2
+    }
+  ],
+  "ctb_detail_gaps": [
+    {
+      "missing_date": "2026-07-18"
+    }
+  ],
+  "ctb_costs": [
+    {
+      "facts": 21003,
+      "missing_cost_fields": 0,
+      "zero_unit_nonzero_qty": 8007
+    }
+  ],
+  "classification": [
+    {
+      "dates": 147,
+      "fully_classified_known_net": 0
+    }
+  ],
+  "labour": [
+    {
+      "max": "2026-12-16",
+      "min": "2026-11-23",
+      "facts": 426,
+      "measure": "ROSTER",
+      "zero_actual_cost": 0,
+      "missing_endpoints": 0,
+      "unknown_actual_cost": 426
+    },
+    {
+      "max": "2026-12-02",
+      "min": "2026-11-09",
+      "facts": 208,
+      "measure": "WORKED",
+      "zero_actual_cost": 11,
+      "missing_endpoints": 33,
+      "unknown_actual_cost": 33
+    }
+  ],
+  "invoice_links": [
+    {
+      "headers": 1616,
+      "first_2026": "2026-04-02",
+      "missing_supplier": 1221
+    }
+  ],
+  "invoice_lines": [
+    {
+      "lines": 8084,
+      "missing_amount": 0,
+      "missing_invoice": 6367
+    }
+  ],
+  "invoice_flags": [
+    {
+      "flags": 1,
+      "flag_type": "AMBIGUOUS_PDF"
+    },
+    {
+      "flags": 22,
+      "flag_type": "INVOICE_AMOUNT_BASIS_UNVERIFIED"
+    },
+    {
+      "flags": 106,
+      "flag_type": "LLM_EXTRACTION_FAILED"
+    },
+    {
+      "flags": 6,
+      "flag_type": "MISSING_PDF"
+    },
+    {
+      "flags": 1017,
+      "flag_type": "PDF_ONLY_LINE"
+    },
+    {
+      "flags": 3,
+      "flag_type": "PDF_UNPARSEABLE"
+    }
+  ],
+  "stock_headers": [
+    {
+      "is_locked": false,
+      "is_partial": false,
+      "stocktake_id": 41,
+      "stocktake_date": "2026-11-04",
+      "total_stock_value": "1279.7400"
+    },
+    {
+      "is_locked": false,
+      "is_partial": false,
+      "stocktake_id": 45,
+      "stocktake_date": "2026-11-24",
+      "total_stock_value": "49996.9961"
+    }
+  ],
+  "stock_lines": [
+    {
+      "lines": 463,
+      "value": "1405.2400",
+      "stocktake_id": 41
+    },
+    {
+      "lines": 449,
+      "value": "50503.9953",
+      "stocktake_id": 45
+    }
+  ],
+  "stock_raw_shape": [
+    {
+      "key": "data",
+      "fetched_at": "2026-12-02T04:42:27.729762+11:00",
+      "source_record_ref": "stocktake:45"
+    },
+    {
+      "key": "totalCount",
+      "fetched_at": "2026-12-02T04:42:27.729762+11:00",
+      "source_record_ref": "stocktake:45"
+    }
+  ]
+}
