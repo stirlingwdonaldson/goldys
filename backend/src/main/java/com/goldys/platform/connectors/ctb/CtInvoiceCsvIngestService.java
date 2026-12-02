@@ -5,8 +5,6 @@ import com.goldys.platform.canonical.CanonicalInvoiceIngest;
 import com.goldys.platform.canonical.CanonicalInvoiceLineIngest;
 import com.goldys.platform.canonical.CanonicalInvoiceQuery;
 import com.goldys.platform.canonical.InvoiceIdentity;
-import com.goldys.platform.canonical.InvoiceInput;
-import com.goldys.platform.canonical.InvoiceLineInput;
 import com.goldys.platform.canonical.InvoiceRevisionWithheldException;
 import com.goldys.platform.canonical.ProductNameKey;
 import com.goldys.platform.canonical.StockItemIngest;
@@ -18,12 +16,7 @@ import com.goldys.platform.ingestion.IngestionStageOutcome;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -199,67 +192,9 @@ public class CtInvoiceCsvIngestService {
 
   private InvoiceIdentity recordHeaderAndLines(CtInvoice invoice, UUID rawId) {
     return canonical.recordCsv(
-        new InvoiceInput(
-            "CTB",
-            invoice.invoiceNumber(),
-            invoice.supplierName(),
-            invoice.supplierCode(),
-            invoice.invoiceDate(),
-            invoice.dueDate(),
-            invoice.incTaxAmount(),
-            invoice.purchaseNumber(),
-            null, // account number — not in the current export
-            null, // tax code — not in the current export
-            invoice.amountExTax(),
-            invoice.gstAmount(),
-            invoice.freightAmount(),
-            null, // freight GST — not a direct column in the current export
-            firstPdfFilename(invoice),
-            rawId),
-        prepareLines(invoice, rawId),
+        CtbInvoiceInputs.header(invoice, rawId),
+        CtbInvoiceInputs.lines(invoice, rawId),
         completeInvoiceSnapshots);
-  }
-
-  /** Records one invoice's lines with content-based identity, then closes any removed CSV lines. */
-  private List<InvoiceLineInput> prepareLines(CtInvoice invoice, UUID rawId) {
-    List<InvoiceLineInput> inputs = new java.util.ArrayList<>();
-
-    Map<String, Integer> signatureCounts = new HashMap<>();
-    for (CtInvoiceLine line : invoice.lines()) {
-      String productNameKey = ProductNameKey.normalize(line.description());
-      String stockCode = line.stockCode();
-      BigDecimal quantity = quantity(line.rawQuantity());
-      BigDecimal unitCost = line.unitCostExTax();
-      BigDecimal lineTotal = line.lineTotalExTax();
-
-      String signature = lineSignature(stockCode, productNameKey, quantity, unitCost, lineTotal);
-      // A repeated identical line within one invoice gets a discriminator so exact duplicates stay
-      // distinct (never silently merged); unique lines keep a clean, position-free reference.
-      int occurrence = signatureCounts.merge(signature, 1, Integer::sum);
-      String lineRef = signature + (occurrence > 1 ? "#" + occurrence : "");
-
-      inputs.add(
-          new InvoiceLineInput(
-              "CTB",
-              lineRef,
-              invoice.invoiceNumber(),
-              null,
-              invoice.invoiceDate(),
-              productNameKey,
-              stockCode,
-              quantity,
-              unitCost,
-              lineTotal,
-              null, // category — PDF-only, not in the CSV
-              null, // uom — PDF enrichment
-              null, // unitQuantity — PDF enrichment
-              null, // packSize — PDF enrichment
-              null, // wetAmount — PDF enrichment
-              rawId,
-              "CSV"));
-    }
-
-    return List.copyOf(inputs);
   }
 
   /** Records the supplier-scoped stock item a line references (a purchased ingredient). */
@@ -284,24 +219,8 @@ public class CtInvoiceCsvIngestService {
    * order. Uses the same values {@code sameFact} compares; for identical CSV content the signature
    * is identical, making re-ingest idempotent.
    */
-  private static String lineSignature(
-      String stockCode,
-      String productNameKey,
-      BigDecimal quantity,
-      BigDecimal unitCost,
-      BigDecimal lineTotal) {
-    String code = stockCode == null ? "" : stockCode.trim();
-    String name = productNameKey == null ? "" : productNameKey;
-    String q = quantity == null ? "" : quantity.stripTrailingZeros().toPlainString();
-    String cost = unitCost == null ? "" : unitCost.stripTrailingZeros().toPlainString();
-    String total = lineTotal == null ? "" : lineTotal.stripTrailingZeros().toPlainString();
-    return sha256Hex(
-        (code + "|" + name + "|" + q + "|" + cost + "|" + total).getBytes(StandardCharsets.UTF_8));
-  }
-
-  /** The invoice's PDF filename (first-seen), or null when the CSV references none. */
   private static String firstPdfFilename(CtInvoice invoice) {
-    return invoice.pdfFilenames().isEmpty() ? null : invoice.pdfFilenames().get(0);
+    return invoice.pdfFilenames().isEmpty() ? null : invoice.pdfFilenames().getFirst();
   }
 
   /**
@@ -369,24 +288,6 @@ public class CtInvoiceCsvIngestService {
           null,
           null,
           "multiple PDFs: " + String.join(", ", invoice.pdfFilenames()));
-    }
-  }
-
-  /** Retains a supplied leading quantity; absent/unrecognised quantity remains unknown. */
-  private static BigDecimal quantity(String rawQuantity) {
-    if (rawQuantity == null || rawQuantity.isBlank()) return null;
-    try {
-      return new BigDecimal(rawQuantity.trim().split("\\s+", 2)[0]);
-    } catch (NumberFormatException e) {
-      return null;
-    }
-  }
-
-  private static String sha256Hex(byte[] bytes) {
-    try {
-      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 unavailable", e);
     }
   }
 }

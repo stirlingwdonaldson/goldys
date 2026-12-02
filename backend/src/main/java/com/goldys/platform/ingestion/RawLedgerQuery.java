@@ -38,6 +38,22 @@ public class RawLedgerQuery {
     return rawRecords.findById(id).map(RawRecord::payloadBytes).orElse(null);
   }
 
+  /**
+   * One bounded retained CSV selection, with metadata validation before bytes leave this facade.
+   */
+  public RawPayload invoiceCsv(UUID id) {
+    RawRecord record =
+        rawRecords
+            .findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown invoice CSV raw record"));
+    if (!record.sourceSystem().equals("CTB")
+        || !record.fetcherIdentity().equals("ctb-invoices")
+        || !record.contentType().equals("text/csv")
+        || record.payloadByteLength() > 2_000_000)
+      throw new IllegalArgumentException("Expected a retained CTB invoice CSV within 2 MB");
+    return new RawPayload(record.id(), record.payloadBytes());
+  }
+
   /** Bounded recovery must validate the source and content type before invoking a parser. */
   public RawPayload invoicePdf(UUID id) {
     RawRecord record =

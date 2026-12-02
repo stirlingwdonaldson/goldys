@@ -65,15 +65,10 @@ class CanonicalInvoiceService {
     Optional<CanonicalInvoice> legacy =
         repository.lockCurrentSourceFact(sourceSystem, input.invoiceNumber());
     Optional<CanonicalInvoice> matchingLegacy =
-        legacy.filter(
-            invoice -> java.util.Objects.equals(invoice.supplierName(), input.supplierName()));
+        InvoiceHeaderSelection.matchingLegacy(current, legacy, input);
     BigDecimal previousAmount =
         current.or(() -> matchingLegacy).map(CanonicalInvoice::amountExTax).orElse(null);
     if (matchingLegacy.isPresent()) {
-      if (current.isPresent()
-          && !current.get().logicalEntityId().equals(legacy.get().logicalEntityId())) {
-        throw new InvoiceIdentityWithheldException();
-      }
       // Keep the enduring entity ID so already-backfilled children do not become orphans.
       logicalId = legacy.get().logicalEntityId();
       legacy.get().supersede(recordedAt);
