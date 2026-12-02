@@ -7,7 +7,7 @@ export function LabourDaysTable({ summary, showWages }: { summary: LabourSummary
   if (!summary?.days?.length) return null;
   return (
     <Section title="Daily team figures">
-      <p className="mb-3 max-w-prose text-sm text-muted-foreground">Recorded rosters and timesheets for the last 30 days and next 14 days. A dash means unavailable, including shifts still open. Teams use their Tanda names.</p>
+      <p className="mb-3 max-w-prose text-sm text-muted-foreground">Recorded rosters and timesheets for the selected period and the following 14 days. A dash means unavailable, including shifts still open. Teams use their Tanda names.</p>
       <Table>
         <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Team</TableHead><TableHead className="text-right">Rostered hours</TableHead><TableHead className="text-right">Worked hours</TableHead>{showWages && <TableHead className="text-right">Rostered wages</TableHead>}{showWages && <TableHead className="text-right">Recorded wages</TableHead>}</TableRow></TableHeader>
         <TableBody>{summary.days.map((day) => (
