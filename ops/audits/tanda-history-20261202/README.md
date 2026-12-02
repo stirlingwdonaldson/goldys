@@ -18,4 +18,30 @@ The mapper also resolves native team IDs to names and `LabourInput` stores only 
 
 New planner tests cover exact regular requests and flags, immutable results, invalid bounds and every supported length across leap-day, Melbourne DST and year-boundary dates. Schedule windows cover every requested calendar date once with at most seven days each; timesheet requests cover every explicit date once while their returned pay-period envelopes must still be deduplicated by the existing mapper. Existing connector tests cover raw-first failure, paging and publication validation.
 
-No source pull, historical synchronize, startup change, production operation or schema migration is part of this slice. The planner and existing connector tests passed in the coordinated focused run; final full-suite results are recorded in the programme handoff.
+No source pull, production historical synchronize, startup change, production operation or schema migration is part of this slice. The planner and existing connector tests passed in the coordinated focused run; final full-suite results are recorded in the programme handoff.
+
+## Isolated stale-window characterization
+
+`TandaStaleWindowCharacterizationIntegrationTest` is a PostgreSQL 16/Testcontainers
+rehearsal using the existing sanitized `fixtures/tanda/workforce.json`, actual
+`TandaLabourMapper` and `CanonicalLabourIngest.synchronize` facade. All source
+schedulers, SFTP and historical replay/backfill runners are disabled in its context.
+It writes fixture-derived payload bytes with matching SHA-256/length and distinct
+older/newer capture timestamps into the isolated raw ledger before mapping.
+
+The first case publishes a newer capture with a changed worked cost and later
+`updated_at`, then submits the older capture. It characterizes the current
+limitation: the older observation replaces the newer canonical cost and provenance,
+while the superseded newer version remains in history. The second case publishes a
+newer complete window containing a worked shift, then submits an older successful
+window whose repeated pay-period envelopes all omit that shift. The current service
+withdraws the newer fact. Neither case manipulates canonical `recorded_at` or
+`superseded_at`; later submission uses normal system-time ordering. Source revision
+and capture ordering are absent from the `LabourInput` publication contract.
+
+**HOLD historical publication.** Both characterization tests passed in the coordinator's PostgreSQL 16 run. They record unsafe current behavior, not certify it as acceptable. This bounded serial
+rehearsal does not implement revision guards, complete-window receipts, source/window
+locking, concurrent overlap protection, or payroll reconciliation. The fixture
+changes are controlled stale-input scenarios, not claims about a captured historical
+source event. No source retrieval, production operation or schema change is included.
+The 52-second focused run also passed twelve Lightspeed recovery tests and 48 architecture checks. The complete backend gate is recorded separately in the programme handoff.
