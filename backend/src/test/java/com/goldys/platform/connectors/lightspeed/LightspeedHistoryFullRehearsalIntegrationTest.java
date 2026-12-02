@@ -57,6 +57,7 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
   com.goldys.platform.classification.ReviewClassificationBackfillRunner startupClassification;
 
   @Autowired LightspeedHistoryRecovery history;
+  @Autowired LightspeedHistoryEvidence receipts;
   @Autowired com.goldys.platform.reconciliation.SaleItemProjector projector;
   @Autowired com.goldys.platform.semantic.MerchandiseHistoryQuery merchandise;
   @Autowired LightspeedHistoryManifest manifest;
@@ -108,6 +109,9 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
         "alter table canonical_sale_item add constraint "
             + constraint
             + " foreign key(raw_record_id) references raw_record(id) not valid");
+    // This fresh disposable table was bulk-loaded through JDBC, before autovacuum has statistics.
+    // Model the populated table's statistics explicitly; never issue this against production here.
+    jdbc.execute("ANALYZE canonical_sale_item");
     jdbc.execute(
         "create table rehearsal_baseline as select * from canonical_sale_item where superseded_at is null");
     jdbc.execute("create table rehearsal_history as select * from canonical_sale_item");
@@ -143,6 +147,7 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
                     "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads",
                     entry.path("file").asText()));
         boolean complete;
+        boolean receiptChecked = false;
         do {
           var preview = history.preview(bytes, mode);
           var response =
@@ -160,6 +165,15 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
                   response.getResponse().getContentAsByteArray(),
                   LightspeedHistoryRecovery.Result.class);
           assertThat(result.failure()).isNull();
+          int committed = result.inserted() + result.corrected();
+          assertThat(result.batchReceiptRawIds()).hasSize((committed + 24) / 25);
+          if (!receiptChecked && !result.batchReceiptRawIds().isEmpty()) {
+            var proof = receipts.proof(result.batchReceiptRawIds().getFirst());
+            assertThat(proof.batch().mode()).isEqualTo(mode);
+            assertThat(proof.batch().csvRawId()).isEqualTo(result.csvRawId());
+            assertThat(proof.batch().baselineSha256()).isEqualTo(preview.plan().stateSha256());
+            receiptChecked = true;
+          }
           assertThat(result.inserted() + result.corrected()).isBetween(0, 2000);
           assertThat(result.remaining())
               .isEqualTo(preview.plan().pending() - result.inserted() - result.corrected());
