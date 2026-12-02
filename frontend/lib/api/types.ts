@@ -1357,6 +1357,7 @@ export interface VenueSettings {
 }
 
 export interface Api extends WorkspaceApi {
+  getActualObservationReport(from: string, to: string, options?: { signal?: AbortSignal }): Promise<import("@/lib/actual-observation-report").ActualObservationReport>;
   getVenueSettings(options?: { signal?: AbortSignal }): Promise<VenueSettings>;
   saveVenueSettings(settings: VenueSettings): Promise<VenueSettings>;
   getReportingReviewQueue(domain: "SALES" | "SALES_BASIS" | "WASTAGE", from: string, to: string, page: number): Promise<ReportingReviewQueue>;
@@ -1426,6 +1427,7 @@ export interface Api extends WorkspaceApi {
   getLabourSummary(from: string, to: string, options?: { signal?: AbortSignal }): Promise<LabourSummary>;
   listDailyCovers(from: string, to: string, options?: { signal?: AbortSignal }): Promise<DailyCovers[]>;
   getProvenance(metricId: string, date: string, options?: { signal?: AbortSignal }): Promise<Provenance>;
+  getProductRankings(selection: ProductRankingSelection, options?: { signal?: AbortSignal; export?: boolean }): Promise<SourceProductRanking>;
   getTopSellers(from?: string, to?: string, limit?: number, options?: { signal?: AbortSignal }): Promise<TopSellersResult>;
   getSalesTrend(from?: string, to?: string, options?: { signal?: AbortSignal }): Promise<SalesTrendResult>;
   /** Runs a bounded catalogue query and returns the raw metric result (time-series or ranked list). */
@@ -2042,4 +2044,16 @@ export interface ReportingReviewQueue {
     missingTax: number; unresolved: number; belowThreshold: boolean}[];
   wastage: {lines: number; classifiedLines: number; reasonLines: number; missingCost: number;
     missingDate: number; knownValue: number | null; unknownValue: number | null};
+}
+
+/** Source populations stay separate, including overlapping dates. */
+export interface ProductRankingSelection {
+  source: "LIGHTSPEED" | "CTB"; from: string; to: string; name: string | null;
+  order: "REVENUE" | "SIGNED_UNITS"; page: number; limit: number;
+}
+export interface SourceProductRanking {
+  selection: ProductRankingSelection; generatedAt: string; basis: "NET_REVENUE" | "GROSS_REVENUE";
+  items: { identity: string; name: string | null; signedUnits: number | string | null;
+    revenue: number | string | null; observedDays: number; observations: number }[];
+  matchingGroups: number; observedDays: number; allGroups: boolean; notices: string[];
 }

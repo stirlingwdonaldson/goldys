@@ -1,3 +1,4 @@
+import { demoActualObservationReport } from "@/lib/actual-observation-report";
 import { dashboardSchema } from "./dashboard-schema";
 import { validateVenueSettings } from "./venue-settings";
 import { sourceIdentity } from "@/lib/sources";
@@ -1271,6 +1272,14 @@ let demoVenueSettings: VenueSettings = {
 };
 
 export const demoApi: Api = {
+  async getActualObservationReport(from, to) {
+    await delay(300);
+    return demoActualObservationReport(from, to);
+  },
+  async getProductRankings(selection, options) {
+    await delay(300);
+    return demoSourceProductRankings(selection, options?.export);
+  },
   async getVenueSettings() { await delay(300); return structuredClone(demoVenueSettings); },
   async saveVenueSettings(settings) {
     await delay(300);
@@ -2964,4 +2973,42 @@ function recordSortValue(row: object, field: string): unknown {
   const values = row as Record<string, unknown>;
   const value = values[field === "pdf" ? "hasPdf" : field];
   return value != null && numericSortFields.has(field) ? Number(value) : value;
+}
+
+// Sparse dated observations deliberately demonstrate that observed dates are not complete coverage.
+const rankingDemoObservations = [
+  { date: "2026-11-30", key: "1", name: "Chicken schnitzel", units: 10, gross: 110, tax: 10 },
+  { date: "2026-12-01", key: "1", name: "Chicken schnitzel", units: 5, gross: 55, tax: 5 },
+  { date: "2026-12-01", key: "2", name: "No sauce", units: 20, gross: 0, tax: 0 },
+  { date: "2026-12-02", key: "2", name: "No sauce", units: 4, gross: 0, tax: 0 },
+  { date: "2026-12-02", key: "3", name: "Return", units: -2, gross: -50, tax: -4.55 },
+  { date: "2026-12-01", key: "4", name: "Unknown amount", units: null, gross: null, tax: null },
+];
+export function demoSourceProductRankings(selection: import("./types").ProductRankingSelection, all = false): import("./types").SourceProductRanking {
+  const selected = rankingDemoObservations.filter(row => row.date >= selection.from && row.date <= selection.to
+    && (!selection.name || row.name.toLowerCase().includes(selection.name.trim().toLowerCase())));
+  const netSupported = selected.length > 0 && selected.every(row => row.gross !== null && row.tax !== null && row.units !== null
+    && row.gross*row.units>=0 && row.gross*row.tax>=0 && Math.abs(row.tax)<=Math.abs(row.gross));
+  const grouped = new Map<string, { identity:string; name:string; signedUnits:number|null; revenue:number|null; dates:Set<string>; observations:number }>();
+  for (const row of selected) {
+    const revenue = row.gross === null ? null : netSupported ? row.gross - (row.tax ?? 0) : row.gross;
+    const previous = grouped.get(row.key);
+    if (!previous) grouped.set(row.key,{identity:`${selection.source}:demo:${row.key}`,name:row.name,signedUnits:row.units,revenue,dates:new Set([row.date]),observations:1});
+    else {
+      previous.signedUnits = previous.signedUnits === null || row.units === null ? null : previous.signedUnits+row.units;
+      previous.revenue = previous.revenue === null || revenue === null ? null : previous.revenue+revenue;
+      previous.dates.add(row.date); previous.observations++;
+    }
+  }
+  const matches = [...grouped.values()].map(({dates,...row})=>({...row,revenue:row.revenue === null ? null : Math.round(row.revenue*100)/100,observedDays:dates.size}));
+  matches.sort((a,b) => {
+    const x = selection.order === "SIGNED_UNITS" ? a.signedUnits : a.revenue;
+    const y = selection.order === "SIGNED_UNITS" ? b.signedUnits : b.revenue;
+    return x === null ? y === null ? a.identity.localeCompare(b.identity) : 1 : y === null ? -1 : y-x || a.identity.localeCompare(b.identity);
+  });
+  return { selection, generatedAt: new Date().toISOString(), basis: netSupported ? "NET_REVENUE" : "GROSS_REVENUE", items: all ? matches : matches.slice(selection.page*selection.limit,(selection.page+1)*selection.limit),
+    matchingGroups: matches.length, allGroups: all, observedDays:new Set(selected.map(row=>row.date)).size,
+    notices: [`Source: ${selection.source}; dated demo observations only. Ranked by ${selection.order}.`,
+      netSupported ? "Net revenue is supported for every selected demo observation." : "Tax is unsupported for one or more selected demo observations, or no observations exist; the ranking uses gross revenue throughout.",
+      "Full-period coverage is unverified; partial history can change rank. An absent product is not zero sales. Signed returns and modifiers remain included separately."] };
 }

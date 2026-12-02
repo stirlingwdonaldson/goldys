@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { ProductRankingExplorer } from "./product-ranking-explorer";
 import { DataQualifications } from "@/components/data-display/data-qualifications";
 import { WidgetRenderer } from "@/components/widgets/widget-renderer";
 import type { RankedListWidget } from "@/components/widgets/types";
@@ -12,6 +14,7 @@ export function TopSellers({ items, notices, coverage }: {
   notices?: string[];
   coverage?: MetricCoverage;
 }) {
+  const [exploring,setExploring] = useState(false);
   const widget: RankedListWidget = {
     schemaVersion: 2,
     id: "top-sellers",
@@ -28,6 +31,7 @@ export function TopSellers({ items, notices, coverage }: {
   return (
     <div className="space-y-3">
       <DataQualifications label="Top sellers" scope={coverage ? `${coverage.from} to ${coverage.to}` : "Trailing 30 days"} notices={notices} recovery={{ href: "/reconciliation", label: "Review reconciliation" }}><WidgetRenderer widget={widget} /></DataQualifications>
+      <details className="rounded-md border p-4" onToggle={event=>setExploring(event.currentTarget.open)}><summary className="cursor-pointer text-sm font-medium">Explore historical products by source</summary><div className="mt-4">{exploring ? <ProductRankingExplorer /> : null}</div></details>
     </div>
   );
 }

@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { ActualObservationReportPanel } from "@/components/reports/actual-observation-report";
 
 export default function WeeklyReportPage() {
   return <Suspense fallback={<LoadingState rows={8} />}><WeeklyReportContent /></Suspense>;
@@ -86,5 +87,6 @@ function WeeklyReportContent() {
       <DailyDetail week={week} />
       <FieldCatalogue key={week.start} week={week} />
     </> : null}
+    <ActualObservationReportPanel />
   </div>;
 }

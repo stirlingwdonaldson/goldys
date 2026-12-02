@@ -63,6 +63,22 @@ public class LightspeedHistoricalRepairController {
     return repair.historyApply(currentUser.roleOf(user), readHistory(file), mode, sha256);
   }
 
+  @PostMapping("/compensation-preview")
+  com.goldys.platform.connectors.lightspeed.LightspeedHistoryCompensation.Preview
+      compensationPreview(
+          @RequestParam java.util.UUID batchReceiptRawId,
+          @AuthenticationPrincipal AccountUserDetails user) {
+    return repair.compensationPreview(currentUser.roleOf(user), batchReceiptRawId);
+  }
+
+  @PostMapping("/compensation-apply")
+  com.goldys.platform.connectors.lightspeed.LightspeedHistoryCompensation.Result compensate(
+      @RequestParam java.util.UUID batchReceiptRawId,
+      @RequestParam String approvedPreviewSha256,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return repair.compensate(currentUser.roleOf(user), batchReceiptRawId, approvedPreviewSha256);
+  }
+
   private static byte[] readHistory(MultipartFile file) throws IOException {
     if (file.getSize() > LightspeedHistoryManifest.MAX_BYTES)
       throw new IllegalArgumentException("Export exceeds manifest size");

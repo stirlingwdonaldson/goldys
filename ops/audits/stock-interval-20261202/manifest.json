@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "purpose": "W9 NONFINANCIAL candidate interval feasibility/control manifest",
+  "status": "HELD_CANDIDATE_NOT_A_VALIDATED_STOCK_INTERVAL",
+  "captured_at": "2026-12-02T14:34:13.921588+11:00",
+  "selection_reason": "Both retained 41/45 detail sets already have real-byte transport/parser rehearsal; observed dates are ordered. Pair chosen for controls, not certified compatible inventory.",
+  "candidate_interval": {
+    "opening": "CTB:stocktake:41",
+    "closing": "CTB:stocktake:45",
+    "opening_business_date": "2026-11-04",
+    "closing_business_date": "2026-11-24",
+    "calendar_date_distance": 20,
+    "control_date_buckets": {
+      "opening_date": "2026-11-04",
+      "strict_interior": "2026-11-05 through 2026-11-23",
+      "closing_date": "2026-11-24"
+    },
+    "approved_movement_interval": null
+  },
+  "boundary_controls": [
+    {
+      "is_locked": false,
+      "is_partial": false,
+      "stocktake_id": 41,
+      "header_sha256": "fb7a8d4d0cb38f39284cc5ec24dca0072b673665ca8f2a690bfca30f371012c0",
+      "stocktake_date": "2026-11-04",
+      "total_stock_value": "1279.7400",
+      "source_record_ref": "stocktake:41",
+      "detail_sha256": [
+        "13748ee0bd30727047790bdd7c1215e518ae865f4c31dd0b51437d3179b55a5e",
+        "2c31b72876cf4f790966451364a188ba2b783b665a8376055d90b89364714edb",
+        "d8972b4d171015c04ccbb817e20f5cd61f5e04503e4ed2b076e3603419a2fcab"
+      ],
+      "retained_detail_pages": 3,
+      "retained_detail_rows": 420,
+      "canonical_rows_absent_from_retained_detail": 43,
+      "absent_canonical_source_value": "0.0000",
+      "recorded_detail_source_value": "1405.2400000",
+      "detail_minus_header_source_residual": "125.5000000",
+      "source_cutoff_instant": null,
+      "physical_scope_validated": false,
+      "approved_boundary_valuation": null
+    },
+    {
+      "is_locked": false,
+      "is_partial": false,
+      "stocktake_id": 45,
+      "header_sha256": "c08aca64d48af905ecc956d9c6854436ac83f18d2d2bcdfe84e630fefa4f3062",
+      "stocktake_date": "2026-11-24",
+      "total_stock_value": "49996.9961",
+      "source_record_ref": "stocktake:45",
+      "detail_sha256": [
+        "815857e92dc736bd927b21b412290af614f1636ae2e0d460f1a741b107ab744b",
+        "c082cae7f4be67bd9f5d2674703e2bfc9a6a12b53922751ae62ef48f506efdac",
+        "e503a3005f7f76a8c8040e9d76e7ae7c8c6f71be5fbbe19afcb2093adf237121"
+      ],
+      "retained_detail_pages": 3,
+      "retained_detail_rows": 422,
+      "canonical_rows_absent_from_retained_detail": 27,
+      "absent_canonical_source_value": "507.0000",
+      "recorded_detail_source_value": "49996.9951033333358782700",
+      "detail_minus_header_source_residual": "-0.0009966666641217300",
+      "source_cutoff_instant": null,
+      "physical_scope_validated": false,
+      "approved_boundary_valuation": null
+    }
+  ],
+  "known_controls": {
+    "invoice_headers": [
+      {
+        "headers": 11,
+        "date_bucket": "closing_date",
+        "observed_dates": 1,
+        "unknown_amount": 0,
+        "negative_headers": 0,
+        "unlinked_supplier": 0,
+        "recorded_header_amount": "5701.5300"
+      },
+      {
+        "headers": 25,
+        "date_bucket": "opening_date",
+        "observed_dates": 1,
+        "unknown_amount": 0,
+        "negative_headers": 0,
+        "unlinked_supplier": 0,
+        "recorded_header_amount": "29126.1800"
+      },
+      {
+        "headers": 135,
+        "date_bucket": "strict_interior",
+        "observed_dates": 19,
+        "unknown_amount": 0,
+        "negative_headers": 0,
+        "unlinked_supplier": 0,
+        "recorded_header_amount": "89913.4100"
+      }
+    ],
+    "invoice_lines": [
+      {
+        "lines": 34,
+        "date_bucket": "closing_date",
+        "observed_dates": 1,
+        "unparented_lines": 0,
+        "recorded_line_amount": "5583.0800"
+      },
+      {
+        "lines": 105,
+        "date_bucket": "opening_date",
+        "observed_dates": 1,
+        "unparented_lines": 0,
+        "recorded_line_amount": "27633.6900"
+      },
+      {
+        "lines": 633,
+        "date_bucket": "strict_interior",
+        "observed_dates": 19,
+        "unparented_lines": 0,
+        "recorded_line_amount": "85931.1300"
+      }
+    ],
+    "waste": [
+      {
+        "lines": 13,
+        "date_bucket": "closing_date",
+        "unknown_cost": 0,
+        "observed_dates": 1,
+        "recorded_source_cost": "39.4200"
+      },
+      {
+        "lines": 4,
+        "date_bucket": "opening_date",
+        "unknown_cost": 0,
+        "observed_dates": 1,
+        "recorded_source_cost": "48.5500"
+      },
+      {
+        "lines": 314,
+        "date_bucket": "strict_interior",
+        "unknown_cost": 0,
+        "observed_dates": 17,
+        "recorded_source_cost": "2884.1960"
+      }
+    ]
+  },
+  "control_meaning": "Dated recorded source values only; headers and lines are not additive. Empty bucket is unobserved, never assumed zero. Heterogeneous quantities not summed. No boundary day is allocated to movements.",
+  "holds": {
+    "membership": "Absence-as-replacement, physical scope, atomic snapshot and empty semantics unproven; 43/27 obsolete candidate rows remain.",
+    "source_residual": "41 detail exceeds header by 125.50; 45 has a small unapproved rounding residual. No adjustment or tolerance applied.",
+    "cutoff": "Only business dates known; opening/closing instants and boundary-day receipt/waste inclusion unknown.",
+    "receipts": "Invoice dates/amounts do not establish delivered stock quantities, receiving date, inventory inclusion or complete receipt population.",
+    "transfers": "Inbound/outbound, location scope and matched transfer population unavailable.",
+    "credits": "No validated return/credit movement population; zero negative invoice headers does not prove no credits.",
+    "conversions": "Stock identity, pack/UOM conversion and effective versions not validated across boundaries and movements.",
+    "valuation": "Approved valuation basis, source unit-cost meaning, currency and recoverable tax unknown.",
+    "waste": "Recorded waste is a separate observation; complete waste/other-use population and accounting treatment unvalidated.",
+    "invoice_reconciliation": "Header and line populations/amounts are separate controls; differences are unexplained, not net movements.",
+    "population": "Retained observations do not certify external completeness, same physical inventory scope or true first use."
+  },
+  "financially_eligible": false,
+  "actual_cogs": null,
+  "food_cost_percentage": null,
+  "stock_variance": null,
+  "interpolated_balance": null,
+  "input_provenance": [
+    {
+      "path": "ops/audits/stock-interval-20261202/aggregate-evidence.json",
+      "sha256": "5a43ac03d53d593aecb22bb8780ca2c6fd4050caa541d60f39567a784c193f9e"
+    },
+    {
+      "path": "docs/plans/incomplete-data-2026-12-02/stock-raw-comparison.json",
+      "sha256": "4f96b1a1405af8e61b7fbba65dc1dddea9b0c9587f4db08980c7ae3f46fd5018"
+    },
+    {
+      "path": "docs/plans/incomplete-data-2026-12-02/source-feasibility-evidence.json",
+      "sha256": "ee273d25ae210065268cc3b5a4cb5a319b85551994ff5511ab44c47f9b06a8ca"
+    },
+    {
+      "path": "ops/audits/ctb-retained-20261202/evidence.json",
+      "sha256": "208c427125c08ab078a03490dfe3c47f4845f3adffb5a2f955830b14a594b784"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "data": [
+      {
+        "pages": 3,
+        "manifest": [
+          {
+            "raw_id": "823f5405-e454-4216-bfec-2404644fc285",
+            "sha256": "d8972b4d171015c04ccbb817e20f5cd61f5e04503e4ed2b076e3603419a2fcab"
+          },
+          {
+            "raw_id": "be6e0117-a27c-4c44-8b79-499e0b54a1e3",
+            "sha256": "2c31b72876cf4f790966451364a188ba2b783b665a8376055d90b89364714edb"
+          },
+          {
+            "raw_id": "39209a7f-b858-4f44-85a7-f979e6138249",
+            "sha256": "13748ee0bd30727047790bdd7c1215e518ae865f4c31dd0b51437d3179b55a5e"
+          }
+        ],
+        "raw_value": "1405.2400000",
+        "unique_ids": 420,
+        "occurrences": 420,
+        "unique_rows": 420,
+        "max_advertised": 420,
+        "min_advertised": 420,
+        "source_record_ref": "stocktake:41",
+        "absent_current_lines": 43,
+        "absent_current_value": "0.0000"
+      },
+      {
+        "pages": 3,
+        "manifest": [
+          {
+            "raw_id": "84386a30-20fd-4c3b-b753-7ee23cdf4c9a",
+            "sha256": "c082cae7f4be67bd9f5d2674703e2bfc9a6a12b53922751ae62ef48f506efdac"
+          },
+          {
+            "raw_id": "1c7eafe7-df14-4f2a-a8e8-cefb7f95532b",
+            "sha256": "e503a3005f7f76a8c8040e9d76e7ae7c8c6f71be5fbbe19afcb2093adf237121"
+          },
+          {
+            "raw_id": "84e953a3-0aa5-4c85-9e90-67ded9c12625",
+            "sha256": "815857e92dc736bd927b21b412290af614f1636ae2e0d460f1a741b107ab744b"
+          }
+        ],
+        "raw_value": "49996.9951033333358782700",
+        "unique_ids": 422,
+        "occurrences": 422,
+        "unique_rows": 422,
+        "max_advertised": 422,
+        "min_advertised": 422,
+        "source_record_ref": "stocktake:45",
+        "absent_current_lines": 27,
+        "absent_current_value": "507.0000"
+      }
+    ],
+    "section": "stock_raw_comparison"
+  }
+]

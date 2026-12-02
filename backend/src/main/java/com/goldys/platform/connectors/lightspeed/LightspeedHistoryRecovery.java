@@ -22,7 +22,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** Bounded recovery of reviewed originals; resume always requires a fresh preview. */
@@ -37,6 +36,9 @@ public class LightspeedHistoryRecovery {
   private final ObjectMapper mapper;
   private final TransactionTemplate read;
   private final TransactionTemplate write;
+  private final TransactionTemplate evidenceWrite;
+  private final LightspeedRecoveryBudget budget;
+  private final LightspeedHistoryEvidence receipts;
 
   public LightspeedHistoryRecovery(
       LightspeedHistoryManifest manifest,
@@ -44,42 +46,64 @@ public class LightspeedHistoryRecovery {
       CanonicalSaleItemIngest ingest,
       IngestionService ingestion,
       ObjectMapper mapper,
-      PlatformTransactionManager manager) {
+      PlatformTransactionManager manager,
+      LightspeedRecoveryBudget budget,
+      LightspeedHistoryEvidence receipts) {
     this.manifest = manifest;
     this.canonical = canonical;
     this.ingest = ingest;
     this.ingestion = ingestion;
     this.mapper = mapper;
-    read = new TransactionTemplate(manager);
-    read.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-    read.setReadOnly(true);
-    read.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
-    write = new TransactionTemplate(manager);
-    write.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    this.budget = budget;
+    this.receipts = receipts;
+    read = budget.transaction(manager, true, 30);
+    write = budget.transaction(manager, false, 20);
+    evidenceWrite = budget.transaction(manager, false, 10);
   }
 
   public Preview preview(byte[] bytes, Mode mode) {
     var export = manifest.load(bytes);
-    return read.execute(status -> review(export, mode).preview());
+    return read.execute(
+        status -> {
+          budget.enter();
+          return review(export, mode).preview();
+        });
   }
 
   public Result apply(byte[] bytes, Mode mode, String approvedSha256) {
     if (approvedSha256 == null || !approvedSha256.matches("[a-f0-9]{64}"))
       throw new IllegalArgumentException("Apply requires a reviewed preview SHA-256");
+    long started = budget.start();
     var export = manifest.load(bytes);
     // Review all existing fields and versions again before persisting any evidence.
-    Reviewed reviewed = read.execute(status -> review(export, mode));
+    Reviewed reviewed =
+        read.execute(
+            status -> {
+              budget.enter();
+              return review(export, mode);
+            });
     if (!reviewed.preview().sha256().equals(approvedSha256))
       throw new IllegalArgumentException("Preview changed; review a fresh preview before applying");
-    Evidence evidence = write.execute(status -> persistEvidence(export, reviewed.preview()));
+    if (budget.expired(started))
+      throw new IllegalArgumentException(
+          "Recovery deadline reached before evidence; obtain a fresh preview");
+    Evidence evidence =
+        evidenceWrite.execute(
+            status -> {
+              budget.enter();
+              return persistEvidence(export, reviewed.preview());
+            });
     UUID raw = evidence.rawId();
     UUID plan = evidence.planId();
     int committed = 0;
     String failure = null;
     List<LightspeedSaleItem> selected = reviewed.changes().stream().limit(REQUEST_LIMIT).toList();
     AtomicBoolean failed = new AtomicBoolean();
+    var committedReceipts = new java.util.concurrent.ConcurrentLinkedQueue<UUID>();
     try (var workers = Executors.newFixedThreadPool(4)) {
-      for (int start = 0; start < selected.size() && !failed.get(); start += 4 * BATCH_SIZE) {
+      for (int start = 0;
+          start < selected.size() && !failed.get() && !budget.expired(started);
+          start += 4 * BATCH_SIZE) {
         List<CompletableFuture<Integer>> pending = new ArrayList<>();
         for (int offset = start;
             offset < Math.min(start + 4 * BATCH_SIZE, selected.size());
@@ -89,8 +113,14 @@ public class LightspeedHistoryRecovery {
               CompletableFuture.supplyAsync(
                   () -> {
                     try {
-                      write.executeWithoutResult(
-                          status -> applyBatch(batch, reviewed.current(), mode, raw));
+                      UUID receipt =
+                          write.execute(
+                              status -> {
+                                budget.enter();
+                                return applyBatch(
+                                    batch, reviewed.current(), mode, raw, plan, reviewed.preview());
+                              });
+                      committedReceipts.add(receipt);
                       return batch.size();
                     } catch (RuntimeException e) {
                       failed.set(true);
@@ -106,10 +136,13 @@ public class LightspeedHistoryRecovery {
     if (failed.get())
       failure =
           "BATCH_FAILED_OR_PRECONDITION_CHANGED; committed batches retained; obtain a fresh preview";
+    if (failure == null && committed < selected.size() && budget.expired(started))
+      failure = "REQUEST_DEADLINE; committed batches retained; obtain a fresh preview";
     boolean complete = failure == null && committed == reviewed.changes().size();
     final var outcome = complete ? IngestionStageOutcome.SUCCESS : IngestionStageOutcome.FAILED;
-    write.executeWithoutResult(
+    evidenceWrite.executeWithoutResult(
         status -> {
+          budget.enter();
           ingestion.recordStage(raw, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
           ingestion.recordStage(raw, IngestionStageKind.CANONICALIZED, outcome);
           ingestion.recordStage(plan, IngestionStageKind.CANONICALIZED, outcome);
@@ -122,7 +155,8 @@ public class LightspeedHistoryRecovery {
         mode == Mode.CORRECTIONS ? committed : 0,
         complete,
         reviewed.changes().size() - committed,
-        failure);
+        failure,
+        List.copyOf(committedReceipts));
   }
 
   private Evidence persistEvidence(LightspeedHistoryManifest.Export export, Preview preview) {
@@ -151,8 +185,13 @@ public class LightspeedHistoryRecovery {
     return new Evidence(raw, plan);
   }
 
-  private void applyBatch(
-      List<LightspeedSaleItem> batch, Map<String, Snapshot> expected, Mode mode, UUID raw) {
+  private UUID applyBatch(
+      List<LightspeedSaleItem> batch,
+      Map<String, Snapshot> expected,
+      Mode mode,
+      UUID raw,
+      UUID planRawId,
+      Preview preview) {
     Map<String, Snapshot> actual = snapshot(batch);
     for (var row : batch) {
       if (!Objects.equals(expected.get(row.receiptLineId()), actual.get(row.receiptLineId())))
@@ -167,6 +206,19 @@ public class LightspeedHistoryRecovery {
             expected.get(row.receiptLineId()), row.quantity(), row.amount(), row.totalTax(), raw);
       }
     }
+    var after = new HashMap<String, Snapshot>();
+    canonical
+        .persistedSnapshot(
+            "LIGHTSPEED", batch.stream().map(LightspeedSaleItem::receiptLineId).toList())
+        .forEach(s -> after.put(s.fact().receiptLineId(), s));
+    var changes =
+        batch.stream()
+            .map(
+                row ->
+                    new LightspeedHistoryEvidence.Change(
+                        expected.get(row.receiptLineId()), after.get(row.receiptLineId())))
+            .toList();
+    return receipts.batch(planRawId, raw, preview, changes);
   }
 
   private Reviewed review(LightspeedHistoryManifest.Export export, Mode mode) {
@@ -203,7 +255,7 @@ public class LightspeedHistoryRecovery {
                 .toList());
     Plan plan =
         new Plan(
-            "goldys-history-20261126-v1",
+            "goldys-history-20261126-v2",
             export.sha256(),
             state,
             mode,
@@ -282,7 +334,8 @@ public class LightspeedHistoryRecovery {
       int corrected,
       boolean complete,
       int remaining,
-      String failure) {}
+      String failure,
+      List<UUID> batchReceiptRawIds) {}
 
   private record Evidence(UUID rawId, UUID planId) {}
 

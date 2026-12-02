@@ -38,6 +38,22 @@ public class RawLedgerQuery {
     return rawRecords.findById(id).map(RawRecord::payloadBytes).orElse(null);
   }
 
+  /**
+   * One bounded retained CSV selection, with metadata validation before bytes leave this facade.
+   */
+  public RawPayload invoiceCsv(UUID id) {
+    RawRecord record =
+        rawRecords
+            .findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown invoice CSV raw record"));
+    if (!record.sourceSystem().equals("CTB")
+        || !record.fetcherIdentity().equals("ctb-invoices")
+        || !record.contentType().equals("text/csv")
+        || record.payloadByteLength() > 2_000_000)
+      throw new IllegalArgumentException("Expected a retained CTB invoice CSV within 2 MB");
+    return new RawPayload(record.id(), record.payloadBytes());
+  }
+
   /** Bounded recovery must validate the source and content type before invoking a parser. */
   public RawPayload invoicePdf(UUID id) {
     RawRecord record =
@@ -49,6 +65,38 @@ public class RawLedgerQuery {
     }
     return new RawPayload(record.id(), record.payloadBytes());
   }
+
+  /** Exact, bounded recovery evidence; arbitrary ledger rows are never recovery authority. */
+  public RecoveryPayload lightspeedRecoveryEvidence(UUID id, String fetcher) {
+    int limit =
+        switch (fetcher) {
+          case "lightspeed-history-recovery" -> 25_000_000;
+          case "lightspeed-history-recovery-plan" -> 8_000_000;
+          case "lightspeed-history-recovery-batch",
+              "lightspeed-history-compensation-intent",
+              "lightspeed-history-compensation-result" ->
+              512_000;
+          default -> throw new IllegalArgumentException("Unsupported recovery evidence kind");
+        };
+    var record =
+        rawRecords
+            .findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown recovery evidence"));
+    String type = fetcher.equals("lightspeed-history-recovery") ? "text/csv" : "application/json";
+    if (!record.sourceSystem().equals("LIGHTSPEED")
+        || !record.fetcherIdentity().equals(fetcher)
+        || !record.contentType().equals(type)
+        || record.payloadByteLength() > limit)
+      throw new IllegalArgumentException("Recovery evidence source, kind or size mismatch");
+    byte[] bytes = record.payloadBytes();
+    if (bytes.length != record.payloadByteLength()
+        || !RawPayloadService.sha256Hex(bytes).equals(record.payloadSha256()))
+      throw new IllegalArgumentException("Recovery evidence byte integrity failed");
+    return new RecoveryPayload(
+        record.id(), record.payloadSha256(), bytes, record.sourceRecordRef());
+  }
+
+  public record RecoveryPayload(UUID id, String sha256, byte[] bytes, String sourceRecordRef) {}
 
   /** Capture metadata for a just-stored response; payload contents are not exposed here. */
   public RawRecordRef rawRecordRef(UUID id) {

@@ -218,6 +218,35 @@ public class IngestionService {
     }
   }
 
+  /** Recovery commit receipts share the caller's canonical transaction, including their run. */
+  @org.springframework.transaction.annotation.Transactional(
+      propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+  public UUID ingestRecoveryReceipt(String kind, String reference, byte[] bytes) {
+    if (!java.util.Set.of(
+                "lightspeed-history-recovery-batch",
+                "lightspeed-history-compensation-intent",
+                "lightspeed-history-compensation-result")
+            .contains(kind)
+        || bytes.length > 512_000
+        || reference == null
+        || reference.length() > 200)
+      throw new IllegalArgumentException("Invalid bounded recovery receipt");
+    var run = runRepository.save(IngestionRun.start("LIGHTSPEED", kind, null, CLOCK.instant()));
+    runs.recordFetched(run.id());
+    UUID raw =
+        payloads.persist(
+            run.id(),
+            "LIGHTSPEED",
+            FetchMethod.MANUAL,
+            "application/json",
+            bytes,
+            "UTF-8",
+            kind,
+            reference);
+    runs.complete(run.id(), null, CLOCK.instant());
+    return raw;
+  }
+
   private static String stackTraceOf(Throwable t) {
     StringWriter sw = new StringWriter();
     t.printStackTrace(new PrintWriter(sw));

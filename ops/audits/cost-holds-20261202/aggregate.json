@@ -1,0 +1,41 @@
+{
+  "identity_days": 20999,
+  "held_identity_days": 18328,
+  "observed_days": 146,
+  "observations": 21003,
+  "identity_day_holds": {
+    "classification": 16498,
+    "selected_source_scope_or_totals": 4,
+    "tax_or_selected_basis": 4,
+    "unsupported_sign": 3,
+    "v112_cost_unsupported": 8006,
+    "zero_unit_nonzero_quantity": 8003
+  },
+  "fact_holds": {
+    "classification": 16502,
+    "selected_source_scope_or_totals": 8,
+    "tax_or_selected_basis": 8,
+    "unsupported_sign": 3,
+    "v112_cost_unsupported": 8010,
+    "zero_unit_nonzero_quantity": 8007
+  },
+  "binding": {
+    "from_date": "2026-07-08",
+    "to_date": "2026-12-01",
+    "sql_sha256": "c456befabcb65ebe02e8e0507b616974d1448dd9052eac9cde928f0dd59929ce",
+    "script_sha256": "928d8a3ed116d40bc2a9f65386c3680a21ff4fea2daeced5496208eb3e09b779",
+    "snapshot": {
+      "isolation": "repeatable read",
+      "read_only": "on",
+      "captured_at": "2026-12-02T14:37:57.992852+11:00",
+      "default_read_only": "on"
+    }
+  },
+  "manifest_sha256": "9bce92e192b840daeba838c2b69f7eeea612fae2124d647a1db161eb19df6a4e",
+  "limitations": [
+    "Retained current CTB observations only; no source population or first-use certification.",
+    "Holds overlap; identity/day union counts are not financial exposure.",
+    "Tax hold includes selected-source mismatch; classification comes from existing resolved policy gates.",
+    "No classifications approved, recipe costs substituted, source pulls or writes performed."
+  ]
+}

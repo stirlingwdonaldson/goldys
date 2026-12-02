@@ -4,6 +4,8 @@ import WeeklyReportPage from "./page";
 import { demoWeeklyReport } from "@/lib/api/weekly-report-demo";
 import { ApiError } from "@/lib/api/errors";
 
+vi.mock("@/components/reports/actual-observation-report", () => ({ ActualObservationReportPanel: () => <section aria-label="Actual observations report" /> }));
+
 const mocks = vi.hoisted(() => ({ getWeeklyReport: vi.fn(), saveWeeklyTargets: vi.fn(), replace: vi.fn(), push: vi.fn(), back: vi.fn(), search: "from=2026-10-19&weeks=2", history: [] as string[], listeners: new Set<() => void>() }));
 vi.mock("@/lib/demo-mode", () => ({ useApi: () => ({ getWeeklyReport: mocks.getWeeklyReport, saveWeeklyTargets: mocks.saveWeeklyTargets }), useDemoMode: () => ({ demo: true }) }));
 vi.mock("next/navigation", async () => {

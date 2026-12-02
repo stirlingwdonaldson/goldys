@@ -31,13 +31,33 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(
     named = "GOLDYS_HISTORY_FULL_REHEARSAL",
     matches = "true")
-@SpringBootTest
+@SpringBootTest(
+    properties = {
+      "app.scheduling.ctb.enabled=false",
+      "tanda.sync-enabled=false",
+      "ctb.sftp.enabled=false",
+      "app.ctb-detail-backfill=false",
+      "app.source-product-sale-fact-backfill=false",
+      "app.lightspeed-payments-replay=false",
+      "app.lightspeed-backfill=false",
+      "app.lightspeed-sale-items-replay=false",
+      "app.invoice-logical-id-backfill=false",
+      "app.ctb-invoice-pdf-link-backfill=false",
+      "ctb.recipes.replay=false"
+    })
 @AutoConfigureMockMvc
 @org.springframework.test.annotation.DirtiesContext(
     classMode = org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 @Import(PostgresContainerConfiguration.class)
 class LightspeedHistoryFullRehearsalIntegrationTest {
+  @org.springframework.test.context.bean.override.mockito.MockitoBean
+  com.goldys.platform.reconciliation.StartupProjectionSeeder startupProjections;
+
+  @org.springframework.test.context.bean.override.mockito.MockitoBean
+  com.goldys.platform.classification.ReviewClassificationBackfillRunner startupClassification;
+
   @Autowired LightspeedHistoryRecovery history;
+  @Autowired LightspeedHistoryEvidence receipts;
   @Autowired com.goldys.platform.reconciliation.SaleItemProjector projector;
   @Autowired com.goldys.platform.semantic.MerchandiseHistoryQuery merchandise;
   @Autowired LightspeedHistoryManifest manifest;
@@ -57,16 +77,30 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
       matches = "true")
   void fullReviewedManifestThroughAuthenticatedOperation() throws Exception {
     // Explicit opt-in private fixtures; this context is always PostgreSQL 16 Testcontainers.
-    var baseline =
-        Files.readAllLines(Path.of("/tmp/goldys-history-rehearsal-20261126/baseline.ndjson"));
+    String baselinePath = System.getenv("GOLDYS_HISTORY_BASELINE");
+    assertThat(baselinePath).as("Explicit private baseline path is required").isNotBlank();
+    Path baselineFile = Path.of(baselinePath);
+    var capture = mapper.readTree(Files.readAllBytes(baselineFile.resolveSibling("summary.json")));
+    assertThat(LightspeedHistoricalRepair.sha256(Files.readAllBytes(baselineFile)))
+        .isEqualTo(capture.path("baseline_sha256").asText());
+    var baseline = Files.readAllLines(baselineFile);
+    var historyFile = baselineFile.resolveSibling("history.ndjson");
+    assertThat(LightspeedHistoricalRepair.sha256(Files.readAllBytes(historyFile)))
+        .isEqualTo(capture.path("history_sha256").asText());
+    var originalHistory = Files.readAllLines(historyFile);
+    assertThat(capture.path("unexpected_current_identities").asInt()).isZero();
+    assertThat(capture.path("date_site_conflicts").asInt()).isZero();
     String constraint =
         jdbc.queryForObject(
             "select conname from pg_constraint where conrelid='canonical_sale_item'::regclass and confrelid='raw_record'::regclass",
             String.class);
     jdbc.execute("alter table canonical_sale_item drop constraint " + constraint);
-    for (int i = 0; i < baseline.size(); i += 500) {
+    for (int i = 0; i < originalHistory.size(); i += 500) {
       String batch =
-          "[" + String.join(",", baseline.subList(i, Math.min(i + 500, baseline.size()))) + "]";
+          "["
+              + String.join(
+                  ",", originalHistory.subList(i, Math.min(i + 500, originalHistory.size())))
+              + "]";
       jdbc.update(
           "insert into canonical_sale_item select * from jsonb_populate_recordset(null::canonical_sale_item, ?::jsonb)",
           batch);
@@ -75,10 +109,35 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
         "alter table canonical_sale_item add constraint "
             + constraint
             + " foreign key(raw_record_id) references raw_record(id) not valid");
-    jdbc.execute("create table rehearsal_baseline as select * from canonical_sale_item");
-    assertThat(count("canonical_sale_item")).isEqualTo(41743);
+    // This fresh disposable table was bulk-loaded through JDBC, before autovacuum has statistics.
+    // Model the populated table's statistics explicitly; never issue this against production here.
+    jdbc.execute("ANALYZE canonical_sale_item");
+    jdbc.execute(
+        "create table rehearsal_baseline as select * from canonical_sale_item where superseded_at is null");
+    jdbc.execute("create table rehearsal_history as select * from canonical_sale_item");
+    assertThat(count("rehearsal_baseline")).isEqualTo(baseline.size());
     var specification =
         mapper.readTree(getClass().getResourceAsStream("/lightspeed-history-20261126.json"));
+    assertThat(
+            LightspeedHistoricalRepair.sha256(
+                getClass().getResourceAsStream("/lightspeed-history-20261126.json").readAllBytes()))
+        .isEqualTo(capture.path("manifest_sha256").asText());
+    int expectedMissing = 0, expectedCorrections = 0, sourceRows = 0;
+    for (var entry : specification.path("files")) {
+      byte[] bytes =
+          Files.readAllBytes(
+              Path.of(
+                  "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads",
+                  entry.path("file").asText()));
+      sourceRows += manifest.load(bytes).rows().size();
+      expectedMissing +=
+          history.preview(bytes, LightspeedHistoryRecovery.Mode.MISSING).plan().pending();
+      expectedCorrections +=
+          history.preview(bytes, LightspeedHistoryRecovery.Mode.CORRECTIONS).plan().pending();
+    }
+    assertThat(sourceRows).isEqualTo(capture.path("source_rows").asInt());
+    assertThat(expectedMissing).isEqualTo(capture.path("missing_identities").asInt());
+    assertThat(sourceRows - expectedMissing).isEqualTo(baseline.size());
     int inserted = 0, corrected = 0;
     for (var mode : LightspeedHistoryRecovery.Mode.values()) {
       for (var entry : specification.path("files")) {
@@ -88,6 +147,7 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
                     "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads",
                     entry.path("file").asText()));
         boolean complete;
+        boolean receiptChecked = false;
         do {
           var preview = history.preview(bytes, mode);
           var response =
@@ -105,6 +165,19 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
                   response.getResponse().getContentAsByteArray(),
                   LightspeedHistoryRecovery.Result.class);
           assertThat(result.failure()).isNull();
+          int committed = result.inserted() + result.corrected();
+          assertThat(result.batchReceiptRawIds()).hasSize((committed + 24) / 25);
+          if (!receiptChecked && !result.batchReceiptRawIds().isEmpty()) {
+            var proof = receipts.proof(result.batchReceiptRawIds().getFirst());
+            assertThat(proof.batch().mode()).isEqualTo(mode);
+            assertThat(proof.batch().csvRawId()).isEqualTo(result.csvRawId());
+            assertThat(proof.batch().baselineSha256()).isEqualTo(preview.plan().stateSha256());
+            receiptChecked = true;
+          }
+          assertThat(result.inserted() + result.corrected()).isBetween(0, 2000);
+          assertThat(result.remaining())
+              .isEqualTo(preview.plan().pending() - result.inserted() - result.corrected());
+          if (!result.complete()) assertThat(result.inserted() + result.corrected()).isPositive();
           inserted += result.inserted();
           corrected += result.corrected();
           complete = result.complete();
@@ -126,7 +199,7 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
         assertThat(repeated.inserted() + repeated.corrected()).isZero();
       }
       if (mode == LightspeedHistoryRecovery.Mode.MISSING) {
-        assertThat(inserted).isEqualTo(369517);
+        assertThat(inserted).isEqualTo(expectedMissing);
         assertThat(
                 jdbc.queryForObject(
                     "select count(*) from rehearsal_baseline b join canonical_sale_item c using(id) where to_jsonb(b)<>to_jsonb(c)",
@@ -134,13 +207,24 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
             .isZero();
       }
     }
-    assertThat(corrected).isEqualTo(14);
-    assertThat(count("canonical_sale_item")).isEqualTo(411274);
+    assertThat(corrected).isEqualTo(expectedCorrections);
+    assertThat(count("canonical_sale_item"))
+        .isEqualTo(originalHistory.size() + inserted + corrected);
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from rehearsal_baseline b join canonical_sale_item c using(id) where (to_jsonb(b)-'superseded_at')<>(to_jsonb(c)-'superseded_at')",
                 Long.class))
         .isZero();
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from rehearsal_history b left join canonical_sale_item c using(id) "
+                    + "where c.id is null or (b.superseded_at is not null and to_jsonb(b)<>to_jsonb(c))",
+                Long.class))
+        .isZero();
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from canonical_sale_item where superseded_at is null", Long.class))
+        .isEqualTo(sourceRows);
     String mask =
         "array['id','recorded_at','superseded_at','raw_record_id','quantity_sold','amount','total_tax']";
     assertThat(
@@ -181,7 +265,7 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
             jdbc.queryForObject(
                 "select count(*) from canonical_sale_item c join raw_record r on r.id=c.raw_record_id where c.superseded_at is null and r.fetcher_identity='lightspeed-history-recovery' and r.payload_sha256=encode(sha256(r.payload_bytes),'hex')",
                 Long.class))
-        .isEqualTo(369531);
+        .isEqualTo(inserted + corrected);
     assertThat(
             jdbc.queryForObject(
                 "select sum(quantity_sold) from canonical_sale_item where superseded_at is null and trading_date between '2025-01-01' and '2025-12-31'",
@@ -216,7 +300,13 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
     assertThat(names.get("F - Parma Sanga")).isEqualByComparingTo("145");
     assertThat(names.get("No Parma Sauce")).isEqualByComparingTo("534");
     System.out.println(
-        "HISTORY_REHEARSAL_VERIFIED inserted=369517 corrections=14 current=411260 financial_mismatches=0 metadata_unchanged=true retry_inserts=0");
+        "HISTORY_REHEARSAL_VERIFIED inserted="
+            + inserted
+            + " corrections="
+            + corrected
+            + " current="
+            + sourceRows
+            + " financial_mismatches=0 metadata_unchanged=true retry_inserts=0");
   }
 
   private RequestPostProcessor asRole(String department, String seniority) {

@@ -29,8 +29,18 @@ interface CanonicalSaleItemRepository extends BitemporalRepository<CanonicalSale
           + "and (s.tradingDate = :day or s.sourceRecordRef in :refs)")
   List<CanonicalSaleItem> repairSnapshot(String source, LocalDate day, Collection<String> refs);
 
+  @Query(
+      "select s from CanonicalSaleItem s where s.sourceSystem = :source "
+          + "and s.supersededAt is null and s.sourceRecordRef in :refs")
+  List<CanonicalSaleItem> repairSnapshotByRefs(String source, Collection<String> refs);
+
   List<CanonicalSaleItem> findAllBySourceSystemAndSourceRecordRefOrderByRecordedAt(
       String sourceSystem, String sourceRecordRef);
+
+  @Query(
+      "select s from CanonicalSaleItem s where s.sourceSystem = :source "
+          + "and s.sourceRecordRef = :ref order by s.id")
+  List<CanonicalSaleItem> compensationHistory(String source, String ref, Pageable limit);
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query(

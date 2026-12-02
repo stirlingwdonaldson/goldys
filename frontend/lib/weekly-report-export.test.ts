@@ -1,10 +1,12 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { weeklyReportWorkbook } from "./weekly-report-export";
 import { demoWeeklyReport } from "./api/weekly-report-demo";
 import { createElement } from "react";
 import { render, screen, within } from "@testing-library/react";
 import { TargetComparison } from "@/app/(app)/weekly-report/report-sections";
-import type { WeeklyReportAssessment } from "./api/types";
+import type { WeeklyReport, WeeklyReportAssessment } from "./api/types";
 
 function entries(bytes: Uint8Array): Map<string, string> {
   const files = new Map<string, string>();
@@ -64,6 +66,33 @@ describe("weekly Excel snapshot", () => {
     expect(cell(target, "J")?.querySelector("v")?.textContent).toBe("0.0025");
     expect(JSON.stringify(report)).toBe(snapshot);
     expect(files.get("xl/worksheets/sheet4.xml")).toContain("Missing days are not zero");
+  });
+
+  it.each(["complete", "mixed_two_weeks", "empty", "cost_tax_withdrawn"])("exports the backend response baseline without recalculating %s", scenario => {
+    // The backend comparison test independently verifies these committed response fields.
+    // Assessment colours have their own server-verdict tests; this checks financial parity.
+    const report = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../backend/src/test/resources/weekly-report-output", `${scenario}.json`), "utf8")) as WeeklyReport;
+    const before = JSON.stringify(report);
+    const files = entries(weeklyReportWorkbook(report));
+    const workbook = files.get("xl/workbook.xml")!;
+    report.weeks.forEach((week, index) => {
+      expect(workbook).toContain(`name="${week.start}"`);
+      const sheet = new DOMParser().parseFromString(files.get(`xl/worksheets/sheet${index + 2}.xml`)!, "application/xml");
+      expect(sheet.documentElement.textContent).toContain(`${week.start} – ${week.end} · ${report.timezone}`);
+      week.dates.forEach(date => expect(sheet.documentElement.textContent).toContain(date));
+      for (const field of week.rows) {
+        const row = fieldRow(sheet, field.label);
+        expect(cell(row, "B")?.textContent).toBe(field.unit);
+        expect(cell(row, "K")?.textContent).toBe(field.status);
+        expect(cell(row, "J")?.querySelector("v")?.textContent).toBe(field.total === null ? undefined : String(field.total));
+        field.days.forEach((value, day) => expect(cell(row, ["C", "D", "E", "F", "G", "H", "I"][day])?.querySelector("v")?.textContent).toBe(value === null ? undefined : String(value)));
+      }
+    });
+    const notes = new DOMParser().parseFromString(files.get(`xl/worksheets/sheet${report.weeks.length + 2}.xml`)!, "application/xml").documentElement.textContent!;
+    for (const week of report.weeks) for (const field of week.rows) for (const note of field.notes) {
+      expect(notes).toContain(note);
+    }
+    expect(JSON.stringify(report)).toBe(before);
   });
 
   it("formats sectioned reports and filterable detail tabs with readable numeric styles", () => {

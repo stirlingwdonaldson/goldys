@@ -1,0 +1,674 @@
+{
+  "queries": {
+    "session": "select now() captured_at,current_setting('transaction_read_only') read_only,current_setting('default_transaction_read_only') default_read_only",
+    "schema": "select table_name,array_agg(column_name order by ordinal_position) columns from information_schema.columns where table_schema='public' and table_name in('canonical_invoice','canonical_invoice_line','canonical_labour_entry','raw_record','source_product_sale_fact') group by 1",
+    "retained": "select source_system,fetcher_identity,count(*) records,min(fetched_at) first_capture,max(fetched_at) latest_capture from raw_record where source_system in('CTB','TANDA','MARKETMAN','OPENTABLE') group by 1,2 order by 1,2",
+    "tanda_windows": "select fetcher_identity,min(substring(source_record_ref from 'from=([0-9-]+)')) first_requested_from,max(substring(source_record_ref from 'to=([0-9-]+)')) last_requested_to,min(substring(source_record_ref from 'timesheets/on/([0-9-]+)')) first_timesheet_requested,max(substring(source_record_ref from 'timesheets/on/([0-9-]+)')) last_timesheet_requested,count(*) deliveries from raw_record where source_system='TANDA' group by 1",
+    "invoice_linkage": "select count(*) headers,count(*) filter(where supplier_logical_id is null) no_supplier,count(*) filter(where supplier_source_ref is null) no_supplier_source,count(*) filter(where invoice_date<'2000-01-01') historic_anomalies,(select count(*) from canonical_invoice_line where superseded_at is null) lines,(select count(*) from canonical_invoice_line where superseded_at is null and invoice_logical_id is null) no_parent from canonical_invoice where superseded_at is null",
+    "invoice_raw_coverage": "select count(distinct i.raw_record_id) raw_deliveries,count(*) headers,count(*) filter(where i.supplier_logical_id is null) unlinked_headers,count(*) filter(where r.fetcher_identity='ctb-invoices') from_csv from canonical_invoice i join raw_record r on r.id=i.raw_record_id where i.superseded_at is null",
+    "invoice_legacy_aggregate": "select count(*) pre2000_headers,count(*) filter(where invoice_number ilike 'unknown') placeholders,count(*) filter(where supplier_logical_id is null) unlinked_supplier from canonical_invoice where superseded_at is null and invoice_date<'2000-01-01'",
+    "costs": "select count(*) facts,count(*) filter(where cost_per_unit=0 and quantity_sold<>0) zero_unit_nonzero_quantity,count(*) filter(where total_food_cost=0 and quantity_sold<>0) zero_total_nonzero_quantity,count(*) filter(where cost_per_unit is null or total_food_cost is null) missing_cost_fields,min(trading_date),max(trading_date) from source_product_sale_fact where superseded_at is null",
+    "labour": "select measure,count(*) facts,min(labour_date),max(labour_date),count(*) filter(where shift_start is null or shift_end is null) missing_endpoints,count(*) filter(where actual_cost is null) unknown_cost,count(*) filter(where actual_cost=0) zero_cost from canonical_labour_entry where superseded_at is null group by 1",
+    "first_use_schema": "select table_name from information_schema.tables where table_schema='public' and (table_name ilike '%account%' or table_name ilike '%organisation%' or table_name ilike '%movement%' or table_name ilike '%transfer%' or table_name ilike '%receipt%' or table_name ilike '%valuation%')",
+    "latest_tanda_raw": "with latest as(select ingestion_run_id from raw_record where fetcher_identity='tanda-timesheets' order by fetched_at desc limit 1), shifts as(select e from raw_record r join latest using(ingestion_run_id) cross join lateral jsonb_array_elements(convert_from(r.payload_bytes,'UTF8')::jsonb) t cross join lateral jsonb_array_elements(t->'shifts') e where fetcher_identity='tanda-timesheets'), unique_shifts as(select distinct on(e->>'id') e from shifts order by e->>'id',(e->>'updated_at')::numeric desc) select count(*) shifts,count(*) filter(where e->>'start' is null or e->>'finish' is null) missing_endpoints,count(*) filter(where (e->>'cost')::numeric=0) raw_zero_cost,count(*) filter(where e->>'cost' is null) raw_missing_cost,count(*) filter(where (e->>'cost_with_oncosts')::numeric>coalesce((e->>'cost')::numeric,0)) with_additional_oncost from unique_shifts",
+    "invoice_line_candidates": "with parents as(select invoice_number,count(*) n from canonical_invoice where superseded_at is null group by 1) select count(*) unparented_lines,count(*) filter(where p.n=1) unique_number_candidate_only,count(*) filter(where p.n>1) ambiguous_number,count(*) filter(where p.n is null) no_header from canonical_invoice_line l left join parents p using(invoice_number) where l.superseded_at is null and l.invoice_logical_id is null",
+    "recipe_capture_scope": "select fetcher_identity,count(*) records,count(*) filter(where source_record_ref like '%:capture:%') explicit_capture_refs from raw_record where fetcher_identity in('ctb-recipe-definition','ctb-recipe-direct-stocks','ctb-recipe-usages') group by 1",
+    "reference_shape": "with latest as(select distinct on(source_record_ref) source_record_ref,payload_bytes from raw_record where fetcher_identity='ctb-reference-data' order by source_record_ref,fetched_at desc) select count(*) retained_reference_types,count(*) filter(where convert_from(payload_bytes,'UTF8') ~* '(accountCreated|account_created|firstUse|first_use|inception|subscriptionStart)') candidate_inception_field_text from latest"
+  },
+  "results": [
+    {
+      "data": [
+        {
+          "read_only": "on",
+          "captured_at": "2026-12-02T13:12:51.819579+11:00",
+          "default_read_only": "on"
+        }
+      ],
+      "section": "session"
+    },
+    {
+      "data": [
+        {
+          "columns": [
+            "id",
+            "logical_entity_id",
+            "source_system",
+            "source_record_ref",
+            "raw_record_id",
+            "supplier_name",
+            "invoice_number",
+            "invoice_date",
+            "due_date",
+            "total_amount",
+            "valid_from",
+            "valid_to",
+            "recorded_at",
+            "superseded_at",
+            "purchase_number",
+            "account_number",
+            "tax_code",
+            "amount_ex_tax",
+            "gst_amount",
+            "freight_amount",
+            "freight_gst_amount",
+            "pdf_filename",
+            "supplier_logical_id",
+            "supplier_source_ref"
+          ],
+          "table_name": "canonical_invoice"
+        },
+        {
+          "columns": [
+            "id",
+            "logical_entity_id",
+            "source_system",
+            "source_record_ref",
+            "raw_record_id",
+            "invoice_number",
+            "invoice_date",
+            "product_name_key",
+            "quantity",
+            "unit_cost",
+            "line_total",
+            "category",
+            "valid_from",
+            "valid_to",
+            "recorded_at",
+            "superseded_at",
+            "stock_code",
+            "uom",
+            "unit_quantity",
+            "pack_size",
+            "wet_amount",
+            "origin",
+            "line_total_inc_tax",
+            "line_gst_amount",
+            "line_tax_rate",
+            "inc_gst",
+            "invoice_logical_id"
+          ],
+          "table_name": "canonical_invoice_line"
+        },
+        {
+          "columns": [
+            "id",
+            "logical_entity_id",
+            "source_system",
+            "source_record_ref",
+            "raw_record_id",
+            "staff_ref",
+            "department",
+            "labour_date",
+            "scheduled_hours",
+            "actual_hours",
+            "scheduled_cost",
+            "actual_cost",
+            "shift_start",
+            "shift_end",
+            "valid_from",
+            "valid_to",
+            "recorded_at",
+            "superseded_at",
+            "measure"
+          ],
+          "table_name": "canonical_labour_entry"
+        },
+        {
+          "columns": [
+            "id",
+            "source_system",
+            "fetch_method",
+            "content_type",
+            "fetcher_identity",
+            "fetched_at",
+            "ingestion_run_id",
+            "payload_bytes",
+            "payload_sha256",
+            "payload_byte_length",
+            "character_encoding",
+            "source_record_ref"
+          ],
+          "table_name": "raw_record"
+        },
+        {
+          "columns": [
+            "id",
+            "logical_entity_id",
+            "source_system",
+            "source_record_ref",
+            "trading_date",
+            "stock_code",
+            "cost_per_unit",
+            "total_food_cost",
+            "discounted_amount",
+            "tax_amount",
+            "unit_price",
+            "valid_from",
+            "valid_to",
+            "recorded_at",
+            "superseded_at",
+            "raw_record_id",
+            "food_cost",
+            "profit",
+            "unique_group_id",
+            "quantity_sold",
+            "amount",
+            "product_name",
+            "site_number"
+          ],
+          "table_name": "source_product_sale_fact"
+        }
+      ],
+      "section": "schema"
+    },
+    {
+      "data": [
+        {
+          "records": 16,
+          "first_capture": "2026-11-26T17:55:30.027281+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-11-26T17:56:39.295897+11:00",
+          "fetcher_identity": "ctb-detail-recovery-plan"
+        },
+        {
+          "records": 1337,
+          "first_capture": "2026-10-08T22:09:40.7116+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T12:48:29.024684+11:00",
+          "fetcher_identity": "ctb-invoices"
+        },
+        {
+          "records": 472,
+          "first_capture": "2026-10-08T15:46:42.510496+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:40:52.697702+11:00",
+          "fetcher_identity": "ctb-invoices-ajax"
+        },
+        {
+          "records": 1,
+          "first_capture": "2026-10-12T21:49:57.994462+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-12T21:49:57.994462+11:00",
+          "fetcher_identity": "ctb-recipe-cost"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:54.725107+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:22.689512+11:00",
+          "fetcher_identity": "ctb-recipe-definition"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:55.408267+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:23.034058+11:00",
+          "fetcher_identity": "ctb-recipe-direct-stocks"
+        },
+        {
+          "records": 560,
+          "first_capture": "2026-10-23T21:34:50.413471+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T04:33:46.548603+11:00",
+          "fetcher_identity": "ctb-recipe-folder-tree"
+        },
+        {
+          "records": 663,
+          "first_capture": "2026-10-12T21:44:23.300206+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-12T21:49:06.494139+11:00",
+          "fetcher_identity": "ctb-recipe-ingredients"
+        },
+        {
+          "records": 55,
+          "first_capture": "2026-10-12T16:00:49.020707+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:41:46.780089+11:00",
+          "fetcher_identity": "ctb-recipes"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:57.271968+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:24.837764+11:00",
+          "fetcher_identity": "ctb-recipe-section-allergens"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:58.662483+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:26.28648+11:00",
+          "fetcher_identity": "ctb-recipe-section-cooking_method"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:56.908769+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:24.473159+11:00",
+          "fetcher_identity": "ctb-recipe-section-dietary"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:59.371605+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:27.004124+11:00",
+          "fetcher_identity": "ctb-recipe-section-dish_type"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:56.173583+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:23.763291+11:00",
+          "fetcher_identity": "ctb-recipe-section-equipment"
+        },
+        {
+          "records": 5,
+          "first_capture": "2026-10-23T21:35:54.033349+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T04:33:48.073941+11:00",
+          "fetcher_identity": "ctb-recipe-section-equipment_options"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:59.724273+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:27.361019+11:00",
+          "fetcher_identity": "ctb-recipe-section-heading"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:57.6383+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:25.203494+11:00",
+          "fetcher_identity": "ctb-recipe-section-ingredient_methods"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:57.990141+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:25.574572+11:00",
+          "fetcher_identity": "ctb-recipe-section-major_flavour"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:58.323827+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:25.934261+11:00",
+          "fetcher_identity": "ctb-recipe-section-major_ingredient"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:56.542244+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:24.11656+11:00",
+          "fetcher_identity": "ctb-recipe-section-nutrition"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:59.013771+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:26.649687+11:00",
+          "fetcher_identity": "ctb-recipe-section-section"
+        },
+        {
+          "records": 3354,
+          "first_capture": "2026-10-23T21:35:55.75885+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-10-27T05:49:23.351576+11:00",
+          "fetcher_identity": "ctb-recipe-usages"
+        },
+        {
+          "records": 330,
+          "first_capture": "2026-10-12T16:01:10.944952+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:51:44.190961+11:00",
+          "fetcher_identity": "ctb-reference-data"
+        },
+        {
+          "records": 6091,
+          "first_capture": "2026-10-06T12:11:45.234165+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:40:46.258813+11:00",
+          "fetcher_identity": "ctb-revenue"
+        },
+        {
+          "records": 3531,
+          "first_capture": "2026-10-28T04:01:52.564475+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:40:46.268337+11:00",
+          "fetcher_identity": "ctb-sale-items-request"
+        },
+        {
+          "records": 256,
+          "first_capture": "2026-10-08T15:46:48.838389+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:41:31.112855+11:00",
+          "fetcher_identity": "ctb-sale-recipe-links"
+        },
+        {
+          "records": 3107,
+          "first_capture": "2026-10-08T22:09:00.725728+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T05:00:27.737099+11:00",
+          "fetcher_identity": "ctb-sftp"
+        },
+        {
+          "records": 55,
+          "first_capture": "2026-10-12T16:01:10.83099+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:51:43.582314+11:00",
+          "fetcher_identity": "ctb-statements"
+        },
+        {
+          "records": 191,
+          "first_capture": "2026-10-12T16:01:03.486713+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:51:43.021366+11:00",
+          "fetcher_identity": "ctb-stock-orders"
+        },
+        {
+          "records": 385,
+          "first_capture": "2026-10-12T16:00:50.321257+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:41:52.316995+11:00",
+          "fetcher_identity": "ctb-stocks"
+        },
+        {
+          "records": 2603,
+          "first_capture": "2026-10-12T18:02:14.889632+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:50:52.798149+11:00",
+          "fetcher_identity": "ctb-stocktake-detail"
+        },
+        {
+          "records": 55,
+          "first_capture": "2026-10-12T16:00:56.457918+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:41:53.299187+11:00",
+          "fetcher_identity": "ctb-stocktakes"
+        },
+        {
+          "records": 55,
+          "first_capture": "2026-10-12T16:00:55.725072+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:41:52.51604+11:00",
+          "fetcher_identity": "ctb-suppliers"
+        },
+        {
+          "records": 66,
+          "first_capture": "2026-10-12T16:00:57.246497+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:50:55.436219+11:00",
+          "fetcher_identity": "ctb-wastage"
+        },
+        {
+          "records": 2699,
+          "first_capture": "2026-10-12T21:43:41.704248+11:00",
+          "source_system": "CTB",
+          "latest_capture": "2026-12-02T04:51:26.447717+11:00",
+          "fetcher_identity": "ctb-wastage-detail"
+        },
+        {
+          "records": 43,
+          "first_capture": "2026-10-13T19:24:50.695615+11:00",
+          "source_system": "OPENTABLE",
+          "latest_capture": "2026-11-12T21:33:47.594689+11:00",
+          "fetcher_identity": "opentable-menu-items"
+        },
+        {
+          "records": 2,
+          "first_capture": "2026-10-13T19:25:37.006534+11:00",
+          "source_system": "OPENTABLE",
+          "latest_capture": "2026-11-12T21:33:50.278187+11:00",
+          "fetcher_identity": "opentable-menus"
+        },
+        {
+          "records": 286,
+          "first_capture": "2026-10-13T18:28:44.050111+11:00",
+          "source_system": "OPENTABLE",
+          "latest_capture": "2026-12-02T12:55:09.767859+11:00",
+          "fetcher_identity": "opentable-reservations"
+        },
+        {
+          "records": 64,
+          "first_capture": "2026-10-13T19:23:05.846416+11:00",
+          "source_system": "OPENTABLE",
+          "latest_capture": "2026-12-02T12:55:21.010284+11:00",
+          "fetcher_identity": "opentable-reviews"
+        },
+        {
+          "records": 144,
+          "first_capture": "2026-11-26T17:43:18.535804+11:00",
+          "source_system": "TANDA",
+          "latest_capture": "2026-12-02T12:15:01.21943+11:00",
+          "fetcher_identity": "tanda-departments"
+        },
+        {
+          "records": 144,
+          "first_capture": "2026-11-26T17:43:25.320223+11:00",
+          "source_system": "TANDA",
+          "latest_capture": "2026-12-02T12:15:08.111716+11:00",
+          "fetcher_identity": "tanda-leave"
+        },
+        {
+          "records": 144,
+          "first_capture": "2026-11-26T17:43:17.965253+11:00",
+          "source_system": "TANDA",
+          "latest_capture": "2026-12-02T12:15:00.73497+11:00",
+          "fetcher_identity": "tanda-locations"
+        },
+        {
+          "records": 1208,
+          "first_capture": "2026-11-26T17:43:19.672577+11:00",
+          "source_system": "TANDA",
+          "latest_capture": "2026-12-02T12:15:07.604182+11:00",
+          "fetcher_identity": "tanda-schedules"
+        },
+        {
+          "records": 4320,
+          "first_capture": "2026-11-26T17:43:25.839898+11:00",
+          "source_system": "TANDA",
+          "latest_capture": "2026-12-02T12:15:28.919326+11:00",
+          "fetcher_identity": "tanda-timesheets"
+        },
+        {
+          "records": 144,
+          "first_capture": "2026-11-26T17:43:19.121877+11:00",
+          "source_system": "TANDA",
+          "latest_capture": "2026-12-02T12:15:01.89593+11:00",
+          "fetcher_identity": "tanda-users"
+        }
+      ],
+      "section": "retained"
+    },
+    {
+      "data": [
+        {
+          "deliveries": 144,
+          "fetcher_identity": "tanda-departments",
+          "last_requested_to": null,
+          "first_requested_from": null,
+          "last_timesheet_requested": null,
+          "first_timesheet_requested": null
+        },
+        {
+          "deliveries": 144,
+          "fetcher_identity": "tanda-leave",
+          "last_requested_to": "2026-12-16",
+          "first_requested_from": "2026-10-28",
+          "last_timesheet_requested": null,
+          "first_timesheet_requested": null
+        },
+        {
+          "deliveries": 144,
+          "fetcher_identity": "tanda-locations",
+          "last_requested_to": null,
+          "first_requested_from": null,
+          "last_timesheet_requested": null,
+          "first_timesheet_requested": null
+        },
+        {
+          "deliveries": 1208,
+          "fetcher_identity": "tanda-schedules",
+          "last_requested_to": "2026-12-16",
+          "first_requested_from": "2026-10-28",
+          "last_timesheet_requested": null,
+          "first_timesheet_requested": null
+        },
+        {
+          "deliveries": 4320,
+          "fetcher_identity": "tanda-timesheets",
+          "last_requested_to": null,
+          "first_requested_from": null,
+          "last_timesheet_requested": "2026-12-02",
+          "first_timesheet_requested": "2026-10-28"
+        },
+        {
+          "deliveries": 144,
+          "fetcher_identity": "tanda-users",
+          "last_requested_to": null,
+          "first_requested_from": null,
+          "last_timesheet_requested": null,
+          "first_timesheet_requested": null
+        }
+      ],
+      "section": "tanda_windows"
+    },
+    {
+      "data": [
+        {
+          "lines": 8084,
+          "headers": 1616,
+          "no_parent": 6367,
+          "no_supplier": 1221,
+          "historic_anomalies": 1,
+          "no_supplier_source": 1221
+        }
+      ],
+      "section": "invoice_linkage"
+    },
+    {
+      "data": [
+        {
+          "headers": 1616,
+          "from_csv": 1616,
+          "raw_deliveries": 47,
+          "unlinked_headers": 1221
+        }
+      ],
+      "section": "invoice_raw_coverage"
+    },
+    {
+      "data": [
+        {
+          "placeholders": 0,
+          "pre2000_headers": 1,
+          "unlinked_supplier": 1
+        }
+      ],
+      "section": "invoice_legacy_aggregate"
+    },
+    {
+      "data": [
+        {
+          "max": "2026-12-01",
+          "min": "2026-07-08",
+          "facts": 21003,
+          "missing_cost_fields": 0,
+          "zero_unit_nonzero_quantity": 8007,
+          "zero_total_nonzero_quantity": 8007
+        }
+      ],
+      "section": "costs"
+    },
+    {
+      "data": [
+        {
+          "max": "2026-12-16",
+          "min": "2026-11-23",
+          "facts": 426,
+          "measure": "ROSTER",
+          "zero_cost": 0,
+          "unknown_cost": 426,
+          "missing_endpoints": 0
+        },
+        {
+          "max": "2026-12-02",
+          "min": "2026-11-09",
+          "facts": 208,
+          "measure": "WORKED",
+          "zero_cost": 11,
+          "unknown_cost": 33,
+          "missing_endpoints": 33
+        }
+      ],
+      "section": "labour"
+    },
+    {
+      "data": [
+        {
+          "table_name": "canonical_receipt_evidence_batch"
+        },
+        {
+          "table_name": "user_account"
+        },
+        {
+          "table_name": "inventory_observation_receipt"
+        }
+      ],
+      "section": "first_use_schema"
+    },
+    {
+      "data": [
+        {
+          "shifts": 208,
+          "raw_zero_cost": 41,
+          "raw_missing_cost": 0,
+          "missing_endpoints": 33,
+          "with_additional_oncost": 167
+        }
+      ],
+      "section": "latest_tanda_raw"
+    },
+    {
+      "data": [
+        {
+          "no_header": 0,
+          "ambiguous_number": 0,
+          "unparented_lines": 6367,
+          "unique_number_candidate_only": 6367
+        }
+      ],
+      "section": "invoice_line_candidates"
+    },
+    {
+      "data": [
+        {
+          "records": 3354,
+          "fetcher_identity": "ctb-recipe-direct-stocks",
+          "explicit_capture_refs": 3354
+        },
+        {
+          "records": 3354,
+          "fetcher_identity": "ctb-recipe-usages",
+          "explicit_capture_refs": 3354
+        },
+        {
+          "records": 3354,
+          "fetcher_identity": "ctb-recipe-definition",
+          "explicit_capture_refs": 3354
+        }
+      ],
+      "section": "recipe_capture_scope"
+    },
+    {
+      "data": [
+        {
+          "retained_reference_types": 1,
+          "candidate_inception_field_text": 0
+        }
+      ],
+      "section": "reference_shape"
+    }
+  ]
+}

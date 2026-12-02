@@ -265,5 +265,12 @@
       "get_merchandise_history"
     ],
     "causal": false
+  },
+  {
+    "category": "source-qualified-products",
+    "question": "Rank Lightspeed products by signed units from 1 January to 31 December 2025, keeping returns and modifiers visible.",
+    "role": "owner",
+    "expectedTools": ["get_source_product_rankings"],
+    "causal": false
   }
 ]

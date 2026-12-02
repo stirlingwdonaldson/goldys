@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-02",
+  "environment": "disposable postgres:16-alpine; network none; 1 CPU; 256 MiB limit; no production data",
+  "synthetic_rows": 41762,
+  "synthetic_requested_refs": 1000,
+  "matched_rows": 99,
+  "prepared_plan_mode": "force_generic_plan",
+  "statement_timeout_seconds": 10,
+  "partial_unique_index": "(source_system, source_record_ref) WHERE superseded_at IS NULL",
+  "observations": [
+    {
+      "statistics": "cold",
+      "query": "nullable day OR refs",
+      "plan": "Bitmap Index Scan on source only; 41663 rows removed by filter",
+      "execution_ms": "1928.505"
+    },
+    {
+      "statistics": "cold",
+      "query": "exact source and refs",
+      "plan": "Bitmap Index Scan on source only; 41663 rows removed by filter",
+      "execution_ms": "1976.019"
+    },
+    {
+      "statistics": "ANALYZE populated synthetic table",
+      "query": "nullable day OR refs",
+      "plan": "Parallel Seq Scan; 13888 rows removed by filter per loop; 3 loops",
+      "execution_ms": "2695.247"
+    },
+    {
+      "statistics": "ANALYZE populated synthetic table",
+      "query": "exact source and refs",
+      "plan": "Index Scan using partial source/ref unique index",
+      "execution_ms": "4.248"
+    }
+  ],
+  "limitations": [
+    "Synthetic forced-generic plans identify query/statistics sensitivity, not an observed production plan or production runtime.",
+    "Automatic selection stayed custom in this synthetic six-execution probe; the failed JDBC query plan was not captured, so generic-plan selection is not established as its actual cause.",
+    "The failing Java preview was canceled by the JDBC transaction budget (SQLState57014 user request); no recovery mutation had begun.",
+    "Production statistics and deployed plan remain uninspected. Timeout remains a hold, not permission to run ANALYZE in production."
+  ],
+  "retained_probe_sql": "/tmp/goldys-lightspeed-plan-probe.sql",
+  "retained_explain_report": "/tmp/goldys-lightspeed-plan-probe-result.txt",
+  "automatic_plan_selection_probe": {
+    "statistics": "cold synthetic copy",
+    "executions": 6,
+    "generic_plans": 0,
+    "custom_plans": 6,
+    "execution_ms": [
+      "31.211",
+      "18.119",
+      "18.514",
+      "14.765",
+      "14.496",
+      "13.986"
+    ],
+    "report": "/tmp/goldys-lightspeed-auto-plan-probe-result.txt"
+  }
+}
