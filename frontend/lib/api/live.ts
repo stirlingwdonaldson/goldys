@@ -85,6 +85,7 @@ function dateRangeQuery(from?: string, to?: string): string {
 
 /** Real backend calls. The demo fixtures stay behind the `demo` flag; these hit the live endpoints. */
 export const liveApi: Api = {
+  getActualObservationReport: (from, to, options) => fetchApi<import("@/lib/actual-observation-report").ActualObservationReport>(`/api/reports/actual-observations?${new URLSearchParams({ from, to })}`, { signal: options?.signal }),
   getProductRankings: (selection, options) => {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(selection)) if (value !== null) params.set(key, String(value));

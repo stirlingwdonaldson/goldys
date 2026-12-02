@@ -1357,6 +1357,7 @@ export interface VenueSettings {
 }
 
 export interface Api extends WorkspaceApi {
+  getActualObservationReport(from: string, to: string, options?: { signal?: AbortSignal }): Promise<import("@/lib/actual-observation-report").ActualObservationReport>;
   getVenueSettings(options?: { signal?: AbortSignal }): Promise<VenueSettings>;
   saveVenueSettings(settings: VenueSettings): Promise<VenueSettings>;
   getReportingReviewQueue(domain: "SALES" | "SALES_BASIS" | "WASTAGE", from: string, to: string, page: number): Promise<ReportingReviewQueue>;

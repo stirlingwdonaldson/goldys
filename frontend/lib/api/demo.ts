@@ -1,3 +1,4 @@
+import { demoActualObservationReport } from "@/lib/actual-observation-report";
 import { dashboardSchema } from "./dashboard-schema";
 import { validateVenueSettings } from "./venue-settings";
 import { sourceIdentity } from "@/lib/sources";
@@ -1271,6 +1272,10 @@ let demoVenueSettings: VenueSettings = {
 };
 
 export const demoApi: Api = {
+  async getActualObservationReport(from, to) {
+    await delay(300);
+    return demoActualObservationReport(from, to);
+  },
   async getProductRankings(selection, options) {
     await delay(300);
     return demoSourceProductRankings(selection, options?.export);
