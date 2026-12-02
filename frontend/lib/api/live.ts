@@ -85,6 +85,12 @@ function dateRangeQuery(from?: string, to?: string): string {
 
 /** Real backend calls. The demo fixtures stay behind the `demo` flag; these hit the live endpoints. */
 export const liveApi: Api = {
+  getProductRankings: (selection, options) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(selection)) if (value !== null) params.set(key, String(value));
+    if (options?.export) params.set("export", "true");
+    return fetchApi<import("./types").SourceProductRanking>(`/api/dashboard/product-rankings?${params}`, { signal: options?.signal });
+  },
   getVenueSettings: (options) => fetchApi<VenueSettings>("/api/venue-settings", { signal: options?.signal }),
   saveVenueSettings: (settings) => fetchApi<VenueSettings>("/api/venue-settings", { method: "PUT", body: JSON.stringify(settings) }),
   ...workspaceLive,

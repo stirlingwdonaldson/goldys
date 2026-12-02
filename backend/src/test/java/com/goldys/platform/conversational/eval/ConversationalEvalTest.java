@@ -441,6 +441,7 @@ class ConversationalEvalTest {
             ToolId.COMPARE_METRIC_PERIODS,
             ToolId.RANK_DIMENSION,
             ToolId.GET_TOP_PRODUCTS,
+            ToolId.GET_SOURCE_PRODUCT_RANKINGS,
             ToolId.CREATE_DASHBOARD_DRAFT,
             ToolId.GET_RECONCILIATION_STATUS,
             ToolId.GET_RECIPE_COSTING,

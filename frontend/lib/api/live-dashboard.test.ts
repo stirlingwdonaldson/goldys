@@ -26,3 +26,14 @@ it("preserves sales trend provenance and zero versus unknown values", async () =
   }));
   expect(await liveApi.getSalesTrend("2026-10-01", "2026-10-02")).toEqual(result);
 });
+
+it("sends one explicit source/range/order/filter and preserves the all-page export snapshot",async()=>{
+  const selection: import("./types").ProductRankingSelection={source:"LIGHTSPEED",from:"2025-01-01",to:"2026-12-02",name:"100% parma",order:"SIGNED_UNITS",page:2,limit:20};
+  const result={selection,generatedAt:"2026-12-02T00:00:00Z",basis:"GROSS_REVENUE",items:[],matchingGroups:0,observedDays:0,allGroups:true,notices:["Partial history can change rank"]};
+  server.use(http.get("http://localhost:3000/api/dashboard/product-rankings",({request})=>{
+    const params=new URL(request.url).searchParams;
+    expect(Object.fromEntries(params)).toEqual({...Object.fromEntries(Object.entries(selection).map(([k,v])=>[k,String(v)])),export:"true"});
+    return HttpResponse.json(result);
+  }));
+  expect(await liveApi.getProductRankings(selection,{export:true})).toEqual(result);
+});

@@ -26,6 +26,7 @@ the code is held to.
 | `ToolId` | Purpose |
 |---|---|
 | `GET_SALES_BY_PERIOD` | Resolved daily sales over a range |
+| `GET_SOURCE_PRODUCT_RANKINGS` | Separate LIGHTSPEED/CTB historical rankings; bounded dates/name/page, revenue or signed units; one whole-population net/gross basis, qualified coverage |
 | `GET_MERCHANDISE_HISTORY` | Discover retained merchandise/product date bounds or rank Lightspeed merchandise over an explicit bounded range; source-qualified, not reconciled revenue |
 | `GET_TOP_PRODUCTS` | Ranked products by resolved amount |
 | `GET_RESERVATION_SUMMARY` | Bookings, covers, no-shows |
@@ -164,3 +165,25 @@ A ranking omission never establishes product absence. Results preserve variant/m
 names and categories separately. Observed quantities remain reportable with qualifications;
 unknown full-period totals do not erase known partial observations. No matches mean no
 matching retained evidence, not zero sales; matching days do not certify source completeness.
+
+### Source-qualified historical rankings
+
+`GET_SOURCE_PRODUCT_RANKINGS`, `/api/dashboard/product-rankings` and the dashboard historical
+product explorer share `SourceProductRankingQuery`. Source is mandatory; overlapping sources
+are never added. Inclusive ranges are limited to 3,661 days, literal name filters to 100
+characters and pages to 100 groups. Revenue uses net only when every selected observation
+supports tax (including sign/magnitude checks), otherwise the entire ranking uses gross.
+CTB net evidence comes from `resolved_product_ranking_basis` (V127): every constituent source fact must independently pass known site/amount/tax/units, sign and tax-magnitude checks before alias aggregation, and aggregate gross/units must match the selected resolved row. Invalid components cannot cancel into a supported aggregate. Existing classification/cost views are unchanged.
+Signed units are a separate order; returns/modifiers remain included as observed. Unknown
+operands remain unavailable. Ties use the source identity tuple in deterministic database order.
+Lightspeed groups site/product number/SKU/name/category; CTB retains its selected product/day
+name-alias grain, so native products sharing an alias remain indistinguishable. No permanent
+cross-source identity or cutover is inferred. Calendar presence is unverified population coverage,
+not completeness; partial observations can change rank. Classification/cost permissions are
+not extended and rankings do not supply food/department/actual-cost measures.
+
+Both REST and Ask require `sale-items.metrics` plus `reconciliation.sales` read permission.
+The explicit full-ranking export request reads all matching groups in one repeatable-read
+snapshot, includes its generation time/qualifications, and fails above 20,000 groups rather than
+truncating. The CSV records that fresh snapshot, including all pages and formula-safe source
+text. It may differ from an earlier on-screen page if ingestion has advanced.
