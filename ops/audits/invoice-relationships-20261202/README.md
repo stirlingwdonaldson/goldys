@@ -43,3 +43,5 @@ Production evidence currently shows 6,367 unparented lines with a unique current
 ## Coordinated execution
 
 All three PostgreSQL 16 rehearsal tests passed. The different-supplier legacy fixture uses a distinct enduring logical UUID, preserving the real distinction from the incoming scoped identity; two retries hold without changing histories. This is fixture-level relationship safety, not acceptance or repair of the production orphan population.
+
+The final eight-test preview integration suite passed on PostgreSQL 16, including reordered heterogeneous holds, complete decision digests, subset retention, repeated-occurrence ambiguity and null-versus-zero quantity. The shared mapper extraction also passed existing CSV and supplier-identity regressions in the broader focused run. Full-suite results are recorded in the programme handoff.
