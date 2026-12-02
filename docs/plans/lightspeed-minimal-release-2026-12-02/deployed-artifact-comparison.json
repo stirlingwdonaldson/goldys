@@ -1,0 +1,9 @@
+{
+  "local_jar_sha256": "d97417221b25870f44702764914d82117c9e9a31e0e28ce062508966f08a9a40",
+  "deployed_jar_sha256": "d97417221b25870f44702764914d82117c9e9a31e0e28ce062508966f08a9a40",
+  "entries": 1750,
+  "entry_byte_differences": [],
+  "local_only": [],
+  "deployed_only": [],
+  "library_entries": 133
+}

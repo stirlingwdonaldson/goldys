@@ -1,10 +1,80 @@
 # Recovery-specific backup readiness — Lightspeed MISSING only
 
-Assessment date: 2 December 2026. This review reads committed documentation and code
-only. It does not establish the VM's currently installed backup configuration or the
-existence, freshness or recoverability of a backup. No environment/credential files,
-private backup contents, production tools, database, source system or services were
-accessed. No backup, restore or recovery operation was performed.
+Assessment updated: 2 December 2026. Initial work read committed documentation/code;
+later user authorization covered a recovery-specific checkpoint and isolated restore.
+This independent reviewer then inspected the coordinator's scripts, authorized
+schema-only diff, retained aggregate controls/results and public packet. No direct
+production calls, environment/credential reads, dump/payload reads, source retrieval
+or backup/restore execution were performed by this reviewer. The coordinator owns
+execution. The final evidence below supersedes earlier unproven-readiness statements
+only within its explicitly verified scope.
+
+## Final evidence assessment
+
+**The specific checkpoint passed isolated data/schema restore validation.** This
+closes the absence of a demonstrated restore for that artifact; it does not
+establish a scheduled backup service, full application recovery or permission to
+apply Lightspeed history or restore production.
+
+The [aggregate restore result](isolated-restore-summary.json),
+[preparation update](recovery-preparation-update.md) and
+[approval packet](missing-only-approval-packet.json) agree with the retained private
+capture/control/result records:
+
+- Exported `REPEATABLE READ READ ONLY` snapshot:
+  `2026-12-02T07:21:41.936414+00:00` (18:21:41 Melbourne).
+- Dump: 1,467,606,117 bytes; SHA-256
+  `b8e2ce4d7bcc55d5c3422a2b963ce58ca5b553457ac554e734c70632068bf0eb`.
+  Retained same-snapshot controls hash:
+  `2d146d005f48cadc4d906487283f26c9f6ef4a5a75d33819975a704116b7d05e`.
+- The retained private result's SHA-256 matches the published summary, every
+  published result field matches, and both retained final verifier scripts match
+  their published hashes. No heavy rerun or dump reread was needed for this review.
+- All 115 control records reconcile: counts for 97 base tables, 14 selected
+  full-row multiset digests (raw metadata excludes bytes), three schema-control
+  groups and one raw-category group. The only control normalization is the fifteen
+  independently reviewed literal-array constraint coercions. All 207 captured
+  constraints are validated. This is not a full-content digest of every table.
+- Complete emitted schema SQL matches after only the sixteen reviewed named
+  literal-array rewrites and the separate three exact refresh statements, as
+  described below. Ownership/ACL restoration is explicitly excluded.
+- Every one of the 76,686 restored raw records had its payload SHA-256 and byte
+  length recomputed: zero mismatches. Checked sale→raw and raw→ingestion-run
+  orphan counts are zero. Exactly one named append-only guard is enabled for
+  normal sessions and its schema matches the checkpoint.
+- All three named restored materialized views are populated and equal their
+  defining queries as multisets, with zero extra/missing rows in both directions.
+  This proves those restored derivations; no application projection rebuild was
+  run or inferred.
+- All thirteen retained-original membership scope hashes/counts match the
+  restored checkpoint and approval packet: 369,517 provisional absent identities
+  and 41,743 retained identities. These remain proposed membership, not
+  authenticated server previews or an approved insertion population.
+
+The exact existing PostgreSQL image, network-none target and resource limits are
+recorded in the result; the coordinator observed the disposable container stopped
+after validation. This reviewer checked retained evidence, not live container
+state. Database encoding/locale/provider/version metadata matches a separately
+timed production metadata observation. Sequence counter values are retained by
+`pg_dump` but are nontransactional and were not asserted as same-snapshot controls.
+
+Capture elapsed 413.23 seconds. Resumed validation elapsed 856.13 seconds. The
+original restore timer was not persisted before verification stopped, so restore
+duration remains null; neither duration establishes an end-to-end RTO. Failed
+attempts and the original schema diff remain retained rather than ignored.
+
+Material limitations remain: no application boot, authenticated HTTP smoke,
+application projection rebuild, production owner/ACL replacement, off-VM copy,
+accepted retention/ownership policy, numeric RPO/RTO or acceptable checkpoint age.
+There were zero new-format recovery receipts; strict receipt-graph verification
+was therefore not exercised and must cover future receipts after any separately
+authorized execution. Legitimate post-snapshot writes are outside this checkpoint.
+The packet correctly retains missing-only apply/compensation authorization and
+all thirteen approved preview digests as null. Fresh previews, runtime limits,
+external controls and explicit operation approval remain separate holds.
+
+The sections below preserve the initial assessment and subsequent script review
+so the basis and limits of this result remain inspectable.
 
 ## Existing documented arrangements
 
@@ -50,7 +120,12 @@ discovery but are not authoritative commit receipts. No browser cookies/session
 profile or credentials belong in the review packet. Broader whole-service storage
 recovery is outside this missing-only validation.
 
-## Smallest proposed validation — separate authorization required
+## Initial proposed validation
+
+The initial proposal below preceded the user's later authorization of a
+recovery-specific backup and isolated restore. The online design review at the
+end records that narrower implementation boundary; production restore, recovery,
+deployment and source retrieval remain outside it.
 
 1. **Inventory the existing arrangement first.** Name the responsible operator,
    actual backup mechanism/path, latest successful checkpoint's capture/start/end
@@ -157,3 +232,208 @@ Skipped/not checked: live backup installation/status/artifacts, backup contents,
 production reads or previews, backup creation, restoration, source retrieval,
 compensation, heavy tests and infrastructure changes. Material risk: no current
 recoverable checkpoint or approved loss/time objective has been proven here.
+
+## Online snapshot design review — updated authorization
+
+The user subsequently authorized a recovery-specific backup and isolated restore
+validation. This reviewer still performs no production/tool operation; the
+coordinator owns execution and its evidence. An online, single-database logical
+dump is suitable for a recovery checkpoint without stopping application writers.
+It does not include cluster roles or post-snapshot writes. PostgreSQL 16 documents
+[online dumps and `--snapshot`](https://www.postgresql.org/docs/16/app-pgdump.html),
+[snapshot lifetime](https://www.postgresql.org/docs/16/functions-admin.html#FUNCTIONS-SNAPSHOT-SYNCHRONIZATION)
+and [snapshot-import ordering](https://www.postgresql.org/docs/16/sql-set-transaction.html).
+
+Necessary script checks before execution:
+
+- Pin production access to the already established local-socket database/user,
+  explicit database `goldys`, user `goldys`, and no-password/noninteractive mode.
+  Use `psql -X -v ON_ERROR_STOP=1`; never read/source credentials or interpolate
+  user-controlled SQL. Every production session must force
+  `default_transaction_read_only=on` and use read-only transactions. Pin UTC,
+  DateStyle/IntervalStyle and float formatting for deterministic digests.
+- Start a long-lived `REPEATABLE READ READ ONLY` exporter, emit the snapshot ID
+  and capture metadata, and keep its input/session open through dump and controls.
+  Validate the returned snapshot identifier before SQL/shell use. Import it in
+  every control transaction before its first query. End exporter with `ROLLBACK`
+  in a `finally` path on success, exception, timeout or interruption. Its finite
+  idle-in-transaction timeout must exceed the total allowed capture duration;
+  reusing the ordinary audit helper's 15-second idle limit would lose the export.
+- Use a full, serial custom-format dump, with no table/schema exclusions or
+  `--no-sync`; cap initial lock acquisition with `--lock-wait-timeout=1s` and total
+  elapsed capture time externally. Do not assume `PGOPTIONS statement_timeout`
+  alone bounds `pg_dump`, which establishes its own session settings. Verify the
+  timeout mechanism terminates the actual database client/session, not merely
+  a local Docker CLI process. Do not increase failed bounds silently.
+- Create a new non-symlink private directory on approved real disk, mode `0700`
+  and umask `077`, under `/srv/ai/projects/goldys`; reject existing targets and
+  tmpfs. Check space for dump, restored data/indexes/WAL and retained evidence
+  plus a production reserve before beginning and while running. Keep stderr,
+  SQL outputs and archive listings private. Fsync/hash the completed dump and
+  preserve its exact snapshot metadata; a truncated `.partial` must never be
+  labelled a successful checkpoint.
+- Restore to a uniquely named, prechecked disposable PostgreSQL 16 container
+  using the already present immutable image ID. Use `--network none`, no ports,
+  no production volume or Docker socket, no production env, an explicit new
+  private bind target, finite memory/CPU/PID/log limits and a total restore
+  deadline. Use only local bootstrap credentials/trust inside that isolated
+  target. No application boot, provider/network work or production Compose is
+  needed for this first validation. Stop only this exact rehearsal container
+  when finished; preserve artifact/evidence and do not remove production data.
+- Restore with `--exit-on-error`, no `--clean` or trigger/constraint suppression.
+  An isolated `--no-owner --no-acl` restore is acceptable for content verification
+  only when clearly labelled: it does not prove restoration of production role
+  ownership, access grants or login policy. Retain those definitions in the dump;
+  record prerequisites rather than copying cluster password/role secrets.
+
+Illustrative command shapes for the coordinator's reviewed script, **not commands
+executed by this reviewer**; `PROD_CLIENT` means the already approved socket-only
+client wrapper and `SNAPSHOT` is a validated exporter response, not arbitrary text:
+
+```sql
+BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SELECT pg_export_snapshot();
+-- Keep this exporter transaction open; ROLLBACK after all consumers complete.
+```
+
+```text
+PROD_CLIENT pg_dump -w -U goldys -d goldys -Fc --snapshot=SNAPSHOT --lock-wait-timeout=1s
+```
+
+```sql
+BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SET TRANSACTION SNAPSHOT 'VALIDATED_SNAPSHOT';
+-- Capture asserted read-only/isolation/time/schema metadata and bounded controls.
+ROLLBACK;
+```
+
+```text
+ISOLATED_CLIENT pg_restore -w -U postgres -d goldys --exit-on-error --no-owner --no-acl DATABASE_DUMP
+```
+
+Control/validation acceptance:
+
+1. Exact schema/Flyway migration definitions and checksums, normal enabled raw
+   mutation triggers, valid indexes and constraint state must match the intended
+   checkpoint; unexpected invalid constraints or disabled triggers hold validation.
+   Include full canonical keys and complete current/history row digests, not only
+   counts, and include rows with absent values and superseded facts.
+2. Capture raw identity/source/fetcher/length/hash/run metadata and ingestion
+   lineage consistently; verify byte length/hash for the defined bounded live
+   population and the restored evidence. Hash bytes without converting entire
+   raw rows to JSON. If complete live payload verification exceeds the agreed
+   bound, report the precise checked scope; do not label a sample a full-ledger
+   integrity check. Chunk/deterministically order digest controls rather than
+   accumulating whole-table payloads or an unbounded `string_agg` in memory.
+3. Verify operation/CSV/receipt and before/after memberships, all matching plans
+   including interrupted/partial operations, and no orphan/duplicate identities.
+   Record an explicitly empty recovery-receipt population if this checkpoint
+   predates the first operation; it cannot validate future committed receipts.
+4. Compare resolved tables/views and affected daily/product/payment controls to
+   canonical truth at the checkpoint. Materialized views may be refreshed during
+   restore, so asynchronous live lag can yield different materialized contents:
+   distinguish that recomputation from canonical-data corruption. Sequence values
+   are not governed by the same MVCC snapshot; record rather than falsely require
+   exact sequence-value agreement across concurrent captures.
+5. Record actual capture/restore/control timing, dump size/hash, target image and
+   resource limits, failed/unchecked checks, and exact post-snapshot loss boundary.
+   Do not infer off-VM protection, acceptable RPO/RTO or production-restore approval
+   from one successful local rehearsal.
+
+Suggested starting bounds for coordinator review: one serial dump, no parallel
+control queries, one-second production lock acquisition, at most 30 seconds per
+control statement, finite 15-minute capture ceiling, `work_mem=16MB` and
+`max_parallel_workers_per_gather=0` for controls; isolated restore at most two CPUs
+and a finite memory cap chosen from measured free resources. These are conservative
+review inputs, not measurements or permission to consume unavailable capacity.
+Holding the export delays vacuum cleanup, and dump locks can queue DDL; stop on
+resource pressure, timeouts, writer/DDL impact or unexpected workload.
+
+The production user-visible application may remain online. Online dumping uses
+transient read-only sessions/locks and resources; “no production change” here means
+no data/configuration/service mutation, not zero operational load.
+
+### Exact script review
+
+The coordinator supplied temporary `capture.py` and `restore.py` scripts under
+`/tmp/goldys-recovery-validation-20261202`; this reviewer read them without
+execution. Capture revisions addressed remote control-query timeouts (the timeout
+must wrap in-container `psql`), explicit Unix socket/no-password selection and
+host-file durability. The coordinator reported that the first capture stopped
+before `pg_dump` when multiline composite `json_agg` output broke the line-oriented
+parser; the exporter rolled back and no checkpoint was accepted. Use single-line
+JSONB output and a new destination; retain the failed attempt.
+
+The reviewed restore script pins an existing immutable PostgreSQL image, a new
+bind directory/container, network isolation, two-GiB memory/one-CPU limits,
+no ownership/ACL replacement, and no application boot. Before execution/acceptance,
+the reviewer identified these narrow corrections:
+
+- Monitor free disk throughout restore/validation and stop only the new target
+  before violating an explicit production reserve; a starting ten-GiB check does
+  not cap restored data/index/WAL growth on the shared filesystem.
+- Point both scripts to the successful unique capture and use JSONB output for
+  composite control results consistently.
+- If the checkpoint has no new recovery receipts, assert that count is zero and
+  label receipt-graph verification not exercised. A nonzero category count needs
+  strict binding checks; counting categories is not graph verification.
+- Require the named `raw_record_append_only` trigger enabled for normal sessions
+  (not only replicas), with its expected UPDATE/DELETE guard, or prove its
+  rejection behavior on the isolated target.
+
+The restore script parsed successfully in a static Python AST check. This review
+subsequently confirmed all four revisions in the exact script: the `0725` target,
+JSONB results, a two-second monitor stopping only the new container below a six-GiB
+free-space reserve, the exact named guard enabled `O`/`A`, and a required zero
+new-format receipt count with explicit graph-not-exercised qualification. No
+remaining execution blocker was identified for that isolated restore. This does
+not attest that it was executed, that a checkpoint exists or that a restore
+passed; coordinator-owned observed evidence must supply those results. Schema
+column/constraint/trigger parity is a qualified structural check; broader
+object-definition/owner/ACL equivalence is not inferred.
+
+### Independent review of restored-schema differences
+
+The coordinator subsequently reported a completed `pg_restore` (exit zero) and
+then a failed schema-extraction invocation missing `--file=-`; the target stopped
+in `finally`. A resumed validation fixed that invocation and preserved failed
+outputs. Exact schema comparison then correctly held on deparser differences.
+At the coordinator's explicit request this reviewer read only the schema-only
+private diff, with no table data or backup contents.
+
+The entire diff consisted of fifteen named CHECK definitions and the
+`workspace_one_active_job` partial unique-index predicate distributing an
+unlimited `character varying[]`→`text[]` cast over the same uppercase/underscore
+nonnull literal elements, in the same order; plus exactly these three archive
+refresh statements absent from target `pg_dump --schema-only` output:
+
+```sql
+REFRESH MATERIALIZED VIEW public.resolved_receipt_mapping_claim;
+REFRESH MATERIALIZED VIEW public.resolved_receipt_mapping;
+REFRESH MATERIALIZED VIEW public.resolved_sale_transaction;
+```
+
+The literal-array forms are equivalent: PostgreSQL documents `text`/`varchar`
+[binary compatibility](https://www.postgresql.org/docs/16/typeconv-func.html).
+A local self-check, without database access, used this strict source-form regex:
+
+```text
+\(ARRAY\[((?:'[A-Z_]+'::character varying)(?:, '[A-Z_]+'::character varying)*)\]\)::text\[\]
+```
+
+Wrapping each captured literal term as `(term)::text` matched all sixteen actual
+target lines exactly; removing only the three exact refresh lines left zero
+residual diff. Acceptance must whitelist the reviewed named objects, require the
+exact sixteen schema rewrites/fifteen constraint-control rewrites, preserve all
+other text and retain raw SQL/control JSON/failing diff. Generic cast/parenthesis
+stripping would be inappropriate.
+
+The three refresh lines may be handled separately only with explicit evidence
+that those exact restored materialized views are populated and equal their
+defining SELECT results (`EXCEPT ALL` in both directions, isolated read-only
+bounded statements, in dependency order). This comparison must use restored
+canonical truth, not assume live asynchronous projections had no lag.
+[PostgreSQL's catalog](https://www.postgresql.org/docs/16/catalog-pg-class.html)
+identifies populated materialized views with `relispopulated`. This reviewer has
+not executed or observed those comparisons; no final restore acceptance is
+inferred from the equivalence review alone.

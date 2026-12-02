@@ -3,6 +3,8 @@
 **EXECUTION NOT AUTHORIZED. Read-only evidence is authorized; no apply, source retrieval or authenticated production preview has been performed.**
 
 Fresh production baseline and resource findings supersede the earlier preparation status below: see [fresh findings](fresh-read-only-findings.md), [aggregate baseline](fresh-baseline-summary.json), [independent evidence review](fresh-evidence-review.md) and [backup assessment](backup-readiness-review.md).
+The [latest preparation update](recovery-preparation-update.md) records the merged software, authorized checkpoint/restore work and remaining holds.
+
 This proposal is separate from [software publication](software-release.md). It permits no
 financial corrections, automatic mode transition, Tanda rollout or waste/invoice/stock repair.
 

@@ -1,0 +1,160 @@
+{
+  "status": "RESTORED_CONTROLS_MATCH",
+  "snapshot": {
+    "at": "2026-12-02T07:21:41.936414+00:00",
+    "snapshot": "0000000D-000A0B64-1",
+    "isolation": "repeatable read",
+    "read_only": "on",
+    "default_read_only": "on"
+  },
+  "dump_sha256": "b8e2ce4d7bcc55d5c3422a2b963ce58ca5b553457ac554e734c70632068bf0eb",
+  "dump_bytes": 1467606117,
+  "restore_seconds_estimated_from_artifact_timestamps": null,
+  "resumed_validation_seconds": 856.13,
+  "database_locale": {
+    "encoding": 6,
+    "datcollate": "en_US.utf8",
+    "datctype": "en_US.utf8",
+    "datlocprovider": "c",
+    "daticulocale": null,
+    "datcollversion": "2.41"
+  },
+  "schema_equivalent_after_reviewed_cast_and_refresh_normalization": true,
+  "reviewed_cast_rewrites": 16,
+  "materialized_view_checks": [
+    {
+      "view": "resolved_receipt_mapping_claim",
+      "populated": true,
+      "extra": 0,
+      "missing": 0
+    },
+    {
+      "view": "resolved_receipt_mapping",
+      "populated": true,
+      "extra": 0,
+      "missing": 0
+    },
+    {
+      "view": "resolved_sale_transaction",
+      "populated": true,
+      "extra": 0,
+      "missing": 0
+    }
+  ],
+  "control_records": 115,
+  "all_raw_records_checked": 76686,
+  "bad_raw_hashes": 0,
+  "bad_raw_lengths": 0,
+  "relations": [
+    {
+      "orphan_sale_raw": 0
+    },
+    {
+      "orphan_raw_run": 0
+    },
+    {
+      "raw_guard_count": 1,
+      "disabled_raw_guards": 0
+    },
+    {
+      "new_recovery_evidence": 0
+    }
+  ],
+  "checkpoint_original_identity_controls": [
+    {
+      "scope": "2023-12-31",
+      "missing": 4,
+      "retained": 0,
+      "identity_set_sha256": "037ae512eecb65b29f9162a2d17631b538c692ec4e8ebcb55cdbb9c492b4dc09"
+    },
+    {
+      "scope": "2025-01",
+      "missing": 29481,
+      "retained": 2595,
+      "identity_set_sha256": "0cb4e6673b957e27b14356058daacad6760f18134bbbef8504141c258cf0248b"
+    },
+    {
+      "scope": "2025-02",
+      "missing": 27579,
+      "retained": 2214,
+      "identity_set_sha256": "3f36c71ac857d78f56cfb147d2fa740786ffe1c90a97f4422b1b03efdfcc5674"
+    },
+    {
+      "scope": "2025-03",
+      "missing": 30163,
+      "retained": 2609,
+      "identity_set_sha256": "863c773e161e631ffb34e6fd2bdfbf6c8b99ee3ebed916012608615f2e84a80d"
+    },
+    {
+      "scope": "2025-04",
+      "missing": 26734,
+      "retained": 2625,
+      "identity_set_sha256": "5f54205655a9ac1a1c89715468995474385c2e7cd816ee46f536055f029f73d1"
+    },
+    {
+      "scope": "2025-05",
+      "missing": 33189,
+      "retained": 3087,
+      "identity_set_sha256": "9bb561ea681b833fea4d452c84e9877b3833a61958aeeb5c673baf032b41daf5"
+    },
+    {
+      "scope": "2025-06",
+      "missing": 28575,
+      "retained": 2756,
+      "identity_set_sha256": "9a1cfacdecb56b789905e526c494398cf730693919890f760321e353fa945afb"
+    },
+    {
+      "scope": "2025-07",
+      "missing": 27299,
+      "retained": 4062,
+      "identity_set_sha256": "08dcf6655865e872c0d3e4b5115c9f3c6dd4c17ebe7d02be22e53c1235300ab2"
+    },
+    {
+      "scope": "2025-08",
+      "missing": 31874,
+      "retained": 3932,
+      "identity_set_sha256": "c2f12d16741b731d95a19004448fbc6cc415c182b4190681fc150f2f001e0aa6"
+    },
+    {
+      "scope": "2025-09",
+      "missing": 30369,
+      "retained": 2596,
+      "identity_set_sha256": "d9b3af2393b6e074b8db5f411dda23f01c29893c6ac2fa02f17d29a066856661"
+    },
+    {
+      "scope": "2025-10",
+      "missing": 33280,
+      "retained": 2882,
+      "identity_set_sha256": "638a1dd8e5ce3a50efbfac48e5b12ad119b13078f084d213b4ae189adc448513"
+    },
+    {
+      "scope": "2025-11",
+      "missing": 32821,
+      "retained": 7037,
+      "identity_set_sha256": "7932eee06ae2e3e6cf762c95ee7bbf4918b06a07d6e25804581f15edb76c58a0"
+    },
+    {
+      "scope": "2025-12",
+      "missing": 38149,
+      "retained": 5348,
+      "identity_set_sha256": "66dab52b6161a5ff858366ab0bc3e76ebf0299a06fada6d096d232787936a4dd"
+    }
+  ],
+  "container": "goldys-lightspeed-restore-20261202-0725",
+  "image": "sha256:a3b7f434b2dc57ce85a67e171163eb8ab1a1ebcb39d27484661f26b1dfbe30d6",
+  "network": "none",
+  "memory_limit_bytes": 2147483648,
+  "cpus": 1,
+  "limitations": [
+    "No application boot, projection rebuild or authenticated HTTP smoke",
+    "Role owners/ACLs intentionally not restored; this is data/schema integrity validation, not full service restore",
+    "No off-VM copy or accepted RPO/RTO",
+    "Zero new-format recovery receipts: strict receipt graph verifier not exercised; future receipts require post-apply validation"
+  ],
+  "private_result_sha256": "4cf02e387d6f85c11326cb75620e709ebc780f4bb0395f5625d215ab17c61c60",
+  "final_verifier_hashes": {
+    "validate-restored-v2.py": "e11d2f37811349437ffc62ab7490a938c59d274923644724d07e502806b2a578",
+    "schema-normalization.py": "a92add9ed04c24aa08e4084086d6de035cd361baa68c8c01a2eaafb872a236a7"
+  },
+  "container_observed_stopped_after_validation": true
+}

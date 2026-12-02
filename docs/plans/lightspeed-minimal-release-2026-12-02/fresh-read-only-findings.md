@@ -1,5 +1,7 @@
 # Fresh read-only recovery findings — 2 December 2026
 
+This records the earlier read-only pass. The [subsequent preparation update](recovery-preparation-update.md) supersedes publication, deployed-artifact and backup/restore statuses where completed.
+
 Historical execution remains held. Read-only evidence was authorized by the current user request. No operator execution, authenticated browser distribution, manifest-apply, compensation, backup creation, restore, vendor retrieval or production data mutation occurred.
 
 ## Publication is separate
