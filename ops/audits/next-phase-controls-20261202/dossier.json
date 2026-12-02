@@ -1,0 +1,2598 @@
+{
+  "assessment_date": "2026-12-02",
+  "assessment_digest": "1767401ff41913e5fff18a014ac304c975fa716cbff28355c72909b2ecf7f040",
+  "coverage_cutoff": "2026-12-01",
+  "currency": "dated_committed_snapshots_only",
+  "current_feed": {
+    "assessment_day": "2026-12-02",
+    "cutoff": "2026-12-01",
+    "historical_hold_is_separate": true,
+    "state": "pending_completed_day_and_fresh_receipt_acceptance"
+  },
+  "dated_rehearsal": {
+    "baseline_sha256": "9a7c81efd5a815d18b33a8853f38057e444603010e949544dfedf20ee60fc8be",
+    "history_sha256": "34c6c89dafebe5703fa1f843330c0b85380be97da5d6a1ae9b54d2ee7b641eca",
+    "missing_identities": 369517,
+    "receipt_summary": {
+      "annual_2025": {
+        "gross": "6440790.38",
+        "quantity": "454317",
+        "tax": "583412.68"
+      },
+      "apply_calls_including_empty_retries": 231,
+      "baseline_sha256": "9a7c81efd5a815d18b33a8853f38057e444603010e949544dfedf20ee60fc8be",
+      "batch_receipts_count_asserted": 14792,
+      "bounded_apply_requests": 205,
+      "budgets_unchanged": true,
+      "canonical_versions": 411293,
+      "completed_file_modes": 26,
+      "corrected": 14,
+      "correction_requests": 13,
+      "current_identities": 411260,
+      "daily_projection_mismatches": 0,
+      "explicit_empty_retries": 26,
+      "financial_date_mismatches": 0,
+      "gradle_wall_duration": "14m 17s",
+      "history_sha256": "34c6c89dafebe5703fa1f843330c0b85380be97da5d6a1ae9b54d2ee7b641eca",
+      "inserted": 369517,
+      "manifest_sha256": "124423c8b6d47e88ba562c8b92c60eb669f8315e8f61393ee22d31c74eed6b7e",
+      "metadata_history_mismatches": 0,
+      "missing_requests": 192,
+      "policy": "lightspeed-receipt-rehearsal-20261202-v2",
+      "prior_versions_preserved": 19,
+      "qualifications": [
+        "Retained original population only; no lifetime source completeness certification.",
+        "Company association and independent monthly controls remain unresolved.",
+        "No production recovery, source access, live browser/server or request-limit certification."
+      ],
+      "query_plan_qualification": "Exact failed JDBC query plan was not captured. Narrow exact-reference query and disposable-fixture ANALYZE passed with original timeout budgets.",
+      "raw_provenance_verified": 369531,
+      "receipt_binding_verification": "First nonempty batch in each file/mode; receipt count asserted for every apply response.",
+      "retained_name_differences": 10,
+      "retained_original_current_rows": 41743,
+      "retry_fact_or_version_inserts": 0,
+      "source_parser_accepted": 411260,
+      "source_parser_held": 0,
+      "source_parser_rejected": 0,
+      "test_errors": 0,
+      "test_failures": 0,
+      "test_seconds": "845.933",
+      "test_sha256": "891586399a4cb90e484d65524559787fc2f48b0e9eea66e49c569af587c89bc0",
+      "test_skipped": 0,
+      "test_timestamp_utc": "2026-12-02T03:22:46.950Z"
+    },
+    "snapshot": {
+      "captured_at": "2026-12-02T13:15:02.905429+11:00",
+      "database_version": "PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "default_read_only": "on",
+      "isolation": "repeatable read",
+      "read_only": "on"
+    },
+    "source_rows": 411260
+  },
+  "files": [
+    {
+      "bytes": 484,
+      "canonical_month_observation": null,
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2023-12-31.csv",
+      "financial_correction_candidates_dated_manifest": 0,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "selected_day_population_unavailable_in_monthly_aggregate",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "a0f7754d108b726e88cb773de9979397f700dd74a3b5292ab619be7fd226ccc1",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "36.0",
+        "blank_product_number": 4,
+        "ex_tax": "32.73",
+        "file": "goldys-melbourne-sale-lines-2023-12-31.csv",
+        "first": "2023-12-31",
+        "last": "2023-12-31",
+        "negative_quantity_rows": 0,
+        "observed_days": 1,
+        "quantity": "4",
+        "rows": 4,
+        "sha256": "a0f7754d108b726e88cb773de9979397f700dd74a3b5292ab619be7fd226ccc1",
+        "sites": [
+          "96181"
+        ],
+        "tax": "3.27",
+        "zero_amount_rows": 2
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2023-12-31",
+        "2023-12-31"
+      ]
+    },
+    {
+      "bytes": 2251139,
+      "canonical_month_observation": {
+        "observed_days": 30,
+        "period": "2025-01",
+        "rows": 2595,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-01.csv",
+      "financial_correction_candidates_dated_manifest": 0,
+      "first_use": null,
+      "headline_absences_in_window": [
+        "2025-01-28"
+      ],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "3db16d4f507173bf2d0ed8efb234d3a2549b432fa5635da4cf6cfc727bb69d15",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [
+        "2025-01-28"
+      ],
+      "source_observation": {
+        "amount": "490278.19",
+        "blank_product_number": 32076,
+        "ex_tax": "445833.68",
+        "file": "goldys-melbourne-sale-lines-2025-01.csv",
+        "first": "2025-01-01",
+        "last": "2025-01-31",
+        "negative_quantity_rows": 49,
+        "observed_days": 30,
+        "quantity": "35154",
+        "rows": 32076,
+        "sha256": "3db16d4f507173bf2d0ed8efb234d3a2549b432fa5635da4cf6cfc727bb69d15",
+        "sites": [
+          "96181"
+        ],
+        "tax": "44444.51",
+        "zero_amount_rows": 1810
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-01-01",
+        "2025-01-31"
+      ]
+    },
+    {
+      "bytes": 2098539,
+      "canonical_month_observation": {
+        "observed_days": 28,
+        "period": "2025-02",
+        "rows": 2214,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-02.csv",
+      "financial_correction_candidates_dated_manifest": 0,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "29dd9634bdfde0e60e3732b34bec15ff726e41bdcc8de3530e0b0f097ccedfeb",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "433973.46",
+        "blank_product_number": 29793,
+        "ex_tax": "394644.81",
+        "file": "goldys-melbourne-sale-lines-2025-02.csv",
+        "first": "2025-02-01",
+        "last": "2025-02-28",
+        "negative_quantity_rows": 72,
+        "observed_days": 28,
+        "quantity": "31946.0",
+        "rows": 29793,
+        "sha256": "29dd9634bdfde0e60e3732b34bec15ff726e41bdcc8de3530e0b0f097ccedfeb",
+        "sites": [
+          "96181"
+        ],
+        "tax": "39328.65",
+        "zero_amount_rows": 1492
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-02-01",
+        "2025-02-28"
+      ]
+    },
+    {
+      "bytes": 2304499,
+      "canonical_month_observation": {
+        "observed_days": 31,
+        "period": "2025-03",
+        "rows": 2609,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-03.csv",
+      "financial_correction_candidates_dated_manifest": 0,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "4d114b92645b9ecb97fd923b6b752d1165943a3a09595783fda3fe14e0fd11d6",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "506152.26",
+        "blank_product_number": 32772,
+        "ex_tax": "460321.87",
+        "file": "goldys-melbourne-sale-lines-2025-03.csv",
+        "first": "2025-03-01",
+        "last": "2025-03-31",
+        "negative_quantity_rows": 69,
+        "observed_days": 31,
+        "quantity": "37352.5",
+        "rows": 32772,
+        "sha256": "4d114b92645b9ecb97fd923b6b752d1165943a3a09595783fda3fe14e0fd11d6",
+        "sites": [
+          "96181"
+        ],
+        "tax": "45830.39",
+        "zero_amount_rows": 1930
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-03-01",
+        "2025-03-31"
+      ]
+    },
+    {
+      "bytes": 2068655,
+      "canonical_month_observation": {
+        "observed_days": 30,
+        "period": "2025-04",
+        "rows": 2625,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-04.csv",
+      "financial_correction_candidates_dated_manifest": 0,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "9dba2c05848739468105d820da6d292758cf1bf9c6ddaf07cf1b5832ca853317",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "463563.71",
+        "blank_product_number": 29359,
+        "ex_tax": "421527.52",
+        "file": "goldys-melbourne-sale-lines-2025-04.csv",
+        "first": "2025-04-01",
+        "last": "2025-04-30",
+        "negative_quantity_rows": 65,
+        "observed_days": 30,
+        "quantity": "32138",
+        "rows": 29359,
+        "sha256": "9dba2c05848739468105d820da6d292758cf1bf9c6ddaf07cf1b5832ca853317",
+        "sites": [
+          "96181"
+        ],
+        "tax": "42036.19",
+        "zero_amount_rows": 1918
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-04-01",
+        "2025-04-30"
+      ]
+    },
+    {
+      "bytes": 2553754,
+      "canonical_month_observation": {
+        "observed_days": 31,
+        "period": "2025-05",
+        "rows": 3087,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-05.csv",
+      "financial_correction_candidates_dated_manifest": 4,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "0acb33d686b980255173d36068ae74c35e6adfe528c639bc1366f28b2e6cb5ed",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "569671.44",
+        "blank_product_number": 36276,
+        "ex_tax": "518004.81",
+        "file": "goldys-melbourne-sale-lines-2025-05.csv",
+        "first": "2025-05-01",
+        "last": "2025-05-31",
+        "negative_quantity_rows": 50,
+        "observed_days": 31,
+        "quantity": "40948.0",
+        "rows": 36276,
+        "sha256": "0acb33d686b980255173d36068ae74c35e6adfe528c639bc1366f28b2e6cb5ed",
+        "sites": [
+          "96181"
+        ],
+        "tax": "51666.63",
+        "zero_amount_rows": 2212
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-05-01",
+        "2025-05-31"
+      ]
+    },
+    {
+      "bytes": 2191160,
+      "canonical_month_observation": {
+        "observed_days": 30,
+        "period": "2025-06",
+        "rows": 2756,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-06.csv",
+      "financial_correction_candidates_dated_manifest": 0,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "76f2edf7a6f73163a09a69305187626e8b77149d9f9f51e9b7467529976b7c3b",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "488500.38",
+        "blank_product_number": 31331,
+        "ex_tax": "444185.44",
+        "file": "goldys-melbourne-sale-lines-2025-06.csv",
+        "first": "2025-06-01",
+        "last": "2025-06-30",
+        "negative_quantity_rows": 85,
+        "observed_days": 30,
+        "quantity": "34054",
+        "rows": 31331,
+        "sha256": "76f2edf7a6f73163a09a69305187626e8b77149d9f9f51e9b7467529976b7c3b",
+        "sites": [
+          "96181"
+        ],
+        "tax": "44314.94",
+        "zero_amount_rows": 1921
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-06-01",
+        "2025-06-30"
+      ]
+    },
+    {
+      "bytes": 2204746,
+      "canonical_month_observation": {
+        "observed_days": 31,
+        "period": "2025-07",
+        "rows": 4062,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-07.csv",
+      "financial_correction_candidates_dated_manifest": 1,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "5d7c961b871c8bb353793daf24411746a64fdc1fa0ded50230a42ea58d05d939",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "477452.25",
+        "blank_product_number": 31361,
+        "ex_tax": "434154.36",
+        "file": "goldys-melbourne-sale-lines-2025-07.csv",
+        "first": "2025-07-01",
+        "last": "2025-07-31",
+        "negative_quantity_rows": 35,
+        "observed_days": 31,
+        "quantity": "34384.5",
+        "rows": 31361,
+        "sha256": "5d7c961b871c8bb353793daf24411746a64fdc1fa0ded50230a42ea58d05d939",
+        "sites": [
+          "96181"
+        ],
+        "tax": "43297.89",
+        "zero_amount_rows": 1893
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-07-01",
+        "2025-07-31"
+      ]
+    },
+    {
+      "bytes": 2528457,
+      "canonical_month_observation": {
+        "observed_days": 31,
+        "period": "2025-08",
+        "rows": 3932,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-08.csv",
+      "financial_correction_candidates_dated_manifest": 3,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "1e519009aa3f5f970177378d8079ee39e4801e489ba64b4da886201142eac8c4",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "565812.66",
+        "blank_product_number": 35806,
+        "ex_tax": "514502.30",
+        "file": "goldys-melbourne-sale-lines-2025-08.csv",
+        "first": "2025-08-01",
+        "last": "2025-08-31",
+        "negative_quantity_rows": 40,
+        "observed_days": 31,
+        "quantity": "39136",
+        "rows": 35806,
+        "sha256": "1e519009aa3f5f970177378d8079ee39e4801e489ba64b4da886201142eac8c4",
+        "sites": [
+          "96181"
+        ],
+        "tax": "51310.36",
+        "zero_amount_rows": 1974
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-08-01",
+        "2025-08-31"
+      ]
+    },
+    {
+      "bytes": 2328187,
+      "canonical_month_observation": {
+        "observed_days": 30,
+        "period": "2025-09",
+        "rows": 2596,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-09.csv",
+      "financial_correction_candidates_dated_manifest": 2,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "fc6bfebb9d8f7440211f137d55346f5fd93c2e2043ae78652fb93da3b456abec",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "519611.51",
+        "blank_product_number": 32965,
+        "ex_tax": "472632.44",
+        "file": "goldys-melbourne-sale-lines-2025-09.csv",
+        "first": "2025-09-01",
+        "last": "2025-09-30",
+        "negative_quantity_rows": 51,
+        "observed_days": 30,
+        "quantity": "36778.0",
+        "rows": 32965,
+        "sha256": "fc6bfebb9d8f7440211f137d55346f5fd93c2e2043ae78652fb93da3b456abec",
+        "sites": [
+          "96181"
+        ],
+        "tax": "46979.07",
+        "zero_amount_rows": 1800
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-09-01",
+        "2025-09-30"
+      ]
+    },
+    {
+      "bytes": 2567048,
+      "canonical_month_observation": {
+        "observed_days": 31,
+        "period": "2025-10",
+        "rows": 2882,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-10.csv",
+      "financial_correction_candidates_dated_manifest": 3,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "23ee0c60a16acea6d03027deeb5162788e9bca40447ced3166fbe1f98ce4e2ac",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "559326.40",
+        "blank_product_number": 36162,
+        "ex_tax": "508751.57",
+        "file": "goldys-melbourne-sale-lines-2025-10.csv",
+        "first": "2025-10-01",
+        "last": "2025-10-31",
+        "negative_quantity_rows": 43,
+        "observed_days": 31,
+        "quantity": "39111.5",
+        "rows": 36162,
+        "sha256": "23ee0c60a16acea6d03027deeb5162788e9bca40447ced3166fbe1f98ce4e2ac",
+        "sites": [
+          "96181"
+        ],
+        "tax": "50574.83",
+        "zero_amount_rows": 2068
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-10-01",
+        "2025-10-31"
+      ]
+    },
+    {
+      "bytes": 2841348,
+      "canonical_month_observation": {
+        "observed_days": 30,
+        "period": "2025-11",
+        "rows": 7037,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-11.csv",
+      "financial_correction_candidates_dated_manifest": 0,
+      "first_use": null,
+      "headline_absences_in_window": [],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "888683cb807a74db1004247f100f39745022e704ccdde43b1d5840a69f087873",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [],
+      "source_observation": {
+        "amount": "646076.52",
+        "blank_product_number": 39858,
+        "ex_tax": "587622.31",
+        "file": "goldys-melbourne-sale-lines-2025-11.csv",
+        "first": "2025-11-01",
+        "last": "2025-11-30",
+        "negative_quantity_rows": 31,
+        "observed_days": 30,
+        "quantity": "44533.5",
+        "rows": 39858,
+        "sha256": "888683cb807a74db1004247f100f39745022e704ccdde43b1d5840a69f087873",
+        "sites": [
+          "96181"
+        ],
+        "tax": "58454.21",
+        "zero_amount_rows": 2129
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-11-01",
+        "2025-11-30"
+      ]
+    },
+    {
+      "bytes": 3104742,
+      "canonical_month_observation": {
+        "observed_days": 30,
+        "period": "2025-12",
+        "rows": 5348,
+        "source": "LIGHTSPEED"
+      },
+      "date_basis": "Australia/Melbourne source sale-closed calendar date; no inferred timestamp or trading-day reattribution",
+      "end_of_use": null,
+      "external_expected_population": null,
+      "file": "goldys-melbourne-sale-lines-2025-12.csv",
+      "financial_correction_candidates_dated_manifest": 1,
+      "first_use": null,
+      "headline_absences_in_window": [
+        "2025-12-25"
+      ],
+      "independent_window_controls": [],
+      "missing_evidence": [
+        "dated_account_company_site_association_or_explicit_96181_qualification_acceptance",
+        "dataset_first_use_and_end_of_use",
+        "independent_window_identity_population_and_signed_quantity_control",
+        "independent_comparable_window_net_tax_gross_and_adjustment_control",
+        "contemporary_closure_or_verified_empty_evidence_for_absent_dates"
+      ],
+      "population_state": "known_incomplete_2025_snapshot",
+      "same_input_controls": [
+        "manifest rows, signed quantity, gross, tax and derived net",
+        "retained-original checksum/control aggregate",
+        "parser/canonical/projection rehearsal parity"
+      ],
+      "selected_day_canonical_population": null,
+      "sha256": "6dabf7b212c2891f8318e938e617afc2995fe1a3669e0b57a9ca2dbca8269d0a",
+      "site": [
+        "96181"
+      ],
+      "source_absence_basis": "Reviewed historical recovery runbook; not closure evidence",
+      "source_absent_dates": [
+        "2025-12-25"
+      ],
+      "source_observation": {
+        "amount": "720371.60",
+        "blank_product_number": 43497,
+        "ex_tax": "655196.59",
+        "file": "goldys-melbourne-sale-lines-2025-12.csv",
+        "first": "2025-12-01",
+        "last": "2025-12-31",
+        "negative_quantity_rows": 66,
+        "observed_days": 30,
+        "quantity": "48781",
+        "rows": 43497,
+        "sha256": "6dabf7b212c2891f8318e938e617afc2995fe1a3669e0b57a9ca2dbca8269d0a",
+        "sites": [
+          "96181"
+        ],
+        "tax": "65175.01",
+        "zero_amount_rows": 1923
+      },
+      "state": "held_independent_controls_missing",
+      "window": [
+        "2025-12-01",
+        "2025-12-31"
+      ]
+    }
+  ],
+  "historical_inventory_validation": {
+    "reproduces_exactly": true
+  },
+  "input_hashes": {
+    "backend/src/main/resources/lightspeed-history-20261126.json": "124423c8b6d47e88ba562c8b92c60eb669f8315e8f61393ee22d31c74eed6b7e",
+    "docs/operations/lightspeed-history-recovery.md": "9a36295c9c12f55d9232ec6b0b58465375d542011404e6a36d6b1a10a1b98b0a",
+    "docs/plans/incomplete-data-2026-12-02/README.md": "bb5f018d8a0ca8353423b00f67c904ccd7831cea5d2d9112681261e1d2d8e37f",
+    "docs/plans/incomplete-data-2026-12-02/aggregate-snapshot.json": "cbb98e1d493bd243f5be79175a68201767b1edaf16355d93ee6b5132b1f4a31b",
+    "docs/plans/incomplete-data-2026-12-02/coverage-baseline.json": "13e48eb5db8c7c9135d1f3a326d5068f112f48f33bec4e9cb718d6740137ddb9",
+    "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql": "403644b6011642437ae6389cf7588188e60370da61f96e84d0f73dc543dbe548",
+    "docs/plans/incomplete-data-2026-12-02/focused-snapshot.json": "2e3b5832e93c51fb6b0df42b022b5d8166a81ead6284419071f11453f6882a57",
+    "docs/plans/incomplete-data-2026-12-02/source-feasibility-evidence.json": "ee273d25ae210065268cc3b5a4cb5a319b85551994ff5511ab44c47f9b06a8ca",
+    "docs/plans/incomplete-data-2026-12-02/stock-raw-comparison.json": "4f96b1a1405af8e61b7fbba65dc1dddea9b0c9587f4db08980c7ae3f46fd5018",
+    "ops/audits/ctb-retained-20261202/evidence.json": "208c427125c08ab078a03490dfe3c47f4845f3adffb5a2f955830b14a594b784",
+    "ops/audits/lifetime-coverage/evidence-lock.json": "2e86663b81822e1384df40070c7b9b0053ba466de1108eace3d938a79853f174",
+    "ops/audits/lifetime-coverage/inventory.py": "7973459ce23991861ffc0d1edbc3ce5201e79643aa96fc4ba68972f0338da1b9",
+    "ops/audits/lightspeed-rehearsal-20261202/baseline-summary.json": "b3ed0b547030328d5e2db8f1962eb0f3900239db1f2ec0912c0ed7d1e85e0bf6",
+    "ops/audits/lightspeed-rehearsal-20261202/receipt-rehearsal-summary.json": "8d26116f2426f8780e36f6ac43fb4ad8fb1e5c427079824557adb9287512049b",
+    "ops/recovery/lightspeed-history-20261126/README.md": "359ebe53a7338eef71e0047c6ea6d7637d162460eaa9f105095f464b72d51727"
+  },
+  "lifetime": {
+    "end_of_use": null,
+    "first_use": null,
+    "headline_absences": {
+      "closure_population_known": false,
+      "retained_dates": [
+        "2020-11-25",
+        "2020-12-01",
+        "2020-12-22",
+        "2020-12-23",
+        "2020-12-24",
+        "2020-12-25",
+        "2020-12-26",
+        "2020-12-27",
+        "2020-12-28",
+        "2020-12-29",
+        "2020-12-30",
+        "2020-12-31",
+        "2021-01-01",
+        "2021-01-02",
+        "2021-01-03",
+        "2021-01-04",
+        "2021-01-05",
+        "2021-02-08",
+        "2021-02-14",
+        "2021-03-08",
+        "2021-04-03",
+        "2021-04-04",
+        "2021-04-05",
+        "2021-05-24",
+        "2021-05-28",
+        "2021-05-29",
+        "2021-06-01",
+        "2021-06-02",
+        "2021-06-14",
+        "2021-07-21",
+        "2021-07-22",
+        "2021-07-24",
+        "2021-07-25",
+        "2021-07-26",
+        "2021-07-27",
+        "2021-08-07",
+        "2021-08-08",
+        "2021-08-10",
+        "2021-08-12",
+        "2021-08-16",
+        "2021-08-17",
+        "2021-08-19",
+        "2021-08-21",
+        "2021-08-22",
+        "2021-08-23",
+        "2021-08-24",
+        "2021-08-25",
+        "2021-08-26",
+        "2021-08-27",
+        "2021-08-28",
+        "2021-08-29",
+        "2021-08-30",
+        "2021-08-31",
+        "2021-09-01",
+        "2021-09-02",
+        "2021-09-03",
+        "2021-09-04",
+        "2021-09-05",
+        "2021-09-06",
+        "2021-09-07",
+        "2021-09-09",
+        "2021-09-10",
+        "2021-09-11",
+        "2021-09-12",
+        "2021-09-13",
+        "2021-09-15",
+        "2021-09-16",
+        "2021-09-17",
+        "2021-09-18",
+        "2021-09-19",
+        "2021-09-20",
+        "2021-09-21",
+        "2021-09-22",
+        "2021-09-23",
+        "2021-09-24",
+        "2021-09-25",
+        "2021-09-26",
+        "2021-09-27",
+        "2021-09-28",
+        "2021-09-29",
+        "2021-09-30",
+        "2021-10-01",
+        "2021-10-02",
+        "2021-10-03",
+        "2021-10-04",
+        "2021-10-06",
+        "2021-10-07",
+        "2021-10-08",
+        "2021-10-09",
+        "2021-10-10",
+        "2021-10-11",
+        "2021-10-12",
+        "2021-10-13",
+        "2021-10-14",
+        "2021-10-17",
+        "2021-10-18",
+        "2021-10-19",
+        "2021-10-20",
+        "2021-10-21",
+        "2021-10-25",
+        "2021-12-24",
+        "2021-12-25",
+        "2021-12-26",
+        "2021-12-27",
+        "2021-12-29",
+        "2021-12-30",
+        "2021-12-31",
+        "2022-01-01",
+        "2022-01-02",
+        "2022-01-03",
+        "2022-01-04",
+        "2022-01-05",
+        "2022-01-06",
+        "2022-01-07",
+        "2022-01-08",
+        "2022-01-09",
+        "2022-01-10",
+        "2022-01-11",
+        "2022-01-12",
+        "2022-01-13",
+        "2022-01-14",
+        "2022-01-15",
+        "2022-01-16",
+        "2022-01-17",
+        "2022-01-18",
+        "2022-01-31",
+        "2022-02-07",
+        "2022-02-21",
+        "2022-02-28",
+        "2022-03-14",
+        "2022-03-28",
+        "2022-04-04",
+        "2022-04-16",
+        "2022-04-17",
+        "2022-04-18",
+        "2022-04-25",
+        "2022-05-02",
+        "2022-05-09",
+        "2022-05-16",
+        "2022-05-23",
+        "2022-05-30",
+        "2022-06-27",
+        "2022-06-28",
+        "2022-06-29",
+        "2022-07-04",
+        "2022-07-18",
+        "2022-07-25",
+        "2022-08-01",
+        "2022-08-08",
+        "2022-08-15",
+        "2022-08-29",
+        "2022-09-05",
+        "2022-09-12",
+        "2022-09-19",
+        "2022-09-26",
+        "2022-10-10",
+        "2022-10-17",
+        "2022-10-24",
+        "2022-10-31",
+        "2022-11-07",
+        "2022-11-14",
+        "2022-11-21",
+        "2022-12-12",
+        "2022-12-25",
+        "2022-12-26",
+        "2022-12-27",
+        "2022-12-28",
+        "2022-12-29",
+        "2022-12-30",
+        "2022-12-31",
+        "2023-01-01",
+        "2023-01-02",
+        "2023-01-03",
+        "2023-01-04",
+        "2023-01-05",
+        "2023-01-06",
+        "2023-01-07",
+        "2023-01-08",
+        "2023-01-09",
+        "2023-01-10",
+        "2023-01-16",
+        "2023-01-30",
+        "2023-02-06",
+        "2023-02-13",
+        "2023-02-20",
+        "2023-02-27",
+        "2023-03-06",
+        "2023-03-13",
+        "2023-03-20",
+        "2023-03-27",
+        "2023-04-03",
+        "2023-04-10",
+        "2023-04-17",
+        "2023-05-01",
+        "2023-05-08",
+        "2023-05-22",
+        "2023-12-25",
+        "2024-02-05",
+        "2024-12-25",
+        "2025-01-28",
+        "2025-12-25",
+        "2026-01-27",
+        "2026-04-01",
+        "2026-06-15",
+        "2026-06-16",
+        "2026-06-17"
+      ],
+      "scope": [
+        {
+          "conflicts": 0,
+          "dates": 1994,
+          "max": "2026-12-01",
+          "min": "2020-11-23",
+          "null_net": 0
+        }
+      ],
+      "through_cutoff": [
+        "2020-11-25",
+        "2020-12-01",
+        "2020-12-22",
+        "2020-12-23",
+        "2020-12-24",
+        "2020-12-25",
+        "2020-12-26",
+        "2020-12-27",
+        "2020-12-28",
+        "2020-12-29",
+        "2020-12-30",
+        "2020-12-31",
+        "2021-01-01",
+        "2021-01-02",
+        "2021-01-03",
+        "2021-01-04",
+        "2021-01-05",
+        "2021-02-08",
+        "2021-02-14",
+        "2021-03-08",
+        "2021-04-03",
+        "2021-04-04",
+        "2021-04-05",
+        "2021-05-24",
+        "2021-05-28",
+        "2021-05-29",
+        "2021-06-01",
+        "2021-06-02",
+        "2021-06-14",
+        "2021-07-21",
+        "2021-07-22",
+        "2021-07-24",
+        "2021-07-25",
+        "2021-07-26",
+        "2021-07-27",
+        "2021-08-07",
+        "2021-08-08",
+        "2021-08-10",
+        "2021-08-12",
+        "2021-08-16",
+        "2021-08-17",
+        "2021-08-19",
+        "2021-08-21",
+        "2021-08-22",
+        "2021-08-23",
+        "2021-08-24",
+        "2021-08-25",
+        "2021-08-26",
+        "2021-08-27",
+        "2021-08-28",
+        "2021-08-29",
+        "2021-08-30",
+        "2021-08-31",
+        "2021-09-01",
+        "2021-09-02",
+        "2021-09-03",
+        "2021-09-04",
+        "2021-09-05",
+        "2021-09-06",
+        "2021-09-07",
+        "2021-09-09",
+        "2021-09-10",
+        "2021-09-11",
+        "2021-09-12",
+        "2021-09-13",
+        "2021-09-15",
+        "2021-09-16",
+        "2021-09-17",
+        "2021-09-18",
+        "2021-09-19",
+        "2021-09-20",
+        "2021-09-21",
+        "2021-09-22",
+        "2021-09-23",
+        "2021-09-24",
+        "2021-09-25",
+        "2021-09-26",
+        "2021-09-27",
+        "2021-09-28",
+        "2021-09-29",
+        "2021-09-30",
+        "2021-10-01",
+        "2021-10-02",
+        "2021-10-03",
+        "2021-10-04",
+        "2021-10-06",
+        "2021-10-07",
+        "2021-10-08",
+        "2021-10-09",
+        "2021-10-10",
+        "2021-10-11",
+        "2021-10-12",
+        "2021-10-13",
+        "2021-10-14",
+        "2021-10-17",
+        "2021-10-18",
+        "2021-10-19",
+        "2021-10-20",
+        "2021-10-21",
+        "2021-10-25",
+        "2021-12-24",
+        "2021-12-25",
+        "2021-12-26",
+        "2021-12-27",
+        "2021-12-29",
+        "2021-12-30",
+        "2021-12-31",
+        "2022-01-01",
+        "2022-01-02",
+        "2022-01-03",
+        "2022-01-04",
+        "2022-01-05",
+        "2022-01-06",
+        "2022-01-07",
+        "2022-01-08",
+        "2022-01-09",
+        "2022-01-10",
+        "2022-01-11",
+        "2022-01-12",
+        "2022-01-13",
+        "2022-01-14",
+        "2022-01-15",
+        "2022-01-16",
+        "2022-01-17",
+        "2022-01-18",
+        "2022-01-31",
+        "2022-02-07",
+        "2022-02-21",
+        "2022-02-28",
+        "2022-03-14",
+        "2022-03-28",
+        "2022-04-04",
+        "2022-04-16",
+        "2022-04-17",
+        "2022-04-18",
+        "2022-04-25",
+        "2022-05-02",
+        "2022-05-09",
+        "2022-05-16",
+        "2022-05-23",
+        "2022-05-30",
+        "2022-06-27",
+        "2022-06-28",
+        "2022-06-29",
+        "2022-07-04",
+        "2022-07-18",
+        "2022-07-25",
+        "2022-08-01",
+        "2022-08-08",
+        "2022-08-15",
+        "2022-08-29",
+        "2022-09-05",
+        "2022-09-12",
+        "2022-09-19",
+        "2022-09-26",
+        "2022-10-10",
+        "2022-10-17",
+        "2022-10-24",
+        "2022-10-31",
+        "2022-11-07",
+        "2022-11-14",
+        "2022-11-21",
+        "2022-12-12",
+        "2022-12-25",
+        "2022-12-26",
+        "2022-12-27",
+        "2022-12-28",
+        "2022-12-29",
+        "2022-12-30",
+        "2022-12-31",
+        "2023-01-01",
+        "2023-01-02",
+        "2023-01-03",
+        "2023-01-04",
+        "2023-01-05",
+        "2023-01-06",
+        "2023-01-07",
+        "2023-01-08",
+        "2023-01-09",
+        "2023-01-10",
+        "2023-01-16",
+        "2023-01-30",
+        "2023-02-06",
+        "2023-02-13",
+        "2023-02-20",
+        "2023-02-27",
+        "2023-03-06",
+        "2023-03-13",
+        "2023-03-20",
+        "2023-03-27",
+        "2023-04-03",
+        "2023-04-10",
+        "2023-04-17",
+        "2023-05-01",
+        "2023-05-08",
+        "2023-05-22",
+        "2023-12-25",
+        "2024-02-05",
+        "2024-12-25",
+        "2025-01-28",
+        "2025-12-25",
+        "2026-01-27",
+        "2026-04-01",
+        "2026-06-15",
+        "2026-06-16",
+        "2026-06-17"
+      ]
+    },
+    "inventory_entries": 58,
+    "monthly_observations": 955
+  },
+  "production_apply_eligible": false,
+  "retained_opentable": {
+    "earlier_observations": [
+      {
+        "completeness": "unverified",
+        "dataset": "canonical_guest",
+        "date_basis": "source/business dates; not capture timestamps",
+        "end_of_use": null,
+        "extends_after_cutoff": false,
+        "first_use": null,
+        "observed": {
+          "rows": 186,
+          "source": "OPENTABLE"
+        },
+        "population_control": null,
+        "retained_months": [],
+        "source": "OPENTABLE",
+        "venue": null
+      },
+      {
+        "completeness": "unverified",
+        "dataset": "canonical_reservation",
+        "date_basis": "source/business dates; not capture timestamps",
+        "end_of_use": null,
+        "extends_after_cutoff": true,
+        "first_use": null,
+        "observed": {
+          "first_date": "2020-12-05",
+          "last_date": "2027-05-09",
+          "observed_days": 1068,
+          "rows": 25444,
+          "source": "OPENTABLE"
+        },
+        "population_control": null,
+        "retained_months": [
+          {
+            "observed_days": 2,
+            "period": "2020-12",
+            "rows": 2,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 2,
+            "period": "2021-01",
+            "rows": 2,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2021-03",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2021-08",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2021-11",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2022-04",
+            "rows": 2,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2022-10",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2022-12",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2023-06",
+            "rows": 28,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 5,
+            "period": "2023-07",
+            "rows": 25,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2023-08",
+            "rows": 20,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2023-09",
+            "rows": 30,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 5,
+            "period": "2023-10",
+            "rows": 30,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2023-11",
+            "rows": 26,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2023-12",
+            "rows": 13,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2024-01",
+            "rows": 22,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 3,
+            "period": "2024-02",
+            "rows": 20,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2024-03",
+            "rows": 207,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2024-04",
+            "rows": 446,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2024-05",
+            "rows": 502,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2024-06",
+            "rows": 499,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2024-07",
+            "rows": 547,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2024-08",
+            "rows": 511,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2024-09",
+            "rows": 623,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2024-10",
+            "rows": 597,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2024-11",
+            "rows": 620,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2024-12",
+            "rows": 820,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-01",
+            "rows": 587,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 28,
+            "period": "2025-02",
+            "rows": 556,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2025-03",
+            "rows": 642,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-04",
+            "rows": 599,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2025-05",
+            "rows": 759,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-06",
+            "rows": 717,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2025-07",
+            "rows": 745,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2025-08",
+            "rows": 805,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-09",
+            "rows": 847,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2025-10",
+            "rows": 778,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-11",
+            "rows": 858,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-12",
+            "rows": 1021,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2026-01",
+            "rows": 782,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 28,
+            "period": "2026-02",
+            "rows": 930,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2026-03",
+            "rows": 887,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2026-04",
+            "rows": 881,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2026-05",
+            "rows": 1098,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 29,
+            "period": "2026-06",
+            "rows": 905,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2026-07",
+            "rows": 1129,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2026-08",
+            "rows": 1082,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2026-09",
+            "rows": 1248,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2026-10",
+            "rows": 1194,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2026-11",
+            "rows": 600,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 28,
+            "period": "2026-12",
+            "rows": 182,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 5,
+            "period": "2027-01",
+            "rows": 5,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 2,
+            "period": "2027-02",
+            "rows": 7,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 2,
+            "period": "2027-03",
+            "rows": 2,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2027-05",
+            "rows": 1,
+            "source": "OPENTABLE"
+          }
+        ],
+        "source": "OPENTABLE",
+        "venue": null
+      },
+      {
+        "completeness": "unverified",
+        "dataset": "canonical_review",
+        "date_basis": "source/business dates; not capture timestamps",
+        "end_of_use": null,
+        "extends_after_cutoff": false,
+        "first_use": null,
+        "observed": {
+          "first_date": "2021-03-05",
+          "last_date": "2026-11-12",
+          "observed_days": 848,
+          "rows": 1250,
+          "source": "OPENTABLE"
+        },
+        "population_control": null,
+        "retained_months": [
+          {
+            "observed_days": 5,
+            "period": "2021-03",
+            "rows": 5,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2021-04",
+            "rows": 5,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2021-05",
+            "rows": 4,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 11,
+            "period": "2021-06",
+            "rows": 16,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 3,
+            "period": "2021-07",
+            "rows": 3,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 5,
+            "period": "2021-08",
+            "rows": 6,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 10,
+            "period": "2021-10",
+            "rows": 35,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 24,
+            "period": "2021-11",
+            "rows": 57,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 8,
+            "period": "2021-12",
+            "rows": 15,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 3,
+            "period": "2022-02",
+            "rows": 3,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2022-03",
+            "rows": 20,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 6,
+            "period": "2022-04",
+            "rows": 7,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 8,
+            "period": "2022-05",
+            "rows": 12,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 10,
+            "period": "2022-06",
+            "rows": 10,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 12,
+            "period": "2022-07",
+            "rows": 17,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 12,
+            "period": "2022-08",
+            "rows": 18,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 16,
+            "period": "2022-09",
+            "rows": 22,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 12,
+            "period": "2022-10",
+            "rows": 18,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 19,
+            "period": "2022-11",
+            "rows": 30,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2022-12",
+            "rows": 18,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 9,
+            "period": "2023-01",
+            "rows": 10,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 11,
+            "period": "2023-02",
+            "rows": 19,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 11,
+            "period": "2023-03",
+            "rows": 15,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 13,
+            "period": "2023-04",
+            "rows": 17,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 18,
+            "period": "2023-05",
+            "rows": 29,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 16,
+            "period": "2023-06",
+            "rows": 29,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 16,
+            "period": "2023-07",
+            "rows": 26,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 15,
+            "period": "2023-08",
+            "rows": 18,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2023-09",
+            "rows": 27,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 18,
+            "period": "2023-10",
+            "rows": 21,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 13,
+            "period": "2023-11",
+            "rows": 20,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 16,
+            "period": "2023-12",
+            "rows": 21,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 11,
+            "period": "2024-01",
+            "rows": 14,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2024-02",
+            "rows": 18,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 6,
+            "period": "2024-03",
+            "rows": 7,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 13,
+            "period": "2024-04",
+            "rows": 17,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 7,
+            "period": "2024-05",
+            "rows": 12,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 9,
+            "period": "2024-06",
+            "rows": 11,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 12,
+            "period": "2024-07",
+            "rows": 19,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 11,
+            "period": "2024-08",
+            "rows": 15,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2024-09",
+            "rows": 17,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 17,
+            "period": "2024-10",
+            "rows": 23,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 15,
+            "period": "2024-11",
+            "rows": 23,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 16,
+            "period": "2024-12",
+            "rows": 21,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 16,
+            "period": "2025-01",
+            "rows": 21,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 10,
+            "period": "2025-02",
+            "rows": 20,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 9,
+            "period": "2025-03",
+            "rows": 10,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 16,
+            "period": "2025-04",
+            "rows": 19,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 20,
+            "period": "2025-05",
+            "rows": 43,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 16,
+            "period": "2025-06",
+            "rows": 22,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 19,
+            "period": "2025-07",
+            "rows": 30,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 17,
+            "period": "2025-08",
+            "rows": 26,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 17,
+            "period": "2025-09",
+            "rows": 21,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2025-10",
+            "rows": 23,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 15,
+            "period": "2025-11",
+            "rows": 21,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2025-12",
+            "rows": 19,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 13,
+            "period": "2026-01",
+            "rows": 18,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 11,
+            "period": "2026-02",
+            "rows": 14,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 12,
+            "period": "2026-03",
+            "rows": 16,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 16,
+            "period": "2026-04",
+            "rows": 22,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2026-05",
+            "rows": 20,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2026-06",
+            "rows": 19,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 13,
+            "period": "2026-07",
+            "rows": 18,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 17,
+            "period": "2026-08",
+            "rows": 22,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 12,
+            "period": "2026-09",
+            "rows": 14,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 19,
+            "period": "2026-10",
+            "rows": 28,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 9,
+            "period": "2026-11",
+            "rows": 14,
+            "source": "OPENTABLE"
+          }
+        ],
+        "source": "OPENTABLE",
+        "venue": null
+      },
+      {
+        "completeness": "unverified",
+        "dataset": "resolved_reservation_day",
+        "date_basis": "source/business dates; not capture timestamps",
+        "end_of_use": null,
+        "extends_after_cutoff": true,
+        "first_use": null,
+        "observed": {
+          "first_date": "2020-12-05",
+          "last_date": "2027-05-09",
+          "observed_days": 1068,
+          "rows": 1473,
+          "source": "OPENTABLE"
+        },
+        "population_control": null,
+        "retained_months": [
+          {
+            "observed_days": 2,
+            "period": "2020-12",
+            "rows": 2,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 2,
+            "period": "2021-01",
+            "rows": 2,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2021-03",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2021-08",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2021-11",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2022-04",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2022-10",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2022-12",
+            "rows": 1,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2023-06",
+            "rows": 4,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 5,
+            "period": "2023-07",
+            "rows": 5,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2023-08",
+            "rows": 4,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2023-09",
+            "rows": 4,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 5,
+            "period": "2023-10",
+            "rows": 5,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2023-11",
+            "rows": 4,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2023-12",
+            "rows": 4,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 4,
+            "period": "2024-01",
+            "rows": 4,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 3,
+            "period": "2024-02",
+            "rows": 3,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 14,
+            "period": "2024-03",
+            "rows": 19,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2024-04",
+            "rows": 40,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2024-05",
+            "rows": 39,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2024-06",
+            "rows": 41,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2024-07",
+            "rows": 39,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2024-08",
+            "rows": 40,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2024-09",
+            "rows": 40,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2024-10",
+            "rows": 39,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2024-11",
+            "rows": 40,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2024-12",
+            "rows": 44,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-01",
+            "rows": 45,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 28,
+            "period": "2025-02",
+            "rows": 39,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2025-03",
+            "rows": 44,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-04",
+            "rows": 42,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2025-05",
+            "rows": 45,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-06",
+            "rows": 42,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2025-07",
+            "rows": 43,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2025-08",
+            "rows": 45,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-09",
+            "rows": 42,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2025-10",
+            "rows": 43,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-11",
+            "rows": 45,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2025-12",
+            "rows": 42,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2026-01",
+            "rows": 45,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 28,
+            "period": "2026-02",
+            "rows": 39,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2026-03",
+            "rows": 45,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2026-04",
+            "rows": 43,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2026-05",
+            "rows": 46,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 29,
+            "period": "2026-06",
+            "rows": 42,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2026-07",
+            "rows": 44,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2026-08",
+            "rows": 44,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2026-09",
+            "rows": 42,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 31,
+            "period": "2026-10",
+            "rows": 45,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 30,
+            "period": "2026-11",
+            "rows": 43,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 28,
+            "period": "2026-12",
+            "rows": 38,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 5,
+            "period": "2027-01",
+            "rows": 5,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 2,
+            "period": "2027-02",
+            "rows": 4,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 2,
+            "period": "2027-03",
+            "rows": 2,
+            "source": "OPENTABLE"
+          },
+          {
+            "observed_days": 1,
+            "period": "2027-05",
+            "rows": 1,
+            "source": "OPENTABLE"
+          }
+        ],
+        "source": "OPENTABLE",
+        "venue": null
+      }
+    ],
+    "earlier_processing_stages": [
+      {
+        "deliveries": 43,
+        "fetcher_identity": "opentable-menu-items",
+        "outcome": null,
+        "source_system": "OPENTABLE",
+        "stage": null
+      },
+      {
+        "deliveries": 2,
+        "fetcher_identity": "opentable-menus",
+        "outcome": null,
+        "source_system": "OPENTABLE",
+        "stage": null
+      },
+      {
+        "deliveries": 272,
+        "fetcher_identity": "opentable-reservations",
+        "outcome": null,
+        "source_system": "OPENTABLE",
+        "stage": null
+      },
+      {
+        "deliveries": 60,
+        "fetcher_identity": "opentable-reviews",
+        "outcome": null,
+        "source_system": "OPENTABLE",
+        "stage": null
+      }
+    ],
+    "earlier_runs": [
+      {
+        "completed_at": "2026-11-12T21:33:50.306539+11:00",
+        "connector_name": "opentable-api",
+        "fetched_count": 39,
+        "persisted_count": 39,
+        "source_system": "OPENTABLE",
+        "started_at": "2026-11-12T21:31:03.79222+11:00",
+        "status": "SUCCESS"
+      }
+    ],
+    "earlier_snapshot": [
+      {
+        "captured_at": "2026-12-02T12:49:04.410122+11:00",
+        "default_read_only": "on",
+        "isolation": "repeatable read",
+        "read_only": "on"
+      }
+    ],
+    "later_raw_capture": [
+      {
+        "fetcher_identity": "opentable-menu-items",
+        "first_capture": "2026-10-13T19:24:50.695615+11:00",
+        "latest_capture": "2026-11-12T21:33:47.594689+11:00",
+        "records": 43,
+        "source_system": "OPENTABLE"
+      },
+      {
+        "fetcher_identity": "opentable-menus",
+        "first_capture": "2026-10-13T19:25:37.006534+11:00",
+        "latest_capture": "2026-11-12T21:33:50.278187+11:00",
+        "records": 2,
+        "source_system": "OPENTABLE"
+      },
+      {
+        "fetcher_identity": "opentable-reservations",
+        "first_capture": "2026-10-13T18:28:44.050111+11:00",
+        "latest_capture": "2026-12-02T12:55:09.767859+11:00",
+        "records": 286,
+        "source_system": "OPENTABLE"
+      },
+      {
+        "fetcher_identity": "opentable-reviews",
+        "first_capture": "2026-10-13T19:23:05.846416+11:00",
+        "latest_capture": "2026-12-02T12:55:21.010284+11:00",
+        "records": 64,
+        "source_system": "OPENTABLE"
+      }
+    ],
+    "later_run_to_canonical_parity": null,
+    "source_population": null
+  },
+  "retained_recipe": {
+    "capture_dates": [
+      {
+        "fetcher_identity": "ctb-recipe-definition",
+        "first_capture": "2026-10-23T21:35:54.725107+11:00",
+        "latest_capture": "2026-10-27T05:49:22.689512+11:00",
+        "records": 3354,
+        "source_system": "CTB"
+      },
+      {
+        "fetcher_identity": "ctb-recipe-direct-stocks",
+        "first_capture": "2026-10-23T21:35:55.408267+11:00",
+        "latest_capture": "2026-10-27T05:49:23.034058+11:00",
+        "records": 3354,
+        "source_system": "CTB"
+      },
+      {
+        "fetcher_identity": "ctb-recipe-usages",
+        "first_capture": "2026-10-23T21:35:55.75885+11:00",
+        "latest_capture": "2026-10-27T05:49:23.351576+11:00",
+        "records": 3354,
+        "source_system": "CTB"
+      }
+    ],
+    "capture_scope": [
+      {
+        "explicit_capture_refs": 3354,
+        "fetcher_identity": "ctb-recipe-direct-stocks",
+        "records": 3354
+      },
+      {
+        "explicit_capture_refs": 3354,
+        "fetcher_identity": "ctb-recipe-usages",
+        "records": 3354
+      },
+      {
+        "explicit_capture_refs": 3354,
+        "fetcher_identity": "ctb-recipe-definition",
+        "records": 3354
+      }
+    ],
+    "external_population": null,
+    "group_parity": [
+      {
+        "exact_current_lineage": 674,
+        "groups": 3354,
+        "incomplete_groups": 0,
+        "latest_complete_groups": 674,
+        "no_exact_current_lineage": 0
+      }
+    ],
+    "replay_justified": false,
+    "snapshot": [
+      {
+        "captured_at": "2026-12-02T13:31:26.986104+11:00",
+        "default_read_only": "on",
+        "read_only": "on"
+      }
+    ]
+  },
+  "tool_sha256": "a67c69d1c3cb8e35aa079c3c18fc9614761fc22c9d673ec0bb9bf356c98025f1",
+  "version": 1
+}

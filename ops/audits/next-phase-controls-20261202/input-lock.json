@@ -1,0 +1,17 @@
+{
+  "backend/src/main/resources/lightspeed-history-20261126.json": "124423c8b6d47e88ba562c8b92c60eb669f8315e8f61393ee22d31c74eed6b7e",
+  "docs/operations/lightspeed-history-recovery.md": "9a36295c9c12f55d9232ec6b0b58465375d542011404e6a36d6b1a10a1b98b0a",
+  "docs/plans/incomplete-data-2026-12-02/README.md": "bb5f018d8a0ca8353423b00f67c904ccd7831cea5d2d9112681261e1d2d8e37f",
+  "docs/plans/incomplete-data-2026-12-02/aggregate-snapshot.json": "cbb98e1d493bd243f5be79175a68201767b1edaf16355d93ee6b5132b1f4a31b",
+  "docs/plans/incomplete-data-2026-12-02/coverage-baseline.json": "13e48eb5db8c7c9135d1f3a326d5068f112f48f33bec4e9cb718d6740137ddb9",
+  "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql": "403644b6011642437ae6389cf7588188e60370da61f96e84d0f73dc543dbe548",
+  "docs/plans/incomplete-data-2026-12-02/focused-snapshot.json": "2e3b5832e93c51fb6b0df42b022b5d8166a81ead6284419071f11453f6882a57",
+  "docs/plans/incomplete-data-2026-12-02/source-feasibility-evidence.json": "ee273d25ae210065268cc3b5a4cb5a319b85551994ff5511ab44c47f9b06a8ca",
+  "docs/plans/incomplete-data-2026-12-02/stock-raw-comparison.json": "4f96b1a1405af8e61b7fbba65dc1dddea9b0c9587f4db08980c7ae3f46fd5018",
+  "ops/audits/ctb-retained-20261202/evidence.json": "208c427125c08ab078a03490dfe3c47f4845f3adffb5a2f955830b14a594b784",
+  "ops/audits/lifetime-coverage/evidence-lock.json": "2e86663b81822e1384df40070c7b9b0053ba466de1108eace3d938a79853f174",
+  "ops/audits/lifetime-coverage/inventory.py": "7973459ce23991861ffc0d1edbc3ce5201e79643aa96fc4ba68972f0338da1b9",
+  "ops/audits/lightspeed-rehearsal-20261202/baseline-summary.json": "b3ed0b547030328d5e2db8f1962eb0f3900239db1f2ec0912c0ed7d1e85e0bf6",
+  "ops/audits/lightspeed-rehearsal-20261202/receipt-rehearsal-summary.json": "8d26116f2426f8780e36f6ac43fb4ad8fb1e5c427079824557adb9287512049b",
+  "ops/recovery/lightspeed-history-20261126/README.md": "359ebe53a7338eef71e0047c6ea6d7637d162460eaa9f105095f464b72d51727"
+}
