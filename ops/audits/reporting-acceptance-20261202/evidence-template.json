@@ -1,0 +1,24 @@
+{
+  "templateVersion": 1,
+  "status": "not_run",
+  "productionAcceptance": false,
+  "authorization": {"scope": null, "authorizedBy": null, "authorizedAt": null},
+  "session": {"environment": null, "deployedCommitAttested": null, "demoMode": null, "timezone": "Australia/Melbourne", "browserVersion": null, "existingGrantContext": null, "startedAt": null, "finishedAt": null},
+  "cases": [
+    {
+      "id": "replace-with-ranking-actual-weekly-or-denial-case",
+      "status": "not_run",
+      "selection": {"source": null, "from": null, "to": null, "weeks": null, "order": null, "nameFilter": null, "page": null, "limit": null},
+      "request": {"pathAndNonsecretQueryOnly": null, "startedAt": null, "finishedAt": null, "httpStatus": null},
+      "screenSnapshot": {"generatedAt": null, "responseFile": null, "responseSha256": null, "croppedScreenshotFile": null, "screenshotSha256": null},
+      "exportSnapshot": {"sameResponseAsScreen": null, "generatedAt": null, "responseFile": null, "responseSha256": null, "downloadFile": null, "downloadSha256": null},
+      "comparison": {"scopeAndIdentity": null, "rowsAndPagination": null, "valuesAndSignedUnits": null, "sourceTaxCostBasis": null, "missingVersusZero": null, "qualificationsAndPermissions": null, "independentControlReference": null, "controlIndependenceExplanation": null},
+      "residuals": [],
+      "notObservedOrBlocked": [],
+      "reviewedBy": null,
+      "reviewedAt": null
+    }
+  ],
+  "overall": {"presentationExportResult": "not_run", "independentReconciliationResult": "not_run", "ownerAcceptance": "not_run", "remainingHolds": [], "scopeOfSignoff": null},
+  "handling": "Private laptop artifact only. No cookies, credentials, request headers, HARs, employee/customer details or unrelated responses. Hash exact saved bytes; preserve earlier snapshots."
+}
