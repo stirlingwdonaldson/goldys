@@ -78,6 +78,42 @@ class WeeklyReportOutputComparisonTest {
     assertBaseline(report, scenario);
   }
 
+  @ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "2024-04-07T14:30:00Z,2024-04-01", // Monday in Melbourne after DST ends (UTC+10).
+    "2024-10-06T13:30:00Z,2024-09-30", // Monday in Melbourne after DST starts.
+    "2025-12-31T13:30:00Z,2025-12-22" // Local New Year, last completed week.
+  })
+  void defaultWeekUsesMelbourneTodayAndExplicitCurrentWeekRemainsQualified(
+      Instant instant, LocalDate expectedCompletedStart) {
+    arrange(Scenario.EMPTY);
+    var clock = VenueClock.fixed(ZoneId.of("Australia/Melbourne"), instant);
+    var service =
+        new WeeklyReportService(
+            metrics,
+            new MetricCatalog(),
+            reviews,
+            permissions,
+            clock,
+            targets,
+            inventory,
+            sales,
+            true);
+    var completed = service.report(OWNER, null, 1);
+    assertThat(completed.from()).isEqualTo(expectedCompletedStart);
+    assertThat(completed.to()).isEqualTo(expectedCompletedStart.plusDays(6));
+    var current = service.report(OWNER, expectedCompletedStart.plusWeeks(1), 1);
+    assertThat(
+            current.weeks().getFirst().rows().stream()
+                .filter(row -> row.id().equals("net_sales"))
+                .findFirst()
+                .orElseThrow()
+                .notes())
+        .anyMatch(note -> note.contains("Week includes today or future dates"));
+    assertThat(current.weeks().getFirst().rows())
+        .allSatisfy(row -> assertThat(row.total()).isNull());
+  }
+
   private void arrange(Scenario scenario) {
     when(metrics.query(any())).thenAnswer(call -> metric(call.getArgument(0), scenario));
     when(reviews.ratingTrend(any(), any()))

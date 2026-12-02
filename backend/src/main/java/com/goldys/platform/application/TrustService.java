@@ -74,7 +74,14 @@ public class TrustService implements TrustQuery {
     List<String> sources = freshness.sources().getOrDefault(domain, List.of());
     TrustState state = aggregate(states, range);
     FreshnessState fresh = freshnessState(states, connectors.health(), sources, threshold);
-    String authoritative = states.isEmpty() ? null : states.get(0).authoritativeSource();
+    String authoritative = states.isEmpty() ? null : states.getFirst().authoritativeSource();
+    // A range has one authority only when every observed row names that same source.
+    if (authoritative != null) {
+      String candidate = authoritative;
+      if (states.stream().anyMatch(row -> !candidate.equals(row.authoritativeSource()))) {
+        authoritative = null;
+      }
+    }
     Instant resolvedAt =
         states.stream()
             .map(ResolutionState::resolvedAt)
@@ -98,10 +105,23 @@ public class TrustService implements TrustQuery {
   }
 
   private static TrustSummary leastTrusted(TrustSummary a, TrustSummary b) {
+    TrustSummary worst;
     if (a.state().ordinal() != b.state().ordinal()) {
-      return a.state().ordinal() > b.state().ordinal() ? a : b;
+      worst = a.state().ordinal() > b.state().ordinal() ? a : b;
+    } else {
+      worst = a.freshness().ordinal() >= b.freshness().ordinal() ? a : b;
     }
-    return a.freshness().ordinal() >= b.freshness().ordinal() ? a : b;
+    String authoritative = a.authoritativeSource();
+    if (authoritative != null && authoritative.equals(b.authoritativeSource())) return worst;
+    // Keep the existing worst-operand trust/freshness policy, but do not attribute a
+    // multi-source calculation to whichever operand happened to be least trusted.
+    return new TrustSummary(
+        worst.state(),
+        worst.freshness(),
+        null,
+        worst.resolvedAt(),
+        worst.lastIngestionAt(),
+        worst.threshold());
   }
 
   @Override

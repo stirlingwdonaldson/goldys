@@ -278,6 +278,67 @@ class TrustServiceTest {
     assertThat(summary).isNotNull();
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource(
+      value = {
+        "LIGHTSPEED,LIGHTSPEED,LIGHTSPEED",
+        "LIGHTSPEED,CTB,UNKNOWN",
+        "LIGHTSPEED,UNKNOWN,UNKNOWN",
+        "UNKNOWN,CTB,UNKNOWN",
+        "UNKNOWN,UNKNOWN,UNKNOWN"
+      },
+      nullValues = "UNKNOWN")
+  void rangeAuthorityRequiresEveryObservedSourceToAgree(
+      String first, String second, String expected) {
+    LocalDate day = LocalDate.of(2025, 7, 18);
+    TimeRange range = range(day, day.plusDays(1));
+    TrustSummary summary =
+        service(
+                range,
+                List.of(state(day, "single", first), state(day.plusDays(1), "single", second)),
+                healthy(LIGHTSPEED))
+            .trustFor(METRIC, range);
+    assertThat(summary.authoritativeSource()).isEqualTo(expected);
+    assertThat(summary.state()).isEqualTo(TrustState.SINGLE_SOURCE);
+    assertThat(summary.resolvedAt()).isEqualTo(AT);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource(
+      value = {
+        "LIGHTSPEED,LIGHTSPEED,LIGHTSPEED",
+        "LIGHTSPEED,CTB,UNKNOWN",
+        "LIGHTSPEED,UNKNOWN,UNKNOWN",
+        "UNKNOWN,CTB,UNKNOWN"
+      },
+      nullValues = "UNKNOWN")
+  void derivedAuthorityRequiresAllOperandsWhilePreservingWorstTrust(
+      String salesSource, String coversSource, String expected) {
+    LocalDate day = LocalDate.of(2025, 7, 18);
+    TimeRange range = range(day);
+    ResolutionStateQuery resolution = mock(ResolutionStateQuery.class);
+    when(resolution.states(MetricId.SALES_GROSS, day, day))
+        .thenReturn(List.of(state(day, "agreed", salesSource)));
+    when(resolution.states(MetricId.RESERVATIONS_COVERS, day, day))
+        .thenReturn(List.of(new ResolutionState(day, "conflict", coversSource, AT.plusSeconds(1))));
+    ConnectorHealthQuery connectors = mock(ConnectorHealthQuery.class);
+    when(connectors.health()).thenReturn(healthy(LIGHTSPEED));
+    TrustService service =
+        new TrustService(
+            resolution,
+            connectors,
+            new FreshnessProperties(Map.of(), Map.of()),
+            catalog,
+            mock(CanonicalDailySalesQuery.class),
+            mock(DailySalesOverrideService.class),
+            mock(ResolutionRuleService.class));
+    TrustSummary summary = service.trustFor(MetricId.SALES_AVERAGE_SPEND_PER_COVER, range);
+    assertThat(summary.authoritativeSource()).isEqualTo(expected);
+    assertThat(summary.state()).isEqualTo(TrustState.CONFLICTED);
+    assertThat(summary.freshness()).isEqualTo(FreshnessState.UNKNOWN);
+    assertThat(summary.resolvedAt()).isEqualTo(AT.plusSeconds(1));
+  }
+
   private TrustService service(
       TimeRange range, List<ResolutionState> states, List<ConnectorHealth> health) {
     ResolutionStateQuery resolution = mock(ResolutionStateQuery.class);

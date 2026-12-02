@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class WeeklyReportIntegrationTest {
   @Autowired MockMvc mvc;
+  @Autowired com.goldys.platform.semantic.catalog.MetricQueryService metrics;
   @Autowired TestAccounts accounts;
   @Autowired JdbcTemplate jdbc;
   @Autowired jakarta.persistence.EntityManager entityManager;
@@ -176,6 +177,157 @@ class WeeklyReportIntegrationTest {
             jsonPath(
                     "$.weeks[0].rows[?(@.id == 'payments')].notes[?(@ =~ /.*authoritative source: LIGHTSPEED.*/)]")
                 .isNotEmpty());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "2023-12-25,true", // Year boundary and pre-CTB history.
+    "2024-02-26,true", // Leap day.
+    "2024-04-01,false", // Melbourne DST ends.
+    "2024-09-30,true", // Melbourne DST starts and month boundary.
+    "2025-07-14,false", // Includes 18 July recovery boundary.
+    "2025-12-29,true",
+    "2026-11-23,false"
+  })
+  void historicalCalendarWindowsPreserveObservedValuesAndMissingDays(
+      java.time.LocalDate monday, boolean full) throws Exception {
+    var session = ownerSession();
+    // Date-only resolved facts retain their supplied dates across timezone transitions.
+    // Outside sentinels detect inclusive-boundary mistakes in the real semantic query.
+    for (int day = -1; day <= 7; day++) {
+      if (!full && day == 3) continue;
+      var date = monday.plusDays(day);
+      int net = day < 0 || day > 6 ? 9999 : day == 2 ? 0 : 10;
+      jdbc.update(
+          """
+          insert into resolved_daily_sales
+            (trading_date,total_sales,net_sales,gst,resolution_type,
+             authoritative_source,has_conflict,resolved_at)
+          values (?,?,?,?,'single',?,false,now())
+          """,
+          date,
+          net * 1.1,
+          net,
+          net * 0.1,
+          day < 4 ? "LIGHTSPEED" : "CTB");
+    }
+    // Arbitrary calendar ranges already work through the shared metric surface; these are
+    // observations, not a prorated weekly target or a new report definition.
+    var zeroDay = salesMetric(monday.plusDays(2), monday.plusDays(2));
+    org.assertj.core.api.Assertions.assertThat(zeroDay.series().getFirst().points())
+        .singleElement()
+        .satisfies(
+            point -> {
+              org.assertj.core.api.Assertions.assertThat(point.bucketStart())
+                  .isEqualTo(monday.plusDays(2));
+              org.assertj.core.api.Assertions.assertThat(point.value()).isEqualByComparingTo("0");
+            });
+    var partial = salesMetric(monday.plusDays(1), monday.plusDays(3));
+    org.assertj.core.api.Assertions.assertThat(partial.series().getFirst().points())
+        .extracting(com.goldys.platform.semantic.catalog.MetricPoint::bucketStart)
+        .containsExactly(monday.plusDays(1), monday.plusDays(2), monday.plusDays(3));
+    org.assertj.core.api.Assertions.assertThat(partial.provenance().missingPeriods())
+        .containsExactlyElementsOf(
+            full ? java.util.List.of() : java.util.List.of(monday.plusDays(3)));
+    var response =
+        mvc.perform(
+                get("/api/reports/weekly")
+                    .session(session)
+                    .param("from", monday.toString())
+                    .param("weeks", "1"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.from").value(monday.toString()))
+            .andExpect(jsonPath("$.to").value(monday.plusDays(6).toString()))
+            .andExpect(jsonPath("$.timezone").value("Australia/Melbourne"))
+            .andReturn();
+    var json =
+        new com.fasterxml.jackson.databind.ObjectMapper()
+            .readTree(response.getResponse().getContentAsString());
+    var rows = json.path("weeks").get(0).path("rows");
+    var net =
+        java.util.stream.StreamSupport.stream(rows.spliterator(), false)
+            .filter(row -> row.path("id").asText().equals("net_sales"))
+            .findFirst()
+            .orElseThrow();
+    org.assertj.core.api.Assertions.assertThat(net.path("unit").asText()).isEqualTo("AUD");
+    org.assertj.core.api.Assertions.assertThat(net.path("total").decimalValue())
+        .isEqualByComparingTo(full ? "60" : "50");
+    org.assertj.core.api.Assertions.assertThat(net.path("days").size()).isEqualTo(7);
+    org.assertj.core.api.Assertions.assertThat(net.path("days").get(2).decimalValue())
+        .isEqualByComparingTo("0");
+    org.assertj.core.api.Assertions.assertThat(net.path("days").get(3).isNull()).isEqualTo(!full);
+    org.assertj.core.api.Assertions.assertThat(net.path("status").asText()).isEqualTo("QUALIFIED");
+    org.assertj.core.api.Assertions.assertThat(net.path("notes").toString())
+        .contains("authoritative source: unknown")
+        .doesNotContain("authoritative source: LIGHTSPEED", "authoritative source: CTB");
+    if (!full)
+      org.assertj.core.api.Assertions.assertThat(net.path("notes").toString())
+          .contains("Missing days are not zero", monday.plusDays(3).toString());
+  }
+
+  @Test
+  void rejectsOversizedOrNonWeeklySelectionsInsteadOfTruncating() throws Exception {
+    var session = ownerSession();
+    mvc.perform(
+            get("/api/reports/weekly")
+                .session(session)
+                .param("from", "2025-01-06")
+                .param("weeks", "13"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.weeks.length()").value(13))
+        .andExpect(jsonPath("$.to").value("2025-04-06"));
+    for (String weeks : java.util.List.of("0", "14", "52")) {
+      mvc.perform(
+              get("/api/reports/weekly")
+                  .session(session)
+                  .param("from", "2025-01-06")
+                  .param("weeks", weeks))
+          .andExpect(status().isBadRequest());
+    }
+    mvc.perform(
+            get("/api/reports/weekly")
+                .session(session)
+                .param("from", "2025-07-18")
+                .param("weeks", "1"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void deniesHistoricalReportsWithoutExplicitGrants() throws Exception {
+    mvc.perform(get("/api/reports/weekly").param("from", "2025-07-14"))
+        .andExpect(status().isUnauthorized());
+    var session = ownerSession();
+    // Revoke one operand grant after login: the report must reauthorize every read.
+    jdbc.update("delete from permission where department = 'ALL' and seniority = 'OWNER'");
+    mvc.perform(get("/api/reports/weekly").session(session).param("from", "2025-07-14"))
+        .andExpect(status().isForbidden());
+  }
+
+  private com.goldys.platform.semantic.catalog.TimeSeriesResult salesMetric(
+      java.time.LocalDate from, java.time.LocalDate to) {
+    return (com.goldys.platform.semantic.catalog.TimeSeriesResult)
+        metrics.query(
+            new com.goldys.platform.semantic.catalog.MetricQuery(
+                com.goldys.platform.semantic.catalog.MetricId.SALES_NET,
+                new com.goldys.platform.semantic.catalog.TimeRange(
+                    from, to, com.goldys.platform.semantic.catalog.Calendar.TRADING),
+                com.goldys.platform.semantic.catalog.TimeGrain.DAY,
+                java.util.Set.of(),
+                null));
+  }
+
+  private MockHttpSession ownerSession() throws Exception {
+    accounts.createOwner("history-owner@example.com", "History Owner", "password123");
+    return (MockHttpSession)
+        mvc.perform(
+                post("/api/auth/login")
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .param("email", "history-owner@example.com")
+                    .param("password", "password123"))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getRequest()
+            .getSession(false);
   }
 
   private java.util.UUID raw() {
