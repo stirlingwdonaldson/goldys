@@ -1,0 +1,444 @@
+{
+  "observed_at": "2026-12-02T17:13:30.470344+11:00",
+  "input_manifest": "/tmp/goldys-next-phase/backend/src/main/resources/lightspeed-history-20261126.json",
+  "input_manifest_sha256": "124423c8b6d47e88ba562c8b92c60eb669f8315e8f61393ee22d31c74eed6b7e",
+  "retrieval_provenance": "/home/stiring/goldys-lightspeed-handoff-20261126/goldys-history-manifest.md",
+  "retrieval_provenance_sha256": "34e12658fed478a72d23ad0f4b8bcb7568628ffac1b1f2e081687be05b5b8263",
+  "controls": [
+    {
+      "scope": "2023-12-31",
+      "path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product.csv",
+      "sha256": "52a62301dc9c079daac9d9b06e7ef51b886cac504998f38e1bdf14865b6fe8d2",
+      "bytes": 430,
+      "headers": [
+        "Products Product Name Bo",
+        "Sales Data Product Quantity",
+        "Sales Data Total Inc Tax",
+        "Sales Data Total Tax",
+        "Sales Data Cost Inc Tax",
+        "% of Quantity",
+        "% of Sale Amount",
+        "Gross Profit %"
+      ],
+      "product_rows": 4,
+      "total_rows": 1,
+      "totals": {
+        "quantity": "4",
+        "gross": "36",
+        "tax": "3.27",
+        "net_derived": "32.73"
+      },
+      "product_row_sums": {
+        "quantity": "4",
+        "gross": "36.0",
+        "tax": "3.27"
+      },
+      "adjustment_fields": [],
+      "identity_controls": "No receipt-line IDs, row-population control, site ID, account ID or dates in CSV columns; scope/filter evidence is retrieval manifest narrative."
+    },
+    {
+      "scope": "2025-year",
+      "path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "bytes": 64938,
+      "headers": [
+        "Products Product Name Bo",
+        "Sales Data Product Quantity",
+        "Sales Data Total Inc Tax",
+        "Sales Data Total Tax",
+        "Sales Data Cost Inc Tax",
+        "% of Quantity",
+        "% of Sale Amount",
+        "Gross Profit %"
+      ],
+      "product_rows": 706,
+      "total_rows": 1,
+      "totals": {
+        "quantity": "454317",
+        "gross": "6440790.38",
+        "tax": "583412.68",
+        "net_derived": "5857377.70"
+      },
+      "product_row_sums": {
+        "quantity": "454317.0",
+        "gross": "6440790.38",
+        "tax": "583412.68"
+      },
+      "adjustment_fields": [],
+      "identity_controls": "No receipt-line IDs, row-population control, site ID, account ID or dates in CSV columns; scope/filter evidence is retrieval manifest narrative."
+    }
+  ],
+  "annual_sale_line_sums": {
+    "quantity": "454317.0",
+    "net": "5857377.70",
+    "gross": "6440790.38",
+    "tax": "583412.68"
+  },
+  "scopes": [
+    {
+      "scope": "2023-12-31",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2023-12-31.csv",
+      "sha256": "a0f7754d108b726e88cb773de9979397f700dd74a3b5292ab619be7fd226ccc1",
+      "bytes": 484,
+      "rows": 4,
+      "unique_ids": 4,
+      "dates_observed": 1,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "4",
+        "gross": "36.0",
+        "tax": "3.27",
+        "net": "32.73"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product.csv",
+      "supporting_control_sha256": "52a62301dc9c079daac9d9b06e7ef51b886cac504998f38e1bdf14865b6fe8d2",
+      "window_quantity_gross_tax_control": "satisfied as same-system separate-report aggregate",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "day totals match, but temporal/site/account/identity/adjustment qualification incomplete"
+    },
+    {
+      "scope": "2025-01",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-01.csv",
+      "sha256": "3db16d4f507173bf2d0ed8efb234d3a2549b432fa5635da4cf6cfc727bb69d15",
+      "bytes": 2251139,
+      "rows": 32076,
+      "unique_ids": 32076,
+      "dates_observed": 30,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "35154",
+        "gross": "490278.19",
+        "tax": "44444.51",
+        "net": "445833.68"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-02",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-02.csv",
+      "sha256": "29dd9634bdfde0e60e3732b34bec15ff726e41bdcc8de3530e0b0f097ccedfeb",
+      "bytes": 2098539,
+      "rows": 29793,
+      "unique_ids": 29793,
+      "dates_observed": 28,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "31946.0",
+        "gross": "433973.46",
+        "tax": "39328.65",
+        "net": "394644.81"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-03",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-03.csv",
+      "sha256": "4d114b92645b9ecb97fd923b6b752d1165943a3a09595783fda3fe14e0fd11d6",
+      "bytes": 2304499,
+      "rows": 32772,
+      "unique_ids": 32772,
+      "dates_observed": 31,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "37352.5",
+        "gross": "506152.26",
+        "tax": "45830.39",
+        "net": "460321.87"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-04",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-04.csv",
+      "sha256": "9dba2c05848739468105d820da6d292758cf1bf9c6ddaf07cf1b5832ca853317",
+      "bytes": 2068655,
+      "rows": 29359,
+      "unique_ids": 29359,
+      "dates_observed": 30,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "32138",
+        "gross": "463563.71",
+        "tax": "42036.19",
+        "net": "421527.52"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-05",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-05.csv",
+      "sha256": "0acb33d686b980255173d36068ae74c35e6adfe528c639bc1366f28b2e6cb5ed",
+      "bytes": 2553754,
+      "rows": 36276,
+      "unique_ids": 36276,
+      "dates_observed": 31,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "40948.0",
+        "gross": "569671.44",
+        "tax": "51666.63",
+        "net": "518004.81"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-06",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-06.csv",
+      "sha256": "76f2edf7a6f73163a09a69305187626e8b77149d9f9f51e9b7467529976b7c3b",
+      "bytes": 2191160,
+      "rows": 31331,
+      "unique_ids": 31331,
+      "dates_observed": 30,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "34054",
+        "gross": "488500.38",
+        "tax": "44314.94",
+        "net": "444185.44"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-07",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-07.csv",
+      "sha256": "5d7c961b871c8bb353793daf24411746a64fdc1fa0ded50230a42ea58d05d939",
+      "bytes": 2204746,
+      "rows": 31361,
+      "unique_ids": 31361,
+      "dates_observed": 31,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "34384.5",
+        "gross": "477452.25",
+        "tax": "43297.89",
+        "net": "434154.36"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-08",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-08.csv",
+      "sha256": "1e519009aa3f5f970177378d8079ee39e4801e489ba64b4da886201142eac8c4",
+      "bytes": 2528457,
+      "rows": 35806,
+      "unique_ids": 35806,
+      "dates_observed": 31,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "39136",
+        "gross": "565812.66",
+        "tax": "51310.36",
+        "net": "514502.30"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-09",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-09.csv",
+      "sha256": "fc6bfebb9d8f7440211f137d55346f5fd93c2e2043ae78652fb93da3b456abec",
+      "bytes": 2328187,
+      "rows": 32965,
+      "unique_ids": 32965,
+      "dates_observed": 30,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "36778.0",
+        "gross": "519611.51",
+        "tax": "46979.07",
+        "net": "472632.44"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-10",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-10.csv",
+      "sha256": "23ee0c60a16acea6d03027deeb5162788e9bca40447ced3166fbe1f98ce4e2ac",
+      "bytes": 2567048,
+      "rows": 36162,
+      "unique_ids": 36162,
+      "dates_observed": 31,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "39111.5",
+        "gross": "559326.40",
+        "tax": "50574.83",
+        "net": "508751.57"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-11",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-11.csv",
+      "sha256": "888683cb807a74db1004247f100f39745022e704ccdde43b1d5840a69f087873",
+      "bytes": 2841348,
+      "rows": 39858,
+      "unique_ids": 39858,
+      "dates_observed": 30,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "44533.5",
+        "gross": "646076.52",
+        "tax": "58454.21",
+        "net": "587622.31"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    },
+    {
+      "scope": "2025-12",
+      "status": "partially satisfied",
+      "source_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/goldys-melbourne-sale-lines-2025-12.csv",
+      "sha256": "6dabf7b212c2891f8318e938e617afc2995fe1a3669e0b57a9ca2dbca8269d0a",
+      "bytes": 3104742,
+      "rows": 43497,
+      "unique_ids": 43497,
+      "dates_observed": 30,
+      "sites": [
+        "96181"
+      ],
+      "totals": {
+        "quantity": "48781",
+        "gross": "720371.60",
+        "tax": "65175.01",
+        "net": "655196.59"
+      },
+      "gross_minus_tax_minus_net": "0.00",
+      "supporting_control_path": "/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads/Sales By Product (1).csv",
+      "supporting_control_sha256": "cf66aa9c20eb2d566fe25fba1f58e9d7b25473b1ca908efeafcae6a03ef3aa77",
+      "window_quantity_gross_tax_control": "missing monthly control; annual aggregate supports all twelve jointly only",
+      "net_control": "derived gross-minus-tax; no separately observed net in control",
+      "adjustment_control": "missing: neither selected original nor product control contains adjustment fields",
+      "identity_population_control": "missing: product labels/rows do not establish receipt-line ID population",
+      "scope_filter_provenance": "partial: retrieval narrative only; report timezone and company/site association unconfirmed",
+      "reason": "annual total match cannot certify this month; monthly offsetting differences remain possible"
+    }
+  ],
+  "limits": "Offline standard-library CSV/Decimal inspection only. No Java parser replay, source verification, DB query or production change. No names or source rows copied."
+}

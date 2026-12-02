@@ -63,15 +63,31 @@ changes, report/schedule changes or OpenTable operations are involved.
    exceptions and historical product queries. Keep qualifications for blank product codes,
    unknown receipt/category metadata on new lines, absent monthly controls and date semantics.
 
-The deployed `/api/connectors/lightspeed/historical-repair` endpoint is intentionally limited
-to five older exact file hashes and quantity-only corrections. It does not accept this 13-file
-manifest or the 14 amount/tax corrections. Extend and test that existing guarded operation
-before production use; do not bypass its whitelist.
+The endpoint limitation described by this 26 November rehearsal was later superseded by the
+receipt-enabled manifest operations. The current [operator runbook](../../../docs/operations/lightspeed-history-recovery.md)
+owns those contracts and approval gates. This older local harness remains historical evidence;
+it does not authorize recovery or certify production permissions, live limits or concurrent ingestion.
 
-This preparation does not extend that authenticated production recovery endpoint. The local
-harness exercises application behavior and cannot certify production permissions, live request
-limits, concurrent ingestion or end-to-end Ask Goldy's wording. The 14 discrepancies and ten
-name differences must not be hidden behind a successful insert-only count.
+## Explicit browser mode and stop evidence
+
+Loading `browser-recovery.js` performs no requests. A separately approved owner operation invokes
+`await goldysHistoryRecovery.run('MISSING')` **or**, with separate correction approval,
+`await goldysHistoryRecovery.run('CORRECTIONS')`. The mode is mandatory and never changes during a run.
+All thirteen original hashes are required. Fresh previews, strict response/receipt checks and
+finite client budgets apply. Every failure stops further requests and attempts an evidence download;
+partial committed receipts and unknown apply intents remain in browser local storage and memory.
+Never interpret an HTTP timeout or lost response as a rollback. Discover all committed receipts
+and reconcile before a new invocation; the tool does not retry failures automatically. A durable
+same-file/mode hold survives page reload until an explicit acknowledgement names the prior run,
+approved digest and receipt-reconciliation evidence. The original unknown intent remains retained.
+
+See the [browser operator instructions](../../../docs/operations/lightspeed-history-recovery.md#browser-operator-tool)
+for exact limits, private evidence preservation, explicit retry behavior and the receipt-discovery
+procedure. Mocked checks run locally with:
+
+```sh
+bun test ops/recovery/lightspeed-history-20261126/browser-recovery.test.js
+```
 
 ## Observed results — 26 November 2026
 
