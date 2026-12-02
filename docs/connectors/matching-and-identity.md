@@ -86,9 +86,20 @@ so a second source can be added later without re-deriving these decisions.
 - **Measures:** roster and worked observations are separate. A missing counterpart
   does not contribute a fabricated zero. Unknown hours/cost propagate within each
   measure. Team names remain Tanda's native names; no FOH/BOH regrouping.
-- **Refresh:** only a fully captured, validated window may atomically supersede its
-  previous observations, including entries no longer visible in that window. Source
-  corrections reproject both old and new dates. Raw evidence remains immutable.
+- **Refresh:** the Tanda retained-page verifier binds request/window, raw hashes,
+  source/run, capture-start generation and native location scope into durable V128
+  receipts. Present facts and published membership commit atomically under one
+  installation lock; corrections/moves reproject old/new dates. Unproven absence,
+  empty membership, stale/equal-conflicting or missing revisions and legacy unordered
+  state hold the whole capture and preserve existing publication. Absence never
+  withdraws facts. Older generations hold after any newer publication, conservatively
+  including disjoint windows. Direct unreceipted Tanda writes reject.
+- **Native teams/revisions:** immutable canonical versions retain `native_team_id`,
+  observation `source_updated_at` and `team_updated_at` separately from the native
+  display label. A label rename needs a newer observed team timestamp; colliding
+  native labels hold across all current dates while reporting uses label keys. Nullable legacy fields
+  are never backfilled from capture time. These sample-observed timestamps do not
+  establish globally monotonic vendor revisions or source snapshot completeness.
 - **Matching strategy:** deterministic single source; repeated timesheet envelopes
   deduplicate by shift ID and latest source update timestamp.
 - **Manual resolution:** `LabourOverrideService.save(...)` replaces actual hours for

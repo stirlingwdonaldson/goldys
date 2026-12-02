@@ -6,7 +6,7 @@ accepted (the old webhook returns 410). Retained historical evidence is unchange
 ## Implemented reporting
 
 The GET-only `tanda-api` connector retains source bytes through `ConnectorRunner`,
-then validates the complete captured window before publishing canonical roster and
+then proves the bounded request/page capture before publishing canonical roster and
 worked-shift observations. The labour projector supplies semantic reporting and the
 Staff & labour page, including daily Tanda team figures and the next 14 days of rosters.
 The page preserves the seven native teams; there is no FOH/BOH regrouping.
@@ -60,6 +60,15 @@ the configured path, but replacing a token at the same path is read on the next 
 - Pages request 100 records; a short page terminates. Maximum 1,000 pages per endpoint,
   16 MiB per response. Requests paced at 400 ms; a shared-account 429 stops with a
   visible partial/failure, without silently skipping pages or retry storms.
+- The receipt accepts at most 10,000 pages. Publication holds before accumulating
+  more than 32 MiB of response bytes or 50,000 decoded rows (including repeated
+  envelopes and nested shifts). The transaction budget is 60 seconds, individual
+  receipt operations 30 seconds, lock waits 5 seconds and publication SQL statements
+  30 seconds. Current canonical reads also cap the affected window plus moved IDs at 50,000 facts.
+  Each date projection query independently holds above 50,000 current facts across
+  all sources, including moved-from dates outside the new window; it never truncates.
+  Bounds can hold a legitimate large history window; split/review that
+  scope rather than treating an oversized window as empty or complete.
 - Raw bytes are persisted before array-shape inspection. Each record retains endpoint,
   query dates and page as source reference. Errors omit source bodies and credentials.
 - Manual capture remains available. `TANDA_SYNC_ENABLED=true` adds startup and hourly
@@ -73,6 +82,21 @@ Keep the new projector when disabling sync (`TANDA_SYNC_ENABLED=false`); do not 
 to the previous backend image after canonical publication. Refresh begins only after
 startup projection rebuilding completes. A failed source capture leaves published data intact.
 
+V128 is additive and does not rewrite old rows, but older binaries bypass its
+publication guard. Disable sync before rollout/rollback; keep the guarded binary
+and set `TANDA_PUBLICATION_ENABLED=false` to retain new raw captures while stopping
+publication. Disabling publication is visible as a held/failed run, not a successful
+refresh. No startup/history replay or legacy revision bootstrap is installed.
+
+Receipt-scoped compensation is a later explicitly approved operation, not an
+implemented command: freeze publication, select an exact published receipt and its
+canonical member IDs, verify no successors depend on them, compare full prior/current
+facts and money, then create validated bitemporal successor corrections and reproject
+all old/new dates in one transaction. Keep raw bytes, page/member receipts and old
+canonical versions; never reopen/silently mutate history or delete evidence. Concurrent
+successors, missing priors and ambiguous legacy state stop compensation. Rehearse on
+a disposable database and obtain exact production approval first.
+
 ## Identity, hours and qualifications
 
 - `tanda:schedule:<id>` and `tanda:shift:<id>` are independent source-qualified
@@ -82,11 +106,49 @@ startup projection rebuilding completes. A failed source capture leaves publishe
   missing endpoints yield unknown hours and cost, never zero. Source `cost` is used,
   not `cost_with_oncosts`; super and other oncosts stay excluded.
 - Native team names come from Tanda team IDs. Unknown teams and multi-location accounts
-  fail validation instead of guessing scope. Renaming a team updates its projections.
-- Each fact references its retained raw page. A complete validated capture atomically
-  supersedes facts no longer visible in the same bounded source window and reprojects
-  old and new dates for corrections. Failed/partial captures preserve the previous
-  published window; their retained bytes and failures remain available in Data health.
+  fail validation instead of guessing scope. Native team IDs are retained separately
+  from display labels; a rename requires a newer observed team update timestamp.
+  Colliding native team labels hold publication because the reporting key uses labels.
+  The guard checks incoming labels and native team IDs against current facts across
+  **all dates**, with a 1,000 metadata-tuple bound. Matching unknown legacy identities,
+  reused foreign-team labels, stale team timestamps and equal conflicting metadata
+  hold, including new shift IDs in disjoint windows. Historical names can conservatively
+  hold until reporting keys carry native IDs; old facts are not relabelled.
+- Each fact references its retained raw page. V128 adds durable capture, page and
+  published-member receipts. Publication reconstructs facts from the stored bytes,
+  validates hashes, source/run identity, exact request dates, contiguous page numbers
+  and terminal short pages, and commits facts, membership and old/new-date projections
+  atomically. Every raw page's immutable `fetched_at` must be at or after the durable
+  capture start, checked during retention and publication; unused legacy pages cannot
+  be relabelled as a new capture. Request completion establishes transport evidence only.
+- **Operational consequence:** any absent prior in-window member, empty result,
+  missing timestamp, stale revision, equal-revision conflict or legacy unordered
+  fact holds the **entire capture**. The previous published figures remain visible;
+  new valid corrections in that held capture also wait. Raw pages survive and the
+  runner records a visible failed/partial ingestion with `TANDA_PUBLICATION_HELD`.
+  In particular, ordinary rolling refresh may remain held after a legitimate source
+  deletion or when existing pre-V128 facts are encountered. Deployment needs an
+  operator decision about that loss of refresh; it does not authorize a bootstrap.
+- Absence is never deletion authority: neither the retained samples nor page
+  termination prove a coherent vendor snapshot, deleted membership or completeness
+  of payroll. A later capture start alone cannot order a changed source fact.
+  Numeric `updated_at` is separately present on roster and worked observations in
+  the existing sample (223/223 rosters, 11/11 unique whole-pay-period shifts); these
+  observed timestamps are used conservatively, without claiming a globally monotonic
+  vendor revision guarantee. Equal changed observations are rejected, including
+  conflicts inside repeated pay-period envelopes.
+- Capture generations are allocated durably **before** requests. Retrying a receipt
+  reuses its original identity and order. An older generation cannot publish after
+  any newer generation, even for a disjoint window: this deliberately conservative
+  installation-wide guard also covers moved IDs across date boundaries. Retained
+  legacy pages without a capture-start receipt cannot become newly ordered replay.
+  The singleton retained location ID binds the installation; this is not independently
+  verified vendor account identity. Switching accounts/locations needs a reviewed
+  identity migration.
+- Present, newer source observations may move dates/teams; both dates reproject.
+  Legacy facts retain null revisions/native IDs; unchanged bootstrap also holds
+  rather than manufacturing ordering or raw provenance. Direct Tanda `record` and
+  unreceipted `synchronize` calls reject publication.
 - The source includes pending shifts and explicit zero costs. These remain qualified
   observations; zero cost does not prove payroll completeness. Missing-day coverage and
   ratio qualifications remain in the semantic layer. FOH/BOH ratios remain unavailable

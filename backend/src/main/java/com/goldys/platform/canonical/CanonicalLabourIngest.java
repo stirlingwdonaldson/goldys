@@ -19,6 +19,11 @@ public class CanonicalLabourIngest {
     service.synchronize(source, from, to, inputs);
   }
 
+  /** Only the Tanda retained-page verifier prepares READY receipts. Null means published/retry. */
+  public String publishTanda(java.util.UUID capture, java.util.List<LabourInput> inputs) {
+    return service.publishTanda(capture, inputs);
+  }
+
   public void record(LabourInput input) {
     service.record(input);
   }

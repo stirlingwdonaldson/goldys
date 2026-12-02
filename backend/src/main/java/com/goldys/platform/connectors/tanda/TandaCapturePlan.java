@@ -23,6 +23,12 @@ public final class TandaCapturePlan {
     return requests(today.minusDays(historyDays - 1L), today, today.plusDays(14));
   }
 
+  static List<Request> publication(LocalDate from, LocalDate workedTo, LocalDate rosterTo) {
+    if (rosterTo.isBefore(workedTo) || rosterTo.isAfter(workedTo.plusDays(14)))
+      throw new IllegalArgumentException("Invalid roster horizon");
+    return requests(from, workedTo, rosterTo);
+  }
+
   private static List<Request> requests(LocalDate from, LocalDate workedTo, LocalDate rosterTo) {
     Objects.requireNonNull(from, "from");
     Objects.requireNonNull(workedTo, "to");

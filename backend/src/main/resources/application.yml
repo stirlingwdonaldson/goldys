@@ -198,3 +198,5 @@ tanda:
   token-file: ${TANDA_TOKEN_FILE:}
   sync-enabled: ${TANDA_SYNC_ENABLED:false}
   history-days: ${TANDA_HISTORY_DAYS:30}
+  # Capture bytes while disabling new canonical publication during guard rollout.
+  publication-enabled: ${TANDA_PUBLICATION_ENABLED:true}

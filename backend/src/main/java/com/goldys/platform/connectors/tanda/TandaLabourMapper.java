@@ -18,7 +18,7 @@ final class TandaLabourMapper {
   private record Observation(JsonNode row, UUID rawId) {}
 
   List<LabourInput> map(List<Page> pages, LocalDate from, LocalDate to, ZoneId zone) {
-    Map<Long, String> teams = teams(pages);
+    Map<Long, JsonNode> teams = teams(pages);
     Map<String, Observation> observations = observations(pages);
     List<LabourInput> inputs = new ArrayList<>();
     for (var entry : observations.entrySet()) {
@@ -35,8 +35,8 @@ final class TandaLabourMapper {
         throw invalid("Observation date missing or invalid");
       }
       if (date.isBefore(from) || date.isAfter(to)) continue;
-      String department = teams.get(id(row, "department_id"));
-      if (department == null) throw invalid("Observation references an unknown team");
+      JsonNode team = teams.get(id(row, "department_id"));
+      if (team == null) throw invalid("Observation references an unknown team");
       BigDecimal hours = hours(row, start, finish, roster);
       BigDecimal cost = hours == null ? null : decimal(row, "cost");
       inputs.add(
@@ -44,7 +44,7 @@ final class TandaLabourMapper {
               "TANDA",
               entry.getKey(),
               row.path("user_id").isNumber() ? "tanda:" + row.path("user_id").asText() : null,
-              department,
+              team.path("name").asText(),
               date,
               roster ? hours : null,
               roster ? null : hours,
@@ -53,13 +53,16 @@ final class TandaLabourMapper {
               start,
               finish,
               entry.getValue().rawId(),
-              roster ? LabourMeasure.ROSTER : LabourMeasure.WORKED));
+              roster ? LabourMeasure.ROSTER : LabourMeasure.WORKED,
+              revision(row),
+              "tanda:team:" + id(team, "id"),
+              revision(team)));
     }
     return List.copyOf(inputs);
   }
 
-  private Map<Long, String> teams(List<Page> pages) {
-    Map<Long, String> teams = new HashMap<>();
+  private Map<Long, JsonNode> teams(List<Page> pages) {
+    Map<Long, JsonNode> teams = new HashMap<>();
     Set<Long> locations = new HashSet<>();
     for (Page page : pages)
       if (page.dataset().equals("locations"))
@@ -74,9 +77,13 @@ final class TandaLabourMapper {
             throw invalid("Team is outside the selected venue");
           if (!row.path("name").isTextual() || row.path("name").asText().isBlank())
             throw invalid("Team name missing");
-          teams.put(id(row, "id"), row.path("name").asText());
+          JsonNode previous = teams.putIfAbsent(id(row, "id"), row);
+          if (previous != null && !previous.equals(row))
+            throw invalid("Conflicting team observations");
         }
       }
+    if (teams.values().stream().map(t -> t.path("name").asText()).distinct().count()
+        != teams.size()) throw invalid("Distinct native teams share a reporting label");
     return teams;
   }
 
@@ -98,7 +105,10 @@ final class TandaLabourMapper {
   private void add(Map<String, Observation> observations, String type, JsonNode row, UUID rawId) {
     String key = "tanda:" + type + ":" + id(row, "id");
     Observation old = observations.get(key);
-    if (old == null || row.path("updated_at").asLong() >= old.row().path("updated_at").asLong())
+    Instant updated = revision(row);
+    if (old != null && updated.equals(revision(old.row())) && !row.equals(old.row()))
+      throw invalid("Equal source revisions contain conflicting observations");
+    if (old == null || updated.isAfter(revision(old.row())))
       observations.put(key, new Observation(row, rawId));
   }
 
@@ -138,6 +148,13 @@ final class TandaLabourMapper {
     if (!row.path(field).canConvertToLong() || row.path(field).asLong() <= 0)
       throw invalid("Required source identity missing");
     return row.path(field).asLong();
+  }
+
+  private static Instant revision(JsonNode row) {
+    Instant value = instant(row, "updated_at");
+    if (value == null || value.getEpochSecond() <= 0)
+      throw invalid("Source update timestamp missing");
+    return value;
   }
 
   private static Instant instant(JsonNode row, String field) {

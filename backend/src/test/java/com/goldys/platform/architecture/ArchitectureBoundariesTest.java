@@ -59,6 +59,15 @@ class ArchitectureBoundariesTest {
               "..connectors.lightspeed..");
 
   @ArchTest
+  static final ArchRule canonicalLabourDoesNotDependOnTandaAdapter =
+      noClasses()
+          .that()
+          .resideInAPackage("..canonical..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("..connectors.tanda..");
+
+  @ArchTest
   static final ArchRule workspaceNeverReadsSourcePersistence =
       noClasses()
           .that()

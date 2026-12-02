@@ -80,4 +80,49 @@ class TandaLabourMapperTest {
         .isInstanceOf(ConnectorFetchException.class)
         .hasMessageContaining("unknown team");
   }
+
+  @Test
+  void missingCostStaysUnknownAndObservedZeroDurationStaysZero() throws Exception {
+    var pages = pages();
+    var row =
+        (ObjectNode)
+            pages.stream()
+                .filter(p -> p.dataset().equals("schedules"))
+                .findFirst()
+                .orElseThrow()
+                .rows()
+                .get(0);
+    row.putNull("cost");
+    var mapper = new TandaLabourMapper();
+    var result =
+        mapper.map(
+            pages,
+            LocalDate.parse("2026-11-19"),
+            LocalDate.parse("2026-12-10"),
+            ZoneId.of("Australia/Melbourne"));
+    var fact =
+        result.stream()
+            .filter(r -> r.sourceRecordRef().equals("tanda:schedule:" + row.path("id").asText()))
+            .findFirst()
+            .orElseThrow();
+    org.assertj.core.api.Assertions.assertThat(fact.scheduledHours()).isPositive();
+    org.assertj.core.api.Assertions.assertThat(fact.scheduledCost()).isNull();
+    row.put("finish", row.path("start").asLong());
+    row.putArray("breaks");
+    row.put("automatic_break_length", 0);
+    row.put("cost", 0);
+    fact =
+        mapper
+            .map(
+                pages,
+                LocalDate.parse("2026-11-19"),
+                LocalDate.parse("2026-12-10"),
+                ZoneId.of("Australia/Melbourne"))
+            .stream()
+            .filter(r -> r.sourceRecordRef().equals("tanda:schedule:" + row.path("id").asText()))
+            .findFirst()
+            .orElseThrow();
+    org.assertj.core.api.Assertions.assertThat(fact.scheduledHours()).isEqualByComparingTo("0");
+    org.assertj.core.api.Assertions.assertThat(fact.scheduledCost()).isEqualByComparingTo("0");
+  }
 }

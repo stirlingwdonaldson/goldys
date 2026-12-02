@@ -19,7 +19,43 @@ public record LabourInput(
     Instant shiftStart,
     Instant shiftEnd,
     UUID rawRecordId,
-    LabourMeasure measure) {
+    LabourMeasure measure,
+    Instant sourceUpdatedAt,
+    String nativeTeamId,
+    Instant teamUpdatedAt) {
+  public LabourInput(
+      String sourceSystem,
+      String sourceRecordRef,
+      String staffRef,
+      String department,
+      LocalDate labourDate,
+      BigDecimal scheduledHours,
+      BigDecimal actualHours,
+      BigDecimal scheduledCost,
+      BigDecimal actualCost,
+      Instant shiftStart,
+      Instant shiftEnd,
+      UUID rawRecordId,
+      LabourMeasure measure) {
+    this(
+        sourceSystem,
+        sourceRecordRef,
+        staffRef,
+        department,
+        labourDate,
+        scheduledHours,
+        actualHours,
+        scheduledCost,
+        actualCost,
+        shiftStart,
+        shiftEnd,
+        rawRecordId,
+        measure,
+        null,
+        null,
+        null);
+  }
+
   public LabourInput(
       String sourceSystem,
       String sourceRecordRef,

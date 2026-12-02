@@ -24,7 +24,7 @@ class CanonicalLabourIntegrationTest {
 
   @BeforeEach
   void clean() {
-    jdbc.update("truncate table canonical_labour_entry");
+    jdbc.update("truncate table tanda_labour_capture_member, canonical_labour_entry");
   }
 
   @Test

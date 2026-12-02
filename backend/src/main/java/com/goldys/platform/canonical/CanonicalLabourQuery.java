@@ -24,7 +24,13 @@ public class CanonicalLabourQuery {
 
   /** Current labour facts whose labour date falls in {@code dates}. */
   public List<LabourView> currentLabourForDates(Collection<LocalDate> dates) {
-    return currentLabour().stream().filter(v -> dates.contains(v.labourDate())).toList();
+    if (dates.isEmpty()) return List.of();
+    var current =
+        repository.findCurrentForDates(
+            dates, org.springframework.data.domain.PageRequest.of(0, 50001));
+    if (current.size() > 50000)
+      throw new IllegalStateException("Labour projection exceeds 50000 current facts");
+    return current.stream().map(CanonicalLabourQuery::toView).toList();
   }
 
   private static LabourView toView(CanonicalLabourEntry e) {

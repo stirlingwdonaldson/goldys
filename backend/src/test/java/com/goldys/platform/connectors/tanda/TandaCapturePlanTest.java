@@ -96,4 +96,24 @@ class TandaCapturePlanTest {
         + day
         + "?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true";
   }
+
+  @org.junit.jupiter.api.Test
+  void aggregateCaptureBudgetHoldsBeforeAccumulatingLargeDecodedPages() {
+    org.assertj.core.api.Assertions.assertThatCode(
+            () ->
+                TandaPublicationService.requireBudget(
+                    TandaPublicationService.MAX_CAPTURE_BYTES,
+                    TandaPublicationService.MAX_CAPTURE_ROWS))
+        .doesNotThrowAnyException();
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () ->
+                TandaPublicationService.requireBudget(
+                    TandaPublicationService.MAX_CAPTURE_BYTES + 1, 0))
+        .hasMessageContaining("aggregate");
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () ->
+                TandaPublicationService.requireBudget(
+                    0, TandaPublicationService.MAX_CAPTURE_ROWS + 1))
+        .hasMessageContaining("aggregate");
+  }
 }

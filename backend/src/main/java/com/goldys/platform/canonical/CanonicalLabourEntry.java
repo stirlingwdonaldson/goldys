@@ -12,7 +12,8 @@ import java.util.UUID;
 /**
  * One version of a source's labour fact (a shift/timesheet entry). Fact fields are immutable; a
  * correction closes this row and inserts a successor sharing the same logical identity (the source
- * record ref). The field list is provisional until the Deputy payload schema is confirmed.
+ * record ref). Tanda source and team update timestamps are observations, not inferred capture
+ * times.
  */
 @Entity
 @Table(name = "canonical_labour_entry")
@@ -54,6 +55,33 @@ class CanonicalLabourEntry extends BitemporalEntity {
 
   LabourMeasure measure() {
     return measure;
+  }
+
+  @Column(name = "source_updated_at", updatable = false)
+  private Instant sourceUpdatedAt;
+
+  @Column(name = "native_team_id", updatable = false)
+  private String nativeTeamId;
+
+  @Column(name = "team_updated_at", updatable = false)
+  private Instant teamUpdatedAt;
+
+  void sourceEvidence(LabourInput input) {
+    sourceUpdatedAt = input.sourceUpdatedAt();
+    nativeTeamId = input.nativeTeamId();
+    teamUpdatedAt = input.teamUpdatedAt();
+  }
+
+  Instant sourceUpdatedAt() {
+    return sourceUpdatedAt;
+  }
+
+  String nativeTeamId() {
+    return nativeTeamId;
+  }
+
+  Instant teamUpdatedAt() {
+    return teamUpdatedAt;
   }
 
   protected CanonicalLabourEntry() {}
@@ -121,9 +149,13 @@ class CanonicalLabourEntry extends BitemporalEntity {
   }
 
   boolean sameFact(LabourInput input) {
-    return measure == input.measure()
+    return sameObservation(input) && Objects.equals(department, input.department());
+  }
+
+  boolean sameObservation(LabourInput input) {
+    return Objects.equals(nativeTeamId, input.nativeTeamId())
+        && measure == input.measure()
         && Objects.equals(staffRef, input.staffRef())
-        && Objects.equals(department, input.department())
         && Objects.equals(labourDate, input.labourDate())
         && sameAmount(scheduledHours, input.scheduledHours())
         && sameAmount(actualHours, input.actualHours())

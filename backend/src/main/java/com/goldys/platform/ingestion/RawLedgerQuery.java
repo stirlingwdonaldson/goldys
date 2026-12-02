@@ -96,6 +96,41 @@ public class RawLedgerQuery {
         record.id(), record.payloadSha256(), bytes, record.sourceRecordRef());
   }
 
+  /** Validated retained Tanda page; the connector binds this metadata into its capture receipt. */
+  public TandaPage tandaPage(UUID id) {
+    var record =
+        rawRecords
+            .findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown retained Tanda page"));
+    if (!record.sourceSystem().equals("TANDA")
+        || record.fetchMethod() != FetchMethod.API
+        || !record.contentType().equals("application/json")
+        || !record.fetcherIdentity().startsWith("tanda-")
+        || record.payloadByteLength() > 16 * 1024 * 1024)
+      throw new IllegalArgumentException("Tanda page source, kind or size mismatch");
+    byte[] bytes = record.payloadBytes();
+    if (bytes.length != record.payloadByteLength()
+        || !RawPayloadService.sha256Hex(bytes).equals(record.payloadSha256()))
+      throw new IllegalArgumentException("Tanda page byte integrity failed");
+    return new TandaPage(
+        record.id(),
+        record.ingestionRunId(),
+        record.payloadSha256(),
+        bytes,
+        record.fetcherIdentity().substring(6),
+        record.sourceRecordRef(),
+        record.fetchedAt());
+  }
+
+  public record TandaPage(
+      UUID id,
+      UUID runId,
+      String sha256,
+      byte[] bytes,
+      String dataset,
+      String request,
+      Instant fetchedAt) {}
+
   public record RecoveryPayload(UUID id, String sha256, byte[] bytes, String sourceRecordRef) {}
 
   /** Capture metadata for a just-stored response; payload contents are not exposed here. */
