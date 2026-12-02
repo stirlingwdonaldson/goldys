@@ -1,0 +1,161 @@
+{
+  "policy": "lightspeed-rehearsal-20261202-v1",
+  "snapshot": {
+    "isolation": "repeatable read",
+    "read_only": "on",
+    "captured_at": "2026-12-02T13:15:02.905429+11:00",
+    "database_version": "PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "default_read_only": "on"
+  },
+  "manifest_sha256": "124423c8b6d47e88ba562c8b92c60eb669f8315e8f61393ee22d31c74eed6b7e",
+  "files": [
+    {
+      "file": "goldys-melbourne-sale-lines-2023-12-31.csv",
+      "sha256": "a0f7754d108b726e88cb773de9979397f700dd74a3b5292ab619be7fd226ccc1",
+      "bytes": 484,
+      "rows": 4,
+      "quantity": "4",
+      "amount": "36.0",
+      "tax": "3.27"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-01.csv",
+      "sha256": "3db16d4f507173bf2d0ed8efb234d3a2549b432fa5635da4cf6cfc727bb69d15",
+      "bytes": 2251139,
+      "rows": 32076,
+      "quantity": "35154",
+      "amount": "490278.19",
+      "tax": "44444.51"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-02.csv",
+      "sha256": "29dd9634bdfde0e60e3732b34bec15ff726e41bdcc8de3530e0b0f097ccedfeb",
+      "bytes": 2098539,
+      "rows": 29793,
+      "quantity": "31946.0",
+      "amount": "433973.46",
+      "tax": "39328.65"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-03.csv",
+      "sha256": "4d114b92645b9ecb97fd923b6b752d1165943a3a09595783fda3fe14e0fd11d6",
+      "bytes": 2304499,
+      "rows": 32772,
+      "quantity": "37352.5",
+      "amount": "506152.26",
+      "tax": "45830.39"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-04.csv",
+      "sha256": "9dba2c05848739468105d820da6d292758cf1bf9c6ddaf07cf1b5832ca853317",
+      "bytes": 2068655,
+      "rows": 29359,
+      "quantity": "32138",
+      "amount": "463563.71",
+      "tax": "42036.19"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-05.csv",
+      "sha256": "0acb33d686b980255173d36068ae74c35e6adfe528c639bc1366f28b2e6cb5ed",
+      "bytes": 2553754,
+      "rows": 36276,
+      "quantity": "40948.0",
+      "amount": "569671.44",
+      "tax": "51666.63"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-06.csv",
+      "sha256": "76f2edf7a6f73163a09a69305187626e8b77149d9f9f51e9b7467529976b7c3b",
+      "bytes": 2191160,
+      "rows": 31331,
+      "quantity": "34054",
+      "amount": "488500.38",
+      "tax": "44314.94"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-07.csv",
+      "sha256": "5d7c961b871c8bb353793daf24411746a64fdc1fa0ded50230a42ea58d05d939",
+      "bytes": 2204746,
+      "rows": 31361,
+      "quantity": "34384.5",
+      "amount": "477452.25",
+      "tax": "43297.89"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-08.csv",
+      "sha256": "1e519009aa3f5f970177378d8079ee39e4801e489ba64b4da886201142eac8c4",
+      "bytes": 2528457,
+      "rows": 35806,
+      "quantity": "39136",
+      "amount": "565812.66",
+      "tax": "51310.36"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-09.csv",
+      "sha256": "fc6bfebb9d8f7440211f137d55346f5fd93c2e2043ae78652fb93da3b456abec",
+      "bytes": 2328187,
+      "rows": 32965,
+      "quantity": "36778.0",
+      "amount": "519611.51",
+      "tax": "46979.07"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-10.csv",
+      "sha256": "23ee0c60a16acea6d03027deeb5162788e9bca40447ced3166fbe1f98ce4e2ac",
+      "bytes": 2567048,
+      "rows": 36162,
+      "quantity": "39111.5",
+      "amount": "559326.40",
+      "tax": "50574.83"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-11.csv",
+      "sha256": "888683cb807a74db1004247f100f39745022e704ccdde43b1d5840a69f087873",
+      "bytes": 2841348,
+      "rows": 39858,
+      "quantity": "44533.5",
+      "amount": "646076.52",
+      "tax": "58454.21"
+    },
+    {
+      "file": "goldys-melbourne-sale-lines-2025-12.csv",
+      "sha256": "6dabf7b212c2891f8318e938e617afc2995fe1a3669e0b57a9ca2dbca8269d0a",
+      "bytes": 3104742,
+      "rows": 43497,
+      "quantity": "48781",
+      "amount": "720371.60",
+      "tax": "65175.01"
+    }
+  ],
+  "source_rows": 411260,
+  "baseline_current_rows": 41743,
+  "baseline_history_rows": 41762,
+  "baseline_sha256": "9a7c81efd5a815d18b33a8853f38057e444603010e949544dfedf20ee60fc8be",
+  "history_sha256": "34c6c89dafebe5703fa1f843330c0b85380be97da5d6a1ae9b54d2ee7b641eca",
+  "missing_identities": 369517,
+  "unexpected_current_identities": 0,
+  "date_site_conflicts": 0,
+  "raw_integrity": [
+    {
+      "references": 8,
+      "invalid_raw": 0,
+      "missing_raw": 0
+    }
+  ],
+  "unaffected": [
+    {
+      "rows": 221298,
+      "sha256": "df5337dc369628580d9c65c97f3c313d039b4e69c3a1ec09a612ec04d45b64bc",
+      "dataset": "canonical_payment"
+    },
+    {
+      "rows": 363,
+      "sha256": "dbc06c1f5f17f74d8dfc84a9becdb5a5b23ec3076b6033e9ea3a22c9c52c5a55",
+      "dataset": "resolved_daily_sales"
+    }
+  ],
+  "financial_differences": 14,
+  "reviewed_corrections": 14,
+  "unapproved_financial_differences": 0,
+  "retained_name_differences": 10
+}
