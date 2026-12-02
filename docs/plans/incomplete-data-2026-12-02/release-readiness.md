@@ -227,3 +227,100 @@ mocked tests and two in-memory resource/partial-progress probes; no real browser
 recovery execution occurred. No reporting completeness, production acceptance or payroll
 acceptance is claimed. Missing external controls block data operations, not the independent
 operator software improvement.
+
+## Main integration — 2 December 2026
+
+The local branches are reconciled on main `b933d7b9` without changing the
+reviewed Tanda production implementation. Both sibling acceptance-test commits
+(`ef107edd` and `517308b3`) are included. The labour date-paging correction,
+weekly-report browser fixture correction, next-phase plans/control dossier,
+invoice repair design, lineage handoff and Lightspeed fresh-evidence commits
+(`5e3d38e8`, `422c83b4`) are included. The operator changes already in PR #294
+are not reapplied, and all PR #295 ingestion fixes are retained. The lone recent
+uncommitted README deletion is already represented by `8cfa3190`; its original
+worktree is preserved. No original export, private checkpoint, credential or
+production configuration is added.
+
+The two live runbook hash updates required by PR #294 are reviewed in the
+[control builder record](../../../ops/audits/next-phase-controls-20261202/README.md).
+Exact comparison confirmed that no other dossier content changed. The historical
+inventory lock and evidence remain untouched.
+
+Software integration does not close operational holds. V128 leaves existing
+revision/team evidence unknown; ordinary legacy refresh can therefore be held.
+Drain/disable ingestion and rehearse populated migration/resource behavior before
+any separately authorized rollout. Do not run historical recovery, bootstrap,
+compensation or source retrieval from this merge. Earlier local-only and pending
+statements in the retained reports describe their original review checkpoints.
+
+### Combined static review
+
+[Raw quality report](main-integration-quality.json) compares `b933d7b9` with
+`91f82bb2`, the combined code/test tree before documentation-only integration
+corrections. It reports 109 rows, including 31 gating findings and 69 new-symbol
+findings. This is not a clean quality gate; no suppression, baseline or threshold
+was changed. The complete Tanda implementation matches the independently reviewed
+held candidate. Existing detailed dispositions remain in the
+[release complexity review](release-complexity-review.md),
+[ingestion-path review](tanda-ingestion-acceptance.md) and
+[local acceptance review](tanda-local-acceptance-review.md). The integration review
+retains these bounded trade-offs, with the additional cross-branch matches below.
+
+| Finding | Integration disposition |
+| --- | --- |
+| complexity: capture | Synthetic receipt/page fixture complexity; retain the adversarial cases (RQ01). |
+| duplication: ops/audits/lifetime-coverage/test_inventory.py::InventoryTest::setUp  /  ops/audits/next-phase-controls-20261202/test_build.py::DossierTest::setUp | Temporary copied-input test setup for separate evidence tools; keep each tool independently runnable and its fail-closed lock assertions. |
+| duplication: CanonicalInvoiceLineService  /  CanonicalInvoiceRelationshipPreview  /  CanonicalLabourEntryService  /  CanonicalReviewService  /  CanonicalStockCountService  /  CdpTargets  /  CtbDetailBackfillConnector  /  CtbRecipeReplay  /  CtbStocktakeRefresh  /  DeletedSaleReportingService  /  InventoryOverrideService  /  InventoryProjector  /  InventoryReportingService  /  InvoiceController  /  InvoiceRelationshipPreview  /  JdkWebSocketCdpTransport  /  LabourOverrideService  /  LabourProjector  /  LabourReportingService  /  LightspeedIngestService  /  LightspeedPaymentIngestService  /  LightspeedSaleItemIngestService  /  LlmInvoicePdfExtractor  /  OpenTableApiClient  /  OpenTableReservationsCsvIngestService  /  PaymentReportingService  /  Product  /  ProductMappingIngest  /  ProductReportingMappingService  /  RecipeCostCanonicalizationRunner  /  RecipeDefinitionIngest  /  RecipeDefinitionProjector  /  RecipeIngredientCanonicalizationRunner  /  ReservationOverrideService  /  SaleItemReportingService  /  SalesReportingService  /  SourceProductSaleFactRepair  /  ThreadController  /  VenueSettingsService  /  WeeklyReportController  /  WorkspaceDatasets | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| duplication: EnrichedInvoiceLine  /  ForecastDay  /  LabourInput | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| duplication: RecipeFieldFact  /  sourceEvidence | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| duplication: assertHeldStatus  /  dashboardDocumentSchemaIsV2ClosedAndVersioned | Assertion/snapshot similarity across unrelated contracts; ingestion-path review explains the distinct fields and preservation guarantees. |
+| duplication: assertHeldStatus  /  withdrawingTaxAssumptionWithholdsRatesButRetainsSourceCosts | Assertion/snapshot similarity across unrelated contracts; ingestion-path review explains the distinct fields and preservation guarantees. |
+| duplication: captureSourceFields  /  sourceEvidence | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| duplication: current  /  currentDefinitions  /  currentEnrichedLines  /  currentInvoiceLines  /  currentInvoices  /  listFlags  /  listOpenFlags | Unchanged query-wrapper clone group reshuffled after removal of the unused labour facade; no shared domain operation to extract. |
+| duplication: currentLabourForDates  /  selectedPdfs | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| duplication: facts  /  snapshot | Assertion/snapshot similarity across unrelated contracts; ingestion-path review explains the distinct fields and preservation guarantees. |
+| duplication: heartbeat  /  sameFact | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| duplication: login  /  malformedJsonReturnsBadRequest | Real authenticated owner-session setup, not duplicated production authorization. Keep both transport-level and registered-connector acceptance paths. |
+| duplication: login  /  missingRangeReturnsBadRequestNotServerError | Real authenticated owner-session setup, not duplicated production authorization. Keep both transport-level and registered-connector acceptance paths. |
+| duplication: login  /  owner | Real authenticated owner-session setup, not duplicated production authorization. Keep both transport-level and registered-connector acceptance paths. |
+| duplication: mapping  /  seedHistory | SQL fixture construction for unrelated classification and labour regression domains; retain direct domain-specific setup. |
+| duplication: readJson  /  textWithinLimit | Bounded response-reader idiom shared by independently loadable browser scripts. Preserve the preview-only script without requiring the apply-capable operator. |
+| duplication: sameFact  /  sameObservation | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| duplication: sameFact  /  tools | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| new-clone-of-reused-helper: current  /  currentDefinitions  /  currentEnrichedLines  /  currentInvoiceLines  /  currentInvoices  /  listFlags  /  listOpenFlags | Unchanged query-wrapper clone group reshuffled after removal of the unused labour facade; no shared domain operation to extract. |
+| new-clone-of-reused-helper: currentLabourForDates  /  selectedPdfs | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| new-clone-of-reused-helper: heartbeat  /  sameFact | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| new-clone-of-reused-helper: mapping  /  seedHistory | SQL fixture construction for unrelated classification and labour regression domains; retain direct domain-specific setup. |
+| new-clone-of-reused-helper: sameFact  /  sameObservation | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| new-clone-of-reused-helper: sameFact  /  tools | Typed field assignment, comparison or query idiom already reviewed in the release complexity report; cross-domain sharing would obscure the distinct contracts. |
+| verbosity: CanonicalLabourEntryService | Reviewed cohesive publication/evidence boundary or regression coverage; retain with documented bounds (release complexity review). |
+| verbosity: LabourProjectorIntegrationTest | Adds the 257-date rebuild and oversized-date rollback regressions; retain both boundary proofs. |
+| verbosity: RawLedgerQuery | Reviewed cohesive publication/evidence boundary or regression coverage; retain with documented bounds (release complexity review). |
+| verbosity: TandaLabourMapperTest | Reviewed cohesive publication/evidence boundary or regression coverage; retain with documented bounds (release complexity review). |
+| verbosity: TandaStaleWindowCharacterizationIntegrationTest | Reviewed cohesive publication/evidence boundary or regression coverage; retain with documented bounds (release complexity review). |
+| verbosity: files | JSON approval/evidence packet growth, not executable control flow. Preserve explicit per-file qualifications. |
+
+### Integration verification
+
+The combined checkout uses Java 25 / Gradle 9.5.0 and PostgreSQL 16
+Testcontainers, with a clean environment and no inherited source credentials.
+Frontend verification used Bun 1.4.2: typecheck, lint, 931 tests across 158 files,
+and production build passed. Weekly-report Playwright verification passed six
+fixture cases at 1280/800/390 widths and for permission denial, retry and missing
+values. The retained real-week acceptance case remains opt-in and was skipped.
+The default browser-test port was occupied; verification used isolated port 3417
+without touching that process.
+
+Offline checks passed: six next-phase dossier tests, fourteen lifetime inventory
+tests, six agent-guidance helper tests, 52 preview/operator tests, dossier exact
+reproduction, and documentation/requirement/skill checks (929 link targets, 19
+source hashes, 217 dispositions, 18 skills, 32 installed hashes). The historical
+observations and all operation-approval holds remain unchanged.
+
+Combined backend `./gradlew --offline --no-daemon --max-workers=1 test spotlessCheck`
+passed in 9m 23s: 2,332 discovered tests across 460 suites, 2,324 passed, eight
+opt-in skips, zero failures/errors. This includes V128 migration/entity validation,
+both Tanda acceptance suites, the date-paged rebuild/rollback regressions and all
+PR #295 ingestion tests. No Java source changed after this run. The skips require
+live sources, retained private input or external LLM services; they do not establish
+production migration timing, vendor semantics or operational acceptance.

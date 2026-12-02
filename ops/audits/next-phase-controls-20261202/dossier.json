@@ -1,6 +1,6 @@
 {
   "assessment_date": "2026-12-02",
-  "assessment_digest": "71543fe536eae9a650ab188567ef4f0e609512074c9b740a2164d7c7293c21fd",
+  "assessment_digest": "7fac714f1591668de534a6a812496c208e5402b5aec26d88989e391d8d16d8e1",
   "coverage_cutoff": "2026-12-01",
   "currency": "dated_committed_snapshots_only",
   "current_feed": {
@@ -860,7 +860,7 @@
   },
   "input_hashes": {
     "backend/src/main/resources/lightspeed-history-20261126.json": "124423c8b6d47e88ba562c8b92c60eb669f8315e8f61393ee22d31c74eed6b7e",
-    "docs/operations/lightspeed-history-recovery.md": "545d0768e3626cdca47bf062252d188f9183995a1f74e7a06a6fa55014aa491e",
+    "docs/operations/lightspeed-history-recovery.md": "ab6650a051365ab4eb4221f67a5f84d94be7a258a1111a4e298e6120d0714f1f",
     "docs/plans/incomplete-data-2026-12-02/README.md": "bb5f018d8a0ca8353423b00f67c904ccd7831cea5d2d9112681261e1d2d8e37f",
     "docs/plans/incomplete-data-2026-12-02/aggregate-snapshot.json": "cbb98e1d493bd243f5be79175a68201767b1edaf16355d93ee6b5132b1f4a31b",
     "docs/plans/incomplete-data-2026-12-02/coverage-baseline.json": "13e48eb5db8c7c9135d1f3a326d5068f112f48f33bec4e9cb718d6740137ddb9",
@@ -873,7 +873,7 @@
     "ops/audits/lifetime-coverage/inventory.py": "7973459ce23991861ffc0d1edbc3ce5201e79643aa96fc4ba68972f0338da1b9",
     "ops/audits/lightspeed-rehearsal-20261202/baseline-summary.json": "b3ed0b547030328d5e2db8f1962eb0f3900239db1f2ec0912c0ed7d1e85e0bf6",
     "ops/audits/lightspeed-rehearsal-20261202/receipt-rehearsal-summary.json": "8d26116f2426f8780e36f6ac43fb4ad8fb1e5c427079824557adb9287512049b",
-    "ops/recovery/lightspeed-history-20261126/README.md": "d63f58d31cffa0b6d63aebd25eedfa2024981ba04ae68f82664bb27e5b3ae949"
+    "ops/recovery/lightspeed-history-20261126/README.md": "666260884f6d8e5550b38c2c9d075e486cfed0dff4b654d9699af626463e33fd"
   },
   "lifetime": {
     "end_of_use": null,

@@ -74,3 +74,15 @@ current counts and operator approval cannot be supplied by running this builder.
 No backend/frontend suites, source capture, production read, private export read,
 recipe replay, invoice apply, push or external publication is included. A complete
 gap dossier does not make a recovery approval packet complete.
+
+## Main integration review — 2 December 2026
+
+Integration with main at `b933d7b9` reviewed the two live procedure inputs again.
+PR #294 added standalone operator delivery instructions, clarified that MISSING
+invocation can apply data, and linked its separate recovery approval packet. The
+operator README also retains the later unknown-outcome reconciliation guidance.
+Only those two procedure hashes and the resulting assessment digest are updated.
+An exact comparison confirmed every other dossier field, historical observation,
+unknown value and publication hold is unchanged. The original lifetime inventory
+lock and historical README remain byte-identical. This is an integration repin,
+not a fresh production assessment or recovery authorization.
