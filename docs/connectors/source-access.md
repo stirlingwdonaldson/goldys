@@ -30,6 +30,12 @@ read-only: the platform never writes back to a source system (per
 
 Base: `https://my.kounta.com`
 
+Ordinary processing webhooks retain a RUNNING ingestion run after raw capture until
+terminal processing evidence; interrupted processing is exposed on restart. Raw-only
+Z-report capture remains distinct from publication. Unsafe broad sale-item replay is
+held before scanning: use separately reviewed exact-raw, insert-only recovery instead.
+See [ingestion reliability and recovery limits](../plans/ingestion-reliability-2026-12-02/README.md).
+
 ### Public REST API (plan-gated, not currently used)
 
 - Base `https://api.kounta.com/v1/`; docs at `https://apidoc.kounta.com`.
@@ -177,6 +183,14 @@ returns a non-JSON XHTML page (both `Statement/` and `ProformaInvoice/` paths) a
 the underlying invoices are already covered by the CSV/PDF pipeline.
 
 ### Wastage (captured live 2026-10-23)
+
+Each fresh parent capture validates explicit integer advertised totals, all page
+occurrences, native parent/detail IDs and conflicting repeated observations before
+atomic publication. Missing/malformed arrays or totals and incomplete pages retain
+raw evidence and fail visibly. Identical observations preserve the first raw lineage;
+reason and missing cost values remain intact. This validates transport, not source
+completeness or absence/deletion authority. Newest-60 polling is unchanged; deploying
+these checks does not replay historical raw pages.
 
 Captured from the CTB web app (Revenue → Wastage Records, opening one record):
 

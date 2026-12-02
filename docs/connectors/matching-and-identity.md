@@ -114,6 +114,11 @@ so a second source can be added later without re-deriving these decisions.
   it does not authorise historical value repair or invent supplier-code evidence.
 - **Scope limitation:** different outlet/document contexts within one supplier/number delivery
   are rejected. Cross-delivery outlet/type identity and CTB revision semantics remain unconfirmed.
+- A fresh CSV observation with an explicit supplier code can complete missing supplier
+  relationship fields on the exact existing scoped identity. When business fields are
+  unchanged, this creates a relationship-only successor preserving valid time and all
+  financial/enrichment fields. Conflicting known links hold; name fallback alone does
+  not authorize completion. This is not a number-only orphan repair.
 - **Invoice/PDF and legacy routes:** the evidence link still carries invoice number. Number-only
   reads, enrichment, notes and recovery explicitly reject ambiguous numbers instead of selecting
   the first supplier. CSV/PDF convergence uses the parent invoice logical ID. A future
@@ -186,6 +191,12 @@ so a second source can be added later without re-deriving these decisions.
 - Fresh detail pages are captured raw-first, with stable parent references. Delivery checks compare advertised totals with all returned occurrences before deduplication. Within one stocktake capture, repeated `id` values are accepted only when their original UTF-8 JSON entry text is byte-for-byte identical (including unmapped fields); the first occurrence supplies canonical lineage and is published once. Different contents for the same identity, changed totals, short pages and page limits fail the affected stocktake before new counts are published. The 15 November 2026 owner-approved policy treats exact source repetitions as harmless delivery duplicates, not evidence that CTB promises a unique population. This supersedes the conservative hold recorded in the 3–4 November audit; it does not certify source completeness or header/detail value agreement. Counts retain source units and values; separate stocktakes are not summed into a current balance. Removal of a previously observed source line is not inferred from absence; count completeness remains qualified.
 
 ## Wastage (`canonical_wastage`)
+
+Fresh parent captures must agree on explicit advertised page populations and requested
+parent identity. Conflicting duplicate detail IDs hold the entire parent before writing;
+identical full JSON observations publish once with first-observation raw provenance.
+Existing inventory receipts preserve accepted reception order on retry, not an inferred
+vendor revision order. Absence remains insufficient evidence for deletion.
 
 - **Source:** `CTB` (wastage detail via `ctb-wastage-detail`: the scheduled `CtbConnector` pulls and
   canonicalizes the newest 60 records each run; older records come from the one-off
