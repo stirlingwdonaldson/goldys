@@ -1,0 +1,367 @@
+{
+  "queries": {
+    "session": "select now() captured_at,current_setting('transaction_read_only') read_only,current_setting('default_transaction_read_only') default_read_only",
+    "stock_keys": "with latest as(select distinct on(source_record_ref) source_record_ref,payload_bytes from raw_record where fetcher_identity='ctb-stocktake-detail' and source_record_ref in('stocktake:41','stocktake:45') order by source_record_ref,fetched_at desc) select source_record_ref,jsonb_agg(distinct k) entry_keys from latest cross join lateral jsonb_array_elements(convert_from(payload_bytes,'UTF8')::jsonb->'data') e cross join lateral jsonb_object_keys(e) k group by 1",
+    "schema": "select table_name,array_agg(column_name order by ordinal_position) columns from information_schema.columns where table_schema='public' and table_name in('canonical_recipe_definition','canonical_recipe_section','canonical_wastage') group by 1",
+    "stock_owner_field": "with latest as(select distinct on(source_record_ref) source_record_ref,ingestion_run_id from raw_record where fetcher_identity='ctb-stocktake-detail' and source_record_ref in('stocktake:41','stocktake:45') order by source_record_ref,fetched_at desc) select source_record_ref,count(*) rows,count(*) filter(where nullif(e->>'ownerTemplateName','') is not null) nonempty_owner_template_names from raw_record r join latest using(source_record_ref,ingestion_run_id) cross join lateral jsonb_array_elements(convert_from(payload_bytes,'UTF8')::jsonb->'data') e where fetcher_identity='ctb-stocktake-detail' group by 1",
+    "recipe_group_parity": "with groups as(select source_record_ref, min(fetched_at) captured,count(*) pages,count(distinct fetcher_identity) kinds,min(id::text) filter(where fetcher_identity='ctb-recipe-definition') header,min(id::text) filter(where fetcher_identity='ctb-recipe-direct-stocks') stocks,min(id::text) filter(where fetcher_identity='ctb-recipe-usages') usages from raw_record where fetcher_identity in('ctb-recipe-definition','ctb-recipe-direct-stocks','ctb-recipe-usages') group by 1), latest as(select distinct on(split_part(source_record_ref,':',2)) * from groups where pages=3 and kinds=3 order by split_part(source_record_ref,':',2),captured desc) select (select count(*) from groups) groups,(select count(*) from groups where pages<>3 or kinds<>3) incomplete_groups,count(*) latest_complete_groups,count(*) filter(where d.id is null) no_exact_current_lineage,count(*) filter(where d.id is not null) exact_current_lineage from latest l left join canonical_recipe_definition d on d.raw_record_id=l.header::uuid and d.stocks_raw_record_id=l.stocks::uuid and d.usages_raw_record_id=l.usages::uuid and d.superseded_at is null",
+    "waste_parity": "with latest as(select distinct on(source_record_ref) source_record_ref,ingestion_run_id from raw_record where fetcher_identity='ctb-wastage-detail' order by source_record_ref,fetched_at desc), rows as(select distinct e from raw_record r join latest using(source_record_ref,ingestion_run_id) cross join lateral jsonb_array_elements(convert_from(payload_bytes,'UTF8')::jsonb->'data') e where fetcher_identity='ctb-wastage-detail'), facts as(select e,'wastage:'||(e->>'wastageRecordId')||':'||(e->>'wastageRecordDetailId') ref from rows) select count(*) raw_unique_rows,count(*) filter(where c.id is null) raw_without_current,count(*) filter(where c.id is not null and ((e->>'quantity')::numeric is distinct from c.quantity or (e->>'cost')::numeric is distinct from c.cost)) differing_quantity_or_cost from facts f left join canonical_wastage c on c.source_system='CTB' and c.source_record_ref=f.ref and c.superseded_at is null",
+    "waste_parent_parity": "with entries as(select r.ingestion_run_id,r.fetched_at,e from raw_record r cross join lateral jsonb_array_elements(convert_from(payload_bytes,'UTF8')::jsonb->'data') e where fetcher_identity='ctb-wastage-detail'), latest as(select distinct on(e->>'wastageRecordId') e->>'wastageRecordId' parent,ingestion_run_id from entries order by e->>'wastageRecordId',fetched_at desc), facts as(select distinct e,'wastage:'||(e->>'wastageRecordId')||':'||(e->>'wastageRecordDetailId') ref from entries e join latest l on l.parent=e.e->>'wastageRecordId' and l.ingestion_run_id=e.ingestion_run_id) select count(*) raw_unique_rows,count(*) filter(where c.id is null) raw_without_current,count(*) filter(where c.id is not null and (round((e->>'quantity')::numeric,4) is distinct from c.quantity or round((e->>'cost')::numeric,4) is distinct from c.cost)) differing_quantity_or_cost,(select count(*) from canonical_wastage where superseded_at is null) canonical_current from facts f left join canonical_wastage c on c.source_system='CTB' and c.source_record_ref=f.ref and c.superseded_at is null",
+    "waste_reference_patterns": "select count(*) records,count(*) filter(where source_record_ref is null) legacy_null_refs,count(*) filter(where source_record_ref like 'wastage:%') qualified_refs from raw_record where fetcher_identity='ctb-wastage-detail'",
+    "waste_missing_shape": "with entries as(select r.ingestion_run_id,r.fetched_at,e from raw_record r cross join lateral jsonb_array_elements(convert_from(payload_bytes,'UTF8')::jsonb->'data') e where fetcher_identity='ctb-wastage-detail'), latest as(select distinct on(e->>'wastageRecordId') e->>'wastageRecordId' parent,ingestion_run_id from entries order by e->>'wastageRecordId',fetched_at desc), facts as(select distinct e from entries e join latest l on l.parent=e.e->>'wastageRecordId' and l.ingestion_run_id=e.ingestion_run_id), missing as(select e from facts f where not exists(select 1 from canonical_wastage c where c.source_system='CTB' and c.source_record_ref='wastage:'||(e->>'wastageRecordId')||':'||(e->>'wastageRecordDetailId') and c.superseded_at is null)) select count(*) rows,count(distinct e->>'wastageRecordId') parents,count(*) filter(where nullif(e->>'recordDate','') is null) missing_date,count(*) filter(where e->>'quantity' is null) missing_quantity,count(*) filter(where e->>'wastageRecordDetailId' is null) missing_line_id,count(*) filter(where e->>'cost' is null) missing_cost,sum((e->>'cost')::numeric)::text source_cost from missing",
+    "waste_failures": "select failure_type,count(*) occurrences from ingestion_failure where source_system='CTB' and (failure_type ilike '%WAST%' or detail ilike '%wastage%') group by 1",
+    "waste_missing_date_shape": "with entries as(select r.ingestion_run_id,r.fetched_at,e from raw_record r cross join lateral jsonb_array_elements(convert_from(payload_bytes,'UTF8')::jsonb->'data') e where fetcher_identity='ctb-wastage-detail'), latest as(select distinct on(e->>'wastageRecordId') e->>'wastageRecordId' parent,ingestion_run_id from entries order by e->>'wastageRecordId',fetched_at desc), facts as(select distinct e from entries e join latest l on l.parent=e.e->>'wastageRecordId' and l.ingestion_run_id=e.ingestion_run_id), missing as(select e from facts f where not exists(select 1 from canonical_wastage c where c.source_system='CTB' and c.source_record_ref='wastage:'||(e->>'wastageRecordId')||':'||(e->>'wastageRecordDetailId') and c.superseded_at is null)) select jsonb_typeof(e->'recordDate') date_type,count(*) rows,count(*) filter(where e->>'recordDate' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') iso_dates,count(*) filter(where e->>'recordDate' ~ '^[A-Za-z]+, [0-9]{1,2} [A-Za-z]+ [0-9]{4}$') english_dates,count(*) filter(where lower(e->>'recordDate') in('null','unknown','')) textual_missing_dates,min(e->>'recordDate') min_date_text,max(e->>'recordDate') max_date_text from missing group by 1",
+    "waste_missing_business_dates": "with entries as(select r.ingestion_run_id,r.fetched_at,e from raw_record r cross join lateral jsonb_array_elements(convert_from(payload_bytes,'UTF8')::jsonb->'data') e where fetcher_identity='ctb-wastage-detail'), latest as(select distinct on(e->>'wastageRecordId') e->>'wastageRecordId' parent,ingestion_run_id from entries order by e->>'wastageRecordId',fetched_at desc), facts as(select distinct e from entries e join latest l on l.parent=e.e->>'wastageRecordId' and l.ingestion_run_id=e.ingestion_run_id), missing as(select e from facts f where not exists(select 1 from canonical_wastage c where c.source_system='CTB' and c.source_record_ref='wastage:'||(e->>'wastageRecordId')||':'||(e->>'wastageRecordDetailId') and c.superseded_at is null)) select min(to_date(split_part(e->>'recordDate',',',2),'DD Month YYYY')) first_date,max(to_date(split_part(e->>'recordDate',',',2),'DD Month YYYY')) last_date,count(*) filter(where to_date(split_part(e->>'recordDate',',',2),'DD Month YYYY')<'2026-09-10') before_current_span,count(*) filter(where trim(split_part(e->>'recordDate',',',1))<>to_char(to_date(split_part(e->>'recordDate',',',2),'DD Month YYYY'),'FMDay')) weekday_disagreement from missing"
+  },
+  "results": [
+    {
+      "data": [
+        {
+          "read_only": "on",
+          "captured_at": "2026-12-02T13:31:26.986104+11:00",
+          "default_read_only": "on"
+        }
+      ],
+      "section": "session"
+    },
+    {
+      "data": [
+        {
+          "entry_keys": [
+            "barCode",
+            "barcodes",
+            "brandName",
+            "emptyWeightOnScale",
+            "fullWeightOnScale",
+            "id",
+            "isCurrentPosition",
+            "isInTemplate",
+            "orderNumber",
+            "ownerTemplateName",
+            "qtyCount",
+            "qtyCount1",
+            "qtyCount2",
+            "qtyCount3",
+            "qtyCount4",
+            "qtyCountByMeasurement",
+            "recipeId",
+            "requisitionOutletId",
+            "requisitionSupplierIds",
+            "stockCategoryId",
+            "stockCategoryName",
+            "stockCode",
+            "stockCustomUOMConversion1",
+            "stockCustomUOMConversion2",
+            "stockCustomUOMConversion3",
+            "stockCustomUOMConversion4",
+            "stockCustomUOMId1",
+            "stockCustomUOMId2",
+            "stockCustomUOMId3",
+            "stockCustomUOMId4",
+            "stockCustomUOMPackType1",
+            "stockCustomUOMPackType2",
+            "stockCustomUOMPackType3",
+            "stockCustomUOMPackType4",
+            "stockDesc",
+            "stockId",
+            "stockParLevel",
+            "stockSupplierId",
+            "stockSupplierIdSeq",
+            "stocktakeAreaCategoryIds",
+            "stocktakeAreaId",
+            "stocktakeAreaIdSeq",
+            "stocktakeAreaName",
+            "stocktakeAreaStockCategoryId",
+            "stocktakeDetailCost",
+            "stocktakeDetailId",
+            "stockUnit",
+            "stockUnitOfMeasurementId",
+            "stockUnitOfMeasurementName",
+            "subTotal",
+            "supplierId",
+            "supplierName",
+            "supplierUnitMeasurement",
+            "uomCountId1",
+            "uomCountId2",
+            "uomCountId3",
+            "uomCountId4",
+            "UOMShortName",
+            "updateDate",
+            "weightOnScaleUOMId",
+            "weightOnScaleUOMName"
+          ],
+          "source_record_ref": "stocktake:41"
+        },
+        {
+          "entry_keys": [
+            "barCode",
+            "barcodes",
+            "brandName",
+            "emptyWeightOnScale",
+            "fullWeightOnScale",
+            "id",
+            "isCurrentPosition",
+            "isInTemplate",
+            "orderNumber",
+            "ownerTemplateName",
+            "qtyCount",
+            "qtyCount1",
+            "qtyCount2",
+            "qtyCount3",
+            "qtyCount4",
+            "qtyCountByMeasurement",
+            "recipeId",
+            "requisitionOutletId",
+            "requisitionSupplierIds",
+            "stockCategoryId",
+            "stockCategoryName",
+            "stockCode",
+            "stockCustomUOMConversion1",
+            "stockCustomUOMConversion2",
+            "stockCustomUOMConversion3",
+            "stockCustomUOMConversion4",
+            "stockCustomUOMId1",
+            "stockCustomUOMId2",
+            "stockCustomUOMId3",
+            "stockCustomUOMId4",
+            "stockCustomUOMPackType1",
+            "stockCustomUOMPackType2",
+            "stockCustomUOMPackType3",
+            "stockCustomUOMPackType4",
+            "stockDesc",
+            "stockId",
+            "stockParLevel",
+            "stockSupplierId",
+            "stockSupplierIdSeq",
+            "stocktakeAreaCategoryIds",
+            "stocktakeAreaId",
+            "stocktakeAreaIdSeq",
+            "stocktakeAreaName",
+            "stocktakeAreaStockCategoryId",
+            "stocktakeDetailCost",
+            "stocktakeDetailId",
+            "stockUnit",
+            "stockUnitOfMeasurementId",
+            "stockUnitOfMeasurementName",
+            "subTotal",
+            "supplierId",
+            "supplierName",
+            "supplierUnitMeasurement",
+            "uomCountId1",
+            "uomCountId2",
+            "uomCountId3",
+            "uomCountId4",
+            "UOMShortName",
+            "updateDate",
+            "weightOnScaleUOMId",
+            "weightOnScaleUOMName"
+          ],
+          "source_record_ref": "stocktake:45"
+        }
+      ],
+      "section": "stock_keys"
+    },
+    {
+      "data": [
+        {
+          "columns": [
+            "id",
+            "logical_entity_id",
+            "source_system",
+            "source_record_ref",
+            "raw_record_id",
+            "valid_from",
+            "valid_to",
+            "recorded_at",
+            "superseded_at",
+            "recipe_id",
+            "name",
+            "folder_id",
+            "active",
+            "locked",
+            "portion_count",
+            "portion_size",
+            "unit_id",
+            "unit",
+            "total_cost",
+            "cost_per_portion",
+            "cost_per_portion_including_labour",
+            "labour_cost",
+            "selling_price_including_gst",
+            "revenue_excluding_gst",
+            "gst",
+            "food_cost_percent",
+            "gross_profit",
+            "description",
+            "menu_description",
+            "hints",
+            "preparation_minutes",
+            "production_item",
+            "countable_on_stocktake",
+            "video_url",
+            "recipe_date",
+            "created_by_name",
+            "difficulty_rating",
+            "barcode",
+            "stock_category_id",
+            "food_cost_limit",
+            "food_cost_limit_including_labour",
+            "stocks_raw_record_id",
+            "usages_raw_record_id"
+          ],
+          "table_name": "canonical_recipe_definition"
+        },
+        {
+          "columns": [
+            "id",
+            "logical_entity_id",
+            "source_system",
+            "source_record_ref",
+            "raw_record_id",
+            "valid_from",
+            "valid_to",
+            "recorded_at",
+            "superseded_at",
+            "recipe_id",
+            "section",
+            "successful",
+            "notice",
+            "endpoint",
+            "fetcher",
+            "capture_ref",
+            "ingestion_run_id",
+            "sha256"
+          ],
+          "table_name": "canonical_recipe_section"
+        },
+        {
+          "columns": [
+            "id",
+            "logical_entity_id",
+            "source_system",
+            "source_record_ref",
+            "raw_record_id",
+            "wastage_date",
+            "product_name_key",
+            "quantity",
+            "reason",
+            "valid_from",
+            "valid_to",
+            "recorded_at",
+            "superseded_at",
+            "wastage_record_id",
+            "line_id",
+            "cost",
+            "supplier_name",
+            "unit_of_measurement_name",
+            "unit_size",
+            "recipe_id"
+          ],
+          "table_name": "canonical_wastage"
+        }
+      ],
+      "section": "schema"
+    },
+    {
+      "data": [
+        {
+          "rows": 420,
+          "source_record_ref": "stocktake:41",
+          "nonempty_owner_template_names": 0
+        },
+        {
+          "rows": 422,
+          "source_record_ref": "stocktake:45",
+          "nonempty_owner_template_names": 0
+        }
+      ],
+      "section": "stock_owner_field"
+    },
+    {
+      "data": [
+        {
+          "groups": 3354,
+          "incomplete_groups": 0,
+          "exact_current_lineage": 674,
+          "latest_complete_groups": 674,
+          "no_exact_current_lineage": 0
+        }
+      ],
+      "section": "recipe_group_parity"
+    },
+    {
+      "data": [
+        {
+          "raw_unique_rows": 1304,
+          "raw_without_current": 270,
+          "differing_quantity_or_cost": 47
+        }
+      ],
+      "section": "waste_parity"
+    },
+    {
+      "data": [
+        {
+          "raw_unique_rows": 1304,
+          "canonical_current": 1034,
+          "raw_without_current": 270,
+          "differing_quantity_or_cost": 0
+        }
+      ],
+      "section": "waste_parent_parity"
+    },
+    {
+      "data": [
+        {
+          "records": 2699,
+          "qualified_refs": 2699,
+          "legacy_null_refs": 0
+        }
+      ],
+      "section": "waste_reference_patterns"
+    },
+    {
+      "data": [
+        {
+          "rows": 270,
+          "parents": 89,
+          "source_cost": "7668.4746",
+          "missing_cost": 0,
+          "missing_date": 0,
+          "missing_line_id": 0,
+          "missing_quantity": 0
+        }
+      ],
+      "section": "waste_missing_shape"
+    },
+    {
+      "data": [],
+      "section": "waste_failures"
+    },
+    {
+      "data": [
+        {
+          "rows": 270,
+          "date_type": "string",
+          "iso_dates": 0,
+          "english_dates": 270,
+          "max_date_text": "Wednesday, 9 September 2026",
+          "min_date_text": "Friday, 11 September 2026",
+          "textual_missing_dates": 0
+        }
+      ],
+      "section": "waste_missing_date_shape"
+    },
+    {
+      "data": [
+        {
+          "last_date": "2026-09-17",
+          "first_date": "2026-07-21",
+          "before_current_span": 241,
+          "weekday_disagreement": 0
+        }
+      ],
+      "section": "waste_missing_business_dates"
+    }
+  ]
+}

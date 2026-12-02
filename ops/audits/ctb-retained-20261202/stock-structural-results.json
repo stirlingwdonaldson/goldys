@@ -1,0 +1,22 @@
+[
+  {
+    "stocktake": 41,
+    "pages": 3,
+    "occurrences": 420,
+    "distinct_ids": 420,
+    "exact_duplicate_occurrences": 0,
+    "conflicting_duplicates": 0,
+    "hashes_verified": true,
+    "validation": "Python structural check; Java parser not yet executed"
+  },
+  {
+    "stocktake": 45,
+    "pages": 3,
+    "occurrences": 422,
+    "distinct_ids": 422,
+    "exact_duplicate_occurrences": 0,
+    "conflicting_duplicates": 0,
+    "hashes_verified": true,
+    "validation": "Python structural check; Java parser not yet executed"
+  }
+]
