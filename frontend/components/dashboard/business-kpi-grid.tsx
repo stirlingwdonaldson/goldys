@@ -1,6 +1,5 @@
 import { CalendarDays, Scale, TrendingUp, Trophy, Utensils } from "lucide-react";
 import { LabourCard, type DashboardLabourState } from "./labour-card";
-import { DataQualifications } from "@/components/data-display/data-qualifications";
 import { Badge } from "@/components/ui/badge";
 import { AwaitingData } from "@/components/states/awaiting-data";
 import { OwnerOnlyTile } from "@/components/states/owner-only";
@@ -73,7 +72,7 @@ export function BusinessKpiGrid({
   const isOwnerRole = isOwner(seniority) || seniority?.trim().toUpperCase() === "MANAGER";
   const unavailableDays = salesTrend.filter((p) => p.total == null).length;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
       {latestSales == null ? (
         <AwaitingData
           label="Sales"
@@ -137,13 +136,14 @@ export function BusinessKpiGrid({
           icon={Trophy}
         />
       ) : (
-        <div><DataQualifications label="Leading product" scope={topSellerScope ?? "Last 30 completed days"} notices={topSellerNotices}><StatCard
+        <StatCard
+          qualifications={{ scope: topSellerScope ?? "Last 30 completed days", notices: topSellerNotices }}
           label="Top sellers"
           value={formatCurrency(topSellers[0].amount)}
           hint={topSellers[0].name}
           icon={Trophy}
           help={`The highest known-revenue product for ${topSellerScope ?? "the last 30 completed days"}; see coverage for ranking limits.`}
-        /></DataQualifications></div>
+        />
       )}
       {foodCost?.purchases == null ? (
         <AwaitingData
