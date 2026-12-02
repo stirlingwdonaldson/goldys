@@ -32,6 +32,20 @@ preparation this exposed a continuation-link addition to the historical plan REA
 The coordinator restored the original historical README bytes, recovering its pinned
 hash, instead of repinning old evidence. The historical lock and baseline are unchanged.
 
+### Reviewed live-procedure repin
+
+The integrated operator change `0e672258` updates the live
+`docs/operations/lightspeed-history-recovery.md` and
+`ops/recovery/lightspeed-history-20261126/README.md` procedures. Their changes require
+one explicit browser mode, preserve stop/receipt evidence and mark the old endpoint
+limitations and candidate counts as dated. Review confirmed that the selected file
+scope, sale-closed date basis, annual figures, missing monthly controls and absent
+28 January/25 December dates remain unchanged. Only these two procedure-document
+hashes were explicitly repinned, then the dossier was regenerated. No historical
+aggregate, manifest, inventory lock, baseline or observed result was repinned.
+The generated difference is limited to those input hashes and the assessment digest;
+all population observations and held states remain identical.
+
 ## Offline behavior check
 
 Six dossier tests verify reproduction, exact preservation of absence observations,
