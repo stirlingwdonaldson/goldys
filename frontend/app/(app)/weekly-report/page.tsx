@@ -1,5 +1,6 @@
 "use client";
 
+import { ReportArchive } from "./report-archive";
 import { TargetsEditor } from "./targets-editor";
 import { FieldCatalogue } from "./report-details";
 import { DailyDetail, TargetComparison, WeekSummary, WeeklyHistory } from "./report-sections";
@@ -62,6 +63,7 @@ function WeeklyReportContent() {
     <PageHeader title="Weekly report" description="Review Monday–Sunday performance and the evidence behind it." actions={<>
       <Button variant="outline" onClick={() => query.refetch()} disabled={query.isFetching}><RotateCw aria-hidden="true" />{query.isFetching ? "Refreshing…" : "Refresh"}</Button>
       <Button variant="brand" onClick={download} disabled={!report || query.isFetching || !!query.error}><Download aria-hidden="true" />Download Excel</Button>
+      {report ? <ReportArchive key={`${demo}:${report.from}:${report.to}`} report={report} disabled={query.isFetching || !!query.error} /> : null}
     </>} />
     <div className="flex flex-wrap items-end gap-4">
       <div className="space-y-1.5"><Label htmlFor="report-from">First week (Monday)</Label><Input id="report-from" type="date" value={from ?? report?.from ?? ""} onChange={e => update("from", e.target.value)} /></div>

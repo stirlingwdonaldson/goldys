@@ -1,8 +1,9 @@
 "use client";
 
+import { FailureHistory } from "./failure-history";
 import { Table } from "@/components/ui/table";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Copy } from "lucide-react";
 import { useApi } from "@/lib/demo-mode";
 import { useQuery } from "@tanstack/react-query";
@@ -45,7 +46,7 @@ export default function LogsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Logs"
-        description="Connector runs and the full failure detail behind each."
+        description="Current connector health and retained failure evidence."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={() => copy(allText)} disabled={!allText}>
@@ -70,19 +71,21 @@ export default function LogsPage() {
           </thead>
           <tbody>
             {rows.map((c) => {
-              const isOpen = expanded === c.source;
+              const identity = JSON.stringify([c.source, c.connectorName]);
+              const isOpen = expanded === identity;
               return (
                 <FragmentRow
-                  key={c.source}
+                  key={identity}
                   connector={c}
                   isOpen={isOpen}
-                  onToggle={() => setExpanded(isOpen ? null : c.source)}
+                  onToggle={() => setExpanded(isOpen ? null : identity)}
                 />
               );
             })}
           </tbody>
         </Table>
       </div>
+      <FailureHistory />
     </div>
   );
 }
@@ -96,6 +99,7 @@ function FragmentRow({
   isOpen: boolean;
   onToggle: () => void;
 }) {
+  const detailsId = useId();
   return (
     <>
       <tr
@@ -105,7 +109,7 @@ function FragmentRow({
       >
         <td className="px-4 py-2 font-medium">
           <SourceLabel source={c.source}>
-            <Button variant="ghost" size="sm" aria-label={`Show ${sourceIdentity(c.source).label} log details`} aria-expanded={isOpen} aria-controls={`log-${c.source}`} onClick={(event) => { event.stopPropagation(); onToggle(); }}>{sourceIdentity(c.source).label}</Button>
+            <Button variant="ghost" size="sm" aria-label={`Show ${sourceIdentity(c.source).label} ${c.connectorName} log details`} aria-expanded={isOpen} aria-controls={detailsId} onClick={(event) => { event.stopPropagation(); onToggle(); }}>{sourceIdentity(c.source).label}</Button>
           </SourceLabel>
         </td>
         <td className="px-4 py-2 text-muted-foreground">{c.connectorName}</td>
@@ -135,7 +139,7 @@ function FragmentRow({
       </tr>
       {isOpen ? (
         <tr className="border-b bg-muted/20">
-          <td id={`log-${c.source}`} colSpan={6} className="px-4 py-3">
+          <td id={detailsId} colSpan={6} className="px-4 py-3">
             <pre className="whitespace-pre text-xs text-muted-foreground">
               {c.failure?.stackTrace ?? c.failure?.message ?? "No failure evidence recorded."}
             </pre>

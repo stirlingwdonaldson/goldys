@@ -69,6 +69,19 @@ export interface ActivityPoint {
   failed: number;
 }
 
+export interface ConnectorFailureEvidence {
+  runId: string;
+  source: string;
+  connectorName: string;
+  status: "FAILED" | "PARTIAL";
+  startedAt: string;
+  completedAt: string | null;
+  failureType: string;
+  failureAt: string;
+  failureCount: number;
+  scope: "UNKNOWN";
+}
+
 export interface ConnectorStatus {
   source: string;
   connectorName: string;
@@ -1194,6 +1207,13 @@ export interface Api extends WorkspaceApi {
   getWeeklyTargets(week: string): Promise<WeeklyTarget[]>;
   saveWeeklyTargets(input: { effectiveFrom: string; values: Record<string, number> }): Promise<WeeklyTarget[]>;
   getWeeklyReport(from?: string, weeks?: number, options?: { signal?: AbortSignal }): Promise<WeeklyReport>;
+  createWeeklyReportDraft(from: string, weeks: number): Promise<WeeklyReportSnapshot>;
+  getWeeklyReportDraft(id: string, options?: { signal?: AbortSignal }): Promise<WeeklyReportSnapshot>;
+  getWeeklyReportWorkbook(kind: "drafts" | "issued", id: string, options?: { signal?: AbortSignal }): Promise<WeeklyReportWorkbook>;
+  issueWeeklyReport(input: WeeklyReportIssueInput): Promise<IssuedWeeklyReport>;
+  getIssuedWeeklyReport(id: string, options?: { signal?: AbortSignal }): Promise<IssuedWeeklyReport>;
+  listIssuedWeeklyReports(from: string, weeks: number, offset?: number, options?: { signal?: AbortSignal }): Promise<{ items: WeeklyReportIssueSummary[]; hasMore: boolean }>;
+
   uploadLightspeedReceiptCsv(dataset: "mapping" | "transactions", file: File, scope: ReceiptImportScope): Promise<ReceiptImportResult>;
   getReceiptGroup(saleNumber: string, from: string, to: string, options?: { signal?: AbortSignal }): Promise<ReceiptGroup>;
   getDashboardBootstrap(options?: { signal?: AbortSignal }): Promise<DashboardBootstrap>;
@@ -1203,6 +1223,7 @@ export interface Api extends WorkspaceApi {
   listProductExceptions(page: number, size: number, options?: { signal?: AbortSignal }): Promise<DataPage<ReconciliationException>>;
   getReconciliationRecord(id: string, options?: { signal?: AbortSignal }): Promise<ReconciliationRecord>;
   getProductRecord(date: string, product: string, options?: { signal?: AbortSignal }): Promise<ReconciliationRecord>;
+  listConnectorFailures(page: number, options?: { signal?: AbortSignal }): Promise<{ items: ConnectorFailureEvidence[]; hasMore: boolean }>;
   listConnectorStatuses(options?: { signal?: AbortSignal }): Promise<ConnectorStatus[]>;
   runConnector(source: string): Promise<ConnectorStatus>;
   retryInvoiceFiles(): Promise<void>;
@@ -1828,4 +1849,36 @@ export interface SourceProductRanking {
   items: { identity: string; name: string | null; signedUnits: number | string | null;
     revenue: number | string | null; observedDays: number; observations: number }[];
   matchingGroups: number; observedDays: number; allGroups: boolean; notices: string[];
+}
+
+export interface WeeklyReportSnapshot {
+  id: string;
+  report: WeeklyReport;
+  definitionVersion: string;
+  calculationVersion: string;
+  workbookSha256: string;
+}
+export interface WeeklyReportIssueInput {
+  draftId: string;
+  priorIssueId: string | null;
+  correctionReason: string | null;
+}
+export interface IssuedWeeklyReport extends WeeklyReportIssueInput {
+  id: string;
+  issuedAt: string;
+  issuedBy: string;
+  snapshot: WeeklyReportSnapshot;
+}
+export interface WeeklyReportIssueSummary extends WeeklyReportIssueInput {
+  id: string;
+  issuedAt: string;
+  issuedBy: string;
+  from: string;
+  to: string;
+}
+export interface WeeklyReportWorkbook {
+  filename: string;
+  contentType: string;
+  base64: string;
+  sha256: string;
 }
