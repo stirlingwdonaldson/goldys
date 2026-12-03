@@ -40,6 +40,16 @@ describe("demoApi sales-detail lists", () => {
 });
 
 describe("demoApi resolution rules", () => {
+  it("preserves the configured agreement tolerance when a later save omits it", async () => {
+    const created = await demoApi.saveResolutionRule({ entityType: "daily_sales", fieldKey: "daily_sales",
+      strategy: "priority", sourcePriority: ["CTB", "LIGHTSPEED"], agreementTolerance: 0.02 });
+    expect(created.agreementTolerance).toBe(0.02);
+    const updated = await demoApi.saveResolutionRule({ id: created.id, entityType: "daily_sales", fieldKey: "daily_sales",
+      strategy: "priority", sourcePriority: ["LIGHTSPEED", "CTB"] });
+    expect(updated.agreementTolerance).toBe(0.02);
+    await demoApi.deleteResolutionRule(created.id);
+  });
+
   it("applies a changed entity type, field key, and source priority when editing a rule", async () => {
     await demoApi.saveResolutionRule({
       id: "rule-2",

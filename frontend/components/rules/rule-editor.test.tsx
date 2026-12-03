@@ -8,6 +8,7 @@ const existing: ResolutionRule = {
   entityType: "daily_sales",
   fieldKey: "daily_sales",
   strategy: "priority",
+  agreementTolerance: 0.02,
   sourcePriority: ["CTB", "LIGHTSPEED"],
   updatedAt: "2026-09-29T18:00:00Z",
   updatedBy: "Stirling Donaldson",
@@ -30,6 +31,14 @@ describe("RuleEditor", () => {
     expect(existing.strategy).toBe("priority");
     expect(existing.sourcePriority).toEqual(["CTB", "LIGHTSPEED"]);
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it("preserves the existing tolerance when saving other rule fields", () => {
+    const onSave = vi.fn();
+    render(<RuleEditor open onCancel={() => {}} onSave={onSave}
+      entities={["daily_sales"]} fieldsByEntity={{ daily_sales: ["daily_sales"] }} initial={existing} />);
+    fireEvent.click(screen.getByRole("button", { name: /save rule/i }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ agreementTolerance: 0.02 }));
   });
 
   it("submits a new rule with the chosen strategy", () => {

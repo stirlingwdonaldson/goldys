@@ -1488,6 +1488,7 @@ export const demoApi: Api = {
         strategy: input.strategy,
         sourcePriority: input.sourcePriority,
         customLogic: input.customLogic,
+        agreementTolerance: input.agreementTolerance ?? existing.agreementTolerance ?? 0.01,
         updatedAt: now,
       });
       ruleAudit = [
@@ -1524,6 +1525,7 @@ export const demoApi: Api = {
       strategy: input.strategy,
       sourcePriority: input.sourcePriority,
       customLogic: input.customLogic,
+      agreementTolerance: input.agreementTolerance ?? 0.01,
       updatedAt: now,
       updatedBy: "You",
     };

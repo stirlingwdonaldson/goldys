@@ -23,6 +23,7 @@ function qualificationSummary(notices: string[]) {
     if (/applicability is unverified/i.test(notice)) return "Tax applicability unknown";
     if (/^Ranked by known sales; full-period ranking unverified/i.test(notice)) return "Ranking unverified";
     if (notice.length <= 90) return notice;
+    if (/rounding tolerance/i.test(notice)) return "Rounding tolerance applied";
     if (/unresolved|identity.*review/i.test(notice)) return "Attribution unresolved";
     if (/unavailable/i.test(notice)) return "Result unavailable";
     if (/unverified|unknown/i.test(notice)) return "Evidence unverified";
