@@ -26,7 +26,8 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
 
   List<IngestionRun> findByStartedAtGreaterThanEqual(Instant startedAt);
 
-  Optional<IngestionRun> findFirstBySourceSystemOrderByStartedAtDesc(String sourceSystem);
+  Optional<IngestionRun> findFirstBySourceSystemAndConnectorNameAndStatusOrderByStartedAtAsc(
+      String sourceSystem, String connectorName, IngestionStatus status);
 
   List<IngestionRun> findByStatus(IngestionStatus status);
 

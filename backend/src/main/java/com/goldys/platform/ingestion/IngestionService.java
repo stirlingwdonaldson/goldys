@@ -116,7 +116,9 @@ public class IngestionService {
     return transactionTemplate.execute(
         status -> {
           lockConnector(sourceSystem);
-          var active = runRepository.findFirstBySourceSystemOrderByStartedAtDesc(sourceSystem);
+          var active =
+              runRepository.findFirstBySourceSystemAndConnectorNameAndStatusOrderByStartedAtAsc(
+                  sourceSystem, connector.connectorName(), IngestionStatus.RUNNING);
           if (active.isPresent() && active.get().status() == IngestionStatus.RUNNING) {
             if (onComplete != null) {
               onComplete.accept(null);

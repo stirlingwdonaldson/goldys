@@ -62,6 +62,38 @@ class RunConnectorConcurrencyIntegrationTest {
   }
 
   @Test
+  void olderRunningPullCannotBeMaskedByNewerCompletedPollEvenWhenStale() {
+    var active = java.util.UUID.randomUUID();
+    jdbc.update(
+        "insert into ingestion_run(id,source_system,connector_name,status,started_at,fetched_count,persisted_count) values (?,?,'test-connector','RUNNING',now()-interval '2 days',0,0)",
+        active,
+        SOURCE);
+    jdbc.update(
+        "insert into ingestion_run(id,source_system,connector_name,status,started_at,completed_at,fetched_count,persisted_count) values (?,?,'ctb-sftp','NO_NEW_DATA',now(),now(),0,0)",
+        java.util.UUID.randomUUID(),
+        SOURCE);
+    var result = ingestion.runConnector(SOURCE);
+    assertThat(result.status()).isEqualTo("RUNNING");
+    assertThat(result.connectorName()).isEqualTo("test-connector");
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_run where source_system=?", Long.class, SOURCE))
+        .isEqualTo(2);
+  }
+
+  @Test
+  void runningPollDoesNotBlockTheActualPull() throws Exception {
+    jdbc.update(
+        "insert into ingestion_run(id,source_system,connector_name,status,started_at,fetched_count,persisted_count) values (?,?,'ctb-sftp','RUNNING',now(),0,0)",
+        java.util.UUID.randomUUID(),
+        SOURCE);
+    var complete = new java.util.concurrent.CountDownLatch(1);
+    assertThat(ingestion.runConnector(SOURCE, ignored -> complete.countDown()).connectorName())
+        .isEqualTo("test-connector");
+    assertThat(complete.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+  }
+
+  @Test
   void concurrentRunConnectorStartsExactlyOneRun() throws Exception {
     int threads = 8;
     ExecutorService pool = Executors.newFixedThreadPool(threads);
