@@ -15,6 +15,7 @@ describe("retained demo reports", () => {
     expect((await api.issueWeeklyReport(input)).id).toBe(a.id);
     const next = await api.createWeeklyReportDraft("2026-10-19", 1);
     await expect(api.issueWeeklyReport({ draftId: next.id, priorIssueId: a.id, correctionReason: " " })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(api.issueWeeklyReport({ draftId: next.id, priorIssueId: null, correctionReason: null })).rejects.toMatchObject({ code: "OVERRIDE_CONFLICT" });
     const b = await api.issueWeeklyReport({ draftId: next.id, priorIssueId: a.id, correctionReason: "Reviewed correction" });
     expect(b.priorIssueId).toBe(a.id);
     expect((await api.getIssuedWeeklyReport(a.id)).snapshot.report).toEqual(original);
@@ -22,6 +23,14 @@ describe("retained demo reports", () => {
     expect((await api.listIssuedWeeklyReports("2026-10-19", 1)).items).toHaveLength(2);
     const stale = await api.createWeeklyReportDraft("2026-10-19", 1);
     await expect(api.issueWeeklyReport({ draftId: stale.id, priorIssueId: a.id, correctionReason: "Branch" })).rejects.toMatchObject({ code: "OVERRIDE_CONFLICT" });
+  });
+  it("allows one original when distinct previews are issued concurrently", async () => {
+    const api = createWeeklyReportArchiveDemo(async () => {});
+    const drafts = await Promise.all([api.createWeeklyReportDraft("2026-10-19", 1), api.createWeeklyReportDraft("2026-10-19", 1)]);
+    const results = await Promise.allSettled(drafts.map(draft => api.issueWeeklyReport({ draftId: draft.id, priorIssueId: null, correctionReason: null })));
+    expect(results.filter(result => result.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter(result => result.status === "rejected")).toHaveLength(1);
+    expect((await api.listIssuedWeeklyReports("2026-10-19", 1)).items).toHaveLength(1);
   });
   it("keeps missing values and empty history explicit", async () => {
     const api = createWeeklyReportArchiveDemo(async () => {});

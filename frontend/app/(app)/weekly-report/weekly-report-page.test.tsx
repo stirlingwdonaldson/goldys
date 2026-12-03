@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import WeeklyReportPage from "./page";
 import { demoWeeklyReport } from "@/lib/api/weekly-report-demo";
+import { focusManager } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/errors";
 
 vi.mock("@/components/reports/actual-observation-report", () => ({ ActualObservationReportPanel: () => <section aria-label="Actual observations report" /> }));
 
-const mocks = vi.hoisted(() => ({ getWeeklyReport: vi.fn(), saveWeeklyTargets: vi.fn(), replace: vi.fn(), push: vi.fn(), back: vi.fn(), search: "from=2026-10-19&weeks=2", history: [] as string[], listeners: new Set<() => void>() }));
-vi.mock("@/lib/demo-mode", () => ({ useApi: () => ({ getWeeklyReport: mocks.getWeeklyReport, saveWeeklyTargets: mocks.saveWeeklyTargets }), useDemoMode: () => ({ demo: true }) }));
+const mocks = vi.hoisted(() => ({ getWeeklyReport: vi.fn(), getIssuedWeeklyReport: vi.fn(), listIssuedWeeklyReports: vi.fn(), saveWeeklyTargets: vi.fn(), replace: vi.fn(), push: vi.fn(), back: vi.fn(), search: "from=2026-10-19&weeks=2", history: [] as string[], listeners: new Set<() => void>() }));
+vi.mock("@/lib/demo-mode", () => ({ useApi: () => ({ getWeeklyReport: mocks.getWeeklyReport, getIssuedWeeklyReport: mocks.getIssuedWeeklyReport, listIssuedWeeklyReports: mocks.listIssuedWeeklyReports, saveWeeklyTargets: mocks.saveWeeklyTargets }), useDemoMode: () => ({ demo: true }) }));
 vi.mock("next/navigation", async () => {
   const { useSyncExternalStore } = await import("react");
   return { useSearchParams: () => new URLSearchParams(useSyncExternalStore(listener => { mocks.listeners.add(listener); return () => mocks.listeners.delete(listener); }, () => mocks.search)), useRouter: () => ({ replace: mocks.replace, push: mocks.push, back: mocks.back }) };
@@ -107,6 +108,53 @@ describe("Weekly report page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save targets" }));
     expect(await screen.findByText("Target editing is not permitted")).toBeInTheDocument();
     expect(screen.queryByText("Targets saved.")).not.toBeInTheDocument();
+  });
+
+  it("opens retained history and original figures while the live report is unavailable", async () => {
+    mocks.getWeeklyReport.mockRejectedValue(new ApiError("RECOMPUTATION_PENDING", "Projection is rebuilding"));
+    const report = demoWeeklyReport("2026-10-19", 2);
+    const retained = { id: "original", draftId: "snapshot", priorIssueId: null, correctionReason: null, issuedAt: report.generatedAt, issuedBy: "Owner", snapshot: { id: "snapshot", report, definitionVersion: "v1", calculationVersion: "v1", workbookSha256: "digest" } };
+    mocks.listIssuedWeeklyReports.mockResolvedValue({ items: [{ ...retained, from: report.from, to: report.to }], hasMore: false });
+    mocks.getIssuedWeeklyReport.mockResolvedValue(retained);
+    render(<WeeklyReportPage />);
+    await screen.findByText("Projection is rebuilding");
+    expect(screen.getByRole("button", { name: "Prepare issue" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Report history" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open retained report" }));
+    const panel = await screen.findByRole("dialog", { name: "Issued report" });
+    expect(await within(panel).findByText("Issued · retained")).toBeVisible();
+    expect(within(panel).getByRole("button", { name: "Download retained Excel" })).toBeEnabled();
+    expect(mocks.listIssuedWeeklyReports).toHaveBeenCalledWith("2026-10-19", 2, 0, expect.anything());
+  });
+
+  it("hides cached issue history when current permissions are revoked", async () => {
+    mocks.search += "&reportArchive=history";
+    mocks.listIssuedWeeklyReports.mockResolvedValue({ items: [{ id: "original", draftId: "snapshot", priorIssueId: null, correctionReason: null, issuedAt: "2026-10-26T00:00:00Z", issuedBy: "Owner", from: "2026-10-19", to: "2026-11-01" }], hasMore: false });
+    render(<WeeklyReportPage />);
+    const panel = await screen.findByRole("dialog", { name: "Issued reports" });
+    await waitFor(() => expect(within(panel).getByRole("button", { name: "Open retained report" })).toBeVisible());
+    mocks.listIssuedWeeklyReports.mockRejectedValue(new ApiError("NOT_PERMITTED", "Permission revoked"));
+    act(() => focusManager.setFocused(false));
+    await act(async () => { focusManager.setFocused(true); });
+    expect(await within(panel).findByText("You don't have access to issued reports")).toBeVisible();
+    expect(within(panel).queryByRole("button", { name: "Open retained report" })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("removes cached retained figures and download when a refetch denies access", async () => {
+    mocks.search += "&reportArchive=issued&reportSnapshot=original";
+    const report = demoWeeklyReport("2026-10-19", 2);
+    mocks.getIssuedWeeklyReport.mockResolvedValue({ id: "original", draftId: "snapshot", priorIssueId: null, correctionReason: null, issuedAt: report.generatedAt, issuedBy: "Owner", snapshot: { id: "snapshot", report, definitionVersion: "v1", calculationVersion: "v1", workbookSha256: "digest" } });
+    render(<WeeklyReportPage />);
+    const panel = await screen.findByRole("dialog", { name: "Issued report" });
+    expect(await within(panel).findByRole("button", { name: "Download retained Excel" })).toBeVisible();
+    mocks.getIssuedWeeklyReport.mockRejectedValue(new ApiError("NOT_PERMITTED", "Permission revoked"));
+    act(() => focusManager.setFocused(false));
+    await act(async () => { focusManager.setFocused(true); });
+    expect(await within(panel).findByText("You don't have access to retained report")).toBeVisible();
+    expect(within(panel).queryByRole("button", { name: "Download retained Excel" })).not.toBeInTheDocument();
+    expect(within(panel).queryByText("Issued · retained")).not.toBeInTheDocument();
+    expect(within(panel).queryByRole("table")).not.toBeInTheDocument();
   });
 
   it("shows permission denial explicitly and disables download", async () => {

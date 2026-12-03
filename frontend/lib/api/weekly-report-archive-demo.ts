@@ -44,6 +44,7 @@ export function createWeeklyReportArchiveDemo(pause: () => Promise<void>): Archi
         if (existing.priorIssueId !== input.priorIssueId || existing.correctionReason !== reason) throw new ApiError("OVERRIDE_CONFLICT", "This preview has already been issued.");
         return structuredClone(existing);
       }
+      if (!input.priorIssueId && [...issued.values()].some(item => item.snapshot.report.from === snapshot.report.from && item.snapshot.report.to === snapshot.report.to)) throw new ApiError("OVERRIDE_CONFLICT", "This report period is already issued; reopen history and prepare a linked correction.");
       if (!input.priorIssueId && reason) throw new ApiError("VALIDATION_FAILED", "An original issue cannot have a correction reason.");
       if (input.priorIssueId) {
         const prior = issued.get(input.priorIssueId); if (!prior) throw missing();

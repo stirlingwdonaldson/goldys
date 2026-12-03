@@ -26,6 +26,7 @@ class WeeklyReportIssuanceIntegrationTest {
   @Autowired WeeklyReportIssuance issuance;
   @Autowired WeeklyReportTargets targets;
   @Autowired JdbcTemplate jdbc;
+  @Autowired com.goldys.platform.canonical.CanonicalDailySalesIngest dailySales;
 
   @BeforeEach
   void clearReports() {
@@ -136,6 +137,9 @@ class WeeklyReportIssuanceIntegrationTest {
     assertThatThrownBy(() -> issue(draft, original.id(), "different request"))
         .isInstanceOf(ResponseStatusException.class);
     var correction = prepare();
+    assertThatThrownBy(() -> issue(correction, null, null))
+        .isInstanceOf(ResponseStatusException.class)
+        .hasMessageContaining("linked correction");
     assertThatThrownBy(() -> issue(correction, original.id(), " "))
         .isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> issue(correction, null, "unlinked correction"))
@@ -179,11 +183,88 @@ class WeeklyReportIssuanceIntegrationTest {
     }
   }
 
+  @Test
+  void concurrentDistinctDraftsCannotCreateTwoOriginalsForOnePeriod() throws Exception {
+    var a = prepare();
+    var b = prepare();
+    try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+      var start = new CountDownLatch(1);
+      var results =
+          List.of(
+              executor.submit(() -> correctAfter(start, a, null)),
+              executor.submit(() -> correctAfter(start, b, null)));
+      start.countDown();
+      int successes = 0;
+      for (var result : results) if (result.get(30, TimeUnit.SECONDS)) successes++;
+      assertThat(successes).isEqualTo(1);
+      assertThat(issuance.history(OWNER, WEEK, 1, 0).items()).hasSize(1);
+    }
+  }
+
+  @Test
+  void sourceFactCorrectionChangesLiveReportAndRetainsOriginalFiguresAndWorkbook() {
+    recordSales("110.00", "10.00", "100.00");
+    var a = prepare();
+    var original = issue(a, null, null);
+    var workbook = issuance.issuedWorkbook(OWNER, original.id());
+    assertThat(netSales(a)).isEqualByComparingTo("100");
+    recordSales("220.00", "20.00", "200.00");
+    var b = prepare();
+    assertThat(netSales(b)).isEqualByComparingTo("200");
+    assertThatThrownBy(() -> issue(b, null, null)).isInstanceOf(ResponseStatusException.class);
+    var correction = issue(b, original.id(), "Late corrected source sales");
+    assertThat(netSales(correction.snapshot())).isEqualByComparingTo("200");
+    var reopened = issuance.issued(OWNER, correction.priorIssueId());
+    assertThat(reopened.snapshot()).isEqualTo(a);
+    assertThat(netSales(reopened.snapshot())).isEqualByComparingTo("100");
+    assertThat(issuance.issuedWorkbook(OWNER, original.id())).isEqualTo(workbook);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM canonical_daily_sales WHERE trading_date=?",
+                Integer.class,
+                WEEK))
+        .isEqualTo(2);
+  }
+
+  private BigDecimal netSales(WeeklyReportIssuance.Snapshot snapshot) {
+    return snapshot.report().weeks().getFirst().rows().stream()
+        .filter(row -> row.id().equals("net_sales"))
+        .findFirst()
+        .orElseThrow()
+        .total();
+  }
+
+  private void recordSales(String total, String tax, String net) {
+    UUID run = UUID.randomUUID();
+    UUID raw = UUID.randomUUID();
+    byte[] bytes =
+        ("date,total,tax,net\n" + WEEK + "," + total + "," + tax + "," + net)
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    jdbc.update(
+        "INSERT INTO ingestion_run(id,source_system,connector_name,status,started_at,fetched_count,persisted_count) VALUES(?,'LIGHTSPEED','issuance-fixture','SUCCESS',now(),1,1)",
+        run);
+    jdbc.update(
+        "INSERT INTO raw_record(id,ingestion_run_id,source_system,fetch_method,content_type,payload_bytes,payload_sha256,payload_byte_length,fetcher_identity,fetched_at) VALUES(?,?,'LIGHTSPEED','FILE_EXPORT','text/csv',?,?,?,'issuance-fixture',now())",
+        raw,
+        run,
+        bytes,
+        WeeklyReportIssuance.sha256(bytes),
+        bytes.length);
+    dailySales.record(
+        new com.goldys.platform.canonical.DailySalesInput(
+            "LIGHTSPEED",
+            WEEK,
+            new BigDecimal(total),
+            new BigDecimal(tax),
+            new BigDecimal(net),
+            raw));
+  }
+
   private boolean correctAfter(
       CountDownLatch start, WeeklyReportIssuance.Snapshot draft, UUID prior) throws Exception {
     start.await();
     try {
-      issue(draft, prior, "late correction");
+      issue(draft, prior, prior == null ? null : "late correction");
       return true;
     } catch (ResponseStatusException conflict) {
       assertThat(conflict.getStatusCode().value()).isEqualTo(409);
@@ -194,6 +275,7 @@ class WeeklyReportIssuanceIntegrationTest {
   @Test
   void historyHasBoundedContinuationInsteadOfHidingOlderIssues() {
     var draft = prepare();
+    UUID previous = null;
     for (int n = 0; n < 27; n++) {
       UUID snapshot = UUID.randomUUID();
       jdbc.update(
@@ -204,7 +286,14 @@ class WeeklyReportIssuanceIntegrationTest {
           """,
           snapshot,
           draft.id());
-      issuance.issue(OWNER, "owner", new WeeklyReportIssuance.IssueRequest(snapshot, null, null));
+      previous =
+          issuance
+              .issue(
+                  OWNER,
+                  "owner",
+                  new WeeklyReportIssuance.IssueRequest(
+                      snapshot, previous, previous == null ? null : "History correction " + n))
+              .id();
     }
     var first = issuance.history(OWNER, WEEK, 1, 0);
     var second = issuance.history(OWNER, WEEK, 1, 25);

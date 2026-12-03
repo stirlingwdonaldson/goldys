@@ -128,6 +128,11 @@ public class WeeklyReportIssuance {
     if (request == null || request.draftId() == null)
       throw new IllegalArgumentException("Prepared report is required");
     Stored draft = authorized(role, request.draftId());
+    var report = draft.snapshot().report();
+    jdbc.queryForObject(
+        "SELECT count(*) FROM pg_advisory_xact_lock(hashtextextended(?, 0))",
+        Integer.class,
+        "weekly-report-issue:" + report.from() + ":" + report.to());
     String reason = request.correctionReason() == null ? null : request.correctionReason().strip();
     if (request.priorIssueId() == null) {
       if (reason != null && !reason.isEmpty())
@@ -143,6 +148,19 @@ public class WeeklyReportIssuance {
             request.draftId());
     if (!existing.isEmpty())
       return sameIssue(role, existing.getFirst(), request.priorIssueId(), reason);
+    if (request.priorIssueId() == null
+        && Boolean.TRUE.equals(
+            jdbc.queryForObject(
+                """
+                SELECT EXISTS(SELECT 1 FROM weekly_report_issue i
+                JOIN weekly_report_snapshot s ON s.id=i.draft_id
+                WHERE s.report_from=? AND s.report_to=?)
+                """,
+                Boolean.class,
+                report.from(),
+                report.to())))
+      throw conflict(
+          "This report period is already issued; reopen history and prepare a linked correction");
     if (request.priorIssueId() != null) {
       Issued prior = issued(role, request.priorIssueId());
       if (!prior.snapshot().report().from().equals(draft.snapshot().report().from())

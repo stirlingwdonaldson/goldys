@@ -16,7 +16,7 @@ import { DataTable } from "@/components/data-table/data-table";
 import { QueryRegion } from "@/components/states/query-region";
 import { FrozenReportView } from "./frozen-report-view";
 
-export function ReportArchive({ report, disabled = false }: { report: WeeklyReport; disabled?: boolean }) {
+export function ReportArchive({ report, from, weeks, disabled = false }: { report?: WeeklyReport; from: string; weeks: number; disabled?: boolean }) {
   const api = useApi();
   const { demo } = useDemoMode();
   const router = useRouter();
@@ -39,8 +39,8 @@ export function ReportArchive({ report, disabled = false }: { report: WeeklyRepo
     queryFn: ({ signal }) => api.getWeeklyReportDraft(id, { signal }) });
   const issues = useQuery({ queryKey: ["weeklyIssue", demo, id], enabled: mode === "issued" && !!id,
     queryFn: ({ signal }) => api.getIssuedWeeklyReport(id, { signal }) });
-  const history = useQuery({ queryKey: ["weeklyIssues", demo, report.from, report.weeks.length, offset], enabled: mode === "history",
-    queryFn: ({ signal }) => api.listIssuedWeeklyReports(report.from, report.weeks.length, offset, { signal }) });
+  const history = useQuery({ queryKey: ["weeklyIssues", demo, from, weeks, offset], enabled: mode === "history",
+    queryFn: ({ signal }) => api.listIssuedWeeklyReports(from, weeks, offset, { signal }) });
   const snapshot = mode === "draft" ? drafts.data : issues.data?.snapshot;
   const snapshotQuery = mode === "draft" ? drafts : issues;
 
@@ -68,6 +68,7 @@ export function ReportArchive({ report, disabled = false }: { report: WeeklyRepo
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setBusy(true); setMessage("");
     const source = correction && snapshot ? snapshot.report : report;
+    if (!source) { setBusy(false); return; }
     try {
       const draft = await api.createWeeklyReportDraft(source.from, source.weeks.length);
       if (!active.current) return;
@@ -104,19 +105,19 @@ export function ReportArchive({ report, disabled = false }: { report: WeeklyRepo
     finally { if (active.current) setBusy(false); }
   }
   return <>
-    <Button variant="outline" disabled={disabled || busy} onClick={() => prepare()}>Prepare issue</Button>
-    <Button variant="outline" disabled={disabled || busy} onClick={openHistory}><Archive aria-hidden="true" />Report history</Button>
+    <Button variant="outline" disabled={!report || disabled || busy} onClick={() => prepare()}>Prepare issue</Button>
+    <Button variant="outline" disabled={busy} onClick={openHistory}><Archive aria-hidden="true" />Report history</Button>
     {!open && message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
     <Sheet open={open} onOpenChange={isOpen => { if (!isOpen) close(); }}>
       <SheetContent className="overflow-y-auto sm:max-w-6xl" onCloseAutoFocus={event => { if (trigger.current?.isConnected) { event.preventDefault(); trigger.current.focus(); } }}>
         <SheetHeader className="pr-8"><SheetTitle>{mode === "history" ? "Issued reports" : mode === "draft" ? "Review frozen report" : "Issued report"}</SheetTitle>
-          <SheetDescription>{demo ? "Demo only · reports are retained for this demo session. " : ""}{mode === "history" ? `History for ${report.from} – ${report.to}.` : "Original figures, qualifications and spreadsheet are retained. Current permissions govern access."}</SheetDescription></SheetHeader>
+          <SheetDescription>{demo ? "Demo only · reports are retained for this demo session. " : ""}{mode === "history" ? `History for ${weeks} week${weeks === 1 ? "" : "s"} from ${from}.` : "Original figures, qualifications and spreadsheet are retained. Current permissions govern access."}</SheetDescription></SheetHeader>
         <div className="mt-6 space-y-6">
           {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
           {mode === "history" ? <QueryRegion query={history} subject="issued reports">
             <DataTable<WeeklyReportIssueSummary, unknown> data={history.data?.items ?? []} pageSize={false} getRowId={item => item.id} emptyMessage="No reports have been issued for this period."
               columns={[
-                { accessorKey: "issuedAt", header: "Issued at", cell: ({ row }) => <span className="tabular-nums">{new Date(row.original.issuedAt).toLocaleString("en-AU", { timeZone: report.timezone })}</span> },
+                { accessorKey: "issuedAt", header: "Issued at", cell: ({ row }) => <span className="tabular-nums">{new Date(row.original.issuedAt).toLocaleString("en-AU", { timeZone: snapshot?.report.timezone ?? "Australia/Melbourne" })}</span> },
                 { accessorKey: "issuedBy", header: "Issued by" },
                 { id: "kind", header: "Version", cell: ({ row }) => row.original.priorIssueId ? "Correction" : "Original" },
                 { id: "open", header: "Report", cell: ({ row }) => <Button variant="outline" size="sm" onClick={() => navigate("issued", row.original.id)}>Open retained report</Button> },
@@ -125,7 +126,7 @@ export function ReportArchive({ report, disabled = false }: { report: WeeklyRepo
           </QueryRegion> : <QueryRegion query={snapshotQuery} subject="retained report">{snapshot ? <>
             <div className="space-y-2 text-sm"><Badge variant={mode === "issued" ? "info" : "neutral"}>{mode === "issued" ? "Issued · retained" : "Frozen preview · not issued"}</Badge>
               <p>{snapshot.report.from} – {snapshot.report.to} · Generated {new Date(snapshot.report.generatedAt).toLocaleString("en-AU", { timeZone: snapshot.report.timezone })}</p>
-              {mode === "issued" && issues.data ? <p>Issued by {issues.data.issuedBy} · {new Date(issues.data.issuedAt).toLocaleString("en-AU", { timeZone: report.timezone })}</p> : null}
+              {mode === "issued" && issues.data ? <p>Issued by {issues.data.issuedBy} · {new Date(issues.data.issuedAt).toLocaleString("en-AU", { timeZone: snapshot?.report.timezone ?? "Australia/Melbourne" })}</p> : null}
               {mode === "issued" && issues.data?.priorIssueId ? <div className="space-y-2"><p>Correction reason: {issues.data.correctionReason}</p><Button variant="outline" size="sm" onClick={() => navigate("issued", issues.data!.priorIssueId!)}>Open previous issue</Button></div> : null}
               {mode === "draft" ? <p className="text-muted-foreground">This preview was captured when prepared and may differ from the live report. Review its figures and qualifications before issuing. {prior ? "This will be a linked correction; the prior issue remains unchanged." : "The issue will retain this exact snapshot."}</p> : null}
             </div>
