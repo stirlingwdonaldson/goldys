@@ -12,16 +12,19 @@ public class ProjectionQueueMetrics implements MeterBinder {
   private final ReservationProjectionListener reservations;
   private final DeletedSaleProjectionListener deleted;
   private final PaymentProjectionListener payments;
+  private final ReceiptEvidenceProjectionQueue receipts;
 
   public ProjectionQueueMetrics(
       SaleItemProjectionListener sales,
       ReservationProjectionListener reservations,
       DeletedSaleProjectionListener deleted,
-      PaymentProjectionListener payments) {
+      PaymentProjectionListener payments,
+      ReceiptEvidenceProjectionQueue receipts) {
     this.sales = sales;
     this.reservations = reservations;
     this.deleted = deleted;
     this.payments = payments;
+    this.receipts = receipts;
   }
 
   @Override
@@ -30,6 +33,19 @@ public class ProjectionQueueMetrics implements MeterBinder {
     bind(registry, "reservations", reservations::projectionQueue);
     bind(registry, "deleted_sales", deleted::projectionQueue);
     bind(registry, "payments", payments::projectionQueue);
+    bindReceipt(registry, receipts::snapshot);
+  }
+
+  static void bindReceipt(
+      MeterRegistry registry, Supplier<ReceiptEvidenceProjectionQueue.Snapshot> queue) {
+    Gauge.builder("goldys.projection.pending", queue, q -> q.get().pending())
+        .tag("domain", "receipt_evidence")
+        .strongReference(true)
+        .register(registry);
+    Gauge.builder("goldys.projection.failed", queue, q -> q.get().failed())
+        .tag("domain", "receipt_evidence")
+        .strongReference(true)
+        .register(registry);
   }
 
   static void bind(MeterRegistry registry, String domain, Supplier<ProjectionQueueSnapshot> queue) {

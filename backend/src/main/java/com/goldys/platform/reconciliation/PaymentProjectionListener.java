@@ -1,31 +1,34 @@
 package com.goldys.platform.reconciliation;
 
 import com.goldys.platform.canonical.PaymentRecorded;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
 public class PaymentProjectionListener {
   private final PaymentProjector projector;
-  private final DebouncedProjectionFlusher flusher = new DebouncedProjectionFlusher();
+  private final DatedProjectionQueue queue;
+  private final DatedProjectionWorker worker;
 
-  public PaymentProjectionListener(PaymentProjector projector) {
+  public PaymentProjectionListener(
+      PaymentProjector projector, DatedProjectionQueue queue, DatedProjectionWorker worker) {
     this.projector = projector;
+    this.queue = queue;
+    this.worker = worker;
   }
 
-  @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+  @EventListener
   public void on(PaymentRecorded event) {
-    flusher.enqueue(event.tradingDate());
+    queue.request(DatedProjectionQueue.Kind.PAYMENTS, event.tradingDate());
   }
 
   public ProjectionQueueSnapshot projectionQueue() {
-    return flusher.snapshot();
+    return worker.snapshot(DatedProjectionQueue.Kind.PAYMENTS);
   }
 
   @Scheduled(fixedDelay = 2000)
   public void flushPendingDates() {
-    flusher.flush(projector::recompute);
+    worker.flush(DatedProjectionQueue.Kind.PAYMENTS, projector::recompute);
   }
 }

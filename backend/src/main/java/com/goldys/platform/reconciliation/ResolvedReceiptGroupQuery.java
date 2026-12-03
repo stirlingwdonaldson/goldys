@@ -1,6 +1,7 @@
 package com.goldys.platform.reconciliation;
 
 import com.goldys.platform.semantic.*;
+import com.goldys.platform.semantic.ProjectionReadinessQuery;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,14 +12,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ResolvedReceiptGroupQuery implements ReceiptGroupQuery {
   private final JdbcTemplate jdbc;
+  private final ProjectionReadinessQuery readiness;
 
-  public ResolvedReceiptGroupQuery(JdbcTemplate jdbc) {
+  public ResolvedReceiptGroupQuery(JdbcTemplate jdbc, ProjectionReadinessQuery readiness) {
     this.jdbc = jdbc;
+    this.readiness = readiness;
   }
 
   @Override
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public ReceiptGroup group(String number, LocalDate from, LocalDate to) {
+    readiness.requirePublished(ProjectionReadinessQuery.Kind.RECEIPT_EVIDENCE, from, to);
     List<ReceiptGroup.Transaction> transactions =
         jdbc.query(
             """

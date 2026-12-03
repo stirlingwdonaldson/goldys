@@ -12,6 +12,8 @@ public class StartupProjectionSeeder implements ApplicationRunner {
 
   private final RecipeSectionProjector recipeSectionProjector;
   private final ReceiptEvidenceProjector receiptEvidenceProjector;
+  private final ReceiptEvidenceProjectionQueue receiptQueue;
+  private final DatedProjectionWorker datedWorker;
 
   private final DailySalesProjector projector;
   private final ProductSalesProjector productProjector;
@@ -38,9 +40,13 @@ public class StartupProjectionSeeder implements ApplicationRunner {
       RecipeIngredientProjector recipeIngredientProjector,
       RecipeDefinitionProjector recipeDefinitionProjector,
       RecipeSectionProjector recipeSectionProjector,
-      ReceiptEvidenceProjector receiptEvidenceProjector) {
+      ReceiptEvidenceProjector receiptEvidenceProjector,
+      ReceiptEvidenceProjectionQueue receiptQueue,
+      DatedProjectionWorker datedWorker) {
     this.projector = projector;
     this.receiptEvidenceProjector = receiptEvidenceProjector;
+    this.receiptQueue = receiptQueue;
+    this.datedWorker = datedWorker;
     this.recipeSectionProjector = recipeSectionProjector;
     this.productProjector = productProjector;
     this.reservationProjector = reservationProjector;
@@ -57,6 +63,7 @@ public class StartupProjectionSeeder implements ApplicationRunner {
   @Override
   public void run(ApplicationArguments args) {
     receiptEvidenceProjector.recomputeAll();
+    receiptQueue.flush();
     projector.recomputeAll();
     productProjector.recomputeAll();
     reservationProjector.recomputeAll();
@@ -69,6 +76,10 @@ public class StartupProjectionSeeder implements ApplicationRunner {
     recipeIngredientProjector.recomputeAll();
     recipeDefinitionProjector.recomputeAll();
     recipeSectionProjector.recomputeAll();
+    datedWorker.flush(DatedProjectionQueue.Kind.PAYMENTS, paymentProjector::recompute);
+    datedWorker.flush(DatedProjectionQueue.Kind.SALE_ITEMS, saleItemProjector::recompute);
+    datedWorker.flush(DatedProjectionQueue.Kind.DELETED_SALES, deletedSaleProjector::recompute);
+    datedWorker.flush(DatedProjectionQueue.Kind.RESERVATIONS, reservationProjector::recompute);
     log.info("Resolved projections rebuilt from current canonical facts");
   }
 }

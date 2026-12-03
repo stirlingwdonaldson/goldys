@@ -61,7 +61,9 @@ class DailySalesProjectorIntegrationTest {
             org.mockito.Mockito.mock(RecipeIngredientProjector.class),
             org.mockito.Mockito.mock(RecipeDefinitionProjector.class),
             org.mockito.Mockito.mock(RecipeSectionProjector.class),
-            org.mockito.Mockito.mock(ReceiptEvidenceProjector.class));
+            org.mockito.Mockito.mock(ReceiptEvidenceProjector.class),
+            org.mockito.Mockito.mock(ReceiptEvidenceProjectionQueue.class),
+            org.mockito.Mockito.mock(DatedProjectionWorker.class));
     startup.run(new org.springframework.boot.DefaultApplicationArguments());
     var row = resolved.findById(SEP_13).orElseThrow();
     assertThat(row.hasConflict()).isTrue();

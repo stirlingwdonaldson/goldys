@@ -58,7 +58,10 @@ class CanonicalSaleItemMetadataIntegrationTest {
     send.accept("17:40");
     assertThat(versions(ref)).isEqualTo(2);
     var query =
-        new com.goldys.platform.reconciliation.ResolvedSaleItemListQuery(jdbc, new ObjectMapper());
+        new com.goldys.platform.reconciliation.ResolvedSaleItemListQuery(
+            jdbc,
+            new ObjectMapper(),
+            new com.goldys.platform.reconciliation.ProjectionReadinessQueryImpl(jdbc));
     assertThat(
             query
                 .page(

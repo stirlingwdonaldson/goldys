@@ -24,7 +24,7 @@ class PaymentProjectorIntegrationTest {
 
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalPaymentIngest ingest;
-  @Autowired PaymentProjector projector;
+  @Autowired PaymentProjectionListener projections;
   @Autowired PaymentMetricsQuery query;
 
   @BeforeEach
@@ -40,7 +40,7 @@ class PaymentProjectorIntegrationTest {
     recordPayment(date, "SP-2", "Tyro", "37", "1", 1);
     recordPayment(date, "SP-3", "Cash", "50", "0", 1);
 
-    projector.recompute(date);
+    projections.flushPendingDates();
 
     List<PaymentMix> mix = query.dailyMix(date, date);
     assertThat(mix).hasSize(2);

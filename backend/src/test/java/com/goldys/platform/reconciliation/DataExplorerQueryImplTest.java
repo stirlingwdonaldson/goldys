@@ -49,7 +49,8 @@ class DataExplorerQueryImplTest {
           inventory,
           payments,
           deletedSales,
-          saleItems);
+          saleItems,
+          mock(com.goldys.platform.semantic.ProjectionReadinessQuery.class));
 
   @Test
   void canonicalEntitiesDelegatesToTheFacade() {

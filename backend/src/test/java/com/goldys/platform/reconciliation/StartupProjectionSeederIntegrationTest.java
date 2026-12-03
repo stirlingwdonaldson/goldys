@@ -27,7 +27,7 @@ class StartupProjectionSeederIntegrationTest {
   void clean() {
     jdbc.update("truncate table resolved_daily_sales");
     jdbc.update("truncate table reconciliation_exception");
-    jdbc.update("truncate table canonical_daily_sales");
+    jdbc.update("truncate table canonical_daily_sales cascade");
   }
 
   @Test
@@ -53,7 +53,7 @@ class StartupProjectionSeederIntegrationTest {
             "agreed",
             false,
             Instant.EPOCH));
-    jdbc.update("truncate table canonical_daily_sales");
+    jdbc.update("truncate table canonical_daily_sales cascade");
 
     seeder.run(mockApplicationArguments());
 

@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.goldys.platform.ingestion.RawLedgerQuery;
-import com.goldys.platform.reconciliation.PaymentProjector;
+import com.goldys.platform.reconciliation.PaymentProjectionListener;
 import com.goldys.platform.semantic.PaymentMetricsQuery;
 import com.goldys.platform.support.PostgresContainerConfiguration;
 import java.math.BigDecimal;
@@ -27,7 +27,7 @@ class LightspeedPaymentValidationIntegrationTest {
   @Autowired LightspeedPaymentIngestService service;
   @Autowired JdbcTemplate jdbc;
   @Autowired RawLedgerQuery ledger;
-  @Autowired PaymentProjector projector;
+  @Autowired PaymentProjectionListener projection;
   @Autowired PaymentMetricsQuery metrics;
 
   @BeforeEach
@@ -45,7 +45,7 @@ class LightspeedPaymentValidationIntegrationTest {
     service.ingest(body);
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
         .isEqualTo(3);
-    projector.recomputeAll();
+    projection.flushPendingDates();
     var days = metrics.dailyMix(LocalDate.parse("2026-09-19"), LocalDate.parse("2026-09-20"));
     assertThat(days).hasSize(3);
     assertThat(days.stream().map(d -> d.amount()).reduce(BigDecimal.ZERO, BigDecimal::add))

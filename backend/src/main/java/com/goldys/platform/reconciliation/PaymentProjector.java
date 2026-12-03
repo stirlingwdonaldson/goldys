@@ -20,16 +20,22 @@ import org.springframework.transaction.annotation.Transactional;
 public class PaymentProjector {
   private static final Clock CLOCK = Clock.systemUTC();
 
+  private final ProjectionWriteLock writeLock;
   private final CanonicalPaymentQuery payments;
   private final ResolvedPaymentDayRepository resolved;
 
-  public PaymentProjector(CanonicalPaymentQuery payments, ResolvedPaymentDayRepository resolved) {
+  public PaymentProjector(
+      CanonicalPaymentQuery payments,
+      ResolvedPaymentDayRepository resolved,
+      ProjectionWriteLock writeLock) {
     this.payments = payments;
     this.resolved = resolved;
+    this.writeLock = writeLock;
   }
 
   @Transactional
   public void recomputeAll() {
+    writeLock.acquire(DatedProjectionQueue.Kind.PAYMENTS);
     resolved.deleteAllInBatch();
     Set<LocalDate> dates = new LinkedHashSet<>();
     for (PaymentView v : payments.currentPayments()) {
@@ -40,6 +46,7 @@ public class PaymentProjector {
 
   @Transactional
   public void recompute(LocalDate... dates) {
+    writeLock.acquire(DatedProjectionQueue.Kind.PAYMENTS);
     project(Set.of(dates));
   }
 

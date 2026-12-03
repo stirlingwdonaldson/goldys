@@ -16,6 +16,16 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 class ApiExceptionHandler {
+  @ExceptionHandler(com.goldys.platform.semantic.ProjectionPendingException.class)
+  ResponseEntity<ApiErrorResponse> handleProjectionPending(
+      com.goldys.platform.semantic.ProjectionPendingException exception,
+      HttpServletRequest request) {
+    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+        .body(
+            new ApiErrorResponse(
+                "RECOMPUTATION_PENDING", exception.getMessage(), correlationId(request), Map.of()));
+  }
+
   @ExceptionHandler(AccessDeniedException.class)
   ResponseEntity<ApiErrorResponse> handleAccessDenied(
       AccessDeniedException exception, HttpServletRequest request) {

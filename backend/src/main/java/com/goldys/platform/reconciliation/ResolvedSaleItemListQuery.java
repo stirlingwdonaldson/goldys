@@ -2,6 +2,7 @@ package com.goldys.platform.reconciliation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.goldys.platform.semantic.*;
+import com.goldys.platform.semantic.ProjectionReadinessQuery;
 import java.time.LocalDate;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,10 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ResolvedSaleItemListQuery implements SaleItemListQuery {
   private final JdbcTemplate jdbc;
+  private final ProjectionReadinessQuery readiness;
   private final ObjectMapper mapper;
 
-  public ResolvedSaleItemListQuery(JdbcTemplate jdbc, ObjectMapper mapper) {
+  public ResolvedSaleItemListQuery(
+      JdbcTemplate jdbc, ObjectMapper mapper, ProjectionReadinessQuery readiness) {
     this.jdbc = jdbc;
+    this.readiness = readiness;
     this.mapper = mapper;
   }
 
@@ -36,6 +40,7 @@ public class ResolvedSaleItemListQuery implements SaleItemListQuery {
       int page,
       int size,
       RecordSort sort) {
+    readiness.requirePublished(ProjectionReadinessQuery.Kind.RECEIPT_EVIDENCE, from, to);
     int p = Math.max(0, page), limit = Math.clamp(size, 1, 200);
     String where = " where trading_date between ? and ? ";
     List<Object> args = new ArrayList<>(List.of(from, to));

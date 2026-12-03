@@ -21,7 +21,7 @@ import com.goldys.platform.conversational.eval.ConversationalEvalHarness.WidgetS
 import com.goldys.platform.dashboard.DashboardFilters;
 import com.goldys.platform.dashboard.SavedWidget;
 import com.goldys.platform.dashboard.WidgetLayout;
-import com.goldys.platform.reconciliation.ReservationProjector;
+import com.goldys.platform.reconciliation.ReservationProjectionListener;
 import com.goldys.platform.reporting.CompareMetricPeriodsInput;
 import com.goldys.platform.reporting.GetMetricInput;
 import com.goldys.platform.reporting.GetReservationSummaryInput;
@@ -77,7 +77,7 @@ class ConversationalEvalTest {
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalDailySalesIngest dailySales;
   @Autowired CanonicalReservationIngest reservations;
-  @Autowired ReservationProjector reservationProjector;
+  @Autowired ReservationProjectionListener reservationProjection;
   @Autowired ToolDispatcher dispatcher;
   @Autowired ToolRegistry registry;
   @Autowired ObjectMapper mapper;
@@ -187,7 +187,7 @@ class ConversationalEvalTest {
     seedReservation(date, 4, "SEATED");
     seedReservation(date, 4, "SEATED");
     seedReservation(date, 4, "NO_SHOW");
-    reservationProjector.recompute(date);
+    reservationProjection.flushPendingDates();
 
     Scenario scenario =
         new Scenario(

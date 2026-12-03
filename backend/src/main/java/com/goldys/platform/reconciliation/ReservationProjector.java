@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReservationProjector {
   private static final Clock CLOCK = Clock.systemUTC();
 
+  private final ProjectionWriteLock writeLock;
   private final CanonicalReservationQuery reservations;
   private final ReservationOverrideRepository overrides;
   private final ResolvedReservationDayRepository resolved;
@@ -32,16 +33,19 @@ public class ReservationProjector {
       ReservationOverrideRepository overrides,
       ResolvedReservationDayRepository resolved,
       @Value("${opentable.timezone:Australia/Melbourne}") String zone,
-      @Value("${reservations.service-period.lunch-cutoff:15:00}") String lunchCutoff) {
+      @Value("${reservations.service-period.lunch-cutoff:15:00}") String lunchCutoff,
+      ProjectionWriteLock writeLock) {
     this.reservations = reservations;
     this.overrides = overrides;
     this.resolved = resolved;
+    this.writeLock = writeLock;
     this.zone = ZoneId.of(zone);
     this.lunchCutoff = LocalTime.parse(lunchCutoff);
   }
 
   @Transactional
   public void recomputeAll() {
+    writeLock.acquire(DatedProjectionQueue.Kind.RESERVATIONS);
     resolved.deleteAllInBatch();
     Set<LocalDate> dates = new LinkedHashSet<>();
     for (ReservationView v : reservations.currentReservations()) {
@@ -52,6 +56,7 @@ public class ReservationProjector {
 
   @Transactional
   public void recompute(LocalDate... dates) {
+    writeLock.acquire(DatedProjectionQueue.Kind.RESERVATIONS);
     project(Set.of(dates));
   }
 
