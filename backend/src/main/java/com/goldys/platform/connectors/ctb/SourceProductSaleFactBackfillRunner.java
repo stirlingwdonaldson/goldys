@@ -99,7 +99,7 @@ public class SourceProductSaleFactBackfillRunner implements ApplicationRunner {
 
       List<CtbSaleItem> items;
       try {
-        items = parser.parse(bytes);
+        items = CtbEvidenceParsing.parse(ref.id(), () -> parser.parse(bytes));
       } catch (ConnectorFetchException e) {
         log.warn("Skipping unparseable sale-items record {}: {}", ref.id(), e.getMessage());
         rejected++;

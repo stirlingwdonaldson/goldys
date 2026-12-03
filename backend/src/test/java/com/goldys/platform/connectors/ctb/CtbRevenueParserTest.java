@@ -28,4 +28,28 @@ class CtbRevenueParserTest {
     assertThat(rows.get(0).totalSales()).isEqualByComparingTo("4087.478");
     assertThat(rows.get(1).departmentName()).isEqualTo("Food");
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "{",
+        "{}",
+        "null",
+        "{\"data\":null}",
+        "{\"data\":{}}",
+        "{\"data\":\"PRIVATE_SOURCE_MARKER\"}"
+      })
+  void rejectsMalformedOrWrongShapeRatherThanReturningEmpty(String json) {
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> PARSER.parse(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_SCHEMA_MISMATCH")
+        .hasMessageNotContaining("PRIVATE_SOURCE_MARKER")
+        .hasNoCause();
+  }
+
+  @Test
+  void explicitEmptyDataIsValid() {
+    assertThat(PARSER.parse("{\"data\":[]}".getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+        .isEmpty();
+  }
 }

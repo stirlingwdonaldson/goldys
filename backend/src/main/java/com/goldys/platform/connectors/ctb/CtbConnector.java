@@ -191,7 +191,14 @@ public class CtbConnector implements SourceConnector {
       CtbClient.CtbPage page = client.searchRevenues(start, PAGE_SIZE);
       UUID rawId = page.persist(sink, "ctb-revenue", null);
 
-      for (CtbRevenue revenue : parser.parse(page.bytes())) {
+      List<CtbRevenue> revenues;
+      try {
+        revenues = parser.parse(page.bytes());
+      } catch (RuntimeException failure) {
+        throw new ConnectorFetchException(
+            "CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB revenue evidence; raw record " + rawId);
+      }
+      for (CtbRevenue revenue : revenues) {
         if (since != null && revenue.revenueDate().isBefore(since)) {
           continue;
         }
@@ -237,7 +244,8 @@ public class CtbConnector implements SourceConnector {
       CtbClient.CtbPage page =
           client.searchSaleItems(day.toString(), day.toString(), start, PAGE_SIZE);
       UUID rawId = page.persist(sink, "ctb-revenue", "sale-items:" + day);
-      List<CtbSaleItem> items = saleItemParser.parse(page.bytes());
+      List<CtbSaleItem> items =
+          CtbEvidenceParsing.parse(rawId, () -> saleItemParser.parse(page.bytes()));
       writeRaw(
           MAPPER
               .valueToTree(

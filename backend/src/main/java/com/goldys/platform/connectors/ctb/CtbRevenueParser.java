@@ -29,12 +29,12 @@ public class CtbRevenueParser {
     try {
       root = MAPPER.readTree(json);
     } catch (Exception e) {
-      throw new ConnectorFetchException(
-          "CONNECTOR_SCHEMA_MISMATCH", "Not JSON: " + e.getMessage(), e);
+      throw new ConnectorFetchException("CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB revenue JSON");
     }
-    JsonNode data = root.get("data");
+    JsonNode data = root == null ? null : root.get("data");
     if (data == null || !data.isArray()) {
-      return List.of();
+      throw new ConnectorFetchException(
+          "CONNECTOR_SCHEMA_MISMATCH", "CTB revenue data must be an array");
     }
     List<CtbRevenue> out = new ArrayList<>();
     for (JsonNode n : data) {

@@ -25,6 +25,10 @@ public class CtbWastageParser {
           DateTimeFormatter.ISO_LOCAL_DATE);
 
   public List<WastageInput> parse(byte[] json, UUID rawRecordId) {
+    return CtbEvidenceParsing.parse(rawRecordId, () -> parseRows(json, rawRecordId));
+  }
+
+  private List<WastageInput> parseRows(byte[] json, UUID rawRecordId) {
     JsonNode data = data(json);
     List<WastageInput> out = new ArrayList<>();
     for (JsonNode n : data) {

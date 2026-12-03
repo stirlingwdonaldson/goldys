@@ -21,6 +21,10 @@ public class CtbStocktakeParser {
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   public List<StocktakeInput> parseStocktakes(byte[] json, UUID rawRecordId) {
+    return CtbEvidenceParsing.parse(rawRecordId, () -> parseHeaders(json, rawRecordId));
+  }
+
+  private List<StocktakeInput> parseHeaders(byte[] json, UUID rawRecordId) {
     JsonNode data = data(json);
     if (data == null) {
       return List.of();
@@ -53,6 +57,12 @@ public class CtbStocktakeParser {
   record CountLine(StockCountInput value, String sourceText) {}
 
   List<CountLine> parseStocktakeLineOccurrences(
+      byte[] json, UUID rawRecordId, int stocktakeId, LocalDate countedDate) {
+    return CtbEvidenceParsing.parse(
+        rawRecordId, () -> parseLines(json, rawRecordId, stocktakeId, countedDate));
+  }
+
+  private List<CountLine> parseLines(
       byte[] json, UUID rawRecordId, int stocktakeId, LocalDate countedDate) {
     List<CountLine> out = new ArrayList<>();
     try (var input = MAPPER.createParser(json)) {

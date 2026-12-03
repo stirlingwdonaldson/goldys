@@ -54,14 +54,17 @@ class CtbWastageParserTest {
     String invalid = json.replaceFirst("\"" + field + "\":[0-9]+", "\"" + field + "\":4294967297");
     assertThatThrownBy(() -> parser.parse(bytes(invalid), RAW))
         .isInstanceOf(ConnectorFetchException.class)
-        .hasMessageContaining("out of range");
+        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_SCHEMA_MISMATCH")
+        .hasMessageContaining(RAW.toString())
+        .hasNoCause();
   }
 
   @Test
   void malformedJsonDoesNotRetainPrivateParserCause() {
     assertThatThrownBy(() -> parser.parse(bytes("{\"data\":[PRIVATE-SOURCE-SENTINEL"), RAW))
         .isInstanceOf(ConnectorFetchException.class)
-        .hasMessage("Non-JSON CTB wastage response")
+        .hasMessageContaining(RAW.toString())
+        .hasMessageNotContaining("PRIVATE-SOURCE-SENTINEL")
         .hasNoCause();
   }
 
