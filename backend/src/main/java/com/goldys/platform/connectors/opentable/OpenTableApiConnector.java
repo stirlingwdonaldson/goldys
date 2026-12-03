@@ -16,15 +16,10 @@ import com.goldys.platform.ingestion.port.FetchedPayload;
 import com.goldys.platform.ingestion.port.IngestionSink;
 import com.goldys.platform.ingestion.port.SourceConnector;
 import java.io.IOException;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,8 +36,6 @@ public class OpenTableApiConnector implements SourceConnector {
   private static final int INCREMENTAL_REVIEW_DAYS = 120;
   private static final int FUTURE_MONTHS = 18;
 
-  private static final List<String> VOLATILE_KEYS = List.of("meta-data", "meta");
-
   private static final Logger log = LoggerFactory.getLogger(OpenTableApiConnector.class);
 
   private final OpenTableApiClient client;
@@ -55,7 +48,7 @@ public class OpenTableApiConnector implements SourceConnector {
   private final VenueClock venueClock;
   private final String restaurantId;
   private final LocalDate backfillFrom;
-  private final StoredPayloads stored;
+  private final java.util.function.BiConsumer<UUID, String> qualify;
 
   public OpenTableApiConnector(
       OpenTableApiClient client,
@@ -68,7 +61,7 @@ public class OpenTableApiConnector implements SourceConnector {
       VenueClock venueClock,
       String restaurantId,
       LocalDate backfillFrom,
-      StoredPayloads stored) {
+      java.util.function.BiConsumer<UUID, String> qualify) {
     this.client = client;
     this.parser = parser;
     this.reviewParser = reviewParser;
@@ -79,7 +72,7 @@ public class OpenTableApiConnector implements SourceConnector {
     this.venueClock = venueClock;
     this.restaurantId = restaurantId;
     this.backfillFrom = backfillFrom;
-    this.stored = stored;
+    this.qualify = qualify;
   }
 
   @Override
@@ -134,9 +127,14 @@ public class OpenTableApiConnector implements SourceConnector {
   }
 
   private void pullReservationWindow(LocalDate start, LocalDate end, IngestionSink sink) {
-    BrowserResponse response = client.get(reservationsPath(start, end));
+    BrowserResponse response =
+        client.get(
+            reservationsPath(start, end),
+            rejected(sink, "opentable-reservations", start + ".." + end));
     byte[] body = response.body();
-    if (parser.rowCount(body) >= RESERVATION_LIMIT) {
+    UUID rawId = store(body, "opentable-reservations", start + ".." + end, sink);
+    if (parse(rawId, () -> parser.rowCount(body)) >= RESERVATION_LIMIT) {
+      qualify.accept(rawId, "CONNECTOR_TRUNCATED");
       if (start.equals(end)) {
         throw new ConnectorFetchException(
             "CONNECTOR_SCHEMA_MISMATCH",
@@ -144,15 +142,16 @@ public class OpenTableApiConnector implements SourceConnector {
                 + RESERVATION_LIMIT
                 + "+ reservations for one day ("
                 + start
-                + ")");
+                + "); raw record "
+                + rawId);
       }
+
       LocalDate mid = start.plusDays(ChronoUnit.DAYS.between(start, end) / 2);
       pullReservationWindow(start, mid, sink);
       pullReservationWindow(mid.plusDays(1), end, sink);
       return;
     }
-    UUID rawId = store(body, "opentable-reservations", start + ".." + end, sink);
-    for (ReservationInput input : parser.parse(body, rawId)) {
+    for (ReservationInput input : parse(rawId, () -> parser.parse(body, rawId))) {
       canonical.record(input);
     }
   }
@@ -180,22 +179,32 @@ public class OpenTableApiConnector implements SourceConnector {
             + "/reviews/details";
     String range = from + ".." + today;
     int fetched = 0;
+    UUID lastRawId = null;
     for (int page = 0; page < MAX_REVIEW_PAGES; page++) {
-      BrowserResponse response = client.post(path, reviewsBody(from, today, page));
+      BrowserResponse response =
+          client.post(
+              path,
+              reviewsBody(from, today, page),
+              rejected(sink, "opentable-reviews", range + "#p" + page));
       byte[] body = response.body();
-      JsonNode root = readTree(body, "reviews");
+      UUID rawId = store(body, "opentable-reviews", range + "#p" + page, sink);
+      lastRawId = rawId;
+      JsonNode root = parse(rawId, () -> readTree(body, "reviews"));
       JsonNode data = root.get("data");
       long total = root.path("meta").path("totalCount").asLong(-1);
       if (data == null || !data.isArray() || total < 0) {
         throw new ConnectorFetchException(
             "CONNECTOR_SCHEMA_MISMATCH",
-            "OpenTable reviews response is missing data or totalCount");
+            "OpenTable reviews response is missing data or totalCount; raw record " + rawId);
       }
       if (data.isEmpty()) {
+        if (fetched < total)
+          throw new ConnectorFetchException(
+              "CONNECTOR_INCOMPLETE",
+              "OpenTable reviews ended before advertised totalCount; raw record " + rawId);
         return;
       }
-      UUID rawId = store(body, "opentable-reviews", range + "#p" + page, sink);
-      for (ReviewInput review : reviewParser.parse(body, rawId)) {
+      for (ReviewInput review : parse(rawId, () -> reviewParser.parse(body, rawId))) {
         if (review.guestId() != null) {
           guestIngest.ensure(review.guestId(), review.guestName(), rawId);
         }
@@ -207,7 +216,8 @@ public class OpenTableApiConnector implements SourceConnector {
       }
     }
     throw new ConnectorFetchException(
-        "CONNECTOR_SCHEMA_MISMATCH", "OpenTable reviews exceeded " + MAX_REVIEW_PAGES + " pages");
+        "CONNECTOR_SCHEMA_MISMATCH",
+        "OpenTable reviews exceeded " + MAX_REVIEW_PAGES + " pages; last raw record " + lastRawId);
   }
 
   private String reviewsBody(LocalDate from, LocalDate to, int page) {
@@ -231,6 +241,7 @@ public class OpenTableApiConnector implements SourceConnector {
   }
 
   private void pullMenuItems(IngestionSink sink) {
+    UUID lastRawId = null;
     for (int page = 1; page <= MAX_MENU_PAGES; page++) {
       BrowserResponse response =
           client.get(
@@ -240,20 +251,24 @@ public class OpenTableApiConnector implements SourceConnector {
                   + MENU_PAGE_SIZE
                   + "&pageNumber="
                   + page
-                  + "&statuses=Active%2CInactive%2CUnassigned%2CArchived");
+                  + "&statuses=Active%2CInactive%2CUnassigned%2CArchived",
+              rejected(sink, "opentable-menu-items", "p" + page));
       byte[] body = response.body();
-      JsonNode items = readTree(body, "menu items").path("data").get("items");
+      UUID rawId = store(body, "opentable-menu-items", "p" + page, sink);
+      lastRawId = rawId;
+      JsonNode items = parse(rawId, () -> readTree(body, "menu items")).path("data").get("items");
       if (items == null || !items.isArray()) {
         throw new ConnectorFetchException(
-            "CONNECTOR_SCHEMA_MISMATCH", "OpenTable menu items response has no data.items");
+            "CONNECTOR_SCHEMA_MISMATCH",
+            "OpenTable menu items response has no data.items; raw record " + rawId);
       }
-      store(body, "opentable-menu-items", "p" + page, sink);
       if (items.size() < MENU_PAGE_SIZE) {
         return;
       }
     }
     throw new ConnectorFetchException(
-        "CONNECTOR_SCHEMA_MISMATCH", "OpenTable menu items exceeded " + MAX_MENU_PAGES + " pages");
+        "CONNECTOR_SCHEMA_MISMATCH",
+        "OpenTable menu items exceeded " + MAX_MENU_PAGES + " pages; last raw record " + lastRawId);
   }
 
   private void pullMenus(IngestionSink sink) {
@@ -261,52 +276,36 @@ public class OpenTableApiConnector implements SourceConnector {
         client.get(
             "/gateway/proxies/menu-manager/restaurantMenuService/v1/restaurants/"
                 + restaurantId
-                + "/menus");
+                + "/menus",
+            rejected(sink, "opentable-menus", "menus"));
     byte[] body = response.body();
-    readTree(body, "menus");
-    store(body, "opentable-menus", "menus", sink);
+    UUID rawId = store(body, "opentable-menus", "menus", sink);
+    parse(rawId, () -> readTree(body, "menus"));
+  }
+
+  private java.util.function.Function<BrowserResponse, UUID> rejected(
+      IngestionSink sink, String fetcher, String ref) {
+    return response -> {
+      UUID rawId =
+          sink.accept(
+              new FetchedPayload(
+                  FetchMethod.API, response.contentType(), response.body(), "UTF-8", fetcher, ref));
+      qualify.accept(rawId, "CONNECTOR_HTTP_REJECTED");
+      return rawId;
+    };
   }
 
   private UUID store(byte[] body, String fetcherIdentity, String ref, IngestionSink sink) {
-    Optional<StoredPayloads.Stored> previous = stored.latest(fetcherIdentity, ref);
-    if (previous.isPresent() && sameContent(body, previous.get())) {
-      log.debug("OpenTable {} {} unchanged; not re-stored", fetcherIdentity, ref);
-      return previous.get().rawRecordId();
-    }
     return sink.accept(payload(body, fetcherIdentity, ref));
   }
 
-  private boolean sameContent(byte[] body, StoredPayloads.Stored previous) {
-    if (sha256Hex(body).equals(previous.sha256())) {
-      return true;
-    }
-    byte[] previousBytes = previous.bytes().get();
-    if (previousBytes == null) {
-      return false;
-    }
-    String current = contentDigest(body);
-    return current != null && current.equals(contentDigest(previousBytes));
-  }
-
-  private String contentDigest(byte[] body) {
+  private static <T> T parse(UUID rawId, java.util.function.Supplier<T> parser) {
     try {
-      JsonNode root = json.readTree(body);
-      if (!(root instanceof ObjectNode object)) {
-        return null;
-      }
-      ObjectNode content = object.deepCopy();
-      content.remove(VOLATILE_KEYS);
-      return sha256Hex(json.writeValueAsBytes(content));
-    } catch (IOException e) {
-      return null;
-    }
-  }
+      return parser.get();
+    } catch (ConnectorFetchException e) {
 
-  private static String sha256Hex(byte[] bytes) {
-    try {
-      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 is required by the Java platform", e);
+      throw new ConnectorFetchException(
+          e.failureType(), "OpenTable payload validation failed; raw record " + rawId);
     }
   }
 

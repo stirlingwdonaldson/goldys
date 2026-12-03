@@ -105,6 +105,9 @@ class CtbDetailBackfillConnectorTest {
 
     assertThat(written.stream().map(FetchedPayload::fetcherIdentity))
         .containsExactlyInAnyOrder(
+            "ctb-stocktakes",
+            "ctb-wastage",
+            "ctb-recipes",
             "ctb-stocktake-detail",
             "ctb-stocktake-detail",
             "ctb-wastage-detail",
@@ -236,7 +239,8 @@ class CtbDetailBackfillConnectorTest {
           return UUID.randomUUID();
         });
 
-    assertThat(written).isEmpty();
+    assertThat(written.stream().map(FetchedPayload::fetcherIdentity))
+        .containsExactly("ctb-stocktakes", "ctb-wastage", "ctb-recipes");
     verify(client, never()).getSelectedRecipeFullRecords(anyString());
   }
 

@@ -18,6 +18,7 @@ export interface ResolutionRule {
   fieldKey: string;
   strategy: RuleStrategy;
   sourcePriority?: string[];
+  agreementTolerance?: number | null;
   customLogic?: CustomLogic;
   updatedAt: string;
   updatedBy: string;

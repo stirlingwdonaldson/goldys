@@ -1,0 +1,22 @@
+{
+  "files": [
+    {
+      "file": "sale-items-206-page1.json",
+      "sha256": "c0d0259dd1053c6267b1c255606bd9dc4b6f7fd45319bf8183624294d74defd5",
+      "received_rows": 200,
+      "advertised_total": 206
+    },
+    {
+      "file": "sale-items-206-page2.json",
+      "sha256": "25855c629fba7fa87ac9186ea12358bc6d7588ed3fc02efec3d49a97c2885dc9",
+      "received_rows": 6,
+      "advertised_total": 206
+    }
+  ],
+  "received_rows": 206,
+  "unique_report_row_ids": 206,
+  "blank_stock_code_rows": 1,
+  "missing_amount_rows": 0,
+  "source_amount_sum": "49115.2799",
+  "scope": "Retained source file measurements only; blank identity remains held, no invented identity."
+}

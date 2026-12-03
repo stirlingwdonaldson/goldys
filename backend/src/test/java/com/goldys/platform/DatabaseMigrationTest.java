@@ -44,6 +44,38 @@ class DatabaseMigrationTest {
   }
 
   @Test
+  void stageEvidenceAllowsAppendAndRejectsUpdateAndDelete() {
+    var run = java.util.UUID.randomUUID();
+    var stage = java.util.UUID.randomUUID();
+    jdbc.update(
+        "insert into ingestion_run(id,source_system,connector_name,status,started_at,fetched_count,persisted_count) values (?,'TEST','immutable-test','SUCCESS',now(),1,1)",
+        run);
+    jdbc.update(
+        "insert into ingestion_stage(id,ingestion_run_id,source_system,dataset,stage,outcome,occurred_at) values (?,?,'TEST','test','PARSED','SUCCESS',now())",
+        stage,
+        run);
+    assertThatThrownBy(
+            () -> jdbc.update("update ingestion_stage set outcome='FAILED' where id=?", stage))
+        .hasMessageContaining("ingestion_stage is append-only");
+    assertThatThrownBy(() -> jdbc.update("delete from ingestion_stage where id=?", stage))
+        .hasMessageContaining("ingestion_stage is append-only");
+    assertThat(
+            jdbc.queryForObject(
+                "select outcome from ingestion_stage where id=?", String.class, stage))
+        .isEqualTo("SUCCESS");
+    jdbc.update(
+        "insert into ingestion_stage(id,ingestion_run_id,source_system,dataset,stage,outcome,occurred_at) values (?,?,'TEST','test','PARSED','FAILED',now())",
+        java.util.UUID.randomUUID(),
+        run);
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_stage where ingestion_run_id=?",
+                Integer.class,
+                run))
+        .isEqualTo(2);
+  }
+
+  @Test
   void flywayAppliesTheBaseline() {
     Integer count =
         jdbc.queryForObject(

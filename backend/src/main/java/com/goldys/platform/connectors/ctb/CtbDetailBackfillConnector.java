@@ -3,13 +3,10 @@ package com.goldys.platform.connectors.ctb;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.goldys.platform.ingestion.FetchMethod;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
-import com.goldys.platform.ingestion.port.FetchedPayload;
 import com.goldys.platform.ingestion.port.IngestionSink;
 import com.goldys.platform.ingestion.port.SourceConnector;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,9 +49,10 @@ public class CtbDetailBackfillConnector implements SourceConnector {
 
     Map<String, ConnectorFetchException> failures = new LinkedHashMap<>();
 
-    List<Integer> stocktakeIds = collectIds("stocktake-headers", failures, this::stocktakeIds);
-    List<Integer> wastageIds = collectIds("wastage-headers", failures, this::wastageIds);
-    List<Integer> recipeIds = collectIds("recipe-headers", failures, this::recipeIds);
+    List<Integer> stocktakeIds =
+        collectIds("stocktake-headers", failures, () -> stocktakeIds(sink));
+    List<Integer> wastageIds = collectIds("wastage-headers", failures, () -> wastageIds(sink));
+    List<Integer> recipeIds = collectIds("recipe-headers", failures, () -> recipeIds(sink));
 
     for (int id : stocktakeIds) {
       pull("ctb-stocktake-detail#" + id, failures, () -> pullStocktakeDetail(id, sink));
@@ -116,14 +114,15 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     return new ConnectorFetchException(firstType, detail.toString());
   }
 
-  private List<Integer> stocktakeIds() {
+  private List<Integer> stocktakeIds(IngestionSink sink) {
     List<Integer> ids = new ArrayList<>();
     int start = 0;
     int pages = 0;
     int total = -1;
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchStocktakes(start, HEADER_PAGE_SIZE);
-      ids.addAll(readIds(page.json(), "stocktakeId"));
+      page.persist(sink, "ctb-stocktakes", null);
+      ids.addAll(readIds(page.bytes(), "stocktakeId"));
       total = page.totalCount();
       pages++;
       if (start + HEADER_PAGE_SIZE >= total) {
@@ -134,14 +133,15 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     return ids;
   }
 
-  private List<Integer> wastageIds() {
+  private List<Integer> wastageIds(IngestionSink sink) {
     List<Integer> ids = new ArrayList<>();
     int start = 0;
     int pages = 0;
     int total = -1;
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchWastageRecords(start, HEADER_PAGE_SIZE);
-      ids.addAll(readIds(page.json(), "wastageRecordId"));
+      page.persist(sink, "ctb-wastage", null);
+      ids.addAll(readIds(page.bytes(), "wastageRecordId"));
       total = page.totalCount();
       pages++;
       if (start + HEADER_PAGE_SIZE >= total) {
@@ -152,8 +152,10 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     return ids;
   }
 
-  private List<Integer> recipeIds() {
-    return readIds(client.getAllRecipes().json(), "recipeId");
+  private List<Integer> recipeIds(IngestionSink sink) {
+    var page = client.getAllRecipes();
+    page.persist(sink, "ctb-recipes", null);
+    return readIds(page.bytes(), "recipeId");
   }
 
   private void pullStocktakeDetail(int stocktakeId, IngestionSink sink) {
@@ -162,7 +164,7 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     int total = -1;
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.getStocktakeDetail(stocktakeId, start, DETAIL_PAGE_SIZE);
-      writeRaw(page.json(), "ctb-stocktake-detail", "stocktake:" + stocktakeId, sink);
+      page.persist(sink, "ctb-stocktake-detail", "stocktake:" + stocktakeId);
       total = page.totalCount();
       pages++;
       if (start + DETAIL_PAGE_SIZE >= total) {
@@ -179,7 +181,7 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page =
           client.getWastageRecordDetail(wastageRecordId, start, DETAIL_PAGE_SIZE);
-      writeRaw(page.json(), "ctb-wastage-detail", "wastage:" + wastageRecordId, sink);
+      page.persist(sink, "ctb-wastage-detail", "wastage:" + wastageRecordId);
       total = page.totalCount();
       pages++;
       if (start + DETAIL_PAGE_SIZE >= total) {
@@ -190,22 +192,18 @@ public class CtbDetailBackfillConnector implements SourceConnector {
   }
 
   private void pullRecipeIngredients(int recipeId, IngestionSink sink) {
-    writeRaw(
-        client.getIngredientsIncludingSubRecipeIngredients(recipeId).json(),
-        "ctb-recipe-ingredients",
-        "recipe:" + recipeId,
-        sink);
+    client
+        .getIngredientsIncludingSubRecipeIngredients(recipeId)
+        .persist(sink, "ctb-recipe-ingredients", "recipe:" + recipeId);
   }
 
   private void pullRecipeCost(List<Integer> recipeIds, IngestionSink sink) {
-    writeRaw(
-        client.getSelectedRecipeFullRecords(jsonArray(recipeIds)).json(),
-        "ctb-recipe-cost",
-        null,
-        sink);
+    client
+        .getSelectedRecipeFullRecords(jsonArray(recipeIds))
+        .persist(sink, "ctb-recipe-cost", null);
   }
 
-  private static List<Integer> readIds(String json, String field) {
+  private static List<Integer> readIds(byte[] json, String field) {
     try {
       JsonNode data = MAPPER.readTree(json).path("data");
       List<Integer> ids = new ArrayList<>();
@@ -227,18 +225,6 @@ public class CtbDetailBackfillConnector implements SourceConnector {
       throw new ConnectorFetchException(
           "CONNECTOR_SCHEMA_MISMATCH", "Failed to encode recipe ids", e);
     }
-  }
-
-  private static void writeRaw(
-      String json, String fetcherIdentity, String sourceRecordRef, IngestionSink sink) {
-    sink.accept(
-        new FetchedPayload(
-            FetchMethod.API,
-            "application/json",
-            json.getBytes(StandardCharsets.UTF_8),
-            StandardCharsets.UTF_8.name(),
-            fetcherIdentity,
-            sourceRecordRef));
   }
 
   private static void politeDelay() {

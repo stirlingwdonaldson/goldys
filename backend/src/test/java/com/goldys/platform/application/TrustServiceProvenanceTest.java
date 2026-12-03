@@ -94,6 +94,7 @@ class TrustServiceProvenanceTest {
       Optional<ResolutionRuleView> rule) {
     ResolutionStateQuery resolution = mock(ResolutionStateQuery.class);
     when(resolution.states(METRIC, DATE, DATE)).thenReturn(List.of(state));
+    when(resolution.resolvedSalesValue(METRIC, DATE)).thenReturn(new BigDecimal("27650.66"));
 
     ConnectorHealthQuery connectors = mock(ConnectorHealthQuery.class);
     when(connectors.health())

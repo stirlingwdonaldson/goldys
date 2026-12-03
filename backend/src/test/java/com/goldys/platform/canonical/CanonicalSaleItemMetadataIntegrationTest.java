@@ -27,6 +27,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Import(PostgresContainerConfiguration.class)
 class CanonicalSaleItemMetadataIntegrationTest {
   @Autowired CanonicalSaleItemService canonical;
+  @Autowired com.goldys.platform.reconciliation.SaleItemProjectionListener projectionListener;
+  @Autowired com.goldys.platform.reconciliation.SaleItemProjector projector;
   @Autowired LightspeedSaleItemIngestService webhook;
   @Autowired IngestionService ingestion;
   @Autowired RawLedgerQuery raw;
@@ -199,6 +201,40 @@ class CanonicalSaleItemMetadataIntegrationTest {
     assertThat(current(ref).get("sale_number")).isEqualTo("receipt");
     assertThat((BigDecimal) current(ref).get("amount")).isEqualByComparingTo("20");
     assertThat(versions(ref)).isEqualTo(3);
+  }
+
+  @Test
+  void committedDateCorrectionRemovesOldBucketAndMatchesFullRebuild() {
+    String ref = UUID.randomUUID().toString();
+    String header =
+        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Products POS Category Name,Sales Data Product Quantity,Sales Data Total Inc Tax\n";
+    String category = "date-correction-" + ref;
+    webhook.ingestCsv(
+        (header + ref + ",2026-11-01," + category + ",1,10\n")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    projectionListener.flushPendingDates();
+    assertThat(projected(category)).hasSize(1);
+    webhook.ingestCsv(
+        (header + ref + ",2026-11-02," + category + ",1,20\n")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    projectionListener.flushPendingDates();
+    var incremental = projected(category);
+    assertThat(incremental)
+        .singleElement()
+        .satisfies(
+            row -> {
+              assertThat(row.get("trading_date")).isEqualTo(java.sql.Date.valueOf("2026-11-02"));
+              assertThat((BigDecimal) row.get("amount")).isEqualByComparingTo("20");
+            });
+    projector.recomputeAll();
+    assertThat(projected(category)).isEqualTo(incremental);
+    assertThat(versions(ref)).isEqualTo(2);
+  }
+
+  private java.util.List<Map<String, Object>> projected(String category) {
+    return jdbc.queryForList(
+        "select trading_date, amount, quantity from resolved_sale_item_day where category_name=? order by trading_date",
+        category);
   }
 
   private static void await(CountDownLatch latch) {

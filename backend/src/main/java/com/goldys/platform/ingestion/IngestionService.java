@@ -29,6 +29,27 @@ public class IngestionService {
 
   private static final String PDF_ENRICHMENT_CONNECTOR = "ctb-invoice-pdf";
 
+  UUID startSftpPoll() {
+    return runs.start("CTB", "ctb-sftp", null, CLOCK.instant());
+  }
+
+  void recordSftpAcquired(UUID id) {
+    runs.recordFetched(id);
+  }
+
+  void recordSftpPollFailure(UUID id, String type) {
+    runs.recordFailure(
+        id,
+        type,
+        "SFTP acquisition or processing failed; review retained file runs and transport configuration",
+        null,
+        CLOCK.instant());
+  }
+
+  void completeSftpPoll(UUID id) {
+    runs.completePoll(id, CLOCK.instant());
+  }
+
   private final IngestionRunService runs;
   private final RawPayloadService payloads;
   private final IngestionRunRepository runRepository;

@@ -36,7 +36,10 @@ class InventoryOverrideServiceTest {
 
     InventoryOverrideService service =
         new InventoryOverrideService(
-            mock(InventoryOverrideRepository.class), permissions, mock(InventoryProjector.class));
+            mock(InventoryOverrideRepository.class),
+            permissions,
+            mock(InventoryProjector.class),
+            evidence());
 
     assertThatThrownBy(() -> service.save(OWNER, ACTOR, SEP_20, new BigDecimal("70"), "reason"))
         .isInstanceOf(AccessDeniedException.class);
@@ -51,7 +54,7 @@ class InventoryOverrideServiceTest {
     InventoryProjector projector = mock(InventoryProjector.class);
 
     InventoryOverrideService service =
-        new InventoryOverrideService(repository, permissions, projector);
+        new InventoryOverrideService(repository, permissions, projector, evidence());
 
     InventoryOverride saved =
         service.save(OWNER, ACTOR, SEP_20, new BigDecimal("70.00"), "manual COGS");
@@ -71,11 +74,37 @@ class InventoryOverrideServiceTest {
     when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
     InventoryOverrideService service =
-        new InventoryOverrideService(repository, permissions, mock(InventoryProjector.class));
+        new InventoryOverrideService(
+            repository, permissions, mock(InventoryProjector.class), evidence());
 
     service.save(OWNER, ACTOR, SEP_20, new BigDecimal("70.00"), "new");
 
     assertThat(prior.supersededAt()).isNotNull();
     verify(repository).saveAndFlush(prior);
+  }
+
+  private com.goldys.platform.canonical.CanonicalInventoryQuery evidence() {
+    var query = mock(com.goldys.platform.canonical.CanonicalInventoryQuery.class);
+    when(query.currentInvoiceLinesForDates(java.util.Set.of(SEP_20)))
+        .thenReturn(
+            java.util.List.of(
+                new com.goldys.platform.canonical.InvoiceLineView(
+                    "CTB", "invoice", SEP_20, "product", BigDecimal.ONE)));
+    return query;
+  }
+
+  @Test
+  void unsupportedBucketFailsBeforeWriting() {
+    var repository = mock(InventoryOverrideRepository.class);
+    var service =
+        new InventoryOverrideService(
+            repository,
+            mock(PermissionService.class),
+            mock(InventoryProjector.class),
+            mock(com.goldys.platform.canonical.CanonicalInventoryQuery.class));
+    assertThatThrownBy(() -> service.save(OWNER, ACTOR, SEP_20, BigDecimal.ZERO, "reason"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("source evidence");
+    org.mockito.Mockito.verifyNoInteractions(repository);
   }
 }

@@ -119,7 +119,7 @@ class CtbClientTest {
   }
 
   @Test
-  void nonJsonDetailCarriesTheStatusTypeAndABoundedPrefix() {
+  void nonJsonDetailCarriesSafeMetadataWithoutBody() {
     String detail =
         CtbClient.nonJsonDetail(
             "RecipeBook/GetAllRecipes",
@@ -130,7 +130,7 @@ class CtbClientTest {
     assertThat(detail).contains("RecipeBook/GetAllRecipes");
     assertThat(detail).contains("HTTP 302");
     assertThat(detail).contains("text/html");
-    assertThat(detail).contains("<html>");
+    assertThat(detail).doesNotContain("<html>", "Object moved");
   }
 
   @Test

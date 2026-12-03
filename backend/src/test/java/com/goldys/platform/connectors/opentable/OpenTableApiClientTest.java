@@ -82,6 +82,23 @@ class OpenTableApiClientTest {
   }
 
   @Test
+  void browserFailureAfterRejectedRetryKeepsTheRetainedReference() {
+    var rawId = java.util.UUID.randomUUID();
+    browser.queued.add(
+        com.goldys.platform.connectors.opentable.session.FakeOpenTableBrowser.json(
+            429, "PRIVATE_SOURCE_MARKER"));
+    browser.router =
+        path -> {
+          throw new com.goldys.platform.connectors.opentable.cdp.CdpException(
+              "PRIVATE_SOURCE_MARKER");
+        };
+    assertThatThrownBy(() -> client.get("/gateway/a", response -> rawId))
+        .hasMessageContaining(rawId.toString())
+        .hasMessageNotContaining("PRIVATE_SOURCE_MARKER")
+        .hasNoCause();
+  }
+
+  @Test
   void sidecarDownIsBrowserFailure() {
     browser.unavailable = true;
 

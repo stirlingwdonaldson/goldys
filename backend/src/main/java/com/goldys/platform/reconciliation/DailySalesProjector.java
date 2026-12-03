@@ -51,10 +51,13 @@ public class DailySalesProjector {
     Timer.Sample sample = metrics.start();
     try {
       resolved.deleteAllInBatch();
-      exceptions.deleteAllInBatch();
       Set<LocalDate> dates = new LinkedHashSet<>();
       for (DailySalesView v : dailySales.currentDailySales()) {
         dates.add(v.tradingDate());
+      }
+      for (ReconciliationExceptionRow e :
+          exceptions.findByEntityTypeOrderByTradingDateAsc(ENTITY_TYPE)) {
+        dates.add(e.tradingDate());
       }
       recompute(dates);
     } finally {
@@ -107,16 +110,18 @@ public class DailySalesProjector {
               r.resolutionType(),
               r.authoritativeSource(),
               r.hasConflict(),
-              now));
+              now,
+              r.appliedTolerance()));
     }
     resolved.saveAll(rows);
 
-    reconcileExceptions(results, now);
+    reconcileExceptions(dates, results, now);
   }
 
-  private void reconcileExceptions(Map<LocalDate, DailySalesResolver.Result> results, Instant now) {
+  private void reconcileExceptions(
+      Collection<LocalDate> dates, Map<LocalDate, DailySalesResolver.Result> results, Instant now) {
     List<ReconciliationExceptionRow> existing =
-        exceptions.findByEntityTypeAndTradingDateIn(ENTITY_TYPE, results.keySet());
+        exceptions.findByEntityTypeAndTradingDateIn(ENTITY_TYPE, dates);
     Map<String, ReconciliationExceptionRow> byKey = new HashMap<>();
     for (ReconciliationExceptionRow e : existing) {
       byKey.put(e.entityKey(), e);

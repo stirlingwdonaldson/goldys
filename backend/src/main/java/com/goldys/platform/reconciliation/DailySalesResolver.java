@@ -14,7 +14,12 @@ final class DailySalesResolver {
       String authoritativeSource,
       BigDecimal totalSales,
       BigDecimal gst,
-      BigDecimal net) {
+      BigDecimal net,
+      BigDecimal appliedTolerance) {
+    Result(String type, String source, BigDecimal totalSales, BigDecimal gst, BigDecimal net) {
+      this(type, source, totalSales, gst, net, null);
+    }
+
     boolean hasConflict() {
       return "conflict".equals(resolutionType);
     }
@@ -31,10 +36,28 @@ final class DailySalesResolver {
     if (sources.isEmpty()) {
       return Optional.empty();
     }
-    String status = classify(sources);
+    BigDecimal tolerance = rule.map(ResolutionRule::agreementTolerance).orElse(ONE_CENT);
+    String status = classify(sources, tolerance);
     if ("single".equals(status)) {
       SourceTotal s = sources.get(0);
       return Optional.of(result("single", s.sourceSystem(), s));
+    }
+    if ("tolerated".equals(status)) {
+
+      return rule.filter(r -> "priority".equals(r.strategy()))
+          .flatMap(r -> RuleEvaluator.resolve(r, toMetrics(sources)))
+          .flatMap(
+              chosen -> sources.stream().filter(s -> s.sourceSystem().equals(chosen)).findFirst())
+          .map(
+              s ->
+                  new Result(
+                      "rule",
+                      s.sourceSystem(),
+                      s.totalSales(),
+                      s.gstTotal(),
+                      s.netTotal(),
+                      tolerance))
+          .or(() -> Optional.of(new Result("conflict", null, null, null, null)));
     }
     if ("agreed".equals(status)) {
       SourceTotal s = sources.get(0);
@@ -57,18 +80,30 @@ final class DailySalesResolver {
   }
 
   static String classify(List<SourceTotal> sources) {
-    if (sources.size() < 2) {
-      return "single";
-    }
-    BigDecimal first = sources.get(0).totalSales();
-    boolean allAgree =
-        sources.stream()
-            .allMatch(
-                s ->
-                    withinCent(first, s.totalSales())
-                        && withinCent(sources.get(0).gstTotal(), s.gstTotal())
-                        && withinCent(sources.get(0).netTotal(), s.netTotal()));
-    return allAgree ? "agreed" : "conflict";
+    return classify(sources, ONE_CENT);
+  }
+
+  private static String classify(List<SourceTotal> sources, BigDecimal tolerance) {
+    if (sources.size() < 2) return "single";
+    boolean within =
+        withinRange(sources.stream().map(SourceTotal::totalSales).toList(), tolerance)
+            && withinRange(sources.stream().map(SourceTotal::gstTotal).toList(), tolerance)
+            && withinRange(sources.stream().map(SourceTotal::netTotal).toList(), tolerance);
+    if (!within) return "conflict";
+    boolean exact =
+        withinRange(sources.stream().map(SourceTotal::totalSales).toList(), BigDecimal.ZERO)
+            && withinRange(sources.stream().map(SourceTotal::gstTotal).toList(), BigDecimal.ZERO)
+            && withinRange(sources.stream().map(SourceTotal::netTotal).toList(), BigDecimal.ZERO);
+    return exact ? "agreed" : "tolerated";
+  }
+
+  private static boolean withinRange(List<BigDecimal> values, BigDecimal tolerance) {
+    long known = values.stream().filter(java.util.Objects::nonNull).count();
+    if (known == 0) return true;
+    if (known != values.size()) return false;
+    BigDecimal minimum = values.stream().min(BigDecimal::compareTo).orElseThrow();
+    BigDecimal maximum = values.stream().max(BigDecimal::compareTo).orElseThrow();
+    return maximum.subtract(minimum).compareTo(tolerance) <= 0;
   }
 
   static boolean withinCent(BigDecimal a, BigDecimal b) {

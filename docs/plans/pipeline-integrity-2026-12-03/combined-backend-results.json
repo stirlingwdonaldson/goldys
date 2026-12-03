@@ -1,0 +1,20 @@
+{
+  "command": "./gradlew test spotlessCheck --max-workers=1",
+  "outcome": "PASS",
+  "duration": "9m52s",
+  "suites": 464,
+  "tests": 2400,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 8,
+  "skipped_tests": [
+    "com.goldys.platform.connectors.ctb.CtbRetainedWasteParserRehearsalTest.parsesMissingRetainedIdentitiesDatesAndAmountsWithoutClaimingReasonFidelity()",
+    "com.goldys.platform.conversational.eval.LiveLlmEvalTest.scoresTheQuestionSet()",
+    "com.goldys.platform.connectors.ctb.CtbRetainedCaptureRehearsalTest.originalPagesPassOccurrenceParsingAndRefreshTransportValidation()",
+    "com.goldys.platform.connectors.ctb.CtbRecipeLiveAccessTest.everyListedRecipeCanBeReadAndItsCompositionParsed()",
+    "com.goldys.platform.connectors.ctb.CtbRecipeLiveAccessTest.authenticatedClientCanReadCompleteRecipesAndTraverseTheFolderCatalog()",
+    "com.goldys.platform.connectors.ctb.eval.LlmInvoicePdfExtractorEvalTest.extractsTheFixtureLinesExactly()",
+    "com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest.measuresRetainedReportCoverage()",
+    "com.goldys.platform.connectors.lightspeed.LightspeedHistoryFullRehearsalIntegrationTest.fullReviewedManifestThroughAuthenticatedOperation()"
+  ]
+}

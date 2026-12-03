@@ -125,7 +125,7 @@ public class SavedDashboardApplicationService {
   @Transactional
   public DashboardDocument create(UserRole role, String actorEmail, DashboardInput input) {
     permissions.require(role, RESOURCE, PermissionAction.WRITE);
-    validate(input);
+    validate(input, false);
     SavedDashboard saved =
         repository.save(
             SavedDashboard.create(
@@ -163,7 +163,12 @@ public class SavedDashboardApplicationService {
   @Transactional
   public DashboardDocument update(UserRole role, String email, UUID id, DashboardInput input) {
     SavedDashboard dashboard = requireEditable(role, email, id);
-    validate(input);
+    return applyUpdate(dashboard, email, input, false);
+  }
+
+  private DashboardDocument applyUpdate(
+      SavedDashboard dashboard, String email, DashboardInput input, boolean restoring) {
+    validate(input, restoring);
     dashboard.update(
         input.title(),
         input.description(),
@@ -202,7 +207,8 @@ public class SavedDashboardApplicationService {
     for (ShareSnapshot s : snapshot.shares()) {
       shares.save(SavedDashboardShare.create(id, s.department(), s.seniority()));
     }
-    return update(role, email, id, input);
+
+    return applyUpdate(requireEditable(role, email, id), email, input, true);
   }
 
   @Transactional
@@ -278,6 +284,15 @@ public class SavedDashboardApplicationService {
       try {
         for (String resource : catalog.requiredPermissions(merged.metric())) {
           permissions.require(role, new ResourceKey(resource), PermissionAction.READ);
+        }
+        if (merged.comparison() != null) {
+          return new RenderedWidget(
+              w.id(),
+              null,
+              null,
+              null,
+              List.of(
+                  "Dashboard period comparisons are not supported yet. Remove the comparison."));
         }
         results.add(metricQueryService.query(merged));
       } catch (AccessDeniedException e) {
@@ -439,7 +454,7 @@ public class SavedDashboardApplicationService {
         .orElseThrow(() -> new IllegalArgumentException("No dashboard with id " + id));
   }
 
-  private void validate(DashboardInput input) {
+  private void validate(DashboardInput input, boolean restoring) {
     if (input.title() == null || input.title().isBlank()) {
       throw new IllegalArgumentException("Dashboard title is required.");
     }
@@ -456,11 +471,17 @@ public class SavedDashboardApplicationService {
     if (input.widgets() == null || input.widgets().size() > 100) {
       throw new IllegalArgumentException("A dashboard supports up to 100 blocks.");
     }
+    if (!restoring && input.filters() != null && input.filters().comparison() != null) {
+      throw new IllegalArgumentException("Dashboard period comparisons are not supported yet.");
+    }
     Set<String> ids = new java.util.HashSet<>();
     for (SavedWidget w : input.widgets()) {
       if (!ids.add(w.id())) throw new IllegalArgumentException("Block ids must be unique.");
       if (w.id() == null || w.id().isBlank()) {
         throw new IllegalArgumentException("Widget id is required.");
+      }
+      if (!restoring && w.queries().stream().anyMatch(q -> q.comparison() != null)) {
+        throw new IllegalArgumentException("Dashboard period comparisons are not supported yet.");
       }
       widgetValidator.validate(w);
     }

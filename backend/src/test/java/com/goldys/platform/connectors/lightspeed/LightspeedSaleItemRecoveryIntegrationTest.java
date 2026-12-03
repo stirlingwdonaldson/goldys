@@ -58,6 +58,7 @@ class LightspeedSaleItemRecoveryIntegrationTest {
   @Test
   void previewDoesNotWriteAndRecoveryPreservesNewerFactsAndIsRepeatable() throws Exception {
     String prefix = UUID.randomUUID().toString();
+    service.ingest(body(prefix, "10", false));
     UUID old = store(body(prefix, "10", true));
     service.ingest(body(prefix, "20", false));
     long rawBefore = count("raw_record"), versionsBefore = count("canonical_sale_item");
@@ -67,6 +68,9 @@ class LightspeedSaleItemRecoveryIntegrationTest {
     assertThat(preview.inserted()).isZero();
     assertThat(count("canonical_sale_item")).isEqualTo(versionsBefore);
     assertThat(count("ingestion_stage")).isEqualTo(stagesBefore);
+
+    service.backfill(new RawLedgerQuery.RawPayload(old, ledger.payloadBytes(old)));
+    assertThat(count("canonical_sale_item")).isEqualTo(versionsBefore);
     var result = runner(old, false, 2).recover();
     assertThat(result.inserted()).isEqualTo(1);
     assertThat(result.missingAfter()).isZero();

@@ -2,7 +2,10 @@ package com.goldys.platform.connectors.ctb;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.goldys.platform.ingestion.FetchMethod;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
+import com.goldys.platform.ingestion.port.FetchedPayload;
+import com.goldys.platform.ingestion.port.IngestionSink;
 import java.io.IOException;
 import java.net.CookieManager;
 import java.net.CookiePolicy;
@@ -13,6 +16,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -281,6 +285,10 @@ public class CtbClient {
   }
 
   private CtbPage page(String action, Response response) {
+    return new CtbPage(action, response);
+  }
+
+  private static int validatePage(String action, Response response) {
     String body = response.body();
     if (isPermissionDenied(body)) {
       throw new ConnectorFetchException(
@@ -291,10 +299,8 @@ public class CtbClient {
           "CONNECTOR_FETCH_FAILED", "CTB " + action + " failed (HTTP " + response.status() + ")");
     JsonNode json = parse(action, response);
     if (!isSuccess(json)) {
-      log.warn("CTB {} failed; response: {}", action, body);
       throw new ConnectorFetchException(
-          "CONNECTOR_FETCH_FAILED",
-          "CTB " + action + " failed (HTTP " + response.status() + "): " + truncate(body, 500));
+          "CONNECTOR_FETCH_FAILED", "CTB " + action + " failed (HTTP " + response.status() + ")");
     }
     int total = json.path("totalCount").asInt(json.path("data").size());
     if ((action.equals("Sale/SearchSaleItemsByDateRange")
@@ -303,7 +309,7 @@ public class CtbClient {
         && (!json.path("totalCount").isIntegralNumber()
             || !json.path("totalCount").canConvertToInt()
             || json.path("totalCount").asInt() < 0)) total = -1;
-    return new CtbPage(body, total);
+    return total;
   }
 
   static String nonJsonDetail(String action, int status, String contentType, String body) {
@@ -316,15 +322,7 @@ public class CtbClient {
         + contentType
         + ", "
         + length
-        + " chars): "
-        + truncate(body, 300);
-  }
-
-  private static String truncate(String s, int max) {
-    if (s == null) {
-      return null;
-    }
-    return s.length() <= max ? s : s.substring(0, max) + "…";
+        + " chars)";
   }
 
   private String get(String path) {
@@ -434,12 +432,23 @@ public class CtbClient {
 
   private static JsonNode parse(String action, Response response) {
     try {
-      return MAPPER.readTree(response.body());
+
+      String decoded =
+          StandardCharsets.UTF_8
+              .newDecoder()
+              .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+              .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+              .decode(java.nio.ByteBuffer.wrap(response.bytes()))
+              .toString();
+      if (decoded.startsWith("\uFEFF")) decoded = decoded.substring(1);
+      JsonNode tree = MAPPER.readTree(decoded);
+      if (tree == null || tree.isNull() || tree.isMissingNode())
+        throw new IOException("empty response");
+      return tree;
     } catch (IOException e) {
       throw new ConnectorFetchException(
           "CONNECTOR_SCHEMA_MISMATCH",
-          nonJsonDetail(action, response.status(), response.contentType(), response.body()),
-          e);
+          nonJsonDetail(action, response.status(), response.contentType(), response.body()));
     }
   }
 
@@ -451,5 +460,53 @@ public class CtbClient {
     }
   }
 
-  public record CtbPage(String json, int totalCount) {}
+  public static final class CtbPage {
+    private final String action;
+    private final Response response;
+    private final Integer fixtureTotal;
+
+    private CtbPage(String action, Response response) {
+      this.action = action;
+      this.response = response;
+      this.fixtureTotal = null;
+    }
+
+    public CtbPage(String json, int totalCount) {
+      this.action = "fixture";
+      this.response = new Response(json.getBytes(StandardCharsets.UTF_8), 200, "application/json");
+      this.fixtureTotal = totalCount;
+    }
+
+    public byte[] bytes() {
+      return response.bytes().clone();
+    }
+
+    public String json() {
+      totalCount();
+      return response.body();
+    }
+
+    public int totalCount() {
+      return fixtureTotal == null ? validatePage(action, response) : fixtureTotal;
+    }
+
+    public UUID persist(IngestionSink sink, String fetcher, String ref) {
+      UUID rawId =
+          sink.accept(
+              new FetchedPayload(
+                  FetchMethod.API,
+                  response.contentType(),
+                  bytes(),
+                  StandardCharsets.UTF_8.name(),
+                  fetcher,
+                  ref));
+      try {
+        totalCount();
+      } catch (ConnectorFetchException e) {
+        throw new ConnectorFetchException(
+            e.failureType(), e.getMessage() + "; raw record " + rawId);
+      }
+      return rawId;
+    }
+  }
 }

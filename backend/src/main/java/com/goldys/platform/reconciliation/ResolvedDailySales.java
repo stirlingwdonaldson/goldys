@@ -33,6 +33,9 @@ class ResolvedDailySales {
   @Column(name = "has_conflict", nullable = false)
   private boolean hasConflict;
 
+  @Column(name = "applied_tolerance", precision = 14, scale = 4)
+  private BigDecimal appliedTolerance;
+
   @Column(name = "resolved_at", nullable = false)
   private Instant resolvedAt;
 
@@ -55,6 +58,24 @@ class ResolvedDailySales {
     this.authoritativeSource = authoritativeSource;
     this.hasConflict = hasConflict;
     this.resolvedAt = resolvedAt;
+  }
+
+  ResolvedDailySales(
+      LocalDate date,
+      BigDecimal total,
+      BigDecimal net,
+      BigDecimal gst,
+      String type,
+      String source,
+      boolean conflict,
+      Instant at,
+      BigDecimal appliedTolerance) {
+    this(date, total, net, gst, type, source, conflict, at);
+    this.appliedTolerance = appliedTolerance;
+  }
+
+  BigDecimal appliedTolerance() {
+    return appliedTolerance;
   }
 
   LocalDate tradingDate() {

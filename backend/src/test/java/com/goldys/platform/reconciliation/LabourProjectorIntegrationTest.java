@@ -24,6 +24,7 @@ class LabourProjectorIntegrationTest {
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalLabourIngest ingest;
   @Autowired LabourProjector projector;
+  @Autowired LabourOverrideService overrides;
   @Autowired ResolvedLabourDayRepository resolved;
 
   @BeforeEach
@@ -49,6 +50,29 @@ class LabourProjectorIntegrationTest {
 
     ResolvedLabourDay boh = row(d, "BOH");
     assertThat(boh.scheduledHours()).isEqualByComparingTo(new BigDecimal("7.00"));
+  }
+
+  @Test
+  void overridesRejectMissingDepartmentAndKeepZeroAcrossRebuild() {
+    LocalDate date = LocalDate.of(2026, 9, 20);
+    var owner =
+        new com.goldys.platform.auth.UserRole(
+            new com.goldys.platform.auth.DepartmentCode("ALL"),
+            new com.goldys.platform.auth.SeniorityCode("OWNER"));
+    recordLabour("override-shift", "FOH", "8", "7", null);
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> overrides.save(owner, "test@example.com", date, "BOH", BigDecimal.ZERO, "reason"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("source evidence");
+    overrides.save(owner, "test@example.com", date, "FOH", BigDecimal.ZERO, "counted zero");
+    var incremental = row(date, "FOH");
+    assertThat(incremental.actualHours()).isEqualByComparingTo("0");
+    assertThat(incremental.actualCost()).isNull();
+    projector.recomputeAll();
+    assertThat(row(date, "FOH"))
+        .usingRecursiveComparison()
+        .ignoringFields("resolvedAt")
+        .isEqualTo(incremental);
   }
 
   @Test

@@ -68,6 +68,10 @@ class CanonicalSaleItemService {
       if (existing.sameFact(input)) {
         return existing;
       }
+
+      if (!existing.tradingDate().equals(input.tradingDate())) {
+        publisher.publishEvent(new SaleItemRecorded(existing.tradingDate()));
+      }
       existing.supersede(recordedAt);
       repository.saveAndFlush(existing);
       return repository.save(

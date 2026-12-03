@@ -537,6 +537,7 @@ export interface SaveResolutionRuleInput {
   fieldKey: string;
   strategy: RuleStrategy;
   sourcePriority?: string[];
+  agreementTolerance?: number | null;
   customLogic?: CustomLogic;
 }
 

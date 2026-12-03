@@ -43,30 +43,43 @@ public class CtbSftpPull {
   }
 
   private synchronized void pull(boolean forceRetry) {
+    UUID pollId = ingestion.startSftpPoll();
     try {
       List<SftpDrop.SftpFile> files = drop.list();
       for (SftpDrop.SftpFile file : files) {
         if (file.filename().toLowerCase().endsWith(".csv")) {
-          process(file, forceRetry);
+          process(file, forceRetry, pollId);
         }
       }
       for (SftpDrop.SftpFile file : files) {
         if (!file.filename().toLowerCase().endsWith(".csv")) {
-          process(file, forceRetry);
+          process(file, forceRetry, pollId);
         }
       }
     } catch (RuntimeException e) {
-      log.warn("SFTP drop poll failed", e);
+
+      recordPollFailure(pollId, "SFTP_LIST_FAILED");
+    } finally {
+      ingestion.completeSftpPoll(pollId);
     }
   }
 
-  private void process(SftpDrop.SftpFile file, boolean forceRetry) {
+  private void recordPollFailure(UUID id, String type) {
+    ingestion.recordSftpPollFailure(id, type);
+    log.warn("SFTP poll {} failed: {}", id, type);
+  }
+
+  private void process(SftpDrop.SftpFile file, boolean forceRetry, UUID pollId) {
+    String failureType = "SFTP_DOWNLOAD_FAILED";
     try {
       byte[] bytes = drop.download(file.path());
+      ingestion.recordSftpAcquired(pollId);
       String deliveryRef = "sftp:" + file.path();
+      failureType = "SFTP_RETRY_CHECK_FAILED";
       if (!forceRetry && ingestion.deferSftpRetry(deliveryRef, bytes)) {
         return;
       }
+      failureType = "SFTP_PROCESSING_FAILED";
       if (file.filename().toLowerCase().endsWith(".csv")) {
         csvIngest.ingest(bytes, deliveryRef);
       } else {
@@ -91,6 +104,7 @@ public class CtbSftpPull {
                 rawId,
                 "PDF_ENRICHMENT_INCOMPLETE",
                 "PDF retained but enrichment did not complete. Review invoice flags before retrying.");
+            recordPollFailure(pollId, "SFTP_PROCESSING_INCOMPLETE");
             return;
           }
         } catch (RuntimeException e) {
@@ -99,9 +113,11 @@ public class CtbSftpPull {
         }
       }
       log.info("SFTP drop processed {}", file.filename());
+      failureType = "SFTP_MARK_PROCESSED_FAILED";
       drop.markProcessed(file.path());
     } catch (RuntimeException e) {
-      log.warn("SFTP drop pull failed for {}", file.path(), e);
+
+      recordPollFailure(pollId, failureType);
     }
   }
 }

@@ -4,11 +4,13 @@ import com.goldys.platform.auth.PermissionAction;
 import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
+import com.goldys.platform.canonical.CanonicalLabourQuery;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,14 +22,17 @@ public class LabourOverrideService {
   private final LabourOverrideRepository repository;
   private final PermissionService permissions;
   private final LabourProjector projector;
+  private final CanonicalLabourQuery canonical;
 
   public LabourOverrideService(
       LabourOverrideRepository repository,
       PermissionService permissions,
-      LabourProjector projector) {
+      LabourProjector projector,
+      CanonicalLabourQuery canonical) {
     this.repository = repository;
     this.permissions = permissions;
     this.projector = projector;
+    this.canonical = canonical;
   }
 
   @Transactional
@@ -39,6 +44,12 @@ public class LabourOverrideService {
       BigDecimal overriddenActualHours,
       String reason) {
     permissions.require(actor, RESOURCE, PermissionAction.WRITE);
+
+    if (canonical.currentLabourForDates(Set.of(date)).stream()
+        .noneMatch(row -> java.util.Objects.equals(department, row.department()))) {
+      throw new IllegalArgumentException(
+          "Override requires source evidence for the selected date and department.");
+    }
 
     Instant now = CLOCK.instant();
     Optional<LabourOverride> current = repository.lockCurrent(date, department);

@@ -36,9 +36,19 @@ public class SalesMetricExecutor implements MetricExecutor {
           default -> throw new IllegalArgumentException("Not a sales metric: " + query.metric());
         };
 
+    List<String> toleranceNotices = new java.util.ArrayList<>();
     Map<LocalDate, BigDecimal> byDay = new LinkedHashMap<>();
     for (DailySalesMetric m : sales.dailySales(query.range().from(), query.range().to())) {
       byDay.put(m.tradingDate(), pick.apply(m));
+      if (m.appliedTolerance() != null) {
+        toleranceNotices.add(
+            m.tradingDate()
+                + ": rounding tolerance "
+                + m.appliedTolerance().stripTrailingZeros().toPlainString()
+                + " applied; retained "
+                + m.authoritativeSource()
+                + " amounts unchanged.");
+      }
     }
     GrainAggregator.Bucket bucket =
         GrainAggregator.sum(byDay, query.range().from(), query.range().to(), query.grain());
@@ -56,10 +66,11 @@ public class SalesMetricExecutor implements MetricExecutor {
                 definition.version())
             .withCoverage(bucket.coverage());
 
+    toleranceNotices.addAll(bucket.coverage().notices());
     return new TimeSeriesResult(
         query.metric(),
         List.of(new MetricSeries(null, bucket.points())),
-        bucket.coverage().notices(),
+        List.copyOf(toleranceNotices),
         provenance);
   }
 

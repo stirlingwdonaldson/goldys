@@ -26,6 +26,7 @@ class LightspeedHeadlineSalesIntegrationTest {
   @Autowired RawLedgerQuery ledger;
   @Autowired SalesMetricsQuery metrics;
   @Autowired JdbcTemplate jdbc;
+  @Autowired com.goldys.platform.reporting.ToolDispatcher tools;
   private static final Path FIX = Path.of("src/test/resources/fixtures/lightspeed");
 
   @BeforeEach
@@ -66,6 +67,27 @@ class LightspeedHeadlineSalesIntegrationTest {
             .filter(d -> d.tradingDate().equals(LocalDate.parse("2026-10-28")))
             .findFirst()
             .orElseThrow();
+    var owner =
+        new com.goldys.platform.auth.UserRole(
+            new com.goldys.platform.auth.DepartmentCode("ALL"),
+            new com.goldys.platform.auth.SeniorityCode("OWNER"));
+    var result =
+        tools.dispatch(
+            com.goldys.platform.reporting.ToolId.GET_METRIC,
+            new com.goldys.platform.reporting.GetMetricInput(
+                com.goldys.platform.semantic.catalog.MetricId.SALES_GROSS,
+                LocalDate.parse("2026-10-26"),
+                LocalDate.parse("2026-11-01"),
+                com.goldys.platform.semantic.catalog.TimeGrain.TOTAL,
+                Set.of()),
+            owner);
+    var widget = (com.goldys.platform.widget.TimeSeriesWidgetSpec) result.widget();
+    assertThat(widget.series()).hasSize(1);
+    assertThat(widget.series().getFirst().points()).hasSize(1);
+    assertThat(widget.series().getFirst().points().getFirst().y())
+        .isEqualByComparingTo("156695.57");
+    assertThat(result.provenance().getFirst().range().from())
+        .isEqualTo(LocalDate.parse("2026-10-26"));
     assertThat(oct28.grossSales()).isEqualByComparingTo("20086.04");
     assertThat(oct28.netSales()).isEqualByComparingTo("18269.42");
     assertThat(oct28.gst()).isEqualByComparingTo("1816.62");

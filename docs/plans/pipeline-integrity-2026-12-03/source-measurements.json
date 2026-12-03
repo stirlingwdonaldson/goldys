@@ -1,0 +1,134 @@
+[
+  {
+    "file": "goldys-look-9501-2025-07-25-unformatted.csv",
+    "sha256": "bd25c0ddd099c9581ff613a1869d96a4d13b2ca746e10743adf6a12e66fa6577",
+    "received_rows": 1548,
+    "unique_ids": 1548,
+    "duplicate_rows": 0,
+    "missing_ids": 0,
+    "sums": {
+      "gross": "23342.84",
+      "net": "21222.37",
+      "tax": "2120.47",
+      "quantity": "1626"
+    },
+    "missing_fields": {
+      "gross": 0,
+      "net": 0,
+      "tax": 0,
+      "quantity": 0
+    },
+    "negative_gross_rows": 3,
+    "zero_gross_rows": 44
+  },
+  {
+    "file": "goldys-look-9501-2025-08-17-unformatted.csv",
+    "sha256": "cbc553e69e4fd6cb682d8910cf978d7b1e5f6b1a824cfc2ea528262645960149",
+    "received_rows": 1131,
+    "unique_ids": 1131,
+    "duplicate_rows": 0,
+    "missing_ids": 0,
+    "sums": {
+      "gross": "18797.92",
+      "net": "17090.04",
+      "tax": "1707.88",
+      "quantity": "1192"
+    },
+    "missing_fields": {
+      "gross": 0,
+      "net": 0,
+      "tax": 0,
+      "quantity": 0
+    },
+    "negative_gross_rows": 0,
+    "zero_gross_rows": 49
+  },
+  {
+    "file": "goldys-look-9501-2025-11-29-unformatted.csv",
+    "sha256": "edd84cd94f711cbbdaf168e57f5bc35ad106186863c5f9ce347a993dcdacf656",
+    "received_rows": 2726,
+    "unique_ids": 2726,
+    "duplicate_rows": 0,
+    "missing_ids": 0,
+    "sums": {
+      "gross": "46844.21",
+      "net": "42594.93",
+      "tax": "4249.28",
+      "quantity": "3459"
+    },
+    "missing_fields": {
+      "gross": 0,
+      "net": 0,
+      "tax": 0,
+      "quantity": 0
+    },
+    "negative_gross_rows": 1,
+    "zero_gross_rows": 94
+  },
+  {
+    "file": "goldys-look-9501-2025-11-30-unformatted.csv",
+    "sha256": "4c02adedc06fa81a4559e073d7f5da251c45ab5fccf7eb1e48be735364c0fce6",
+    "received_rows": 1399,
+    "unique_ids": 1399,
+    "duplicate_rows": 0,
+    "missing_ids": 0,
+    "sums": {
+      "gross": "23977.53",
+      "net": "21801.32",
+      "tax": "2176.21",
+      "quantity": "1463"
+    },
+    "missing_fields": {
+      "gross": 0,
+      "net": 0,
+      "tax": 0,
+      "quantity": 0
+    },
+    "negative_gross_rows": 1,
+    "zero_gross_rows": 39
+  },
+  {
+    "file": "goldys-look-9501-2025-12-01-unformatted.csv",
+    "sha256": "c47a0bb2479e2970f8039a585aeeb9f693c454fd3e9e93fb5daf65dd291570e1",
+    "received_rows": 657,
+    "unique_ids": 657,
+    "duplicate_rows": 0,
+    "missing_ids": 0,
+    "sums": {
+      "gross": "9549.16",
+      "net": "8684.21",
+      "tax": "864.95",
+      "quantity": "694"
+    },
+    "missing_fields": {
+      "gross": 0,
+      "net": 0,
+      "tax": 0,
+      "quantity": 0
+    },
+    "negative_gross_rows": 0,
+    "zero_gross_rows": 27
+  },
+  {
+    "file": "minimal-goldys-financial-2026-10-26-to-11-01.csv",
+    "sha256": "493053dceaca7211fd623b9e1ed836bd20136614b0eafdb9d8b8eb6a2fc9de10",
+    "received_rows": 9405,
+    "unique_ids": 9405,
+    "duplicate_rows": 0,
+    "missing_ids": 0,
+    "sums": {
+      "gross": "156695.57",
+      "net": "142516.63",
+      "tax": "14178.94",
+      "quantity": "10194"
+    },
+    "missing_fields": {
+      "gross": 0,
+      "net": 0,
+      "tax": 0,
+      "quantity": 0
+    },
+    "negative_gross_rows": 7,
+    "zero_gross_rows": 378
+  }
+]

@@ -41,6 +41,49 @@ public class WidgetRenderer {
     return composite(widgetId, renderType, results);
   }
 
+  public WidgetSpec renderPeriodComparison(String id, String type, List<MetricResult> results) {
+    if (results.size() != 2) throw new IllegalArgumentException("comparison requires two results");
+    WidgetSpec widget = render(id, type, results);
+    int currentCount =
+        "weekday-comparison".equals(type)
+            ? 1
+            : ((TimeSeriesResult) results.getFirst()).series().size();
+    if (widget instanceof TimeSeriesWidgetSpec ts) {
+      return new TimeSeriesWidgetSpec(
+          ts.id(),
+          ts.title(),
+          ts.description(),
+          periodRoles(ts.series(), currentCount),
+          ts.yFormat(),
+          ts.query());
+    }
+    if (widget instanceof BarChartWidgetSpec bar) {
+      return new BarChartWidgetSpec(
+          bar.id(),
+          bar.title(),
+          bar.description(),
+          periodRoles(bar.series(), currentCount),
+          bar.yFormat(),
+          bar.stacked(),
+          bar.query());
+    }
+    throw new IllegalArgumentException("unsupported period comparison render type: " + type);
+  }
+
+  private List<Series> periodRoles(List<Series> series, int currentCount) {
+    return IntStream.range(0, series.size())
+        .mapToObj(
+            index -> {
+              var item = series.get(index);
+              String role = index < currentCount ? "Current" : "Reference";
+              return new Series(
+                  role.toLowerCase(Locale.ROOT) + ":" + item.key(),
+                  role + " · " + item.label(),
+                  item.points());
+            })
+        .toList();
+  }
+
   private WidgetSpec single(String id, String type, MetricResult result) {
     if (result instanceof RankedListResult r) {
       if (!"ranked-list".equals(type)) {
@@ -171,10 +214,41 @@ public class WidgetRenderer {
   }
 
   private List<Series> compositeSeries(List<MetricResult> results) {
-    return results.stream()
-        .map(r -> (TimeSeriesResult) r)
-        .flatMap(ts -> seriesOf(ts).stream())
+    return IntStream.range(0, results.size())
+        .boxed()
+        .flatMap(
+            index -> {
+              var ts = (TimeSeriesResult) results.get(index);
+              var range = ts.provenance().range();
+              return IntStream.range(0, ts.series().size())
+                  .mapToObj(
+                      seriesIndex -> {
+                        var series = ts.series().get(seriesIndex);
+                        return new Series(
+                            resultKey(index, ts) + ":" + dimensionKey(series.dimensionValue()),
+                            seriesLabel(ts, series)
+                                + " · "
+                                + range.from()
+                                + " – "
+                                + range.to()
+                                + " (result "
+                                + (index + 1)
+                                + ")",
+                            series.points().stream()
+                                .map(p -> new Point(p.bucketStart().toString(), p.value()))
+                                .toList());
+                      });
+            })
         .toList();
+  }
+
+  private String dimensionKey(String dimension) {
+    return dimension == null
+        ? "ungrouped"
+        : "dimension:"
+            + java.util.Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(dimension.getBytes(java.nio.charset.StandardCharsets.UTF_8));
   }
 
   private String seriesLabel(TimeSeriesResult ts, MetricSeries s) {
@@ -183,17 +257,39 @@ public class WidgetRenderer {
   }
 
   private List<Column> columnsOf(List<MetricResult> results) {
-    return results.stream()
-        .map(
-            r ->
-                new Column(
-                    r.metric().value(), catalog.definition(r.metric()).name(), unitFormat(r)))
+    return IntStream.range(0, results.size())
+        .mapToObj(
+            index -> {
+              var result = results.get(index);
+              return new Column(
+                  columnKey(index, results),
+                  label(result)
+                      + " · "
+                      + result.provenance().range().from()
+                      + " – "
+                      + result.provenance().range().to(),
+                  unitFormat(result));
+            })
         .toList();
+  }
+
+  private String columnKey(int index, List<MetricResult> results) {
+    var result = results.get(index);
+    return results.stream().filter(r -> r.metric() == result.metric()).count() == 1
+        ? result.metric().value()
+        : resultKey(index, result);
+  }
+
+  private String resultKey(int index, MetricResult result) {
+    return "result:" + index + ":" + result.metric().name();
   }
 
   private List<Map<String, Object>> rowsOf(List<MetricResult> results) {
     Map<String, Object> row = new LinkedHashMap<>();
-    for (MetricResult r : results) row.put(r.metric().value(), total((TimeSeriesResult) r));
+    for (int i = 0; i < results.size(); i++) {
+      var result = results.get(i);
+      row.put(columnKey(i, results), total((TimeSeriesResult) result));
+    }
     return List.of(row);
   }
 

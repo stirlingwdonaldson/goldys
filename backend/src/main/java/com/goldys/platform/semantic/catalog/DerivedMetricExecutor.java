@@ -102,9 +102,11 @@ public class DerivedMetricExecutor implements MetricExecutor {
     };
   }
 
-  private Map<LocalDate, BigDecimal> daySeries(MetricQuery query, MetricId operand) {
+  private Map<LocalDate, BigDecimal> daySeries(
+      MetricQuery query, MetricId operand, List<String> notices) {
     MetricQuery sub = new MetricQuery(operand, query.range(), TimeGrain.DAY, Set.of(), null);
     TimeSeriesResult r = (TimeSeriesResult) base.get(operand).evaluate(sub);
+    notices.addAll(r.notices());
     Map<LocalDate, BigDecimal> byDay = new HashMap<>();
     for (MetricSeries series : r.series()) {
       for (MetricPoint point : series.points()) {
@@ -115,15 +117,15 @@ public class DerivedMetricExecutor implements MetricExecutor {
   }
 
   private TimeSeriesResult ratio(MetricQuery query, MetricId numId, MetricId denId) {
+    List<String> notices = new ArrayList<>();
     List<Aligned> aligned =
         align(
-            daySeries(query, numId),
-            daySeries(query, denId),
+            daySeries(query, numId, notices),
+            daySeries(query, denId, notices),
             query.range().from(),
             query.range().to(),
             query.grain());
     List<MetricPoint> points = new ArrayList<>();
-    List<String> notices = new ArrayList<>();
     for (Aligned a : aligned) {
       if (a.commonDays == 0) {
         points.add(
@@ -148,19 +150,22 @@ public class DerivedMetricExecutor implements MetricExecutor {
       }
     }
     return new TimeSeriesResult(
-        query.metric(), List.of(new MetricSeries(null, points)), notices, provenance(query));
+        query.metric(),
+        List.of(new MetricSeries(null, points)),
+        notices.stream().distinct().toList(),
+        provenance(query));
   }
 
   private TimeSeriesResult difference(MetricQuery query, MetricId aId, MetricId bId) {
+    List<String> notices = new ArrayList<>();
     List<Aligned> aligned =
         align(
-            daySeries(query, aId),
-            daySeries(query, bId),
+            daySeries(query, aId, notices),
+            daySeries(query, bId, notices),
             query.range().from(),
             query.range().to(),
             query.grain());
     List<MetricPoint> points = new ArrayList<>();
-    List<String> notices = new ArrayList<>();
     for (Aligned a : aligned) {
       if (a.commonDays == 0) {
         points.add(
@@ -175,10 +180,14 @@ public class DerivedMetricExecutor implements MetricExecutor {
       }
     }
     return new TimeSeriesResult(
-        query.metric(), List.of(new MetricSeries(null, points)), notices, provenance(query));
+        query.metric(),
+        List.of(new MetricSeries(null, points)),
+        notices.stream().distinct().toList(),
+        provenance(query));
   }
 
   private TimeSeriesResult departmentPercent(MetricQuery query, String department) {
+    List<String> notices = new ArrayList<>();
     LocalDate from = query.range().from();
     LocalDate to = query.range().to();
     Map<LocalDate, BigDecimal> deptCost = new LinkedHashMap<>();
@@ -195,9 +204,8 @@ public class DerivedMetricExecutor implements MetricExecutor {
       }
     }
     List<Aligned> aligned =
-        align(deptCost, daySeries(query, MetricId.SALES_GROSS), from, to, query.grain());
+        align(deptCost, daySeries(query, MetricId.SALES_GROSS, notices), from, to, query.grain());
     List<MetricPoint> points = new ArrayList<>();
-    List<String> notices = new ArrayList<>();
     for (Aligned a : aligned) {
       if (a.commonDays == 0) {
         points.add(
@@ -222,7 +230,10 @@ public class DerivedMetricExecutor implements MetricExecutor {
       }
     }
     return new TimeSeriesResult(
-        query.metric(), List.of(new MetricSeries(null, points)), notices, provenance(query));
+        query.metric(),
+        List.of(new MetricSeries(null, points)),
+        notices.stream().distinct().toList(),
+        provenance(query));
   }
 
   private static void partialCoverageNotice(List<String> notices, Aligned a) {

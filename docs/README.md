@@ -27,3 +27,5 @@ audits preserve evidence, not current approvals. Current code never overrides an
 architectural invariant merely by disagreeing with it.
 
 - [Tanda setup and validation](connectors/tanda.md) — replaces Deputy; secure token entry and capture limits.
+
+Daily-sales amount selection: [agreement and rounding tolerance](contracts/daily-sales-resolution.md).

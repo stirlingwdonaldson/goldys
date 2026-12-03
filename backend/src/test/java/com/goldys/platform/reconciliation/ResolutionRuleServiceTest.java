@@ -83,6 +83,69 @@ class ResolutionRuleServiceTest {
   }
 
   @Test
+  void rejectsUnsupportedDailyFieldBeforePersistence() {
+    var repository = mock(ResolutionRuleRepository.class);
+    var service =
+        new ResolutionRuleService(
+            repository,
+            mock(PermissionService.class),
+            mock(DailySalesProjector.class),
+            mock(ProductSalesProjector.class));
+    assertThatThrownBy(
+            () ->
+                service.save(
+                    OWNER,
+                    "a@b.com",
+                    new ResolutionRuleService.RuleInput(
+                        "daily_sales", "net_sales", "manual", null, null)))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("daily_sales field key");
+    org.mockito.Mockito.verifyNoInteractions(repository);
+  }
+
+  @Test
+  void toleranceIsValidatedAndRetainedInTheAppendOnlyPolicy() {
+    var repository = mock(ResolutionRuleRepository.class);
+    when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+    var projector = mock(DailySalesProjector.class);
+    var service =
+        new ResolutionRuleService(
+            repository,
+            mock(PermissionService.class),
+            projector,
+            mock(ProductSalesProjector.class));
+    var saved =
+        service.save(
+            OWNER,
+            "test@example.com",
+            new ResolutionRuleService.RuleInput(
+                "daily_sales",
+                "daily_sales",
+                "priority",
+                null,
+                List.of("CTB"),
+                new java.math.BigDecimal("0.0250")));
+    assertThat(saved.agreementTolerance()).isEqualByComparingTo("0.0250");
+    verify(projector).recomputeAll();
+    for (String bad : List.of("-0.01", "0.00001", "10000000000")) {
+      assertThatThrownBy(
+              () ->
+                  service.save(
+                      OWNER,
+                      "test@example.com",
+                      new ResolutionRuleService.RuleInput(
+                          "daily_sales",
+                          "daily_sales",
+                          "priority",
+                          null,
+                          List.of("CTB"),
+                          new java.math.BigDecimal(bad))))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("tolerance");
+    }
+  }
+
+  @Test
   void rejectsUnknownEntityType() {
     ResolutionRuleService service =
         new ResolutionRuleService(

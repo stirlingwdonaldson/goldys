@@ -67,6 +67,62 @@ class WidgetRendererTest {
   }
 
   @Test
+  void overlappingMetricsAndRepeatedPeriodsRetainDistinctKeysAndValues() {
+    var results =
+        List.<MetricResult>of(
+            ts(MetricId.SALES_GROSS, new BigDecimal("110")),
+            ts(MetricId.SALES_NET, new BigDecimal("100")),
+            ts(MetricId.SALES_GROSS, null));
+    var chart = (TimeSeriesWidgetSpec) renderer.render("w", "time-series", results);
+    assertThat(chart.series()).extracting(Series::key).doesNotHaveDuplicates();
+    assertThat(chart.series()).extracting(Series::label).doesNotHaveDuplicates();
+    assertThat(chart.series())
+        .extracting(s -> s.points().getFirst().y())
+        .containsExactly(new BigDecimal("110"), new BigDecimal("100"), null);
+    var table = (TableWidgetSpec) renderer.render("w", "table", results);
+    assertThat(table.columns()).extracting(Column::key).doesNotHaveDuplicates();
+    assertThat(table.rows().getFirst())
+        .hasSize(3)
+        .containsValue(new BigDecimal("110"))
+        .containsValue(new BigDecimal("100"))
+        .containsValue(null);
+  }
+
+  @Test
+  void genericRepeatedMetricsUseNeutralRolesEvenWhenFirstOccurrenceIsNotFirst() {
+    var result =
+        (TimeSeriesWidgetSpec)
+            renderer.render(
+                "w",
+                "time-series",
+                List.of(
+                    ts(MetricId.SALES_GROSS, BigDecimal.ONE),
+                    ts(MetricId.SALES_NET, BigDecimal.ONE),
+                    ts(MetricId.SALES_NET, BigDecimal.TEN)));
+    assertThat(result.series())
+        .extracting(Series::label)
+        .allMatch(label -> !label.contains("current") && !label.contains("reference"))
+        .doesNotHaveDuplicates();
+  }
+
+  @Test
+  void dimensionIdentitiesRemainStableWhenGroupedResultsAreReordered() {
+    var base = ts(MetricId.PRODUCT_SALES_AMOUNT, BigDecimal.ONE);
+    var first = new MetricSeries("Beer.a", base.series().getFirst().points());
+    var second = new MetricSeries("Beer[a]", base.series().getFirst().points());
+    var a =
+        new TimeSeriesResult(base.metric(), List.of(first, second), List.of(), base.provenance());
+    var b =
+        new TimeSeriesResult(base.metric(), List.of(second, first), List.of(), base.provenance());
+    var fixed = ts(MetricId.SALES_GROSS, BigDecimal.ONE);
+    var before = (TimeSeriesWidgetSpec) renderer.render("w", "time-series", List.of(fixed, a));
+    var after = (TimeSeriesWidgetSpec) renderer.render("w", "time-series", List.of(fixed, b));
+    assertThat(before.series().get(1).key()).isEqualTo(after.series().get(2).key());
+    assertThat(before.series().get(2).key()).isEqualTo(after.series().get(1).key());
+    assertThat(before.series()).extracting(Series::key).doesNotHaveDuplicates();
+  }
+
+  @Test
   void rejectsUnsupportedRenderType() {
     assertThatThrownBy(
             () ->

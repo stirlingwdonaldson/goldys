@@ -325,6 +325,85 @@ class SavedDashboardApplicationServiceTest {
     assertThat(result.notices()).contains("Incomplete: sales input missing");
   }
 
+  @Test
+  void rejectsNewComparisonsAndExplainsLegacySavedComparisons() {
+    for (var comparison : com.goldys.platform.semantic.catalog.Comparison.values()) {
+      var filters = new DashboardFilters(RANGE, comparison, Set.of());
+      var input =
+          new SavedDashboardApplicationService.DashboardInput(
+              "Sales",
+              null,
+              "grid",
+              filters,
+              Visibility.PRIVATE,
+              List.of(
+                  new SavedWidget(
+                      "w1",
+                      "time-series",
+                      List.of(query(MetricId.SALES_GROSS)),
+                      new WidgetLayout(6, 2))));
+      assertThatThrownBy(() -> service.create(OWNER, "a@b.com", input))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("comparisons are not supported");
+      var saved =
+          SavedDashboard.create(
+              "Sales",
+              null,
+              "grid",
+              input.widgets(),
+              filters,
+              Visibility.PRIVATE,
+              "a@b.com",
+              java.time.Instant.EPOCH);
+      when(repo.findById(saved.id())).thenReturn(java.util.Optional.of(saved));
+      var rendered = service.render(OWNER, "a@b.com", saved.id()).getFirst();
+      assertThat(rendered.widget()).isNull();
+      assertThat(rendered.notices()).anyMatch(n -> n.contains("comparisons are not supported"));
+    }
+    org.mockito.Mockito.verifyNoInteractions(metricQueryService);
+  }
+
+  @Test
+  void rejectsWidgetComparisonAndPreservesPermissionDenialForLegacyWidget() {
+    var comparisonQuery =
+        new MetricQuery(
+            MetricId.SALES_GROSS,
+            RANGE,
+            TimeGrain.DAY,
+            Set.of(),
+            com.goldys.platform.semantic.catalog.Comparison.PREVIOUS_WEEK);
+    var widgets =
+        List.of(
+            new SavedWidget("w1", "time-series", List.of(comparisonQuery), new WidgetLayout(6, 2)));
+    var input =
+        new SavedDashboardApplicationService.DashboardInput(
+            "Sales", null, "grid", DashboardFilters.empty(), Visibility.PRIVATE, widgets);
+    assertThatThrownBy(() -> service.create(OWNER, "a@b.com", input))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("comparisons are not supported");
+    var saved =
+        SavedDashboard.create(
+            "Sales",
+            null,
+            "grid",
+            widgets,
+            DashboardFilters.empty(),
+            Visibility.PRIVATE,
+            "a@b.com",
+            java.time.Instant.EPOCH);
+    when(repo.findById(saved.id())).thenReturn(java.util.Optional.of(saved));
+    org.mockito.Mockito.doThrow(new com.goldys.platform.auth.AccessDeniedException("denied"))
+        .when(permissions)
+        .require(
+            OWNER,
+            new com.goldys.platform.auth.ResourceKey("reconciliation.sales"),
+            com.goldys.platform.auth.PermissionAction.READ);
+    var rendered = service.render(OWNER, "a@b.com", saved.id()).getFirst();
+    assertThat(rendered.deniedResource()).isEqualTo("reconciliation.sales");
+    assertThat(rendered.notices()).contains("Not permitted: reconciliation.sales");
+    org.mockito.Mockito.verifyNoInteractions(metricQueryService);
+  }
+
   private static MetricQuery query(MetricId id) {
     return new MetricQuery(id, RANGE, TimeGrain.DAY, Set.of(), null);
   }

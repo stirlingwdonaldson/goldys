@@ -133,7 +133,7 @@ public class TrustService implements TrustQuery {
             .map(r -> new SourceValue(r.sourceSystem(), valueFor(metric, r), r.recordedAt()))
             .toList();
     List<UUID> rawRecordIds = dailySales.rawRecordIdsForDate(date);
-    BigDecimal resolvedValue = resolvedValueFor(metric, state, rows);
+    BigDecimal resolvedValue = resolution.resolvedSalesValue(metric, date);
     TrustSummary trust = trustFor(metric, new TimeRange(date, date, Calendar.CALENDAR));
     return new Provenance(
         metric, date, resolvedValue, trust, sources, resolutionDetail(date, state), rawRecordIds);
@@ -157,30 +157,21 @@ public class TrustService implements TrustQuery {
     };
   }
 
-  private static BigDecimal resolvedValueFor(
-      MetricId metric, ResolutionState state, List<DailySalesView> rows) {
-    if (state == null) {
-      return null;
-    }
-    if ("override".equals(state.resolutionType())
-        || "rule".equals(state.resolutionType())
-        || "single".equals(state.resolutionType())) {
-      String authoritative = state.authoritativeSource();
-      return rows.stream()
-          .filter(r -> r.sourceSystem().equals(authoritative))
-          .findFirst()
-          .map(r -> valueFor(metric, r))
-          .orElse(null);
-    }
-    if ("agreed".equals(state.resolutionType())) {
-      return rows.stream().findFirst().map(r -> valueFor(metric, r)).orElse(null);
-    }
-    return null;
-  }
-
   private ResolutionDetail resolutionDetail(LocalDate date, ResolutionState state) {
     if (state == null) {
       return new ResolutionDetail(null, null, "no resolution for this date", null, null);
+    }
+    if (state.appliedTolerance() != null) {
+      return new ResolutionDetail(
+          "rule",
+          state.authoritativeSource(),
+          "Source amounts differ within tolerance "
+              + state.appliedTolerance().toPlainString()
+              + "; configured source priority retained "
+              + state.authoritativeSource()
+              + " amounts (no arithmetic rounding).",
+          null,
+          state.resolvedAt());
     }
     if ("override".equals(state.resolutionType())) {
       return dailyOverrides
@@ -216,7 +207,7 @@ public class TrustService implements TrustQuery {
         switch (state.resolutionType()) {
           case "override" -> "manually overridden";
           case "rule" -> "resolved by standing rule";
-          case "agreed" -> "sources agree within tolerance";
+          case "agreed" -> "sources agree exactly";
           case "conflict" -> "conflicting sources unresolved";
           case "single" -> "single source (no data from the other source)";
           default -> state.resolutionType();

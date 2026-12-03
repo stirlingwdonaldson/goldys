@@ -32,6 +32,9 @@ class ResolutionRule {
   @Column(name = "source_priority", updatable = false, columnDefinition = "jsonb")
   private List<String> sourcePriority;
 
+  @Column(name = "agreement_tolerance", updatable = false, precision = 14, scale = 4)
+  private java.math.BigDecimal agreementTolerance;
+
   @Column(name = "actor_email", nullable = false, updatable = false)
   private String actorEmail;
 
@@ -74,6 +77,27 @@ class ResolutionRule {
       Instant recordedAt) {
     return new ResolutionRule(
         entityType, fieldKey, strategy, customLogic, sourcePriority, actorEmail, recordedAt);
+  }
+
+  static ResolutionRule create(
+      String entityType,
+      String fieldKey,
+      String strategy,
+      String customLogic,
+      List<String> sourcePriority,
+      String actorEmail,
+      Instant recordedAt,
+      java.math.BigDecimal agreementTolerance) {
+    ResolutionRule rule =
+        create(entityType, fieldKey, strategy, customLogic, sourcePriority, actorEmail, recordedAt);
+    rule.agreementTolerance = agreementTolerance;
+    return rule;
+  }
+
+  java.math.BigDecimal agreementTolerance() {
+    return agreementTolerance == null && "daily_sales".equals(entityType)
+        ? new java.math.BigDecimal("0.01")
+        : agreementTolerance;
   }
 
   void supersede(Instant at, String supersededBy) {

@@ -63,7 +63,10 @@ public class ResolutionRuleService {
                 input.customLogic(),
                 input.sourcePriority(),
                 actorEmail,
-                now));
+                now,
+                input.agreementTolerance() != null
+                    ? input.agreementTolerance()
+                    : current.map(ResolutionRule::agreementTolerance).orElse(null)));
     if ("daily_sales".equals(input.entityType())) {
       projector.recomputeAll();
     }
@@ -114,6 +117,18 @@ public class ResolutionRuleService {
     if (input.fieldKey() == null || input.fieldKey().isBlank()) {
       throw new IllegalArgumentException("Field key is required.");
     }
+    if ("daily_sales".equals(input.entityType()) && !"daily_sales".equals(input.fieldKey())) {
+      throw new IllegalArgumentException(
+          "Daily-sales rules support only the daily_sales field key.");
+    }
+    if (input.agreementTolerance() != null
+        && (!"daily_sales".equals(input.entityType())
+            || input.agreementTolerance().signum() < 0
+            || input.agreementTolerance().scale() > 4
+            || input.agreementTolerance().precision() - input.agreementTolerance().scale() > 10)) {
+      throw new IllegalArgumentException(
+          "Agreement tolerance must be a nonnegative daily-sales amount with at most four decimal places and ten integer digits.");
+    }
     if (input.strategy() == null || !STRATEGIES.contains(input.strategy())) {
       throw new IllegalArgumentException("Unknown strategy: " + input.strategy());
     }
@@ -136,7 +151,8 @@ public class ResolutionRuleService {
         r.sourcePriority(),
         r.customLogic(),
         r.recordedAt(),
-        r.actorEmail());
+        r.actorEmail(),
+        r.agreementTolerance());
   }
 
   public record RuleInput(
@@ -144,5 +160,15 @@ public class ResolutionRuleService {
       String fieldKey,
       String strategy,
       String customLogic,
-      List<String> sourcePriority) {}
+      List<String> sourcePriority,
+      java.math.BigDecimal agreementTolerance) {
+    public RuleInput(
+        String entityType,
+        String fieldKey,
+        String strategy,
+        String customLogic,
+        List<String> sourcePriority) {
+      this(entityType, fieldKey, strategy, customLogic, sourcePriority, null);
+    }
+  }
 }

@@ -22,6 +22,7 @@ class DailySalesProjectorIntegrationTest {
   private static final LocalDate SEP_13 = LocalDate.of(2026, 9, 13);
   private static final LocalDate SEP_14 = LocalDate.of(2026, 9, 14);
 
+  @Autowired ResolutionRuleService ruleService;
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalDailySalesIngest ingest;
   @Autowired DailySalesProjector projector;
@@ -107,7 +108,19 @@ class DailySalesProjectorIntegrationTest {
   void recomputeAllIsIdempotent() {
     ingest.record(input("LIGHTSPEED", SEP_13, "27650.66"));
     ingest.record(input("CTB", SEP_13, "20990.83"));
+    exceptions.save(
+        new ReconciliationExceptionRow(
+            "daily_sales",
+            SEP_14.toString(),
+            "daily_sales",
+            SEP_14,
+            "conflict",
+            java.time.Instant.EPOCH));
     projector.recomputeAll();
+    assertThat(
+            exceptions.findByEntityTypeAndEntityKeyAndTradingDate(
+                "daily_sales", SEP_14.toString(), SEP_14))
+        .isEmpty();
     var first = resolved.findAll();
 
     projector.recomputeAll();
@@ -127,11 +140,41 @@ class DailySalesProjectorIntegrationTest {
     var first = exceptions.findByEntityTypeOrderByTradingDateAsc("daily_sales").get(0).detectedAt();
 
     Thread.sleep(5);
-    projector.recompute(SEP_13);
+    projector.recomputeAll();
     var second =
         exceptions.findByEntityTypeOrderByTradingDateAsc("daily_sales").get(0).detectedAt();
 
     assertThat(second).isEqualTo(first);
+  }
+
+  @Test
+  void dailyRuleChangesPreserveProductConflictAndFirstOpenTime() {
+    ingest.record(input("LIGHTSPEED", SEP_13, "100"));
+    ingest.record(input("CTB", SEP_13, "200"));
+    var first =
+        exceptions.findByEntityTypeOrderByTradingDateAsc("daily_sales").getFirst().detectedAt();
+    var productFirst = java.time.Instant.parse("2026-01-01T00:00:00Z");
+    exceptions.save(
+        new ReconciliationExceptionRow(
+            "product_sales", "chips", "product_sales", SEP_13, "conflict", productFirst));
+    var owner =
+        new com.goldys.platform.auth.UserRole(
+            new com.goldys.platform.auth.DepartmentCode("ALL"),
+            new com.goldys.platform.auth.SeniorityCode("OWNER"));
+    var rule =
+        ruleService.save(
+            owner,
+            "test@example.com",
+            new ResolutionRuleService.RuleInput(
+                "daily_sales", "daily_sales", "manual", null, java.util.List.of()));
+    ruleService.delete(owner, "test@example.com", rule.id().toString());
+    projector.recomputeAll();
+    assertThat(
+            exceptions.findByEntityTypeOrderByTradingDateAsc("daily_sales").getFirst().detectedAt())
+        .isEqualTo(first);
+    assertThat(exceptions.findByEntityTypeOrderByTradingDateAsc("product_sales"))
+        .singleElement()
+        .satisfies(row -> assertThat(row.detectedAt()).isEqualTo(productFirst));
   }
 
   private DailySalesInput input(String source, LocalDate date, String total) {

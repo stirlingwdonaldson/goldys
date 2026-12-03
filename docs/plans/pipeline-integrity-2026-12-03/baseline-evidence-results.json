@@ -1,0 +1,37 @@
+[
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest",
+    "tests": "19",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "1"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest",
+    "tests": "8",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedHeadlineSalesIntegrationTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.goldys.platform.architecture.ArchitectureBoundariesTest",
+    "tests": "49",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.goldys.platform.application.ReportingRealWeekIntegrationTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  }
+]

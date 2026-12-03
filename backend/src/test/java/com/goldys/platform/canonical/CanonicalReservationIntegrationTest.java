@@ -1,9 +1,11 @@
 package com.goldys.platform.canonical;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.goldys.platform.support.PostgresContainerConfiguration;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -343,23 +345,33 @@ class CanonicalReservationIntegrationTest {
   void rescheduledBookingInvalidatesBothFormerAndReplacementDates() {
     jdbc.update("truncate table resolved_reservation_day");
     service.record(input("OPENTABLE", "moved", "2026-09-23T09:30:00Z"));
-    projections.flushPendingDates();
-    assertThat(
-            jdbc.queryForObject(
-                "select count(*) from resolved_reservation_day where trading_date='2026-09-23'",
-                Integer.class))
-        .isEqualTo(1);
+    await()
+        .atMost(Duration.ofSeconds(10))
+        .untilAsserted(
+            () -> {
+              projections.flushPendingDates();
+              assertThat(
+                      jdbc.queryForObject(
+                          "select count(*) from resolved_reservation_day where trading_date='2026-09-23'",
+                          Integer.class))
+                  .isEqualTo(1);
+            });
     service.record(input("OPENTABLE", "moved", "2026-09-24T09:30:00Z"));
-    projections.flushPendingDates();
-    assertThat(
-            jdbc.queryForObject(
-                "select count(*) from resolved_reservation_day where trading_date='2026-09-23'",
-                Integer.class))
-        .isZero();
-    assertThat(
-            jdbc.queryForObject(
-                "select count(*) from resolved_reservation_day where trading_date='2026-09-24'",
-                Integer.class))
-        .isEqualTo(1);
+    await()
+        .atMost(Duration.ofSeconds(10))
+        .untilAsserted(
+            () -> {
+              projections.flushPendingDates();
+              assertThat(
+                      jdbc.queryForObject(
+                          "select count(*) from resolved_reservation_day where trading_date='2026-09-23'",
+                          Integer.class))
+                  .isZero();
+              assertThat(
+                      jdbc.queryForObject(
+                          "select count(*) from resolved_reservation_day where trading_date='2026-09-24'",
+                          Integer.class))
+                  .isEqualTo(1);
+            });
   }
 }

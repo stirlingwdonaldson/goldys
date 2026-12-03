@@ -89,3 +89,11 @@ it("classifies metric-prefixed coverage independently of tax and identity eviden
   expect(screen.getByText("labour.cost: Wages only")).toBeInTheDocument();
   expect(screen.getByText("Supplier relationship unresolved; no number-only attribution applied")).toBeInTheDocument();
 });
+
+it("keeps a long rounding-tolerance qualification visible", () => {
+  const notice = "2026-10-01: rounding tolerance 0.010000000 applied; retained LIGHTSPEED amounts unchanged. Original source observations remain available in provenance.";
+  render(<DataQualifications notices={[notice]} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Rounding tolerance applied");
+  fireEvent.click(screen.getByRole("button", { name: "Data quality: source notes" }));
+  expect(screen.getByRole("dialog")).toHaveTextContent(notice);
+});

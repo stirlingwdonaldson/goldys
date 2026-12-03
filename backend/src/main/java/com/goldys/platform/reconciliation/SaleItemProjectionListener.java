@@ -20,6 +20,10 @@ public class SaleItemProjectionListener {
     flusher.enqueue(event.tradingDate());
   }
 
+  public ProjectionQueueSnapshot projectionQueue() {
+    return flusher.snapshot();
+  }
+
   @Scheduled(fixedDelay = 2000)
   public void flushPendingDates() {
     flusher.flush(projector::recompute);

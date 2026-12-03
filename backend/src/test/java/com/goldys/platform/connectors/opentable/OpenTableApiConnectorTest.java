@@ -21,18 +21,14 @@ import com.goldys.platform.connectors.opentable.session.BrowserResponse;
 import com.goldys.platform.connectors.opentable.session.FakeOpenTableBrowser;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import com.goldys.platform.ingestion.port.FetchedPayload;
-import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -54,7 +50,9 @@ class OpenTableApiConnectorTest {
   private final CanonicalGuestIngest guestIngest = mock(CanonicalGuestIngest.class);
   private final List<FetchedPayload> stored = new ArrayList<>();
 
-  private final Map<String, StoredPayloads.Stored> ledger = new HashMap<>();
+  private final Map<UUID, FetchedPayload> ledger = new java.util.LinkedHashMap<>();
+
+  private final Map<UUID, String> qualifications = new java.util.LinkedHashMap<>();
 
   private OpenTableApiConnector connector;
 
@@ -74,25 +72,14 @@ class OpenTableApiConnectorTest {
             VenueClock.fixed(ZONE, TODAY.atTime(9, 0).atZone(ZONE).toInstant()),
             "140126",
             LocalDate.of(2020, 1, 1),
-            (fetcher, ref) -> Optional.ofNullable(ledger.get(fetcher + "|" + ref)));
+            qualifications::put);
   }
 
   private UUID sink(FetchedPayload payload) {
     stored.add(payload);
     UUID id = UUID.randomUUID();
-    byte[] bytes = payload.bytes();
-    ledger.put(
-        payload.fetcherIdentity() + "|" + payload.sourceRecordRef(),
-        new StoredPayloads.Stored(id, sha256(bytes), () -> bytes));
+    ledger.put(id, payload);
     return id;
-  }
-
-  private static String sha256(byte[] bytes) {
-    try {
-      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-    } catch (Exception e) {
-      throw new IllegalStateException(e);
-    }
   }
 
   private BrowserResponse defaultRoute(String path) {
@@ -166,7 +153,8 @@ class OpenTableApiConnectorTest {
   }
 
   @Test
-  void fullWindowIsSplitAndNotStored() {
+  void fullWindowIsRetainedAndSplitBeforeCanonicalization() {
+
     browser.router =
         path -> {
           Matcher m = WINDOW.matcher(path);
@@ -181,8 +169,39 @@ class OpenTableApiConnectorTest {
     connector.fetch(null, this::sink);
 
     List<FetchedPayload> windows = storedAs("opentable-reservations");
-    assertContiguous(windows);
-    assertThat(windows)
+    List<FetchedPayload> completeWindows =
+        windows.stream()
+            .filter(
+                w -> {
+                  String[] r = w.sourceRecordRef().split("\\.\\.");
+                  return ChronoUnit.DAYS.between(LocalDate.parse(r[0]), LocalDate.parse(r[1])) <= 3;
+                })
+            .toList();
+    assertThat(windows.size()).isGreaterThan(completeWindows.size());
+    assertThat(qualifications)
+        .isNotEmpty()
+        .allSatisfy(
+            (id, type) -> {
+              assertThat(type).isEqualTo("CONNECTOR_TRUNCATED");
+              assertThat(
+                      new OpenTableReservationJsonParser(json, ZONE)
+                          .rowCount(ledger.get(id).bytes()))
+                  .isEqualTo(OpenTableApiConnector.RESERVATION_LIMIT);
+            });
+    var published =
+        org.mockito.ArgumentCaptor.forClass(com.goldys.platform.canonical.ReservationInput.class);
+    verify(canonical, times(completeWindows.size())).record(published.capture());
+    assertThat(published.getAllValues())
+        .allSatisfy(
+            input -> {
+              assertThat(qualifications).doesNotContainKey(input.rawRecordId());
+              assertThat(
+                      new OpenTableReservationJsonParser(json, ZONE)
+                          .rowCount(ledger.get(input.rawRecordId()).bytes()))
+                  .isEqualTo(1);
+            });
+    assertContiguous(completeWindows);
+    assertThat(completeWindows)
         .allSatisfy(
             w -> {
               String[] r = w.sourceRecordRef().split("\\.\\.");
@@ -204,7 +223,69 @@ class OpenTableApiConnectorTest {
             ConnectorFetchException.class,
             e -> assertThat(e.failureType()).isEqualTo("CONNECTOR_SCHEMA_MISMATCH"));
     verify(canonical, never()).record(any());
+    assertThat(storedAs("opentable-reservations")).isNotEmpty();
+    assertThat(qualifications)
+        .isNotEmpty()
+        .allSatisfy((id, type) -> assertThat(type).isEqualTo("CONNECTOR_TRUNCATED"));
+
     assertThat(storedAs("opentable-menu-items")).hasSize(1);
+  }
+
+  @Test
+  void prematureEmptyReviewPageRetainsEvidenceAndPartialProgress() {
+    browser.router =
+        path -> {
+          if (path.endsWith("/reviews/details")) {
+            boolean second = browser.requests.getLast().contains("\"page\":1");
+            String rows =
+                second
+                    ? ""
+                    : IntStream.range(0, 20)
+                        .mapToObj(
+                            i ->
+                                "{\"id\":\"OT-"
+                                    + i
+                                    + "\",\"source\":\"OpenTable\",\"reviewDate\":\"2026-10-13T02:06:40Z\"}")
+                        .collect(Collectors.joining(","));
+            return json(200, "{\"meta\":{\"totalCount\":30},\"data\":[" + rows + "]}");
+          }
+          return defaultRoute(path);
+        };
+    assertThatThrownBy(() -> connector.fetch(null, this::sink))
+        .isInstanceOfSatisfying(
+            ConnectorFetchException.class,
+            e -> assertThat(e.failureType()).isEqualTo("CONNECTOR_INCOMPLETE"));
+    assertThat(storedAs("opentable-reviews")).hasSize(2);
+    verify(reviewIngest, org.mockito.Mockito.times(20)).record(any());
+  }
+
+  @Test
+  void rejectedHttpResponseRetainsExactBytesBeforeClientValidation() {
+    byte[] rejected = "PRIVATE_SOURCE_MARKER".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    browser.router =
+        path ->
+            path.contains("reservations/gold")
+                ? new BrowserResponse(403, "text/html", rejected)
+                : defaultRoute(path);
+    assertThatThrownBy(() -> connector.fetch(null, this::sink))
+        .isInstanceOf(ConnectorFetchException.class)
+        .hasMessageNotContaining("PRIVATE_SOURCE_MARKER");
+    assertThat(storedAs("opentable-reservations").getFirst().bytes()).containsExactly(rejected);
+    verify(canonical, never()).record(any());
+  }
+
+  @Test
+  void malformedReservationBytesSurviveBeforeParserFailure() {
+    byte[] malformed = new byte[] {'{', (byte) 0xff};
+    browser.router =
+        path ->
+            path.contains("reservations/gold")
+                ? new BrowserResponse(200, "application/json", malformed)
+                : defaultRoute(path);
+    assertThatThrownBy(() -> connector.fetch(null, this::sink))
+        .isInstanceOf(ConnectorFetchException.class);
+    assertThat(storedAs("opentable-reservations").getFirst().bytes()).containsExactly(malformed);
+    verify(canonical, never()).record(any());
   }
 
   @Test
@@ -314,41 +395,163 @@ class OpenTableApiConnectorTest {
   }
 
   @Test
-  void aRepeatSyncOfUnchangedDataStoresNothingNewButStillCanonicalizes() {
+  void repeatSyncRetainsEveryObservationAndCanonicalizesWithItsOwnRawRecord() {
     connector.fetch(null, this::sink);
     int firstRun = stored.size();
     int windows = storedAs("opentable-reservations").size();
 
     connector.fetch(null, this::sink);
 
-    assertThat(stored).hasSize(firstRun);
-    assertThat(storedAs("opentable-reservations")).hasSize(windows);
-    assertThat(storedAs("opentable-menu-items")).hasSize(1);
-    assertThat(storedAs("opentable-menus")).hasSize(1);
+    assertThat(stored).hasSize(firstRun * 2);
+    assertThat(storedAs("opentable-reservations")).hasSize(windows * 2);
+    assertThat(storedAs("opentable-menu-items")).hasSize(2);
+    assertThat(storedAs("opentable-menus")).hasSize(2);
+
     verify(canonical, times(windows * 2)).record(any());
   }
 
   @Test
-  void requestMetadataAloneDoesNotCountAsAChange() {
-    int[] call = {0};
+  void metadataOnlyChangesAreRetainedForAllDatasetsWithTheirOwnCanonicalLineage() {
+    int[] sequence = {0};
+    browser.router =
+        path -> {
+          BrowserResponse response =
+              path.endsWith("/reviews/details")
+                  ? json(
+                      200,
+                      "{\"meta\":{\"totalCount\":1},\"data\":[{\"id\":\"OT-lineage\",\"source\":\"OpenTable\",\"reviewDate\":\"2026-10-13T02:06:40Z\"}]}")
+                  : defaultRoute(path);
+          try {
+            var root =
+                (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(response.body());
+            String key = path.contains("reservations/gold") ? "meta-data" : "meta";
+            var metadata = root.withObject(key);
+            metadata.put("requestId", "request-" + sequence[0]++);
+            return json(200, root.toString());
+          } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+          }
+        };
+    connector.fetch(null, this::sink);
+    int first = stored.size();
+    connector.fetch(null, this::sink);
+    assertThat(stored).hasSize(first * 2);
+    assertThat(ledger).hasSize(stored.size());
+    for (String dataset :
+        List.of(
+            "opentable-reservations",
+            "opentable-reviews",
+            "opentable-menu-items",
+            "opentable-menus")) {
+      var responses = storedAs(dataset);
+      assertThat(responses.size()).isPositive().isEven();
+      assertThat(new String(responses.getFirst().bytes(), java.nio.charset.StandardCharsets.UTF_8))
+          .isNotEqualTo(
+              new String(
+                  responses.get(responses.size() / 2).bytes(),
+                  java.nio.charset.StandardCharsets.UTF_8));
+    }
+    var reservations =
+        org.mockito.ArgumentCaptor.forClass(com.goldys.platform.canonical.ReservationInput.class);
+    verify(canonical, times(storedAs("opentable-reservations").size()))
+        .record(reservations.capture());
+    assertThat(reservations.getAllValues())
+        .allSatisfy(
+            input -> {
+              var raw = ledger.get(input.rawRecordId());
+              assertThat(raw.fetcherIdentity()).isEqualTo("opentable-reservations");
+              assertThat(
+                      new OpenTableReservationJsonParser(json, ZONE)
+                          .parse(raw.bytes(), input.rawRecordId()))
+                  .contains(input);
+            });
+    assertThat(reservations.getAllValues())
+        .extracting(com.goldys.platform.canonical.ReservationInput::rawRecordId)
+        .doesNotHaveDuplicates();
+    var reviews = org.mockito.ArgumentCaptor.forClass(ReviewInput.class);
+    verify(reviewIngest, times(2)).record(reviews.capture());
+    assertThat(reviews.getAllValues())
+        .allSatisfy(
+            input ->
+                assertThat(
+                        new OpenTableReviewJsonParser(json)
+                            .parse(ledger.get(input.rawRecordId()).bytes(), input.rawRecordId()))
+                    .contains(input));
+    assertThat(reviews.getAllValues()).extracting(ReviewInput::rawRecordId).doesNotHaveDuplicates();
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"403", "429", "503", "html", "malformed", "reviews", "items"})
+  void rejectedAndSchemaFailuresReferenceTheirExactEvidenceWithoutSourceContents(String mode) {
+    String target =
+        mode.equals("reviews")
+            ? "opentable-reviews"
+            : mode.equals("items") ? "opentable-menu-items" : "opentable-reservations";
+    browser.router =
+        path -> {
+          boolean matches =
+              mode.equals("reviews")
+                  ? path.endsWith("/reviews/details")
+                  : mode.equals("items")
+                      ? path.contains("/items?")
+                      : path.contains("reservations/gold");
+          if (!matches) return defaultRoute(path);
+          if (mode.equals("reviews") || mode.equals("items"))
+            return json(200, "{\"PRIVATE_SOURCE_MARKER\":true}");
+          if (mode.equals("html"))
+            return new BrowserResponse(
+                200,
+                "text/html",
+                "PRIVATE_SOURCE_MARKER".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          if (mode.equals("malformed")) return json(200, "{PRIVATE_SOURCE_MARKER");
+          return json(Integer.parseInt(mode), "PRIVATE_SOURCE_MARKER");
+        };
+    var failure =
+        org.assertj.core.api.Assertions.catchThrowable(() -> connector.fetch(null, this::sink));
+    assertThat(failure)
+        .isInstanceOf(ConnectorFetchException.class)
+        .hasMessageNotContaining("PRIVATE_SOURCE_MARKER")
+        .hasNoCause();
+    var failedRecords =
+        ledger.entrySet().stream()
+            .filter(e -> e.getValue().fetcherIdentity().equals(target))
+            .toList();
+    assertThat(failedRecords).isNotEmpty();
+    for (var raw : failedRecords) assertThat(failure).hasMessageContaining(raw.getKey().toString());
+    if (mode.equals("429") || mode.equals("503"))
+      assertThat(failedRecords).hasSize(OpenTableApiClient.MAX_ATTEMPTS);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+  void repeatedMalformedOrSaturatedObservationsKeepTheirOwnRawReferences(boolean saturated) {
     browser.router =
         path ->
             path.contains("reservations/gold")
-                ? json(
-                    200,
-                    "{\"meta-data\":{\"ot-requestid\":\"req-"
-                        + (call[0]++)
-                        + "\",\"last_modified\":\"t"
-                        + call[0]
-                        + "\"},\"data\":[{\"reservationId\":\"r1\",\"visitDate\":\"2026-10-11T18:30:00\","
-                        + "\"partySize\":2,\"stateCategory\":\"booked\",\"primarySource\":\"phone\"}]}")
+                ? (saturated
+                    ? reservations(OpenTableApiConnector.RESERVATION_LIMIT)
+                    : json(200, "{PRIVATE_SOURCE_MARKER"))
                 : defaultRoute(path);
-
-    connector.fetch(null, this::sink);
-    int windows = storedAs("opentable-reservations").size();
-    connector.fetch(null, this::sink);
-
-    assertThat(storedAs("opentable-reservations")).hasSize(windows);
+    for (int attempt = 0; attempt < 2; attempt++) {
+      var failure =
+          org.assertj.core.api.Assertions.catchThrowable(() -> connector.fetch(null, this::sink));
+      var raws =
+          ledger.entrySet().stream()
+              .filter(e -> e.getValue().fetcherIdentity().equals("opentable-reservations"))
+              .toList();
+      assertThat(failure)
+          .isInstanceOf(ConnectorFetchException.class)
+          .hasMessageContaining(raws.getLast().getKey().toString())
+          .hasMessageNotContaining("PRIVATE_SOURCE_MARKER");
+    }
+    String ref = storedAs("opentable-reservations").getFirst().sourceRecordRef();
+    var observations =
+        storedAs("opentable-reservations").stream()
+            .filter(p -> p.sourceRecordRef().equals(ref))
+            .toList();
+    assertThat(observations).hasSize(2);
+    assertThat(observations.getFirst().bytes()).containsExactly(observations.getLast().bytes());
   }
 
   @Test
