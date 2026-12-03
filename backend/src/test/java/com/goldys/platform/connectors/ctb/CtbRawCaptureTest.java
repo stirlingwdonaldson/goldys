@@ -93,6 +93,7 @@ class CtbRawCaptureTest {
                       null))
           .isInstanceOf(ConnectorFetchException.class)
           .hasMessageContaining(rawId.toString())
+          .hasFieldOrPropertyWithValue("retainedRawIds", java.util.List.of(rawId))
           .hasMessageNotContaining("PRIVATE_SOURCE_MARKER")
           .hasNoCause();
       assertThat(captured).hasSize(1);

@@ -111,6 +111,7 @@ class CtbClientTest {
                 () -> page.persist(sink, "ctb-revenue", null))
             .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_SCHEMA_MISMATCH")
             .hasMessageContaining(raw.toString())
+            .hasFieldOrPropertyWithValue("retainedRawIds", java.util.List.of(raw))
             .hasNoCause();
       }
     } finally {

@@ -1,7 +1,6 @@
 package com.goldys.platform.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -44,11 +43,20 @@ class WeeklyReportIssuanceApiTest {
             .andExpect(status().isOk())
             .andReturn();
     var session = (MockHttpSession) login.getRequest().getSession(false);
+    var csrfCookie = login.getResponse().getCookie("XSRF-TOKEN");
+    assertThat(csrfCookie).isNotNull();
     String base = "/api/reports/weekly";
+    mvc.perform(
+            post(base + "/drafts")
+                .session(session)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"from\":\"2026-10-26\",\"weeks\":1}"))
+        .andExpect(status().isForbidden());
     var prepared =
         mvc.perform(
                 post(base + "/drafts")
-                    .with(csrf())
+                    .cookie(csrfCookie)
+                    .header("X-XSRF-TOKEN", csrfCookie.getValue())
                     .session(session)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"from\":\"2026-10-26\",\"weeks\":1}"))
@@ -61,7 +69,8 @@ class WeeklyReportIssuanceApiTest {
     var issued =
         mvc.perform(
                 post(base + "/issued")
-                    .with(csrf())
+                    .cookie(csrfCookie)
+                    .header("X-XSRF-TOKEN", csrfCookie.getValue())
                     .session(session)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(body))
@@ -71,7 +80,8 @@ class WeeklyReportIssuanceApiTest {
     String issue = json.readTree(issued.getResponse().getContentAsString()).get("id").asText();
     mvc.perform(
             post(base + "/issued")
-                .with(csrf())
+                .cookie(csrfCookie)
+                .header("X-XSRF-TOKEN", csrfCookie.getValue())
                 .session(session)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body))
@@ -109,7 +119,8 @@ class WeeklyReportIssuanceApiTest {
         .andExpect(status().isForbidden());
     mvc.perform(
             post(base + "/issued")
-                .with(csrf())
+                .cookie(csrfCookie)
+                .header("X-XSRF-TOKEN", csrfCookie.getValue())
                 .session(session)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body))
