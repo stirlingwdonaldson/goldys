@@ -95,6 +95,13 @@ function editorApi(overrides: Partial<Api> = {}): Api {
 }
 
 describe("DashboardEditor", () => {
+  it("explains unsupported comparisons beside the None selection", async () => {
+    render(<DashboardEditor api={editorApi()} dashboardId="d1" />);
+    await screen.findByDisplayValue("Sales dashboard");
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    expect(screen.getByText(/Dashboard comparisons are not supported yet/)).toBeVisible();
+    expect(screen.getByLabelText("Comparison")).toHaveTextContent("None");
+  });
   it("loads the persisted document and saves edits through updateDashboard", async () => {
     const updateDashboard = updateMock();
     render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" />);
@@ -109,6 +116,14 @@ describe("DashboardEditor", () => {
     expect(updateDashboard.mock.calls[0][0]).toBe("d1");
     expect(updateDashboard.mock.calls[0][1]).toMatchObject({ title: "New title" });
     expect(await screen.findByText("Saved.")).toBeInTheDocument();
+  });
+
+  it("shows the explicit comparison failure for an existing saved document", async () => {
+    const notices = ["Dashboard period comparisons are not supported yet. Remove the comparison."];
+    render(<DashboardEditor api={editorApi({ renderDashboard: async () => [
+      { widgetId: "w1", widget: null, deniedResource: null, trust: null, notices },
+    ] })} dashboardId="d1" />);
+    expect(await screen.findByText(notices[0])).toBeVisible();
   });
 
   it("duplicates a widget with a fresh id and the same query/renderType/layout", async () => {

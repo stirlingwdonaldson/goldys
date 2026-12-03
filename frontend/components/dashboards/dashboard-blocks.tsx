@@ -62,7 +62,7 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, patch, move
             : stale(w) ? <div className="rounded-xl border border-dashed p-6"><h3 className="text-sm font-medium">{blockLabel(w)}</h3><p className="mt-2 text-sm text-muted-foreground">Save changes to load this report.</p></div>
             : result?.deniedResource ? <PermissionDenied subject={metricLabel(result.deniedResource)} />
             : result?.widget ? <DataQualifications label={result.widget.title} scope={result.widget.id} notices={result.notices}><WidgetRenderer widget={result.widget} trust={result.trust} /></DataQualifications>
-            : <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">{loading ? "Loading report…" : failed ? "Report unavailable. Retry loading above." : "No report available."}</div>}
+            : <DataQualifications label={blockLabel(w)} scope={w.id} notices={result?.notices}><div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">{loading ? "Loading report…" : failed ? "Report unavailable. Retry loading above." : "No report available."}</div></DataQualifications>}
         </li>;
       })}
     </ol>

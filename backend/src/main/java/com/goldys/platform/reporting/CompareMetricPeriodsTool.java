@@ -77,7 +77,7 @@ public class CompareMetricPeriodsTool extends MetricReportingTool {
   protected List<String> additionalNotices(List<MetricQuery> queries, List<MetricResult> results) {
     BigDecimal delta =
         ComparisonService.deltaPercent(
-            totalOf((TimeSeriesResult) results.get(0)), totalOf((TimeSeriesResult) results.get(1)));
+            totalOf((TimeSeriesResult) results.get(2)), totalOf((TimeSeriesResult) results.get(3)));
     return List.of(
         "vs "
             + queries.get(0).comparison()
@@ -96,7 +96,16 @@ public class CompareMetricPeriodsTool extends MetricReportingTool {
     MetricQuery reference =
         new MetricQuery(
             in.metric(), comparisons.referenceRange(current), in.grain(), Set.of(), null);
-    return List.of(current, reference);
+    return List.of(current, reference, summary(current), summary(reference));
+  }
+
+  @Override
+  protected List<MetricResult> presentationResults(List<MetricResult> results) {
+    return results.subList(0, 2);
+  }
+
+  private static MetricQuery summary(MetricQuery query) {
+    return new MetricQuery(query.metric(), query.range(), TimeGrain.TOTAL, Set.of(), null);
   }
 
   private static MetricQuery currentQuery(CompareMetricPeriodsInput in) {

@@ -341,7 +341,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
               </SelectTrigger>
               <SelectContent>
                 {VISIBILITY_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
+                  <SelectItem key={o.value} value={o.value} disabled>
                     {o.label}
                   </SelectItem>
                 ))}
@@ -384,12 +384,13 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
                 <SelectContent>
                   <SelectItem value={NO_COMPARISON}>None</SelectItem>
                   {COMPARISON_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>
+                    <SelectItem key={o.value} value={o.value} disabled>
                       {o.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-xs text-muted-foreground">Dashboard comparisons are not supported yet. Select None to save. Use Ask Goldy&apos;s to compare periods.</p>
             </div>
 
             <div className="flex flex-col gap-1.5">

@@ -67,6 +67,28 @@ class WidgetRendererTest {
   }
 
   @Test
+  void overlappingMetricsAndRepeatedPeriodsRetainDistinctKeysAndValues() {
+    var results =
+        List.<MetricResult>of(
+            ts(MetricId.SALES_GROSS, new BigDecimal("110")),
+            ts(MetricId.SALES_NET, new BigDecimal("100")),
+            ts(MetricId.SALES_GROSS, null));
+    var chart = (TimeSeriesWidgetSpec) renderer.render("w", "time-series", results);
+    assertThat(chart.series()).extracting(Series::key).doesNotHaveDuplicates();
+    assertThat(chart.series()).extracting(Series::label).doesNotHaveDuplicates();
+    assertThat(chart.series())
+        .extracting(s -> s.points().getFirst().y())
+        .containsExactly(new BigDecimal("110"), new BigDecimal("100"), null);
+    var table = (TableWidgetSpec) renderer.render("w", "table", results);
+    assertThat(table.columns()).extracting(Column::key).doesNotHaveDuplicates();
+    assertThat(table.rows().getFirst())
+        .hasSize(3)
+        .containsValue(new BigDecimal("110"))
+        .containsValue(new BigDecimal("100"))
+        .containsValue(null);
+  }
+
+  @Test
   void rejectsUnsupportedRenderType() {
     assertThatThrownBy(
             () ->

@@ -31,11 +31,17 @@ public abstract class MetricReportingTool implements ReportingTool {
     List<String> notices = new ArrayList<>();
     results.forEach(result -> notices.addAll(result.notices()));
     notices.addAll(additionalNotices(queries, results));
+    var displayed = presentationResults(results);
     return new ToolResult(
-        renderer.render(UUID.randomUUID().toString(), renderType(results), results),
+        renderer.render(UUID.randomUUID().toString(), renderType(displayed), displayed),
         notices,
         results.stream().map(MetricResult::provenance).toList(),
         relatedMetrics(results));
+  }
+
+  /** Summary reads retain notices and provenance but need not become chart series. */
+  protected List<MetricResult> presentationResults(List<MetricResult> results) {
+    return results;
   }
 
   protected abstract String renderType(List<MetricResult> results);

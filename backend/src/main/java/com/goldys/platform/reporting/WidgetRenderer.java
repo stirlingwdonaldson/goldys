@@ -171,9 +171,32 @@ public class WidgetRenderer {
   }
 
   private List<Series> compositeSeries(List<MetricResult> results) {
-    return results.stream()
-        .map(r -> (TimeSeriesResult) r)
-        .flatMap(ts -> seriesOf(ts).stream())
+    return IntStream.range(0, results.size())
+        .boxed()
+        .flatMap(
+            index -> {
+              var ts = (TimeSeriesResult) results.get(index);
+              var range = ts.provenance().range();
+              return IntStream.range(0, ts.series().size())
+                  .mapToObj(
+                      seriesIndex -> {
+                        var series = ts.series().get(seriesIndex);
+                        return new Series(
+                            resultKey(index, ts) + ":series:" + seriesIndex,
+                            seriesLabel(ts, series)
+                                + " · "
+                                + range.from()
+                                + " – "
+                                + range.to()
+                                + (results.stream().filter(r -> r.metric() == ts.metric()).count()
+                                        > 1
+                                    ? " (" + (index == 0 ? "current" : "reference " + index) + ")"
+                                    : ""),
+                            series.points().stream()
+                                .map(p -> new Point(p.bucketStart().toString(), p.value()))
+                                .toList());
+                      });
+            })
         .toList();
   }
 
@@ -183,17 +206,39 @@ public class WidgetRenderer {
   }
 
   private List<Column> columnsOf(List<MetricResult> results) {
-    return results.stream()
-        .map(
-            r ->
-                new Column(
-                    r.metric().value(), catalog.definition(r.metric()).name(), unitFormat(r)))
+    return IntStream.range(0, results.size())
+        .mapToObj(
+            index -> {
+              var result = results.get(index);
+              return new Column(
+                  columnKey(index, results),
+                  label(result)
+                      + " · "
+                      + result.provenance().range().from()
+                      + " – "
+                      + result.provenance().range().to(),
+                  unitFormat(result));
+            })
         .toList();
+  }
+
+  private String columnKey(int index, List<MetricResult> results) {
+    var result = results.get(index);
+    return results.stream().filter(r -> r.metric() == result.metric()).count() == 1
+        ? result.metric().value()
+        : resultKey(index, result);
+  }
+
+  private String resultKey(int index, MetricResult result) {
+    return "result:" + index + ":" + result.metric().name();
   }
 
   private List<Map<String, Object>> rowsOf(List<MetricResult> results) {
     Map<String, Object> row = new LinkedHashMap<>();
-    for (MetricResult r : results) row.put(r.metric().value(), total((TimeSeriesResult) r));
+    for (int i = 0; i < results.size(); i++) {
+      var result = results.get(i);
+      row.put(columnKey(i, results), total((TimeSeriesResult) result));
+    }
     return List.of(row);
   }
 

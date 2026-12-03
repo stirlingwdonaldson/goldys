@@ -116,6 +116,19 @@ class DashboardVersioningTest {
     assertThat(sharing.roles()).containsExactly(boh);
   }
 
+  @Test
+  void restoresLegacyComparisonConfigurationWithVisibleUnsupportedOutcome() {
+    var d = service.create(OWNER, "a@b.com", inputWithTitle("Legacy"));
+    jdbc.update(
+        "update saved_dashboard_revision set document = jsonb_set(document, '{document,filters,comparison}', '\"PREVIOUS_WEEK\"'::jsonb) where dashboard_id = ?",
+        d.id());
+    var restored = service.restore(OWNER, "a@b.com", d.id(), 1);
+    assertThat(restored.filters().comparison()).isEqualTo(Comparison.PREVIOUS_WEEK);
+    var rendered = service.render(OWNER, "a@b.com", d.id()).getFirst();
+    assertThat(rendered.widget()).isNull();
+    assertThat(rendered.notices()).anyMatch(n -> n.contains("comparisons are not supported"));
+  }
+
   private static SavedDashboardApplicationService.DashboardInput inputWithTitle(String title) {
     return inputWithTitle(title, Visibility.PRIVATE);
   }
@@ -126,7 +139,7 @@ class DashboardVersioningTest {
         title,
         "daily sales",
         "grid",
-        new DashboardFilters(FILTER_RANGE, Comparison.PREVIOUS_WEEK, Set.of()),
+        new DashboardFilters(FILTER_RANGE, null, Set.of()),
         visibility,
         List.of(
             new SavedWidget(

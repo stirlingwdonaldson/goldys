@@ -59,11 +59,13 @@ class CompareMetricPeriodsToolTest {
     MetricQueryService metrics = mock(MetricQueryService.class);
     when(metrics.query(any()))
         .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_8, JAN_14, point(JAN_8, "1100.00")))
+        .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_1, JAN_7, point(JAN_1, "1000.00")))
+        .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_8, JAN_14, point(JAN_8, "1100.00")))
         .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_1, JAN_7, point(JAN_1, "1000.00")));
 
     ToolResult result = tool(metrics).execute(input(Comparison.PREVIOUS_WEEK), OWNER);
 
-    assertThat(result.provenance()).hasSize(2);
+    assertThat(result.provenance()).hasSize(4);
     assertThat(result.provenance().get(0).range().from()).isEqualTo(JAN_8);
     assertThat(result.provenance().get(0).range().to()).isEqualTo(JAN_14);
     assertThat(result.provenance().get(1).range().from()).isEqualTo(JAN_1);
@@ -81,6 +83,21 @@ class CompareMetricPeriodsToolTest {
     var friday = monday.plusDays(4);
     MetricQueryService metrics = mock(MetricQueryService.class);
     when(metrics.query(any()))
+        .thenReturn(
+            tsResult(
+                MetricId.SALES_GROSS,
+                monday,
+                friday,
+                point(monday, "1100"),
+                point(monday.plusDays(2), "0"),
+                point(friday, "1500")))
+        .thenReturn(
+            tsResult(
+                MetricId.SALES_GROSS,
+                monday.minusWeeks(1),
+                friday.minusWeeks(1),
+                point(monday.minusWeeks(1), "1000"),
+                point(friday.minusWeeks(1), "1200")))
         .thenReturn(
             tsResult(
                 MetricId.SALES_GROSS,
@@ -126,6 +143,8 @@ class CompareMetricPeriodsToolTest {
     MetricQueryService metrics = mock(MetricQueryService.class);
     when(metrics.query(any()))
         .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_8, JAN_14.plusDays(1), point(JAN_8, "10")))
+        .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_1, JAN_7.plusDays(1), point(JAN_1, "20")))
+        .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_8, JAN_14.plusDays(1), point(JAN_8, "10")))
         .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_1, JAN_7.plusDays(1), point(JAN_1, "20")));
     var result =
         tool(metrics)
@@ -159,6 +178,18 @@ class CompareMetricPeriodsToolTest {
                 reference.metric(),
                 reference.series(),
                 List.of("Reference period has missing observations"),
+                reference.provenance()))
+        .thenReturn(
+            new TimeSeriesResult(
+                current.metric(),
+                current.series(),
+                List.of("Current period coverage unverified"),
+                current.provenance()))
+        .thenReturn(
+            new TimeSeriesResult(
+                reference.metric(),
+                reference.series(),
+                List.of("Reference period has missing observations"),
                 reference.provenance()));
 
     ToolResult result = tool(metrics).execute(input(Comparison.PREVIOUS_WEEK), OWNER);
@@ -175,6 +206,8 @@ class CompareMetricPeriodsToolTest {
     MetricQueryService metrics = mock(MetricQueryService.class);
     when(metrics.query(any()))
         .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_8, JAN_14, point(JAN_8, "1100.00")))
+        .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_1, JAN_7, point(JAN_1, "0.00")))
+        .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_8, JAN_14, point(JAN_8, "1100.00")))
         .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_1, JAN_7, point(JAN_1, "0.00")));
 
     ToolResult result = tool(metrics).execute(input(Comparison.PREVIOUS_WEEK), OWNER);
@@ -188,12 +221,51 @@ class CompareMetricPeriodsToolTest {
     MetricQueryService metrics = mock(MetricQueryService.class);
     when(metrics.query(any()))
         .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_8, JAN_14, point(JAN_8, null)))
+        .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_1, JAN_7, point(JAN_1, "1000.00")))
+        .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_8, JAN_14, point(JAN_8, null)))
         .thenReturn(tsResult(MetricId.SALES_GROSS, JAN_1, JAN_7, point(JAN_1, "1000.00")));
 
     ToolResult result = tool(metrics).execute(input(Comparison.PREVIOUS_WEEK), OWNER);
 
     assertThat(result.notices()).anyMatch(n -> n.contains("vs"));
     assertThat(result.notices()).noneMatch(n -> n.contains("%"));
+  }
+
+  @Test
+  void deltaUsesSemanticPeriodTotalsRatherThanAddingDailyRatios() {
+    MetricQueryService metrics = mock(MetricQueryService.class);
+    when(metrics.query(any()))
+        .thenAnswer(
+            inv -> {
+              MetricQuery q = inv.getArgument(0);
+              boolean current = q.range().from().equals(JAN_8);
+              if (q.grain() == TimeGrain.TOTAL) {
+                return tsResult(
+                    q.metric(),
+                    q.range().from(),
+                    q.range().to(),
+                    point(q.range().from(), current ? "20" : "10"));
+              }
+              return tsResult(
+                  q.metric(),
+                  q.range().from(),
+                  q.range().to(),
+                  point(q.range().from(), "90"),
+                  point(q.range().from().plusDays(1), null),
+                  point(q.range().from().plusDays(2), "10"));
+            });
+    var result =
+        tool(metrics)
+            .execute(
+                new CompareMetricPeriodsInput(
+                    MetricId.SALES_AVERAGE_SPEND_PER_COVER,
+                    JAN_8,
+                    JAN_14,
+                    Comparison.PREVIOUS_WEEK,
+                    TimeGrain.DAY),
+                OWNER);
+    assertThat(result.notices()).contains("vs PREVIOUS_WEEK: 100.0%");
+    assertThat(((TimeSeriesWidgetSpec) result.widget()).series()).hasSize(2);
   }
 
   @Test
@@ -242,7 +314,9 @@ class CompareMetricPeriodsToolTest {
 
     List<MetricQuery> queries = tool.toMetricQueries(input(Comparison.PREVIOUS_WEEK));
 
-    assertThat(queries).hasSize(2);
+    assertThat(queries).hasSize(4);
+    assertThat(queries.subList(2, 4))
+        .allMatch(q -> q.grain() == TimeGrain.TOTAL && q.comparison() == null);
     assertThat(queries.get(1).range()).isEqualTo(new TimeRange(JAN_1, JAN_7, Calendar.CALENDAR));
     assertThat(queries.get(1).comparison()).isNull();
     MetricQuery q = queries.get(0);
