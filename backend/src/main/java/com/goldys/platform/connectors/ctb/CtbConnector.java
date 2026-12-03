@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -186,6 +187,7 @@ public class CtbConnector implements SourceConnector {
     int total = -1;
     int received = 0;
     UUID lastRaw = null;
+    var revenueIds = new HashSet<Long>();
     Map<LocalDate, Totals> byDate = new LinkedHashMap<>();
     Map<LocalDate, UUID> rawByDate = new LinkedHashMap<>();
 
@@ -209,6 +211,7 @@ public class CtbConnector implements SourceConnector {
       received += revenues.size();
       lastRaw = rawId;
       for (CtbRevenue revenue : revenues) {
+        if (!revenueIds.add(revenue.revenueId())) throw incompleteRevenue(rawId);
         if (since != null && revenue.revenueDate().isBefore(since)) {
           continue;
         }

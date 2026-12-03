@@ -58,7 +58,8 @@ The revenue pull checks stable totals and exact expected delivered rows on every
 before applying its watermark filter. Its parser emits one output for every data-array
 entry or fails the page; no source rows are silently skipped. No daily totals publish
 until the complete advertised population is received. Empty arrays with positive totals,
-short/overfull pages, changing totals and cap exhaustion fail with `CONNECTOR_TRUNCATED`
+short/overfull pages, changing totals, repeated `revenueId` values within/across pages
+and cap exhaustion fail with `CONNECTOR_TRUNCATED`
 and the exact retained page UUID. Independent datasets still continue; only explicit
 zero-population emptiness is successful.
 

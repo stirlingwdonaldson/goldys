@@ -72,6 +72,7 @@ from `backend/`; it preserves the repository's full test task while limiting hos
 | Reporting focused gate | 365 tests; zero failures/errors/skips; Spotless passed | `/tmp/goldys-reporting-focused.log`, `/tmp/goldys-reporting-results-365/` |
 | Final reporting dimension follow-up | 57 tests; zero failures/errors/skips; Spotless passed | `/tmp/goldys-reporting-final-dimensions.log`, `/tmp/goldys-reporting-results-final-57/` |
 | Integrated full backend gate | 2,461 tests across 469 suites: 2,453 passed, 8 skipped, zero failures/errors; Spotless passed; 9m 42s | `/tmp/goldys-database-integrated-test.log`, `/tmp/goldys-database-integrated-results/summary.json` |
+| Release follow-up full backend gate | 2,464 tests across 469 suites: 2,456 passed, 8 skipped, zero failures/errors; Spotless passed; 8m 50s | `/tmp/goldys-database-release-final-test.log`, `/tmp/goldys-database-release-final-results/summary.json` |
 | Integrated documentation/comment checks | Passed: 1,012 local links, 19 source hashes, 217 dispositions, 19 skills, 32 installed hashes; comment ratchet passed (344 grandfathered tokens); diff whitespace clean | `python3 ops/agents/check.py`, `python3 ops/agents/comments.py`, `git diff --check` |
 
 Earlier attempts exposed an incomplete synthetic payment fixture, obsolete assertions
@@ -109,6 +110,14 @@ classification threshold/tax/unresolved policy independently of the shared helpe
 The delivered test checks SQL/Java parity; the policy extraction itself is unchanged.
 Reviewers inspected code/tests without editing or executing suites; execution belongs
 to the implementation/root sessions. Reviews do not authorize operations or publication.
+
+The subsequent release review found that overlapping revenue pages could satisfy row
+counts while repeating revenue identities. A pull-wide identity check now rejects
+duplicates before watermark filtering or publication. Three regressions cover within-page,
+cross-page and pre-watermark duplicates; successful population fixtures use unique IDs.
+The reviewer independently approved the correction, and the full release gate above
+passed. The same eight environment-gated tests remained skipped. Agent-guidance (13),
+release-preflight (6), and Pi deployment-contract (18) tests also passed.
 
 ## Migration, locking and operational handoff
 
