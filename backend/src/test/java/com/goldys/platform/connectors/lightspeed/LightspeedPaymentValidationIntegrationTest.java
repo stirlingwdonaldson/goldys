@@ -88,6 +88,28 @@ class LightspeedPaymentValidationIntegrationTest {
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class)).isZero();
   }
 
+  @Test
+  void historicalReplayAndRetryPreserveCorrectionAndVersionHistory() throws Exception {
+    String header =
+        "Payment Data Created Date,Payments Sale Number,Payment Data Amount,Payment Data Reconciled\n";
+    byte[] a = envelope(header + "2026-11-11,replay-test,100,Reconciled\n");
+    byte[] b = envelope(header + "2026-11-11,replay-test,200,Reconciled\n");
+    service.ingest(a);
+    UUID oldRaw = latestRaw();
+    service.ingest(b);
+    for (int attempt = 0; attempt < 2; attempt++) {
+      assertThatThrownBy(() -> service.backfill(new RawLedgerQuery.RawPayload(oldRaw, a)))
+          .hasFieldOrPropertyWithValue("failureType", "PAYMENT_REPLAY_WITHHELD");
+      assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+          .isEqualTo(2);
+      assertThat(
+              jdbc.queryForObject(
+                  "select amount from canonical_payment where superseded_at is null",
+                  BigDecimal.class))
+          .isEqualByComparingTo("200");
+    }
+  }
+
   private byte[] envelope(String csv) throws Exception {
     return new ObjectMapper().writeValueAsBytes(Map.of("attachment", Map.of("data", csv)));
   }

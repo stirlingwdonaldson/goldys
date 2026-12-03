@@ -128,25 +128,13 @@ class LightspeedPaymentIngestServiceTest {
   }
 
   @Test
-  void backfillReParsesWithoutRePersisting() {
-    UUID rawId = UUID.randomUUID();
-    when(parser.parse(any())).thenReturn(List.of(payment()));
-
-    service().backfill(new RawLedgerQuery.RawPayload(rawId, body()));
-
-    verify(ingestion, never())
-        .ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any());
-    verify(canonical).record(any(PaymentInput.class));
-  }
-
-  @Test
-  void backfillSkipsAnUnparseablePayload() {
-    UUID rawId = UUID.randomUUID();
-    when(parser.parse(any())).thenThrow(new RuntimeException("truncated source payload"));
-
-    service().backfill(new RawLedgerQuery.RawPayload(rawId, body()));
-
-    verify(canonical, never()).record(any());
+  void backfillFailsClosedBeforeParsingOrWritingIncludingRetry() {
+    var payload = new RawLedgerQuery.RawPayload(UUID.randomUUID(), body());
+    for (int attempt = 0; attempt < 2; attempt++) {
+      assertThatThrownBy(() -> service().backfill(payload))
+          .hasFieldOrPropertyWithValue("failureType", "PAYMENT_REPLAY_WITHHELD");
+    }
+    org.mockito.Mockito.verifyNoInteractions(ingestion, canonical, parser);
   }
 
   @Test
@@ -157,7 +145,6 @@ class LightspeedPaymentIngestServiceTest {
     when(parser.parse(any())).thenReturn(List.of(payment(), payment()));
     assertThatThrownBy(() -> service().ingest(body()))
         .hasFieldOrPropertyWithValue("failureType", "UNSAFE_PAYMENT_GRAIN");
-    service().backfill(new RawLedgerQuery.RawPayload(rawId, body()));
     verify(canonical, never()).record(any());
   }
 }
