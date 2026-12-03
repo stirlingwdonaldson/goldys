@@ -42,6 +42,9 @@ class CanonicalDeletedSaleService {
       if (existing.sameFact(input)) {
         return existing;
       }
+      if (!existing.tradingDate().equals(input.tradingDate())) {
+        publisher.publishEvent(new DeletedSaleRecorded(existing.tradingDate()));
+      }
       existing.supersede(recordedAt);
       repository.saveAndFlush(existing);
     }

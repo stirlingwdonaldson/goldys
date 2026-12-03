@@ -114,7 +114,7 @@ public class CtbProductDetailRecovery {
     if (!parser.isSaleItemEnvelope(bytes) || !parser.isCompleteReport(bytes))
       throw new IllegalArgumentException("Expected a complete single-page sale-item report");
     LocalDate day = tradingDate(ref);
-    var rows = parser.parse(bytes);
+    var rows = CtbEvidenceParsing.parse(ref.id(), () -> parser.parse(bytes));
     if (rows.isEmpty() || rows.size() > 1000)
       throw new IllegalArgumentException("Report row limit exceeded");
     var batch = new CtbProductSalesBatch(day);

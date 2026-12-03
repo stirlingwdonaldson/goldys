@@ -1,6 +1,7 @@
 package com.goldys.platform.reporting;
 
 import com.goldys.platform.auth.UserRole;
+import com.goldys.platform.semantic.catalog.MetricExecutionLimits;
 import com.goldys.platform.semantic.catalog.MetricId;
 import com.goldys.platform.semantic.catalog.MetricQuery;
 import com.goldys.platform.semantic.catalog.MetricQueryService;
@@ -27,6 +28,7 @@ public abstract class MetricReportingTool implements ReportingTool {
   }
 
   final ToolResult executePrepared(List<MetricQuery> queries) {
+    MetricExecutionLimits.validateBatch(queries);
     List<MetricResult> results = queries.stream().map(metrics::query).toList();
     List<String> notices = new ArrayList<>();
     results.forEach(result -> notices.addAll(result.notices()));

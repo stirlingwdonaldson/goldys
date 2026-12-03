@@ -115,80 +115,105 @@ public class CtbDetailBackfillConnector implements SourceConnector {
   }
 
   private List<Integer> stocktakeIds(IngestionSink sink) {
-    List<Integer> ids = new ArrayList<>();
-    int start = 0;
-    int pages = 0;
-    int total = -1;
-    while (pages < MAX_PAGES) {
-      CtbClient.CtbPage page = client.searchStocktakes(start, HEADER_PAGE_SIZE);
-      page.persist(sink, "ctb-stocktakes", null);
-      ids.addAll(readIds(page.bytes(), "stocktakeId"));
-      total = page.totalCount();
-      pages++;
-      if (start + HEADER_PAGE_SIZE >= total) {
-        break;
-      }
-      start += HEADER_PAGE_SIZE;
-    }
-    return ids;
+    return pages(
+        sink, "ctb-stocktakes", null, HEADER_PAGE_SIZE, client::searchStocktakes, "stocktakeId");
   }
 
   private List<Integer> wastageIds(IngestionSink sink) {
-    List<Integer> ids = new ArrayList<>();
-    int start = 0;
-    int pages = 0;
-    int total = -1;
-    while (pages < MAX_PAGES) {
-      CtbClient.CtbPage page = client.searchWastageRecords(start, HEADER_PAGE_SIZE);
-      page.persist(sink, "ctb-wastage", null);
-      ids.addAll(readIds(page.bytes(), "wastageRecordId"));
-      total = page.totalCount();
-      pages++;
-      if (start + HEADER_PAGE_SIZE >= total) {
-        break;
-      }
-      start += HEADER_PAGE_SIZE;
-    }
-    return ids;
+    return pages(
+        sink,
+        "ctb-wastage",
+        null,
+        HEADER_PAGE_SIZE,
+        client::searchWastageRecords,
+        "wastageRecordId");
   }
 
   private List<Integer> recipeIds(IngestionSink sink) {
     var page = client.getAllRecipes();
-    page.persist(sink, "ctb-recipes", null);
-    return readIds(page.bytes(), "recipeId");
+    var raw = page.persist(sink, "ctb-recipes", null);
+    return ids(page.bytes(), "recipeId", raw);
   }
 
-  private void pullStocktakeDetail(int stocktakeId, IngestionSink sink) {
-    int start = 0;
-    int pages = 0;
-    int total = -1;
-    while (pages < MAX_PAGES) {
-      CtbClient.CtbPage page = client.getStocktakeDetail(stocktakeId, start, DETAIL_PAGE_SIZE);
-      page.persist(sink, "ctb-stocktake-detail", "stocktake:" + stocktakeId);
-      total = page.totalCount();
-      pages++;
-      if (start + DETAIL_PAGE_SIZE >= total) {
-        break;
+  private void pullStocktakeDetail(int id, IngestionSink sink) {
+    pages(
+        sink,
+        "ctb-stocktake-detail",
+        "stocktake:" + id,
+        DETAIL_PAGE_SIZE,
+        (start, size) -> client.getStocktakeDetail(id, start, size),
+        null);
+  }
+
+  private void pullWastageDetail(int id, IngestionSink sink) {
+    pages(
+        sink,
+        "ctb-wastage-detail",
+        "wastage:" + id,
+        DETAIL_PAGE_SIZE,
+        (start, size) -> client.getWastageRecordDetail(id, start, size),
+        null);
+  }
+
+  private static List<Integer> pages(
+      IngestionSink sink,
+      String fetcher,
+      String ref,
+      int size,
+      java.util.function.BiFunction<Integer, Integer, CtbClient.CtbPage> fetch,
+      String idField) {
+    List<Integer> ids = new ArrayList<>();
+    int expected = -1;
+    int received = 0;
+    java.util.UUID raw = null;
+    for (int index = 0; index < MAX_PAGES; index++) {
+      var page = fetch.apply(index * size, size);
+      raw = page.persist(sink, fetcher, ref);
+      JsonNode data = rows(page.bytes(), raw);
+      int total = page.totalCount();
+      if (total < 0
+          || (expected >= 0 && total != expected)
+          || data.size() != Math.min(size, total - received)) throw truncated(raw);
+      expected = total;
+      received += data.size();
+      if (idField != null) {
+        ids.addAll(ids(page.bytes(), idField, raw));
+        if (new java.util.HashSet<>(ids).size() != ids.size()) throw truncated(raw);
       }
-      start += DETAIL_PAGE_SIZE;
+      if (received == total) return ids;
+    }
+    throw truncated(raw);
+  }
+
+  private static ConnectorFetchException truncated(java.util.UUID raw) {
+    return new ConnectorFetchException(
+        "CONNECTOR_TRUNCATED",
+        "CTB backfill page population changed or is incomplete; raw record " + raw);
+  }
+
+  private static JsonNode rows(byte[] bytes, java.util.UUID raw) {
+    try {
+      JsonNode root = MAPPER.readTree(bytes);
+      JsonNode data = root == null ? null : root.get("data");
+      if (data == null || !data.isArray()) throw new IllegalArgumentException();
+      return data;
+    } catch (IOException | RuntimeException failure) {
+      throw new ConnectorFetchException(
+          "CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB backfill data; raw record " + raw);
     }
   }
 
-  private void pullWastageDetail(int wastageRecordId, IngestionSink sink) {
-    int start = 0;
-    int pages = 0;
-    int total = -1;
-    while (pages < MAX_PAGES) {
-      CtbClient.CtbPage page =
-          client.getWastageRecordDetail(wastageRecordId, start, DETAIL_PAGE_SIZE);
-      page.persist(sink, "ctb-wastage-detail", "wastage:" + wastageRecordId);
-      total = page.totalCount();
-      pages++;
-      if (start + DETAIL_PAGE_SIZE >= total) {
-        break;
-      }
-      start += DETAIL_PAGE_SIZE;
+  private static List<Integer> ids(byte[] bytes, String field, java.util.UUID raw) {
+    List<Integer> ids = new ArrayList<>();
+    for (JsonNode row : rows(bytes, raw)) {
+      JsonNode id = row.get(field);
+      if (id == null || !id.isIntegralNumber() || !id.canConvertToInt() || id.intValue() <= 0)
+        throw new ConnectorFetchException(
+            "CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB backfill identity; raw record " + raw);
+      ids.add(id.intValue());
     }
+    if (new java.util.HashSet<>(ids).size() != ids.size()) throw truncated(raw);
+    return ids;
   }
 
   private void pullRecipeIngredients(int recipeId, IngestionSink sink) {
@@ -201,21 +226,6 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     client
         .getSelectedRecipeFullRecords(jsonArray(recipeIds))
         .persist(sink, "ctb-recipe-cost", null);
-  }
-
-  private static List<Integer> readIds(byte[] json, String field) {
-    try {
-      JsonNode data = MAPPER.readTree(json).path("data");
-      List<Integer> ids = new ArrayList<>();
-      if (data.isArray()) {
-        for (JsonNode item : data) {
-          ids.add(item.path(field).asInt());
-        }
-      }
-      return ids;
-    } catch (IOException e) {
-      throw new ConnectorFetchException("CONNECTOR_SCHEMA_MISMATCH", "Non-JSON CTB response", e);
-    }
   }
 
   private static String jsonArray(List<Integer> ids) {

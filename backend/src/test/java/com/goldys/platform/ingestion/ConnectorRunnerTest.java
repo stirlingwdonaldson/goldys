@@ -79,6 +79,70 @@ class ConnectorRunnerTest {
         .containsExactly("TANDA_MAPPING_PENDING");
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"date", "integer", "json"})
+  void stocktakeParserFailuresRetainBytesAndSanitizeDurableStackAndLogs(String kind) {
+    String json =
+        switch (kind) {
+          case "date" ->
+              "{\"data\":[{\"stocktakeId\":1,\"stocktakeDate\":\"PRIVATE_SOURCE_MARKER\"}]}";
+          case "integer" ->
+              "{\"data\":[{\"stocktakeId\":\"PRIVATE_SOURCE_MARKER\",\"stocktakeDate\":\"2026-11-11\"}]}";
+          default -> "{PRIVATE_SOURCE_MARKER";
+        };
+    byte[] bytes = json.getBytes(UTF_8);
+    var logger =
+        (ch.qos.logback.classic.Logger)
+            org.slf4j.LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+    var logs =
+        new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+    logs.start();
+    logger.addAppender(logs);
+    try {
+      UUID runId =
+          runner.run(
+              fixture(
+                  sink -> {
+                    UUID raw =
+                        sink.accept(
+                            new FetchedPayload(
+                                FetchMethod.API,
+                                "application/json",
+                                bytes,
+                                "UTF-8",
+                                "ctb-stocktakes",
+                                null));
+                    new com.goldys.platform.connectors.ctb.CtbStocktakeParser()
+                        .parseStocktakes(bytes, raw);
+                  }),
+              null);
+      assertThat(awaitTerminal(runId)).isEqualTo(IngestionStatus.PARTIAL);
+      var retained = rawRecords.findByIngestionRunId(runId).getFirst();
+      assertThat(retained.payloadBytes()).containsExactly(bytes);
+      assertThat(failures.findByIngestionRunIdOrderByOccurredAtAsc(runId))
+          .singleElement()
+          .satisfies(
+              failure -> {
+                assertThat(failure.detail())
+                    .contains(retained.id().toString())
+                    .doesNotContain("PRIVATE_SOURCE_MARKER");
+                assertThat(failure.stackTrace())
+                    .contains(retained.id().toString())
+                    .doesNotContain("PRIVATE_SOURCE_MARKER", "Caused by:");
+              });
+      for (var event : logs.list) {
+        assertThat(event.getFormattedMessage()).doesNotContain("PRIVATE_SOURCE_MARKER");
+        if (event.getThrowableProxy() != null)
+          assertThat(
+                  ch.qos.logback.classic.spi.ThrowableProxyUtil.asString(event.getThrowableProxy()))
+              .doesNotContain("PRIVATE_SOURCE_MARKER");
+      }
+    } finally {
+      logger.detachAppender(logs);
+      logs.stop();
+    }
+  }
+
   private static FetchedPayload page(String html) {
     return new FetchedPayload(
         FetchMethod.SCRAPE, "text/html", html.getBytes(UTF_8), "UTF-8", "fixture", null);

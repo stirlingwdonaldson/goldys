@@ -38,6 +38,10 @@ class TrustServiceIntegrationTest {
   private static final String LIGHTSPEED = "LIGHTSPEED";
   private static final String CTB = "CTB";
 
+  @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+  com.goldys.platform.reconciliation.ResolutionStateServiceImpl resolution;
+
+  @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalDailySalesIngest ingest;
   @Autowired DailySalesOverrideService overrides;
@@ -233,6 +237,52 @@ class TrustServiceIntegrationTest {
     assertThat(provenance.resolution().source()).isEqualTo(LIGHTSPEED);
     assertThat(provenance.resolution().reason()).isEqualTo("CTB export missing late transactions");
     assertThat(provenance.resolution().actor()).isEqualTo("alice@example.com");
+  }
+
+  @Test
+  void provenanceRetainsOneSnapshotAcrossInterveningProjectionCommit() throws Exception {
+    LocalDate date = LocalDate.of(2026, 2, 20);
+    record(LIGHTSPEED, date, "100.00");
+    record(CTB, date, "100.01");
+    rules.save(
+        OWNER,
+        "test@example.com",
+        new ResolutionRuleService.RuleInput(
+            "daily_sales", "daily_sales", "priority", null, List.of(CTB), new BigDecimal("0.01")));
+    var once = new java.util.concurrent.atomic.AtomicBoolean(true);
+    try (var worker = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+      org.mockito.Mockito.doAnswer(
+              invocation -> {
+                Object old = invocation.callRealMethod();
+                if (once.getAndSet(false)) {
+                  worker
+                      .submit(
+                          () ->
+                              jdbc.update(
+                                  "update resolved_daily_sales set total_sales=200, authoritative_source='LIGHTSPEED', applied_tolerance=.02 where trading_date=?",
+                                  date))
+                      .get(10, java.util.concurrent.TimeUnit.SECONDS);
+                }
+                return old;
+              })
+          .when(resolution)
+          .states(METRIC, date, date);
+      var outer =
+          new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+      outer.setIsolationLevel(
+          org.springframework.transaction.TransactionDefinition.ISOLATION_READ_COMMITTED);
+      var before = outer.execute(status -> trust.provenanceFor(METRIC, date));
+      assertThat(before.resolvedValue()).isEqualByComparingTo("100.01");
+      assertThat(before.resolution().source()).isEqualTo(CTB);
+      assertThat(before.resolution().reason()).contains("tolerance 0.01");
+      assertThat(before.trust().authoritativeSource()).isEqualTo(CTB);
+      assertThat(before.trust().state()).isEqualTo(TrustState.RESOLVED_BY_RULE);
+      var after = trust.provenanceFor(METRIC, date);
+      assertThat(after.resolvedValue()).isEqualByComparingTo("200");
+      assertThat(after.resolution().source()).isEqualTo(LIGHTSPEED);
+      assertThat(after.resolution().reason()).contains("tolerance 0.02");
+      assertThat(after.trust().authoritativeSource()).isEqualTo(LIGHTSPEED);
+    }
   }
 
   private UUID record(String source, LocalDate date, String total) {

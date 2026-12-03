@@ -6,6 +6,7 @@ import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.metrics.OperationalMetrics;
 import com.goldys.platform.semantic.catalog.MetricCatalog;
+import com.goldys.platform.semantic.catalog.MetricExecutionLimits;
 import com.goldys.platform.semantic.catalog.MetricQuery;
 import io.micrometer.core.instrument.Timer;
 import java.util.List;
@@ -41,6 +42,10 @@ public class ToolDispatcher {
       for (String resource : catalog.requiredPermissions(metric)) {
         permissions.require(role, new ResourceKey(resource), PermissionAction.READ);
       }
+    }
+    if (!queries.isEmpty()) {
+      MetricExecutionLimits.validateBatch(queries);
+      queries.forEach(catalog::validateQuery);
     }
     Timer.Sample sample = metrics.start();
     try {

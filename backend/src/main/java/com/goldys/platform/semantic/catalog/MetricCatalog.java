@@ -486,6 +486,7 @@ public class MetricCatalog {
   }
 
   public void validateQuery(MetricQuery query) {
+    MetricExecutionLimits.validateRange(query.range());
     MetricDefinition definition = definition(query.metric());
     if (!definition.allowedGrains().contains(query.grain())) {
       throw new IllegalArgumentException(
@@ -494,6 +495,14 @@ public class MetricCatalog {
     if (!definition.validDimensions().containsAll(query.dimensions())) {
       throw new IllegalArgumentException(
           "dimensions " + query.dimensions() + " are not allowed for " + query.metric().value());
+    }
+  }
+
+  public void validatePresentation(MetricId metric, String renderType) {
+    if (("stat".equals(renderType) || "table".equals(renderType))
+        && !definition(metric).allowedGrains().contains(TimeGrain.TOTAL)) {
+      throw new IllegalArgumentException(
+          "Summary unavailable: " + metric.value() + " has no supported TOTAL aggregation");
     }
   }
 

@@ -143,7 +143,7 @@ class ProductMetricExecutorTest {
   void sumsProductAmountAcrossProductsForADay() {
     ProductMetricsQuery q = mock(ProductMetricsQuery.class);
     LocalDate d = LocalDate.of(2026, 9, 13);
-    when(q.productSales(d, d))
+    when(q.dailyTotals(d, d))
         .thenReturn(
             List.of(
                 new ProductSalesMetric(
@@ -170,7 +170,7 @@ class ProductMetricExecutorTest {
   void flagsADayMissingWhenAnyProductIsUnresolved() {
     ProductMetricsQuery q = mock(ProductMetricsQuery.class);
     LocalDate d = LocalDate.of(2026, 9, 13);
-    when(q.productSales(d, d))
+    when(q.dailyTotals(d, d))
         .thenReturn(
             List.of(
                 new ProductSalesMetric(

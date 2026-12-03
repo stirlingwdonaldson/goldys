@@ -29,6 +29,38 @@ class WidgetRendererTest {
   }
 
   @Test
+  void stockSnapshotsCannotBeAddedByStatOrTablePresentation() {
+    var day = LocalDate.of(2026, 9, 13);
+    var snapshot = ts(MetricId.INVENTORY_STOCK_ON_HAND, BigDecimal.TEN);
+    var result =
+        new TimeSeriesResult(
+            snapshot.metric(),
+            List.of(
+                new MetricSeries(
+                    null,
+                    List.of(
+                        new MetricPoint(day, BigDecimal.TEN),
+                        new MetricPoint(day.plusDays(1), BigDecimal.TEN)))),
+            List.of(),
+            snapshot.provenance());
+    for (String type : List.of("stat", "table")) {
+      assertThatThrownBy(() -> renderer.render("stock", type, List.of(result)))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("no supported TOTAL");
+      assertThatThrownBy(
+              () ->
+                  renderer.render(
+                      "stock",
+                      type,
+                      List.of(ts(MetricId.INVENTORY_PURCHASES, BigDecimal.ONE), result)))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("no supported TOTAL");
+    }
+    assertThat(renderer.render("stock", "time-series", List.of(result)))
+        .isInstanceOf(TimeSeriesWidgetSpec.class);
+  }
+
+  @Test
   void rankedProductAmountsAndQuantitiesCarryTheirOwnUnits() {
     var result =
         new RankedListResult(

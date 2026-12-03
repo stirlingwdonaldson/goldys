@@ -44,3 +44,25 @@ source coverage or operational acceptance.
 This policy applies only to daily sales. Product-sale agreement, source identity,
 receipt observation timestamps, missing-data qualifications and source evidence are
 unchanged. Source priority and tolerance do not establish source completeness.
+
+Daily-sales canonical writes, overrides, standing-rule mutations and incremental/full
+projection rebuilds share one PostgreSQL transaction advisory lock. Acquire it before
+canonical, override or rule row locks and before reading/deleting projection state.
+The lock covers absent keys and every date, so multi-date transactions cannot invert
+per-date lock order. It remains held through commit/rollback. Writers require physical
+READ COMMITTED isolation: after waiting, subsequent reads must see the preceding
+writer's commit. A caller using REPEATABLE READ or SERIALIZABLE is rejected before
+mutation rather than silently reusing an older transaction snapshot. All current daily
+writers use this boundary; direct SQL maintenance must follow it too.
+
+This deliberately serializes daily-sales writes across dates and blocks ingestion
+while a full daily rebuild runs. The daily aggregate domain is small; measure lock
+waits and rebuild duration before replacing this with a more concurrent design.
+Source identities, valid/recorded time axes and winner policy are unchanged.
+
+A provenance request uses its own read-only REPEATABLE READ transaction, including
+resolution state, persisted amount, trust, source observations and raw references.
+An intervening projection commit appears only in the next request. The source list
+is current canonical evidence at that snapshot, and may be newer than the persisted
+projection while projection work lags; it does not recompute or replace the displayed
+resolved amount. The response's trust resolvedAt timestamp identifies that projection.

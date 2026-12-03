@@ -131,10 +131,8 @@ class CtbDetailBackfillConnectorTest {
     when(client.searchWastageRecords(anyInt(), anyInt()))
         .thenReturn(page("{\"data\":[],\"totalCount\":0}", 0));
     when(client.getAllRecipes()).thenReturn(page("{\"data\":[],\"totalCount\":0}", 0));
-    when(client.getStocktakeDetail(38, 0, 1000))
-        .thenReturn(page("{\"data\":[{\"line\":1}],\"totalCount\":1500}", 1500));
-    when(client.getStocktakeDetail(38, 1000, 1000))
-        .thenReturn(page("{\"data\":[{\"line\":2}],\"totalCount\":1500}", 1500));
+    when(client.getStocktakeDetail(38, 0, 1000)).thenReturn(page(rows(1000), 1500));
+    when(client.getStocktakeDetail(38, 1000, 1000)).thenReturn(page(rows(500), 1500));
 
     CtbDetailBackfillConnector connector = new CtbDetailBackfillConnector(client, "e", "p");
     List<FetchedPayload> written = new ArrayList<>();
@@ -274,5 +272,88 @@ class CtbDetailBackfillConnectorTest {
     assertThat(written.stream().map(FetchedPayload::fetcherIdentity))
         .contains("ctb-stocktake-detail");
     verify(client, never()).getSelectedRecipeFullRecords(anyString());
+  }
+
+  private static String rows(int count) {
+    return "{\"data\":[" + String.join(",", java.util.Collections.nCopies(count, "{}")) + "]}";
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"cap", "empty", "changed"})
+  void incompleteDetailsRetainPageAndStillAcquireIndependentWastage(String mode) {
+    var client = mock(CtbClient.class);
+    when(client.searchStocktakes(anyInt(), anyInt()))
+        .thenReturn(page("{\"data\":[{\"stocktakeId\":38}]}", 1));
+    when(client.searchWastageRecords(anyInt(), anyInt()))
+        .thenReturn(page("{\"data\":[{\"wastageRecordId\":60}]}", 1));
+    when(client.getAllRecipes()).thenReturn(page("{\"data\":[]}", 0));
+    when(client.getWastageRecordDetail(anyInt(), anyInt(), anyInt())).thenReturn(page(rows(1), 1));
+    when(client.getStocktakeDetail(eq(38), anyInt(), eq(1000)))
+        .thenAnswer(
+            call -> {
+              int start = call.getArgument(1);
+              if (mode.equals("empty")) return page(rows(0), 1);
+              if (mode.equals("changed")) return page(rows(1000), start == 0 ? 2000 : 2001);
+              return page(rows(1000), 251000);
+            });
+    UUID raw = UUID.randomUUID();
+    List<FetchedPayload> captured = new ArrayList<>();
+    assertThatThrownBy(
+            () ->
+                new CtbDetailBackfillConnector(client, "e", "p")
+                    .fetch(
+                        null,
+                        payload -> {
+                          captured.add(payload);
+                          return raw;
+                        }))
+        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_TRUNCATED")
+        .hasMessageContaining(raw.toString())
+        .hasNoCause();
+    assertThat(captured).anyMatch(p -> p.fetcherIdentity().equals("ctb-wastage-detail"));
+    long pages =
+        captured.stream().filter(p -> p.fetcherIdentity().equals("ctb-stocktake-detail")).count();
+    assertThat(pages).isEqualTo(mode.equals("cap") ? 250 : mode.equals("changed") ? 2 : 1);
+  }
+
+  @Test
+  void shortHeaderPageCannotSkipAdvertisedPopulationOrStartItsFanout() {
+    var client = mock(CtbClient.class);
+    when(client.searchStocktakes(anyInt(), anyInt()))
+        .thenReturn(page("{\"data\":[{\"stocktakeId\":38}]}", 201));
+    when(client.searchWastageRecords(anyInt(), anyInt())).thenReturn(page("{\"data\":[]}", 0));
+    when(client.getAllRecipes()).thenReturn(page("{\"data\":[]}", 0));
+    assertThatThrownBy(
+            () ->
+                new CtbDetailBackfillConnector(client, "e", "p")
+                    .fetch(null, payload -> UUID.randomUUID()))
+        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_TRUNCATED");
+    verify(client, never()).getStocktakeDetail(anyInt(), anyInt(), anyInt());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"cap", "repeat"})
+  void headerCapOrRepeatedPageCannotStartIncompleteFanout(String mode) {
+    var client = mock(CtbClient.class);
+    when(client.searchStocktakes(anyInt(), anyInt()))
+        .thenAnswer(
+            call -> {
+              int start = call.getArgument(0);
+              if (mode.equals("repeat")) start = 0;
+              var data = new ArrayList<String>();
+              for (int offset = 1; offset <= 200; offset++)
+                data.add("{\"stocktakeId\":" + (start + offset) + "}");
+              return page(
+                  "{\"data\":[" + String.join(",", data) + "]}", mode.equals("cap") ? 50200 : 400);
+            });
+    when(client.searchWastageRecords(anyInt(), anyInt())).thenReturn(page("{\"data\":[]}", 0));
+    when(client.getAllRecipes()).thenReturn(page("{\"data\":[]}", 0));
+    var raw = UUID.randomUUID();
+    assertThatThrownBy(
+            () -> new CtbDetailBackfillConnector(client, "e", "p").fetch(null, payload -> raw))
+        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_TRUNCATED")
+        .hasMessageContaining(raw.toString())
+        .hasNoCause();
+    verify(client, never()).getStocktakeDetail(anyInt(), anyInt(), anyInt());
   }
 }

@@ -3,6 +3,7 @@ package com.goldys.platform.dashboard;
 import com.goldys.platform.semantic.catalog.Dimension;
 import com.goldys.platform.semantic.catalog.MetricCatalog;
 import com.goldys.platform.semantic.catalog.MetricDefinition;
+import com.goldys.platform.semantic.catalog.MetricExecutionLimits;
 import com.goldys.platform.semantic.catalog.MetricId;
 import com.goldys.platform.semantic.catalog.MetricQuery;
 import java.util.List;
@@ -71,7 +72,10 @@ public class DashboardWidgetValidator {
       throw new IllegalArgumentException(
           "Render type " + widget.renderType() + " is not supported for a composite widget.");
     }
+    MetricExecutionLimits.validateBatch(queries);
     for (MetricQuery query : queries) {
+      catalog.validateQuery(query);
+      catalog.validatePresentation(query.metric(), widget.renderType());
       MetricDefinition definition = catalog.definition(query.metric());
       for (Dimension dimension : query.dimensions()) {
         if (!definition.validDimensions().contains(dimension)) {

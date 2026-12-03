@@ -70,6 +70,54 @@ class CtbClientTest {
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "{}",
+        "{\"data\":{}}",
+        "{\"data\":[]}",
+        "{\"data\":[],\"totalCount\":-1}",
+        "{\"data\":[],\"totalCount\":\"0\"}",
+        "{\"data\":[],\"totalCount\":2147483648}",
+        "{\"data\":[],\"totalCount\":0}"
+      })
+  void revenueRequiresDatasetShapeAndCountAfterRetainingBytes(String body) throws Exception {
+    var server =
+        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+    byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    server.createContext(
+        "/Revenue/SearchRevenues",
+        exchange -> {
+          exchange.sendResponseHeaders(200, bytes.length);
+          try (var out = exchange.getResponseBody()) {
+            out.write(bytes);
+          }
+        });
+    server.start();
+    try {
+      var page =
+          new CtbClient("http://127.0.0.1:" + server.getAddress().getPort()).searchRevenues(0, 200);
+      var raw = java.util.UUID.randomUUID();
+      com.goldys.platform.ingestion.port.IngestionSink sink =
+          payload -> {
+            assertThat(payload.bytes()).containsExactly(bytes);
+            return raw;
+          };
+      if (body.equals("{\"data\":[],\"totalCount\":0}")) {
+        assertThat(page.persist(sink, "ctb-revenue", null)).isEqualTo(raw);
+        assertThat(page.totalCount()).isZero();
+      } else {
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> page.persist(sink, "ctb-revenue", null))
+            .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_SCHEMA_MISMATCH")
+            .hasMessageContaining(raw.toString())
+            .hasNoCause();
+      }
+    } finally {
+      server.stop(0);
+    }
+  }
+
   @Test
   void loginUsesTopLevelIsSuccess() {
     assertThat(CtbClient.isSuccess("{\"IsSuccess\": true, \"AdditionalData\": {}}")).isTrue();

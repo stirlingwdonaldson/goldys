@@ -2,6 +2,7 @@ package com.goldys.platform.reconciliation;
 
 import com.goldys.platform.canonical.CanonicalDailySalesQuery;
 import com.goldys.platform.canonical.DailySalesView;
+import com.goldys.platform.canonical.DailySalesWriteLock;
 import com.goldys.platform.metrics.OperationalMetrics;
 import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
@@ -30,6 +31,7 @@ public class DailySalesProjector {
   private final ResolvedDailySalesRepository resolved;
   private final ReconciliationExceptionRowRepository exceptions;
   private final OperationalMetrics metrics;
+  private final DailySalesWriteLock writeLock;
 
   public DailySalesProjector(
       CanonicalDailySalesQuery dailySales,
@@ -37,17 +39,20 @@ public class DailySalesProjector {
       ResolutionRuleRepository rules,
       ResolvedDailySalesRepository resolved,
       ReconciliationExceptionRowRepository exceptions,
-      OperationalMetrics metrics) {
+      OperationalMetrics metrics,
+      DailySalesWriteLock writeLock) {
     this.dailySales = dailySales;
     this.overrides = overrides;
     this.rules = rules;
     this.resolved = resolved;
     this.exceptions = exceptions;
     this.metrics = metrics;
+    this.writeLock = writeLock;
   }
 
   @Transactional
   public void recomputeAll() {
+    writeLock.acquire();
     Timer.Sample sample = metrics.start();
     try {
       resolved.deleteAllInBatch();
@@ -67,6 +72,7 @@ public class DailySalesProjector {
 
   @Transactional
   public void recompute(LocalDate... dates) {
+    writeLock.acquire();
     recompute(Set.of(dates));
   }
 

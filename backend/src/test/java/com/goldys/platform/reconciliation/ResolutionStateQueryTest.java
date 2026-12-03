@@ -119,8 +119,12 @@ class ResolutionStateQueryTest {
             "pos",
             false,
             Instant.parse("2026-09-14T08:00:00Z"));
-    when(productSales.findByTradingDateBetweenOrderByTradingDateAscProductNameKeyAsc(FROM, TO))
-        .thenReturn(List.of(row));
+    var state = mock(ResolvedProductSalesRepository.DailyState.class);
+    when(state.getTradingDate()).thenReturn(row.tradingDate());
+    when(state.getResolutionType()).thenReturn(row.resolutionType());
+    when(state.getSource()).thenReturn(row.authoritativeSource());
+    when(state.getResolvedAt()).thenReturn(row.resolvedAt());
+    when(productSales.dailyStates(FROM, TO)).thenReturn(List.of(state));
 
     List<ResolutionState> states = query.states(MetricId.PRODUCT_SALES_AMOUNT, FROM, TO);
 
@@ -146,8 +150,12 @@ class ResolutionStateQueryTest {
             "pos",
             false,
             Instant.parse("2026-09-14T08:00:00Z"));
-    when(productSales.findByTradingDateBetweenOrderByTradingDateAscProductNameKeyAsc(FROM, TO))
-        .thenReturn(List.of(row));
+    var state = mock(ResolvedProductSalesRepository.DailyState.class);
+    when(state.getTradingDate()).thenReturn(row.tradingDate());
+    when(state.getResolutionType()).thenReturn(row.resolutionType());
+    when(state.getSource()).thenReturn(row.authoritativeSource());
+    when(state.getResolvedAt()).thenReturn(row.resolvedAt());
+    when(productSales.dailyStates(FROM, TO)).thenReturn(List.of(state));
 
     List<ResolutionState> states = query.states(MetricId.SALES_FOOD, FROM, TO);
 
@@ -170,8 +178,12 @@ class ResolutionStateQueryTest {
             "pos",
             false,
             Instant.parse("2026-09-14T08:05:00Z"));
-    when(productSales.findByTradingDateBetweenOrderByTradingDateAscProductNameKeyAsc(FROM, TO))
-        .thenReturn(List.of(row));
+    var state = mock(ResolvedProductSalesRepository.DailyState.class);
+    when(state.getTradingDate()).thenReturn(row.tradingDate());
+    when(state.getResolutionType()).thenReturn(row.resolutionType());
+    when(state.getSource()).thenReturn(row.authoritativeSource());
+    when(state.getResolvedAt()).thenReturn(row.resolvedAt());
+    when(productSales.dailyStates(FROM, TO)).thenReturn(List.of(state));
 
     List<ResolutionState> states = query.states(MetricId.SALES_BEV, FROM, TO);
 

@@ -637,6 +637,176 @@ class CtbConnectorTest {
         .containsExactly(627, 628);
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"empty-positive", "short", "overfull", "changed", "cap"})
+  void incompleteRevenueNeverPublishesEvenWhenEarlierPagesWereValid(String mode) {
+    var client = emptyClient();
+    when(client.searchRevenues(anyInt(), anyInt()))
+        .thenAnswer(
+            call -> {
+              int start = call.getArgument(0);
+              return switch (mode) {
+                case "empty-positive" -> revenuePage(0, 1);
+                case "short" -> start == 0 ? revenuePage(200, 201) : revenuePage(0, 201);
+                case "overfull" -> revenuePage(2, 1);
+                case "changed" -> start == 0 ? revenuePage(200, 201) : revenuePage(1, 202);
+                default -> revenuePage(start + 1, 200, 50001);
+              };
+            });
+    var canonical = mock(CanonicalDailySalesIngest.class);
+    var raw = UUID.randomUUID();
+    var captured = new ArrayList<FetchedPayload>();
+    assertThatThrownBy(
+            () ->
+                revenueConnector(client, canonical)
+                    .fetch(
+                        null,
+                        payload -> {
+                          captured.add(payload);
+                          return raw;
+                        }))
+        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_TRUNCATED")
+        .hasMessageContaining(raw.toString())
+        .satisfies(
+            failure ->
+                assertThat(failure.getCause()).hasMessageContaining(raw.toString()).hasNoCause());
+    verify(canonical, never()).record(any());
+    assertThat(captured).anyMatch(payload -> payload.fetcherIdentity().equals("ctb-stocks"));
+    assertThat(
+            captured.stream()
+                .filter(
+                    payload ->
+                        payload.fetcherIdentity().equals("ctb-revenue")
+                            && payload.sourceRecordRef() == null)
+                .count())
+        .isEqualTo(
+            mode.equals("cap") ? 250 : mode.equals("short") || mode.equals("changed") ? 2 : 1);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(ints = {0, 1, 201})
+  void completeRevenuePopulationPublishesOnlyAfterAllPages(int total) {
+    var client = emptyClient();
+    var canonical = mock(CanonicalDailySalesIngest.class);
+    when(client.searchRevenues(anyInt(), anyInt()))
+        .thenAnswer(
+            call -> {
+              int start = call.getArgument(0);
+              verify(canonical, never()).record(any());
+              return revenuePage(start + 1, Math.min(200, total - start), total);
+            });
+    revenueConnector(client, canonical).fetch(null, payload -> UUID.randomUUID());
+    if (total == 0) {
+      verify(canonical, never()).record(any());
+    } else {
+      var result = ArgumentCaptor.forClass(com.goldys.platform.canonical.DailySalesInput.class);
+      verify(canonical).record(result.capture());
+      assertThat(result.getValue().totalSales()).isEqualByComparingTo(Integer.toString(total * 10));
+      assertThat(result.getValue().netTotal()).isEqualByComparingTo(Integer.toString(total * 9));
+      assertThat(result.getValue().gstTotal()).isEqualByComparingTo(Integer.toString(total));
+    }
+    verify(client, times(total > 200 ? 2 : 1)).searchRevenues(anyInt(), anyInt());
+  }
+
+  @Test
+  void watermarkFilteringDoesNotChangeDeliveredRevenuePopulationChecks() {
+    var client = emptyClient();
+    when(client.searchRevenues(anyInt(), anyInt()))
+        .thenAnswer(
+            call -> {
+              int start = call.getArgument(0);
+              return revenuePage(start + 1, start == 0 ? 200 : 1, 201);
+            });
+    var canonical = mock(CanonicalDailySalesIngest.class);
+    revenueConnector(client, canonical).fetch("2026-08-25", payload -> UUID.randomUUID());
+    verify(canonical, never()).record(any());
+    verify(client, times(2)).searchRevenues(anyInt(), anyInt());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"within-page", "across-pages", "before-watermark"})
+  void repeatedRevenueIdentityCannotInflateTotalsOrSatisfyPopulation(String mode) {
+    var client = emptyClient();
+    when(client.searchRevenues(anyInt(), anyInt()))
+        .thenAnswer(
+            call -> {
+              int start = call.getArgument(0);
+              if (mode.equals("within-page"))
+                return new CtbClient.CtbPage(
+                    revenuePage(2, 2).json().replace("\"revenueId\":2", "\"revenueId\":1"), 2);
+              return start == 0 ? revenuePage(1, 200, 201) : revenuePage(200, 1, 201);
+            });
+    var canonical = mock(CanonicalDailySalesIngest.class);
+    var captured = new ArrayList<FetchedPayload>();
+    var revenueRaws = new ArrayList<UUID>();
+    assertThatThrownBy(
+            () ->
+                revenueConnector(client, canonical)
+                    .fetch(
+                        mode.equals("before-watermark") ? "2026-08-25" : null,
+                        payload -> {
+                          UUID raw = UUID.randomUUID();
+                          captured.add(payload);
+                          if (payload.fetcherIdentity().equals("ctb-revenue")
+                              && payload.sourceRecordRef() == null) revenueRaws.add(raw);
+                          return raw;
+                        }))
+        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_TRUNCATED")
+        .satisfies(
+            failure -> {
+              assertThat(revenueRaws).hasSize(mode.equals("within-page") ? 1 : 2);
+              assertThat(failure).hasMessageContaining(revenueRaws.getLast().toString());
+              assertThat(failure.getCause())
+                  .hasMessageContaining(revenueRaws.getLast().toString())
+                  .hasNoCause();
+            });
+    verify(canonical, never()).record(any());
+    assertThat(captured).anyMatch(payload -> payload.fetcherIdentity().equals("ctb-stocks"));
+  }
+
+  private static CtbClient.CtbPage revenuePage(int rows, int total) {
+    return revenuePage(1, rows, total);
+  }
+
+  private static CtbClient.CtbPage revenuePage(int firstId, int rows, int total) {
+    var data = new ArrayList<String>();
+    for (int offset = 0; offset < rows; offset++) {
+      data.add(
+          "{\"revenueId\":"
+              + (firstId + offset)
+              + ",\"revenueDate\":639230904000000000,"
+              + "\"businessDepartmentName\":\"Test\",\"kitchenRevenueTotal\":9,"
+              + "\"totalSales\":10,\"GSTTotal\":1,\"outletName\":\"Test\"}");
+    }
+    return new CtbClient.CtbPage(
+        "{\"data\":[" + String.join(",", data) + "],\"totalCount\":" + total + "}", total);
+  }
+
+  private static CtbConnector revenueConnector(
+      CtbClient client, CanonicalDailySalesIngest canonical) {
+    return new CtbConnector(
+        client,
+        "e",
+        "p",
+        new CtbRevenueParser(VenueClock.system(ZoneId.of("Australia/Melbourne"))),
+        canonical,
+        emptySaleItemParser(),
+        mock(CanonicalProductSalesIngest.class),
+        mock(CtbSaleRecipeLinkParser.class),
+        mock(SaleRecipeLinkIngest.class),
+        mock(ProductMappingIngest.class),
+        mock(SourceProductSaleFactIngest.class),
+        new CtbWastageParser(),
+        mock(CanonicalWastageIngest.class),
+        VenueClock.system(ZoneId.of("Australia/Melbourne")),
+        new CtbStocktakeRefresh(
+            new CtbStocktakeParser(),
+            mock(com.goldys.platform.canonical.CanonicalStocktakeIngest.class),
+            mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)));
+  }
+
   private static CtbRevenueParser emptyRevenueParser() {
     CtbRevenueParser parser = mock(CtbRevenueParser.class);
     when(parser.parse(any(byte[].class))).thenReturn(List.of());

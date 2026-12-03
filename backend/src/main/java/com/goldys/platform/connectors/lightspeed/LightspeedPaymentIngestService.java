@@ -20,14 +20,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class LightspeedPaymentIngestService {
-  private static final Logger log = LoggerFactory.getLogger(LightspeedPaymentIngestService.class);
-
   private static final ObjectMapper MAPPER =
       new ObjectMapper(
           JsonFactory.builder()
@@ -86,11 +82,10 @@ public class LightspeedPaymentIngestService {
   }
 
   public void backfill(RawLedgerQuery.RawPayload payload) {
-    try {
-      recordPayments(parsePayments(payload.bytes()), payload.id());
-    } catch (RuntimeException e) {
-      log.warn("Lightspeed payments replay failed for raw record {}", payload.id(), e);
-    }
+    throw new ConnectorFetchException(
+        "PAYMENT_REPLAY_WITHHELD",
+        "Payment history replay requires an observation-order contract; raw record "
+            + payload.id());
   }
 
   private List<LightspeedPayment> parsePayments(byte[] body) {

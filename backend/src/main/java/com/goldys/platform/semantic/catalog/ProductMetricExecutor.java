@@ -37,7 +37,14 @@ public class ProductMetricExecutor implements MetricExecutor {
           default -> throw new IllegalArgumentException("Not a product metric: " + query.metric());
         };
 
-    List<ProductSalesMetric> rows = product.productSales(query.range().from(), query.range().to());
+    if (query.dimensions().contains(Dimension.PRODUCT)) {
+      MetricExecutionLimits.validateProductOutput(
+          query, product.productCount(query.range().from(), query.range().to()));
+    }
+    List<ProductSalesMetric> rows =
+        query.dimensions().contains(Dimension.PRODUCT)
+            ? product.productSales(query.range().from(), query.range().to())
+            : product.dailyTotals(query.range().from(), query.range().to());
     Map<LocalDate, BigDecimal> byDay = daily(rows, pick);
     List<MetricSeries> series = new ArrayList<>();
     List<String> notices =
@@ -51,6 +58,7 @@ public class ProductMetricExecutor implements MetricExecutor {
       for (ProductSalesMetric row : rows) {
         groups.computeIfAbsent(row.productName(), ignored -> new ArrayList<>()).add(row);
       }
+      MetricExecutionLimits.validateProductOutput(query, groups.size());
       for (var group : groups.entrySet()) {
         Map<LocalDate, BigDecimal> values = daily(group.getValue(), pick);
         var bucket =

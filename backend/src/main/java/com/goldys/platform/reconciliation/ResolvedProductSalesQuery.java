@@ -7,14 +7,10 @@ import com.goldys.platform.semantic.TopSeller;
 import com.goldys.platform.semantic.catalog.Calendar;
 import com.goldys.platform.semantic.catalog.MetricCoverage;
 import com.goldys.platform.semantic.catalog.TimeRange;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
@@ -28,36 +24,31 @@ public class ResolvedProductSalesQuery implements ProductMetricsQuery {
   }
 
   @Override
+  @org.springframework.transaction.annotation.Transactional(
+      readOnly = true,
+      isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
   public ProductRanking qualifiedTopSellers(LocalDate from, LocalDate to, int limit) {
     new TimeRange(from, to, Calendar.CALENDAR);
     if (limit <= 0) throw new IllegalArgumentException("limit must be positive");
-    List<ResolvedProductSales> rows =
-        repository.findByTradingDateBetweenOrderByTradingDateAscProductNameKeyAsc(from, to);
-
-    Map<String, MutableTotal> byProduct = new LinkedHashMap<>();
+    if (limit > 100) throw new IllegalArgumentException("limit must not exceed 100");
+    com.goldys.platform.semantic.catalog.MetricExecutionLimits.validateRange(
+        new TimeRange(from, to, Calendar.CALENDAR));
+    var daily = repository.dailyTotals(from, to);
     Set<LocalDate> received = new HashSet<>();
     Set<LocalDate> unresolved = new HashSet<>();
-    for (ResolvedProductSales r : rows) {
-      received.add(r.tradingDate());
-      if (r.amount() == null) unresolved.add(r.tradingDate());
-      MutableTotal total = byProduct.computeIfAbsent(r.productNameKey(), k -> new MutableTotal());
-      if (r.amount() != null) {
-        total.amount = nullSafeAdd(total.amount, r.amount());
-        total.quantity = nullSafeAdd(total.quantity, r.quantitySold());
-      }
-      total.hasConflict |= r.hasConflict();
+    for (var day : daily) {
+      received.add(day.getTradingDate());
+      if (day.getAmount() == null) unresolved.add(day.getTradingDate());
     }
-
-    List<TopSeller> out = new ArrayList<>();
-    for (Map.Entry<String, MutableTotal> e : byProduct.entrySet()) {
-      if (e.getValue().amount == null) continue;
-      out.add(
-          new TopSeller(
-              e.getKey(), e.getValue().quantity, e.getValue().amount, e.getValue().hasConflict));
-    }
-    out.sort(
-        Comparator.comparing(TopSeller::amount, Comparator.reverseOrder())
-            .thenComparing(TopSeller::productName));
+    List<TopSeller> out =
+        repository
+            .productTotals(from, to, org.springframework.data.domain.PageRequest.of(0, limit))
+            .stream()
+            .map(
+                row ->
+                    new TopSeller(
+                        row.getName(), row.getQuantity(), row.getAmount(), row.getConflict()))
+            .toList();
     List<LocalDate> dates = from.datesUntil(to.plusDays(1)).toList();
     MetricCoverage coverage =
         new MetricCoverage(
@@ -70,19 +61,39 @@ public class ResolvedProductSalesQuery implements ProductMetricsQuery {
     notices.add("Ranked by known sales; full-period ranking unverified.");
     notices.add(
         "An absent product row does not imply zero sales; product identity remains name-based and revenue tax basis is source-qualified.");
-    long excluded = byProduct.size() - out.size();
+    long excluded = repository.unavailableProducts(from, to);
     if (excluded > 0)
       notices.add(excluded + " product(s) excluded from ranking: revenue unavailable.");
-    return new ProductRanking(out.stream().limit(limit).toList(), coverage, notices);
+    return new ProductRanking(out, coverage, notices);
+  }
+
+  @Override
+  public long productCount(LocalDate from, LocalDate to) {
+    com.goldys.platform.semantic.catalog.MetricExecutionLimits.validateRange(
+        new TimeRange(from, to, Calendar.CALENDAR));
+    return repository.productCount(from, to);
+  }
+
+  @Override
+  public List<ProductSalesMetric> dailyTotals(LocalDate from, LocalDate to) {
+    com.goldys.platform.semantic.catalog.MetricExecutionLimits.validateRange(
+        new TimeRange(from, to, Calendar.CALENDAR));
+    return repository.dailyTotals(from, to).stream()
+        .map(
+            row ->
+                new ProductSalesMetric(
+                    row.getTradingDate(),
+                    null,
+                    row.getQuantity(),
+                    row.getAmount(),
+                    null,
+                    row.getConflict()))
+        .toList();
   }
 
   @Override
   public List<ProductSalesMetric> productSales(LocalDate from, LocalDate to) {
-    return repository
-        .findByTradingDateBetweenOrderByTradingDateAscProductNameKeyAsc(from, to)
-        .stream()
-        .map(this::toMetric)
-        .toList();
+    return repository.findBoundedByTradingDate(from, to).stream().map(this::toMetric).toList();
   }
 
   @Override
@@ -103,16 +114,5 @@ public class ResolvedProductSalesQuery implements ProductMetricsQuery {
         r.amount(),
         r.authoritativeSource(),
         r.hasConflict());
-  }
-
-  private static BigDecimal nullSafeAdd(BigDecimal current, BigDecimal add) {
-    if (add == null) return current;
-    return current == null ? add : current.add(add);
-  }
-
-  private static final class MutableTotal {
-    BigDecimal quantity;
-    BigDecimal amount;
-    boolean hasConflict;
   }
 }

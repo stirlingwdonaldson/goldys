@@ -16,15 +16,20 @@ class CanonicalDailySalesService {
 
   private final CanonicalDailySalesRepository repository;
   private final ApplicationEventPublisher publisher;
+  private final DailySalesWriteLock writeLock;
 
   CanonicalDailySalesService(
-      CanonicalDailySalesRepository repository, ApplicationEventPublisher publisher) {
+      CanonicalDailySalesRepository repository,
+      ApplicationEventPublisher publisher,
+      DailySalesWriteLock writeLock) {
     this.repository = repository;
     this.publisher = publisher;
+    this.writeLock = writeLock;
   }
 
   @Transactional
   CanonicalDailySales record(DailySalesInput input) {
+    writeLock.acquire();
     CanonicalDailySales saved = recordAt(input, CLOCK.instant());
     publisher.publishEvent(new DailySalesRecorded(input.tradingDate()));
     return saved;
@@ -32,6 +37,7 @@ class CanonicalDailySalesService {
 
   @Transactional
   CanonicalDailySales recordAt(DailySalesInput input, Instant recordedAt) {
+    writeLock.acquire();
     UUID logicalId = logicalIdFor(input.tradingDate());
     String ref = input.tradingDate().toString();
     Optional<CanonicalDailySales> current =

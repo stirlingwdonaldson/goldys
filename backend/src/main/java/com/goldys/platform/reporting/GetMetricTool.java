@@ -35,7 +35,7 @@ public class GetMetricTool extends MetricReportingTool {
   @Override
   public String description() {
     return "Query a single metric (by dotted id) over a date range and grain, with optional "
-        + "dimensions. Returns the series/ranked list plus the metric's related metrics.";
+        + "dimensions, over at most 3661 inclusive days. Returns the series/ranked list plus the metric's related metrics.";
   }
 
   @Override

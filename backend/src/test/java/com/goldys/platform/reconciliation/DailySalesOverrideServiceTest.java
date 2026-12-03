@@ -51,7 +51,8 @@ class DailySalesOverrideServiceTest {
             mock(DailySalesOverrideRepository.class),
             permissions,
             queryWithLightspeed(),
-            mock(DailySalesProjector.class));
+            mock(DailySalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     assertThatThrownBy(() -> service.save(OWNER, ACTOR_EMAIL, SEP_13, "LIGHTSPEED", null))
         .isInstanceOf(AccessDeniedException.class);
@@ -64,7 +65,8 @@ class DailySalesOverrideServiceTest {
             mock(DailySalesOverrideRepository.class),
             mock(PermissionService.class),
             queryWithLightspeed(),
-            mock(DailySalesProjector.class));
+            mock(DailySalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     assertThatThrownBy(() -> service.save(OWNER, ACTOR_EMAIL, SEP_13, "CTB", null))
         .isInstanceOf(IllegalArgumentException.class)
@@ -80,7 +82,11 @@ class DailySalesOverrideServiceTest {
 
     DailySalesOverrideService service =
         new DailySalesOverrideService(
-            repository, permissions, queryWithLightspeed(), mock(DailySalesProjector.class));
+            repository,
+            permissions,
+            queryWithLightspeed(),
+            mock(DailySalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     DailySalesOverride saved =
         service.save(OWNER, ACTOR_EMAIL, SEP_13, "LIGHTSPEED", "typo in POS");
@@ -102,7 +108,11 @@ class DailySalesOverrideServiceTest {
 
     DailySalesOverrideService service =
         new DailySalesOverrideService(
-            repository, permissions, queryWithLightspeed(), mock(DailySalesProjector.class));
+            repository,
+            permissions,
+            queryWithLightspeed(),
+            mock(DailySalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     service.save(OWNER, ACTOR_EMAIL, SEP_13, "LIGHTSPEED", null);
 

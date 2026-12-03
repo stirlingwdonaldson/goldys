@@ -12,6 +12,7 @@ public class ComparisonService {
       return null;
     }
     TimeRange r = query.range();
+    MetricExecutionLimits.validateRange(r);
     long days = r.to().toEpochDay() - r.from().toEpochDay() + 1;
     return switch (query.comparison()) {
       case PREVIOUS_DAY -> new TimeRange(r.from().minusDays(1), r.to().minusDays(1), r.calendar());

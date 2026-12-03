@@ -22,7 +22,7 @@ data is unresolved ("display + note": a figure always shows when any resolved da
 | `labour.cost` | Labour cost | Resolved actual cost | actualCost | AUD | resolved_labour_day | department | day, week, month | labour.cost | displays resolved sum; unknown-cost days noted |
 | `inventory.purchases` | Invoice purchases | Resolved purchases | purchases | AUD | resolved_inventory_day | — | day, week, month | inventory.cost | sum of non-null |
 | `inventory.wastage` | Wastage | Resolved wastage | wastage | AUD | resolved_inventory_day | — | day, week, month | inventory.cost | null when no wastage data at all |
-| `inventory.stock_on_hand` | Closing stock | Resolved stock-on-hand | stockOnHand | AUD | resolved_inventory_day | — | day | inventory.cost | latest value |
+| `inventory.stock_on_hand` | Closing stock | Resolved stock-on-hand | stockOnHand | AUD | resolved_inventory_day | — | day | inventory.cost | daily snapshot; period summaries unsupported |
 | `product.sales_amount` | Product sales amount | Resolved product amount | amount | AUD | resolved_product_sales | product | day, week, month | reconciliation.sales | sum |
 | `product.sales_quantity` | Product sales quantity | Resolved product quantity | quantitySold | units | resolved_product_sales | product | day, week, month | reconciliation.sales | sum |
 | `payments.amount` | Payments taken | Resolved payment amount across all tenders | amount | AUD | resolved_payment_day | — | day, week, month | payments.metrics | sum |
@@ -74,7 +74,7 @@ post-reconciliation value: `sales.gross` / `sales.net` *are* the reconciled figu
 - `labour.scheduled_hours`, `labour.actual_hours`, `labour.cost` — `resolved_labour_day`,
   dimension `department`, day/week/month.
 - `inventory.purchases`, `inventory.wastage` — `resolved_inventory_day`, no dimensions,
-  day/week/month; `inventory.stock_on_hand` is day-only (latest value).
+  day/week/month; `inventory.stock_on_hand` is day-only (daily snapshots; no period summary policy).
 - `product.sales_amount`, `product.sales_quantity` — `resolved_product_sales`, dimension
   `product`, day/week/month.
 - `payments.amount`, `payments.tip` — `resolved_payment_day`, no dimensions, day/week/month.
@@ -164,3 +164,57 @@ every product. Dataset-wide absent dates and unresolved values still produce cov
 Per-product point statuses and overall missing-period provenance remain available; overall coverage
 is incomplete if any returned group is missing. Sparse product observations alone do not establish
 that a source delivery failed or a conflict exists.
+
+## Execution and summary limits
+
+Catalogue queries (REST, tools and saved dashboards, including browser exports of their
+results) admit at most **3,661 inclusive days**, with years 0001–9999, before semantic
+SQL or date expansion. This matches the existing ten-year source-product ranking/history
+selection boundary; weekly, annual, year-to-date and decade comparisons remain supported.
+`TOTAL` still scans the requested calendar for coverage, so it has the same range limit.
+Each tool plan admits at most six reads, including comparison charts and summaries.
+Plans and complete saved-dashboard renders reserve four calendar visits per requested day
+(for operands, aggregation and trust) within a 100,000-visit budget before metric reads.
+This budget counts the actual prepared reads: comparison tools include both chart
+periods and both summaries; saved-dashboard comparisons remain explicitly unsupported.
+A plan additionally reserves at most 40,000 output points, using 20,000 for each
+PRODUCT-dimension query and daily cardinality for other queries, even at coarse grain.
+Large dashboards may need shorter filters; legacy documents show an unavailable notice.
+
+Ungrouped product scalar/TOTAL reads aggregate daily amounts and quantities in SQL,
+returning at most 3,661 daily records even for larger histories. If any product has an
+unknown amount/quantity, that day's corresponding aggregate stays unknown. Top-seller
+queries sum known values by product in SQL with at most 100 returned products; daily
+coverage and unavailable-product qualifications remain explicit. Product trust reduces
+in SQL to one row per day, retaining the existing worst resolution state, a source only
+when every contributing observation agrees, and latest resolution timestamp. Food/bev
+queries aggregate the existing reviewed reporting view to daily sums and counts, then
+use the same Java classification policy for tax/missing inputs, absolute eligible-value
+coverage (including returns), 95% rounded threshold and OTHER exclusion. Larger scalar
+histories are supported without loading every product observation into Java.
+
+PRODUCT-dimension charts additionally preflight distinct product count in SQL before
+reading observations. At most 100,000 group-days and 20,000 output points per product
+query are allowed (coarse grains conservatively reserve daily points); unbounded group
+populations fail explicitly. Grouped reads apply a SQL fetch limit of 100,001 rows as a
+sentinel for the 100,000 row/calendar budget and never present truncated results.
+With at most two PRODUCT queries under the plan point reservation, group expansion
+adds at most 200,000 group-days to the base plan budget. These budgets reserve known
+calendar passes rather than count every Java loop/derived operand operation; fixed
+executor formulas and fixed tool fanout bound that multiplier.
+These limits bound returned records, application allocations and calendar expansion,
+not database scan/sort latency. Payment type, labour department, reservation service-period and sale-item category
+reads (including their trust reads) install the same 100,001-row SQL sentinel, reject
+more than 100,000 dimension rows, and never return a truncated total. Normal small
+period/department populations support the full history boundary; unusually large
+source-dimension populations need narrower requests or a separately measured aggregate
+path. Sales and inventory resolved keys admit one row per date. The catalogue food-cost percentage metric remains withdrawn and does not read item-level
+salesWithCosts data.
+Representative performance measurement remains required.
+The separate source-product ranking/export path retains its own existing date,
+grouping/export limits and qualifications. No unbounded generic export is introduced.
+
+Stat and summary-table widgets require a metric with approved `TOTAL` aggregation.
+Closing-stock snapshots have none: new summaries are rejected and existing saved
+summaries render explicitly unavailable. Daily stock charts remain supported. A
+last-snapshot or other period valuation policy requires a separate business decision.

@@ -302,8 +302,17 @@ public class CtbClient {
       throw new ConnectorFetchException(
           "CONNECTOR_FETCH_FAILED", "CTB " + action + " failed (HTTP " + response.status() + ")");
     }
+    if (action.equals("Revenue/SearchRevenues")
+        && (!json.path("data").isArray()
+            || !json.path("totalCount").isIntegralNumber()
+            || !json.path("totalCount").canConvertToInt()
+            || json.path("totalCount").intValue() < 0))
+      throw new ConnectorFetchException(
+          "CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB revenue data or pagination metadata");
     int total = json.path("totalCount").asInt(json.path("data").size());
     if ((action.equals("Sale/SearchSaleItemsByDateRange")
+            || action.equals("Stocktake/SearchStocktakes")
+            || action.equals("Stocktake/GetStocktakeDetailByStocktakeId")
             || action.equals("WastageRecord/SearchWastageRecords")
             || action.equals("WastageRecord/GetWastageRecordDetailByWastageRecordId"))
         && (!json.path("totalCount").isIntegralNumber()

@@ -14,6 +14,10 @@ public class CtbSaleRecipeLinkParser {
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   public List<SaleRecipeLinkInput> parse(byte[] json, UUID rawRecordId) {
+    return CtbEvidenceParsing.parse(rawRecordId, () -> parseRows(json, rawRecordId));
+  }
+
+  private List<SaleRecipeLinkInput> parseRows(byte[] json, UUID rawRecordId) {
     JsonNode root;
     try {
       root = MAPPER.readTree(json);

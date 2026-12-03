@@ -22,8 +22,12 @@ public class RankingService {
   }
 
   public RankedListResult rank(MetricId metric, Dimension dimension, TimeRange range, int limit) {
+    MetricExecutionLimits.validateRange(range);
     if (limit <= 0) {
       throw new IllegalArgumentException("limit must be positive");
+    }
+    if (limit > 100) {
+      throw new IllegalArgumentException("limit must not exceed 100");
     }
     if (metric == MetricId.PRODUCT_SALES_AMOUNT && dimension == Dimension.PRODUCT) {
       return productRank(range, limit);

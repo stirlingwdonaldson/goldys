@@ -14,6 +14,10 @@ public interface ProductMetricsQuery {
 
   List<ProductSalesMetric> productSales(LocalDate from, LocalDate to);
 
+  List<ProductSalesMetric> dailyTotals(LocalDate from, LocalDate to);
+
+  long productCount(LocalDate from, LocalDate to);
+
   Optional<ProductSalesMetric> productSales(LocalDate date, String productName);
 
   long openConflicts();
