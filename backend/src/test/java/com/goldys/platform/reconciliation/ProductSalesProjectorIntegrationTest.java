@@ -70,7 +70,18 @@ class ProductSalesProjectorIntegrationTest {
   void recomputeAllIsIdempotent() {
     ingest.record(input("LIGHTSPEED", SEP_14, "garlic aioli", "150", "380.88"));
     ingest.record(input("CTB", SEP_14, "garlic aioli", "127", "322.46"));
+    exceptions.save(
+        new ReconciliationExceptionRow(
+            "product_sales",
+            "stale",
+            "product_sales",
+            SEP_15,
+            "conflict",
+            java.time.Instant.EPOCH));
     projector.recomputeAll();
+    assertThat(
+            exceptions.findByEntityTypeAndEntityKeyAndTradingDate("product_sales", "stale", SEP_15))
+        .isEmpty();
     var first = exceptions.findByEntityTypeOrderByTradingDateDesc("product_sales");
 
     projector.recomputeAll();
@@ -91,7 +102,7 @@ class ProductSalesProjectorIntegrationTest {
         exceptions.findByEntityTypeOrderByTradingDateDesc("product_sales").get(0).detectedAt();
 
     Thread.sleep(10);
-    projector.recompute("garlic aioli", SEP_14);
+    projector.recomputeAll();
     var second =
         exceptions.findByEntityTypeOrderByTradingDateDesc("product_sales").get(0).detectedAt();
 

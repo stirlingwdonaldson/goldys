@@ -73,7 +73,11 @@ public class ProductSalesProjector {
 
   private void rebuildAll() {
     resolved.deleteAllInBatch();
-    exceptions.deleteByEntityType(ENTITY_TYPE);
+    Map<String, ReconciliationExceptionRow> existingExceptions = new HashMap<>();
+    for (ReconciliationExceptionRow e :
+        exceptions.findByEntityTypeOrderByTradingDateAsc(ENTITY_TYPE)) {
+      existingExceptions.put(e.tradingDate() + SEP + e.entityKey(), e);
+    }
 
     Map<String, List<ProductSourceTotal>> byPair = new HashMap<>();
     for (ProductSalesView v : productSales.currentProductSales()) {
@@ -117,13 +121,19 @@ public class ProductSalesProjector {
                         r.hasConflict(),
                         now));
                 if (r.hasConflict()) {
-                  exceptionRows.add(
-                      new ReconciliationExceptionRow(
-                          ENTITY_TYPE, product, FIELD_KEY, date, r.resolutionType(), now));
+                  ReconciliationExceptionRow existing = existingExceptions.remove(e.getKey());
+                  if (existing == null) {
+                    exceptionRows.add(
+                        new ReconciliationExceptionRow(
+                            ENTITY_TYPE, product, FIELD_KEY, date, r.resolutionType(), now));
+                  } else {
+                    existing.changeStatus(r.resolutionType());
+                  }
                 }
               });
     }
     resolved.saveAll(resolvedRows);
+    exceptions.deleteAll(existingExceptions.values());
     exceptions.saveAll(exceptionRows);
   }
 
