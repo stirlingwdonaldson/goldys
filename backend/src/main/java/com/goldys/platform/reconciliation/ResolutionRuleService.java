@@ -114,6 +114,10 @@ public class ResolutionRuleService {
     if (input.fieldKey() == null || input.fieldKey().isBlank()) {
       throw new IllegalArgumentException("Field key is required.");
     }
+    if ("daily_sales".equals(input.entityType()) && !"daily_sales".equals(input.fieldKey())) {
+      throw new IllegalArgumentException(
+          "Daily-sales rules support only the daily_sales field key.");
+    }
     if (input.strategy() == null || !STRATEGIES.contains(input.strategy())) {
       throw new IllegalArgumentException("Unknown strategy: " + input.strategy());
     }

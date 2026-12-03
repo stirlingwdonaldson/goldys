@@ -83,6 +83,27 @@ class ResolutionRuleServiceTest {
   }
 
   @Test
+  void rejectsUnsupportedDailyFieldBeforePersistence() {
+    var repository = mock(ResolutionRuleRepository.class);
+    var service =
+        new ResolutionRuleService(
+            repository,
+            mock(PermissionService.class),
+            mock(DailySalesProjector.class),
+            mock(ProductSalesProjector.class));
+    assertThatThrownBy(
+            () ->
+                service.save(
+                    OWNER,
+                    "a@b.com",
+                    new ResolutionRuleService.RuleInput(
+                        "daily_sales", "net_sales", "manual", null, null)))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("daily_sales field key");
+    org.mockito.Mockito.verifyNoInteractions(repository);
+  }
+
+  @Test
   void rejectsUnknownEntityType() {
     ResolutionRuleService service =
         new ResolutionRuleService(

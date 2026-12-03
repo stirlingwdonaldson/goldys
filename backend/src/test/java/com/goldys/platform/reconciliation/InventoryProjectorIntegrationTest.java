@@ -22,6 +22,7 @@ class InventoryProjectorIntegrationTest {
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalInvoiceLineIngest ingest;
   @Autowired InventoryProjector projector;
+  @Autowired InventoryOverrideService overrides;
   @Autowired ResolvedInventoryDayRepository resolved;
 
   @BeforeEach
@@ -43,6 +44,27 @@ class InventoryProjectorIntegrationTest {
     assertThat(day.purchases()).isEqualByComparingTo(new BigDecimal("70.00"));
     assertThat(day.wastage()).isNull();
     assertThat(day.stockOnHand()).isNull();
+  }
+
+  @Test
+  void overridesRequireEvidenceAndKnownZeroSurvivesRebuild() {
+    LocalDate date = LocalDate.of(2026, 9, 20);
+    var owner =
+        new com.goldys.platform.auth.UserRole(
+            new com.goldys.platform.auth.DepartmentCode("ALL"),
+            new com.goldys.platform.auth.SeniorityCode("OWNER"));
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> overrides.save(owner, "test@example.com", date, BigDecimal.ZERO, "reason"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("source evidence");
+    recordLine("OVERRIDE:1", "OVERRIDE", date, "oil", "10");
+    overrides.save(owner, "test@example.com", date, BigDecimal.ZERO, "counted zero");
+    var incremental = resolved.findByTradingDateBetweenOrderByTradingDateAsc(date, date).getFirst();
+    assertThat(incremental.purchases()).isEqualByComparingTo("0");
+    projector.recomputeAll();
+    assertThat(resolved.findByTradingDateBetweenOrderByTradingDateAsc(date, date))
+        .usingRecursiveFieldByFieldElementComparatorIgnoringFields("resolvedAt")
+        .containsExactly(incremental);
   }
 
   private void recordLine(

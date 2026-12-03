@@ -36,7 +36,10 @@ class LabourOverrideServiceTest {
 
     LabourOverrideService service =
         new LabourOverrideService(
-            mock(LabourOverrideRepository.class), permissions, mock(LabourProjector.class));
+            mock(LabourOverrideRepository.class),
+            permissions,
+            mock(LabourProjector.class),
+            evidence());
 
     assertThatThrownBy(
             () -> service.save(OWNER, ACTOR, SEP_20, "FOH", new BigDecimal("8"), "reason"))
@@ -51,7 +54,8 @@ class LabourOverrideServiceTest {
     when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
     LabourProjector projector = mock(LabourProjector.class);
 
-    LabourOverrideService service = new LabourOverrideService(repository, permissions, projector);
+    LabourOverrideService service =
+        new LabourOverrideService(repository, permissions, projector, evidence());
 
     LabourOverride saved =
         service.save(OWNER, ACTOR, SEP_20, "FOH", new BigDecimal("8.00"), "manual hours");
@@ -71,11 +75,43 @@ class LabourOverrideServiceTest {
     when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
     LabourOverrideService service =
-        new LabourOverrideService(repository, permissions, mock(LabourProjector.class));
+        new LabourOverrideService(repository, permissions, mock(LabourProjector.class), evidence());
 
     service.save(OWNER, ACTOR, SEP_20, "FOH", new BigDecimal("8.00"), "new");
 
     assertThat(prior.supersededAt()).isNotNull();
     verify(repository).saveAndFlush(prior);
+  }
+
+  private com.goldys.platform.canonical.CanonicalLabourQuery evidence() {
+    var query = mock(com.goldys.platform.canonical.CanonicalLabourQuery.class);
+    when(query.currentLabourForDates(java.util.Set.of(SEP_20)))
+        .thenReturn(
+            java.util.List.of(
+                new com.goldys.platform.canonical.LabourView(
+                    "TANDA",
+                    "FOH",
+                    SEP_20,
+                    BigDecimal.ONE,
+                    BigDecimal.ONE,
+                    null,
+                    null,
+                    com.goldys.platform.canonical.LabourMeasure.WORKED)));
+    return query;
+  }
+
+  @Test
+  void unsupportedBucketFailsBeforeWriting() {
+    var repository = mock(LabourOverrideRepository.class);
+    var service =
+        new LabourOverrideService(
+            repository,
+            mock(PermissionService.class),
+            mock(LabourProjector.class),
+            mock(com.goldys.platform.canonical.CanonicalLabourQuery.class));
+    assertThatThrownBy(() -> service.save(OWNER, ACTOR, SEP_20, "FOH", BigDecimal.ZERO, "reason"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("source evidence");
+    org.mockito.Mockito.verifyNoInteractions(repository);
   }
 }

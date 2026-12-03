@@ -4,11 +4,13 @@ import com.goldys.platform.auth.PermissionAction;
 import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
+import com.goldys.platform.canonical.CanonicalInventoryQuery;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,14 +22,17 @@ public class InventoryOverrideService {
   private final InventoryOverrideRepository repository;
   private final PermissionService permissions;
   private final InventoryProjector projector;
+  private final CanonicalInventoryQuery canonical;
 
   public InventoryOverrideService(
       InventoryOverrideRepository repository,
       PermissionService permissions,
-      InventoryProjector projector) {
+      InventoryProjector projector,
+      CanonicalInventoryQuery canonical) {
     this.repository = repository;
     this.permissions = permissions;
     this.projector = projector;
+    this.canonical = canonical;
   }
 
   @Transactional
@@ -38,6 +43,11 @@ public class InventoryOverrideService {
       BigDecimal overriddenPurchases,
       String reason) {
     permissions.require(actor, RESOURCE, PermissionAction.WRITE);
+
+    if (canonical.currentInvoiceLinesForDates(Set.of(date)).isEmpty()) {
+      throw new IllegalArgumentException(
+          "Override requires source evidence for the selected date.");
+    }
 
     Instant now = CLOCK.instant();
     Optional<InventoryOverride> current = repository.lockCurrent(date);
