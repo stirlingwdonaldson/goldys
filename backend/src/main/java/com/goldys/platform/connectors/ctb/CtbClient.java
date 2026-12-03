@@ -434,7 +434,17 @@ public class CtbClient {
 
   private static JsonNode parse(String action, Response response) {
     try {
-      JsonNode tree = MAPPER.readTree(response.bytes());
+      // CTB capture/parser contracts are UTF-8. Decode strictly so malformed sequences and
+      // auto-detected UTF-16/32 cannot be silently accepted then reinterpreted downstream.
+      String decoded =
+          StandardCharsets.UTF_8
+              .newDecoder()
+              .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+              .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+              .decode(java.nio.ByteBuffer.wrap(response.bytes()))
+              .toString();
+      if (decoded.startsWith("\uFEFF")) decoded = decoded.substring(1);
+      JsonNode tree = MAPPER.readTree(decoded);
       if (tree == null || tree.isNull() || tree.isMissingNode())
         throw new IOException("empty response");
       return tree;

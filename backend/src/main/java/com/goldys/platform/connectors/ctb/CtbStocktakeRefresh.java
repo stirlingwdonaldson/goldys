@@ -2,7 +2,6 @@ package com.goldys.platform.connectors.ctb;
 
 import com.goldys.platform.canonical.*;
 import com.goldys.platform.ingestion.port.*;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
@@ -30,7 +29,7 @@ public class CtbStocktakeRefresh {
       int start = pageIndex * PAGE_SIZE;
       var page = client.searchStocktakes(start, PAGE_SIZE);
       UUID raw = write(sink, page, "ctb-stocktakes", null);
-      var parsed = parser.parseStocktakes(page.json().getBytes(StandardCharsets.UTF_8), raw);
+      var parsed = parser.parseStocktakes(page.bytes(), raw);
       checkPage(page, total, start, parsed.size());
       total = page.totalCount();
       for (var header : parsed) {
@@ -73,10 +72,7 @@ public class CtbStocktakeRefresh {
       UUID raw = write(sink, page, "ctb-stocktake-detail", "stocktake:" + header.stocktakeId());
       var parsed =
           parser.parseStocktakeLineOccurrences(
-              page.json().getBytes(StandardCharsets.UTF_8),
-              raw,
-              header.stocktakeId(),
-              header.stocktakeDate());
+              page.bytes(), raw, header.stocktakeId(), header.stocktakeDate());
       checkPage(page, total, start, parsed.size());
       total = page.totalCount();
       received += parsed.size();

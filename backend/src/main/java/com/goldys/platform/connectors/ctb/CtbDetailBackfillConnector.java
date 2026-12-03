@@ -122,7 +122,7 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchStocktakes(start, HEADER_PAGE_SIZE);
       page.persist(sink, "ctb-stocktakes", null);
-      ids.addAll(readIds(page.json(), "stocktakeId"));
+      ids.addAll(readIds(page.bytes(), "stocktakeId"));
       total = page.totalCount();
       pages++;
       if (start + HEADER_PAGE_SIZE >= total) {
@@ -141,7 +141,7 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchWastageRecords(start, HEADER_PAGE_SIZE);
       page.persist(sink, "ctb-wastage", null);
-      ids.addAll(readIds(page.json(), "wastageRecordId"));
+      ids.addAll(readIds(page.bytes(), "wastageRecordId"));
       total = page.totalCount();
       pages++;
       if (start + HEADER_PAGE_SIZE >= total) {
@@ -155,7 +155,7 @@ public class CtbDetailBackfillConnector implements SourceConnector {
   private List<Integer> recipeIds(IngestionSink sink) {
     var page = client.getAllRecipes();
     page.persist(sink, "ctb-recipes", null);
-    return readIds(page.json(), "recipeId");
+    return readIds(page.bytes(), "recipeId");
   }
 
   private void pullStocktakeDetail(int stocktakeId, IngestionSink sink) {
@@ -203,7 +203,7 @@ public class CtbDetailBackfillConnector implements SourceConnector {
         .persist(sink, "ctb-recipe-cost", null);
   }
 
-  private static List<Integer> readIds(String json, String field) {
+  private static List<Integer> readIds(byte[] json, String field) {
     try {
       JsonNode data = MAPPER.readTree(json).path("data");
       List<Integer> ids = new ArrayList<>();

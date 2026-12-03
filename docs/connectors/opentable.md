@@ -37,14 +37,17 @@ All requests are same-origin `fetch()` calls inside the signed-in GuestCenter pa
 apart, with 429/5xx backoff (5 s doubling to 90 s, 10 attempts). Responses are stored in the raw
 ledger byte-for-byte before parsing.
 
-**Unchanged responses aren't stored again.** A response is skipped when it matches the latest
-stored payload for the same dataset window (`fetcherIdentity` + `sourceRecordRef`), ignoring the
-top-level `meta-data` / `meta` blocks, which carry a fresh request id and timestamp on every call.
-The earlier payload stays the evidence for that content; nothing is deleted or rewritten. Skipped
-reservation windows are still canonicalized against the stored record, a no-op when nothing
-changed. Reservation windows snap to half-month boundaries so their refs repeat between syncs.
-Reviews are keyed by the run's date range, so they're always stored, but they're small (tens of
-KB). A sync where nothing changed ends `NO_NEW_DATA`.
+Every received response is retained, including exact repeats and changes only to request metadata.
+Canonical writers still treat unchanged facts as a no-op; each newly parsed observation carries
+its own raw record ID. Repeated successful acquisitions can therefore end `SUCCESS` even when no
+canonical values change. Reservation windows retain stable half-month references between syncs.
+
+Saturated reservation parents are retained with a raw-linked `CONNECTOR_TRUNCATED` qualification;
+only complete child windows publish facts. The run remains `PARTIAL` when such qualifications
+exist, even if splitting recovers complete child windows. A saturated one-day window fails without
+publishing its rows. Rejected HTTP responses, including received retry responses, are retained
+with raw-linked qualifications. Terminal HTTP, parse and schema failures identify their retained
+raw record IDs without including source body contents.
 
 | Dataset (`fetcherIdentity`) | Endpoint | Paging | Canonical |
 |---|---|---|---|

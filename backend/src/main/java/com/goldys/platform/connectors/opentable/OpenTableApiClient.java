@@ -5,7 +5,6 @@ import com.goldys.platform.connectors.opentable.session.BrowserResponse;
 import com.goldys.platform.connectors.opentable.session.OpenTableBrowser;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.time.Duration;
-import java.util.function.Consumer;
 
 public class OpenTableApiClient {
   static final int MAX_ATTEMPTS = 10;
@@ -36,23 +35,31 @@ public class OpenTableApiClient {
   }
 
   public BrowserResponse get(String path) {
-    return send("GET", path, null, r -> {});
+    return send("GET", path, null, r -> null);
   }
 
   public BrowserResponse post(String path, String jsonBody) {
-    return send("POST", path, jsonBody, r -> {});
+    return send("POST", path, jsonBody, r -> null);
   }
 
-  public BrowserResponse get(String path, Consumer<BrowserResponse> rejected) {
+  public BrowserResponse get(
+      String path, java.util.function.Function<BrowserResponse, java.util.UUID> rejected) {
     return send("GET", path, null, rejected);
   }
 
-  public BrowserResponse post(String path, String body, Consumer<BrowserResponse> rejected) {
+  public BrowserResponse post(
+      String path,
+      String body,
+      java.util.function.Function<BrowserResponse, java.util.UUID> rejected) {
     return send("POST", path, body, rejected);
   }
 
   private BrowserResponse send(
-      String method, String path, String jsonBody, Consumer<BrowserResponse> rejected) {
+      String method,
+      String path,
+      String jsonBody,
+      java.util.function.Function<BrowserResponse, java.util.UUID> rejected) {
+    java.util.List<java.util.UUID> rejectedIds = new java.util.ArrayList<>();
     Duration backoff = FIRST_BACKOFF;
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       sleeper.sleep(spacing);
@@ -60,20 +67,23 @@ public class OpenTableApiClient {
       try {
         response = browser.fetch(method, path, jsonBody);
       } catch (CdpException e) {
-        throw browserFailed(e);
+        throw rejectedFailure(
+            "CONNECTOR_BROWSER_FAILED", "OpenTable browser sidecar unavailable", rejectedIds);
       }
       // Preserve rejected HTTP exchanges too, including each received retry response. A status
       // of zero has no HTTP response body and is only a transport failure.
       if (response.status() != 0 && (response.status() != 200 || !response.isJson())) {
-        rejected.accept(response);
+        java.util.UUID rawId = rejected.apply(response);
+        if (rawId != null) rejectedIds.add(rawId);
       }
       int status = response.status();
       if (status == 401 || status == 403) {
-        throw new ConnectorFetchException(
+        throw rejectedFailure(
             "CONNECTOR_AUTH_FAILED",
             "OpenTable session ended (HTTP "
                 + status
-                + "); sign in again from Data health → Sync OpenTable");
+                + "); sign in again from Data health → Sync OpenTable",
+            rejectedIds);
       }
       if (status == 429 || status >= 500 || status == 0) {
         sleeper.sleep(backoff);
@@ -84,18 +94,27 @@ public class OpenTableApiClient {
         continue;
       }
       if (status != 200) {
-        throw new ConnectorFetchException(
-            "CONNECTOR_FETCH_FAILED", "OpenTable endpoint returned HTTP " + status);
+        throw rejectedFailure(
+            "CONNECTOR_FETCH_FAILED", "OpenTable endpoint returned HTTP " + status, rejectedIds);
       }
       if (!response.isJson()) {
-        throw new ConnectorFetchException(
-            "CONNECTOR_SCHEMA_MISMATCH", "OpenTable endpoint returned a non-JSON response");
+        throw rejectedFailure(
+            "CONNECTOR_SCHEMA_MISMATCH",
+            "OpenTable endpoint returned a non-JSON response",
+            rejectedIds);
       }
       return response;
     }
-    throw new ConnectorFetchException(
+    throw rejectedFailure(
         "CONNECTOR_RATE_LIMITED",
-        "OpenTable kept refusing requests after " + MAX_ATTEMPTS + " attempts");
+        "OpenTable kept refusing requests after " + MAX_ATTEMPTS + " attempts",
+        rejectedIds);
+  }
+
+  private static ConnectorFetchException rejectedFailure(
+      String type, String message, java.util.List<java.util.UUID> ids) {
+    return new ConnectorFetchException(
+        type, message + (ids.isEmpty() ? "" : "; raw records " + ids));
   }
 
   private static ConnectorFetchException browserFailed(CdpException e) {
