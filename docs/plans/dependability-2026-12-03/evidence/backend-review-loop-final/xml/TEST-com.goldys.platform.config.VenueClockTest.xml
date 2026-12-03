@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.config.VenueClockTest" tests="28" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:42.350Z" hostname="ai" time="0.047">
+  <properties/>
+  <testcase name="todayIsVenueDateAcrossMidnightUtc()" classname="com.goldys.platform.config.VenueClockTest" time="0.001"/>
+  <testcase name="exposesTheZone()" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="salesCutoffIncludesThirtyMinutesAfterClosingAndSundayMorning()" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[1] day=MONDAY, opens=15:00, closes=01:30, nextDay=true, cutoff=02:00" classname="com.goldys.platform.config.VenueClockTest" time="0.005"/>
+  <testcase name="[2] day=TUESDAY, opens=15:00, closes=01:30, nextDay=true, cutoff=02:00" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[3] day=WEDNESDAY, opens=15:00, closes=01:30, nextDay=true, cutoff=02:00" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[4] day=THURSDAY, opens=15:00, closes=01:30, nextDay=true, cutoff=02:00" classname="com.goldys.platform.config.VenueClockTest" time="0.001"/>
+  <testcase name="[5] day=FRIDAY, opens=12:00, closes=01:30, nextDay=true, cutoff=02:00" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[6] day=SATURDAY, opens=12:00, closes=01:30, nextDay=true, cutoff=02:00" classname="com.goldys.platform.config.VenueClockTest" time="0.001"/>
+  <testcase name="[7] day=SUNDAY, opens=12:00, closes=23:00, nextDay=false, cutoff=23:30" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[1] paymentAt=2026-11-28T14:30:00Z, tradingDate=2026-11-28" classname="com.goldys.platform.config.VenueClockTest" time="0.001"/>
+  <testcase name="[2] paymentAt=2026-11-28T14:59:59Z, tradingDate=2026-11-28" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[3] paymentAt=2026-11-28T15:00:00Z, tradingDate=2026-11-28" classname="com.goldys.platform.config.VenueClockTest" time="0.001"/>
+  <testcase name="[4] paymentAt=2026-11-28T15:00:00.000000001Z, tradingDate=2026-11-29" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[5] paymentAt=2026-11-29T12:00:00Z, tradingDate=2026-11-29" classname="com.goldys.platform.config.VenueClockTest" time="0.001"/>
+  <testcase name="[6] paymentAt=2026-11-29T12:30:00Z, tradingDate=2026-11-29" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[7] paymentAt=2026-11-29T13:00:00Z, tradingDate=2026-11-30" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[8] paymentAt=2026-11-29T14:30:00Z, tradingDate=2026-11-30" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[9] paymentAt=2026-11-30T04:00:00Z, tradingDate=2026-11-30" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[10] paymentAt=2026-12-04T01:00:00Z, tradingDate=2026-12-04" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[11] paymentAt=2026-07-04T16:00:00Z, tradingDate=2026-07-04" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[12] paymentAt=2026-07-04T16:00:01Z, tradingDate=2026-07-05" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[13] paymentAt=2026-04-04T15:00:00Z, tradingDate=2026-04-04" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[14] paymentAt=2026-04-04T16:00:00Z, tradingDate=2026-04-05" classname="com.goldys.platform.config.VenueClockTest" time="0.001"/>
+  <testcase name="[15] paymentAt=2026-10-03T16:00:00Z, tradingDate=2026-10-03" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="[16] paymentAt=2026-10-03T16:00:01Z, tradingDate=2026-10-04" classname="com.goldys.platform.config.VenueClockTest" time="0.001"/>
+  <testcase name="todayIsStillThePreviousDayBeforeMidnightUtc()" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <testcase name="tradingAttributionUsesLocalTimeAcrossDstWithoutChangingOccurrence()" classname="com.goldys.platform.config.VenueClockTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

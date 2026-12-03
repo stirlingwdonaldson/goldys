@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedProductCatalogIngestServiceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:08:39.405Z" hostname="ai" time="0.591">
+  <properties/>
+  <testcase name="persistsRawRecordWithFetcherIdentity()" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductCatalogIngestServiceTest" time="0.587"/>
+  <testcase name="recordsProductsClosesAbsentAndMatches()" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductCatalogIngestServiceTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

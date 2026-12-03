@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.JevReviewClassifierTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:28.322Z" hostname="ai" time="0.025">
+  <properties/>
+  <testcase name="response_without_answers_throws_unparseable()" classname="com.goldys.platform.classification.JevReviewClassifierTest" time="0.007"/>
+  <testcase name="maps_jev_response_to_review_classification()" classname="com.goldys.platform.classification.JevReviewClassifierTest" time="0.009"/>
+  <testcase name="disabled_classifier_refuses_without_any_request()" classname="com.goldys.platform.classification.JevReviewClassifierTest" time="0.002"/>
+  <testcase name="non_2xx_throws_jev_exception()" classname="com.goldys.platform.classification.JevReviewClassifierTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

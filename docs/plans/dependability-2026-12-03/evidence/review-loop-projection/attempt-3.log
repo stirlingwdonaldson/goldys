@@ -1,0 +1,43 @@
+Reusing configuration cache.
+> Task :processTestResources UP-TO-DATE
+> Task :spotlessInternalRegisterDependencies UP-TO-DATE
+> Task :processResources
+> Task :spotlessJava
+> Task :spotlessJavaApply
+> Task :spotlessApply
+> Task :spotlessJavaCheck UP-TO-DATE
+> Task :spotlessCheck UP-TO-DATE
+
+> Task :compileJava FAILED
+/tmp/goldys-dependability-2026-12-03/backend/src/main/java/com/goldys/platform/ingestion/IngestionService.java:426: error: cannot find symbol
+                        failures.findByIngestionRunIdOrderByOccurredAtAsc(row.getRunId()).stream()
+                        ^
+  symbol:   variable failures
+  location: class IngestionService
+Note: /tmp/goldys-dependability-2026-12-03/backend/src/main/java/com/goldys/platform/connectors/ctb/CtbRecipeSectionParser.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error
+
+[Incubating] Problems report is available at: file:///tmp/goldys-dependability-2026-12-03/backend/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  Note: /tmp/goldys-dependability-2026-12-03/backend/src/main/java/com/goldys/platform/connectors/ctb/CtbRecipeSectionParser.java uses or overrides a deprecated API.
+  Note: Recompile with -Xlint:deprecation for details.
+  /tmp/goldys-dependability-2026-12-03/backend/src/main/java/com/goldys/platform/ingestion/IngestionService.java:426: error: cannot find symbol
+                          failures.findByIngestionRunIdOrderByOccurredAtAsc(row.getRunId()).stream()
+                          ^
+    symbol:   variable failures
+    location: class IngestionService
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 2s
+7 actionable tasks: 4 executed, 3 up-to-date
+Configuration cache entry reused.

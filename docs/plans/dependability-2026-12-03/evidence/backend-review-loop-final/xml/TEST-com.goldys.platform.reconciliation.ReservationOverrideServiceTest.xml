@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ReservationOverrideServiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:04.316Z" hostname="ai" time="0.23">
+  <properties/>
+  <testcase name="currentCoversReturnsTheActiveOverride()" classname="com.goldys.platform.reconciliation.ReservationOverrideServiceTest" time="0.227"/>
+  <testcase name="permittedSaveRecordsTheOverride()" classname="com.goldys.platform.reconciliation.ReservationOverrideServiceTest" time="0.002"/>
+  <testcase name="deniedUserGetsAccessDenied()" classname="com.goldys.platform.reconciliation.ReservationOverrideServiceTest" time="0.001"/>
+  <testcase name="aSecondSaveSupersedesThePriorOverride()" classname="com.goldys.platform.reconciliation.ReservationOverrideServiceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

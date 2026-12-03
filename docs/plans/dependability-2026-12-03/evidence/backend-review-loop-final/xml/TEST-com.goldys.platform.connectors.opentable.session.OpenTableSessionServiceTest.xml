@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:09:22.566Z" hostname="ai" time="0.013">
+  <properties/>
+  <testcase name="liveViewRecoversWhenTheScreencastRacesTheNavigation()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.004"/>
+  <testcase name="alreadySignedInSyncsWithoutShowingTheLogin()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.001"/>
+  <testcase name="signedOutStartOpensLoginAndStreamsToTheViewer()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.001"/>
+  <testcase name="typedTextIsRedactedInToString()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.001"/>
+  <testcase name="inputIsRelayedOnlyWhileSigningIn()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.001"/>
+  <testcase name="endWithSignOutClearsTheProfile()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.001"/>
+  <testcase name="idleViewEndsAfterTimeout()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.0"/>
+  <testcase name="sidecarDownFailsWithoutThrowing()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.001"/>
+  <testcase name="partialRunEndsFailedWithAPointerToDataHealth()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.0"/>
+  <testcase name="aNewViewerReplacesAndClosesTheOldOne()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.001"/>
+  <testcase name="parksAfterAFailedRunAndAfterAnAbandonedSignIn()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.0"/>
+  <testcase name="signingInStopsTheViewAndStartsTheSyncAutomatically()" classname="com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest" time="0.001"/>
+  <system-out><![CDATA[2026-12-04T10:09:22.569+11:00  WARN 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.o.s.OpenTableSessionService      : Could not start the OpenTable live view: Not attached to an active page
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

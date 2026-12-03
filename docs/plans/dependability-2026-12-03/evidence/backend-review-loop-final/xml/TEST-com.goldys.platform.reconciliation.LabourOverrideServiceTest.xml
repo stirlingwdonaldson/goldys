@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.LabourOverrideServiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:12:47.182Z" hostname="ai" time="0.428">
+  <properties/>
+  <testcase name="permittedSaveRecordsAndProjects()" classname="com.goldys.platform.reconciliation.LabourOverrideServiceTest" time="0.424"/>
+  <testcase name="deniedUserGetsAccessDenied()" classname="com.goldys.platform.reconciliation.LabourOverrideServiceTest" time="0.002"/>
+  <testcase name="aSecondSaveSupersedesThePriorOverride()" classname="com.goldys.platform.reconciliation.LabourOverrideServiceTest" time="0.001"/>
+  <testcase name="unsupportedBucketFailsBeforeWriting()" classname="com.goldys.platform.reconciliation.LabourOverrideServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

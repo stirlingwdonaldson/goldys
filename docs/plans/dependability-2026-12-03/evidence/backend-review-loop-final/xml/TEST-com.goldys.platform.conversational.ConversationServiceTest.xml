@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.conversational.ConversationServiceTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:19.060Z" hostname="ai" time="0.648">
+  <properties/>
+  <testcase name="contextForDoesNotDropTurnsWhenSummarizationBlank()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.622"/>
+  <testcase name="contextForCreatesThreadAndAppendsUserMessage()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.002"/>
+  <testcase name="archiveRecoveryAllowsOwnedReadsWithoutAuthorizingModelReuse()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.004"/>
+  <testcase name="contextForRejectsCrossUserThread()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.002"/>
+  <testcase name="renameUpdatesTitle()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="contextForCreatesThreadWithClientMintedIdWhenNotOwned()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="contextForTokenOnlyTriggerKeepsRecentTurnsAndSummarizes()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="contextForDoesNotSummarizeWithinKeepRecent()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="getReturnsThreadView()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="deleteRejectsCrossUserThread()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="unknownLegacyHistoryNeverReachesPreviewModelOrNewPublication()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="completeRejectsCrossUserThread()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.0"/>
+  <testcase name="getRejectsCrossUserThread()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="listReturnsSummariesForUser()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="renameRejectsCrossUserThread()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="completePersistsAssistantMessageAndBumpsTimestamps()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="changedPolicyBlocksEvenPreviouslyValidSummaryAndStream()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="contextForCompactsWhenMoreThanKeepRecentMessages()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.001"/>
+  <testcase name="contextForLoadsExistingThreadAndAppendsUserMessage()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.0"/>
+  <testcase name="contextForDoesNotDropTurnsWhenModelAbsent()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.0"/>
+  <testcase name="summarizationUsesTemperatureZero()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.0"/>
+  <testcase name="deleteRemovesOwnedThread()" classname="com.goldys.platform.conversational.ConversationServiceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

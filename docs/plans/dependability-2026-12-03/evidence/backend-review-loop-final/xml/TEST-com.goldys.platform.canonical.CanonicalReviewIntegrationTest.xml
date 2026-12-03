@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalReviewIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:54.190Z" hostname="ai" time="0.078">
+  <properties/>
+  <testcase name="recordsAndSupersedesReview()" classname="com.goldys.platform.canonical.CanonicalReviewIntegrationTest" time="0.045"/>
+  <testcase name="populatesGuestAndLinks()" classname="com.goldys.platform.canonical.CanonicalReviewIntegrationTest" time="0.028"/>
+  <system-out><![CDATA[2026-12-04T10:05:54.191+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.CanonicalReviewIntegrationTest]: CanonicalReviewIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:05:54.194+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.CanonicalReviewIntegrationTest
+2026-12-04T10:05:54.223+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.ReviewClassificationService      : Skipping classification for review 'RT-7001': Jev classification is disabled
+2026-12-04T10:05:54.233+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.ReviewClassificationService      : Skipping classification for review 'RT-7001': Jev classification is disabled
+2026-12-04T10:05:54.263+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.ReviewClassificationService      : Skipping classification for review 'RT-7002': Jev classification is disabled
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

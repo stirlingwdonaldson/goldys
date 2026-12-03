@@ -20,3 +20,44 @@ Candidate: isolated branch `codex/dependability-programme`, based on `40a301ba`.
 | E operational acceptance | Passing tests do not prove trustworthy unattended service | Owner/operator authorize concrete release/restore/alert/control operations | Nine-gate matrix, exact version, independent controls, measured recovery and four real weeks | Awaiting evidence, decisions, explicit operations and elapsed time |
 
 Prevention precedes historical cleanup. No current repair population has been inferred from old counts. Local migrations are reserved sequentially and must be checked against refreshed main before publication. Existing issue references and approved owner decisions are recorded in the dependencies and evidence index.
+
+## Reopened review loop — 4 December 2026
+
+Revalidated clean candidate `ce2a4b96e1f8abf4791089d10bc9fca93eac24d3`; refreshed
+main remains `40a301ba`, with no concurrent main migration collision (candidate
+V131–V136). Fetch initially failed sandbox DNS, then succeeded with escalation.
+Prior reviews and passes remain historical evidence; the four new findings reopen
+local acceptance. No publication or operational action is authorized.
+
+| Slice | Exclusive implementation owner | Acceptance / status |
+| --- | --- | --- |
+| R1 CTB scopes and retained recovery | fresh Sol `ctb_scopes`: CTB/diagnostic code and tests | Actual multi-date runner failures retain bounded typed dataset/date/classification/raw references; retained recovery implemented and reviewed; 175/176 combined focused tests then corrected 75/75 affected rerun pass |
+| R2 Issuance and retained access | fresh Sol `issuance`: report backend/UI/demo/tests | Same identity requires reasoned linkage under concurrency; frozen access survives live failures and rechecks current permissions; source correction preserves original; focused tests and review pass; local commit `7752b2fd` |
+| R3 Projection isolation | fresh Sol `projection`: listeners and projection tests | Dated listeners honor scheduler control; repeat controlled retries/rebuild races; verify separate receipt refresh/ack crash boundary; focused tests and review pass; production startup default preserved |
+| R4 Integration/evidence | coordinator | Correct receipt transaction documentation; inspect diffs/artifacts, serialize Gradle, verify combined hashes, fresh read-only Sol review, reconcile all nine gates |
+
+Receipt refresh is atomic across its three views but **not** with queue acknowledgement.
+Both methods use `REQUIRES_NEW`; the inner refresh commits before the outer
+acknowledgement. Dated publication/acknowledgement do share one transaction.
+
+R1/R3 inspection also confirmed a supported-recovery gap: internal publishers can
+retry a retained manifest, but no maintained operator could invoke that retry after
+a restart. CTB agent owns exact revenue-capture preview/apply; projection agent
+owns inventory parent-capture reconstruction/preview/apply. Only existing complete
+retained captures qualify. Ordering, missing-member and semantic holds remain in
+force; no historical repair, source fetch or inferred withdrawal is authorized.
+Coordinator owns additive typed diagnostic display in connector history.
+
+### Frozen reopened candidate
+
+Source `c6a9efb40d21a0361be9b7d554140fb7f84c0eca` includes the issuance commit and bounded CTB recovery,
+typed durable failure scopes, shared diagnostic display and deterministic scheduler
+isolation. Inventory focused69 tests pass. CTB combined176 tests exposed one new
+precision-test expectation error; corrected affected75 tests pass. The original
+five no-cause confidentiality assertions are unchanged and pass. Independent review
+found and verified fixes for revenue exact-decimal comparison and actual byte-length
+preflight. Full backend run passed2599 tests, zero failures/errors,8 documented gated skips
+and Spotless in11m12s. All490 XML reports retained and independently parsed by
+the coordinator;2483 source hashes unchanged. All Gradle processes for this task
+have finished. Final independent Sol review verified all hashes/XML and cleared local blockers.
+Coordinator concurs: AWAITING OPERATIONAL ACCEPTANCE; all nine gates remain open.

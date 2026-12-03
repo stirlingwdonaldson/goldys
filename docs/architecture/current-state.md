@@ -304,8 +304,10 @@ scanning. Source absence never becomes withdrawal authority through these receip
 
 Receipt evidence has a durable requested/published generation. Payments, sale items,
 deleted sales and reservations use durable per-date generations. Canonical transactions
-request work; projection publication and acknowledgement are atomic. Full and dated
-recomputation share domain advisory locks to prevent a rebuild overwriting a newer
+request work. Dated projection publication and acknowledgement share one transaction.
+Receipt materialized-view refreshes commit together in a separate transaction before
+generation acknowledgement commits; interruption between them leaves pending work
+for a safe repeat refresh. Full and dated recomputation share domain advisory locks to prevent a rebuild overwriting a newer
 acknowledged result. Dependent semantic and bounded relational reads check readiness
 inside coherent snapshots and return `RECOMPUTATION_PENDING` while work is unfinished.
 This readiness proves publication completion only, not source population completeness.

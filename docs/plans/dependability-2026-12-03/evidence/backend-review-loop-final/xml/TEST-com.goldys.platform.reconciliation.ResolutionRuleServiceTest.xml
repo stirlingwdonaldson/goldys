@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ResolutionRuleServiceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:05.306Z" hostname="ai" time="0.305">
+  <properties/>
+  <testcase name="deleteRejectsUnknownId()" classname="com.goldys.platform.reconciliation.ResolutionRuleServiceTest" time="0.297"/>
+  <testcase name="toleranceIsValidatedAndRetainedInTheAppendOnlyPolicy()" classname="com.goldys.platform.reconciliation.ResolutionRuleServiceTest" time="0.001"/>
+  <testcase name="rejectsUnknownEntityType()" classname="com.goldys.platform.reconciliation.ResolutionRuleServiceTest" time="0.001"/>
+  <testcase name="saveSupersedesThePriorRule()" classname="com.goldys.platform.reconciliation.ResolutionRuleServiceTest" time="0.001"/>
+  <testcase name="rejectsUnsupportedDailyFieldBeforePersistence()" classname="com.goldys.platform.reconciliation.ResolutionRuleServiceTest" time="0.001"/>
+  <testcase name="deleteRejectsMalformedId()" classname="com.goldys.platform.reconciliation.ResolutionRuleServiceTest" time="0.0"/>
+  <testcase name="rejectsPriorityWithoutSourceOrder()" classname="com.goldys.platform.reconciliation.ResolutionRuleServiceTest" time="0.001"/>
+  <testcase name="rejectsUnknownCustomLogic()" classname="com.goldys.platform.reconciliation.ResolutionRuleServiceTest" time="0.001"/>
+  <testcase name="deniedSaveThrows()" classname="com.goldys.platform.reconciliation.ResolutionRuleServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

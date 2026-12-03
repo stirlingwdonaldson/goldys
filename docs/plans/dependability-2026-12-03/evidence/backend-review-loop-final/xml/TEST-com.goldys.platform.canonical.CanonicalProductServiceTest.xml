@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalProductServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:53.034Z" hostname="ai" time="0.193">
+  <properties/>
+  <testcase name="currentProductsMapsToViews()" classname="com.goldys.platform.canonical.CanonicalProductServiceTest" time="0.188"/>
+  <testcase name="closeAbsentSupersedesMissingProducts()" classname="com.goldys.platform.canonical.CanonicalProductServiceTest" time="0.002"/>
+  <testcase name="recordAllSupersedesOnChange()" classname="com.goldys.platform.canonical.CanonicalProductServiceTest" time="0.001"/>
+  <testcase name="recordPublishesEvent()" classname="com.goldys.platform.canonical.CanonicalProductServiceTest" time="0.0"/>
+  <testcase name="recordAllIsIdempotentForUnchanged()" classname="com.goldys.platform.canonical.CanonicalProductServiceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

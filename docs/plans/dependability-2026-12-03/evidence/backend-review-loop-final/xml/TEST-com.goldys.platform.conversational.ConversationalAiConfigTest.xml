@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.conversational.ConversationalAiConfigTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:19.708Z" hostname="ai" time="0.021">
+  <properties/>
+  <testcase name="systemPromptLoadsAndForbidsPresentingCorrelationAsCausation()" classname="com.goldys.platform.conversational.ConversationalAiConfigTest" time="0.006"/>
+  <testcase name="systemPromptHedgesUntrustedToolResults()" classname="com.goldys.platform.conversational.ConversationalAiConfigTest" time="0.004"/>
+  <testcase name="assistantServiceIsAbsentWithoutAnApiKey()" classname="com.goldys.platform.conversational.ConversationalAiConfigTest" time="0.004"/>
+  <system-out><![CDATA[2026-12-04T10:10:19.709+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.conversational.ConversationalAiConfigTest]: ConversationalAiConfigTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:10:19.713+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.conversational.ConversationalAiConfigTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ReservationReadModelRepositoryIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:05.142Z" hostname="ai" time="0.043">
+  <properties/>
+  <testcase name="overrideRoundTripsAndFindsCurrent()" classname="com.goldys.platform.reconciliation.ReservationReadModelRepositoryIntegrationTest" time="0.018"/>
+  <testcase name="resolvedRowsRoundTripByCompositeKey()" classname="com.goldys.platform.reconciliation.ReservationReadModelRepositoryIntegrationTest" time="0.018"/>
+  <system-out><![CDATA[2026-12-04T10:14:05.143+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.ReservationReadModelRepositoryIntegrationTest]: ReservationReadModelRepositoryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:14:05.148+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.ReservationReadModelRepositoryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

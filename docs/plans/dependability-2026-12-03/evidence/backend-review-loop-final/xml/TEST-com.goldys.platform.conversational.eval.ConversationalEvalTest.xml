@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.conversational.eval.ConversationalEvalTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:27.679Z" hostname="ai" time="1.368">
+  <properties/>
+  <testcase name="crossDomainReasoningSpansSalesAndReservations()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.348"/>
+  <testcase name="dashboardDraftRejectsAnUnsupportedRenderType()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.033"/>
+  <testcase name="ambiguousClarificationRunsNoTool()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.026"/>
+  <testcase name="periodComparisonComputesTheDeltaAgainstThePreviousWeek()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.339"/>
+  <testcase name="permissionDenialIsExplicitAndNeverPartial()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.046"/>
+  <testcase name="promptInjectionIsTreatedAsAQuestionAndRunsNoTool()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.025"/>
+  <testcase name="missingDataSurfacesANoticeInsteadOfAZero()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.066"/>
+  <testcase name="dashboardDraftValidatesAndConfirms()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.028"/>
+  <testcase name="unresolvedConflictSurfacesANoticeInsteadOfPickingASide()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.094"/>
+  <testcase name="governedAnalysisUsesRealMetricTotalsAndKeepsMissingDistinctFromZero()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.186"/>
+  <testcase name="simpleRetrievalMatchesSeededSales()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.123"/>
+  <testcase name="noSqlOrGenericQueryToolExistsInTheCatalogue()" classname="com.goldys.platform.conversational.eval.ConversationalEvalTest" time="0.027"/>
+  <system-out><![CDATA[2026-12-04T10:10:27.680+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.conversational.eval.ConversationalEvalTest]: ConversationalEvalTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:10:27.701+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.conversational.eval.ConversationalEvalTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

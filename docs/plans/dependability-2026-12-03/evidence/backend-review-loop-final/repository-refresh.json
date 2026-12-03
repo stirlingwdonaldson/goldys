@@ -1,0 +1,9 @@
+{
+  "sourceCommit": "c6a9efb40d21a0361be9b7d554140fb7f84c0eca",
+  "refreshedMain": "40a301ba156bb3d795e481f1918abbd98d928249",
+  "refreshedAt": "2026-12-04 Australia/Melbourne",
+  "mainHighestMigration": 130,
+  "candidateMigrationCollisions": [],
+  "publication": "none",
+  "latestObservedPRs": "314 and 313 merged; no newer PR in latest ten"
+}

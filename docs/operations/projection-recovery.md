@@ -13,8 +13,11 @@ The existing meters expose `goldys_projection_pending` and
 one whole-projection work item, not the number of changed source records. Its
 in-flight count is unknown and has no published gauge.
 
-A pending generation is retained until its corresponding projection publication
-commits. A newer request must survive an earlier generation's acknowledgement.
+A pending generation is retained until acknowledgement commits after successful
+publication. Dated publication and acknowledgement share a transaction. Receipt
+materialized views refresh together in a separate transaction before acknowledgement;
+an interruption between those commits leaves pending work for a safe repeat refresh.
+A newer request must survive an earlier generation's acknowledgement.
 Failed counts describe unpublished failed work. A missing, invalid, nonfinite or
 unreachable metric is unavailable evidence, never a healthy zero.
 

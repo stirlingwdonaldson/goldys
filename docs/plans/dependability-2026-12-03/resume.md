@@ -1,13 +1,52 @@
-# Resume handoff
+# Resume handoff — 4 December 2026
 
-Status: **AWAITING OPERATIONAL ACCEPTANCE**. Continue in isolated clone `/tmp/goldys-dependability-2026-12-03`, branch `codex/dependability-programme`, base main `40a301ba`. Source candidate is `e2c86a72932b0d3016ce45ca58afccf620a95730` (six local source commits), followed by the programme documentation/evidence commit. Do not touch production checkout/Compose/env. Read request, acceptance matrix, ledger, dependencies, release-review and evidence. All nine operational gates remain open.
+Status: **AWAITING OPERATIONAL ACCEPTANCE**. Work only in isolated checkout
+`/tmp/goldys-dependability-2026-12-03`, branch `codex/dependability-programme`.
+Source candidate `c6a9efb4` contains all reopened fixes; `7752b2fd` is the preceding
+issuance/access commit. Main last refreshed at `40a301ba`. No push, merge,
+deployment, source request, production access, protected backup retrieval, repair
+or external communication is authorized.
 
-Owner approved accuracy across all held data; manual owner-only frozen figures/qualifications and exact Excel issuance with reasoned linked corrections and current access checks; user primary responder, Harrison Black backup; zero committed-data loss for application/database crashes only, no downtime threshold; four completed real weekly cycles. Source controls/deadlines, retention, verified alert routing and protected restore access remain open. Naming responders does not authorize messaging.
+Fresh GPT-6.1 Sol owners completed CTB diagnostics/revenue recovery, issuance/access,
+and projection/inventory recovery. Independent read-only Sol reviewer cleared
+incremental source after exact-decimal and actual-byte-length fixes. Coordinator
+inspected retained XML and source hashes. Full backend test/Spotless passed11m12s:2599 tests,0 failures/errors,8 gated skips
+(2591 executed). All490 XML reports copied and inspected;2483 source hashes
+unchanged. No Gradle process remains active. Fresh independent Sol artifact review cleared local code/evidence blockers.
 
-All bounded engineering slices A1–A4, B1, C1–C6 are locally implemented and independently reviewed. Final full backend test/Spotless passed11m3s:2561 tests,0 failures/errors,8 documented environment-gated skips. All487 XML/log/manifest retained under evidence/backend-final; source manifest binds2468 unchanged files. Earlier failed combined runs and their corrections are retained. No baseline authentication/integrity assertion was weakened. No Gradle job remains active.
+Evidence: issuance/projection42 pass; inventory69 pass; CTB combined175/176 then
+corrected affected75/75 pass. Earlier failures remain retained and explained in
+evidence.md. Frontend typecheck/lint/952 tests/build and5 synthetic browser cases
+pass;554 frontend hashes unchanged. The full-run2483-file source manifest and
+V131–V137 hashes are in `evidence/backend-review-loop-final/`. Older2561-test full
+results certify only the prior candidate. Preserve final XML before any next run.
 
-Final frontend typecheck/lint,162files/946tests, build and5Playwright cases pass. Retained logs/screenshots are in evidence/frontend-final. Use browser port3197;3117 belongs to an unrelated server. Actual Excel-client behaviour has not been tested. Optional monitor26 fixture tests pass without external delivery. Bounded DB/application crash tests do not prove full-service restore, live configuration, alerts, source controls or four elapsed weeks.
+Unblocked engineering and verification are complete. The final documentation/evidence
+commit is the tip of `codex/dependability-programme`; the final chat response records
+its exact ID. The source revision and hashes above pin all executable changes.
+Final independent Sol review verified every source/migration/frontend/XML hash and
+all test counts. No blocking local code/evidence findings remain. No publication is
+permitted without the user's explicit approval.
 
-Task temporary-storage quota required relocating only task frontend/node_modules and .next to `/srv/ai/scratch/goldys-dependability-2026-12-03/`, with symlinks locally excluded; generated root srv/ trace output is locally ignored. Do not delete unrelated artifacts. Escalation is needed for scratch/cache/Docker. Preserve XML before any later Gradle test overwrites reports.
+All nine operational gates remain open. Owner approved all-held-data accuracy,
+manual owner-only immutable issuance with reasoned corrections, zero committed
+loss for app/database crashes (not VM loss), no RTO threshold, four real completed
+weekly cycles, user primary/Harrison Black backup. Naming responders grants no
+permission to contact them. Missing evidence: independent exhaustive source and
+cross-surface controls, current runtime/deployment, full isolated service restore,
+delivered alerts/deadlines/capacity, four weeks and final operational review.
 
-Next action requires explicit user approval: push this exact branch and open a PR into main, as prepared in release-review. Refresh main/migration collisions before an approved push, then watch actual CI results. No push, merge, deployment, source access, protected backup read, external message or operational execution has been authorized. Their approval packets must name exact revision/schema, isolated targets, artifact identities and resource limits. Never claim COMPLETE before independent source controls, complete restore, delivered alerts/capacity and four actual weekly cycles satisfy the acceptance matrix.
+After local clearance, the smallest next user action is approval to push the exact
+reviewed branch and open a PR into main, per release-review.md. This alone closes
+no operational gate. Restore/alert/deployment packets require exact authorized
+artifact identities, isolated targets/resource budgets and routing before execution.
+Maintained revenue/inventory operators accept complete retained captures only,
+preserve holds, audit approved manifests and safely retry. Never use old assessment
+counts as a historical repair population.
+
+Environment: Java25/Gradle9.5.0; PostgreSQL16 Testcontainers. Task frontend dependency
+and build symlinks point to `/srv/ai/scratch/goldys-dependability-2026-12-03/`;
+cache/Docker/scratch access requires escalation. Browser port3197 is task-owned;
+3117 is unrelated. No Excel-client, CI, deployed/source or real weekly-cycle result
+is claimed. Receipt refresh commits before separate queue acknowledgement; retry
+is safe, but those transactions are not atomic together.

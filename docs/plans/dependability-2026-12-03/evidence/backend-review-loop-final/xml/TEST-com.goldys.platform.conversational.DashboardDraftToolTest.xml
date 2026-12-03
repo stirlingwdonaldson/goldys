@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.conversational.DashboardDraftToolTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:27.439Z" hostname="ai" time="0.216">
+  <properties/>
+  <testcase name="draftAcceptsCompositeTimeSeriesWidget()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.0"/>
+  <testcase name="callbackRecordsDraftIntoContextInsteadOfAWidget()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.022"/>
+  <testcase name="draftDefaultsNullFiltersToEmpty()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.0"/>
+  <testcase name="toDraftCarriesTitleDescriptionFiltersAndWidgets()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.0"/>
+  <testcase name="draftRejectsRankedMetricInCompositeWidget()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.0"/>
+  <testcase name="draftRejectsRankedListForMultiQueryWidget()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.001"/>
+  <testcase name="draftAcceptsDimensionValidForMetric()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.0"/>
+  <testcase name="updateDraftCarriesDashboardId()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.0"/>
+  <testcase name="draftRejectsStatForMultiQueryWidget()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.0"/>
+  <testcase name="draftAcceptsRankedListForTopSellers()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.0"/>
+  <testcase name="executeReturnsAStatConfirmationWidget()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.001"/>
+  <testcase name="dispatcherDeniesDraftMetadataWhenAnOperandIsDenied()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.184"/>
+  <testcase name="draftRejectsDimensionNotValidForMetric()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.001"/>
+  <testcase name="draftRejectsRankedListRenderTypeForTimeSeriesMetric()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.001"/>
+  <testcase name="draftRejectsUnknownRenderType()" classname="com.goldys.platform.conversational.DashboardDraftToolTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

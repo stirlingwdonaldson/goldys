@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.RawRecordBrowseQueryIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:58.572Z" hostname="ai" time="0.92">
+  <properties/>
+  <testcase name="byIdReturnsBase64ForBinaryPayload()" classname="com.goldys.platform.ingestion.RawRecordBrowseQueryIntegrationTest" time="0.156"/>
+  <testcase name="listFiltersBySourceAndPaginatesRecentFirst()" classname="com.goldys.platform.ingestion.RawRecordBrowseQueryIntegrationTest" time="0.16"/>
+  <testcase name="listFiltersByFetcherAndMethod()" classname="com.goldys.platform.ingestion.RawRecordBrowseQueryIntegrationTest" time="0.151"/>
+  <testcase name="byIdMarksNonJsonPayloads()" classname="com.goldys.platform.ingestion.RawRecordBrowseQueryIntegrationTest" time="0.153"/>
+  <testcase name="listReturnsMetadataWithoutPayloadBytes()" classname="com.goldys.platform.ingestion.RawRecordBrowseQueryIntegrationTest" time="0.152"/>
+  <testcase name="byIdReturnsPayloadAndJsonFlag()" classname="com.goldys.platform.ingestion.RawRecordBrowseQueryIntegrationTest" time="0.139"/>
+  <system-out><![CDATA[2026-12-04T10:10:58.572+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.RawRecordBrowseQueryIntegrationTest]: RawRecordBrowseQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:10:58.576+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.RawRecordBrowseQueryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

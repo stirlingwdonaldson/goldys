@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-03T22:47:47.786Z" hostname="ai" time="22.181">
+  <properties/>
+  <testcase name="repetition 1 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.643"/>
+  <testcase name="repetition 2 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.03"/>
+  <testcase name="repetition 3 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.036"/>
+  <testcase name="repetition 4 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.029"/>
+  <testcase name="repetition 5 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.034"/>
+  <testcase name="batchesAreBoundedAndFailedOldDatesDoNotStarveNewerIndependentDates()" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.217"/>
+  <testcase name="[1] kind=PAYMENTS" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.046"/>
+  <testcase name="[2] kind=SALE_ITEMS" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.035"/>
+  <testcase name="[3] kind=DELETED_SALES" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.027"/>
+  <testcase name="[4] kind=RESERVATIONS" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.027"/>
+  <testcase name="repetition 1 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.048"/>
+  <testcase name="repetition 2 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.029"/>
+  <testcase name="repetition 3 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.031"/>
+  <testcase name="repetition 4 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.036"/>
+  <testcase name="repetition 5 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.032"/>
+  <testcase name="failedSqlRollsBackProjectionWritesButRetainsSafeFailureAndNewWorkerRetries()" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.046"/>
+  <testcase name="enqueueSqlFailureBeforeCommitRollsBackAllRequestsAndBusinessWrites()" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.022"/>
+  <testcase name="oldGenerationCannotAcknowledgeNewerWorkOrRestoreAnObsoleteFailure()" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.045"/>
+  <testcase name="coalescingIsPerTransactionAndCommittedInnerRequestsSurviveOuterRollback()" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.023"/>
+  <testcase name="repetition 1 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.037"/>
+  <testcase name="repetition 2 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.028"/>
+  <testcase name="repetition 3 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.025"/>
+  <testcase name="repetition 4 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.027"/>
+  <testcase name="repetition 5 of 5" classname="com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest" time="0.048"/>
+  <system-out><![CDATA[Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+09:47:47.878 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest]: DatedProjectionRetryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+09:47:48.075 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest
+?[0;32m     ▄▄▄▄▄▄▄    ?[0;37m ?[0;32m     ▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄           ?[0;37m ?[0;32m▄▄▄▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄      ▄▄▄▄▄▄?[0;37m ?[0;32m     ▄▄▄▄▄▄▄   ?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄ ?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█           ?[0;37m ?[0;32m█?[0;92;42m█▄▄██████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█      █?[0;92;42m▀█▄▌?[0;32m█?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄?[0;37m ?[0;32m█?[0;92;42m██?[0;32m█?[0m
+?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█▌?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀▄ ?[0;32m           ?[0;37m ?[0;32m█?[0;92;42m▀▄█?[0;90;42m▄▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;92;42m▀▀▄ ?[0;32m      █?[0;92m█?[0;92;42m▄▀?[0;92m█?[0;32m█?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█?[0;37m ?[0;32m█?[0;92;42m▀▄?[0;32m█?[0m
+?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m     ?[0;90m▀▀▀?[0;32m ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m   ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐████           ?[0;37m ?[0;32m████    ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐?[0;92;42m▀▄?[0;92m█?[0;92;42m▀▄?[0;32m▄▄▄▄▄█?[0;92;42m▄▀?[0;32m█?[0;92;42m▄?[0;32m█?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m███▄▄▄▄▄?[0;90m▀▀▀▀?[0;37m ?[0;32m████?[0m
+?[0;32m▐▌ ?[0;90m▀?[0;32m█   █████?[0;90;42m▄?[0;32m█▌?[0;37m ?[0;32m▐▌ ?[0;90m▀?[0;32m█       █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m▐▌?[0;90;42m▄?[0;90m▀?[0;32m█           ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█      █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m▄▄▀?[0;90m▄?[0;32m ?[0;90m▀?[0;90;42m███?[0;90m▀?[0;32m▀?[0;90;42m▄?[0;90m▀?[0;90;42m▄?[0;32m█?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m█▄?[0;90;42m▄?[0;90m▄▀█▀▀?[0;32m ▀▀▄ ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█?[0m
+?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄  ?[0;90m▀▀▀?[0;32m█ ▀ ▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄          ?[0;37m ?[0;32;42m ?[0;90m▀▄?[0;32m█     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;32m█?[0;90;42m▀▄?[0;90m▄▀?[0;90;42m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▀?[0;90m▀▄█?[0;32m█?[0;37m ?[0;32;42m ?[0;90;42m▀▀?[0;32m█?[0m
+?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄█?[0;90;42m██▐?[0;32m▌?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄?[0;32;42m ?[0;90;42m▄▄?[0;32m█▌?[0;37m ?[0;32m█?[0;90;42m▀█▀?[0;32m▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m ▄▄▄▄▄▄▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█?[0;37m ?[0;32m ████▄▄▄▄▄?[0;90;42m▀?[0;32;42m ?[0;90;42m▄▀?[0;32m█?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀?[0;32m█?[0;90;42m▄▀█?[0;32m▌?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;32m ?[0;37m ?[0;32m█?[0;90;42m▀ ▀ ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m▐█?[0;90;42m▄▀▄█▄▀▄?[0;32m█?[0;90;42m▄ ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;37m ?[0;32m█?[0;90;42m▀▀ ?[0m
+?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;32m▌?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m▐?[0;90;42m▄▄▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m ?[0;37m ?[0;90;42m▄▄▄▄?[0m
+
+2026-12-04T09:47:48.604+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] .p.r.DatedProjectionRetryIntegrationTest : Starting DatedProjectionRetryIntegrationTest using Java 25.0.4.1 with PID 3903719 (started by stiring in /tmp/goldys-dependability-2026-12-03/backend)
+2026-12-04T09:47:48.605+11:00 DEBUG 3903719 --- [goldys-platform] [    Test worker] .p.r.DatedProjectionRetryIntegrationTest : Running with Spring Boot v3.5.0, Spring v6.2.7
+2026-12-04T09:47:48.606+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] .p.r.DatedProjectionRetryIntegrationTest : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T09:47:50.166+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T09:47:50.443+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 265 ms. Found 75 JPA repository interfaces.
+2026-12-04T09:47:50.556+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] faultConfiguringBeanFactoryPostProcessor : No bean named 'errorChannel' has been explicitly defined. Therefore, a default PublishSubscribeChannel will be created.
+2026-12-04T09:47:50.565+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] faultConfiguringBeanFactoryPostProcessor : No bean named 'integrationHeaderChannelRegistry' has been explicitly defined. Therefore, a default DefaultHeaderChannelRegistry will be created.
+2026-12-04T09:47:51.118+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] org.testcontainers.images.PullPolicy     : Image pull policy will be performed by: DefaultPullPolicy()
+2026-12-04T09:47:51.120+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.t.utility.ImageNameSubstitutor         : Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+2026-12-04T09:47:51.140+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] org.testcontainers.DockerClientFactory   : Testcontainers version: 1.21.0
+2026-12-04T09:47:51.284+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.t.d.DockerClientProviderStrategy       : Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+2026-12-04T09:47:51.561+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.t.d.DockerClientProviderStrategy       : Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+2026-12-04T09:47:51.562+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] org.testcontainers.DockerClientFactory   : Docker host IP address is localhost
+2026-12-04T09:47:51.591+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] org.testcontainers.DockerClientFactory   : Connected to docker: 
+  Server Version: 29.8.1
+  API Version: 1.56
+  Operating System: Ubuntu 26.04.1 LTS
+  Total Memory: 23447 MB
+2026-12-04T09:47:51.789+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] tc.testcontainers/ryuk:0.11.0            : Creating container for image: testcontainers/ryuk:0.11.0
+2026-12-04T09:47:51.795+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.t.utility.RegistryAuthLocator          : Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.11.0, configFile: /home/stiring/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/stiring/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+2026-12-04T09:47:52.000+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] tc.testcontainers/ryuk:0.11.0            : Container testcontainers/ryuk:0.11.0 is starting: 1262c381ed0608eca2391b23d9e0fc6ce577189f6dad2d369ae7636752e0f98d
+2026-12-04T09:47:52.406+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] tc.testcontainers/ryuk:0.11.0            : Container testcontainers/ryuk:0.11.0 started in PT0.616763002S
+2026-12-04T09:47:52.417+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.t.utility.RyukResourceReaper           : Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+2026-12-04T09:47:52.418+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] org.testcontainers.DockerClientFactory   : Checking the system...
+2026-12-04T09:47:52.420+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] org.testcontainers.DockerClientFactory   : ✔︎ Docker server version should be at least 1.6.0
+2026-12-04T09:47:52.421+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] tc.postgres:16-alpine                    : Creating container for image: postgres:16-alpine
+2026-12-04T09:47:52.536+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] tc.postgres:16-alpine                    : Container postgres:16-alpine is starting: 16fbc7da83381325350c015fe8f937b48e72348599d0d1348352fc4be4eaf628
+2026-12-04T09:47:54.929+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] tc.postgres:16-alpine                    : Container postgres:16-alpine started in PT2.507754296S
+2026-12-04T09:47:54.933+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] tc.postgres:16-alpine                    : Container is started (JDBC URL: jdbc:postgresql://localhost:35570/goldys?loggerLevel=OFF)
+2026-12-04T09:47:55.473+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:35570/goldys?loggerLevel=OFF (PostgreSQL 16.15)
+2026-12-04T09:47:55.578+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-04T09:47:55.585+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 130 migrations (execution time 00:00.077s)
+2026-12-04T09:47:55.609+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-04T09:47:55.729+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-04T09:47:55.745+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - baseline schema"
+2026-12-04T09:47:55.810+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - ingestion ledger"
+2026-12-04T09:47:55.855+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - staff profiles"
+2026-12-04T09:47:55.882+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - canonical provenance"
+2026-12-04T09:47:55.933+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - daily sales reconciliation"
+2026-12-04T09:47:55.972+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - seed admin permissions"
+2026-12-04T09:47:55.989+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - user accounts"
+2026-12-04T09:47:56.006+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - drop staff profile and override actor email"
+2026-12-04T09:47:56.021+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - product sales"
+2026-12-04T09:47:56.037+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - product sales override"
+2026-12-04T09:47:56.051+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - reservations"
+2026-12-04T09:47:56.067+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - resolution rule"
+2026-12-04T09:47:56.078+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "13 - seed conversational permission"
+2026-12-04T09:47:56.089+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "14 - ingestion failure stack trace"
+2026-12-04T09:47:56.100+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "15 - daily sales read model"
+2026-12-04T09:47:56.120+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "16 - product sales exception key"
+2026-12-04T09:47:56.135+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "17 - resolved product sales"
+2026-12-04T09:47:56.153+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "18 - saved dashboards"
+2026-12-04T09:47:56.169+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "19 - ingestion run started at index"
+2026-12-04T09:47:56.189+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20 - reservation read model"
+2026-12-04T09:47:56.220+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "21 - labour"
+2026-12-04T09:47:56.262+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "22 - inventory"
+2026-12-04T09:47:56.315+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "23 - seed domain permissions"
+2026-12-04T09:47:56.333+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "24 - daily sales net gst"
+2026-12-04T09:47:56.348+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "25 - dashboard documents v2"
+2026-12-04T09:47:56.377+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "26 - seed ask goldys permissions"
+2026-12-04T09:47:56.388+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "27 - conversation threads"
+2026-12-04T09:47:56.415+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "28 - invoice metadata columns"
+2026-12-04T09:47:56.430+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "29 - invoice line enrichment"
+2026-12-04T09:47:56.443+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "30 - invoice ingest flag"
+2026-12-04T09:47:56.466+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "31 - invoice pdf filename"
+2026-12-04T09:47:56.475+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "32 - ingestion stage"
+2026-12-04T09:47:56.496+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "33 - payments"
+2026-12-04T09:47:56.514+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "34 - deleted sales"
+2026-12-04T09:47:56.536+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "35 - sale item line details"
+2026-12-04T09:47:56.548+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "36 - payment read model"
+2026-12-04T09:47:56.565+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "37 - deleted sale read model"
+2026-12-04T09:47:56.581+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "38 - sale item read model"
+2026-12-04T09:47:56.600+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "39 - seed payment sale item permissions"
+2026-12-04T09:47:56.610+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "40 - sale number indexes"
+2026-12-04T09:47:56.630+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "41 - sale item fractional quantity"
+2026-12-04T09:47:56.653+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "42 - invoice ingest flag resolved at"
+2026-12-04T09:47:56.664+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "43 - invoice line origin"
+2026-12-04T09:47:56.688+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "44 - forecast run"
+2026-12-04T09:47:56.702+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "45 - seed forecasting permissions"
+2026-12-04T09:47:56.710+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "46 - raw record source record ref"
+2026-12-04T09:47:56.718+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "47 - recipe composition"
+2026-12-04T09:47:56.741+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "48 - seed recipe permissions"
+2026-12-04T09:47:56.750+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "49 - recipe ingredients"
+2026-12-04T09:47:56.769+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "50 - seed recipe ingredients permission"
+2026-12-04T09:47:56.776+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "51 - llm extraction cache"
+2026-12-04T09:47:56.787+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "52 - seed opentable session permission"
+2026-12-04T09:47:56.799+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "53 - sale item deleted sale time"
+2026-12-04T09:47:56.816+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "54 - reservation detail"
+2026-12-04T09:47:56.846+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "55 - canonical guest"
+2026-12-04T09:47:56.862+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "56 - recipe cost price provenance"
+2026-12-04T09:47:56.870+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "57 - invoice pdf link"
+2026-12-04T09:47:56.882+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "58 - raw record dataset ref index"
+2026-12-04T09:47:56.894+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "59 - lightspeed product catalog"
+2026-12-04T09:47:56.915+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "60 - product is modifier not null"
+2026-12-04T09:47:56.923+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "61 - product categorisation"
+2026-12-04T09:47:56.961+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "62 - seed product categorisation permissions"
+2026-12-04T09:47:56.970+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "63 - product category assignment nullable"
+2026-12-04T09:47:56.977+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "64 - classification cluster node order"
+2026-12-04T09:47:56.988+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "65 - invoice note"
+2026-12-04T09:47:57.002+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "66 - invoice line tax fields"
+2026-12-04T09:47:57.018+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "67 - category suggestion"
+2026-12-04T09:47:57.033+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "68 - stock wastage canonical"
+2026-12-04T09:47:57.057+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "69 - canonical review"
+2026-12-04T09:47:57.077+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "70 - review classification"
+2026-12-04T09:47:57.095+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "71 - seed reviews permission"
+2026-12-04T09:47:57.104+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "72 - drop review guest fk"
+2026-12-04T09:47:57.120+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "73 - drop raw record parsed payload"
+2026-12-04T09:47:57.131+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "81 - reservation booked covers"
+2026-12-04T09:47:57.140+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "82 - forecast run diagnostics"
+2026-12-04T09:47:57.147+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "83 - preserve unknown quantity and cost"
+2026-12-04T09:47:57.156+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "84 - approved reporting read grants"
+2026-12-04T09:47:57.163+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "85 - forecast input snapshot"
+2026-12-04T09:47:57.170+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "86 - supplier invoice identity"
+2026-12-04T09:47:57.188+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "87 - product identity"
+2026-12-04T09:47:57.227+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "88 - query readonly role"
+2026-12-04T09:47:57.238+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "89 - saved queries"
+2026-12-04T09:47:57.253+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "90 - query readonly role resolved ext"
+2026-12-04T09:47:57.261+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "91 - query readonly role resolved batch b"
+2026-12-04T09:47:57.268+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "92 - source product sale fact measures"
+2026-12-04T09:47:57.277+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "93 - source product sale observations"
+2026-12-04T09:47:57.288+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "94 - query role membership"
+2026-12-04T09:47:57.295+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "95 - qualified invoice pdf links"
+2026-12-04T09:47:57.302+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "96 - qualified product sales"
+2026-12-04T09:47:57.317+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "97 - inventory observations"
+2026-12-04T09:47:57.335+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "98 - inventory observation receipts"
+2026-12-04T09:47:57.364+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "99 - waste observation line value"
+2026-12-04T09:47:57.377+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "100 - recipe ingredient qualifications"
+2026-12-04T09:47:57.395+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "101 - complete recipe snapshots"
+2026-12-04T09:47:57.446+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "102 - recipe sections and evidence"
+2026-12-04T09:47:57.471+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "103 - sale line costing evidence"
+2026-12-04T09:47:57.484+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "104 - separate receipt evidence"
+2026-12-04T09:47:57.532+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "105 - user management"
+2026-12-04T09:47:57.540+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "106 - sale closed ten minute time"
+2026-12-04T09:47:57.554+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "107 - weekly report targets and waste reasons"
+2026-12-04T09:47:57.577+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "108 - classification review and reporting dimensions"
+2026-12-04T09:47:57.597+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "109 - reporting sales basis"
+2026-12-04T09:47:57.612+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "110 - source scoped reporting sales"
+2026-12-04T09:47:57.627+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "111 - reporting review observations"
+2026-12-04T09:47:57.643+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "112 - reporting source costs"
+2026-12-04T09:47:57.653+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "113 - forecast runtime warnings"
+2026-12-04T09:47:57.660+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "114 - pi workspace jobs"
+2026-12-04T09:47:57.684+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "115 - workspace follow ups"
+2026-12-04T09:47:57.698+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "116 - workspace policy revisions"
+2026-12-04T09:47:57.716+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "117 - workspace request identity"
+2026-12-04T09:47:57.724+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "118 - workspace reporting evidence"
+2026-12-04T09:47:57.739+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "119 - workspace reporting response binding"
+2026-12-04T09:47:57.746+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "120 - legacy conversation policy stamp"
+2026-12-04T09:47:57.753+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "121 - workspace private files"
+2026-12-04T09:47:57.767+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "122 - workspace terminal outcomes"
+2026-12-04T09:47:57.781+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "123 - workspace request reservations"
+2026-12-04T09:47:57.794+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "124 - conversation archive recovery"
+2026-12-04T09:47:57.799+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "125 - labour independent observations"
+2026-12-04T09:47:57.822+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "126 - venue settings and answer provenance"
+2026-12-04T09:47:57.836+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "127 - validated product ranking basis"
+2026-12-04T09:47:57.847+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "128 - tanda publication guard"
+2026-12-04T09:47:57.879+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "129 - ingestion stage append only"
+2026-12-04T09:47:57.887+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "130 - daily sales agreement tolerance"
+2026-12-04T09:47:57.897+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "131 - ctb revenue captures"
+2026-12-04T09:47:57.927+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "132 - receipt evidence projection retry"
+2026-12-04T09:47:57.939+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "133 - retained weekly reports"
+2026-12-04T09:47:57.962+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "134 - dated projection retry"
+2026-12-04T09:47:57.974+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "135 - ingestion failure run evidence index"
+2026-12-04T09:47:57.983+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "136 - inventory parent publications"
+2026-12-04T09:47:58.005+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "137 - ctb revenue recovery attempt"
+2026-12-04T09:47:58.019+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 130 migrations to schema "public", now at version v137 (execution time 00:01.259s)
+2026-12-04T09:47:58.184+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-04T09:47:58.233+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.15.Final
+2026-12-04T09:47:58.265+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-04T09:47:58.647+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T09:47:58.679+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T09:47:58.724+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6235c087
+2026-12-04T09:47:58.726+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T09:47:58.799+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 16.15
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T09:48:00.910+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T09:48:01.030+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T09:48:01.551+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-04T09:48:06.281+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name accountUserDetailsService
+2026-12-04T09:48:07.478+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-04T09:48:07.702+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.s.i.endpoint.EventDrivenConsumer       : Adding {logging-channel-adapter:_org.springframework.integration.errorLogger} as a subscriber to the 'errorChannel' channel
+2026-12-04T09:48:07.703+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.s.i.channel.PublishSubscribeChannel    : Channel 'goldys-platform.errorChannel' has 1 subscriber(s).
+2026-12-04T09:48:07.703+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] o.s.i.endpoint.EventDrivenConsumer       : started bean '_org.springframework.integration.errorLogger'
+2026-12-04T09:48:07.726+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] .p.r.DatedProjectionRetryIntegrationTest : Started DatedProjectionRetryIntegrationTest in 19.503 seconds (process running for 30.525)
+2026-12-04T09:48:08.058+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T09:48:08.083+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 0 recipes in 25 ms
+2026-12-04T09:48:08.133+11:00  INFO 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.StartupProjectionSeeder          : Resolved projections rebuilt from current canonical facts
+2026-12-04T09:48:09.143+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-10-26 generation=1
+2026-12-04T09:48:09.146+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-10-27 generation=1
+2026-12-04T09:48:09.148+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-10-28 generation=1
+2026-12-04T09:48:09.151+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-10-29 generation=1
+2026-12-04T09:48:09.154+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-10-30 generation=1
+2026-12-04T09:48:09.157+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-10-31 generation=1
+2026-12-04T09:48:09.160+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-01 generation=1
+2026-12-04T09:48:09.162+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-02 generation=1
+2026-12-04T09:48:09.165+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-03 generation=1
+2026-12-04T09:48:09.168+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-04 generation=1
+2026-12-04T09:48:09.171+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-05 generation=1
+2026-12-04T09:48:09.176+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-06 generation=1
+2026-12-04T09:48:09.180+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-07 generation=1
+2026-12-04T09:48:09.183+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-08 generation=1
+2026-12-04T09:48:09.186+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-09 generation=1
+2026-12-04T09:48:09.190+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-10 generation=1
+2026-12-04T09:48:09.193+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-11 generation=1
+2026-12-04T09:48:09.196+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-12 generation=1
+2026-12-04T09:48:09.200+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-13 generation=1
+2026-12-04T09:48:09.202+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-14 generation=1
+2026-12-04T09:48:09.205+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-15 generation=1
+2026-12-04T09:48:09.209+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-16 generation=1
+2026-12-04T09:48:09.213+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-17 generation=1
+2026-12-04T09:48:09.219+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-18 generation=1
+2026-12-04T09:48:09.223+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=DELETED_SALES date=2026-11-19 generation=1
+2026-12-04T09:48:09.682+11:00  WARN 3903719 --- [goldys-platform] [    Test worker] c.g.p.r.DatedProjectionWorker            : Projection remains pending kind=PAYMENTS date=2026-10-26 generation=1
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/stiring/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.17.5/58f9507f5f28d1d3e7adfb4ec2fe37c29d332c9b/byte-buddy-agent-1.17.5.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

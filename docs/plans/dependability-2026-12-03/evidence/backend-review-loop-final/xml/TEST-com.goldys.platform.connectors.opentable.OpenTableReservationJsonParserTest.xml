@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:09:22.194Z" hostname="ai" time="0.007">
+  <properties/>
+  <testcase name="mapsRichFieldsFromTheRealReservationShape()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest" time="0.002"/>
+  <testcase name="unknownStatePassesThroughUppercased()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest" time="0.0"/>
+  <testcase name="nonJsonOrMissingDataIsSchemaMismatch()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest" time="0.0"/>
+  <testcase name="allowsMissingGuestNameAndTable()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest" time="0.002"/>
+  <testcase name="countsRows()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest" time="0.0"/>
+  <testcase name="walkInsThatWereSeatedBecomeWalkIn()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest" time="0.0"/>
+  <testcase name="mapsFieldsAndConvertsVenueLocalTime()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest" time="0.001"/>
+  <testcase name="mapsEveryStateCategory()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest" time="0.0"/>
+  <testcase name="missingRequiredFieldIsSchemaMismatch()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -21,7 +21,8 @@ physical stock completion, replacement/deletion semantics or accounting correctn
 `inventory_parent_capture` retains the published or held outcome. Failed writes roll
 back header and members together; the same complete manifest can retry a transient
 publication failure after ordering and membership checks. Repeating a published
-manifest does not manufacture versions or overwrite a later correction. Other hold
+manifest does not manufacture versions or overwrite a later correction. The [retained parent recovery operator](ctb-inventory-capture-recovery.md) provides
+bounded exact-capture preview/apply and actor audit evidence after a restart. Other hold
 reasons require evidence review. The source run/failure remains visible through
 connector health and retained failure history; a later unrelated success is not closure.
 

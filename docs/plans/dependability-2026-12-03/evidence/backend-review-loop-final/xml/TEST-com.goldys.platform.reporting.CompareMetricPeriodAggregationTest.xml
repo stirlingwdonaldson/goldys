@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reporting.CompareMetricPeriodAggregationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:18.491Z" hostname="ai" time="1.273">
+  <properties/>
+  <testcase name="[1] grain=DAY" classname="com.goldys.platform.reporting.CompareMetricPeriodAggregationTest" time="1.263"/>
+  <testcase name="[2] grain=WEEK" classname="com.goldys.platform.reporting.CompareMetricPeriodAggregationTest" time="0.002"/>
+  <testcase name="[3] grain=MONTH" classname="com.goldys.platform.reporting.CompareMetricPeriodAggregationTest" time="0.002"/>
+  <testcase name="[4] grain=TOTAL" classname="com.goldys.platform.reporting.CompareMetricPeriodAggregationTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

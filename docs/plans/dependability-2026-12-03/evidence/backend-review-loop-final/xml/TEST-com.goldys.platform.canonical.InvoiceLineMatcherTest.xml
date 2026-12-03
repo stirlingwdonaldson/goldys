@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.InvoiceLineMatcherTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:24.622Z" hostname="ai" time="0.009">
+  <properties/>
+  <testcase name="doesNotMatchWhenTheOnlySharedTokenIsAPrefixOfADifferentProduct()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="doesNotMatchANonProductTextLine()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="treatsCtbSyntheticCodeAsAbsentAndMatchesOnDescription()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="matchesWhenDescriptionsDifferOnlyByTrailingNoiseTokens()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="matchesSingleTokenWhenTheExtraTokensAreOnlyPackagingNoise()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="isAmbiguousWhenTwoCandidatesShareTheSameCode()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="matchesCodeVariantByUniquePrefix()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="matchesBySharedSignificantTokensWhenNeitherContainsTheOther()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.001"/>
+  <testcase name="noMatchWhenCodeAndDescriptionAreBothMissing()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="matchesOnExactCodeIgnoringCaseAndPunctuation()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.001"/>
+  <testcase name="staysAmbiguousWhenTiedCandidatesAlsoTieOnQuantity()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="isAmbiguousWhenTwoCandidatesBothContainTheDescription()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.001"/>
+  <testcase name="matchesWhenCsvCodeEmbedsThePdfCode()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="doesNotMatchOnASingleSharedSignificantToken()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.001"/>
+  <testcase name="noMatchWhenThereAreNoCandidates()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="breaksADescriptionTieByQuantity()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.001"/>
+  <testcase name="staysAmbiguousWhenNoTiedCandidateAgreesOnQuantityOrAmount()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.0"/>
+  <testcase name="breaksATieByAmountWhenQuantityDoesNot()" classname="com.goldys.platform.canonical.InvoiceLineMatcherTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

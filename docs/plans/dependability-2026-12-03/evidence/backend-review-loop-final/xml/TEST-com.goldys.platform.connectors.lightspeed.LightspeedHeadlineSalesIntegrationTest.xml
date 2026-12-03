@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedHeadlineSalesIntegrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:08:01.031Z" hostname="ai" time="0.675">
+  <properties/>
+  <testcase name="sourceTotalsReachResolvedMetricsAndSupersedeWithoutDuplicates()" classname="com.goldys.platform.connectors.lightspeed.LightspeedHeadlineSalesIntegrationTest" time="0.247"/>
+  <testcase name="validatesEntireReportBeforeWritesAndDoesNotEraseOmittedDays()" classname="com.goldys.platform.connectors.lightspeed.LightspeedHeadlineSalesIntegrationTest" time="0.12"/>
+  <testcase name="correctedSourceDoesNotBypassAnExistingCtbOverride()" classname="com.goldys.platform.connectors.lightspeed.LightspeedHeadlineSalesIntegrationTest" time="0.156"/>
+  <testcase name="legacyReportCannotOverwriteCorrectedFacts()" classname="com.goldys.platform.connectors.lightspeed.LightspeedHeadlineSalesIntegrationTest" time="0.112"/>
+  <system-out><![CDATA[2026-12-04T10:08:01.033+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.lightspeed.LightspeedHeadlineSalesIntegrationTest]: LightspeedHeadlineSalesIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:08:01.065+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.lightspeed.LightspeedHeadlineSalesIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

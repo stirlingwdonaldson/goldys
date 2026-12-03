@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.query.RelationalQueryReferenceIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:11:14.046Z" hostname="ai" time="15.239">
+  <properties/>
+  <testcase name="performanceSanityOnSyntheticData()" classname="com.goldys.platform.query.RelationalQueryReferenceIntegrationTest" time="15.152"/>
+  <testcase name="readOnlyTransactionRejectsWrites()" classname="com.goldys.platform.query.RelationalQueryReferenceIntegrationTest" time="0.027"/>
+  <testcase name="groupedExpenditureMatchesIndependentSql()" classname="com.goldys.platform.query.RelationalQueryReferenceIntegrationTest" time="0.054"/>
+  <system-out><![CDATA[2026-12-04T10:11:14.047+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.query.RelationalQueryReferenceIntegrationTest]: RelationalQueryReferenceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:11:14.051+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.query.RelationalQueryReferenceIntegrationTest
+2026-12-04T10:11:29.197+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice columns=2 rows=50 datasets=[invoice, invoice_line]
+query grouped-expenditure over 10k lines took 13 ms
+2026-12-04T10:11:29.282+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice columns=2 rows=2 datasets=[invoice, invoice_line]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

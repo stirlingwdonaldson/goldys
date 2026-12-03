@@ -63,3 +63,100 @@ Final frontend evidence remains162files/946 tests, typecheck/lint/build and5 syn
 [Fresh independent final review](review-final.md) verified actual487 XML reports, source hashes, core test outcomes and frontend logs. No outstanding blocking code finding. Coordinator concurs with AWAITING OPERATIONAL ACCEPTANCE; all nine operational gates remain open.
 
 Final documentation checks passed:1066 local link targets,19 source hashes,217 dispositions,19 skills,32 installed hashes; comment ratchet344 grandfathered tokens. Source/prose diff whitespace check passes excluding verbatim evidence files. Retained test logs/XML contain original trailing whitespace, deliberately preserved rather than modifying execution evidence. Final main refresh remains40a301ba; no publication occurred.
+
+## Reopened verification loop — 4 December 2026
+
+Earlier “final” passes/reviews above certify the prior source candidate only. The
+new request reopens local implementation acceptance for CTB scope loss, unrelated
+original issuance, live-dependent archive access and nondeterministic scheduling.
+Refreshed main remains `40a301ba`; starting tip is `ce2a4b96`. No CI, deployment or
+operational result has been obtained in this loop.
+
+- Coordinator independently inspected five retained XML suites in
+  `evidence/review-loop-issuance-projection/`: 42 tests, zero failures/errors/skips.
+  They include 24 dated retry cases, five rebuild interleavings, four receipt
+  retry cases, eight issuance integration cases and one issuance API case. The
+  command log reports Spotless and test success. Fresh Sol reviewer independently
+  verified these artifacts and found no blocker in R2/R3.
+- Earlier attempts are retained: scheduler helper first assumed an unwrapped
+  Spring runnable; actual registration uses an outcome-tracking wrapper. The
+  helper now checks the registered task identity and resolved delay before
+  cancelling precisely the five retry schedules. Later compile attempts caught
+  unfinished shared CTB API/test edits; those attempts are not passing evidence.
+- Issuance focused frontend checks: 12 tests pass. Ordinary focus-triggered query
+  refetch tests confirm denied cached history and retained figures disappear.
+- Connector scope display first failed an immediate focus assertion; Radix
+  restores focus asynchronously. Waiting for that observable focus restoration
+  yields four focused passes without changing component behaviour. Both logs
+  are retained in `evidence/review-loop-frontend/`.
+
+At that checkpoint combined gates, exact source hashes and recovery review were pending; the later record below supersedes it.
+
+Integrated frontend run passed typecheck, lint, 163 files/952 tests and build;
+[retained output](evidence/review-loop-frontend/combined.log). Five built-app
+Playwright cases passed on isolated port3197 with synthetic/intercepted data;
+[browser output](evidence/review-loop-frontend/browser.log) and desktop/narrow
+screenshots are retained. Coordinator inspected the connector-history desktop and
+390px issued-report screenshots; table overflow stays inside the existing table,
+archive content fits the sheet, keyboard Escape restores scope-detail focus.
+Components reused: DataTable, QueryRegion, Sheet, InformationHint and Button; new
+FailureScopeDetails composes the shared hint for bounded typed metadata. No deployed
+browser, actual Excel-client or source-system behaviour is asserted.
+
+## Frozen reopened source and recovery verification
+
+Source candidate `c6a9efb40d21a0361be9b7d554140fb7f84c0eca` is pinned by the
+[2483-file SHA-256 manifest](evidence/backend-review-loop-final/source-sha256.json)
+and [V131–V137 migration hashes](evidence/backend-review-loop-final/migration-sha256.json).
+The complete backend run passed; prior full-run totals remain historical.
+
+Coordinator parsed actual retained XML: inventory69 tests pass; CTB affected75
+tests pass, with zero failures/errors/skips. Independent reviewer also inspected
+inventory artifacts and final source. Retained paths are `review-loop-inventory/`
+and `review-loop-ctb/`. Failure history is preserved:
+
+- CTB attempt3:144 tests, five existing no-cause confidentiality assertions failed
+  after aggregation introduced a cause. Aggregation restored the null-cause
+  contract; the original assertions were not weakened.
+- CTB attempt4:176 tests,175 pass. New recovery regression incorrectly expected
+  six decimal places in existing canonical `numeric(14,4)`. Corrected regression
+  checks exact retained `10.123456`, canonical `10.1235` and idempotent published
+  retry without new canonical versions. Attempt5:75 tests pass plus Spotless.
+- Fresh review identified lossy scale-four manifest normalization and preflight
+  trusting recorded length. Exact trailing-zero normalization, actual database
+  byte-length preflight and bounded read timeout now pass review. Regressions
+  cover understated length, real36MB total and greater-than-four-place values.
+
+Inventory captures use the same immutable preview digest across retries; tests
+cover interruption after canonical commit but before audit-stage acknowledgement.
+Revenue REQUESTED audit survives interrupted publication. Both operators preserve
+ordering/membership holds and require existing connectors WRITE permission. No
+source calls or historical data repairs were used in this evidence.
+
+## Complete reopened backend verification
+
+`./gradlew --no-configuration-cache test spotlessCheck` completed successfully in
+11m12s on `c6a9efb40d21a0361be9b7d554140fb7f84c0eca`. Coordinator copied and parsed
+all490 XML suites:2599 total tests,2591 executed,0 failures/errors,8 environment-gated
+skips. [Command log](evidence/backend-review-loop-final/command.log) and
+[XML/count/hash/skip manifest](evidence/backend-review-loop-final/manifest.json)
+are retained with every original XML file. All2483 source hashes are unchanged.
+The eight skip identities match the prior run exactly; their live/private inputs
+and opt-ins remain unavailable and those capabilities are not claimed verified.
+
+The final integrated pass includes all new recovery/scopes/issuance/scheduler
+regressions and the existing bounded application/DB crash tests. Main was refreshed
+to40a301ba with maximum migration130 and no V131–V137 collision; see
+[repository refresh](evidence/backend-review-loop-final/repository-refresh.json).
+No CI, deployment, actual Excel-client, real source or operational execution is
+asserted. The26 prior monitor fixture results remain evidence for unchanged monitor
+source; no delivery occurred. Fresh independent Sol review verified all2483 source hashes,7 migration hashes,
+554 frontend hashes and490 XML hashes, and parsed the same test totals. Named
+recovery/issuance/retry/crash suites execute without skips. No blocking local
+code/evidence findings remain; [final review](review-final.md) records the limits.
+
+Final static documentation check passes1,082 local links,19 source hashes,217
+dispositions,19 skills and32 installed hashes; comment ratchet passes344 grandfathered
+tokens. Source/prose whitespace check passes. Original XML/log trailing whitespace
+is retained unchanged. No workflow instructions changed, so host behaviour tests
+were not required. All execution results are local.

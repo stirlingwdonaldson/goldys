@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedProductCatalogParserTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:08:39.996Z" hostname="ai" time="0.004">
+  <properties/>
+  <testcase name="parsesModifierWithBlankOptionalFields()" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductCatalogParserTest" time="0.001"/>
+  <testcase name="emptyCsvFailsLoudly()" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductCatalogParserTest" time="0.001"/>
+  <testcase name="parsesProductRows()" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductCatalogParserTest" time="0.0"/>
+  <testcase name="missingRequiredColumnFailsLoudly()" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductCatalogParserTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

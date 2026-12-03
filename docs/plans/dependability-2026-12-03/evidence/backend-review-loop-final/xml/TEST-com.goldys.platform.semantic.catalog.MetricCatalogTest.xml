@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.semantic.catalog.MetricCatalogTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:22.326Z" hostname="ai" time="0.002">
+  <properties/>
+  <testcase name="everyMetricIdHasADefinition()" classname="com.goldys.platform.semantic.catalog.MetricCatalogTest" time="0.0"/>
+  <testcase name="grossSalesAllowsDayWeekMonthAndNoDimensions()" classname="com.goldys.platform.semantic.catalog.MetricCatalogTest" time="0.0"/>
+  <testcase name="relatedMetricsPointToExplanatoryPeers()" classname="com.goldys.platform.semantic.catalog.MetricCatalogTest" time="0.001"/>
+  <testcase name="baseMetricsCarryTheirSpecifiedDimensions()" classname="com.goldys.platform.semantic.catalog.MetricCatalogTest" time="0.0"/>
+  <testcase name="definitionsCarryAValidPermissionResource()" classname="com.goldys.platform.semantic.catalog.MetricCatalogTest" time="0.0"/>
+  <testcase name="derivedMetricsExposeBaseConstituentsAndBaseMetricsDoNot()" classname="com.goldys.platform.semantic.catalog.MetricCatalogTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

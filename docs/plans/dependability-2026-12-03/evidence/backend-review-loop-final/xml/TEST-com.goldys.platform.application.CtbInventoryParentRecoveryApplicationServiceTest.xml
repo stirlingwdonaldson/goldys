@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.CtbInventoryParentRecoveryApplicationServiceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:06.757Z" hostname="ai" time="0.199">
+  <properties/>
+  <testcase name="deniedRecoveryCannotReadRetainedPagesOrPublish()" classname="com.goldys.platform.application.CtbInventoryParentRecoveryApplicationServiceTest" time="0.199"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

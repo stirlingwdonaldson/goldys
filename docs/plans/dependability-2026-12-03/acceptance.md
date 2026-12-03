@@ -13,3 +13,28 @@ All gates are open. No scope exclusion has been accepted. Synthetic verification
 | 7 Operations | RPT-003; request 7 | Delivered actionable alerts for expected feeds/processing/projections/backups; named primary/backup; measured headroom | OPEN: user is primary and Harrison Black is backup; optional projection monitor and receipt metrics tested/reviewed locally; deadlines, verified routing, delivered alerts and capacity remain unverified |
 | 8 Observed operation | request 8 | Owner-approved four completed weekly cycles with accepted payroll/stock cycles and exception disposition | OPEN: four cycles approved; no elapsed operation asserted |
 | 9 Independent acceptance | request 9; docs/agents.md | Fresh Sol review of exact integrated revision and evidence, no blockers; coordinator verification | OPEN: substantial slices independently reviewed and blocking findings fixed; fresh Sol combined code/evidence review clears local blockers; final operational evidence remains missing |
+
+## Reopened-loop acceptance disposition — 4 December 2026
+
+The nine operational gates remain open; no scope exclusion is approved. Earlier
+combined-suite/review statements above describe the previous candidate. The active
+source candidate is `c6a9efb40d21a0361be9b7d554140fb7f84c0eca`; the full backend run passed2599 tests (8 gated skips), zero failures/errors and Spotless.
+
+| Gate | Local evidence / remaining next action | Responsible person |
+| --- | --- | --- |
+| 1 | No new independent population/date/site/basis/horizon controls; obtain authorized controls across all currently held data | Owner/source custodian |
+| 2 | Revenue/inventory exact retained reconstruction, holds, precision and idempotent retries tested; real correction/absence/withdrawal controls remain absent | Source custodian |
+| 3 | Actual multi-date runner failures preserve typed scopes; 101 scopes persist while API returns first 100 plus total. Bounded audited retained recovery and interruption retries tested; authorized outage/catch-up evidence remains needed | Authorized operator |
+| 4 |952 frontend checks and5 synthetic browser cases pass; independent cross-surface business controls remain absent | Owner/report reviewer |
+| 5 | Concurrent-original guard, source-fact correction/original workbook and cached permission revocation regressions pass; authorized runtime issue A/B remains required | Owner |
+| 6 | Receipt post-refresh acknowledgement failure/retry explicitly tested; full isolated service restore with authorized artifacts and measured recovery remains absent | Authorized operator |
+| 7 | User/Harrison Black named only; delivery, acknowledgement, feed deadlines and capacity evidence still absent | Owner and authorized operator |
+| 8 | No real completed weekly cycle evidence added; four required | Owner |
+| 9 | Fresh Sol reviewer verified the full combined source/evidence and cleared local blockers. Final operational evidence remains absent | Coordinator and fresh Sol reviewer |
+
+The smallest external step after local engineering closes is exact candidate
+publication approval under [release-review](release-review.md). Publication alone
+closes none of these operational gates and authorizes no merge, deployment, source
+query or drill. Restore/deployment/alert packets must be completed with actual
+artifact identities, isolated targets/resource limits and approved routing before
+those separate actions can be authorized.

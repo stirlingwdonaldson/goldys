@@ -1,0 +1,31 @@
+{
+  "attempt1": "Gradle wrapper blocked by read-only cache before task execution",
+  "attempt2": {
+    "result": "Failed in test scheduler-isolation setup; no behaviour assertions executed",
+    "suites": [
+      {
+        "file": "attempt-2/TEST-com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest.xml",
+        "tests": 24,
+        "failures": 24,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "file": "attempt-2/TEST-com.goldys.platform.reconciliation.ProjectionRebuildSerializationIntegrationTest.xml",
+        "tests": 5,
+        "failures": 5,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "file": "attempt-2/TEST-com.goldys.platform.reconciliation.ReceiptEvidenceProjectionRetryIntegrationTest.xml",
+        "tests": 4,
+        "failures": 4,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "attempt3": "compileJava blocked by concurrent diagnostics edit: undefined IngestionService.failures; no tests executed",
+  "handoff": "Corrected scheduler task matching; passing rerun retained by root in combined focused evidence"
+}

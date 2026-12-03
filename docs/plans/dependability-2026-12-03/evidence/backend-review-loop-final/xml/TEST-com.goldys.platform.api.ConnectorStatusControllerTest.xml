@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.api.ConnectorStatusControllerTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:04:26.057Z" hostname="ai" time="0.931">
+  <properties/>
+  <testcase name="runDeniedReturnsForbidden()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.022"/>
+  <testcase name="connectorsFlagRunnableSources()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.028"/>
+  <testcase name="uploadOpenTableReservationsReturnsNoContentAndIngests()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.016"/>
+  <testcase name="unknownSourceReturnsBadRequest()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.008"/>
+  <testcase name="uploadLightspeedProductsReturnsNoContentAndIngests()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.006"/>
+  <testcase name="retainedFailureEvidenceHasBoundedSafeContract()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.017"/>
+  <testcase name="connectorsCarryTheFailureDetail()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.008"/>
+  <testcase name="uploadReturnsNoContentAndIngests()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.006"/>
+  <testcase name="connectorsListsKnownSourcesMergedWithLatestRun()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.006"/>
+  <testcase name="uploadDeniedReturnsForbidden()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.006"/>
+  <testcase name="runReturnsTheResultSummary()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.009"/>
+  <testcase name="uploadOpenTableReviewsReturnsNoContentAndIngests()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.006"/>
+  <testcase name="uploadOpenTableMenuItemsReturnsNoContentAndIngests()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.006"/>
+  <testcase name="retainedFailureEvidenceDenialIsExplicit()" classname="com.goldys.platform.api.ConnectorStatusControllerTest" time="0.006"/>
+  <system-out><![CDATA[2026-12-04T10:04:26.058+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.api.ConnectorStatusControllerTest]: ConnectorStatusControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:04:26.071+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.api.ConnectorStatusControllerTest
+?[0;32m     ▄▄▄▄▄▄▄    ?[0;37m ?[0;32m     ▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄           ?[0;37m ?[0;32m▄▄▄▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄      ▄▄▄▄▄▄?[0;37m ?[0;32m     ▄▄▄▄▄▄▄   ?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄ ?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█           ?[0;37m ?[0;32m█?[0;92;42m█▄▄██████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█      █?[0;92;42m▀█▄▌?[0;32m█?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄?[0;37m ?[0;32m█?[0;92;42m██?[0;32m█?[0m
+?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█▌?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀▄ ?[0;32m           ?[0;37m ?[0;32m█?[0;92;42m▀▄█?[0;90;42m▄▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;92;42m▀▀▄ ?[0;32m      █?[0;92m█?[0;92;42m▄▀?[0;92m█?[0;32m█?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█?[0;37m ?[0;32m█?[0;92;42m▀▄?[0;32m█?[0m
+?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m     ?[0;90m▀▀▀?[0;32m ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m   ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐████           ?[0;37m ?[0;32m████    ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐?[0;92;42m▀▄?[0;92m█?[0;92;42m▀▄?[0;32m▄▄▄▄▄█?[0;92;42m▄▀?[0;32m█?[0;92;42m▄?[0;32m█?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m███▄▄▄▄▄?[0;90m▀▀▀▀?[0;37m ?[0;32m████?[0m
+?[0;32m▐▌ ?[0;90m▀?[0;32m█   █████?[0;90;42m▄?[0;32m█▌?[0;37m ?[0;32m▐▌ ?[0;90m▀?[0;32m█       █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m▐▌?[0;90;42m▄?[0;90m▀?[0;32m█           ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█      █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m▄▄▀?[0;90m▄?[0;32m ?[0;90m▀?[0;90;42m███?[0;90m▀?[0;32m▀?[0;90;42m▄?[0;90m▀?[0;90;42m▄?[0;32m█?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m█▄?[0;90;42m▄?[0;90m▄▀█▀▀?[0;32m ▀▀▄ ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█?[0m
+?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄  ?[0;90m▀▀▀?[0;32m█ ▀ ▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄          ?[0;37m ?[0;32;42m ?[0;90m▀▄?[0;32m█     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;32m█?[0;90;42m▀▄?[0;90m▄▀?[0;90;42m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▀?[0;90m▀▄█?[0;32m█?[0;37m ?[0;32;42m ?[0;90;42m▀▀?[0;32m█?[0m
+?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄█?[0;90;42m██▐?[0;32m▌?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄?[0;32;42m ?[0;90;42m▄▄?[0;32m█▌?[0;37m ?[0;32m█?[0;90;42m▀█▀?[0;32m▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m ▄▄▄▄▄▄▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█?[0;37m ?[0;32m ████▄▄▄▄▄?[0;90;42m▀?[0;32;42m ?[0;90;42m▄▀?[0;32m█?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀?[0;32m█?[0;90;42m▄▀█?[0;32m▌?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;32m ?[0;37m ?[0;32m█?[0;90;42m▀ ▀ ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m▐█?[0;90;42m▄▀▄█▄▀▄?[0;32m█?[0;90;42m▄ ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;37m ?[0;32m█?[0;90;42m▀▀ ?[0m
+?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;32m▌?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m▐?[0;90;42m▄▄▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m ?[0;37m ?[0;90;42m▄▄▄▄?[0m
+
+2026-12-04T10:04:26.117+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.api.ConnectorStatusControllerTest  : Starting ConnectorStatusControllerTest using Java 25.0.4.1 with PID 3919208 (started by stiring in /tmp/goldys-dependability-2026-12-03/backend)
+2026-12-04T10:04:26.117+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.p.api.ConnectorStatusControllerTest  : Running with Spring Boot v3.5.0, Spring v6.2.7
+2026-12-04T10:04:26.117+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.api.ConnectorStatusControllerTest  : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T10:04:26.710+11:00  WARN 3919208 --- [goldys-platform] [    Test worker] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 5f3600f9-deb3-4163-a10c-b59713c84544
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-04T10:04:26.711+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-04T10:04:26.815+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : Filter 'requestTimingFilter' configured for use
+2026-12-04T10:04:26.816+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.CorrelationIdFilter  : Filter 'correlationIdFilter' configured for use
+2026-12-04T10:04:26.816+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T10:04:26.816+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T10:04:26.816+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-04T10:04:26.824+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.api.ConnectorStatusControllerTest  : Started ConnectorStatusControllerTest in 0.749 seconds (process running for 41.287)
+2026-12-04T10:04:26.845+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/connectors/CTB/run -> 403 (12ms)
+2026-12-04T10:04:26.858+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/connectors -> 200 (6ms)
+2026-12-04T10:04:26.891+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/connectors/opentable-reservations/upload -> 204 (3ms)
+2026-12-04T10:04:26.900+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/connectors/CTB/run -> 400 (2ms)
+2026-12-04T10:04:26.908+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/connectors/lightspeed-products/upload -> 204 (1ms)
+2026-12-04T10:04:26.924+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/connectors/failures -> 200 (10ms)
+2026-12-04T10:04:26.935+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/connectors -> 200 (3ms)
+2026-12-04T10:04:26.942+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/connectors/opentable/upload -> 204 (1ms)
+2026-12-04T10:04:26.949+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/connectors -> 200 (1ms)
+2026-12-04T10:04:26.956+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/connectors/opentable/upload -> 403 (2ms)
+2026-12-04T10:04:26.966+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/connectors/CTB/run -> 200 (4ms)
+2026-12-04T10:04:26.972+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/connectors/opentable-reviews/upload -> 204 (1ms)
+2026-12-04T10:04:26.979+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/connectors/opentable-menu-items/upload -> 204 (1ms)
+2026-12-04T10:04:26.986+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/connectors/failures -> 403 (2ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

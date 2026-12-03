@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.StartupProjectionSeederIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:18.149Z" hostname="ai" time="0.342">
+  <properties/>
+  <testcase name="removesStaleProjectionRowsWhenCanonicalFactsAreAbsent()" classname="com.goldys.platform.reconciliation.StartupProjectionSeederIntegrationTest" time="0.176"/>
+  <testcase name="seedsWhenProjectionIsEmpty()" classname="com.goldys.platform.reconciliation.StartupProjectionSeederIntegrationTest" time="0.158"/>
+  <system-out><![CDATA[2026-12-04T10:14:18.150+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.StartupProjectionSeederIntegrationTest]: StartupProjectionSeederIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:14:18.155+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.StartupProjectionSeederIntegrationTest
+2026-12-04T10:14:18.269+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:18.272+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 0 recipes in 3 ms
+2026-12-04T10:14:18.327+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.r.StartupProjectionSeeder          : Resolved projections rebuilt from current canonical facts
+2026-12-04T10:14:18.434+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:18.437+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 0 recipes in 2 ms
+2026-12-04T10:14:18.484+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.r.StartupProjectionSeeder          : Resolved projections rebuilt from current canonical facts
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

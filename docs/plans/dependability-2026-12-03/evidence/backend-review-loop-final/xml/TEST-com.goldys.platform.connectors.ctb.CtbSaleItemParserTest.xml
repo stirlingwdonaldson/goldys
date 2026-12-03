@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:07:05.375Z" hostname="ai" time="0.008">
+  <properties/>
+  <testcase name="retainsParentReferenceWithoutUsingItAsTheBlankRowsOwnIdentity()" classname="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" time="0.002"/>
+  <testcase name="parsesRows()" classname="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" time="0.0"/>
+  <testcase name="parsesSourceNativeMeasuresAndGroupingKey()" classname="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" time="0.001"/>
+  <testcase name="preservesNullsAndZerosDistinctly()" classname="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" time="0.0"/>
+  <testcase name="distinguishesSaleItemEnvelopeFromRevenueAndNonJson()" classname="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" time="0.0"/>
+  <testcase name="[1] json={}" classname="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" time="0.001"/>
+  <testcase name="[2] json=null" classname="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" time="0.001"/>
+  <testcase name="[3] json={&quot;data&quot;:null}" classname="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" time="0.0"/>
+  <testcase name="[4] json={&quot;data&quot;:{}}" classname="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" time="0.0"/>
+  <testcase name="rejectsInvalidReportRowIds()" classname="com.goldys.platform.connectors.ctb.CtbSaleItemParserTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

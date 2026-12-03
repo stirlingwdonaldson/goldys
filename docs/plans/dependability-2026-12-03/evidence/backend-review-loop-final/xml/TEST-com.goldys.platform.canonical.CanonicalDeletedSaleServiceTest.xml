@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalDeletedSaleServiceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:51.101Z" hostname="ai" time="0.17">
+  <properties/>
+  <testcase name="sameFactTreatsAmountScaleAsEquivalent()" classname="com.goldys.platform.canonical.CanonicalDeletedSaleServiceTest" time="0.169"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

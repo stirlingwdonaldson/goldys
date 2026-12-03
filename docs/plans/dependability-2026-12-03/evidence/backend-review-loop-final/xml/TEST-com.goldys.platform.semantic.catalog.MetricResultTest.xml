@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.semantic.catalog.MetricResultTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:22.337Z" hostname="ai" time="0.001">
+  <properties/>
+  <testcase name="constructsATimeSeriesResultWithProvenance()" classname="com.goldys.platform.semantic.catalog.MetricResultTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

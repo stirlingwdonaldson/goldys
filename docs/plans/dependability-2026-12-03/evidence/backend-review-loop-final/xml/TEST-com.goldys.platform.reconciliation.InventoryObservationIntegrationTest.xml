@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.InventoryObservationIntegrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:12:46.608Z" hostname="ai" time="0.163">
+  <properties/>
+  <testcase name="datedCountAndWastePreserveUnitsUnknownsAndExplicitZero()" classname="com.goldys.platform.reconciliation.InventoryObservationIntegrationTest" time="0.061"/>
+  <testcase name="wasteRowReportsUnitCostAndLineValue()" classname="com.goldys.platform.reconciliation.InventoryObservationIntegrationTest" time="0.032"/>
+  <testcase name="wasteWithoutCostHasNoValue()" classname="com.goldys.platform.reconciliation.InventoryObservationIntegrationTest" time="0.028"/>
+  <testcase name="correctionMovesTheObservationWithoutRewritingHistoryAndUnknownHeaderStaysUnknown()" classname="com.goldys.platform.reconciliation.InventoryObservationIntegrationTest" time="0.035"/>
+  <system-out><![CDATA[2026-12-04T10:12:46.609+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.InventoryObservationIntegrationTest]: InventoryObservationIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:12:46.613+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.InventoryObservationIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

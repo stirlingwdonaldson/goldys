@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" tests="31" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:22.292Z" hostname="ai" time="0.026">
+  <properties/>
+  <testcase name="bohPercentDividesBohCostByGross()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="foodCostPercentIsUnavailableWithoutValuation()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="computesNoShowRateAsNoShowsOverBookings()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="hoursPerCoverDividesActualHoursByCovers()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="costPerCoverDividesLabourCostByCovers()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="exposesAllDerivedIds()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="hoursVarianceSubtractsActualFromScheduled()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="[1] metric=RESERVATIONS_NO_SHOW_RATE" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="[2] metric=RESERVATIONS_BOOKING_TO_COVER_CONVERSION" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="[3] metric=RESERVATIONS_AVG_PARTY_SIZE" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="[4] metric=SALES_AVERAGE_SPEND_PER_COVER" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="[5] metric=SALES_FOOD_SHARE" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="[6] metric=LABOUR_HOURS_PER_COVER" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="[7] metric=LABOUR_COST_PER_COVER" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="[8] metric=LABOUR_HOURS_VARIANCE" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="spendPerCoverFullWeekCoverageIsUnchanged()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="bookingToCoverConversionDividesAttendedByBookings()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="topSellersReturnsRankedList()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="foodShareIsFoodOverNet()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="salesToleranceDisclosureSurvivesDerivedRatioAndDepartmentPercent()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.002"/>
+  <testcase name="spendPerCoverIsUnavailableWithoutBoundOnMissingInputs()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="spendPerCoverIsUnresolvedWhenOperandsHaveNoSharedDays()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="hoursVarianceIsUnresolvedWhenScheduledHoursAreMissing()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="averageSpendPerCoverDividesGrossByCovers()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="noShowRateIsNullWithNoticeWhenBookingsAreZero()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="averageSpendPerCoverIsNullWhenCoversAreZero()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="sumsPerBucketAtWeekGrain()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="allBookingsShareKeepsItsExplicitDenominatorAndHandlesMissingOrZero()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="foodShareIsNullWhenNetIsZero()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <testcase name="avgPartySizeDividesCoversByAttended()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.001"/>
+  <testcase name="fohPercentDividesFohCostByGross()" classname="com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

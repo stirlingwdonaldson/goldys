@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.InvoiceIngestFlagQueryServiceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:10.310Z" hostname="ai" time="0.141">
+  <properties/>
+  <testcase name="includeResolvedReturnsEveryFlag()" classname="com.goldys.platform.application.InvoiceIngestFlagQueryServiceTest" time="0.003"/>
+  <testcase name="delegatesOpenFlagsAfterAuthorizing()" classname="com.goldys.platform.application.InvoiceIngestFlagQueryServiceTest" time="0.002"/>
+  <testcase name="rejectsReadsWithoutInventoryPermission()" classname="com.goldys.platform.application.InvoiceIngestFlagQueryServiceTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

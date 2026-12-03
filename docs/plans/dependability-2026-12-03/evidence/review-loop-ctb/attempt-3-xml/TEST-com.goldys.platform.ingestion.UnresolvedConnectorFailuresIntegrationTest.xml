@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T22:51:43.501Z" hostname="ai" time="0.46">
+  <properties/>
+  <testcase name="mixedDeliveryEvidenceKeepsActualLatestAttemptStatus()" classname="com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest" time="0.069"/>
+  <testcase name="failureEvidenceRejectsUnboundedPagesAndInvalidFilters()" classname="com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest" time="0.007"/>
+  <testcase name="sameConnectorNameInAnotherSourceAndOtherConnectorsStayIsolated()" classname="com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest" time="0.079"/>
+  <testcase name="legacyFailureWithoutDetailStillRemainsVisible()" classname="com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest" time="0.023"/>
+  <testcase name="retainedFailureEvidenceSanitizesUnexpectedTypesAndOmitsDetails()" classname="com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest" time="0.018"/>
+  <testcase name="unrelatedSuccessCannotHideOldFailureAndTimesRemainDistinct()" classname="com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest" time="0.035"/>
+  <testcase name="runningAttemptDoesNotHideFailureOrClaimTheCurrentRunFailed()" classname="com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest" time="0.05"/>
+  <testcase name="retainedFailurePagesAreBoundedStableAndDoNotExposeDiagnosticContents()" classname="com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest" time="0.169"/>
+  <system-out><![CDATA[2026-12-04T09:51:43.503+11:00  INFO 3907623 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest]: UnresolvedConnectorFailuresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T09:51:43.507+11:00  INFO 3907623 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

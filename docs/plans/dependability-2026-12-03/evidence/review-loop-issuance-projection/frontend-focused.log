@@ -1,0 +1,13 @@
+$ vitest run "app/(app)/weekly-report/weekly-report-page.test.tsx" lib/api/weekly-report-archive-demo.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.mts:16:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.1 /tmp/goldys-dependability-2026-12-03/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  09:47:12
+   Duration  9.06s (tests 62%, environment 20%, transform 8%, import 5%, setup 4%)
+

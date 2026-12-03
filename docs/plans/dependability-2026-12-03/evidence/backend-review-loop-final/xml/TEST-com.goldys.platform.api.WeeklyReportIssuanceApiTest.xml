@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.api.WeeklyReportIssuanceApiTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:05.589Z" hostname="ai" time="0.498">
+  <properties/>
+  <testcase name="preparedSnapshotAndWorkbookIssueIdempotentlyAndAllReadsReauthorize()" classname="com.goldys.platform.api.WeeklyReportIssuanceApiTest" time="0.491"/>
+  <system-out><![CDATA[2026-12-04T10:05:05.591+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.api.WeeklyReportIssuanceApiTest]: WeeklyReportIssuanceApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:05:05.595+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.api.WeeklyReportIssuanceApiTest
+2026-12-04T10:05:05.752+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (75ms)
+2026-12-04T10:05:05.754+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/reports/weekly/drafts -> 403 (0ms)
+2026-12-04T10:05:05.870+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/reports/weekly/drafts -> 200 (115ms)
+2026-12-04T10:05:05.944+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/reports/weekly/issued -> 200 (71ms)
+2026-12-04T10:05:05.987+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/reports/weekly/issued -> 200 (39ms)
+2026-12-04T10:05:06.017+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly/issued/eb4c0e98-94e4-4e8b-badc-38babc4a233e/workbook -> 200 (29ms)
+2026-12-04T10:05:06.034+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly/issued -> 200 (14ms)
+2026-12-04T10:05:06.039+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly/drafts/e3b29a7f-943a-4e33-88de-2637640a3bb2 -> 404 (4ms)
+2026-12-04T10:05:06.048+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly/drafts/4428eadd-0dc2-459e-a9f9-831189edf414 -> 403 (6ms)
+2026-12-04T10:05:06.055+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly/drafts/4428eadd-0dc2-459e-a9f9-831189edf414/workbook -> 403 (6ms)
+2026-12-04T10:05:06.064+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly/issued/eb4c0e98-94e4-4e8b-badc-38babc4a233e -> 403 (8ms)
+2026-12-04T10:05:06.071+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly/issued/eb4c0e98-94e4-4e8b-badc-38babc4a233e/workbook -> 403 (6ms)
+2026-12-04T10:05:06.077+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly/issued -> 403 (4ms)
+2026-12-04T10:05:06.083+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/reports/weekly/issued -> 403 (5ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

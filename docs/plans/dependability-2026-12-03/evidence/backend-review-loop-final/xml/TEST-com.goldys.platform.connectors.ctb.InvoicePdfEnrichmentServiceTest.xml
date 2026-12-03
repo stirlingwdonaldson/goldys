@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:07:21.830Z" hostname="ai" time="0.366">
+  <properties/>
+  <testcase name="callsRecoveryWithTheIndexesOfEveryUnmatchedLine()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.002"/>
+  <testcase name="flagsUnparseableWhenNoLinesAreParsed()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="fallsBackToTheStoredInvoiceFilenameForFlagIdentityWhenReplayedWithoutOne()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="fallsBackToThePdfTextInvoiceNumberWhenFilenameDoesNotResolve()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="recordsThePdfLinkWhenTheInvoiceIsKnown()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="recordsAnnotationsAsAnInvoiceNote()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="flagsPdfOnlyLineWhenNoCsvLineMatches()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="flagsLlmExtractionFailureDistinctlyFromUnparseable()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.0"/>
+  <testcase name="anUnresolvedReplayedPdfRaisesNoFlag()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="doesNotRecordAPdfLinkWhenTheInvoiceIsUnknown()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.0"/>
+  <testcase name="flagsAnUnresolvedLivePdfOnceInsteadOfEveryLine()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.0"/>
+  <testcase name="recordsNoNoteWhenThePdfHasNoAnnotations()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.0"/>
+  <testcase name="flagsAnAmbiguousLineButDoesNotTreatItAsMissingFromTheCsv()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="usesTheFilenameMappedInvoiceNumberAsTheJoinKey()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="successfulReplayClearsExtractionFailuresUsingTheStoredFilename()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.0"/>
+  <testcase name="doesNotRecordAnnotationsForAnUnknownInvoice()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="skipsGapRecoveryWhenTheFeatureFlagIsOff()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <testcase name="failedOrEmptyExtractionDoesNotResolveEarlierFailures()" classname="com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest" time="0.001"/>
+  <system-out><![CDATA[2026-12-04T10:07:22.187+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.InvoicePdfEnrichmentService  : Replayed invoice PDF did not resolve to a known invoice (parsed number: null); skipped
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

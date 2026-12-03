@@ -1,0 +1,64 @@
+> Task :spotlessInternalRegisterDependencies UP-TO-DATE
+> Task :spotlessJava
+> Task :spotlessJavaApply
+> Task :spotlessApply
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+
+> Task :compileTestJava
+Note: /tmp/goldys-dependability-2026-12-03/backend/src/test/java/com/goldys/platform/connectors/tanda/TandaConnectorAcceptanceIntegrationTest.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :processTestResources UP-TO-DATE
+> Task :testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :test
+
+CtbDetailBackfillConnectorTest > incompleteDetailsRetainPageAndStillAcquireIndependentWastage(String) > [1] mode=cap FAILED
+    java.lang.AssertionError at CtbDetailBackfillConnectorTest.java:312
+
+CtbDetailBackfillConnectorTest > incompleteDetailsRetainPageAndStillAcquireIndependentWastage(String) > [2] mode=empty FAILED
+    java.lang.AssertionError at CtbDetailBackfillConnectorTest.java:312
+
+CtbDetailBackfillConnectorTest > incompleteDetailsRetainPageAndStillAcquireIndependentWastage(String) > [3] mode=changed FAILED
+    java.lang.AssertionError at CtbDetailBackfillConnectorTest.java:312
+
+CtbDetailBackfillConnectorTest > headerCapOrRepeatedPageCannotStartIncompleteFanout(String) > [1] mode=cap FAILED
+    java.lang.AssertionError at CtbDetailBackfillConnectorTest.java:356
+
+CtbDetailBackfillConnectorTest > headerCapOrRepeatedPageCannotStartIncompleteFanout(String) > [2] mode=repeat FAILED
+    java.lang.AssertionError at CtbDetailBackfillConnectorTest.java:356
+
+2026-12-04T09:51:43.984+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] o.s.i.endpoint.EventDrivenConsumer       : Removing {logging-channel-adapter:_org.springframework.integration.errorLogger} as a subscriber to the 'errorChannel' channel
+2026-12-04T09:51:43.985+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] o.s.i.channel.PublishSubscribeChannel    : Channel 'goldys-platform.errorChannel' has 0 subscriber(s).
+2026-12-04T09:51:43.986+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] o.s.i.endpoint.EventDrivenConsumer       : stopped bean '_org.springframework.integration.errorLogger'
+2026-12-04T09:51:44.011+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T09:51:44.014+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-04T09:51:44.016+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-04T09:51:44.479+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] o.s.i.endpoint.EventDrivenConsumer       : Removing {logging-channel-adapter:_org.springframework.integration.errorLogger} as a subscriber to the 'errorChannel' channel
+2026-12-04T09:51:44.480+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] o.s.i.channel.PublishSubscribeChannel    : Channel 'goldys-platform.errorChannel' has 0 subscriber(s).
+2026-12-04T09:51:44.480+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] o.s.i.endpoint.EventDrivenConsumer       : stopped bean '_org.springframework.integration.errorLogger'
+2026-12-04T09:51:44.508+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T09:51:44.509+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-04T09:51:44.516+11:00  INFO 3907623 --- [goldys-platform] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+
+> Task :test
+
+144 tests completed, 5 failed
+
+> Task :test FAILED
+
+[Incubating] Problems report is available at: file:///tmp/goldys-dependability-2026-12-03/backend/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///tmp/goldys-dependability-2026-12-03/backend/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 8s
+8 actionable tasks: 5 executed, 3 up-to-date

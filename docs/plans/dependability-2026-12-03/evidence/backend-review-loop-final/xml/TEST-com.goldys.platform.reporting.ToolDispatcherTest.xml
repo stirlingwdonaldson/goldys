@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reporting.ToolDispatcherTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:22.045Z" hostname="ai" time="0.234">
+  <properties/>
+  <testcase name="rejectsAnUnknownTool()" classname="com.goldys.platform.reporting.ToolDispatcherTest" time="0.225"/>
+  <testcase name="deniesAnUnauthorizedRole()" classname="com.goldys.platform.reporting.ToolDispatcherTest" time="0.003"/>
+  <testcase name="authorizesUsingTheToolsDeclaredResource()" classname="com.goldys.platform.reporting.ToolDispatcherTest" time="0.002"/>
+  <testcase name="merchandiseHistoryDeniesBeforeAnyReadForEitherRequiredResource()" classname="com.goldys.platform.reporting.ToolDispatcherTest" time="0.002"/>
+  <testcase name="authorizesEachMetricBeforeExecution()" classname="com.goldys.platform.reporting.ToolDispatcherTest" time="0.002"/>
+  <testcase name="dispatchesToTheRegisteredTool()" classname="com.goldys.platform.reporting.ToolDispatcherTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

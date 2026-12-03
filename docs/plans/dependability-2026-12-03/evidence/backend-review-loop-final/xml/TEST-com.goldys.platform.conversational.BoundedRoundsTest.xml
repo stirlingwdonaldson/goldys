@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.conversational.BoundedRoundsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:18.381Z" hostname="ai" time="0.028">
+  <properties/>
+  <testcase name="capsToolCallRounds()" classname="com.goldys.platform.conversational.BoundedRoundsTest" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

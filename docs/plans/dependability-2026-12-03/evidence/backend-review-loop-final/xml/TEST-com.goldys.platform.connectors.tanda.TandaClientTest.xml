@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.tanda.TandaClientTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:09:22.959Z" hostname="ai" time="2.823">
+  <properties/>
+  <testcase name="sendsOnlyGetToFixedHttpsOriginAndPreservesBytes()" classname="com.goldys.platform.connectors.tanda.TandaClientTest" time="0.589"/>
+  <testcase name="[1] status=401, type=TANDA_TOKEN_REJECTED" classname="com.goldys.platform.connectors.tanda.TandaClientTest" time="0.406"/>
+  <testcase name="[2] status=403, type=TANDA_ACCESS_DENIED" classname="com.goldys.platform.connectors.tanda.TandaClientTest" time="0.402"/>
+  <testcase name="[3] status=429, type=TANDA_RATE_LIMITED" classname="com.goldys.platform.connectors.tanda.TandaClientTest" time="0.402"/>
+  <testcase name="[4] status=302, type=TANDA_HTTP_ERROR" classname="com.goldys.platform.connectors.tanda.TandaClientTest" time="0.402"/>
+  <testcase name="networkExceptionCauseIsNotRetained()" classname="com.goldys.platform.connectors.tanda.TandaClientTest" time="0.403"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

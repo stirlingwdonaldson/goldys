@@ -1,0 +1,44 @@
+{
+  "command": "./gradlew spotlessApply test --tests com.goldys.platform.canonical.InventoryParentPublicationIntegrationTest --tests com.goldys.platform.application.CtbInventoryParentRecoveryApplicationServiceTest --tests com.goldys.platform.ingestion.InventoryRecoveryEvidenceTest --tests com.goldys.platform.architecture.ArchitectureBoundariesTest spotlessCheck",
+  "result": "BUILD SUCCESSFUL",
+  "suites": [
+    {
+      "file": "TEST-com.goldys.platform.application.CtbInventoryParentRecoveryApplicationServiceTest.xml",
+      "suite": "com.goldys.platform.application.CtbInventoryParentRecoveryApplicationServiceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.goldys.platform.architecture.ArchitectureBoundariesTest.xml",
+      "suite": "com.goldys.platform.architecture.ArchitectureBoundariesTest",
+      "tests": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.goldys.platform.canonical.InventoryParentPublicationIntegrationTest.xml",
+      "suite": "com.goldys.platform.canonical.InventoryParentPublicationIntegrationTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.goldys.platform.ingestion.InventoryRecoveryEvidenceTest.xml",
+      "suite": "com.goldys.platform.ingestion.InventoryRecoveryEvidenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 69,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

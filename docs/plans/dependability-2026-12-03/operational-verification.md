@@ -1,6 +1,6 @@
 # Operational verification preparation
 
-This is a preparation record, not authorization or an executable production runbook. Reuse the [existing database follow-up](../../operations/database-review-followup-2026-12-03.md), [testing guide](../../operations/testing.md) and receipt-bound historical recovery operators. Final candidate hashes and measured timings must be added after local review.
+This is a preparation record, not authorization or an executable production runbook. Reuse the [existing database follow-up](../../operations/database-review-followup-2026-12-03.md), [testing guide](../../operations/testing.md) and receipt-bound historical recovery operators. The current source candidate and migration hashes are pinned in [release review](release-review.md). Local test timings are evidence, not deployed recovery timings.
 
 ## Release review packet
 
@@ -28,8 +28,24 @@ Independent controls and source absence semantics; independent report controls (
 
 ## Source-control preparation
 
-Before requesting a repair, identify one representative completed week and one known incomplete historical interval for the currently held sources. For each, retain account/site, supplied dates or qualified timestamps/timezone, measure basis, source export identity, capture interval, native member counts and independent control totals. Match native identities through raw, canonical history, resolved selection and semantic/API/tool/report/export outputs; explain every residual. Calendar coverage alone is not a population control.
+Before requesting a repair, enumerate every currently held source population and its full retained date/identity range. For each, retain account/site, supplied dates or qualified timestamps/timezone, measure basis, source export identity, capture interval, native member counts and independent control totals across the entire held population. Include a representative completed week and known incomplete historical interval for detailed lineage diagnosis; those examples do not replace exhaustive population controls. Match native identities through raw, canonical history, resolved selection and semantic/API/tool/report/export outputs; explain every residual. Calendar coverage alone is not a population control.
 
 Current exact scopes must be refreshed through the existing read-only audit/operator paths after explicit access authorization; old assessment counts are not repair targets. The Lightspeed product webhook has no evidenced scope in its retained fixture, so publication must remain held until the real report/envelope configuration is supplied and validated. CTB omitted members must remain held until replacement/withdrawal authority is evidenced. Neither constraint authorizes historical changes.
 
 The approval packet must name the isolated target, resource limits, exact candidate commit/migration checksums, source/backup artifact identities, disabled outbound connectors and authorized read-only controls before any protected restore rehearsal. No deployment or monitor activation is bundled with approval to publish a PR.
+
+## Retained-capture recovery review packets (4 December increment)
+
+Use the maintained [revenue operator](../../operations/ctb-revenue-capture-recovery.md)
+and [inventory parent operator](../../operations/ctb-inventory-capture-recovery.md)
+for exact complete retained captures only. These packets define authenticated
+preview/apply requests, immutable approval hashes, limits, current permission gates,
+actor/outcome evidence, interruption handling and safe repeated execution. No source
+requests or arbitrary historical page regrouping are included. Local regressions
+do not authorize applying either operator to production or historical data.
+
+A production recovery approval must identify one capture UUID, its preview and hash,
+its current held/failed state, independent expected results and an authorized
+recoverable checkpoint. The operator rechecks ordering/membership holds at execution;
+a stale approval is not permission to override them. Preserve the original failed
+run alongside the recovery attempt, even when the attempt succeeds.

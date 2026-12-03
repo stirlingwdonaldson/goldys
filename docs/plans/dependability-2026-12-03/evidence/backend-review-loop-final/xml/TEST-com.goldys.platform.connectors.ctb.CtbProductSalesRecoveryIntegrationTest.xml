@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbProductSalesRecoveryIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:58.031Z" hostname="ai" time="6.571">
+  <properties/>
+  <testcase name="realUngroupedSampleReachesCanonicalAndResolvedWithoutDoubleCountingReplay()" classname="com.goldys.platform.connectors.ctb.CtbProductSalesRecoveryIntegrationTest" time="3.897"/>
+  <testcase name="retainedCollisionReachesResolvedTotalsWithoutDoubleCounting()" classname="com.goldys.platform.connectors.ctb.CtbProductSalesRecoveryIntegrationTest" time="2.669"/>
+  <system-out><![CDATA[2026-12-04T10:06:58.032+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.ctb.CtbProductSalesRecoveryIntegrationTest]: CtbProductSalesRecoveryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:06:58.036+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.ctb.CtbProductSalesRecoveryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

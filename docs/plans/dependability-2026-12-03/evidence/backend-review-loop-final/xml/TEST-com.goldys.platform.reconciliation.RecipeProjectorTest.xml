@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.RecipeProjectorTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:02.416Z" hostname="ai" time="0.464">
+  <properties/>
+  <testcase name="nullTradingDateIgnoredInLastSold()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.004"/>
+  <testcase name="recipeNameMatchWithoutLinkSetsCurrentPriceAndUnknownState()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="zeroPriceProductCanBeListed()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="presentProductYieldsOnMenu()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="noMatchYieldsNullPriceAndCost()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.0"/>
+  <testcase name="noLinksYieldsUnknown()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.0"/>
+  <testcase name="noLinkNoNameMatchYieldsNoneAndUnknown()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="recomputeAllRebuildsCleanly()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="inactiveLinkYieldsHistoricalPriceAndUnknownState()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.0"/>
+  <testcase name="recipeNameRecoversWhenLinkDescriptionDoesNotMatch()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.0"/>
+  <testcase name="modeNotMean()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="activeAndInactiveLinksPreferCurrent()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="inactiveLinkYieldsNullPriceAndFolder()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="aliasGapStaysNoneAndUnknown()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="unmatchedLinkYieldsUnknown()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.0"/>
+  <testcase name="retiredProductLeavesAvailabilityUnknown()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.0"/>
+  <testcase name="projectsCostAndFolder()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="modifierProductNotOnMenu()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.001"/>
+  <testcase name="joinsPriceByNormalizedNameWithNewAlias()" classname="com.goldys.platform.reconciliation.RecipeProjectorTest" time="0.0"/>
+  <system-out><![CDATA[2026-12-04T10:14:02.863+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.866+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 2 ms
+2026-12-04T10:14:02.867+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.867+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.868+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.868+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.869+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.869+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.870+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.870+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.870+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.871+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.871+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.871+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.872+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.872+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.872+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.872+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.873+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.873+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.874+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.874+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.874+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.875+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.875+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.875+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.876+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.876+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.877+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.877+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.878+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.878+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.879+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.879+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.879+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.879+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.880+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.880+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+2026-12-04T10:14:02.881+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-04T10:14:02.881+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 1 recipes in 0 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

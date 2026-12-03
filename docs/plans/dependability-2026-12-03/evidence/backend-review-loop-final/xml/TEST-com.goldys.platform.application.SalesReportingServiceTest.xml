@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.SalesReportingServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:29.029Z" hostname="ai" time="0.007">
+  <properties/>
+  <testcase name="dailySalesListsPerSourceProvenanceRows()" classname="com.goldys.platform.application.SalesReportingServiceTest" time="0.002"/>
+  <testcase name="latestTradingDayReturnsNullsWhenEmpty()" classname="com.goldys.platform.application.SalesReportingServiceTest" time="0.001"/>
+  <testcase name="latestTradingDayComesFromTheSemanticLayer()" classname="com.goldys.platform.application.SalesReportingServiceTest" time="0.0"/>
+  <testcase name="dailySalesDelegatesToTheRangeQueryWhenBounded()" classname="com.goldys.platform.application.SalesReportingServiceTest" time="0.001"/>
+  <testcase name="readDeniedThrows()" classname="com.goldys.platform.application.SalesReportingServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

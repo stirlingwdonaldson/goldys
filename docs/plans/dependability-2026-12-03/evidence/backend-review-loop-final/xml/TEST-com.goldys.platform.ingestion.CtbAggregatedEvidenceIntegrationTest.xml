@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:37.048Z" hostname="ai" time="1.308">
+  <properties/>
+  <testcase name="actualMultiDateConnectorPersistsBothScopesAndDistinctClassifications()" classname="com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest" time="0.788"/>
+  <testcase name="[1] detail=false, count=1" classname="com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest" time="0.03"/>
+  <testcase name="[2] detail=false, count=2" classname="com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest" time="0.037"/>
+  <testcase name="[3] detail=true, count=1" classname="com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest" time="0.023"/>
+  <testcase name="[4] detail=true, count=2" classname="com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest" time="0.031"/>
+  <testcase name="[5] detail=false, count=101" classname="com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest" time="0.387"/>
+  <system-out><![CDATA[2026-12-04T10:10:37.050+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest]: CtbAggregatedEvidenceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:10:37.055+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest
+2026-12-04T10:10:37.731+11:00  WARN 3919208 --- [goldys-platform] [         task-4] c.g.p.connectors.ctb.CtbConnector        : CTB dataset sale-items:2026-09-01 failed; inspect the ingestion run diagnostics
+2026-12-04T10:10:37.731+11:00  WARN 3919208 --- [goldys-platform] [         task-4] c.g.p.connectors.ctb.CtbConnector        : CTB dataset sale-items:2026-09-02 failed; inspect the ingestion run diagnostics
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

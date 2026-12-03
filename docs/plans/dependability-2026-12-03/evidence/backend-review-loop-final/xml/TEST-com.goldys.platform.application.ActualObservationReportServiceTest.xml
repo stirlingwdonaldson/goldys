@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.ActualObservationReportServiceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:06.089Z" hostname="ai" time="0.03">
+  <properties/>
+  <testcase name="invalidRangesAreRejectedBeforeAnyRead()" classname="com.goldys.platform.application.ActualObservationReportServiceTest" time="0.002"/>
+  <testcase name="[1] date=2024-02-29" classname="com.goldys.platform.application.ActualObservationReportServiceTest" time="0.004"/>
+  <testcase name="[2] date=2026-04-05" classname="com.goldys.platform.application.ActualObservationReportServiceTest" time="0.003"/>
+  <testcase name="[3] date=2026-10-04" classname="com.goldys.platform.application.ActualObservationReportServiceTest" time="0.003"/>
+  <testcase name="[4] date=2026-12-31" classname="com.goldys.platform.application.ActualObservationReportServiceTest" time="0.002"/>
+  <testcase name="usesExactSelectedDayAndTotalQueriesAndPreservesNullZeroStatusAndProvenance()" classname="com.goldys.platform.application.ActualObservationReportServiceTest" time="0.005"/>
+  <testcase name="[1] denied=reconciliation.sales" classname="com.goldys.platform.application.ActualObservationReportServiceTest" time="0.002"/>
+  <testcase name="[2] denied=payments.metrics" classname="com.goldys.platform.application.ActualObservationReportServiceTest" time="0.001"/>
+  <testcase name="[3] denied=inventory.cost" classname="com.goldys.platform.application.ActualObservationReportServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

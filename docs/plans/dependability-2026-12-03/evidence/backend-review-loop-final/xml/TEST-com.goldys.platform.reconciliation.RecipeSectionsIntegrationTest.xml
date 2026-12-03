@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.RecipeSectionsIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:02.921Z" hostname="ai" time="1.229">
+  <properties/>
+  <testcase name="realSectionsRetainEvidenceHistoryEmptyValuesAndFailureWhileInventoryIncludesMissingDetails()" classname="com.goldys.platform.reconciliation.RecipeSectionsIntegrationTest" time="0.941"/>
+  <testcase name="relationshipsUseIdsInBothDirectionsAndCalculationEvidenceIncludesDescendants()" classname="com.goldys.platform.reconciliation.RecipeSectionsIntegrationTest" time="0.282"/>
+  <system-out><![CDATA[2026-12-04T10:14:02.923+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.RecipeSectionsIntegrationTest]: RecipeSectionsIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:14:02.926+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.RecipeSectionsIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

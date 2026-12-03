@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reporting.GovernedAnalysisTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:20.685Z" hostname="ai" time="0.041">
+  <properties/>
+  <testcase name="discoversOnlyDefinitionsWhoseTransitiveOperandsArePermitted()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.006"/>
+  <testcase name="chartRequestUsesTheSamePermissionBoundaryAndKeepsProvenance()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.006"/>
+  <testcase name="validatesWholePlanBeforeReadingAnyMetric()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.001"/>
+  <testcase name="realCallbackDeserializesChartOptionsAndRecordsChartEvidence()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.013"/>
+  <testcase name="formatsPercentagesWithoutChangingRawRatios()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.0"/>
+  <testcase name="analysisHasBoundedSizeAndRejectsUnsupportedRankedResults()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.001"/>
+  <testcase name="sameMetricInDifferentPeriodsRetainsBothScopes()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.001"/>
+  <testcase name="deniesWholeAnalysisBeforeReadingAnyMetric()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.001"/>
+  <testcase name="realCallbackDeserializesPlanAndRecordsEvidence()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.007"/>
+  <testcase name="preservesMissingZeroScopeAndQualificationsWithoutSummingRatios()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.001"/>
+  <testcase name="explicitlyRequestedRestrictedDefinitionIsDeniedRatherThanFiltered()" classname="com.goldys.platform.reporting.GovernedAnalysisTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

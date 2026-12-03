@@ -18,3 +18,45 @@ Eight skips concern live LLM/source access and protected retained-sample/rehears
 No tests, edits, source/network calls or production operations were performed by the reviewer. Review authorizes no publication, merge or deployment.
 
 Coordinator checked the actual full XML totals and command result, unchanged source manifest, reviewed corrections and retained local evidence. The local engineering verification advances these slices but does not close operational gates. Final programme verdict: **AWAITING OPERATIONAL ACCEPTANCE**.
+
+
+## Reopened programme final review — 4 December 2026
+
+Reviewer: fresh GPT-6.1 Sol `independent_review`, read-only and independent of the
+three implementation agents. Reviewed increment from `ce2a4b96` through exact source
+`c6a9efb40d21a0361be9b7d554140fb7f84c0eca`, including `7752b2fd`. Earlier verdicts
+above describe historical candidates.
+
+Verdict: **no outstanding Critical or Required local code/evidence findings**.
+Revenue exact-decimal comparison and actual-byte-length preflight findings were
+fixed, regression-tested and independently rechecked. Issuance range linkage,
+retained access/current-permission tests, deterministic retries, receipt transaction
+boundary, typed scope persistence, inventory/revenue recovery permissions, holds,
+manifest audit and successful/interrupted retry semantics were reviewed.
+
+Reviewer independently compared all2,483 source hashes,7 migration hashes,554
+frontend hashes and490 XML hashes to actual files. Parsed2,599 backend tests:
+0 failures,0 errors,8 documented environment skips,2,591 executed. Full command log
+confirms test and Spotless success in11m12s. Named executing suites include revenue17,
+inventory18, aggregate scopes6, issuance8, dated retry24, rebuild races5, receipt
+retry4 and both application/database crash tests. Frontend logs confirm952 tests,
+typecheck/lint/build and5 synthetic browser cases. Coordinator independently
+inspected XML totals, unchanged hashes, prior failures and their resolutions.
+
+No further concrete unblocked engineering defect was identified in the programme
+scope review. This is local implementation/evidence clearance, not operational
+acceptance. All nine gates remain open for independent all-held-data/source controls,
+authorized runtime/cross-surface issuance, full isolated service restore, delivered
+alerts/deadlines/capacity, four real weekly cycles and review of those results.
+Current operational packets remain preparation until exact authorized artifacts,
+isolated target/resource budgets and routing are supplied. Publication approval alone
+closes no gate. Reviewer executed no tests and performed no source/production actions.
+
+Coordinator disposition: **AWAITING OPERATIONAL ACCEPTANCE**. No CI, deployment,
+real source control, Excel-client or operational success is inferred from these
+synthetic checks. The smallest next action is the user's approval of the concrete
+[publication packet](release-review.md); no merge or operational action is included.
+
+Review limit: historical programme code was assessed through relevant coverage and
+records, not exhaustively rereviewed. No reviewer reran tests or inspected CI,
+deployment, production or source systems.

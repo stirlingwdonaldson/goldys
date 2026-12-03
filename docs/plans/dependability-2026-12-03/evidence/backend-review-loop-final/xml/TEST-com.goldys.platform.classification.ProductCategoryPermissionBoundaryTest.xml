@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:28.559Z" hostname="ai" time="0.89">
+  <properties/>
+  <testcase name="ownerReadsTaxonomy()" classname="com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest" time="0.229"/>
+  <testcase name="ownerReadsAndAddsSuggestions()" classname="com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest" time="0.21"/>
+  <testcase name="userWithoutProductCategoryGrantIsDeniedSuggestions()" classname="com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest" time="0.218"/>
+  <testcase name="userWithoutProductCategoryGrantIsDenied()" classname="com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest" time="0.197"/>
+  <system-out><![CDATA[2026-12-04T10:06:28.560+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest]: ProductCategoryPermissionBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:06:28.593+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest
+2026-12-04T10:06:28.805+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (78ms)
+2026-12-04T10:06:28.820+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/products/categories/taxonomy -> 200 (13ms)
+2026-12-04T10:06:29.008+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (78ms)
+2026-12-04T10:06:29.016+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/products/categories/suggestions -> 200 (6ms)
+2026-12-04T10:06:29.030+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/products/categories/suggestions -> 200 (13ms)
+2026-12-04T10:06:29.225+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (84ms)
+2026-12-04T10:06:29.246+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/products/categories/suggestions -> 403 (20ms)
+2026-12-04T10:06:29.441+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (76ms)
+2026-12-04T10:06:29.446+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/products/categories/taxonomy -> 403 (3ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

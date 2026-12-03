@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reporting.GetTopProductsToolTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:20.255Z" hostname="ai" time="0.429">
+  <properties/>
+  <testcase name="topProductsRequiresSalesPermission()" classname="com.goldys.platform.reporting.GetTopProductsToolTest" time="0.206"/>
+  <testcase name="rejectsWrongInputType()" classname="com.goldys.platform.reporting.GetTopProductsToolTest" time="0.002"/>
+  <testcase name="delegatesToRankingServiceWithProductMetricAndDimension()" classname="com.goldys.platform.reporting.GetTopProductsToolTest" time="0.218"/>
+  <testcase name="exposesStableIdentity()" classname="com.goldys.platform.reporting.GetTopProductsToolTest" time="0.0"/>
+  <testcase name="validatesInput()" classname="com.goldys.platform.reporting.GetTopProductsToolTest" time="0.001"/>
+  <testcase name="validatesBeforeQuerying()" classname="com.goldys.platform.reporting.GetTopProductsToolTest" time="0.001"/>
+  <testcase name="toMetricQueriesReturnsProductSalesAmountForPerMetricAuth()" classname="com.goldys.platform.reporting.GetTopProductsToolTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

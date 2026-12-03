@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalGuestServiceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:51.302Z" hostname="ai" time="0.183">
+  <properties/>
+  <testcase name="ensure_links_to_same_logical_id()" classname="com.goldys.platform.canonical.CanonicalGuestServiceTest" time="0.181"/>
+  <testcase name="ensure_creates_minimal_guest_once()" classname="com.goldys.platform.canonical.CanonicalGuestServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

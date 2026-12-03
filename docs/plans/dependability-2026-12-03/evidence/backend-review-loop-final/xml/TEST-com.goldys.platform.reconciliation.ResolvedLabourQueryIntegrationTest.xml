@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ResolvedLabourQueryIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:05.928Z" hostname="ai" time="0.079">
+  <properties/>
+  <testcase name="missingWorkedHoursAndEmptyPeriodsNeverBecomeZero()" classname="com.goldys.platform.reconciliation.ResolvedLabourQueryIntegrationTest" time="0.019"/>
+  <testcase name="hoursAndCostSumAcrossDepartments()" classname="com.goldys.platform.reconciliation.ResolvedLabourQueryIntegrationTest" time="0.014"/>
+  <testcase name="dailyLabourReturnsRowsOrderedByDepartment()" classname="com.goldys.platform.reconciliation.ResolvedLabourQueryIntegrationTest" time="0.013"/>
+  <testcase name="varianceIsScheduledMinusActual()" classname="com.goldys.platform.reconciliation.ResolvedLabourQueryIntegrationTest" time="0.012"/>
+  <testcase name="labourCostIsNullWhenAnyDayCostIsUnknown()" classname="com.goldys.platform.reconciliation.ResolvedLabourQueryIntegrationTest" time="0.013"/>
+  <system-out><![CDATA[2026-12-04T10:14:05.929+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.ResolvedLabourQueryIntegrationTest]: ResolvedLabourQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:14:05.933+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.ResolvedLabourQueryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

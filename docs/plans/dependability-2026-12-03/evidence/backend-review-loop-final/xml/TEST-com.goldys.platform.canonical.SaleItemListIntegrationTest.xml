@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.SaleItemListIntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:26.632Z" hostname="ai" time="0.869">
+  <properties/>
+  <testcase name="listsCurrentSaleItemsNewestFirstAcrossFilterCombinations()" classname="com.goldys.platform.canonical.SaleItemListIntegrationTest" time="0.052"/>
+  <testcase name="merchandiseHistoryFindsOldLinesIndependentlyOfProductMetrics()" classname="com.goldys.platform.canonical.SaleItemListIntegrationTest" time="0.048"/>
+  <testcase name="adjustmentCorrectionSupersedesEvidenceAndUpdatesTheResolvedView()" classname="com.goldys.platform.canonical.SaleItemListIntegrationTest" time="0.04"/>
+  <testcase name="ordersTheEntireFilteredDatasetBeforeThreeRowPages()" classname="com.goldys.platform.canonical.SaleItemListIntegrationTest" time="0.104"/>
+  <testcase name="namedSearchFindsRoastOutsideTopHundredThroughTheAuthorizedReportingTool()" classname="com.goldys.platform.canonical.SaleItemListIntegrationTest" time="0.517"/>
+  <testcase name="currentSaleItemIdentitiesReturnsDistinctNameCategoryPairs()" classname="com.goldys.platform.canonical.SaleItemListIntegrationTest" time="0.036"/>
+  <testcase name="parmaSearchKeepsVariantsAndModifiersSeparateAndPaginatesAllMatches()" classname="com.goldys.platform.canonical.SaleItemListIntegrationTest" time="0.045"/>
+  <testcase name="emptyHistoryKeepsDateBoundsMissing()" classname="com.goldys.platform.canonical.SaleItemListIntegrationTest" time="0.018"/>
+  <system-out><![CDATA[2026-12-04T10:06:26.634+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.SaleItemListIntegrationTest]: SaleItemListIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:06:26.637+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.SaleItemListIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

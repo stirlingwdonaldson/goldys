@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbRecipeSectionParserTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:07:04.993Z" hostname="ai" time="0.374">
+  <properties/>
+  <testcase name="acceptsAllRealSurveyResponsesWithoutDroppingScalarFields()" classname="com.goldys.platform.connectors.ctb.CtbRecipeSectionParserTest" time="0.372"/>
+  <testcase name="refusesUnknownPopulatedEquipmentAndMissingSelectedStates()" classname="com.goldys.platform.connectors.ctb.CtbRecipeSectionParserTest" time="0.001"/>
+  <system-out><![CDATA[Real CTB section hit rate: 3372/3372 responses parsed; five endpoints cover 670 IDs each; zero rejected responses
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

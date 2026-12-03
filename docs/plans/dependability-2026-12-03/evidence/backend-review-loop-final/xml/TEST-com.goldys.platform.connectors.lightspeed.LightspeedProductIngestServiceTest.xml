@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedProductIngestServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:08:40.003Z" hostname="ai" time="0.008">
+  <properties/>
+  <testcase name="rawPersistenceFailureCannotProduceFalseProcessingEvidence()" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductIngestServiceTest" time="0.001"/>
+  <testcase name="[1] input=not-json" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductIngestServiceTest" time="0.003"/>
+  <testcase name="[2] input=" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductIngestServiceTest" time="0.001"/>
+  <testcase name="[3] input={&quot;attachment&quot;:{&quot;data&quot;:&quot;&quot;}}" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductIngestServiceTest" time="0.001"/>
+  <testcase name="[4] input={&quot;date&quot;:&quot;2026-10-04&quot;,&quot;from&quot;:&quot;2026-10-04&quot;,&quot;to&quot;:&quot;2026-10-04&quot;,&quot;site&quot;:&quot;claimed&quot;,&quot;attachment&quot;:{&quot;data&quot;:&quot;csv&quot;}}" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductIngestServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

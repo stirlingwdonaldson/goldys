@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:01:13.499Z" hostname="ai" time="6.378">
+  <properties/>
+  <testcase name="perIdFailureIsIsolatedAndAggregated()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="1.018"/>
+  <testcase name="oneRawWritePerDetailIdWithCorrectIdentity()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="1.258"/>
+  <testcase name="recipeCostUsesJsonArrayRecipeIds()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.505"/>
+  <testcase name="detailPayloadsCarryTheirParentIdAsSourceRecordRef()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="1.261"/>
+  <testcase name="aFailingHeaderListSkipsItsFanoutButOthersRun()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.258"/>
+  <testcase name="shortHeaderPageCannotSkipAdvertisedPopulationOrStartItsFanout()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.005"/>
+  <testcase name="[1] mode=cap" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.567"/>
+  <testcase name="[2] mode=empty" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.505"/>
+  <testcase name="[3] mode=changed" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.506"/>
+  <testcase name="stocktakeDetailPagesUntilTotalCount()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.256"/>
+  <testcase name="emptyHeaderListsWriteNothingAndDoNotThrow()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.003"/>
+  <testcase name="[1] mode=cap" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.222"/>
+  <testcase name="[2] mode=repeat" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.003"/>
+  <system-out><![CDATA[2026-12-04T10:01:13.757+11:00  WARN 3915592 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill ctb-wastage-detail#60 failed; inspect the ingestion run diagnostics
+2026-12-04T10:01:14.010+11:00  WARN 3915592 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill ctb-recipe-ingredients#627 failed; inspect the ingestion run diagnostics
+2026-12-04T10:01:17.547+11:00  WARN 3915592 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill recipe-headers failed; inspect the ingestion run diagnostics
+2026-12-04T10:01:17.804+11:00  WARN 3915592 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill stocktake-headers failed; inspect the ingestion run diagnostics
+2026-12-04T10:01:17.871+11:00  WARN 3915592 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill ctb-stocktake-detail#38 failed; inspect the ingestion run diagnostics
+2026-12-04T10:01:18.379+11:00  WARN 3915592 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill ctb-stocktake-detail#38 failed; inspect the ingestion run diagnostics
+2026-12-04T10:01:18.886+11:00  WARN 3915592 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill ctb-stocktake-detail#38 failed; inspect the ingestion run diagnostics
+2026-12-04T10:01:19.871+11:00  WARN 3915592 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill stocktake-headers failed; inspect the ingestion run diagnostics
+2026-12-04T10:01:19.877+11:00  WARN 3915592 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill stocktake-headers failed; inspect the ingestion run diagnostics
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

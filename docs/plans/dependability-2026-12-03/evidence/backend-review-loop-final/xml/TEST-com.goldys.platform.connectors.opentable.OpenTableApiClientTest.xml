@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.opentable.OpenTableApiClientTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:09:14.012Z" hostname="ai" time="0.007">
+  <properties/>
+  <testcase name="backsOffOnRateLimitThenSucceeds()" classname="com.goldys.platform.connectors.opentable.OpenTableApiClientTest" time="0.001"/>
+  <testcase name="sidecarDownIsBrowserFailure()" classname="com.goldys.platform.connectors.opentable.OpenTableApiClientTest" time="0.001"/>
+  <testcase name="spacesEveryRequest()" classname="com.goldys.platform.connectors.opentable.OpenTableApiClientTest" time="0.0"/>
+  <testcase name="unauthorizedIsAuthFailureWithoutRetry()" classname="com.goldys.platform.connectors.opentable.OpenTableApiClientTest" time="0.001"/>
+  <testcase name="browserFailureAfterRejectedRetryKeepsTheRetainedReference()" classname="com.goldys.platform.connectors.opentable.OpenTableApiClientTest" time="0.001"/>
+  <testcase name="givesUpAsRateLimitedAfterMaxAttempts()" classname="com.goldys.platform.connectors.opentable.OpenTableApiClientTest" time="0.001"/>
+  <testcase name="htmlResponseIsSchemaMismatchAndBodyIsNotEchoed()" classname="com.goldys.platform.connectors.opentable.OpenTableApiClientTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
