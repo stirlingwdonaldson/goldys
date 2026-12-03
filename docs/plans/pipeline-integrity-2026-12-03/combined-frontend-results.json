@@ -1,0 +1,13 @@
+{
+  "command": "bun run typecheck && bun run lint && bun run test --maxWorkers=1 && bun run build",
+  "outcome": "PASS",
+  "typecheck": "PASS",
+  "lint": "PASS",
+  "test_files": 160,
+  "tests": 941,
+  "failures": 0,
+  "duration_seconds": 491.71,
+  "build": "PASS",
+  "generated_pages": 31,
+  "exit_code": 0
+}

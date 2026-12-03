@@ -1,0 +1,30 @@
+[
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedHistoricalRepairIntegrationTest",
+    "tests": "8",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbUncodedModifierTest",
+    "tests": "12",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbSaleItemParserTest",
+    "tests": "10",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "com.goldys.platform.architecture.ArchitectureBoundariesTest",
+    "tests": "49",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  }
+]
