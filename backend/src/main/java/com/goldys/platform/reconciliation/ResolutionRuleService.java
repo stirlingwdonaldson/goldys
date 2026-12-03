@@ -4,6 +4,7 @@ import com.goldys.platform.auth.PermissionAction;
 import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
+import com.goldys.platform.canonical.DailySalesWriteLock;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -26,16 +27,19 @@ public class ResolutionRuleService {
   private final PermissionService permissions;
   private final DailySalesProjector projector;
   private final ProductSalesProjector productProjector;
+  private final DailySalesWriteLock writeLock;
 
   public ResolutionRuleService(
       ResolutionRuleRepository repository,
       PermissionService permissions,
       DailySalesProjector projector,
-      ProductSalesProjector productProjector) {
+      ProductSalesProjector productProjector,
+      DailySalesWriteLock writeLock) {
     this.repository = repository;
     this.permissions = permissions;
     this.projector = projector;
     this.productProjector = productProjector;
+    this.writeLock = writeLock;
   }
 
   public List<ResolutionRuleView> list() {
@@ -48,6 +52,7 @@ public class ResolutionRuleService {
   public ResolutionRuleView save(UserRole actor, String actorEmail, RuleInput input) {
     permissions.require(actor, RESOURCE, PermissionAction.WRITE);
     validate(input);
+    writeLock.acquire();
     Instant now = CLOCK.instant();
     Optional<ResolutionRule> current = repository.lockCurrent(input.entityType(), input.fieldKey());
     if (current.isPresent()) {
@@ -85,6 +90,7 @@ public class ResolutionRuleService {
     } catch (IllegalArgumentException e) {
       throw new IllegalArgumentException("Invalid rule id: " + id);
     }
+    writeLock.acquire();
     ResolutionRule current =
         repository
             .findCurrentById(ruleId)

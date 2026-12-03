@@ -29,6 +29,8 @@ class DailySalesTriggerIntegrationTest {
   private static final UserRole OWNER =
       new UserRole(new DepartmentCode("ALL"), new SeniorityCode("OWNER"));
 
+  @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
+  @Autowired DailySalesProjector projector;
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalDailySalesIngest ingest;
   @Autowired DailySalesOverrideService overrideService;
@@ -86,6 +88,148 @@ class DailySalesTriggerIntegrationTest {
     for (ResolvedDailySales row : resolved.findAll()) {
       assertThat(row.hasConflict()).isFalse();
       assertThat(row.authoritativeSource()).isEqualTo("CTB");
+    }
+  }
+
+  @Test
+  void concurrentCorrectionsCommitAgreeingCanonicalAndResolvedState() throws Exception {
+    ingest.record(input("LIGHTSPEED", SEP_13, "100"));
+    ingest.record(input("CTB", SEP_13, "110"));
+    var first = input("LIGHTSPEED", SEP_13, "200");
+    var second = input("CTB", SEP_13, "200");
+    serialize(() -> ingest.record(first), () -> ingest.record(second));
+    assertThat(
+            jdbc.queryForList(
+                "select total_sales from canonical_daily_sales where trading_date=? and superseded_at is null",
+                BigDecimal.class,
+                SEP_13))
+        .hasSize(2)
+        .allSatisfy(v -> assertThat(v).isEqualByComparingTo("200"));
+    assertThat(resolved.findById(SEP_13).orElseThrow().hasConflict()).isFalse();
+    assertThat(resolved.findById(SEP_13).orElseThrow().totalSales()).isEqualByComparingTo("200");
+  }
+
+  @Test
+  void absentCanonicalAndProjectionKeysAreSerialized() throws Exception {
+    var first = input("LIGHTSPEED", SEP_13, "100");
+    var second = input("LIGHTSPEED", SEP_13, "200");
+    serialize(() -> ingest.record(first), () -> ingest.record(second));
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from canonical_daily_sales where trading_date=? and superseded_at is null",
+                Integer.class,
+                SEP_13))
+        .isEqualTo(1);
+    assertThat(resolved.findById(SEP_13).orElseThrow().totalSales()).isEqualByComparingTo("200");
+  }
+
+  @Test
+  void rebuildWaitsForCanonicalCommitBeforeReading() throws Exception {
+    var first = input("LIGHTSPEED", SEP_13, "200");
+    serialize(() -> ingest.record(first), projector::recomputeAll);
+    assertThat(resolved.findById(SEP_13).orElseThrow().totalSales()).isEqualByComparingTo("200");
+  }
+
+  @Test
+  void overrideSeesSourceCommittedWhileItWasWaiting() throws Exception {
+    var first = input("LIGHTSPEED", SEP_13, "200");
+    serialize(
+        () -> ingest.record(first),
+        () ->
+            overrideService.save(
+                OWNER, "owner@example.com", SEP_13, "LIGHTSPEED", "synthetic regression"));
+    assertThat(resolved.findById(SEP_13).orElseThrow().resolutionType()).isEqualTo("override");
+    assertThat(resolved.findById(SEP_13).orElseThrow().totalSales()).isEqualByComparingTo("200");
+  }
+
+  @Test
+  void ruleSaveAndDeleteWaitForCanonicalCommit() throws Exception {
+    ingest.record(input("LIGHTSPEED", SEP_13, "100"));
+    ingest.record(input("CTB", SEP_13, "110"));
+    var correction = input("CTB", SEP_13, "200");
+    serialize(
+        () -> ingest.record(correction),
+        () ->
+            ruleService.save(
+                OWNER,
+                "owner@example.com",
+                new ResolutionRuleService.RuleInput(
+                    "daily_sales", "daily_sales", "priority", null, List.of("CTB"))));
+    var row = resolved.findById(SEP_13).orElseThrow();
+    assertThat(row.totalSales()).isEqualByComparingTo("200");
+    assertThat(row.authoritativeSource()).isEqualTo("CTB");
+    var id = ruleService.currentView("daily_sales", "daily_sales").orElseThrow().id();
+    var next = input("LIGHTSPEED", SEP_13, "200");
+    serialize(
+        () -> ingest.record(next),
+        () -> ruleService.delete(OWNER, "owner@example.com", id.toString()));
+    assertThat(resolved.findById(SEP_13).orElseThrow().resolutionType()).isEqualTo("agreed");
+  }
+
+  @Test
+  void joiningRepeatableReadWriterIsRejectedBeforeMutation() {
+    var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+    tx.setIsolationLevel(
+        org.springframework.transaction.TransactionDefinition.ISOLATION_REPEATABLE_READ);
+    var observation = input("LIGHTSPEED", SEP_13, "200");
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> tx.executeWithoutResult(status -> ingest.record(observation)))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("READ COMMITTED");
+    assertThat(resolved.findById(SEP_13)).isEmpty();
+  }
+
+  private void serialize(Runnable first, Runnable second) throws Exception {
+    var held = new java.util.concurrent.CountDownLatch(1);
+    var release = new java.util.concurrent.CountDownLatch(1);
+    var secondPid = new java.util.concurrent.atomic.AtomicInteger();
+    var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+    try (var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      var a =
+          workers.submit(
+              () ->
+                  tx.executeWithoutResult(
+                      status -> {
+                        first.run();
+                        held.countDown();
+                        try {
+                          if (!release.await(15, java.util.concurrent.TimeUnit.SECONDS))
+                            throw new AssertionError("release timed out");
+                        } catch (InterruptedException e) {
+                          Thread.currentThread().interrupt();
+                          throw new AssertionError(e);
+                        }
+                      }));
+      try {
+        assertThat(held.await(15, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        var b =
+            workers.submit(
+                () ->
+                    tx.executeWithoutResult(
+                        status -> {
+                          secondPid.set(
+                              jdbc.queryForObject("select pg_backend_pid()", Integer.class));
+                          second.run();
+                        }));
+        try {
+          org.awaitility.Awaitility.await()
+              .atMost(java.time.Duration.ofSeconds(10))
+              .until(
+                  () ->
+                      secondPid.get() != 0
+                          && Boolean.TRUE.equals(
+                              jdbc.queryForObject(
+                                  "select exists(select 1 from pg_locks where pid=? and locktype='advisory' and not granted)",
+                                  Boolean.class,
+                                  secondPid.get())));
+        } finally {
+          release.countDown();
+        }
+        a.get(15, java.util.concurrent.TimeUnit.SECONDS);
+        b.get(15, java.util.concurrent.TimeUnit.SECONDS);
+      } finally {
+        release.countDown();
+      }
     }
   }
 

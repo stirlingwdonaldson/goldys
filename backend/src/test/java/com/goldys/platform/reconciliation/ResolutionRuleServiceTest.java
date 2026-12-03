@@ -35,7 +35,8 @@ class ResolutionRuleServiceTest {
             mock(ResolutionRuleRepository.class),
             permissions,
             mock(DailySalesProjector.class),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     assertThatThrownBy(
             () ->
@@ -68,7 +69,8 @@ class ResolutionRuleServiceTest {
             repository,
             permissions,
             mock(DailySalesProjector.class),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     ResolutionRuleView saved =
         service.save(
@@ -90,7 +92,8 @@ class ResolutionRuleServiceTest {
             repository,
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
     assertThatThrownBy(
             () ->
                 service.save(
@@ -113,7 +116,8 @@ class ResolutionRuleServiceTest {
             repository,
             mock(PermissionService.class),
             projector,
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
     var saved =
         service.save(
             OWNER,
@@ -152,7 +156,8 @@ class ResolutionRuleServiceTest {
             mock(ResolutionRuleRepository.class),
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     assertThatThrownBy(
             () ->
@@ -172,7 +177,8 @@ class ResolutionRuleServiceTest {
             mock(ResolutionRuleRepository.class),
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     assertThatThrownBy(
             () ->
@@ -192,7 +198,8 @@ class ResolutionRuleServiceTest {
             mock(ResolutionRuleRepository.class),
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     assertThatThrownBy(
             () ->
@@ -212,7 +219,8 @@ class ResolutionRuleServiceTest {
             mock(ResolutionRuleRepository.class),
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     assertThatThrownBy(() -> service.delete(OWNER, "a@b.com", "not-a-uuid"))
         .isInstanceOf(IllegalArgumentException.class)
@@ -229,7 +237,8 @@ class ResolutionRuleServiceTest {
             repository,
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
 
     assertThatThrownBy(() -> service.delete(OWNER, "a@b.com", id.toString()))
         .isInstanceOf(IllegalArgumentException.class)
