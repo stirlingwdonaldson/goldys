@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-03T07:30:58.744Z" hostname="ai" time="0.964">
+  <properties/>
+  <testcase name="ownerReadsTaxonomy()" classname="com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest" time="0.252"/>
+  <testcase name="ownerReadsAndAddsSuggestions()" classname="com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest" time="0.228">
+    <failure message="java.lang.NullPointerException: Cannot invoke &quot;jakarta.servlet.http.Cookie.getValue()&quot; because the return value of &quot;com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest$Login.xsrf()&quot; is null" type="java.lang.NullPointerException">java.lang.NullPointerException: Cannot invoke &quot;jakarta.servlet.http.Cookie.getValue()&quot; because the return value of &quot;com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest$Login.xsrf()&quot; is null
+	at com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest.ownerReadsAndAddsSuggestions(ProductCategoryPermissionBoundaryTest.java:58)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="userWithoutProductCategoryGrantIsDeniedSuggestions()" classname="com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest" time="0.224"/>
+  <testcase name="userWithoutProductCategoryGrantIsDenied()" classname="com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest" time="0.229"/>
+  <system-out><![CDATA[2026-12-03T18:30:58.745+11:00  INFO 3468864 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest]: ProductCategoryPermissionBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:30:58.773+11:00  INFO 3468864 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest
+2026-12-03T18:30:59.007+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (88ms)
+2026-12-03T18:30:59.021+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/products/categories/taxonomy -> 200 (12ms)
+2026-12-03T18:30:59.238+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (82ms)
+2026-12-03T18:30:59.248+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/products/categories/suggestions -> 200 (9ms)
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/auth/login
+       Parameters = {email=[owner@example.com], password=[password123]}
+          Headers = [Content-Type:"application/x-www-form-urlencoded;charset=UTF-8"]
+             Body = null
+    Session Attrs = {org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository.CSRF_TOKEN=org.springframework.security.web.csrf.DefaultCsrfToken@3134107e, SPRING_SECURITY_CONTEXT=SecurityContextImpl [Authentication=UsernamePasswordAuthenticationToken [Principal=AccountUserDetails[id=c1dc6cd8-232f-4640-b2d0-834e1393086b, email=owner@example.com, passwordHash=$2a$10$PkdiS8e5N68ipVG32i.8VeoGkveL0unZLwR0vVfy5E4JoRlB.vzRG, displayName=Owner, department=ALL, seniority=OWNER, active=true, mustChangePassword=false], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=127.0.0.1, SessionId=171], Granted Authorities=[]]]}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [X-Correlation-ID:"daddc59a-5881-4212-b177-bf2917521bb5", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"SAMEORIGIN"]
+     Content type = application/json
+             Body = {"displayName":"Owner","department":"ALL","seniority":"OWNER","mustChangePassword":false}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/products/categories/suggestions
+       Parameters = {}
+          Headers = []
+             Body = null
+    Session Attrs = {org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository.CSRF_TOKEN=org.springframework.security.web.csrf.DefaultCsrfToken@3134107e, SPRING_SECURITY_CONTEXT=SecurityContextImpl [Authentication=UsernamePasswordAuthenticationToken [Principal=AccountUserDetails[id=c1dc6cd8-232f-4640-b2d0-834e1393086b, email=owner@example.com, passwordHash=$2a$10$PkdiS8e5N68ipVG32i.8VeoGkveL0unZLwR0vVfy5E4JoRlB.vzRG, displayName=Owner, department=ALL, seniority=OWNER, active=true, mustChangePassword=false], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=127.0.0.1, SessionId=171], Granted Authorities=[]]]}
+
+Handler:
+             Type = com.goldys.platform.api.ProductCategoryController
+           Method = com.goldys.platform.api.ProductCategoryController#suggestions(AccountUserDetails)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [X-Correlation-ID:"ecb19b22-7837-4b47-8b78-6ff5564068dc", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"SAMEORIGIN"]
+     Content type = application/json
+             Body = []
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+2026-12-03T18:30:59.464+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (80ms)
+2026-12-03T18:30:59.471+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/products/categories/suggestions -> 403 (6ms)
+2026-12-03T18:30:59.699+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (84ms)
+2026-12-03T18:30:59.704+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/products/categories/taxonomy -> 403 (4ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

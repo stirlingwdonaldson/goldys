@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.CtbWastageCaptureIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:25.791Z" hostname="ai" time="3.126">
+  <properties/>
+  <testcase name="shortLaterPageRetainsEvidenceAndCannotBeHiddenBySuccessfulParent()" classname="com.goldys.platform.ingestion.CtbWastageCaptureIntegrationTest" time="1.624"/>
+  <testcase name="completeDuplicateCapturePreservesReasonNullAndFirstProvenanceOnRetry()" classname="com.goldys.platform.ingestion.CtbWastageCaptureIntegrationTest" time="1.495"/>
+  <system-out><![CDATA[2026-12-03T18:48:25.793+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.CtbWastageCaptureIntegrationTest]: CtbWastageCaptureIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:48:25.796+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.CtbWastageCaptureIntegrationTest
+2026-12-03T18:48:26.582+11:00  WARN 3486145 --- [goldys-platform] [         task-4] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage-detail#9752 failed; inspect the ingestion run diagnostics
+2026-12-03T18:48:27.355+11:00  WARN 3486145 --- [goldys-platform] [         task-5] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage-detail#9752 failed; inspect the ingestion run diagnostics
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

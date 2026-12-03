@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.api.DashboardControllerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:04:27.115Z" hostname="ai" time="0.731">
+  <properties/>
+  <testcase name="bootstrapReturnsTheCombinedInitialRender()" classname="com.goldys.platform.api.DashboardControllerTest" time="0.035"/>
+  <testcase name="activityReturnsDailySeries()" classname="com.goldys.platform.api.DashboardControllerTest" time="0.021"/>
+  <testcase name="activityDeniedReturnsForbidden()" classname="com.goldys.platform.api.DashboardControllerTest" time="0.009"/>
+  <testcase name="summaryReturnsNullMetricsWhenLedgerIsEmpty()" classname="com.goldys.platform.api.DashboardControllerTest" time="0.01"/>
+  <testcase name="summaryPopulatesIngestionMetrics()" classname="com.goldys.platform.api.DashboardControllerTest" time="0.005"/>
+  <testcase name="topSellersDelegatesToApplicationService()" classname="com.goldys.platform.api.DashboardControllerTest" time="0.009"/>
+  <system-out><![CDATA[2026-12-04T10:04:27.116+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.api.DashboardControllerTest]: DashboardControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:04:27.128+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.api.DashboardControllerTest
+?[0;32m     ▄▄▄▄▄▄▄    ?[0;37m ?[0;32m     ▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄           ?[0;37m ?[0;32m▄▄▄▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄      ▄▄▄▄▄▄?[0;37m ?[0;32m     ▄▄▄▄▄▄▄   ?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄ ?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█           ?[0;37m ?[0;32m█?[0;92;42m█▄▄██████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█      █?[0;92;42m▀█▄▌?[0;32m█?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄?[0;37m ?[0;32m█?[0;92;42m██?[0;32m█?[0m
+?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█▌?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀▄ ?[0;32m           ?[0;37m ?[0;32m█?[0;92;42m▀▄█?[0;90;42m▄▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;92;42m▀▀▄ ?[0;32m      █?[0;92m█?[0;92;42m▄▀?[0;92m█?[0;32m█?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█?[0;37m ?[0;32m█?[0;92;42m▀▄?[0;32m█?[0m
+?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m     ?[0;90m▀▀▀?[0;32m ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m   ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐████           ?[0;37m ?[0;32m████    ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐?[0;92;42m▀▄?[0;92m█?[0;92;42m▀▄?[0;32m▄▄▄▄▄█?[0;92;42m▄▀?[0;32m█?[0;92;42m▄?[0;32m█?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m███▄▄▄▄▄?[0;90m▀▀▀▀?[0;37m ?[0;32m████?[0m
+?[0;32m▐▌ ?[0;90m▀?[0;32m█   █████?[0;90;42m▄?[0;32m█▌?[0;37m ?[0;32m▐▌ ?[0;90m▀?[0;32m█       █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m▐▌?[0;90;42m▄?[0;90m▀?[0;32m█           ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█      █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m▄▄▀?[0;90m▄?[0;32m ?[0;90m▀?[0;90;42m███?[0;90m▀?[0;32m▀?[0;90;42m▄?[0;90m▀?[0;90;42m▄?[0;32m█?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m█▄?[0;90;42m▄?[0;90m▄▀█▀▀?[0;32m ▀▀▄ ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█?[0m
+?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄  ?[0;90m▀▀▀?[0;32m█ ▀ ▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄          ?[0;37m ?[0;32;42m ?[0;90m▀▄?[0;32m█     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;32m█?[0;90;42m▀▄?[0;90m▄▀?[0;90;42m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▀?[0;90m▀▄█?[0;32m█?[0;37m ?[0;32;42m ?[0;90;42m▀▀?[0;32m█?[0m
+?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄█?[0;90;42m██▐?[0;32m▌?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄?[0;32;42m ?[0;90;42m▄▄?[0;32m█▌?[0;37m ?[0;32m█?[0;90;42m▀█▀?[0;32m▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m ▄▄▄▄▄▄▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█?[0;37m ?[0;32m ████▄▄▄▄▄?[0;90;42m▀?[0;32;42m ?[0;90;42m▄▀?[0;32m█?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀?[0;32m█?[0;90;42m▄▀█?[0;32m▌?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;32m ?[0;37m ?[0;32m█?[0;90;42m▀ ▀ ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m▐█?[0;90;42m▄▀▄█▄▀▄?[0;32m█?[0;90;42m▄ ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;37m ?[0;32m█?[0;90;42m▀▀ ?[0m
+?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;32m▌?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m▐?[0;90;42m▄▄▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m ?[0;37m ?[0;90;42m▄▄▄▄?[0m
+
+2026-12-04T10:04:27.153+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.api.DashboardControllerTest        : Starting DashboardControllerTest using Java 25.0.4.1 with PID 3919208 (started by stiring in /tmp/goldys-dependability-2026-12-03/backend)
+2026-12-04T10:04:27.154+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.p.api.DashboardControllerTest        : Running with Spring Boot v3.5.0, Spring v6.2.7
+2026-12-04T10:04:27.154+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.api.DashboardControllerTest        : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T10:04:27.659+11:00  WARN 3919208 --- [goldys-platform] [    Test worker] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 5f391e8e-c638-4af0-baff-131c20caed3a
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-04T10:04:27.660+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-04T10:04:27.744+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : Filter 'requestTimingFilter' configured for use
+2026-12-04T10:04:27.744+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.CorrelationIdFilter  : Filter 'correlationIdFilter' configured for use
+2026-12-04T10:04:27.744+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-04T10:04:27.744+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T10:04:27.745+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-04T10:04:27.751+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.api.DashboardControllerTest        : Started DashboardControllerTest in 0.619 seconds (process running for 42.214)
+2026-12-04T10:04:27.785+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/dashboard/bootstrap -> 200 (27ms)
+2026-12-04T10:04:27.808+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/dashboard/activity -> 200 (13ms)
+2026-12-04T10:04:27.818+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/dashboard/activity -> 403 (4ms)
+2026-12-04T10:04:27.826+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/dashboard/summary -> 200 (3ms)
+2026-12-04T10:04:27.835+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/dashboard/summary -> 200 (1ms)
+2026-12-04T10:04:27.844+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/dashboard/top-sellers -> 200 (4ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

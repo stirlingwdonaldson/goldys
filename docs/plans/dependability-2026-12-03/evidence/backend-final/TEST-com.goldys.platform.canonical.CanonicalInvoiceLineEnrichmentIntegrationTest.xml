@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:34.130Z" hostname="ai" time="0.292">
+  <properties/>
+  <testcase name="enrichesUomWithoutClobberingCsvTotals()" classname="com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest" time="0.037"/>
+  <testcase name="enrichesByDescriptionWhenStockCodeIsAbsent()" classname="com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest" time="0.035"/>
+  <testcase name="enrichesWhenCsvStockCodeIsACtbSyntheticPdfPlaceholder()" classname="com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest" time="0.04"/>
+  <testcase name="ignoresPdfLinesWithNoCsvMatch()" classname="com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest" time="0.03"/>
+  <testcase name="csvReingestAfterEnrichmentPreservesEnrichment()" classname="com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest" time="0.034"/>
+  <testcase name="breaksADescriptionTieByQuantity()" classname="com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest" time="0.037"/>
+  <testcase name="reEnrichingWithSameFieldsDoesNotAppendAVersion()" classname="com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest" time="0.034"/>
+  <testcase name="persistsTaxTreatmentFieldsFromThePdf()" classname="com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest" time="0.034"/>
+  <system-out><![CDATA[2026-12-03T18:43:34.132+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest]: CanonicalInvoiceLineEnrichmentIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:43:34.136+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

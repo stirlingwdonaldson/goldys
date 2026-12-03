@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.auth.AuthServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:25.363Z" hostname="ai" time="1.2">
+  <properties/>
+  <testcase name="changePasswordRejectsReusingTheCurrentPassword()" classname="com.goldys.platform.auth.AuthServiceTest" time="0.293"/>
+  <testcase name="changePasswordRejectsAShortNewPassword()" classname="com.goldys.platform.auth.AuthServiceTest" time="0.221"/>
+  <testcase name="changePasswordRejectsTheWrongCurrentPassword()" classname="com.goldys.platform.auth.AuthServiceTest" time="0.226"/>
+  <testcase name="changePasswordClearsTheForcedFlagOnSuccess()" classname="com.goldys.platform.auth.AuthServiceTest" time="0.457"/>
+  <testcase name="normalizesEmail()" classname="com.goldys.platform.auth.AuthServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

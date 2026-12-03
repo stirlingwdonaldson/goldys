@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.conversational.ReportingToolCallbacksTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:05.482Z" hostname="ai" time="0.019">
+  <properties/>
+  <testcase name="returnsAStructuredDenialInsteadOfThrowing()" classname="com.goldys.platform.conversational.ReportingToolCallbacksTest" time="0.006"/>
+  <testcase name="returnsAStructuredErrorInsteadOfPropagatingAnIllegalArgument()" classname="com.goldys.platform.conversational.ReportingToolCallbacksTest" time="0.003"/>
+  <testcase name="rejectsOutOfEnumArgumentsBeforeDispatch()" classname="com.goldys.platform.conversational.ReportingToolCallbacksTest" time="0.002"/>
+  <testcase name="outcomeIncludesProvenance()" classname="com.goldys.platform.conversational.ReportingToolCallbacksTest" time="0.002"/>
+  <testcase name="dispatchesThroughTheToolAndRecordsTheResult()" classname="com.goldys.platform.conversational.ReportingToolCallbacksTest" time="0.002"/>
+  <testcase name="missingRequiredDatesReturnAnErrorWithoutExecutingAQuery()" classname="com.goldys.platform.conversational.ReportingToolCallbacksTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

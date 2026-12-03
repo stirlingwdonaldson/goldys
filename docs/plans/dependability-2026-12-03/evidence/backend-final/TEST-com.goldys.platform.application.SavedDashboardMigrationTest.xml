@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.SavedDashboardMigrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:12.271Z" hostname="ai" time="0.043">
+  <properties/>
+  <testcase name="migrationAddsColumnsAndTables()" classname="com.goldys.platform.application.SavedDashboardMigrationTest" time="0.021"/>
+  <testcase name="migrationMapsKnownToolAndDropsUnknownToolWithoutNulls()" classname="com.goldys.platform.application.SavedDashboardMigrationTest" time="0.009"/>
+  <testcase name="migrationYieldsEmptyArrayWhenAllWidgetsUnknown()" classname="com.goldys.platform.application.SavedDashboardMigrationTest" time="0.007"/>
+  <system-out><![CDATA[2026-12-03T18:43:12.273+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.application.SavedDashboardMigrationTest]: SavedDashboardMigrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:43:12.277+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.application.SavedDashboardMigrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

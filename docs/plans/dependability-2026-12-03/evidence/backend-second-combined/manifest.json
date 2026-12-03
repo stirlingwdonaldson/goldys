@@ -1,0 +1,4872 @@
+[
+  {
+    "name": "com.goldys.platform.DatabaseMigrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:28:23.289Z",
+    "hostname": "ai",
+    "time": "22.092"
+  },
+  {
+    "name": "com.goldys.platform.api.ActualObservationReportIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:28:45.385Z",
+    "hostname": "ai",
+    "time": "9.721"
+  },
+  {
+    "name": "com.goldys.platform.api.AuthControllerTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:28:55.110Z",
+    "hostname": "ai",
+    "time": "1.015"
+  },
+  {
+    "name": "com.goldys.platform.api.ChatControllerSseTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:28:56.129Z",
+    "hostname": "ai",
+    "time": "1.586"
+  },
+  {
+    "name": "com.goldys.platform.api.ChatControllerTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:28:57.717Z",
+    "hostname": "ai",
+    "time": "0.864"
+  },
+  {
+    "name": "com.goldys.platform.api.ConnectorStatusControllerTest",
+    "tests": "14",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:28:58.583Z",
+    "hostname": "ai",
+    "time": "0.879"
+  },
+  {
+    "name": "com.goldys.platform.api.CtInvoiceIngestControllerTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:28:59.463Z",
+    "hostname": "ai",
+    "time": "0.13"
+  },
+  {
+    "name": "com.goldys.platform.api.DashboardControllerTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:28:59.595Z",
+    "hostname": "ai",
+    "time": "0.862"
+  },
+  {
+    "name": "com.goldys.platform.api.DataExplorerControllerTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:00.458Z",
+    "hostname": "ai",
+    "time": "0.677"
+  },
+  {
+    "name": "com.goldys.platform.api.DeputyIngestControllerTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:01.136Z",
+    "hostname": "ai",
+    "time": "0.0"
+  },
+  {
+    "name": "com.goldys.platform.api.ForecastingControllerIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:01.154Z",
+    "hostname": "ai",
+    "time": "10.572"
+  },
+  {
+    "name": "com.goldys.platform.api.HealthControllerTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:11.727Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.api.IngestWebhookSecurityTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:11.729Z",
+    "hostname": "ai",
+    "time": "2.116"
+  },
+  {
+    "name": "com.goldys.platform.api.InventoryControllerTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:13.847Z",
+    "hostname": "ai",
+    "time": "1.193"
+  },
+  {
+    "name": "com.goldys.platform.api.InvoiceControllerTest",
+    "tests": "13",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:15.041Z",
+    "hostname": "ai",
+    "time": "0.909"
+  },
+  {
+    "name": "com.goldys.platform.api.LightspeedIngestControllerSecurityTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:15.951Z",
+    "hostname": "ai",
+    "time": "0.426"
+  },
+  {
+    "name": "com.goldys.platform.api.LightspeedIngestControllerTest",
+    "tests": "14",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:16.378Z",
+    "hostname": "ai",
+    "time": "0.484"
+  },
+  {
+    "name": "com.goldys.platform.api.LightspeedProductScopeIntegrationTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:16.863Z",
+    "hostname": "ai",
+    "time": "8.707"
+  },
+  {
+    "name": "com.goldys.platform.api.LightspeedReceiptMappingWebhookControllerTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:25.571Z",
+    "hostname": "ai",
+    "time": "0.144"
+  },
+  {
+    "name": "com.goldys.platform.api.MetricQueryControllerTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:25.717Z",
+    "hostname": "ai",
+    "time": "0.413"
+  },
+  {
+    "name": "com.goldys.platform.api.OpenTableCsvIngestControllerTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:26.130Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.api.PlatformMapControllerTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:26.134Z",
+    "hostname": "ai",
+    "time": "0.495"
+  },
+  {
+    "name": "com.goldys.platform.api.ProductCategoryControllerTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:26.630Z",
+    "hostname": "ai",
+    "time": "2.288"
+  },
+  {
+    "name": "com.goldys.platform.api.ProjectionPendingApiTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:28.919Z",
+    "hostname": "ai",
+    "time": "0.022"
+  },
+  {
+    "name": "com.goldys.platform.api.ProvenanceControllerTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:28.942Z",
+    "hostname": "ai",
+    "time": "0.534"
+  },
+  {
+    "name": "com.goldys.platform.api.ReceiptEvidenceControllerIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:29.477Z",
+    "hostname": "ai",
+    "time": "0.571"
+  },
+  {
+    "name": "com.goldys.platform.api.RecipeCompositionControllerTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:30.049Z",
+    "hostname": "ai",
+    "time": "0.142"
+  },
+  {
+    "name": "com.goldys.platform.api.RecipeControllerTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:30.192Z",
+    "hostname": "ai",
+    "time": "0.456"
+  },
+  {
+    "name": "com.goldys.platform.api.RecipeIngredientControllerTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:30.649Z",
+    "hostname": "ai",
+    "time": "0.493"
+  },
+  {
+    "name": "com.goldys.platform.api.ReconciliationControllerTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:31.143Z",
+    "hostname": "ai",
+    "time": "0.498"
+  },
+  {
+    "name": "com.goldys.platform.api.ReservationControllerTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:31.642Z",
+    "hostname": "ai",
+    "time": "0.603"
+  },
+  {
+    "name": "com.goldys.platform.api.ResolutionRuleControllerTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:32.246Z",
+    "hostname": "ai",
+    "time": "0.697"
+  },
+  {
+    "name": "com.goldys.platform.api.ReviewControllerTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:32.944Z",
+    "hostname": "ai",
+    "time": "0.45"
+  },
+  {
+    "name": "com.goldys.platform.api.SalesControllerTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:33.395Z",
+    "hostname": "ai",
+    "time": "0.529"
+  },
+  {
+    "name": "com.goldys.platform.api.SavedDashboardControllerTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:33.925Z",
+    "hostname": "ai",
+    "time": "0.568"
+  },
+  {
+    "name": "com.goldys.platform.api.UserManagementControllerTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:34.494Z",
+    "hostname": "ai",
+    "time": "0.478"
+  },
+  {
+    "name": "com.goldys.platform.api.UserManagementIntegrationTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:34.973Z",
+    "hostname": "ai",
+    "time": "1.512"
+  },
+  {
+    "name": "com.goldys.platform.api.WeeklyReportIntegrationTest",
+    "tests": "10",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:36.487Z",
+    "hostname": "ai",
+    "time": "3.65"
+  },
+  {
+    "name": "com.goldys.platform.api.WeeklyReportIssuanceApiTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:40.138Z",
+    "hostname": "ai",
+    "time": "0.521"
+  },
+  {
+    "name": "com.goldys.platform.api.WorkspaceConflictResponseTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:40.660Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.application.ActualObservationReportServiceTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:40.661Z",
+    "hostname": "ai",
+    "time": "0.029"
+  },
+  {
+    "name": "com.goldys.platform.application.ConnectorApplicationServiceTest",
+    "tests": "17",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:40.690Z",
+    "hostname": "ai",
+    "time": "0.685"
+  },
+  {
+    "name": "com.goldys.platform.application.ConnectorHealthServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:41.375Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.application.DashboardApplicationServiceTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:41.377Z",
+    "hostname": "ai",
+    "time": "0.543"
+  },
+  {
+    "name": "com.goldys.platform.application.DashboardFiltersTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:41.921Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.application.DashboardQueryWidgetRenderTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:41.923Z",
+    "hostname": "ai",
+    "time": "0.192"
+  },
+  {
+    "name": "com.goldys.platform.application.DashboardRenderTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:42.117Z",
+    "hostname": "ai",
+    "time": "0.808"
+  },
+  {
+    "name": "com.goldys.platform.application.DashboardSharingTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:42.926Z",
+    "hostname": "ai",
+    "time": "0.022"
+  },
+  {
+    "name": "com.goldys.platform.application.DashboardVersioningTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:42.949Z",
+    "hostname": "ai",
+    "time": "0.362"
+  },
+  {
+    "name": "com.goldys.platform.application.DataQualityServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:43.312Z",
+    "hostname": "ai",
+    "time": "0.166"
+  },
+  {
+    "name": "com.goldys.platform.application.ForecastingApplicationServiceTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:43.478Z",
+    "hostname": "ai",
+    "time": "0.344"
+  },
+  {
+    "name": "com.goldys.platform.application.InventoryObservationServiceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:43.823Z",
+    "hostname": "ai",
+    "time": "0.152"
+  },
+  {
+    "name": "com.goldys.platform.application.InventoryReportingServiceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:43.975Z",
+    "hostname": "ai",
+    "time": "0.16"
+  },
+  {
+    "name": "com.goldys.platform.application.InvoiceDocumentServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:44.135Z",
+    "hostname": "ai",
+    "time": "0.48"
+  },
+  {
+    "name": "com.goldys.platform.application.InvoiceGraphServiceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:44.616Z",
+    "hostname": "ai",
+    "time": "0.162"
+  },
+  {
+    "name": "com.goldys.platform.application.InvoiceIngestFlagQueryServiceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:44.778Z",
+    "hostname": "ai",
+    "time": "0.158"
+  },
+  {
+    "name": "com.goldys.platform.application.InvoiceReportingServiceTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:44.937Z",
+    "hostname": "ai",
+    "time": "0.186"
+  },
+  {
+    "name": "com.goldys.platform.application.LabourReportingServiceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:45.123Z",
+    "hostname": "ai",
+    "time": "0.167"
+  },
+  {
+    "name": "com.goldys.platform.application.OpenTableSessionApplicationServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:45.291Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.application.PeriodSummaryRegressionTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:45.296Z",
+    "hostname": "ai",
+    "time": "0.467"
+  },
+  {
+    "name": "com.goldys.platform.application.PlatformMapCompletenessTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:45.764Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.application.PlatformMapServiceTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:45.772Z",
+    "hostname": "ai",
+    "time": "0.331"
+  },
+  {
+    "name": "com.goldys.platform.application.ProductCategoryReportingServiceTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:46.104Z",
+    "hostname": "ai",
+    "time": "0.506"
+  },
+  {
+    "name": "com.goldys.platform.application.ProductReportingReviewServiceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:46.611Z",
+    "hostname": "ai",
+    "time": "0.753"
+  },
+  {
+    "name": "com.goldys.platform.application.ReceiptEvidenceApplicationServiceTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:47.365Z",
+    "hostname": "ai",
+    "time": "0.164"
+  },
+  {
+    "name": "com.goldys.platform.application.RecipeCompositionReportingServiceTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:47.529Z",
+    "hostname": "ai",
+    "time": "0.174"
+  },
+  {
+    "name": "com.goldys.platform.application.RecipeIngredientReportingServiceTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:47.704Z",
+    "hostname": "ai",
+    "time": "0.171"
+  },
+  {
+    "name": "com.goldys.platform.application.RecipeReportingServiceTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:47.876Z",
+    "hostname": "ai",
+    "time": "0.229"
+  },
+  {
+    "name": "com.goldys.platform.application.ReconciliationApplicationServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:48.106Z",
+    "hostname": "ai",
+    "time": "1.291"
+  },
+  {
+    "name": "com.goldys.platform.application.ReportingRealWeekIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:29:49.397Z",
+    "hostname": "ai",
+    "time": "14.002"
+  },
+  {
+    "name": "com.goldys.platform.application.ReportingSourceCostIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:03.399Z",
+    "hostname": "ai",
+    "time": "0.05"
+  },
+  {
+    "name": "com.goldys.platform.application.ReservationReportingServiceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:03.450Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.application.ReviewReportingServiceTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:03.456Z",
+    "hostname": "ai",
+    "time": "0.184"
+  },
+  {
+    "name": "com.goldys.platform.application.SaleCostingServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:03.640Z",
+    "hostname": "ai",
+    "time": "0.171"
+  },
+  {
+    "name": "com.goldys.platform.application.SalesReportingServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:03.811Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.application.SavedDashboardApplicationServiceTest",
+    "tests": "17",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:03.819Z",
+    "hostname": "ai",
+    "time": "0.207"
+  },
+  {
+    "name": "com.goldys.platform.application.SavedDashboardMigrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:04.026Z",
+    "hostname": "ai",
+    "time": "0.052"
+  },
+  {
+    "name": "com.goldys.platform.application.SourceProductRankingServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:04.078Z",
+    "hostname": "ai",
+    "time": "0.159"
+  },
+  {
+    "name": "com.goldys.platform.application.TrustServiceIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:04.238Z",
+    "hostname": "ai",
+    "time": "9.25"
+  },
+  {
+    "name": "com.goldys.platform.application.TrustServiceProvenanceTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:13.489Z",
+    "hostname": "ai",
+    "time": "0.013"
+  },
+  {
+    "name": "com.goldys.platform.application.TrustServiceTest",
+    "tests": "25",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:13.503Z",
+    "hostname": "ai",
+    "time": "0.033"
+  },
+  {
+    "name": "com.goldys.platform.application.VenueSettingsIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:13.536Z",
+    "hostname": "ai",
+    "time": "0.039"
+  },
+  {
+    "name": "com.goldys.platform.application.VenueSettingsServiceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:13.575Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportAssessmentEvidenceTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:13.579Z",
+    "hostname": "ai",
+    "time": "0.013"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportAssessmentTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:13.592Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportCalculationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:13.599Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportCogsTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:13.605Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportInventoryTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:13.610Z",
+    "hostname": "ai",
+    "time": "0.012"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:13.623Z",
+    "hostname": "ai",
+    "time": "2.872"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportOutputComparisonTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:16.496Z",
+    "hostname": "ai",
+    "time": "0.431"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportSalesTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:16.928Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportServiceTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:16.935Z",
+    "hostname": "ai",
+    "time": "0.048"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportTargetComparisonsTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:16.984Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportTargetsTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:16.988Z",
+    "hostname": "ai",
+    "time": "0.244"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportWorkbookTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:17.233Z",
+    "hostname": "ai",
+    "time": "0.399"
+  },
+  {
+    "name": "com.goldys.platform.architecture.ArchitectureBoundariesTest",
+    "tests": "49",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:28:18.621Z",
+    "hostname": "ai",
+    "time": "4.583"
+  },
+  {
+    "name": "com.goldys.platform.auth.AccountUserDetailsServiceTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:17.633Z",
+    "hostname": "ai",
+    "time": "0.195"
+  },
+  {
+    "name": "com.goldys.platform.auth.ApprovedReadGrantsIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:17.828Z",
+    "hostname": "ai",
+    "time": "0.071"
+  },
+  {
+    "name": "com.goldys.platform.auth.AuthServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:17.899Z",
+    "hostname": "ai",
+    "time": "1.215"
+  },
+  {
+    "name": "com.goldys.platform.auth.AuthenticationIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "1",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:19.114Z",
+    "hostname": "ai",
+    "time": "1.046"
+  },
+  {
+    "name": "com.goldys.platform.auth.ForcedPasswordChangeIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "1",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:20.160Z",
+    "hostname": "ai",
+    "time": "0.896"
+  },
+  {
+    "name": "com.goldys.platform.auth.JpaPermissionLookupTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:21.057Z",
+    "hostname": "ai",
+    "time": "0.026"
+  },
+  {
+    "name": "com.goldys.platform.auth.PermissionBoundaryIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:21.084Z",
+    "hostname": "ai",
+    "time": "0.074"
+  },
+  {
+    "name": "com.goldys.platform.auth.PermissionServiceTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:21.159Z",
+    "hostname": "ai",
+    "time": "0.014"
+  },
+  {
+    "name": "com.goldys.platform.auth.UserAccountRepositoryTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:21.174Z",
+    "hostname": "ai",
+    "time": "0.117"
+  },
+  {
+    "name": "com.goldys.platform.auth.UserManagementConcurrencyTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:21.292Z",
+    "hostname": "ai",
+    "time": "0.421"
+  },
+  {
+    "name": "com.goldys.platform.auth.UserManagementServiceTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:21.715Z",
+    "hostname": "ai",
+    "time": "0.567"
+  },
+  {
+    "name": "com.goldys.platform.canonical.BitemporalEntityTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:22.282Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalBrowseQueryIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:22.285Z",
+    "hostname": "ai",
+    "time": "0.698"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalBrowseRegistryTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:22.983Z",
+    "hostname": "ai",
+    "time": "2.128"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalDailySalesIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:25.112Z",
+    "hostname": "ai",
+    "time": "0.266"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalDeletedSaleServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:25.379Z",
+    "hostname": "ai",
+    "time": "0.182"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalGuestMigrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:25.562Z",
+    "hostname": "ai",
+    "time": "0.027"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalGuestServiceTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:25.590Z",
+    "hostname": "ai",
+    "time": "0.18"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:25.770Z",
+    "hostname": "ai",
+    "time": "0.408"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalInvoiceLineEnrichmentIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:26.179Z",
+    "hostname": "ai",
+    "time": "0.272"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalInvoiceLineOriginIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:26.452Z",
+    "hostname": "ai",
+    "time": "0.025"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalInvoiceQueryTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:26.477Z",
+    "hostname": "ai",
+    "time": "0.177"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalLabourIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:26.655Z",
+    "hostname": "ai",
+    "time": "0.097"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalLabourQueryTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:26.753Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalPaymentQueryTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:26.756Z",
+    "hostname": "ai",
+    "time": "0.171"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalPaymentServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:26.928Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalProductSalesIntegrationTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:26.931Z",
+    "hostname": "ai",
+    "time": "0.357"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalProductServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:27.289Z",
+    "hostname": "ai",
+    "time": "0.181"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalRecipeCostServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:27.470Z",
+    "hostname": "ai",
+    "time": "0.191"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalRecipeIngredientServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:27.661Z",
+    "hostname": "ai",
+    "time": "0.192"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalReservationIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:27.853Z",
+    "hostname": "ai",
+    "time": "0.504"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalReservationQueryIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:28.358Z",
+    "hostname": "ai",
+    "time": "0.081"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalReviewIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:28.440Z",
+    "hostname": "ai",
+    "time": "0.103"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalReviewServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:28.544Z",
+    "hostname": "ai",
+    "time": "0.182"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalReviewTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:28.726Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalSaleItemMetadataIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:28.728Z",
+    "hostname": "ai",
+    "time": "0.662"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:29.391Z",
+    "hostname": "ai",
+    "time": "0.203"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalSchemaTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:29.594Z",
+    "hostname": "ai",
+    "time": "0.031"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalStockCountServiceTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:29.625Z",
+    "hostname": "ai",
+    "time": "0.384"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalStocktakeServiceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:30.010Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalVersionIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:30.015Z",
+    "hostname": "ai",
+    "time": "0.13"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CanonicalWastageServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:30.146Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.canonical.CtbRevenueCaptureIntegrationTest",
+    "tests": "10",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:30.154Z",
+    "hostname": "ai",
+    "time": "9.337"
+  },
+  {
+    "name": "com.goldys.platform.canonical.DeletedSaleListIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:39.492Z",
+    "hostname": "ai",
+    "time": "0.425"
+  },
+  {
+    "name": "com.goldys.platform.canonical.InventoryParentPublicationIntegrationTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:39.918Z",
+    "hostname": "ai",
+    "time": "11.716"
+  },
+  {
+    "name": "com.goldys.platform.canonical.InventoryReplayIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:51.636Z",
+    "hostname": "ai",
+    "time": "2.786"
+  },
+  {
+    "name": "com.goldys.platform.canonical.InvoiceCsvRevisionTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:54.423Z",
+    "hostname": "ai",
+    "time": "0.008"
+  },
+  {
+    "name": "com.goldys.platform.canonical.InvoiceExportReconcilerTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:54.431Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.canonical.InvoiceGapQueryIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:54.434Z",
+    "hostname": "ai",
+    "time": "0.077"
+  },
+  {
+    "name": "com.goldys.platform.canonical.InvoiceLineMatcherTest",
+    "tests": "18",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:54.512Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.canonical.InvoiceLogicalIdBackfillIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:54.518Z",
+    "hostname": "ai",
+    "time": "0.156"
+  },
+  {
+    "name": "com.goldys.platform.canonical.InvoiceNoteServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:54.674Z",
+    "hostname": "ai",
+    "time": "0.186"
+  },
+  {
+    "name": "com.goldys.platform.canonical.InvoicePdfLinkServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:54.860Z",
+    "hostname": "ai",
+    "time": "0.185"
+  },
+  {
+    "name": "com.goldys.platform.canonical.PaymentListIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:55.045Z",
+    "hostname": "ai",
+    "time": "0.227"
+  },
+  {
+    "name": "com.goldys.platform.canonical.ProductAliasQueryIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:55.273Z",
+    "hostname": "ai",
+    "time": "0.398"
+  },
+  {
+    "name": "com.goldys.platform.canonical.ProductAliasQueryTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:55.671Z",
+    "hostname": "ai",
+    "time": "0.499"
+  },
+  {
+    "name": "com.goldys.platform.canonical.ProductAliasSeederTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:56.171Z",
+    "hostname": "ai",
+    "time": "0.01"
+  },
+  {
+    "name": "com.goldys.platform.canonical.ProductIdentityIntegrationTest",
+    "tests": "10",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:56.182Z",
+    "hostname": "ai",
+    "time": "0.469"
+  },
+  {
+    "name": "com.goldys.platform.canonical.ProductNameKeyTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:56.651Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.canonical.SaleItemListIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:56.653Z",
+    "hostname": "ai",
+    "time": "0.948"
+  },
+  {
+    "name": "com.goldys.platform.canonical.SaleItemPriceQueryIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:57.602Z",
+    "hostname": "ai",
+    "time": "0.103"
+  },
+  {
+    "name": "com.goldys.platform.canonical.TradingWeekAcceptanceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:57.705Z",
+    "hostname": "ai",
+    "time": "0.086"
+  },
+  {
+    "name": "com.goldys.platform.classification.EmbeddingServiceHttpClientTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:57.792Z",
+    "hostname": "ai",
+    "time": "0.139"
+  },
+  {
+    "name": "com.goldys.platform.classification.FeatureTextExtractorTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:57.931Z",
+    "hostname": "ai",
+    "time": "0.539"
+  },
+  {
+    "name": "com.goldys.platform.classification.JevProductClassifierTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:58.471Z",
+    "hostname": "ai",
+    "time": "0.018"
+  },
+  {
+    "name": "com.goldys.platform.classification.JevReviewClassifierTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:58.490Z",
+    "hostname": "ai",
+    "time": "0.023"
+  },
+  {
+    "name": "com.goldys.platform.classification.OpenAiClusterNamerTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:58.513Z",
+    "hostname": "ai",
+    "time": "0.23"
+  },
+  {
+    "name": "com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "1",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:58.744Z",
+    "hostname": "ai",
+    "time": "0.964"
+  },
+  {
+    "name": "com.goldys.platform.classification.ProductCategoryQueryTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:30:59.709Z",
+    "hostname": "ai",
+    "time": "1.135"
+  },
+  {
+    "name": "com.goldys.platform.classification.ProductCategoryServiceTest",
+    "tests": "13",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:00.845Z",
+    "hostname": "ai",
+    "time": "0.022"
+  },
+  {
+    "name": "com.goldys.platform.classification.ProductCategoryTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:00.867Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.classification.ProductClassificationServiceTest",
+    "tests": "17",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:00.870Z",
+    "hostname": "ai",
+    "time": "0.332"
+  },
+  {
+    "name": "com.goldys.platform.classification.ProductReportingIntegrationTest",
+    "tests": "10",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:01.203Z",
+    "hostname": "ai",
+    "time": "1.488"
+  },
+  {
+    "name": "com.goldys.platform.classification.ProductReportingMappingServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:02.692Z",
+    "hostname": "ai",
+    "time": "0.188"
+  },
+  {
+    "name": "com.goldys.platform.classification.ResolvedProductCategoryQueryTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:02.880Z",
+    "hostname": "ai",
+    "time": "0.011"
+  },
+  {
+    "name": "com.goldys.platform.classification.ResolvedReviewMetricsQueryTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:02.891Z",
+    "hostname": "ai",
+    "time": "0.37"
+  },
+  {
+    "name": "com.goldys.platform.classification.ReviewClassificationEntityTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:03.262Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.classification.ReviewClassificationPersistenceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:03.263Z",
+    "hostname": "ai",
+    "time": "0.027"
+  },
+  {
+    "name": "com.goldys.platform.classification.ReviewClassificationServiceIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:03.291Z",
+    "hostname": "ai",
+    "time": "8.139"
+  },
+  {
+    "name": "com.goldys.platform.classification.ReviewClassificationServiceTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:11.431Z",
+    "hostname": "ai",
+    "time": "0.575"
+  },
+  {
+    "name": "com.goldys.platform.classification.ReviewPermissionBoundaryTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.007Z",
+    "hostname": "ai",
+    "time": "0.503"
+  },
+  {
+    "name": "com.goldys.platform.classification.ReviewedProductSampleTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.511Z",
+    "hostname": "ai",
+    "time": "0.056"
+  },
+  {
+    "name": "com.goldys.platform.config.CorrelationIdFilterTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.567Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.config.FreshnessPropertiesTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.569Z",
+    "hostname": "ai",
+    "time": "0.163"
+  },
+  {
+    "name": "com.goldys.platform.config.RequestTimingFilterTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.733Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.config.StreamingCacheControlHeaderWriterTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.736Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.config.VenueClockTest",
+    "tests": "28",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.738Z",
+    "hostname": "ai",
+    "time": "0.021"
+  },
+  {
+    "name": "com.goldys.platform.config.WebhookTokenRedactionConfigTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.760Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.BeverageCaseInvoicePdfExtractorTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.763Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.764Z",
+    "hostname": "ai",
+    "time": "0.105"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtInvoiceCsvIngestServiceTest",
+    "tests": "10",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:12.872Z",
+    "hostname": "ai",
+    "time": "0.6"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:13.473Z",
+    "hostname": "ai",
+    "time": "0.018"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbClientRetryTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:13.491Z",
+    "hostname": "ai",
+    "time": "4.063"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbClientTest",
+    "tests": "26",
+    "skipped": "0",
+    "failures": "6",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:17.556Z",
+    "hostname": "ai",
+    "time": "0.129"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbConnectorTest",
+    "tests": "41",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:17.687Z",
+    "hostname": "ai",
+    "time": "2.753"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest",
+    "tests": "13",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:20.440Z",
+    "hostname": "ai",
+    "time": "6.385"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbEvidenceParsingTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:26.826Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbInvoicePdfReenrichRunnerTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:26.831Z",
+    "hostname": "ai",
+    "time": "0.431"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:27.263Z",
+    "hostname": "ai",
+    "time": "1.654"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbProductSalesBatchTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:28.918Z",
+    "hostname": "ai",
+    "time": "0.014"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbProductSalesRecoveryIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:28.932Z",
+    "hostname": "ai",
+    "time": "6.961"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRawCaptureTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "6",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:35.894Z",
+    "hostname": "ai",
+    "time": "0.088"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRecipeCostParserTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:35.983Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRecipeDefinitionParserTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:35.986Z",
+    "hostname": "ai",
+    "time": "0.021"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRecipeIngredientsParserTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.007Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRecipeLiveAccessTest",
+    "tests": "2",
+    "skipped": "2",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.015Z",
+    "hostname": "ai",
+    "time": "0.0"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRecipeRawBytesTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.015Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRecipeRefreshTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.023Z",
+    "hostname": "ai",
+    "time": "0.208"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRecipeSectionParserTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.232Z",
+    "hostname": "ai",
+    "time": "0.432"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRetainedCaptureRehearsalTest",
+    "tests": "1",
+    "skipped": "1",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.665Z",
+    "hostname": "ai",
+    "time": "0.0"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRetainedWasteParserRehearsalTest",
+    "tests": "1",
+    "skipped": "1",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.665Z",
+    "hostname": "ai",
+    "time": "0.0"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRevenueParserTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.666Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbSaleItemParserTest",
+    "tests": "10",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.673Z",
+    "hostname": "ai",
+    "time": "0.008"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbSaleRecipeLinkParserTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.681Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbStocktakeParserTest",
+    "tests": "17",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.684Z",
+    "hostname": "ai",
+    "time": "0.02"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.705Z",
+    "hostname": "ai",
+    "time": "0.217"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbUncodedModifierTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.922Z",
+    "hostname": "ai",
+    "time": "0.042"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbValueNormalizerTest",
+    "tests": "10",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.965Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbWastageParserTest",
+    "tests": "21",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.969Z",
+    "hostname": "ai",
+    "time": "0.017"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.DeterministicInvoicePdfExtractorTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.986Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.FallbackDocumentTextExtractorTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:36.987Z",
+    "hostname": "ai",
+    "time": "0.382"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.HybridInvoicePdfExtractorTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:37.369Z",
+    "hostname": "ai",
+    "time": "0.394"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InfinitiGroupInvoicePdfExtractorTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:37.763Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InventoryReplayRunnerIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:37.767Z",
+    "hostname": "ai",
+    "time": "7.456"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoiceGapConvergenceIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:45.225Z",
+    "hostname": "ai",
+    "time": "7.906"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoiceGapRecoveryIdempotenceIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:53.132Z",
+    "hostname": "ai",
+    "time": "0.096"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoiceGapRecoveryIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:53.229Z",
+    "hostname": "ai",
+    "time": "0.075"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoiceGapRecoveryServiceTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:53.305Z",
+    "hostname": "ai",
+    "time": "0.01"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:53.315Z",
+    "hostname": "ai",
+    "time": "0.178"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoiceIngestFlagServiceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:53.494Z",
+    "hostname": "ai",
+    "time": "0.231"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentServiceTest",
+    "tests": "18",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:53.726Z",
+    "hostname": "ai",
+    "time": "0.383"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoicePdfLinkBackfillRunnerTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:54.109Z",
+    "hostname": "ai",
+    "time": "0.014"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoicePdfSanitizerTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:54.123Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoiceReadIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:54.126Z",
+    "hostname": "ai",
+    "time": "3.099"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoiceRelationshipPreviewIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:31:57.226Z",
+    "hostname": "ai",
+    "time": "8.227"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.InvoiceRelationshipRehearsalIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:05.455Z",
+    "hostname": "ai",
+    "time": "0.455"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.LiquorWetInvoicePdfExtractorTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:05.911Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.LlmInvoicePdfExtractorTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:05.912Z",
+    "hostname": "ai",
+    "time": "0.238"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.OcrDocumentTextExtractorTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:06.150Z",
+    "hostname": "ai",
+    "time": "0.433"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.PdfBoxTextExtractorTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:06.584Z",
+    "hostname": "ai",
+    "time": "0.035"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.ProducePackInvoicePdfExtractorTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:06.619Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.RecipeCostCanonicalizationRunnerTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:06.620Z",
+    "hostname": "ai",
+    "time": "0.198"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.RecipeIngredientCanonicalizationRunnerTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:06.819Z",
+    "hostname": "ai",
+    "time": "0.209"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.RecipePlainTextTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:07.029Z",
+    "hostname": "ai",
+    "time": "0.008"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest",
+    "tests": "14",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:07.038Z",
+    "hostname": "ai",
+    "time": "23.41"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillRunnerTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:30.449Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.StockWastageCanonicalizationRunnerTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:30.457Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest",
+    "tests": "18",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:30.459Z",
+    "hostname": "ai",
+    "time": "2.162"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.eval.LlmInvoicePdfExtractorEvalTest",
+    "tests": "1",
+    "skipped": "1",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:32.622Z",
+    "hostname": "ai",
+    "time": "0.0"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedAllSalesCsvParserTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:32.622Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedAllSalesIngestServiceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:32.625Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedDailySalesDerivationRunnerTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:32.631Z",
+    "hostname": "ai",
+    "time": "0.211"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedDeletedSaleCsvParserTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:32.842Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedDeletedSaleIngestServiceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:32.846Z",
+    "hostname": "ai",
+    "time": "0.395"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest",
+    "tests": "10",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:33.242Z",
+    "hostname": "ai",
+    "time": "0.116"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedHeadlineSalesIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:33.359Z",
+    "hostname": "ai",
+    "time": "0.634"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedHistoricalRepairIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:33.994Z",
+    "hostname": "ai",
+    "time": "23.999"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedHistoryFullRehearsalIntegrationTest",
+    "tests": "1",
+    "skipped": "1",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:58.552Z",
+    "hostname": "ai",
+    "time": "0.0"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedHistoryRecoveryIntegrationTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:32:58.554Z",
+    "hostname": "ai",
+    "time": "12.581"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedIngestServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:11.656Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest",
+    "tests": "18",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:11.664Z",
+    "hostname": "ai",
+    "time": "0.047"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedPaymentCsvParserTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:11.711Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedPaymentIngestServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:11.714Z",
+    "hostname": "ai",
+    "time": "0.398"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedPaymentReplayRunnerTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:12.112Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:12.113Z",
+    "hostname": "ai",
+    "time": "0.228"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedProductCatalogIngestServiceTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:12.342Z",
+    "hostname": "ai",
+    "time": "0.572"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedProductCatalogParserTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:12.914Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedProductCsvParserTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:12.919Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedProductIngestServiceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:12.921Z",
+    "hostname": "ai",
+    "time": "0.009"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedReceiptCsvParserTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:12.931Z",
+    "hostname": "ai",
+    "time": "1.263"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:14.194Z",
+    "hostname": "ai",
+    "time": "32.066"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedRecoveryBudgetTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:46.261Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest",
+    "tests": "19",
+    "skipped": "1",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:46.263Z",
+    "hostname": "ai",
+    "time": "0.035"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:46.298Z",
+    "hostname": "ai",
+    "time": "0.292"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedSaleItemRecoveryIntegrationTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:46.591Z",
+    "hostname": "ai",
+    "time": "0.254"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedSaleItemReplayRunnerTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:46.846Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedZReportIngestServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:46.847Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.RecipeProductMatcherTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:46.849Z",
+    "hostname": "ai",
+    "time": "0.378"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableApiClientTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:47.228Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableApiConfigIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:47.236Z",
+    "hostname": "ai",
+    "time": "7.352"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest",
+    "tests": "25",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:54.590Z",
+    "hostname": "ai",
+    "time": "0.928"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableCsvIngestServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.518Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableMenuItemsCsvIngestServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.519Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableMenuItemsCsvParserTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.522Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableReservationJsonParserTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.524Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableReservationsCsvIngestServiceTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.531Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableReservationsCsvParserTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.536Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableReviewJsonParserTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.542Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableReviewsCanonicalizationRunnerTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.546Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableReviewsCsvIngestServiceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.549Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.OpenTableReviewsCsvParserTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.555Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.cdp.CdpConnectionTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.559Z",
+    "hostname": "ai",
+    "time": "0.058"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.session.LiveFramePollerTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.617Z",
+    "hostname": "ai",
+    "time": "0.289"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.session.OpenTableSessionSchedulerTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.908Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.connectors.opentable.session.OpenTableSessionServiceTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.912Z",
+    "hostname": "ai",
+    "time": "0.011"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaCapturePlanTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:55.924Z",
+    "hostname": "ai",
+    "time": "0.468"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaClientTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:56.392Z",
+    "hostname": "ai",
+    "time": "2.785"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaConnectorAcceptanceIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:33:59.179Z",
+    "hostname": "ai",
+    "time": "12.088"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaConnectorTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:11.268Z",
+    "hostname": "ai",
+    "time": "0.427"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaIngestionPathIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:11.696Z",
+    "hostname": "ai",
+    "time": "9.266"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaLabourMapperTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:21.354Z",
+    "hostname": "ai",
+    "time": "0.019"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaPublicationDisabledPathIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:21.373Z",
+    "hostname": "ai",
+    "time": "7.565"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaStaleWindowCharacterizationIntegrationTest",
+    "tests": "16",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:29.405Z",
+    "hostname": "ai",
+    "time": "21.165"
+  },
+  {
+    "name": "com.goldys.platform.contracts.WidgetSchemaTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:50.571Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.conversational.AnswerProviderTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:50.577Z",
+    "hostname": "ai",
+    "time": "0.318"
+  },
+  {
+    "name": "com.goldys.platform.conversational.AssistantCompletionRecoveryTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:50.895Z",
+    "hostname": "ai",
+    "time": "0.427"
+  },
+  {
+    "name": "com.goldys.platform.conversational.BoundedRoundsTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:51.322Z",
+    "hostname": "ai",
+    "time": "0.017"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ChatClientAssistantServiceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:51.340Z",
+    "hostname": "ai",
+    "time": "0.211"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ChatRequestTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:51.552Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ConversationMessageSerializationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:51.554Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ConversationPolicyIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:51.560Z",
+    "hostname": "ai",
+    "time": "0.249"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ConversationRepositoryTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:51.810Z",
+    "hostname": "ai",
+    "time": "0.141"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ConversationServiceTest",
+    "tests": "22",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:51.952Z",
+    "hostname": "ai",
+    "time": "0.6"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ConversationalAiConfigTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:52.553Z",
+    "hostname": "ai",
+    "time": "0.022"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ConversationalAiConfigWithKeyTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:34:52.575Z",
+    "hostname": "ai",
+    "time": "7.574"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ConversationalBiIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:00.150Z",
+    "hostname": "ai",
+    "time": "0.18"
+  },
+  {
+    "name": "com.goldys.platform.conversational.DashboardDraftToolTest",
+    "tests": "15",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:00.331Z",
+    "hostname": "ai",
+    "time": "0.262"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ReportingToolCallbacksTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:00.594Z",
+    "hostname": "ai",
+    "time": "0.019"
+  },
+  {
+    "name": "com.goldys.platform.conversational.ThreadControllerTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:00.614Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.conversational.eval.ConversationalEvalTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:00.619Z",
+    "hostname": "ai",
+    "time": "1.641"
+  },
+  {
+    "name": "com.goldys.platform.conversational.eval.LiveLlmEvalTest",
+    "tests": "1",
+    "skipped": "1",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:02.262Z",
+    "hostname": "ai",
+    "time": "0.0"
+  },
+  {
+    "name": "com.goldys.platform.dashboard.DashboardTemplateCatalogTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:02.262Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.dashboard.DashboardTextBlockTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:02.266Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.forecasting.ForecastModelHttpClientTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:02.268Z",
+    "hostname": "ai",
+    "time": "0.052"
+  },
+  {
+    "name": "com.goldys.platform.forecasting.ForecastRunRepositoryIntegrationTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:02.320Z",
+    "hostname": "ai",
+    "time": "0.114"
+  },
+  {
+    "name": "com.goldys.platform.forecasting.ForecastRunTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:02.435Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.forecasting.ForecastSeriesAssemblerTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:02.440Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.forecasting.ForecastServiceIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:02.442Z",
+    "hostname": "ai",
+    "time": "7.624"
+  },
+  {
+    "name": "com.goldys.platform.forecasting.ForecastServiceTest",
+    "tests": "15",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:10.067Z",
+    "hostname": "ai",
+    "time": "0.018"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.ConnectorRunnerTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:10.086Z",
+    "hostname": "ai",
+    "time": "0.453"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:10.540Z",
+    "hostname": "ai",
+    "time": "0.11"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbDetailBackfillRunnerBeanIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:10.651Z",
+    "hostname": "ai",
+    "time": "8.244"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbDetailBackfillRunnerIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:18.896Z",
+    "hostname": "ai",
+    "time": "1.111"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbDetailBackfillRunnerTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:20.008Z",
+    "hostname": "ai",
+    "time": "0.204"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbRecipeRefreshRunnerIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:20.213Z",
+    "hostname": "ai",
+    "time": "1.017"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbScheduledPullTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:21.230Z",
+    "hostname": "ai",
+    "time": "0.009"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbSftpPullTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:21.239Z",
+    "hostname": "ai",
+    "time": "0.01"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbStocktakeDuplicateIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:21.250Z",
+    "hostname": "ai",
+    "time": "0.139"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbWastageCaptureIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:21.391Z",
+    "hostname": "ai",
+    "time": "3.209"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionDiagnosticsTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:24.600Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionFailureDetailTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:24.607Z",
+    "hostname": "ai",
+    "time": "0.37"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionFailureReporterTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:24.978Z",
+    "hostname": "ai",
+    "time": "0.225"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionFailureStackTraceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:25.204Z",
+    "hostname": "ai",
+    "time": "0.463"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionLedgerSchemaTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:25.668Z",
+    "hostname": "ai",
+    "time": "0.019"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionModelTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:25.688Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionProcessingIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:25.691Z",
+    "hostname": "ai",
+    "time": "0.073"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionProcessingTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:25.765Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionRunConcurrencyIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:25.770Z",
+    "hostname": "ai",
+    "time": "0.299"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionRunQualificationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:26.070Z",
+    "hostname": "ai",
+    "time": "0.0"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionServiceActivityTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:26.071Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionServiceHealthTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:26.077Z",
+    "hostname": "ai",
+    "time": "1.01"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionServiceRunConnectorTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:27.087Z",
+    "hostname": "ai",
+    "time": "0.209"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionServiceStageTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:27.296Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionServicesTest",
+    "tests": "10",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:27.299Z",
+    "hostname": "ai",
+    "time": "0.18"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:27.480Z",
+    "hostname": "ai",
+    "time": "4.349"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.PullResponseEvidenceIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:31.829Z",
+    "hostname": "ai",
+    "time": "0.095"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.PushProcessingIntegrationTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:31.925Z",
+    "hostname": "ai",
+    "time": "0.228"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.RawRecordBrowseQueryIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:32.153Z",
+    "hostname": "ai",
+    "time": "0.896"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.RunConnectorConcurrencyIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:33.050Z",
+    "hostname": "ai",
+    "time": "9.802"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.SftpIngestionIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:42.856Z",
+    "hostname": "ai",
+    "time": "0.977"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.SftpRetryIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:43.834Z",
+    "hostname": "ai",
+    "time": "0.109"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.TandaScheduledPullTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:43.944Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:43.946Z",
+    "hostname": "ai",
+    "time": "0.185"
+  },
+  {
+    "name": "com.goldys.platform.query.RelationalQueryIntegrationTest",
+    "tests": "25",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:44.132Z",
+    "hostname": "ai",
+    "time": "3.166"
+  },
+  {
+    "name": "com.goldys.platform.query.RelationalQueryReferenceIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:35:47.299Z",
+    "hostname": "ai",
+    "time": "16.066"
+  },
+  {
+    "name": "com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest",
+    "tests": "13",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:03.366Z",
+    "hostname": "ai",
+    "time": "0.304"
+  },
+  {
+    "name": "com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest",
+    "tests": "14",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:03.671Z",
+    "hostname": "ai",
+    "time": "0.373"
+  },
+  {
+    "name": "com.goldys.platform.query.SavedQueryIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:04.045Z",
+    "hostname": "ai",
+    "time": "0.136"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ApplicationJvmCrashRecoveryIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:04.182Z",
+    "hostname": "ai",
+    "time": "39.981"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.DailySalesOverrideServiceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:44.164Z",
+    "hostname": "ai",
+    "time": "0.868"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.DailySalesProjectorIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:45.032Z",
+    "hostname": "ai",
+    "time": "3.842"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.DailySalesResolverTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:48.875Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.DailySalesTriggerIntegrationTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:48.881Z",
+    "hostname": "ai",
+    "time": "8.464"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.DataExplorerQueryImplTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:57.346Z",
+    "hostname": "ai",
+    "time": "2.466"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.DataExplorerRegistryTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:59.812Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.DataMeaningRegressionTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:59.816Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.DatabaseCrashRecoveryIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:36:59.819Z",
+    "hostname": "ai",
+    "time": "12.032"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.DatedProjectionRetryIntegrationTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:12.264Z",
+    "hostname": "ai",
+    "time": "7.673"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.DebouncedProjectionFlusherTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:19.938Z",
+    "hostname": "ai",
+    "time": "0.019"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.InventoryObservationIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:19.958Z",
+    "hostname": "ai",
+    "time": "0.159"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.InventoryOverrideServiceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:20.118Z",
+    "hostname": "ai",
+    "time": "0.234"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.InventoryProjectorIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:20.353Z",
+    "hostname": "ai",
+    "time": "0.191"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.InvoiceGraphServiceImplTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:20.545Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.InvoiceLineMetricsServiceImplTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:20.551Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.InvoicePurchaseBreakdownTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:20.553Z",
+    "hostname": "ai",
+    "time": "0.009"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.LabourOverrideServiceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:20.563Z",
+    "hostname": "ai",
+    "time": "0.428"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.LabourProjectorIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:20.992Z",
+    "hostname": "ai",
+    "time": "27.939"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.MetricDimensionReadLimitsTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:48.932Z",
+    "hostname": "ai",
+    "time": "0.014"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.OverrideAuditServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:48.946Z",
+    "hostname": "ai",
+    "time": "0.253"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.OverrideUsageServiceTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:49.199Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.PaymentProjectorIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:49.201Z",
+    "hostname": "ai",
+    "time": "0.067"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProductMetricAggregationIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:49.270Z",
+    "hostname": "ai",
+    "time": "3.526"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProductSalesExceptionQueryIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:52.797Z",
+    "hostname": "ai",
+    "time": "0.052"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProductSalesIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:52.850Z",
+    "hostname": "ai",
+    "time": "0.086"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProductSalesOverrideServiceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:52.936Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProductSalesProjectorIntegrationTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:52.941Z",
+    "hostname": "ai",
+    "time": "0.326"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProductSalesResolverTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:53.268Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProductSalesSeederIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:53.276Z",
+    "hostname": "ai",
+    "time": "0.137"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProductSalesTriggerIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:53.414Z",
+    "hostname": "ai",
+    "time": "0.204"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProjectionListenerTransactionIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:37:53.619Z",
+    "hostname": "ai",
+    "time": "7.717"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProjectionReadinessIntegrationTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:01.337Z",
+    "hostname": "ai",
+    "time": "7.784"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProjectionRebuildSerializationIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:09.122Z",
+    "hostname": "ai",
+    "time": "7.538"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ProjectionRepositoryIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:16.661Z",
+    "hostname": "ai",
+    "time": "0.052"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ReceiptEvidenceProjectionListenerTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:16.714Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ReceiptEvidenceProjectionRetryIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:16.718Z",
+    "hostname": "ai",
+    "time": "7.993"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ReceiptProjectionMetricsTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:24.712Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.RecipeCompositionCalculatorTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:24.715Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.RecipeDefinitionIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:24.722Z",
+    "hostname": "ai",
+    "time": "7.508"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.RecipeDefinitionSelectionTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:32.230Z",
+    "hostname": "ai",
+    "time": "0.625"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.RecipeIngredientProjectorTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:32.856Z",
+    "hostname": "ai",
+    "time": "0.415"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.RecipeProjectorTest",
+    "tests": "19",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:33.272Z",
+    "hostname": "ai",
+    "time": "0.422"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.RecipeQualificationsIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:33.695Z",
+    "hostname": "ai",
+    "time": "0.051"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.RecipeSectionsIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:33.746Z",
+    "hostname": "ai",
+    "time": "1.282"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ReconciliationExceptionQueryIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:35.029Z",
+    "hostname": "ai",
+    "time": "0.144"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ReservationOverrideServiceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:35.174Z",
+    "hostname": "ai",
+    "time": "0.222"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ReservationProjectorIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:35.396Z",
+    "hostname": "ai",
+    "time": "0.109"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ReservationProjectorTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:35.505Z",
+    "hostname": "ai",
+    "time": "0.454"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ReservationReadModelRepositoryIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:35.960Z",
+    "hostname": "ai",
+    "time": "0.041"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolutionRuleIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:36.002Z",
+    "hostname": "ai",
+    "time": "0.109"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolutionRuleServiceTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:36.111Z",
+    "hostname": "ai",
+    "time": "0.219"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolutionStateQueryTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:36.331Z",
+    "hostname": "ai",
+    "time": "0.286"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedDailySalesQueryIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:36.617Z",
+    "hostname": "ai",
+    "time": "0.044"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedDailySalesQueryTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:36.662Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedInventoryQueryIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:36.663Z",
+    "hostname": "ai",
+    "time": "0.037"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedLabourQueryIntegrationTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:36.700Z",
+    "hostname": "ai",
+    "time": "0.083"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedProductSalesLimitsTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:36.783Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:36.788Z",
+    "hostname": "ai",
+    "time": "0.386"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedProductSalesQueryIntegrationTest",
+    "tests": "10",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:37.175Z",
+    "hostname": "ai",
+    "time": "2.763"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedRecipeIngredientQueryTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:39.939Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedRecipeQueryTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:39.940Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedReservationQueryIntegrationTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:39.945Z",
+    "hostname": "ai",
+    "time": "0.088"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ResolvedSourceProductRankingQueryIntegrationTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:40.034Z",
+    "hostname": "ai",
+    "time": "0.201"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.RuleAuditServiceTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:40.235Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.RuleEvaluatorTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:40.237Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.SaleCostingIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:40.240Z",
+    "hostname": "ai",
+    "time": "7.57"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.SaleRecipeMatcherTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:47.811Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.ServicePeriodTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:47.813Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.SourceProductRankingBasisIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:47.815Z",
+    "hostname": "ai",
+    "time": "0.188"
+  },
+  {
+    "name": "com.goldys.platform.reconciliation.StartupProjectionSeederIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:48.004Z",
+    "hostname": "ai",
+    "time": "0.348"
+  },
+  {
+    "name": "com.goldys.platform.reporting.CompareMetricPeriodAggregationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:48.353Z",
+    "hostname": "ai",
+    "time": "1.344"
+  },
+  {
+    "name": "com.goldys.platform.reporting.CompareMetricPeriodsToolTest",
+    "tests": "14",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:49.698Z",
+    "hostname": "ai",
+    "time": "0.254"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetInventorySummaryToolTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:49.953Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetLabourVarianceToolTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:49.957Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetMerchandiseHistoryToolTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:49.963Z",
+    "hostname": "ai",
+    "time": "0.23"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetMetricToolTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.194Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetRecipeCostingToolTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.200Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetRecipeIngredientsToolTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.203Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetReconciliationStatusToolTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.207Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetReservationSummaryToolTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.212Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetSalesByCategoryToolTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.215Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetSalesByPeriodToolTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.217Z",
+    "hostname": "ai",
+    "time": "0.009"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetSourceProductRankingsToolTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.226Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GetTopProductsToolTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.233Z",
+    "hostname": "ai",
+    "time": "0.46"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GovernedAnalysisTest",
+    "tests": "11",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.695Z",
+    "hostname": "ai",
+    "time": "0.057"
+  },
+  {
+    "name": "com.goldys.platform.reporting.GovernedAnswerContractTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:50.753Z",
+    "hostname": "ai",
+    "time": "0.271"
+  },
+  {
+    "name": "com.goldys.platform.reporting.MetricChartRendererTest",
+    "tests": "21",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:51.025Z",
+    "hostname": "ai",
+    "time": "0.042"
+  },
+  {
+    "name": "com.goldys.platform.reporting.PreparedMetricToolTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:51.067Z",
+    "hostname": "ai",
+    "time": "0.209"
+  },
+  {
+    "name": "com.goldys.platform.reporting.RankDimensionToolTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:51.277Z",
+    "hostname": "ai",
+    "time": "0.004"
+  },
+  {
+    "name": "com.goldys.platform.reporting.ReportingToolIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:51.281Z",
+    "hostname": "ai",
+    "time": "0.734"
+  },
+  {
+    "name": "com.goldys.platform.reporting.ReportingToolTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.016Z",
+    "hostname": "ai",
+    "time": "0.0"
+  },
+  {
+    "name": "com.goldys.platform.reporting.ToolDispatcherTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.016Z",
+    "hostname": "ai",
+    "time": "0.229"
+  },
+  {
+    "name": "com.goldys.platform.reporting.ToolToMetricQueriesTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.245Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.reporting.WidgetRendererTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.248Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.semantic.TrustTypeSurfaceTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.254Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.ComparisonServiceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.257Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.DerivedMetricExecutorTest",
+    "tests": "31",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.259Z",
+    "hostname": "ai",
+    "time": "0.028"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.FoodBevMetricExecutorTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.287Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.GrainAggregatorTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.290Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.InventoryMetricExecutorTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.291Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.LabourMetricExecutorTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.292Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.MetricCatalogDocTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.294Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.MetricCatalogTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.295Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.MetricCoverageTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.297Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.MetricExecutionLimitsTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.298Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.MetricQueryServiceImplTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.301Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.MetricQueryTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.306Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.MetricResultTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.308Z",
+    "hostname": "ai",
+    "time": "0.0"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.PaymentMetricExecutorTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.308Z",
+    "hostname": "ai",
+    "time": "0.21"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.ProductMetricExecutorTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.519Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.RankingServiceTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.526Z",
+    "hostname": "ai",
+    "time": "0.005"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.ReservationMetricExecutorTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.531Z",
+    "hostname": "ai",
+    "time": "0.002"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.SalesDetailCoverageTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.534Z",
+    "hostname": "ai",
+    "time": "0.44"
+  },
+  {
+    "name": "com.goldys.platform.semantic.catalog.SalesMetricExecutorTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.975Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.util.NullsTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.978Z",
+    "hostname": "ai",
+    "time": "0.001"
+  },
+  {
+    "name": "com.goldys.platform.widget.WidgetSpecTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.979Z",
+    "hostname": "ai",
+    "time": "0.003"
+  },
+  {
+    "name": "com.goldys.platform.workspace.WorkspaceBudgetsIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:52.983Z",
+    "hostname": "ai",
+    "time": "0.102"
+  },
+  {
+    "name": "com.goldys.platform.workspace.WorkspaceEvidenceTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:53.085Z",
+    "hostname": "ai",
+    "time": "0.007"
+  },
+  {
+    "name": "com.goldys.platform.workspace.WorkspaceHistoryTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:53.093Z",
+    "hostname": "ai",
+    "time": "0.01"
+  },
+  {
+    "name": "com.goldys.platform.workspace.WorkspaceJobsIntegrationTest",
+    "tests": "39",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:38:53.105Z",
+    "hostname": "ai",
+    "time": "11.309"
+  },
+  {
+    "name": "com.goldys.platform.workspace.WorkspaceSessionIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:39:04.416Z",
+    "hostname": "ai",
+    "time": "7.717"
+  },
+  {
+    "name": "com.goldys.platform.workspace.WorkspaceWorkerControllerTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:39:12.133Z",
+    "hostname": "ai",
+    "time": "0.919"
+  }
+]

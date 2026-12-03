@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.ProductCategoryQueryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:29.450Z" hostname="ai" time="1.122">
+  <properties/>
+  <testcase name="suggestions_maps_the_draft_in_display_order()" classname="com.goldys.platform.classification.ProductCategoryQueryTest" time="0.0"/>
+  <testcase name="dendrogram_prefers_succeeded_run_over_newer_running_run()" classname="com.goldys.platform.classification.ProductCategoryQueryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

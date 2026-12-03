@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbRecipeDefinitionParserTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:42.096Z" hostname="ai" time="0.022">
+  <properties/>
+  <testcase name="signedAdjustmentsBatchPortionsAndStockUomArePreserved()" classname="com.goldys.platform.connectors.ctb.CtbRecipeDefinitionParserTest" time="0.007"/>
+  <testcase name="realPartialFolderWalksDoNotMasqueradeAsCompleteCatalogs()" classname="com.goldys.platform.connectors.ctb.CtbRecipeDefinitionParserTest" time="0.003"/>
+  <testcase name="allNineteenRealCapturesParseWithoutDroppingLines()" classname="com.goldys.platform.connectors.ctb.CtbRecipeDefinitionParserTest" time="0.01"/>
+  <testcase name="missingArrayFailureEnvelopeAndMismatchedOwnersAreNotEmptySnapshots()" classname="com.goldys.platform.connectors.ctb.CtbRecipeDefinitionParserTest" time="0.001"/>
+  <system-out><![CDATA[Real HAR coverage: 19/19 complete captures; 41 direct stock lines; 15 sub-recipe usages; 0 rejected captures
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.WeeklyReportWorkbookTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:24.724Z" hostname="ai" time="0.366">
+  <properties/>
+  <testcase name="formulaLookingTextIsLiteralWhileKnownZeroAndMissingRemainDistinct()" classname="com.goldys.platform.application.WeeklyReportWorkbookTest" time="0.084"/>
+  <testcase name="summaryAndDetailUsePercentageFormatForTheSameRetainedRatio()" classname="com.goldys.platform.application.WeeklyReportWorkbookTest" time="0.015"/>
+  <testcase name="[1] scenario=complete" classname="com.goldys.platform.application.WeeklyReportWorkbookTest" time="0.09"/>
+  <testcase name="[2] scenario=empty" classname="com.goldys.platform.application.WeeklyReportWorkbookTest" time="0.045"/>
+  <testcase name="[3] scenario=mixed_two_weeks" classname="com.goldys.platform.application.WeeklyReportWorkbookTest" time="0.085"/>
+  <testcase name="[4] scenario=cost_tax_withdrawn" classname="com.goldys.platform.application.WeeklyReportWorkbookTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.ResolvedProductCategoryQueryTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:09.171Z" hostname="ai" time="0.011">
+  <properties/>
+  <testcase name="missing_observation_keeps_category_totals_unresolved()" classname="com.goldys.platform.classification.ResolvedProductCategoryQueryTest" time="0.001"/>
+  <testcase name="explicit_dimensions_override_tree_and_preserve_unknown_coverage()" classname="com.goldys.platform.classification.ResolvedProductCategoryQueryTest" time="0.003"/>
+  <testcase name="null_classified_amount_stays_unresolved()" classname="com.goldys.platform.classification.ResolvedProductCategoryQueryTest" time="0.001"/>
+  <testcase name="groups_by_category_and_sums()" classname="com.goldys.platform.classification.ResolvedProductCategoryQueryTest" time="0.0"/>
+  <testcase name="joins_sales_to_category()" classname="com.goldys.platform.classification.ResolvedProductCategoryQueryTest" time="0.0"/>
+  <testcase name="flat_category_has_null_group()" classname="com.goldys.platform.classification.ResolvedProductCategoryQueryTest" time="0.001"/>
+  <testcase name="later_mapping_does_not_reclassify_earlier_sales()" classname="com.goldys.platform.classification.ResolvedProductCategoryQueryTest" time="0.001"/>
+  <testcase name="unassigned_products_roll_up_to_uncategorised()" classname="com.goldys.platform.classification.ResolvedProductCategoryQueryTest" time="0.0"/>
+  <testcase name="needs_review_is_not_a_reporting_assignment()" classname="com.goldys.platform.classification.ResolvedProductCategoryQueryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

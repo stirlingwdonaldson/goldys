@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.opentable.OpenTableReviewsCanonicalizationRunnerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:09:22.240Z" hostname="ai" time="0.003">
+  <properties/>
+  <testcase name="noRawRecordsIsANoop()" classname="com.goldys.platform.connectors.opentable.OpenTableReviewsCanonicalizationRunnerTest" time="0.001"/>
+  <testcase name="replaysStoredReviewsIntoCanonicalAndEnsuresGuests()" classname="com.goldys.platform.connectors.opentable.OpenTableReviewsCanonicalizationRunnerTest" time="0.001"/>
+  <system-out><![CDATA[2026-12-04T10:09:22.241+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.OpenTableReviewsCanonicalizationRunner : OpenTable review canonicalization replayed 0 reviews
+2026-12-04T10:09:22.242+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.OpenTableReviewsCanonicalizationRunner : OpenTable review canonicalization replayed 3 reviews
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

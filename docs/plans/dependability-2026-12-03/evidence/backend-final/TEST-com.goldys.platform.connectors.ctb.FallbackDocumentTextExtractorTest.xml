@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.FallbackDocumentTextExtractorTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:43.161Z" hostname="ai" time="0.388">
+  <properties/>
+  <testcase name="returnsPdfBoxTextWhenPresent()" classname="com.goldys.platform.connectors.ctb.FallbackDocumentTextExtractorTest" time="0.386"/>
+  <testcase name="fallsBackToOcrWhenPdfBoxReturnsBlank()" classname="com.goldys.platform.connectors.ctb.FallbackDocumentTextExtractorTest" time="0.001"/>
+  <system-out><![CDATA[2026-12-03T18:44:43.549+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.c.FallbackDocumentTextExtractor  : Invoice PDF has no text layer; OCR fallback took 0 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

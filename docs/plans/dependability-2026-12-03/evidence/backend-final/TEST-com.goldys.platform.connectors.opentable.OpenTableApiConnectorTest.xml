@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:47:00.182Z" hostname="ai" time="1.02">
+  <properties/>
+  <testcase name="halfMonthBoundaries()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.002"/>
+  <testcase name="reviewsArePagedWithAllFiltersIncludingHidden()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.013"/>
+  <testcase name="fullWindowIsRetainedAndSplitBeforeCanonicalization()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.263"/>
+  <testcase name="oneDayAtThePageLimitFailsLoudly()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.009"/>
+  <testcase name="incrementalCoversRecentAndUpcomingInContiguousHalfMonthWindows()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.003"/>
+  <testcase name="[1] saturated=false" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.006"/>
+  <testcase name="[2] saturated=true" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.037"/>
+  <testcase name="sessionLossMidRunKeepsEarlierPayloadsAndReportsAuthFailure()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.004"/>
+  <testcase name="changedDataIsStoredAgain()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.006"/>
+  <testcase name="metadataOnlyChangesAreRetainedForAllDatasetsWithTheirOwnCanonicalLineage()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.012"/>
+  <testcase name="prematureEmptyReviewPageRetainsEvidenceAndPartialProgress()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.003"/>
+  <testcase name="rejectedHttpResponseRetainsExactBytesBeforeClientValidation()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.001"/>
+  <testcase name="[1] mode=403" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.001"/>
+  <testcase name="[2] mode=429" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.001"/>
+  <testcase name="[3] mode=503" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.001"/>
+  <testcase name="[4] mode=html" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.0"/>
+  <testcase name="[5] mode=malformed" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.0"/>
+  <testcase name="[6] mode=reviews" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.002"/>
+  <testcase name="[7] mode=items" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.002"/>
+  <testcase name="repeatSyncRetainsEveryObservationAndCanonicalizesWithItsOwnRawRecord()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.004"/>
+  <testcase name="menuItemsArePagedUntilAShortPage()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.003"/>
+  <testcase name="fullModeStartsFromBackfillDate()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.007"/>
+  <testcase name="refusesToRunWhenNotSignedIn()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.001"/>
+  <testcase name="reviewsAreCanonicalizedWithGuestsEnsured()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.004"/>
+  <testcase name="malformedReservationBytesSurviveBeforeParserFailure()" classname="com.goldys.platform.connectors.opentable.OpenTableApiConnectorTest" time="0.001"/>
+  <system-out><![CDATA[2026-12-03T18:47:01.057+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:47:01.101+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:47:01.103+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:47:01.115+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:47:01.141+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:47:01.146+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reviews failed: CONNECTOR_AUTH_FAILED
+2026-12-03T18:47:01.168+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reviews failed: CONNECTOR_INCOMPLETE
+2026-12-03T18:47:01.170+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_AUTH_FAILED
+2026-12-03T18:47:01.172+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_AUTH_FAILED
+2026-12-03T18:47:01.174+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_RATE_LIMITED
+2026-12-03T18:47:01.175+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_RATE_LIMITED
+2026-12-03T18:47:01.176+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:47:01.177+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:47:01.180+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reviews failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:47:01.182+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset menu-items failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:47:01.202+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvIngestServiceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:47:01.216Z" hostname="ai" time="0.006">
+  <properties/>
+  <testcase name="storesRawAndCanonicalizesEachRow()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvIngestServiceTest" time="0.005"/>
+  <testcase name="supersessionUsesCanonicalService()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvIngestServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

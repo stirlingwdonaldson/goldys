@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedDeletedSaleIngestServiceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:45:39.246Z" hostname="ai" time="0.388">
+  <properties/>
+  <testcase name="recordsEmptyParseWithoutFabricatingCanonicalRows()" classname="com.goldys.platform.connectors.lightspeed.LightspeedDeletedSaleIngestServiceTest" time="0.38"/>
+  <testcase name="recordsParseFailure()" classname="com.goldys.platform.connectors.lightspeed.LightspeedDeletedSaleIngestServiceTest" time="0.004"/>
+  <testcase name="persistsRawThenParsesAndCanonicalizes()" classname="com.goldys.platform.connectors.lightspeed.LightspeedDeletedSaleIngestServiceTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

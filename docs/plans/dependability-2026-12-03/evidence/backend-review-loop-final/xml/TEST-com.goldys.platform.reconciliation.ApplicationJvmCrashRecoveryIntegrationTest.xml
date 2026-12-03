@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ApplicationJvmCrashRecoveryIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:11:30.034Z" hostname="ai" time="41.274">
+  <properties/>
+  <testcase name="abruptApplicationDeathRetainsCommittedHistoryAndRestartDrainsPendingWork()" classname="com.goldys.platform.reconciliation.ApplicationJvmCrashRecoveryIntegrationTest" time="41.273"/>
+  <system-out><![CDATA[2026-12-04T10:11:30.036+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] tc.postgres:16-alpine                    : Creating container for image: postgres:16-alpine
+2026-12-04T10:11:30.602+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] tc.postgres:16-alpine                    : Container postgres:16-alpine is starting: fa92f8acd3554b03e17d63685088795c2369834d0af22cb7362037487a69841b
+2026-12-04T10:11:33.151+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] tc.postgres:16-alpine                    : Container postgres:16-alpine started in PT3.11516606S
+2026-12-04T10:11:33.152+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] tc.postgres:16-alpine                    : Container is started (JDBC URL: jdbc:postgresql://localhost:35612/goldys?loggerLevel=OFF)
+isolated_application_crash_database_settings={server_version=16.15, fsync=on, synchronous_commit=on, full_page_writes=on}
+isolated_application_jvm_sigkill=true;database_restarted=false;committed_raw=2;canonical_versions=2;pending_retained=true;restart_drained=true;owner_value=120;staff_denied=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

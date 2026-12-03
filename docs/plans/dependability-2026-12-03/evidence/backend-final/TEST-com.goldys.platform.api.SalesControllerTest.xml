@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.api.SalesControllerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:42.724Z" hostname="ai" time="0.528">
+  <properties/>
+  <testcase name="latestReturnsTheResolvedTotal()" classname="com.goldys.platform.api.SalesControllerTest" time="0.008"/>
+  <testcase name="latestReturnsNullsWhenThereIsNoData()" classname="com.goldys.platform.api.SalesControllerTest" time="0.004"/>
+  <testcase name="dailyForwardsDateBoundsAndPagingToTheService()" classname="com.goldys.platform.api.SalesControllerTest" time="0.008"/>
+  <testcase name="latestReturnsNullTotalWhenTheLatestDateIsUnresolved()" classname="com.goldys.platform.api.SalesControllerTest" time="0.003"/>
+  <testcase name="invalidDateBoundReturnsBadRequest()" classname="com.goldys.platform.api.SalesControllerTest" time="0.005"/>
+  <testcase name="returnsDailySalesNewestFirst()" classname="com.goldys.platform.api.SalesControllerTest" time="0.005"/>
+  <system-out><![CDATA[2026-12-03T18:42:42.725+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.api.SalesControllerTest]: SalesControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:42:42.731+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.api.SalesControllerTest
+?[0;32m     ▄▄▄▄▄▄▄    ?[0;37m ?[0;32m     ▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄           ?[0;37m ?[0;32m▄▄▄▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄      ▄▄▄▄▄▄?[0;37m ?[0;32m     ▄▄▄▄▄▄▄   ?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄ ?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█           ?[0;37m ?[0;32m█?[0;92;42m█▄▄██████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█      █?[0;92;42m▀█▄▌?[0;32m█?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄?[0;37m ?[0;32m█?[0;92;42m██?[0;32m█?[0m
+?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█▌?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀▄ ?[0;32m           ?[0;37m ?[0;32m█?[0;92;42m▀▄█?[0;90;42m▄▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;92;42m▀▀▄ ?[0;32m      █?[0;92m█?[0;92;42m▄▀?[0;92m█?[0;32m█?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█?[0;37m ?[0;32m█?[0;92;42m▀▄?[0;32m█?[0m
+?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m     ?[0;90m▀▀▀?[0;32m ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m   ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐████           ?[0;37m ?[0;32m████    ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐?[0;92;42m▀▄?[0;92m█?[0;92;42m▀▄?[0;32m▄▄▄▄▄█?[0;92;42m▄▀?[0;32m█?[0;92;42m▄?[0;32m█?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m███▄▄▄▄▄?[0;90m▀▀▀▀?[0;37m ?[0;32m████?[0m
+?[0;32m▐▌ ?[0;90m▀?[0;32m█   █████?[0;90;42m▄?[0;32m█▌?[0;37m ?[0;32m▐▌ ?[0;90m▀?[0;32m█       █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m▐▌?[0;90;42m▄?[0;90m▀?[0;32m█           ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█      █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m▄▄▀?[0;90m▄?[0;32m ?[0;90m▀?[0;90;42m███?[0;90m▀?[0;32m▀?[0;90;42m▄?[0;90m▀?[0;90;42m▄?[0;32m█?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m█▄?[0;90;42m▄?[0;90m▄▀█▀▀?[0;32m ▀▀▄ ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█?[0m
+?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄  ?[0;90m▀▀▀?[0;32m█ ▀ ▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄          ?[0;37m ?[0;32;42m ?[0;90m▀▄?[0;32m█     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;32m█?[0;90;42m▀▄?[0;90m▄▀?[0;90;42m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▀?[0;90m▀▄█?[0;32m█?[0;37m ?[0;32;42m ?[0;90;42m▀▀?[0;32m█?[0m
+?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄█?[0;90;42m██▐?[0;32m▌?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄?[0;32;42m ?[0;90;42m▄▄?[0;32m█▌?[0;37m ?[0;32m█?[0;90;42m▀█▀?[0;32m▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m ▄▄▄▄▄▄▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█?[0;37m ?[0;32m ████▄▄▄▄▄?[0;90;42m▀?[0;32;42m ?[0;90;42m▄▀?[0;32m█?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀?[0;32m█?[0;90;42m▄▀█?[0;32m▌?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;32m ?[0;37m ?[0;32m█?[0;90;42m▀ ▀ ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m▐█?[0;90;42m▄▀▄█▄▀▄?[0;32m█?[0;90;42m▄ ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;37m ?[0;32m█?[0;90;42m▀▀ ?[0m
+?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;32m▌?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m▐?[0;90;42m▄▄▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m ?[0;37m ?[0;90;42m▄▄▄▄?[0m
+
+2026-12-03T18:42:42.746+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.platform.api.SalesControllerTest     : Starting SalesControllerTest using Java 25.0.4.1 with PID 3486145 (started by stiring in /tmp/goldys-dependability-2026-12-03/backend)
+2026-12-03T18:42:42.746+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.api.SalesControllerTest     : Running with Spring Boot v3.5.0, Spring v6.2.7
+2026-12-03T18:42:42.746+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.platform.api.SalesControllerTest     : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T18:42:43.156+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 5562f146-26a9-4bce-9658-b5423716cc56
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-03T18:42:43.157+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-03T18:42:43.212+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : Filter 'requestTimingFilter' configured for use
+2026-12-03T18:42:43.212+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.CorrelationIdFilter  : Filter 'correlationIdFilter' configured for use
+2026-12-03T18:42:43.212+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-03T18:42:43.212+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-03T18:42:43.212+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-03T18:42:43.216+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.platform.api.SalesControllerTest     : Started SalesControllerTest in 0.483 seconds (process running for 76.818)
+2026-12-03T18:42:43.224+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/sales/latest -> 200 (3ms)
+2026-12-03T18:42:43.229+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/sales/latest -> 200 (1ms)
+2026-12-03T18:42:43.236+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/sales/daily -> 200 (4ms)
+2026-12-03T18:42:43.240+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/sales/latest -> 200 (0ms)
+2026-12-03T18:42:43.246+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/sales/daily -> 400 (3ms)
+2026-12-03T18:42:43.251+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/sales/daily -> 200 (1ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

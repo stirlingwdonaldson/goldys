@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.InvoicePdfSanitizerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:07:22.207Z" hostname="ai" time="0.002">
+  <properties/>
+  <testcase name="neverDropsALineWithACodeAnAmountOrAQuantity()" classname="com.goldys.platform.connectors.ctb.InvoicePdfSanitizerTest" time="0.001"/>
+  <testcase name="flagTextAnnotationsNeedNoCodeAndANoteLikeDescription()" classname="com.goldys.platform.connectors.ctb.InvoicePdfSanitizerTest" time="0.0"/>
+  <testcase name="stripsALeadingLabelFromARealNumber()" classname="com.goldys.platform.connectors.ctb.InvoicePdfSanitizerTest" time="0.0"/>
+  <testcase name="treatsNotesWithoutACodeOrAmountAsAnnotations()" classname="com.goldys.platform.connectors.ctb.InvoicePdfSanitizerTest" time="0.0"/>
+  <testcase name="keepsRealInvoiceNumbers()" classname="com.goldys.platform.connectors.ctb.InvoicePdfSanitizerTest" time="0.0"/>
+  <testcase name="rejectsAHeaderLabelReturnedAsTheInvoiceNumber()" classname="com.goldys.platform.connectors.ctb.InvoicePdfSanitizerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

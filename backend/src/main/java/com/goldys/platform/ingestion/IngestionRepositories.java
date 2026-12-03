@@ -67,6 +67,68 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
   List<IngestionRun> outstandingSftpRuns();
 
   @Query(
+      value =
+          """
+      with unresolved as (
+        select r.id,r.source_system,r.connector_name,r.started_at,
+          coalesce(min(f.occurred_at),r.started_at) oldest_failure_at,
+          greatest(count(f.id),1) failure_count
+        from ingestion_run r left join ingestion_failure f on f.ingestion_run_id=r.id
+        where r.status in ('FAILED','PARTIAL')
+          and not exists (
+            select 1 from raw_record raw where raw.ingestion_run_id=r.id
+              and raw.source_system='CTB' and raw.source_record_ref like 'sftp:%'
+              and raw.fetcher_identity in ('ctb-invoices','ctb-sftp'))
+        group by r.id
+      ), oldest as (
+        select distinct on (source_system,connector_name)
+          source_system,connector_name,id,oldest_failure_at
+        from unresolved
+        order by source_system,connector_name,oldest_failure_at,started_at,id
+      ), totals as (
+        select source_system,connector_name,count(*) run_count,sum(failure_count) failure_count
+        from unresolved group by source_system,connector_name
+      )
+      select oldest.source_system as sourceSystem,oldest.connector_name as connectorName,
+        oldest.id as oldestRunId,oldest.oldest_failure_at as oldestFailureAt,
+        totals.run_count as unresolvedRunCount,totals.failure_count as unresolvedFailureCount
+      from oldest join totals using(source_system,connector_name)
+      order by source_system,connector_name
+      """,
+      nativeQuery = true)
+  List<UnresolvedConnectorFailures> unresolvedNonSftpFailures();
+
+  @Query(
+      value =
+          """
+      with page as (
+        select r.* from ingestion_run r
+        where r.status in ('FAILED','PARTIAL')
+          and (cast(:source as text) is null or r.source_system=:source)
+          and (cast(:connector as text) is null or r.connector_name=:connector)
+        order by r.started_at desc,r.id desc limit 26 offset :offset
+      )
+      select r.id as runId,r.source_system as source,r.connector_name as connectorName,
+        r.status as status,r.started_at as startedAt,r.completed_at as completedAt,
+        oldest.failure_type as failureType,coalesce(oldest.occurred_at,r.started_at) as failureAt,
+        counts.failure_count as failureCount
+      from page r
+      left join lateral (
+        select f.failure_type,f.occurred_at from ingestion_failure f
+        where f.ingestion_run_id=r.id order by f.occurred_at,f.id limit 1
+      ) oldest on true
+      join lateral (
+        select count(*) as failure_count from ingestion_failure f where f.ingestion_run_id=r.id
+      ) counts on true
+      order by r.started_at desc,r.id desc
+      """,
+      nativeQuery = true)
+  List<RetainedFailureEvidenceRow> retainedFailureEvidence(
+      @Param("source") String source,
+      @Param("connector") String connector,
+      @Param("offset") int offset);
+
+  @Query(
       "select new com.goldys.platform.ingestion.StatusCount(r.status, count(r)) "
           + "from IngestionRun r where r.connectorName <> :excludedConnector group by r.status")
   List<StatusCount> statusCountsExcludingConnector(
@@ -82,6 +144,19 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
 
 interface RawRecordRepository
     extends JpaRepository<RawRecord, UUID>, JpaSpecificationExecutor<RawRecord> {
+  @Query(
+      value =
+          """
+      select id from raw_record where id=:id and source_system='CTB' and fetch_method='API'
+        and fetcher_identity=:fetcher and content_type like 'application/json%'
+        and (cast(:parentRef as text) is null or source_record_ref=:parentRef)
+        and payload_byte_length between 0 and 4000000
+        and octet_length(payload_bytes)=payload_byte_length
+      """,
+      nativeQuery = true)
+  Optional<UUID> boundedCtbInventoryPageId(
+      @Param("id") UUID id, @Param("fetcher") String fetcher, @Param("parentRef") String parentRef);
+
   @Query(
       value =
           """
@@ -174,4 +249,38 @@ interface SftpAttempt {
   Instant getFetchedAt();
 
   String getStatus();
+}
+
+interface UnresolvedConnectorFailures {
+  String getSourceSystem();
+
+  String getConnectorName();
+
+  UUID getOldestRunId();
+
+  Instant getOldestFailureAt();
+
+  long getUnresolvedRunCount();
+
+  long getUnresolvedFailureCount();
+}
+
+interface RetainedFailureEvidenceRow {
+  UUID getRunId();
+
+  String getSource();
+
+  String getConnectorName();
+
+  String getStatus();
+
+  Instant getStartedAt();
+
+  Instant getCompletedAt();
+
+  String getFailureType();
+
+  Instant getFailureAt();
+
+  long getFailureCount();
 }

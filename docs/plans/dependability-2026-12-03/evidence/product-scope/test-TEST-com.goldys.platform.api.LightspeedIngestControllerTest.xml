@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.api.LightspeedIngestControllerTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:04:01.792Z" hostname="ai" time="0.697">
+  <properties/>
+  <testcase name="paymentsMissingTokenIsRejected()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.008"/>
+  <testcase name="productMissingTokenIsRejected()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.005"/>
+  <testcase name="zReportMissingTokenIsRejected()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.005"/>
+  <testcase name="productQueryParamTokenIsAccepted()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.026"/>
+  <testcase name="paymentsQueryParamTokenIsAccepted()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.007"/>
+  <testcase name="queryParamTokenIsAccepted()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.006"/>
+  <testcase name="deletedSalesMissingTokenIsRejected()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.004"/>
+  <testcase name="missingTokenIsRejected()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.004"/>
+  <testcase name="zReportQueryParamTokenIsAccepted()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.005"/>
+  <testcase name="allSalesQueryParamTokenIsAccepted()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.004"/>
+  <testcase name="deletedSalesQueryParamTokenIsAccepted()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.005"/>
+  <testcase name="saleItemsMissingTokenIsRejected()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.004"/>
+  <testcase name="allSalesMissingTokenIsRejected()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.004"/>
+  <testcase name="saleItemsQueryParamTokenIsAccepted()" classname="com.goldys.platform.api.LightspeedIngestControllerTest" time="0.007"/>
+  <system-out><![CDATA[2026-12-03T18:04:01.793+11:00  INFO 3439502 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.api.LightspeedIngestControllerTest]: LightspeedIngestControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:04:01.806+11:00  INFO 3439502 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.api.LightspeedIngestControllerTest
+?[0;32m     ▄▄▄▄▄▄▄    ?[0;37m ?[0;32m     ▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄           ?[0;37m ?[0;32m▄▄▄▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄      ▄▄▄▄▄▄?[0;37m ?[0;32m     ▄▄▄▄▄▄▄   ?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄ ?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█           ?[0;37m ?[0;32m█?[0;92;42m█▄▄██████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█      █?[0;92;42m▀█▄▌?[0;32m█?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄?[0;37m ?[0;32m█?[0;92;42m██?[0;32m█?[0m
+?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█▌?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀▄ ?[0;32m           ?[0;37m ?[0;32m█?[0;92;42m▀▄█?[0;90;42m▄▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;92;42m▀▀▄ ?[0;32m      █?[0;92m█?[0;92;42m▄▀?[0;92m█?[0;32m█?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█?[0;37m ?[0;32m█?[0;92;42m▀▄?[0;32m█?[0m
+?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m     ?[0;90m▀▀▀?[0;32m ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m   ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐████           ?[0;37m ?[0;32m████    ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐?[0;92;42m▀▄?[0;92m█?[0;92;42m▀▄?[0;32m▄▄▄▄▄█?[0;92;42m▄▀?[0;32m█?[0;92;42m▄?[0;32m█?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m███▄▄▄▄▄?[0;90m▀▀▀▀?[0;37m ?[0;32m████?[0m
+?[0;32m▐▌ ?[0;90m▀?[0;32m█   █████?[0;90;42m▄?[0;32m█▌?[0;37m ?[0;32m▐▌ ?[0;90m▀?[0;32m█       █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m▐▌?[0;90;42m▄?[0;90m▀?[0;32m█           ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█      █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m▄▄▀?[0;90m▄?[0;32m ?[0;90m▀?[0;90;42m███?[0;90m▀?[0;32m▀?[0;90;42m▄?[0;90m▀?[0;90;42m▄?[0;32m█?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m█▄?[0;90;42m▄?[0;90m▄▀█▀▀?[0;32m ▀▀▄ ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█?[0m
+?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄  ?[0;90m▀▀▀?[0;32m█ ▀ ▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄          ?[0;37m ?[0;32;42m ?[0;90m▀▄?[0;32m█     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;32m█?[0;90;42m▀▄?[0;90m▄▀?[0;90;42m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▀?[0;90m▀▄█?[0;32m█?[0;37m ?[0;32;42m ?[0;90;42m▀▀?[0;32m█?[0m
+?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄█?[0;90;42m██▐?[0;32m▌?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄?[0;32;42m ?[0;90;42m▄▄?[0;32m█▌?[0;37m ?[0;32m█?[0;90;42m▀█▀?[0;32m▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m ▄▄▄▄▄▄▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█?[0;37m ?[0;32m ████▄▄▄▄▄?[0;90;42m▀?[0;32;42m ?[0;90;42m▄▀?[0;32m█?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀?[0;32m█?[0;90;42m▄▀█?[0;32m▌?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;32m ?[0;37m ?[0;32m█?[0;90;42m▀ ▀ ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m▐█?[0;90;42m▄▀▄█▄▀▄?[0;32m█?[0;90;42m▄ ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;37m ?[0;32m█?[0;90;42m▀▀ ?[0m
+?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;32m▌?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m▐?[0;90;42m▄▄▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m ?[0;37m ?[0;90;42m▄▄▄▄?[0m
+
+2026-12-03T18:04:01.833+11:00  INFO 3439502 --- [goldys-platform] [    Test worker] c.g.p.a.LightspeedIngestControllerTest   : Starting LightspeedIngestControllerTest using Java 25.0.4.1 with PID 3439502 (started by stiring in /tmp/goldys-dependability-2026-12-03/backend)
+2026-12-03T18:04:01.833+11:00 DEBUG 3439502 --- [goldys-platform] [    Test worker] c.g.p.a.LightspeedIngestControllerTest   : Running with Spring Boot v3.5.0, Spring v6.2.7
+2026-12-03T18:04:01.834+11:00  INFO 3439502 --- [goldys-platform] [    Test worker] c.g.p.a.LightspeedIngestControllerTest   : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T18:04:02.347+11:00  WARN 3439502 --- [goldys-platform] [    Test worker] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 9fe4baa0-ccea-4c06-8a9b-fa8e8b739cdf
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-03T18:04:02.348+11:00  INFO 3439502 --- [goldys-platform] [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-03T18:04:02.370+11:00  INFO 3439502 --- [goldys-platform] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-03T18:04:02.370+11:00  INFO 3439502 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-03T18:04:02.371+11:00  INFO 3439502 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-03T18:04:02.378+11:00  INFO 3439502 --- [goldys-platform] [    Test worker] c.g.p.a.LightspeedIngestControllerTest   : Started LightspeedIngestControllerTest in 0.569 seconds (process running for 36.196)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

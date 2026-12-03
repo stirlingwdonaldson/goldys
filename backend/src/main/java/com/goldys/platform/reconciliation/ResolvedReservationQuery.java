@@ -3,6 +3,7 @@ package com.goldys.platform.reconciliation;
 import com.goldys.platform.semantic.CoversMetric;
 import com.goldys.platform.semantic.Period;
 import com.goldys.platform.semantic.PeriodComparison;
+import com.goldys.platform.semantic.ProjectionReadinessQuery;
 import com.goldys.platform.semantic.ReservationMetricsQuery;
 import com.goldys.platform.semantic.ReservationSummary;
 import com.goldys.platform.semantic.ServicePeriodCovers;
@@ -16,15 +17,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class ResolvedReservationQuery implements ReservationMetricsQuery {
   private static final int SCALE = 4;
 
+  private final ProjectionReadinessQuery readiness;
+
   private final ResolvedReservationDayRepository repository;
 
-  public ResolvedReservationQuery(ResolvedReservationDayRepository repository) {
+  public ResolvedReservationQuery(
+      ResolvedReservationDayRepository repository, ProjectionReadinessQuery readiness) {
     this.repository = repository;
+    this.readiness = readiness;
   }
 
   @Override
@@ -111,6 +119,7 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
   }
 
   private List<ResolvedReservationDay> rows(LocalDate from, LocalDate to) {
+    readiness.requirePublished(ProjectionReadinessQuery.Kind.RESERVATIONS, from, to);
     return repository.findByTradingDateBetweenOrderByTradingDateAscServicePeriodAsc(from, to);
   }
 

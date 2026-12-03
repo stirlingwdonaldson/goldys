@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.ProductAliasQueryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:25.798Z" hostname="ai" time="0.372">
+  <properties/>
+  <testcase name="lookupCanonicalReturnsAlphabeticallyFirstCanonicalForMultiAlias()" classname="com.goldys.platform.canonical.ProductAliasQueryTest" time="0.001"/>
+  <testcase name="lookupCanonicalEmptyWhenNoMatches()" classname="com.goldys.platform.canonical.ProductAliasQueryTest" time="0.0"/>
+  <testcase name="lookupCanonicalResolvesAlias()" classname="com.goldys.platform.canonical.ProductAliasQueryTest" time="0.0"/>
+  <testcase name="allMapsRowsToViews()" classname="com.goldys.platform.canonical.ProductAliasQueryTest" time="0.189"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

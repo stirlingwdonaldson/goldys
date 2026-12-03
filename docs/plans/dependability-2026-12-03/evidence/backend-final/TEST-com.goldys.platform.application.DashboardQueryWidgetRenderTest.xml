@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.DashboardQueryWidgetRenderTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:51.257Z" hostname="ai" time="0.215">
+  <properties/>
+  <testcase name="queryWidgetRendersAsTable()" classname="com.goldys.platform.application.DashboardQueryWidgetRenderTest" time="0.135"/>
+  <testcase name="queryWidgetReauthorizesForTheViewer()" classname="com.goldys.platform.application.DashboardQueryWidgetRenderTest" time="0.043"/>
+  <system-out><![CDATA[2026-12-03T18:42:51.258+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.application.DashboardQueryWidgetRenderTest]: DashboardQueryWidgetRenderTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:42:51.291+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.application.DashboardQueryWidgetRenderTest
+2026-12-03T18:42:51.423+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_daily_sales columns=2 rows=1 datasets=[resolved_daily_sales]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

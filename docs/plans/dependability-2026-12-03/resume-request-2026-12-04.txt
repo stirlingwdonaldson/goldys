@@ -1,0 +1,76 @@
+Orchestrate fresh GPT-6.1 Sol agents to finish Goldy’s dependability programme. You own integration, evidence quality and final acceptance.
+
+The outcome is that I can leave the app running and trust that all currently held data and incoming supported data are handled correctly, failures become actionable, and routine recovery does not require one-off scripts or manual database audits.
+
+Use a Ralph-style iterative loop: inspect → implement → test → independently review → fix → verify the combined candidate → reconcile acceptance evidence → repeat. Do not stop at a plan, passing tests or an agent’s assurance.
+
+STARTING POINT
+- Isolated checkout: /tmp/goldys-dependability-2026-12-03
+- Branch: codex/dependability-programme
+- Original base: 40a301ba
+- Reviewed candidate: ce2a4b96
+- Source candidate before documentation: e2c86a72
+
+Refresh repository state first. Preserve any newer work and check concurrent main changes and migration collisions. Do not assume these revisions remain current.
+
+Read AGENTS.md, docs/agents.md, authoritative requirements and architecture invariants, and the complete programme records under docs/plans/dependability-2026-12-03/, including request.txt, acceptance.md, ledger.md, evidence.md, dependencies.md, review-final.md, release-review.md and resume.md.
+
+FIRST: RESOLVE THE INDEPENDENT REVIEW FINDINGS
+Verify each finding yourself, implement the smallest complete fix, and add meaningful regression coverage:
+
+1. CTB diagnostic redaction loses failed dataset/date scopes and constituent classifications. Preserve safe, bounded, typed failure scopes and raw references through aggregation and durable persistence. Exercise actual multi-date failures through the runner.
+
+2. Weekly report issuance permits changed reports for an already-issued report identity to become unrelated originals without a correction reason. Enforce reasoned correction linkage, including concurrent issuance, consistently in backend, live UI and demo behaviour.
+
+3. Retained report access depends on successful live weekly-report loading. Make frozen reports/history accessible when live projections or reporting are unavailable, subject to current permissions.
+
+4. Projection tests configure a dated retry initial delay that none of the dated listeners reads. Establish deterministic scheduler isolation and repeat the retry/rebuild concurrency tests.
+
+Also correct the documentation claiming receipt refresh and generation acknowledgement commit atomically: they currently use separate transactions.
+
+Review the remaining coverage gaps, including cached permission revocation, real source-fact correction followed by reopening an original issue, and interruption/recovery around retained CTB captures. Do not treat the four findings as the entire remaining scope.
+
+SUCCESS CRITERIA
+All nine original operational acceptance gates must be satisfied with evidence:
+1. Explicit source populations, identities, dates, timezone, basis and correction horizons, with independent controls across all currently held data.
+2. Correct duplicate, retry, overlap, historical replay, late correction, moved-date and supported withdrawal behaviour.
+3. Durable failures and supported catch-up/recovery, including interruptions and outages beyond routine windows.
+4. Consistent authorized reporting across API, tools, dashboards, weekly reports and exports, preserving missingness, denial and qualifications.
+5. Manual owner-only immutable issuance, exact figures/qualifications/Excel, reasoned linked corrections and current-permission enforcement.
+6. Repeatable maintained replay/rebuild and full isolated service restore; zero committed-data loss for application/database crashes.
+7. Delivered actionable alerts, identified responders, and measured capacity/recovery headroom.
+8. Four real completed weekly cycles with retained evidence.
+9. Fresh independent final review of the combined implementation and operational evidence, with no unresolved blocking findings.
+
+APPROVED OWNER DECISIONS
+- Accuracy across all currently held data; do not silently narrow scope.
+- Manual owner-only immutable issuance and reasoned linked corrections.
+- Zero committed-data loss for application/database crashes, not VM loss.
+- No downtime threshold; record measured recovery time.
+- Four real completed weekly cycles.
+- Primary responder: me. Backup: Harrison Black.
+- Naming responders does not authorize contacting them.
+
+EXECUTION
+Use GPT-6.1 Sol agents for bounded independent areas. Keep exclusive edit ownership and respect available concurrency. Reserve a fresh reviewer who did not implement the changes. Reviewers inspect and report without modifying files.
+
+Avoid concurrent Gradle runs. Follow repository verification requirements. Independently inspect actual test artifacts and source hashes; agent summaries are not proof. Preserve failures and explain their resolution. Never weaken assertions, integrity constraints, permissions or acceptance criteria to obtain a pass.
+
+Continue through all unblocked engineering work, including maintained recovery operators and regression coverage where needed. A recovery procedure must be bounded, auditable and safe to retry. Do not substitute bespoke historical repair scripts for permanent prevention and supported recovery.
+
+Maintain the acceptance matrix, work ledger, dependencies, exact candidate revisions, evidence index and concise resume handoff throughout the loop. Clearly distinguish locally tested, CI-verified, deployed and operationally observed results.
+
+SAFETY AND STOPPING RULE
+This VM also runs production. Work only in the isolated checkout. Do not access credentials, protected backups or production data; operate production; call source systems; send messages; push, merge or deploy; or repair historical data without explicit authorization for that exact operation.
+
+Prepare concrete, reviewable operational verification packets before requesting necessary approval. Do not repeatedly ask for authorization already granted.
+
+The loop must not fabricate elapsed weeks, replace operational evidence with synthetic tests, or perform unauthorized operations to force completion. When only approval, external evidence, an unresolved owner decision or elapsed observation time remains, finish all other authorized work and report BLOCKED or AWAITING OPERATIONAL ACCEPTANCE with:
+- the exact unmet gate;
+- evidence already obtained;
+- the smallest next action and responsible person;
+- an exact resume handoff.
+
+Do not busy-wait. Declare COMPLETE only when every mandatory success criterion has actually passed. Passing tests or prior reviews alone are insufficient.
+
+Start now by revalidating the candidate and assigning the first bounded fixes.

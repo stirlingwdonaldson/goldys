@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.InvoicePdfLinkServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:24.997Z" hostname="ai" time="0.189">
+  <properties/>
+  <testcase name="pairedDocumentsStayScopedEvenWhenNumbersCollide()" classname="com.goldys.platform.canonical.InvoicePdfLinkServiceTest" time="0.185"/>
+  <testcase name="linkPersistsOnceAndSecondLinkIsNoOp()" classname="com.goldys.platform.canonical.InvoicePdfLinkServiceTest" time="0.001"/>
+  <testcase name="isLinkedTrueAfterLinkAndFalseForUnknownId()" classname="com.goldys.platform.canonical.InvoicePdfLinkServiceTest" time="0.001"/>
+  <testcase name="linkedInvoiceNumbersReturnsDistinctStoredNumbers()" classname="com.goldys.platform.canonical.InvoicePdfLinkServiceTest" time="0.001"/>
+  <testcase name="attributableLegacyDocumentHasTheSameAvailabilityAndRetrievalStatus()" classname="com.goldys.platform.canonical.InvoicePdfLinkServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

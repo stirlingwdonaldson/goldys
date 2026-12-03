@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.DataExplorerRegistryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:12:25.930Z" hostname="ai" time="0.002">
+  <properties/>
+  <testcase name="deletedSaleRowMapsColumns()" classname="com.goldys.platform.reconciliation.DataExplorerRegistryTest" time="0.001"/>
+  <testcase name="saleItemRowMapsColumns()" classname="com.goldys.platform.reconciliation.DataExplorerRegistryTest" time="0.0"/>
+  <testcase name="resolvedDomainsIncludesTheThreeNewDomains()" classname="com.goldys.platform.reconciliation.DataExplorerRegistryTest" time="0.001"/>
+  <testcase name="paymentRowMapsColumns()" classname="com.goldys.platform.reconciliation.DataExplorerRegistryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

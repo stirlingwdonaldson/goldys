@@ -77,7 +77,7 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
     assertThat(snapshot("canonical_labour_entry")).isEqualTo(priorFacts);
     assertThat(snapshot("resolved_labour_day")).isEqualTo(priorProjection);
     assertThat(count("select count(*) from tanda_labour_capture_member")).isEqualTo(3);
-    assertHeldStatus("Legacy facts");
+    assertHeldStatus();
   }
 }
 
@@ -90,7 +90,7 @@ class TandaPublicationDisabledPathIntegrationTest extends TandaIngestionPathSupp
     assertThat(count("select count(*) from canonical_labour_entry")).isZero();
     assertThat(count("select count(*) from resolved_labour_day")).isZero();
     assertThat(count("select count(*) from tanda_labour_capture_member")).isZero();
-    assertHeldStatus("Publication disabled");
+    assertHeldStatus();
   }
 }
 
@@ -206,11 +206,19 @@ abstract class TandaIngestionPathSupport {
         capture);
   }
 
-  void assertHeldStatus(String reason) throws Exception {
+  void assertHeldStatus() throws Exception {
     JsonNode status = statusForTanda();
     assertThat(status.path("status").asText()).isEqualTo("partial");
-    assertThat(status.path("failure").path("type").asText()).isEqualTo("TANDA_PUBLICATION_HELD");
-    assertThat(status.path("failure").path("message").asText()).contains(reason);
+    assertThat(status.path("failure").path("type").asText())
+        .isEqualTo("UNRESOLVED_INGESTION_FAILURE");
+    assertThat(status.path("failure").path("message").asText())
+        .contains("retained unresolved run(s)", "Latest attempt status: PARTIAL", "oldest run");
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_failure where failure_type='TANDA_PUBLICATION_HELD' and detail=?",
+                Integer.class,
+                "Prior facts preserved; review retained capture before publication"))
+        .isPositive();
   }
 
   JsonNode statusForTanda() throws Exception {

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:55.102Z" hostname="ai" time="0.198">
+  <properties/>
+  <testcase name="setProductIdSupersedesWhenChanged()" classname="com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest" time="0.191"/>
+  <testcase name="recordsNewFactAndPublishesEvent()" classname="com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest" time="0.001"/>
+  <testcase name="setProductIdIsIdempotent()" classname="com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest" time="0.001"/>
+  <testcase name="setProductIdClearsWhenUnmatched()" classname="com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest" time="0.001"/>
+  <testcase name="sameFactIsANoop()" classname="com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest" time="0.0"/>
+  <testcase name="recordCarriesForwardProductIdOnSupersede()" classname="com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest" time="0.0"/>
+  <testcase name="logicalIdIsDeterministic()" classname="com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest" time="0.0"/>
+  <testcase name="supersedesOnChangedLink()" classname="com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

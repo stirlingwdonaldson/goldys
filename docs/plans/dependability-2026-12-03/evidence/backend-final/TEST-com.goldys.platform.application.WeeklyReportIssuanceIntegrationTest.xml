@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:21.215Z" hostname="ai" time="2.823">
+  <properties/>
+  <testcase name="historyHasBoundedContinuationInsteadOfHidingOlderIssues()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="1.108"/>
+  <testcase name="originalAndWorkbookStayExactAcrossTargetChangeAndLinkedCorrection()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.376"/>
+  <testcase name="operandRevocationDeniesEverySnapshotIssueHistoryAndArtifactEntrypoint()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.177"/>
+  <testcase name="newResourceGrantIsRequiredAndWriteRevocationBlocksMutationsOnly()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.146"/>
+  <testcase name="duplicateIssueIsIdempotentAndConflictingCorrectionOrRangeIsRejected()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.595"/>
+  <testcase name="concurrentDuplicateIssuesReturnOneIssueAndConcurrentCorrectionsHaveOneWinner()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.411"/>
+  <system-out><![CDATA[2026-12-03T18:43:21.215+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest]: WeeklyReportIssuanceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:43:21.219+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

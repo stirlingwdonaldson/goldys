@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.ProductReportingReviewServiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:55.969Z" hostname="ai" time="0.664">
+  <properties/>
+  <testcase name="all_three_permissions_precede_the_query()" classname="com.goldys.platform.application.ProductReportingReviewServiceTest" time="0.009"/>
+  <testcase name="queue_authorizes_every_resource_before_reading()" classname="com.goldys.platform.application.ProductReportingReviewServiceTest" time="0.003"/>
+  <testcase name="queue_rejects_unbounded_ranges_and_pagination_before_queries()" classname="com.goldys.platform.application.ProductReportingReviewServiceTest" time="0.001"/>
+  <testcase name="cost_and_category_access_cannot_read_stock_without_stock_permission()" classname="com.goldys.platform.application.ProductReportingReviewServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

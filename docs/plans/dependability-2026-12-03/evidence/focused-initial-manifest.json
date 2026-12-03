@@ -1,0 +1,23 @@
+{
+  "retained_at": "2026-12-03T06:05:57.839193+00:00",
+  "base": "40a301ba",
+  "scope": "intermediate uncommitted slices, final rerun required",
+  "files": [
+    {
+      "file": "TEST-com.goldys.platform.reconciliation.ReceiptEvidenceProjectionRetryIntegrationTest.xml",
+      "sha256": "5a3bc6423d189987b07b118b8fa431e21c4e7dad61d5a28f93d3ba811c2128e8"
+    },
+    {
+      "file": "TEST-com.goldys.platform.reconciliation.ReceiptEvidenceProjectionListenerTest.xml",
+      "sha256": "d0d333c2a7f354450514c64325a896fe33b5bd1b6827c1b3129dd229960978da"
+    },
+    {
+      "file": "TEST-com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest.xml",
+      "sha256": "b2cdb14ebebc9d3acd186f01367cfc941c5ec96d2a24a1e9dab8a0230ecacfda"
+    },
+    {
+      "file": "TEST-com.goldys.platform.DatabaseMigrationTest.xml",
+      "sha256": "3db1c5fa448e8c8a843881567fa5461d8e371dba48c28eada9dfc4ec15cfa1e8"
+    }
+  ]
+}

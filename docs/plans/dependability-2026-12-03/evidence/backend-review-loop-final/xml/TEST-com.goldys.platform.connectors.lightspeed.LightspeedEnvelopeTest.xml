@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:08:00.884Z" hostname="ai" time="0.146">
+  <properties/>
+  <testcase name="acceptsHistoricalExportsAboveDefaultJacksonStringLimit()" classname="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" time="0.136"/>
+  <testcase name="emptyCsvRemainsAnEmptyDelivery()" classname="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" time="0.001"/>
+  <testcase name="[1] body=" classname="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" time="0.002"/>
+  <testcase name="[2] body=null" classname="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" time="0.0"/>
+  <testcase name="[3] body={}" classname="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" time="0.0"/>
+  <testcase name="[4] body=not-json" classname="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" time="0.0"/>
+  <testcase name="[5] body={&quot;attachment&quot;:{&quot;data&quot;:12}}" classname="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" time="0.0"/>
+  <testcase name="[6] body={&quot;attachment&quot;:{&quot;data&quot;:null}}" classname="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" time="0.001"/>
+  <testcase name="[7] body={&quot;attachment&quot;:{&quot;data&quot;:{}}}" classname="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" time="0.0"/>
+  <testcase name="decodesEscapesAndUnicodeWithoutChangingCsvBytes()" classname="com.goldys.platform.connectors.lightspeed.LightspeedEnvelopeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.ForecastingApplicationServiceTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:52.919Z" hostname="ai" time="0.351">
+  <properties/>
+  <testcase name="getReturnsDiagnosticsAndSplit()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.002"/>
+  <testcase name="metricsRequiresForecastingRead()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.001"/>
+  <testcase name="getMapsUnparseableDiagnosticsToNull()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.001"/>
+  <testcase name="listRechecksLegacyTargetAndCovariatePermissionsBeforeReturningPayload()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.002"/>
+  <testcase name="createRequiresMetricPermission()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.004"/>
+  <testcase name="runtimeWarningsRemainNoticesWithoutInventingDiagnostics()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.001"/>
+  <testcase name="getRequiresMetricPermission()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.001"/>
+  <testcase name="comparisonComputesMapeMae()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.002"/>
+  <testcase name="missingPredictionIsNotScoredAsZeroOrComparedArithmetically()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.001"/>
+  <testcase name="forecastPurposeIncludesAggregateSupportingData()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.001"/>
+  <testcase name="getMapsNullDiagnosticsToNull()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.001"/>
+  <testcase name="comparisonReturnsNullForFutureOnlyRun()" classname="com.goldys.platform.application.ForecastingApplicationServiceTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ReportArchive } from "./report-archive";
 import { TargetsEditor } from "./targets-editor";
 import { FieldCatalogue } from "./report-details";
 import { DailyDetail, TargetComparison, WeekSummary, WeeklyHistory } from "./report-sections";
@@ -39,7 +40,11 @@ function WeeklyReportContent() {
     if (next) search.set(key, next); else search.delete(key);
     router.replace(`/weekly-report?${search}`);
   };
-  const report = query.data;
+  const report = query.error ? undefined : query.data;
+  const venueToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Melbourne", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const defaultFrom = new Date(`${venueToday}T00:00:00Z`);
+  defaultFrom.setUTCDate(defaultFrom.getUTCDate() - ((defaultFrom.getUTCDay() + 6) % 7) - (Number.isInteger(count) && count >= 1 && count <= 13 ? count : 4) * 7);
+  const archiveFrom = from ?? report?.from ?? defaultFrom.toISOString().slice(0, 10);
   const week = report?.weeks.find(w => w.start === selected) ?? report?.weeks.at(-1);
 
   function download() {
@@ -62,9 +67,10 @@ function WeeklyReportContent() {
     <PageHeader title="Weekly report" description="Review Monday–Sunday performance and the evidence behind it." actions={<>
       <Button variant="outline" onClick={() => query.refetch()} disabled={query.isFetching}><RotateCw aria-hidden="true" />{query.isFetching ? "Refreshing…" : "Refresh"}</Button>
       <Button variant="brand" onClick={download} disabled={!report || query.isFetching || !!query.error}><Download aria-hidden="true" />Download Excel</Button>
+      <ReportArchive key={`${demo}:${archiveFrom}:${count}`} report={report} from={archiveFrom} weeks={count} disabled={query.isFetching || !!query.error} />
     </>} />
     <div className="flex flex-wrap items-end gap-4">
-      <div className="space-y-1.5"><Label htmlFor="report-from">First week (Monday)</Label><Input id="report-from" type="date" value={from ?? report?.from ?? ""} onChange={e => update("from", e.target.value)} /></div>
+      <div className="space-y-1.5"><Label htmlFor="report-from">First week (Monday)</Label><Input id="report-from" type="date" value={archiveFrom} onChange={e => update("from", e.target.value)} /></div>
       <div className="flex flex-col gap-1.5"><Label htmlFor="report-weeks">Number of weeks</Label><select id="report-weeks" className="h-9 rounded-md border bg-background px-3 text-sm" value={count} onChange={e => update("weeks", e.target.value)}>{Array.from({ length: 13 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></div>
     </div>
     {query.isPending ? <LoadingState rows={8} /> : query.error instanceof ApiError && query.error.code === "NOT_PERMITTED" ? <PermissionDenied subject="the weekly report" message={query.error.message} /> : query.error ? <ErrorState title="Couldn't load weekly report" message={query.error.message} onRetry={() => query.refetch()} /> : report && week ? <>

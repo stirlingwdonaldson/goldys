@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.SourceProductRankingBasisIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:17.972Z" hostname="ai" time="0.176">
+  <properties/>
+  <testcase name="anyUnknownConstituentTaxHoldsWholeSourceSelectionEvenWhenAnotherAliasSupportsNet()" classname="com.goldys.platform.reconciliation.SourceProductRankingBasisIntegrationTest" time="0.078"/>
+  <testcase name="invalidConstituentTaxCannotBeMaskedByAnOtherwiseValidAggregate()" classname="com.goldys.platform.reconciliation.SourceProductRankingBasisIntegrationTest" time="0.036"/>
+  <testcase name="validConstituentsIncludingSignedReturnsSupportNetOnlyAfterSelectedControlsReconcile()" classname="com.goldys.platform.reconciliation.SourceProductRankingBasisIntegrationTest" time="0.053"/>
+  <system-out><![CDATA[2026-12-04T10:14:17.973+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.SourceProductRankingBasisIntegrationTest]: SourceProductRankingBasisIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:14:17.978+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.SourceProductRankingBasisIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

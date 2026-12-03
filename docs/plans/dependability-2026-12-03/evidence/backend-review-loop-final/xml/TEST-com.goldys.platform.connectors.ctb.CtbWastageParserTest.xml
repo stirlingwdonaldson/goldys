@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbWastageParserTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:07:05.673Z" hostname="ai" time="0.015">
+  <properties/>
+  <testcase name="parsesWastageFields()" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.001"/>
+  <testcase name="nonJsonThrowsSchemaMismatch()" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.001"/>
+  <testcase name="malformedDateThrowsSchemaMismatch()" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="normalizesProductName()" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.001"/>
+  <testcase name="missingQuantityThrowsSchemaMismatch()" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.001"/>
+  <testcase name="malformedJsonDoesNotRetainPrivateParserCause()" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="[1] field=wastageRecordId" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.001"/>
+  <testcase name="[2] field=wastageRecordDetailId" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="[3] field=quantity" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.001"/>
+  <testcase name="[4] field=recordDate" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="parsesRealCtbDetailResponse()" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.001"/>
+  <testcase name="[1] json={}" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="[2] json={&quot;data&quot;:null}" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="[3] json={&quot;data&quot;:{}}" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="[4] json=null" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="[5] json=" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="keepsPositiveRecipeId()" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="[1] field=wastageRecordId" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.001"/>
+  <testcase name="[2] field=wastageRecordDetailId" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <testcase name="stripsNullEscapes()" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.001"/>
+  <testcase name="missingWastageRecordDetailIdThrowsSchemaMismatch()" classname="com.goldys.platform.connectors.ctb.CtbWastageParserTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,3 +1,4 @@
+import { createWeeklyReportArchiveDemo } from "./weekly-report-archive-demo";
 import { demoActualObservationReport } from "@/lib/actual-observation-report";
 import { dashboardSchema } from "./dashboard-schema";
 import { validateVenueSettings } from "./venue-settings";
@@ -1209,7 +1210,10 @@ let demoVenueSettings: VenueSettings = {
   hours: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"].map((day, i) => ({ day, opensAt: i < 4 ? "15:00" : "12:00", closesAt: i === 6 ? "23:00" : "01:30", closesNextDay: i !== 6, closed: false })),
 };
 
+const weeklyReportArchiveDemo = createWeeklyReportArchiveDemo(() => delay(300));
+
 export const demoApi: Api = {
+  ...weeklyReportArchiveDemo,
   async getActualObservationReport(from, to) {
     await delay(300);
     return demoActualObservationReport(from, to);
@@ -1313,6 +1317,11 @@ export const demoApi: Api = {
     const record = productRecords[product];
     if (!record) throw new ApiError("VALIDATION_FAILED", `No product record ${product}.`);
     return record;
+  },
+
+  async listConnectorFailures(page, options) {
+    await delay(300, options?.signal);
+    return { items: page ? [] : [{ runId: "demo-retained-failure", source: "CTB", connectorName: "ctb-api", status: "PARTIAL" as const, startedAt: "2026-10-20T17:00:00Z", completedAt: "2026-10-20T17:01:00Z", failureType: "CONNECTOR_FETCH_FAILED", failureAt: "2026-10-20T17:01:00Z", failureCount: 1, scope: "UNKNOWN" as const, failureScopeCount: 1, failureScopes: [{ scope: "sale-items:2026-10-21", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: ["00000000-0000-0000-0000-000000000001"] }] }], hasMore: false };
   },
 
   async listConnectorStatuses(options?: { signal?: AbortSignal }): Promise<ConnectorStatus[]> {

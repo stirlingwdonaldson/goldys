@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.RecipeIngredientCanonicalizationRunnerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:07:34.828Z" hostname="ai" time="0.174">
+  <properties/>
+  <testcase name="replaysIngredientRawRecordsIntoCanonical()" classname="com.goldys.platform.connectors.ctb.RecipeIngredientCanonicalizationRunnerTest" time="0.173"/>
+  <testcase name="skipsRecordsWithUnparseableSourceRecordRef()" classname="com.goldys.platform.connectors.ctb.RecipeIngredientCanonicalizationRunnerTest" time="0.001"/>
+  <system-out><![CDATA[2026-12-04T10:07:35.000+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.RecipeIngredientCanonicalizationRunner : CTB recipe-ingredient canonicalization replayed 2 lines
+2026-12-04T10:07:35.002+11:00  WARN 3919208 --- [goldys-platform] [    Test worker] c.RecipeIngredientCanonicalizationRunner : Skipping ctb-recipe-ingredients record 78e898ab-9806-4138-8c6f-cd2172f73300 with unparseable source_record_ref null
+2026-12-04T10:07:35.002+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.RecipeIngredientCanonicalizationRunner : CTB recipe-ingredient canonicalization replayed 1 lines
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

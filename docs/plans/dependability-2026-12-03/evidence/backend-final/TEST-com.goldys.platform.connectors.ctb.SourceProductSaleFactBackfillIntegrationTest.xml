@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:45:13.250Z" hostname="ai" time="23.692">
+  <properties/>
+  <testcase name="replaysHistoricalSourceFieldsWithWindowDateAndProvenance()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="0.987"/>
+  <testcase name="replayAcceptsTheCompleteRetainedCollisionButRejectsAnIncompleteNativeReport()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="1.533"/>
+  <testcase name="resolvedProductSalesTotalsAreUnchangedByReplay()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="1.807"/>
+  <testcase name="unchangedIntermediateReceiptIsAlsoIdempotentAfterCorrection()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="2.581"/>
+  <testcase name="isQueryableThroughTheGenericInterfaceAndAuthorized()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="1.603"/>
+  <testcase name="repeatedPullDoesNotDoubleCount()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="1.637"/>
+  <testcase name="laterPullSupersedesEarlierVersion()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="1.626"/>
+  <testcase name="replayIsIdempotent()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="2.589"/>
+  <testcase name="undatedRecordsAreAmbiguousAndBlankCodesRejected()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="1.661"/>
+  <testcase name="distinctSourceGroupsArePreservedWhenCodeAndDayCoincide()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="1.634"/>
+  <testcase name="completeReportsReplaceLegacyAndRenumberedRowsWithoutLosingHistoryOrReplayingOlderValues()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="0.072"/>
+  <testcase name="reviewReplayWithCorrectionsDoesNotManufactureNewHistory()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="2.606"/>
+  <testcase name="recoversDateFromCanonicalProvenanceForUndatedRecords()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="1.774"/>
+  <testcase name="reviewSalesOnlyGrantCannotReadDetailedSourceCosts()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest" time="1.567"/>
+  <system-out><![CDATA[2026-12-03T18:45:13.251+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest]: SourceProductSaleFactBackfillIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:45:13.255+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillIntegrationTest
+2026-12-03T18:45:14.234+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=13 accepted=126 rejected=0 ambiguous=4 skipped=0
+2026-12-03T18:45:15.772+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:16.685+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:17.578+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=16 accepted=245 rejected=1 ambiguous=4 skipped=0
+2026-12-03T18:45:18.460+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:19.290+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=19 accepted=248 rejected=1 ambiguous=4 skipped=0
+2026-12-03T18:45:19.714+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:20.158+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=19 accepted=248 rejected=1 ambiguous=4 skipped=0
+2026-12-03T18:45:20.965+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:21.756+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=20 accepted=249 rejected=1 ambiguous=4 skipped=0
+2026-12-03T18:45:21.763+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=source_product_sale_fact columns=2 rows=1 datasets=[source_product_sale_fact]
+2026-12-03T18:45:22.610+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:23.401+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=22 accepted=251 rejected=1 ambiguous=4 skipped=0
+2026-12-03T18:45:24.156+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:25.025+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=24 accepted=253 rejected=1 ambiguous=4 skipped=0
+2026-12-03T18:45:25.859+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:26.744+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=25 accepted=254 rejected=1 ambiguous=4 skipped=0
+2026-12-03T18:45:27.182+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:27.615+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=25 accepted=254 rejected=1 ambiguous=4 skipped=0
+2026-12-03T18:45:28.501+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:29.280+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=27 accepted=254 rejected=2 ambiguous=5 skipped=0
+2026-12-03T18:45:30.070+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:30.915+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=28 accepted=256 rejected=2 ambiguous=5 skipped=0
+2026-12-03T18:45:31.909+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:32.724+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=33 accepted=263 rejected=2 ambiguous=5 skipped=0
+2026-12-03T18:45:33.172+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:33.590+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=33 accepted=263 rejected=2 ambiguous=5 skipped=0
+2026-12-03T18:45:34.471+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:35.364+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=34 accepted=264 rejected=2 ambiguous=5 skipped=0
+2026-12-03T18:45:36.191+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : Skipping incomplete sale-item report 54110156-0228-4f15-8435-dc65c335cc61
+2026-12-03T18:45:36.930+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .c.c.SourceProductSaleFactBackfillRunner : source_product_sale_fact backfill processed=35 accepted=264 rejected=2 ambiguous=6 skipped=0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

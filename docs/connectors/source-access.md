@@ -36,6 +36,15 @@ Z-report capture remains distinct from publication. Unsafe broad sale-item repla
 held before scanning: use separately reviewed exact-raw, insert-only recovery instead.
 See [ingestion reliability and recovery limits](../plans/ingestion-reliability-2026-12-02/README.md).
 
+The date-free product-sales webhook (`/api/ingest/lightspeed-products`) retains its exact
+raw payload, then records a failed PARSED stage and a terminal partial run with
+`PROCESSING_PARSED_FAILED`. It returns `UNVERIFIED_PRODUCT_REPORT_SCOPE` with static
+guidance and publishes no product-day facts. The retained product-sales CSV has no
+reporting date or site; delivery time and synthetic envelope date fields do not
+establish scope. Re-enabling publication requires verified original report/envelope
+or configuration evidence for the reporting period, timezone and site. Existing
+historical attribution is unchanged and needs separately reviewed correction evidence.
+
 ### Public REST API (plan-gated, not currently used)
 
 - Base `https://api.kounta.com/v1/`; docs at `https://apidoc.kounta.com`.
@@ -168,7 +177,7 @@ slice, replayed from the existing raw ledger by a flag-gated runner
 (`app.recipe-ingredients-canonicalize=true`). Stocktake headers and every advertised detail page are now pulled and canonicalized by the scheduled `CtbConnector` on each run. The existing raw-only detail remains audit evidence; fresh pulls attach `stocktake:<id>` references and flow through the resolved observation view. Wastage detail is
 also pulled by the scheduled `CtbConnector` for the newest 60 wastage records each run and
 canonicalized into `canonical_wastage` (see "Wastage" below); older records come from this backfill
-plus the `app.stock-wastage-canonicalize=true` replay.
+with raw evidence retained. The legacy `app.stock-wastage-canonicalize=true` individual-page replay is withheld before scanning or writing; see [inventory parent publication and replay limits](../operations/inventory-parent-publication.md).
 
 | Domain | Endpoint | Params | Returns |
 |---|---|---|---|

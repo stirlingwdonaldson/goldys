@@ -1,0 +1,13 @@
+$ vitest run "--maxWorkers=2" components/connectors/failure-scope-details.test.tsx "app/(app)/logs/failure-history.test.tsx"
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.mts:16:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.1 /tmp/goldys-dependability-2026-12-03/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  09:46:45
+   Duration  2.73s (environment 46%, tests 19%, import 15%, transform 11%, setup 9%, worker 1%)
+

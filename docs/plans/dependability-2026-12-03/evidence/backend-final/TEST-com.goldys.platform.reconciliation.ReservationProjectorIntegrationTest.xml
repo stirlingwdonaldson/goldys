@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ReservationProjectorIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:37.618Z" hostname="ai" time="0.111">
+  <properties/>
+  <testcase name="unknownStatusCountsAsBookingOnly()" classname="com.goldys.platform.reconciliation.ReservationProjectorIntegrationTest" time="0.055"/>
+  <testcase name="aggregatesCoversAndNoShowsPerServicePeriod()" classname="com.goldys.platform.reconciliation.ReservationProjectorIntegrationTest" time="0.051"/>
+  <system-out><![CDATA[2026-12-03T18:51:37.619+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.ReservationProjectorIntegrationTest]: ReservationProjectorIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:51:37.622+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.ReservationProjectorIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

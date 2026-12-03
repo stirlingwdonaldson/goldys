@@ -12,7 +12,10 @@ final class CtbEvidenceParsing {
       return parser.get();
     } catch (RuntimeException failure) {
       throw new ConnectorFetchException(
-          "CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB dataset evidence; raw record " + rawId);
+          "CONNECTOR_SCHEMA_MISMATCH",
+          "Invalid CTB dataset evidence; raw record " + rawId,
+          null,
+          java.util.List.of(rawId));
     }
   }
 }

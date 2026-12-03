@@ -1,0 +1,18 @@
+Calculating task graph as no cached configuration is available for tasks: spotlessApply test --tests *ApplicationJvmCrashRecoveryIntegrationTest spotlessCheck
+> Task :spotlessInternalRegisterDependencies UP-TO-DATE
+> Task :processTestResources UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :spotlessJava
+> Task :spotlessJavaApply
+> Task :spotlessApply
+> Task :spotlessJavaCheck UP-TO-DATE
+> Task :spotlessCheck UP-TO-DATE
+> Task :compileJava
+> Task :classes
+> Task :compileTestJava
+> Task :testClasses
+> Task :test
+
+BUILD SUCCESSFUL in 51s
+9 actionable tasks: 5 executed, 4 up-to-date
+Configuration cache entry stored.

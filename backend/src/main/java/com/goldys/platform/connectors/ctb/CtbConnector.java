@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.goldys.platform.canonical.CanonicalDailySalesIngest;
 import com.goldys.platform.canonical.CanonicalProductSalesIngest;
 import com.goldys.platform.canonical.CanonicalWastageIngest;
-import com.goldys.platform.canonical.DailySalesInput;
+import com.goldys.platform.canonical.CtbRevenueCapture;
 import com.goldys.platform.canonical.ProductMappingIngest;
 import com.goldys.platform.canonical.SaleRecipeLinkIngest;
 import com.goldys.platform.canonical.SaleRecipeLinkInput;
@@ -152,31 +152,31 @@ public class CtbConnector implements SourceConnector {
     try {
       attempt.run();
     } catch (ConnectorFetchException e) {
-      log.warn("CTB dataset {} failed: {}: {}", dataset, e.failureType(), e.getMessage());
+      log.warn("CTB dataset {} failed; inspect the ingestion run diagnostics", dataset);
       failures.put(dataset, e);
     }
   }
 
-  private static ConnectorFetchException aggregate(Map<String, ConnectorFetchException> failures) {
-    if (failures.size() == 1) {
-      var failure = failures.entrySet().iterator().next();
-      return new ConnectorFetchException(
-          failure.getValue().failureType(),
-          "CTB dataset " + failure.getKey() + ": " + failure.getValue().getMessage(),
-          failure.getValue());
-    }
-    String firstType = failures.values().iterator().next().failureType();
-    StringBuilder detail = new StringBuilder("CTB datasets failed:");
-    for (Map.Entry<String, ConnectorFetchException> entry : failures.entrySet()) {
-      detail
-          .append("\n- ")
-          .append(entry.getKey())
-          .append(": ")
-          .append(entry.getValue().failureType())
-          .append(": ")
-          .append(entry.getValue().getMessage());
-    }
-    return new ConnectorFetchException(firstType, detail.toString());
+  static ConnectorFetchException aggregate(Map<String, ConnectorFetchException> failures) {
+    var first = failures.values().iterator().next();
+    var scopes =
+        failures.entrySet().stream()
+            .flatMap(
+                entry ->
+                    entry.getValue().failureScopes().isEmpty()
+                        ? java.util.stream.Stream.of(
+                            new com.goldys.platform.ingestion.port.ConnectorFailureScope(
+                                entry.getKey(),
+                                entry.getValue().failureType(),
+                                entry.getValue().retainedRawIds()))
+                        : entry.getValue().failureScopes().stream())
+            .toList();
+    return new ConnectorFetchException(
+        first.failureType(),
+        "CTB datasets failed: " + scopes,
+        failures.size() == 1 ? first : null,
+        failures.values().stream().flatMap(f -> f.retainedRawIds().stream()).distinct().toList(),
+        scopes);
   }
 
   private void pullRevenue(String watermark, IngestionSink sink) {
@@ -188,8 +188,7 @@ public class CtbConnector implements SourceConnector {
     int received = 0;
     UUID lastRaw = null;
     var revenueIds = new HashSet<Long>();
-    Map<LocalDate, Totals> byDate = new LinkedHashMap<>();
-    Map<LocalDate, UUID> rawByDate = new LinkedHashMap<>();
+    List<CtbRevenueCapture.Page> captured = new ArrayList<>();
 
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchRevenues(start, PAGE_SIZE);
@@ -200,7 +199,10 @@ public class CtbConnector implements SourceConnector {
         revenues = parser.parse(page.bytes());
       } catch (RuntimeException failure) {
         throw new ConnectorFetchException(
-            "CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB revenue evidence; raw record " + rawId);
+            "CONNECTOR_SCHEMA_MISMATCH",
+            "Invalid CTB revenue evidence; raw record " + rawId,
+            null,
+            List.of(rawId));
       }
       int advertised = page.totalCount();
       if (advertised < 0
@@ -212,12 +214,20 @@ public class CtbConnector implements SourceConnector {
       lastRaw = rawId;
       for (CtbRevenue revenue : revenues) {
         if (!revenueIds.add(revenue.revenueId())) throw incompleteRevenue(rawId);
-        if (since != null && revenue.revenueDate().isBefore(since)) {
-          continue;
-        }
-        byDate.computeIfAbsent(revenue.revenueDate(), d -> new Totals()).add(revenue);
-        rawByDate.putIfAbsent(revenue.revenueDate(), rawId);
       }
+      captured.add(
+          new CtbRevenueCapture.Page(
+              rawId,
+              revenues.stream()
+                  .map(
+                      revenue ->
+                          new CtbRevenueCapture.Row(
+                              revenue.revenueId(),
+                              revenue.revenueDate(),
+                              revenue.totalSales(),
+                              revenue.gstTotal(),
+                              revenue.kitchenRevenueTotal()))
+                  .toList()));
 
       pages++;
       if (received == total) {
@@ -228,18 +238,15 @@ public class CtbConnector implements SourceConnector {
 
     if (received != total) throw incompleteRevenue(lastRaw);
 
-    for (Map.Entry<LocalDate, Totals> entry : byDate.entrySet()) {
-      Totals t = entry.getValue();
-      canonical.record(
-          new DailySalesInput(
-              "CTB", entry.getKey(), t.total, t.gst, t.net, rawByDate.get(entry.getKey())));
-    }
+    canonical.publishCtbRevenue(new CtbRevenueCapture(captured, since));
   }
 
   private static ConnectorFetchException incompleteRevenue(UUID raw) {
     return new ConnectorFetchException(
         "CONNECTOR_TRUNCATED",
-        "CTB revenue population changed or is incomplete; raw record " + raw);
+        "CTB revenue population changed or is incomplete; raw record " + raw,
+        null,
+        List.of(raw));
   }
 
   private void pullSaleItems(
@@ -438,7 +445,8 @@ public class CtbConnector implements SourceConnector {
         if (previous == null) lines.add(line);
       }
     }
-    wastageIngest.recordAll(lines);
+    wastageIngest.publishParent(
+        wastageRecordId, lines, captured.stream().map(WastePage::rawId).toList());
   }
 
   private static void validateWastePage(CtbClient.CtbPage page, int rows, int start, int total) {
@@ -529,18 +537,6 @@ public class CtbConnector implements SourceConnector {
   }
 
   private record SaleItemPage(List<CtbSaleItem> items, UUID rawId) {}
-
-  private static final class Totals {
-    BigDecimal total = BigDecimal.ZERO;
-    BigDecimal gst = BigDecimal.ZERO;
-    BigDecimal net = BigDecimal.ZERO;
-
-    void add(CtbRevenue revenue) {
-      total = total.add(nz(revenue.totalSales()));
-      gst = gst.add(nz(revenue.gstTotal()));
-      net = net.add(nz(revenue.kitchenRevenueTotal()));
-    }
-  }
 
   private static BigDecimal nz(BigDecimal v) {
     return v == null ? BigDecimal.ZERO : v;

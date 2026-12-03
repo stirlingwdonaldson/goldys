@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.PushProcessingIntegrationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:58.353Z" hostname="ai" time="0.218">
+  <properties/>
+  <testcase name="laterSuccessfulStageDoesNotEraseTheFailureHistory()" classname="com.goldys.platform.ingestion.PushProcessingIntegrationTest" time="0.022"/>
+  <testcase name="failedWebhookParseKeepsExactBytesAndCannotRemainSuccessful()" classname="com.goldys.platform.ingestion.PushProcessingIntegrationTest" time="0.019"/>
+  <testcase name="failureReceiptsAndPartialStateSurviveAnAbortedCallerSqlTransaction()" classname="com.goldys.platform.ingestion.PushProcessingIntegrationTest" time="0.036"/>
+  <testcase name="crashAfterRawCaptureIsRecoveredAsInterruptedRatherThanSuccessful()" classname="com.goldys.platform.ingestion.PushProcessingIntegrationTest" time="0.02"/>
+  <testcase name="actualSaleItemIngressRemainsPendingIfProcessStopsBeforeFirstStage()" classname="com.goldys.platform.ingestion.PushProcessingIntegrationTest" time="0.022"/>
+  <testcase name="rawOnlyPushStillCompletesWithoutProcessing()" classname="com.goldys.platform.ingestion.PushProcessingIntegrationTest" time="0.013"/>
+  <testcase name="parseSuccessRemainsRunningUntilCanonicalSuccessOrValidatedEmpty()" classname="com.goldys.platform.ingestion.PushProcessingIntegrationTest" time="0.034"/>
+  <testcase name="genericFailureDiagnosticsNeverCopyExceptionMessages()" classname="com.goldys.platform.ingestion.PushProcessingIntegrationTest" time="0.017"/>
+  <testcase name="actualIngressRetainsActionableClassifiedReasonWithoutSourceExceptionText()" classname="com.goldys.platform.ingestion.PushProcessingIntegrationTest" time="0.023"/>
+  <system-out><![CDATA[2026-12-04T10:10:58.354+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.PushProcessingIntegrationTest]: PushProcessingIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:10:58.358+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.PushProcessingIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

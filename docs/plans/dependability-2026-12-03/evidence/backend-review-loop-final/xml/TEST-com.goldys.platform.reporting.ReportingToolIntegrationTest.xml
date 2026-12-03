@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reporting.ReportingToolIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:21.227Z" hostname="ai" time="0.817">
+  <properties/>
+  <testcase name="returnsTheResolvedTotalEndToEnd()" classname="com.goldys.platform.reporting.ReportingToolIntegrationTest" time="0.812"/>
+  <system-out><![CDATA[2026-12-04T10:14:21.228+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reporting.ReportingToolIntegrationTest]: ReportingToolIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:14:21.232+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reporting.ReportingToolIntegrationTest
+2026-12-04T10:14:21.635+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] org.hibernate.SQL_SLOW                   : Slow query took 354 milliseconds [select ir1_0.id,ir1_0.completed_at,ir1_0.connector_name,ir1_0.failure_summary,ir1_0.fetched_count,ir1_0.input_watermark,ir1_0.output_watermark,ir1_0.persisted_count,ir1_0.source_system,ir1_0.started_at,ir1_0.status from ingestion_run ir1_0 where ir1_0.started_at=(select max(ir2_0.started_at) from ingestion_run ir2_0 where ir2_0.source_system=ir1_0.source_system and ir2_0.connector_name=ir1_0.connector_name)]
+2026-12-04T10:14:22.023+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] org.hibernate.SQL_SLOW                   : Slow query took 360 milliseconds [select ir1_0.id,ir1_0.completed_at,ir1_0.connector_name,ir1_0.failure_summary,ir1_0.fetched_count,ir1_0.input_watermark,ir1_0.output_watermark,ir1_0.persisted_count,ir1_0.source_system,ir1_0.started_at,ir1_0.status from ingestion_run ir1_0 where ir1_0.started_at=(select max(ir2_0.started_at) from ingestion_run ir2_0 where ir2_0.source_system=ir1_0.source_system and ir2_0.connector_name=ir1_0.connector_name)]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

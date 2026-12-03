@@ -1,0 +1,43 @@
+Calculating task graph as no cached configuration is available for tasks: spotlessJavaApply test --tests *ProjectionRebuildSerializationIntegrationTest --tests *DatedProjectionRetryIntegrationTest --tests *PaymentProjectorIntegrationTest --tests *ReservationProjectorIntegrationTest --tests *StartupProjectionSeederIntegrationTest --tests *DailySalesProjectorIntegrationTest --tests *ReservationProjectorTest spotlessCheck
+> Task :spotlessInternalRegisterDependencies UP-TO-DATE
+> Task :processTestResources UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :spotlessJava
+> Task :spotlessJavaApply
+> Task :spotlessJavaCheck UP-TO-DATE
+> Task :spotlessCheck UP-TO-DATE
+> Task :compileJava
+> Task :classes
+
+> Task :compileTestJava
+Note: /tmp/goldys-dependability-2026-12-03/backend/src/test/java/com/goldys/platform/reconciliation/ProjectionRebuildSerializationIntegrationTest.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :testClasses
+> Task :test
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-03T17:47:17.918+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] o.s.i.endpoint.EventDrivenConsumer       : Removing {logging-channel-adapter:_org.springframework.integration.errorLogger} as a subscriber to the 'errorChannel' channel
+2026-12-03T17:47:17.918+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] o.s.i.channel.PublishSubscribeChannel    : Channel 'goldys-platform.errorChannel' has 0 subscriber(s).
+2026-12-03T17:47:17.918+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] o.s.i.endpoint.EventDrivenConsumer       : stopped bean '_org.springframework.integration.errorLogger'
+2026-12-03T17:47:17.950+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T17:47:17.953+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-03T17:47:17.959+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-03T17:47:18.447+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] o.s.i.endpoint.EventDrivenConsumer       : Removing {logging-channel-adapter:_org.springframework.integration.errorLogger} as a subscriber to the 'errorChannel' channel
+2026-12-03T17:47:18.447+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] o.s.i.channel.PublishSubscribeChannel    : Channel 'goldys-platform.errorChannel' has 0 subscriber(s).
+2026-12-03T17:47:18.447+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] o.s.i.endpoint.EventDrivenConsumer       : stopped bean '_org.springframework.integration.errorLogger'
+2026-12-03T17:47:18.486+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T17:47:18.488+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-03T17:47:18.494+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-12-03T17:47:18.865+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] o.s.i.endpoint.EventDrivenConsumer       : Removing {logging-channel-adapter:_org.springframework.integration.errorLogger} as a subscriber to the 'errorChannel' channel
+2026-12-03T17:47:18.865+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] o.s.i.channel.PublishSubscribeChannel    : Channel 'goldys-platform.errorChannel' has 0 subscriber(s).
+2026-12-03T17:47:18.865+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] o.s.i.endpoint.EventDrivenConsumer       : stopped bean '_org.springframework.integration.errorLogger'
+2026-12-03T17:47:18.879+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T17:47:18.879+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-12-03T17:47:18.887+11:00  INFO 3425125 --- [goldys-platform] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+
+[Incubating] Problems report is available at: file:///tmp/goldys-dependability-2026-12-03/backend/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m
+9 actionable tasks: 5 executed, 4 up-to-date
+Configuration cache entry stored.

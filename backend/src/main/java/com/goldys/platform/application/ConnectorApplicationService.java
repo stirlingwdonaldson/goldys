@@ -69,10 +69,10 @@ public class ConnectorApplicationService {
 
   public List<ConnectorStatus> connectors(UserRole role) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
-    Map<String, ConnectorStatus> latest = new LinkedHashMap<>();
+    Map<ConnectorIdentity, ConnectorStatus> latest = new LinkedHashMap<>();
     for (ConnectorStatus known : KNOWN_SOURCES) {
       latest.put(
-          known.connectorName(),
+          new ConnectorIdentity(known.source(), known.connectorName()),
           new ConnectorStatus(
               known.source(),
               known.connectorName(),
@@ -83,9 +83,17 @@ public class ConnectorApplicationService {
               ingestion.isRunnable(known.source())));
     }
     for (IngestionRunSummary run : ingestion.connectorHealthRuns()) {
-      latest.put(run.connectorName(), toStatus(run));
+      latest.put(new ConnectorIdentity(run.sourceSystem(), run.connectorName()), toStatus(run));
     }
     return List.copyOf(latest.values());
+  }
+
+  private record ConnectorIdentity(String source, String connector) {}
+
+  public com.goldys.platform.ingestion.RetainedFailureEvidence.Page retainedFailureEvidence(
+      UserRole role, String source, String connector, int page) {
+    permissions.require(role, RESOURCE, PermissionAction.READ);
+    return ingestion.retainedFailureEvidence(source, connector, page);
   }
 
   public ConnectorStatus run(UserRole role, String source) {

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.api.InvoiceControllerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:23.967Z" hostname="ai" time="0.678">
+  <properties/>
+  <testcase name="invoiceNumberWithSpaceRoundTrips()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.016"/>
+  <testcase name="pdfSanitizesCarriageReturnAndLineFeed()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.008"/>
+  <testcase name="pdfBogusDispositionFallsBackToInline()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.004"/>
+  <testcase name="explicitInvoiceAndDocumentIdsReachTheScopedRead()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.005"/>
+  <testcase name="malformedInvoiceIdIsAValidationError()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.006"/>
+  <testcase name="pdfSanitizesFilename()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.003"/>
+  <testcase name="pdfIsFrameableByTheAppForThePreview()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.004"/>
+  <testcase name="listReturnsPagedSummaries()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.011"/>
+  <testcase name="detailReturnsTheInvoice()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.004"/>
+  <testcase name="listWithoutDateParamsSucceeds()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.005"/>
+  <testcase name="pdfReturnsInlineByDefault()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.005"/>
+  <testcase name="pdfAttachmentDisposition()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.004"/>
+  <testcase name="pdfReturns404WhenNoLink()" classname="com.goldys.platform.api.InvoiceControllerTest" time="0.005"/>
+  <system-out><![CDATA[2026-12-03T18:42:23.968+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.api.InvoiceControllerTest]: InvoiceControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:42:23.976+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.api.InvoiceControllerTest
+?[0;32m     ▄▄▄▄▄▄▄    ?[0;37m ?[0;32m     ▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄           ?[0;37m ?[0;32m▄▄▄▄▄▄▄▄▄▄     ?[0;37m ?[0;32m ▄▄▄▄      ▄▄▄▄▄▄?[0;37m ?[0;32m     ▄▄▄▄▄▄▄   ?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄ ?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█           ?[0;37m ?[0;32m█?[0;92;42m█▄▄██████▄▄?[0;32m▄  ?[0;37m ?[0;32m▐?[0;92;42m▐██?[0;32m█      █?[0;92;42m▀█▄▌?[0;32m█?[0;37m ?[0;32m  ▄?[0;92;42m▄▄███████▄▄?[0;32m▄?[0;37m ?[0;32m█?[0;92;42m██?[0;32m█?[0m
+?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█▌?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀▄ ?[0;32m           ?[0;37m ?[0;32m█?[0;92;42m▀▄█?[0;90;42m▄▄▄▄?[0;92;42m▀▀▄▀▄?[0;32m█ ?[0;37m ?[0;32m▐?[0;92;42m▀▀▄ ?[0;32m      █?[0;92m█?[0;92;42m▄▀?[0;92m█?[0;32m█?[0;37m ?[0;32m █?[0;92;42m▀▄█ ▀?[0;90;42m▄▄▄▄ ?[0;92;42m▀ ?[0;32m█?[0;37m ?[0;32m█?[0;92;42m▀▄?[0;32m█?[0m
+?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m     ?[0;90m▀▀▀?[0;32m ?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m██?[0;90;42m▄?[0;90m▀?[0;32m   ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐████           ?[0;37m ?[0;32m████    ?[0;90m▀?[0;90;42m▄?[0;32m█?[0;32;42m ?[0;92;42m▀?[0;32m█▌?[0;37m ?[0;32m▐?[0;92;42m▀▄?[0;92m█?[0;92;42m▀▄?[0;32m▄▄▄▄▄█?[0;92;42m▄▀?[0;32m█?[0;92;42m▄?[0;32m█?[0;37m ?[0;32m▐?[0;32;42m ?[0;92;42m▀?[0;32m███▄▄▄▄▄?[0;90m▀▀▀▀?[0;37m ?[0;32m████?[0m
+?[0;32m▐▌ ?[0;90m▀?[0;32m█   █████?[0;90;42m▄?[0;32m█▌?[0;37m ?[0;32m▐▌ ?[0;90m▀?[0;32m█       █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m▐▌?[0;90;42m▄?[0;90m▀?[0;32m█           ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█      █?[0;90m▀?[0;32m ?[0;30;42m▌?[0;32m▌?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m▄▄▀?[0;90m▄?[0;32m ?[0;90m▀?[0;90;42m███?[0;90m▀?[0;32m▀?[0;90;42m▄?[0;90m▀?[0;90;42m▄?[0;32m█?[0;37m ?[0;32m ?[0;90;42m▄?[0;32m█▄?[0;90;42m▄?[0;90m▄▀█▀▀?[0;32m ▀▀▄ ?[0;37m ?[0;32m█ ?[0;90m▀?[0;32m█?[0m
+?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄  ?[0;90m▀▀▀?[0;32m█ ▀ ▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m▐?[0;90;42m▐?[0;90m▀▄?[0;90;42m▄?[0;32m▄          ?[0;37m ?[0;32;42m ?[0;90m▀▄?[0;32m█     ▄?[0;90;42m▄?[0;90m▄▀?[0;90;42m▌?[0;32m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;32m█?[0;90;42m▀▄?[0;90m▄▀?[0;90;42m▌?[0;37m ?[0;32m  ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▀?[0;90m▀▄█?[0;32m█?[0;37m ?[0;32;42m ?[0;90;42m▀▀?[0;32m█?[0m
+?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄█?[0;90;42m██▐?[0;32m▌?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m █?[0;90;42m██▀█▄?[0;32m▄▄▄▄?[0;32;42m ?[0;90;42m▄▄?[0;32m█▌?[0;37m ?[0;32m█?[0;90;42m▀█▀?[0;32m▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█ ?[0;37m ?[0;32m ▄▄▄▄▄▄▄▄▄▄?[0;90;42m▄▀▀██?[0;32m█?[0;37m ?[0;32m ████▄▄▄▄▄?[0;90;42m▀?[0;32;42m ?[0;90;42m▄▀?[0;32m█?[0;37m ?[0;32m▄▄▄▄?[0m
+?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀?[0;32m█?[0;90;42m▄▀█?[0;32m▌?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;32m ?[0;37m ?[0;32m█?[0;90;42m▀ ▀ ▀▀  ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;32m ?[0;37m ?[0;32m▐█?[0;90;42m▄▀▄█▄▀▄?[0;32m█?[0;90;42m▄ ▀▀?[0;32m█?[0;90;42m▄?[0;90m▀?[0;37m ?[0;32m ?[0;90m▀?[0;90;42m▄ ▀  ▀ ▀▀ ▀ ▄?[0;37m ?[0;32m█?[0;90;42m▀▀ ?[0m
+?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;32m▌?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;90;42m▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m   ?[0;37m ?[0;32m▐?[0;90;42m▄▄▄▄▄▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m  ?[0;37m ?[0;32m   ?[0;90m▀▀?[0;90;42m▄▄▄▄▄▄▄?[0;90m▀▀?[0;32m ?[0;37m ?[0;90;42m▄▄▄▄?[0m
+
+2026-12-03T18:42:23.993+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.platform.api.InvoiceControllerTest   : Starting InvoiceControllerTest using Java 25.0.4.1 with PID 3486145 (started by stiring in /tmp/goldys-dependability-2026-12-03/backend)
+2026-12-03T18:42:23.994+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.api.InvoiceControllerTest   : Running with Spring Boot v3.5.0, Spring v6.2.7
+2026-12-03T18:42:23.994+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.platform.api.InvoiceControllerTest   : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T18:42:24.486+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 4f373392-f57b-4458-b038-8e58660cae33
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-03T18:42:24.487+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-03T18:42:24.549+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : Filter 'requestTimingFilter' configured for use
+2026-12-03T18:42:24.550+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.CorrelationIdFilter  : Filter 'correlationIdFilter' configured for use
+2026-12-03T18:42:24.550+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-03T18:42:24.550+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-03T18:42:24.550+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-03T18:42:24.554+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.platform.api.InvoiceControllerTest   : Started InvoiceControllerTest in 0.576 seconds (process running for 58.156)
+2026-12-03T18:42:24.569+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/INV%201042 -> 200 (8ms)
+2026-12-03T18:42:24.579+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/INV-1/pdf -> 200 (4ms)
+2026-12-03T18:42:24.585+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/INV-1/pdf -> 200 (1ms)
+2026-12-03T18:42:24.591+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/by-id/9f262d06-43a5-47bb-b3f6-d584d35b3d19/documents/b508bfbe-3dc0-4d13-9ded-727e498cf10c/pdf -> 200 (2ms)
+2026-12-03T18:42:24.597+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/by-id/not-a-uuid -> 400 (3ms)
+2026-12-03T18:42:24.602+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/INV-1/pdf -> 200 (1ms)
+2026-12-03T18:42:24.607+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/INV-1/pdf -> 200 (1ms)
+2026-12-03T18:42:24.617+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices -> 200 (7ms)
+2026-12-03T18:42:24.624+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/INV-1 -> 200 (1ms)
+2026-12-03T18:42:24.629+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices -> 200 (1ms)
+2026-12-03T18:42:24.634+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/INV-1/pdf -> 200 (1ms)
+2026-12-03T18:42:24.639+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/INV-1/pdf -> 200 (1ms)
+2026-12-03T18:42:24.644+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/invoices/INV-1/pdf -> 404 (2ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

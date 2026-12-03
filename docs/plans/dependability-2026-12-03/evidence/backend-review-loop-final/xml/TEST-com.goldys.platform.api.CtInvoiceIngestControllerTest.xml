@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.api.CtInvoiceIngestControllerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:04:26.989Z" hostname="ai" time="0.125">
+  <properties/>
+  <testcase name="acceptsMatchingHeaderToken()" classname="com.goldys.platform.api.CtInvoiceIngestControllerTest" time="0.001"/>
+  <testcase name="rejectsWrongToken()" classname="com.goldys.platform.api.CtInvoiceIngestControllerTest" time="0.001"/>
+  <testcase name="rejectsWhenNoTokenConfigured()" classname="com.goldys.platform.api.CtInvoiceIngestControllerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

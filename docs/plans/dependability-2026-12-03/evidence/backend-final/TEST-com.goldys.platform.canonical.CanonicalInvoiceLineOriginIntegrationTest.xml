@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalInvoiceLineOriginIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:34.422Z" hostname="ai" time="0.037">
+  <properties/>
+  <testcase name="recordsTheLineOrigin()" classname="com.goldys.platform.canonical.CanonicalInvoiceLineOriginIntegrationTest" time="0.03"/>
+  <system-out><![CDATA[2026-12-03T18:43:34.424+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.CanonicalInvoiceLineOriginIntegrationTest]: CanonicalInvoiceLineOriginIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:43:34.428+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.CanonicalInvoiceLineOriginIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

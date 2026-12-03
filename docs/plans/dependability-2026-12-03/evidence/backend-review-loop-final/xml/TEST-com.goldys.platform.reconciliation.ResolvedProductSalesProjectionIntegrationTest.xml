@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:06.013Z" hostname="ai" time="0.406">
+  <properties/>
+  <testcase name="manualOverrideSelectsOneSource()" classname="com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest" time="0.049"/>
+  <testcase name="agreeingSourcesResolveToOneRowNotTheirSum()" classname="com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest" time="0.065"/>
+  <testcase name="ruleChangeRecomputesTheAffectedPair()" classname="com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest" time="0.064"/>
+  <testcase name="recomputeAllBuildsResolvedRowsForEveryProductDay()" classname="com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest" time="0.083"/>
+  <testcase name="disagreeingSourcesRemainUnresolvedWithNullValues()" classname="com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest" time="0.053"/>
+  <testcase name="singleSourceIsTrustedAndResolved()" classname="com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest" time="0.035"/>
+  <testcase name="priorityRuleSelectsOneSource()" classname="com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest" time="0.047"/>
+  <system-out><![CDATA[2026-12-04T10:14:06.014+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest]: ResolvedProductSalesProjectionIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:14:06.018+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.ResolvedProductSalesProjectionIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

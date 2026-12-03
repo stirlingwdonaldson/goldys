@@ -33,7 +33,7 @@ class ReconciliationExceptionQueryIntegrationTest {
   void clean() {
     jdbc.update("truncate table reconciliation_exception");
     jdbc.update("truncate table resolved_daily_sales");
-    jdbc.update("truncate table canonical_daily_sales");
+    jdbc.update("truncate table canonical_daily_sales cascade");
   }
 
   @Test

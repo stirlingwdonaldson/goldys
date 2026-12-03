@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.ProductReportingIntegrationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:30.841Z" hostname="ai" time="1.521">
+  <properties/>
+  <testcase name="classified_weekly_waste_keeps_exact_line_unknowns_and_real_ml_portion_value()" classname="com.goldys.platform.classification.ProductReportingIntegrationTest" time="0.074"/>
+  <testcase name="unresolved_sales_and_unpriced_waste_remain_visible_without_inventing_exposure()" classname="com.goldys.platform.classification.ProductReportingIntegrationTest" time="0.035"/>
+  <testcase name="polling_is_database_bounded_and_never_selects_snapshots_but_preview_still_does()" classname="com.goldys.platform.classification.ProductReportingIntegrationTest" time="0.055"/>
+  <testcase name="mappingPreviewReadsExactObservedWasteImpactWithoutAppendingARevision()" classname="com.goldys.platform.classification.ProductReportingIntegrationTest" time="0.02"/>
+  <testcase name="run_snapshots_survive_a_fresh_entity_read()" classname="com.goldys.platform.classification.ProductReportingIntegrationTest" time="0.008"/>
+  <testcase name="source_policy_keeps_sites_separate_and_holds_partial_mixed_or_withdrawn_aliases()" classname="com.goldys.platform.classification.ProductReportingIntegrationTest" time="0.091"/>
+  <testcase name="reporting_tax_requires_selected_source_matching_gross_and_quantity_and_mapping_date()" classname="com.goldys.platform.classification.ProductReportingIntegrationTest" time="0.024"/>
+  <testcase name="wastage_keeps_item_evidence_and_effective_mapping_history_without_name_joins()" classname="com.goldys.platform.classification.ProductReportingIntegrationTest" time="0.021"/>
+  <testcase name="real_second_november_queue_reproduces_exposure_and_curation_without_changing_threshold()" classname="com.goldys.platform.classification.ProductReportingIntegrationTest" time="1.166"/>
+  <testcase name="source_evidence_queries_execute_on_the_current_postgres_schema()" classname="com.goldys.platform.classification.ProductReportingIntegrationTest" time="0.017"/>
+  <system-out><![CDATA[2026-12-04T10:06:30.842+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.classification.ProductReportingIntegrationTest]: ProductReportingIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:06:30.845+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.classification.ProductReportingIntegrationTest
+2026-12-04T10:06:31.000+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] org.hibernate.SQL                        : select cr1_0.id,cr1_0.kind,cr1_0.status,cr1_0.product_count,cr1_0.started_at,cr1_0.finished_at,cr1_0.error_message from classification_run cr1_0 order by cr1_0.started_at desc,cr1_0.id desc fetch first ? rows only
+2026-12-04T10:06:31.003+11:00 DEBUG 3919208 --- [goldys-platform] [    Test worker] org.hibernate.SQL                        : select cr1_0.id,cr1_0.context_snapshot,cr1_0.error_message,cr1_0.finished_at,cr1_0.kind,cr1_0.naming_snapshot,cr1_0.product_count,cr1_0.proposal_snapshot,cr1_0.started_at,cr1_0.status from classification_run cr1_0 where cr1_0.id=?
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

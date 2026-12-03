@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.forecasting.ForecastSeriesAssemblerTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:29.188Z" hostname="ai" time="0.001">
+  <properties/>
+  <testcase name="axisInclusiveDates()" classname="com.goldys.platform.forecasting.ForecastSeriesAssemblerTest" time="0.0"/>
+  <testcase name="alignIgnoresOutOfAxisPoints()" classname="com.goldys.platform.forecasting.ForecastSeriesAssemblerTest" time="0.0"/>
+  <testcase name="requestCarriesBookedCoversAndFoodBev()" classname="com.goldys.platform.forecasting.ForecastSeriesAssemblerTest" time="0.001"/>
+  <testcase name="alignNullsMissingDays()" classname="com.goldys.platform.forecasting.ForecastSeriesAssemblerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

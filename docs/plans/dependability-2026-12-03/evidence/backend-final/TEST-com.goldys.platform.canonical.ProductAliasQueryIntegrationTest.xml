@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.ProductAliasQueryIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:02.215Z" hostname="ai" time="0.352">
+  <properties/>
+  <testcase name="multiCanonicalAliasResolvesToAlphabeticallyFirstCanonical()" classname="com.goldys.platform.canonical.ProductAliasQueryIntegrationTest" time="0.269"/>
+  <testcase name="multiCanonicalAliasExposesBothCandidatesInDeterministicOrder()" classname="com.goldys.platform.canonical.ProductAliasQueryIntegrationTest" time="0.076"/>
+  <system-out><![CDATA[2026-12-03T18:44:02.216+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.ProductAliasQueryIntegrationTest]: ProductAliasQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:44:02.220+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.ProductAliasQueryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

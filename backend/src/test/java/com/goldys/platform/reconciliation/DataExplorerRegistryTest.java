@@ -15,7 +15,7 @@ class DataExplorerRegistryTest {
   @Test
   void resolvedDomainsIncludesTheThreeNewDomains() {
     List<EntityDescriptor> domains =
-        new DataExplorerQueryImpl(null, null, null, null, null, null, null, null, null, null)
+        new DataExplorerQueryImpl(null, null, null, null, null, null, null, null, null, null, null)
             .resolvedDomains();
 
     assertThat(domains)

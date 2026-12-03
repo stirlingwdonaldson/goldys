@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.InvoiceGapRecoveryServiceTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:59.066Z" hostname="ai" time="0.01">
+  <properties/>
+  <testcase name="unverifiedInvoiceBasisCannotAuthorizePdfGapInserts()" classname="com.goldys.platform.connectors.ctb.InvoiceGapRecoveryServiceTest" time="0.001"/>
+  <testcase name="createsNothingWhenHeaderIsMissing()" classname="com.goldys.platform.connectors.ctb.InvoiceGapRecoveryServiceTest" time="0.001"/>
+  <testcase name="createsPdfLinesWhenPdfReconcilesAndCsvIsShort()" classname="com.goldys.platform.connectors.ctb.InvoiceGapRecoveryServiceTest" time="0.001"/>
+  <testcase name="skipsPdfLinesWithoutAnAmount()" classname="com.goldys.platform.connectors.ctb.InvoiceGapRecoveryServiceTest" time="0.001"/>
+  <testcase name="doesNotOverCreateLinesThatExceedTheHeader()" classname="com.goldys.platform.connectors.ctb.InvoiceGapRecoveryServiceTest" time="0.001"/>
+  <testcase name="doesNothingWhenCsvAlreadyReconciles()" classname="com.goldys.platform.connectors.ctb.InvoiceGapRecoveryServiceTest" time="0.0"/>
+  <testcase name="flagsButCreatesNothingWhenNeitherReconciles()" classname="com.goldys.platform.connectors.ctb.InvoiceGapRecoveryServiceTest" time="0.0"/>
+  <testcase name="flagsButCreatesNothingWhenInvoiceDateCannotBeResolved()" classname="com.goldys.platform.connectors.ctb.InvoiceGapRecoveryServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

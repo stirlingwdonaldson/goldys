@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.api.WeeklyReportIntegrationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:45.862Z" hostname="ai" time="3.545">
+  <properties/>
+  <testcase name="[1] monday=2023-12-25, full=true" classname="com.goldys.platform.api.WeeklyReportIntegrationTest" time="0.5"/>
+  <testcase name="[2] monday=2024-02-26, full=true" classname="com.goldys.platform.api.WeeklyReportIntegrationTest" time="0.339"/>
+  <testcase name="[3] monday=2024-04-01, full=false" classname="com.goldys.platform.api.WeeklyReportIntegrationTest" time="0.302"/>
+  <testcase name="[4] monday=2024-09-30, full=true" classname="com.goldys.platform.api.WeeklyReportIntegrationTest" time="0.311"/>
+  <testcase name="[5] monday=2025-07-14, full=false" classname="com.goldys.platform.api.WeeklyReportIntegrationTest" time="0.304"/>
+  <testcase name="[6] monday=2025-12-29, full=true" classname="com.goldys.platform.api.WeeklyReportIntegrationTest" time="0.289"/>
+  <testcase name="[7] monday=2026-11-23, full=false" classname="com.goldys.platform.api.WeeklyReportIntegrationTest" time="0.297"/>
+  <testcase name="loadsCompletedWeeksThroughRealMetricQueries()" classname="com.goldys.platform.api.WeeklyReportIntegrationTest" time="0.61"/>
+  <testcase name="rejectsOversizedOrNonWeeklySelectionsInsteadOfTruncating()" classname="com.goldys.platform.api.WeeklyReportIntegrationTest" time="0.36"/>
+  <testcase name="deniesHistoricalReportsWithoutExplicitGrants()" classname="com.goldys.platform.api.WeeklyReportIntegrationTest" time="0.168"/>
+  <system-out><![CDATA[2026-12-03T18:42:45.864+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.api.WeeklyReportIntegrationTest]: WeeklyReportIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:42:45.869+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.api.WeeklyReportIntegrationTest
+2026-12-03T18:42:46.116+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (100ms)
+2026-12-03T18:42:46.397+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 200 (225ms)
+2026-12-03T18:42:46.585+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (84ms)
+2026-12-03T18:42:46.744+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 200 (131ms)
+2026-12-03T18:42:46.916+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (77ms)
+2026-12-03T18:42:47.050+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 200 (113ms)
+2026-12-03T18:42:47.214+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (75ms)
+2026-12-03T18:42:47.364+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 200 (120ms)
+2026-12-03T18:42:47.522+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (73ms)
+2026-12-03T18:42:47.669+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 200 (122ms)
+2026-12-03T18:42:47.829+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (75ms)
+2026-12-03T18:42:47.959+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 200 (108ms)
+2026-12-03T18:42:48.126+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (80ms)
+2026-12-03T18:42:48.257+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 200 (111ms)
+2026-12-03T18:42:48.427+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (79ms)
+2026-12-03T18:42:48.560+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 200 (131ms)
+2026-12-03T18:42:48.646+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : PUT /api/reports/weekly/targets -> 200 (13ms)
+2026-12-03T18:42:48.651+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly/targets -> 200 (4ms)
+2026-12-03T18:42:48.659+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly/targets -> 200 (4ms)
+2026-12-03T18:42:48.666+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : PUT /api/reports/weekly/targets -> 400 (6ms)
+2026-12-03T18:42:48.859+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 200 (186ms)
+2026-12-03T18:42:49.033+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (76ms)
+2026-12-03T18:42:49.211+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 200 (178ms)
+2026-12-03T18:42:49.226+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 400 (2ms)
+2026-12-03T18:42:49.229+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 400 (1ms)
+2026-12-03T18:42:49.231+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 400 (1ms)
+2026-12-03T18:42:49.233+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 400 (1ms)
+2026-12-03T18:42:49.243+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 401 (1ms)
+2026-12-03T18:42:49.394+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (76ms)
+2026-12-03T18:42:49.402+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reports/weekly -> 403 (4ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

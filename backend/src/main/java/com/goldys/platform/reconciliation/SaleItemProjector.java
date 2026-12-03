@@ -20,17 +20,22 @@ import org.springframework.transaction.annotation.Transactional;
 public class SaleItemProjector {
   private static final Clock CLOCK = Clock.systemUTC();
 
+  private final ProjectionWriteLock writeLock;
   private final CanonicalSaleItemQuery saleItems;
   private final ResolvedSaleItemDayRepository resolved;
 
   public SaleItemProjector(
-      CanonicalSaleItemQuery saleItems, ResolvedSaleItemDayRepository resolved) {
+      CanonicalSaleItemQuery saleItems,
+      ResolvedSaleItemDayRepository resolved,
+      ProjectionWriteLock writeLock) {
     this.saleItems = saleItems;
     this.resolved = resolved;
+    this.writeLock = writeLock;
   }
 
   @Transactional
   public void recomputeAll() {
+    writeLock.acquire(DatedProjectionQueue.Kind.SALE_ITEMS);
     resolved.deleteAllInBatch();
     Set<LocalDate> dates = new LinkedHashSet<>();
     for (SaleItemView v : saleItems.currentSaleItems()) {
@@ -41,6 +46,7 @@ public class SaleItemProjector {
 
   @Transactional
   public void recompute(LocalDate... dates) {
+    writeLock.acquire(DatedProjectionQueue.Kind.SALE_ITEMS);
     project(Set.of(dates));
   }
 

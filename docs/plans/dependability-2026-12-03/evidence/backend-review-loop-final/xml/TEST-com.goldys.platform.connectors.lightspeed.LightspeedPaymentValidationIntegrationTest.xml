@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:08:39.161Z" hostname="ai" time="0.243">
+  <properties/>
+  <testcase name="missingLateAmountCannotPartiallyPublishTheEarlierValidRow()" classname="com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest" time="0.038"/>
+  <testcase name="ambiguousPaymentModeRowsRetainRawFailureAndCannotReplaceExistingFacts()" classname="com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest" time="0.06"/>
+  <testcase name="historicalReplayAndRetryPreserveCorrectionAndVersionHistory()" classname="com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest" time="0.052"/>
+  <testcase name="realGroupedSplitTendersRemainIdempotentAndReachResolvedTotals()" classname="com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest" time="0.084"/>
+  <system-out><![CDATA[2026-12-04T10:08:39.162+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest]: LightspeedPaymentValidationIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:08:39.167+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

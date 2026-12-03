@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvParserTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:47:01.222Z" hostname="ai" time="0.006">
+  <properties/>
+  <testcase name="missingColumnThrows()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvParserTest" time="0.0"/>
+  <testcase name="stripsBomAndFindsColumns()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvParserTest" time="0.0"/>
+  <testcase name="handlesBothIdFormats()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvParserTest" time="0.001"/>
+  <testcase name="mapsRichFields()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvParserTest" time="0.001"/>
+  <testcase name="masksPiiToNull()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvParserTest" time="0.001"/>
+  <testcase name="blankOptionalToNull()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvParserTest" time="0.0"/>
+  <testcase name="coercesMoneyStrippingCurrencyPrefix()" classname="com.goldys.platform.connectors.opentable.OpenTableReservationsCsvParserTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

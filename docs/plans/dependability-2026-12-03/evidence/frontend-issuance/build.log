@@ -1,0 +1,60 @@
+$ next build
+   ▲ Next.js 15.5.25
+   - Experiments (use with caution):
+     · clientTraceMetadata
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 53s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/31) ...
+   Generating static pages (7/31) 
+   Generating static pages (15/31) 
+   Generating static pages (23/31) 
+ ✓ Generating static pages (31/31)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      157 B         188 kB
+├ ○ /_not-found                            157 B         188 kB
+├ ƒ /ask-goldys                          63.7 kB         535 kB
+├ ƒ /change-password                     4.97 kB         231 kB
+├ ƒ /conversations                       7.71 kB         341 kB
+├ ƒ /dashboard                           13.6 kB         560 kB
+├ ƒ /dashboards                          17.4 kB         549 kB
+├ ƒ /data                                15.4 kB         522 kB
+├ ƒ /data-health                         24.7 kB         595 kB
+├ ƒ /flow-lab                            21.6 kB         324 kB
+├ ƒ /forecasting                         10.6 kB         488 kB
+├ ○ /icon.svg                                0 B            0 B
+├ ƒ /invoices                            7.33 kB         437 kB
+├ ƒ /invoices/[invoiceNumber]            1.25 kB         366 kB
+├ ƒ /invoices/id/[invoiceId]             1.25 kB         366 kB
+├ ƒ /kitchen                             13.4 kB         476 kB
+├ ○ /login                               4.58 kB         230 kB
+├ ƒ /logs                                4.07 kB         324 kB
+├ ƒ /monitoring                            157 B         188 kB
+├ ƒ /my-work                             6.35 kB         355 kB
+├ ƒ /products                            18.9 kB         575 kB
+├ ƒ /recipes                             6.98 kB         455 kB
+├ ƒ /recipes/[recipeId]                  10.2 kB         393 kB
+├ ƒ /reconciliation                      13.7 kB         390 kB
+├ ƒ /reservations                        12.3 kB         479 kB
+├ ƒ /resolution-rules                    7.47 kB         374 kB
+├ ƒ /reviews                              9.5 kB         523 kB
+├ ƒ /sales                               19.1 kB         601 kB
+├ ƒ /sales-detail                        29.4 kB         614 kB
+├ ƒ /settings                            7.14 kB         330 kB
+├ ƒ /settings/users                       6.1 kB         343 kB
+├ ƒ /staff                                9.5 kB         551 kB
+└ ƒ /weekly-report                         17 kB         429 kB
++ First Load JS shared by all             188 kB
+  ├ chunks/3957-4c8bb8b563812933.js       128 kB
+  ├ chunks/7cdd8d26-f278b691b510de9a.js  54.2 kB
+  └ other shared chunks (total)          5.33 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

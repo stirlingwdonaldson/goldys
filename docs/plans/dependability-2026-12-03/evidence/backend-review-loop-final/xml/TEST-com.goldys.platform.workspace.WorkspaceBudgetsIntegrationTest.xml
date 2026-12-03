@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.workspace.WorkspaceBudgetsIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:14:22.992Z" hostname="ai" time="0.109">
+  <properties/>
+  <testcase name="midnightReservationUsesMelbourneDatesAndRollsBackBothDaysOnExhaustion()" classname="com.goldys.platform.workspace.WorkspaceBudgetsIntegrationTest" time="0.025"/>
+  <testcase name="daylightSavingChangeDoesNotCreateAnExtraDailyAllowance()" classname="com.goldys.platform.workspace.WorkspaceBudgetsIntegrationTest" time="0.013"/>
+  <testcase name="concurrentMidnightAdmissionCannotOverspendEitherDay()" classname="com.goldys.platform.workspace.WorkspaceBudgetsIntegrationTest" time="0.047"/>
+  <system-out><![CDATA[2026-12-04T10:14:22.993+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.workspace.WorkspaceBudgetsIntegrationTest]: WorkspaceBudgetsIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:14:23.015+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.workspace.WorkspaceBudgetsIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

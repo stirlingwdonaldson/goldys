@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.forecasting.ForecastModelHttpClientTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:07.244Z" hostname="ai" time="0.048">
+  <properties/>
+  <testcase name="nullsSerializeAsJsonNull()" classname="com.goldys.platform.forecasting.ForecastModelHttpClientTest" time="0.022"/>
+  <testcase name="parsesNullDiagnosticsAndWarnings()" classname="com.goldys.platform.forecasting.ForecastModelHttpClientTest" time="0.008"/>
+  <testcase name="requestSerializesContract()" classname="com.goldys.platform.forecasting.ForecastModelHttpClientTest" time="0.007"/>
+  <testcase name="non2xxThrows()" classname="com.goldys.platform.forecasting.ForecastModelHttpClientTest" time="0.005"/>
+  <testcase name="parsesForecastAndDiagnostics()" classname="com.goldys.platform.forecasting.ForecastModelHttpClientTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.forecasting.ForecastServiceTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:14.978Z" hostname="ai" time="0.02">
+  <properties/>
+  <testcase name="executeMarksSucceeded()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.002"/>
+  <testcase name="completedRunIsNotExecutedAgainAndKeepsRuntimeWarnings()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="submitPersistsQueuedWithHistoryToToday()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="submitRejectsNullTargetAndHistoryFrom()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="failInterruptedRunsMarksRunningFailed()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="restartFailsQueuedAndRunningButPreservesTerminalRuns()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="simultaneousExecutionDoesNotCallModelTwice()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.004"/>
+  <testcase name="submitRejectsHistoryAfterToday()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="rejectedDispatchLeavesTerminalFailure()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="executeUsesOriginalCheckedSnapshotEvenAfterResolvedInputsChange()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="executeMarksFailedOnClientError()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="legacyQueuedRunDoesNotInventOriginalInputs()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="submitRejectsRankedList()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="submitRejectsInsufficientHistory()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <testcase name="horizonValidated()" classname="com.goldys.platform.forecasting.ForecastServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

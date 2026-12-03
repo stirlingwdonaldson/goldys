@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reporting.MetricChartRendererTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:53.366Z" hostname="ai" time="0.043">
+  <properties/>
+  <testcase name="incompleteCoverageCannotBePresentedAsAWholeEvenWithNonNullTotals()" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.001"/>
+  <testcase name="[1] kind=LINE" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.008"/>
+  <testcase name="[2] kind=AREA" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.003"/>
+  <testcase name="[3] kind=BAR" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.003"/>
+  <testcase name="[4] kind=PIE" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.003"/>
+  <testcase name="[5] kind=DONUT" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.002"/>
+  <testcase name="[6] kind=RADAR" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.002"/>
+  <testcase name="[7] kind=RADIAL" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.002"/>
+  <testcase name="rejectsMixedUnitsGrainsAndInvalidWeekdayAlignment()" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.001"/>
+  <testcase name="stackedAreaPreservesDisjointGroupsAndRejectsMissingGroupBuckets()" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.001"/>
+  <testcase name="barsRetainNegativesAndRealZeroButNoChartPretendsAbsentDataExists()" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.001"/>
+  <testcase name="[1] kind=PIE" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.001"/>
+  <testcase name="[2] kind=DONUT" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.0"/>
+  <testcase name="[3] kind=RADAR" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.001"/>
+  <testcase name="[4] kind=RADIAL" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.0"/>
+  <testcase name="boundsAndInvalidOptionsFailExplicitly()" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.0"/>
+  <testcase name="alignsPeriodsWithoutInventingMissingValuesOrCollidingSeries()" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.001"/>
+  <testcase name="dateAlignmentSortsTheUnionAndPreservesBothPeriods()" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.0"/>
+  <testcase name="cannotTurnRatiosOrOverlappingQueriesIntoPartsOfAWhole()" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.001"/>
+  <testcase name="rankedBarsPreserveRankingAndNeverBecomeAShareOfTheWhole()" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.001"/>
+  <testcase name="totalsAreCategoriesNotPretendDailyPoints()" classname="com.goldys.platform.reporting.MetricChartRendererTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

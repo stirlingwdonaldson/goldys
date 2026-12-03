@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.TandaScheduledPullTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:48.576Z" hostname="ai" time="0.001">
+  <properties/>
+  <testcase name="captureWaitsForStartupProjectionCompletion()" classname="com.goldys.platform.ingestion.TandaScheduledPullTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

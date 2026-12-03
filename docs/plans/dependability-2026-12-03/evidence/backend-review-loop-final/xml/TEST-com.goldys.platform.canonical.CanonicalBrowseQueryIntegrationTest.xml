@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalBrowseQueryIntegrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:48.032Z" hostname="ai" time="0.697">
+  <properties/>
+  <testcase name="entitiesListsTwelveWithShiftAsPlaceholder()" classname="com.goldys.platform.canonical.CanonicalBrowseQueryIntegrationTest" time="0.154"/>
+  <testcase name="unknownEntityThrows()" classname="com.goldys.platform.canonical.CanonicalBrowseQueryIntegrationTest" time="0.153"/>
+  <testcase name="dailySalesRowsCarryCommonColumnsFirstThenEntityColumns()" classname="com.goldys.platform.canonical.CanonicalBrowseQueryIntegrationTest" time="0.187"/>
+  <testcase name="invoiceRowsCarryInvoiceColumns()" classname="com.goldys.platform.canonical.CanonicalBrowseQueryIntegrationTest" time="0.168"/>
+  <system-out><![CDATA[2026-12-04T10:05:48.034+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.CanonicalBrowseQueryIntegrationTest]: CanonicalBrowseQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:05:48.064+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.CanonicalBrowseQueryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

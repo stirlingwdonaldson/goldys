@@ -1,0 +1,20 @@
+{
+  "tests": 75,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "files": [
+    {
+      "path": "TEST-com.goldys.platform.connectors.ctb.CtbRevenueParserTest.xml",
+      "sha256": "ed2c52bea5c01f50a47e3da20148c1686ee493810900d5deb629af06768c30c7"
+    },
+    {
+      "path": "TEST-com.goldys.platform.canonical.CtbRevenueCaptureIntegrationTest.xml",
+      "sha256": "f434d5e557e838bb8332e362382acb2b04d927aba438817bdc9d00367ac527bb"
+    },
+    {
+      "path": "TEST-com.goldys.platform.architecture.ArchitectureBoundariesTest.xml",
+      "sha256": "3ea920b552d71a661f83b2efa5881edc7b7b2e10af4c0cdc1a1392453447fee7"
+    }
+  ]
+}

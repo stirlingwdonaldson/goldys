@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.conversational.AssistantCompletionRecoveryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:47:55.866Z" hostname="ai" time="0.47">
+  <properties/>
+  <testcase name="retriesAnUnexecutedPromiseAndPublishesOnlyTheCompletedAnswer()" classname="com.goldys.platform.conversational.AssistantCompletionRecoveryTest" time="0.36"/>
+  <testcase name="doesNotAskPermissionToPerformTheRequestedRead()" classname="com.goldys.platform.conversational.AssistantCompletionRecoveryTest" time="0.015"/>
+  <testcase name="genuineClarificationDoesNotTriggerRecovery()" classname="com.goldys.platform.conversational.AssistantCompletionRecoveryTest" time="0.006"/>
+  <testcase name="toolLimitGetsOneFinalResponseWithNoToolsAndNoAdditionalQueries()" classname="com.goldys.platform.conversational.AssistantCompletionRecoveryTest" time="0.055"/>
+  <testcase name="missingEvidenceOverridesAModelClaimOfKnownZeroButObservedZeroDoesNot()" classname="com.goldys.platform.conversational.AssistantCompletionRecoveryTest" time="0.017"/>
+  <testcase name="repeatedPromisesStopAfterOneRecoveryAndNeverPretendToHaveData()" classname="com.goldys.platform.conversational.AssistantCompletionRecoveryTest" time="0.008"/>
+  <testcase name="deniedToolInvocationDoesNotTriggerRecoveryEvenIfModelPromisesAnotherLookup()" classname="com.goldys.platform.conversational.AssistantCompletionRecoveryTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

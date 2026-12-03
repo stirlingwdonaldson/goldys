@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:46:17.800Z" hostname="ai" time="0.046">
+  <properties/>
+  <testcase name="rejectsTheRealLegacyReport()" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.001"/>
+  <testcase name="[1] rows=2026-10-28,96182,10,11,1,0&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.002"/>
+  <testcase name="[2] rows=2026-10-28,not-site,10,11,1,0&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.001"/>
+  <testcase name="[3] rows=2026-02-30,96181,10,11,1,0&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.001"/>
+  <testcase name="[4] rows=,96181,10,11,1,0&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.001"/>
+  <testcase name="[5] rows=2026-10-28,96181,,11,1,0&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.0"/>
+  <testcase name="[6] rows=2026-10-28,96181,10,12,1,0&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.0"/>
+  <testcase name="[7] rows=2026-10-28,96181,10,11,1,&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.001"/>
+  <testcase name="[8] rows=2026-10-28,96181,NaN,11,1,0&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.0"/>
+  <testcase name="[9] rows=2026-10-28,96181,10000000000,10000000000,0,0&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.001"/>
+  <testcase name="[10] rows=2026-10-28,96181,10.00001,11.00001,1,0&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.0"/>
+  <testcase name="[11] rows=2026-10-28,96181,10,11,1,0,extra&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.0"/>
+  <testcase name="[12] rows=2026-10-28,96181,10,11,1&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.0"/>
+  <testcase name="[13] rows=2026-10-28,96181,10,11,1,0&#10;2026-10-28,96181,10,11,1,0&#10;" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.0"/>
+  <testcase name="everyDayMatchesTheIndependentSalesFeedNetTaxAndGross()" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.03"/>
+  <testcase name="supportsSignedZeroAndUnformattedValuesWithoutInventingEmptyDays()" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.0"/>
+  <testcase name="rejectsHeaderErrorsMalformedCsvAndInvalidUtf8()" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.001"/>
+  <testcase name="parsesSevenRealClosedDatesAndPreservesSeparateAdjustment()" classname="com.goldys.platform.connectors.lightspeed.LightspeedInsightsCsvParserTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

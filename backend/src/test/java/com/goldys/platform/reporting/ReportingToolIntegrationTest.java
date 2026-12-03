@@ -34,7 +34,8 @@ class ReportingToolIntegrationTest {
 
   @BeforeEach
   void clean() {
-    jdbc.update("truncate table canonical_daily_sales, daily_sales_override, resolution_rule");
+    jdbc.update(
+        "truncate table canonical_daily_sales, daily_sales_override, resolution_rule cascade");
   }
 
   @Test

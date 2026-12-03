@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:46:51.975Z" hostname="ai" time="0.387">
+  <properties/>
+  <testcase name="recordsEmptyParseWithoutFabricatingCanonicalRows()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest" time="0.277"/>
+  <testcase name="verifiedAdjustmentsAreNotAppliedTwiceAndRefundSignsArePreserved()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest" time="0.007"/>
+  <testcase name="legacyBackfillIsHeldBeforeParsingOrWriting()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest" time="0.001"/>
+  <testcase name="recordsParseFailure()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest" time="0.001"/>
+  <testcase name="persistsRawThenParsesAndCanonicalizes()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest" time="0.002"/>
+  <testcase name="refusesConflictingComponentsBeforeCanonicalWritesButKeepsRecoveryPreview()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest" time="0.002"/>
+  <testcase name="uniqueButMultipliedSaleNumberReportIsHeldAfterRawPersistence()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest" time="0.003"/>
+  <testcase name="identicalTenderJoinsAreCanonicalizedOnlyOnce()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest" time="0.001"/>
+  <testcase name="extractsAttachmentDataBeyondDefaultJacksonStringLimit()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestServiceTest" time="0.092"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

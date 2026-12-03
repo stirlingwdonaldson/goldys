@@ -39,7 +39,8 @@ public class RelationalQueryService {
 
   public QueryResult run(UserRole role, QueryPlan plan) {
     QueryCompiler.CompiledSql compiled = compiler.compile(role, plan);
-    List<List<Object>> rows = executor.execute(compiled.sql(), compiled.params());
+    List<List<Object>> rows =
+        executor.execute(compiled.sql(), compiled.params(), compiled.datasets());
     boolean truncated = rows.size() >= compiled.limit();
     boolean currentFact =
         compiled.datasets().stream()

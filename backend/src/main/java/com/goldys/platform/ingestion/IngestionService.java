@@ -1,8 +1,6 @@
 package com.goldys.platform.ingestion;
 
 import com.goldys.platform.ingestion.port.SourceConnector;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.time.Clock;
@@ -245,8 +243,7 @@ public class IngestionService {
       }
       return rawId;
     } catch (RuntimeException e) {
-      runs.recordFailure(
-          runId, "UNEXPECTED", e.getClass().getName(), stackTraceOf(e), CLOCK.instant());
+      runs.recordException(runId, "UNEXPECTED", e, CLOCK.instant());
       IngestionFailureReporter.reportUnexpected(runId, sourceSystem, e);
       runs.complete(runId, null, CLOCK.instant());
       throw e;
@@ -279,12 +276,6 @@ public class IngestionService {
             reference);
     runs.complete(run.id(), null, CLOCK.instant());
     return raw;
-  }
-
-  private static String stackTraceOf(Throwable t) {
-    StringWriter sw = new StringWriter();
-    t.printStackTrace(new PrintWriter(sw));
-    return sw.toString();
   }
 
   public void recordStage(UUID rawId, IngestionStageKind stage, IngestionStageOutcome outcome) {
@@ -360,27 +351,100 @@ public class IngestionService {
   }
 
   public List<IngestionRunSummary> connectorHealthRuns() {
-    Map<String, IngestionRunSummary> current = new LinkedHashMap<>();
-    latestRunPerConnector().forEach(r -> current.put(r.connectorName(), r));
-    Map<String, IngestionRunSummary> held = new LinkedHashMap<>();
-    outstandingSftpRuns().forEach(r -> held.putIfAbsent(r.connectorName(), r));
+    Map<ConnectorKey, IngestionRunSummary> current = new LinkedHashMap<>();
+    latestRunPerConnector()
+        .forEach(r -> current.put(new ConnectorKey(r.sourceSystem(), r.connectorName()), r));
+    Map<ConnectorKey, IngestionRunSummary> latestAttempts = Map.copyOf(current);
+    Map<ConnectorKey, IngestionRunSummary> held = new LinkedHashMap<>();
+    outstandingSftpRuns()
+        .forEach(r -> held.putIfAbsent(new ConnectorKey(r.sourceSystem(), r.connectorName()), r));
     held.forEach(
-        (name, failure) -> {
-          IngestionRunSummary latest = current.get(name);
+        (key, failure) -> {
+          IngestionRunSummary latest = current.get(key);
           current.put(
-              name,
-              latest != null && latest.status().equals("RUNNING")
-                  ? new IngestionRunSummary(
-                      latest.sourceSystem(),
-                      name,
-                      "RUNNING",
-                      latest.startedAt(),
-                      failure.failureSummary(),
-                      failure.failure())
-                  : failure);
+              key,
+              new IngestionRunSummary(
+                  failure.sourceSystem(),
+                  failure.connectorName(),
+                  latest != null && latest.status().equals("RUNNING")
+                      ? "RUNNING"
+                      : failure.status(),
+                  latest != null ? latest.startedAt() : failure.startedAt(),
+                  failure.failureSummary(),
+                  failure.failure()));
         });
+    for (var evidence : runRepository.unresolvedNonSftpFailures()) {
+      var key = new ConnectorKey(evidence.getSourceSystem(), evidence.getConnectorName());
+      var latest = latestAttempts.get(key);
+      String attempt = latest == null ? "UNKNOWN" : latest.status();
+      String message =
+          evidence.getUnresolvedRunCount()
+              + " retained unresolved run(s); oldest run "
+              + evidence.getOldestRunId()
+              + ". Latest attempt status: "
+              + attempt
+              + ". Affected scope is unverified; retained failure is not proof of missing money. Review retained run evidence; later success does not resolve it.";
+      current.put(
+          key,
+          new IngestionRunSummary(
+              evidence.getSourceSystem(),
+              evidence.getConnectorName(),
+              "PARTIAL",
+              latest == null ? evidence.getOldestFailureAt() : latest.startedAt(),
+              evidence.getUnresolvedFailureCount() + " failure(s) recorded",
+              new FailureDetail(
+                  "UNRESOLVED_INGESTION_FAILURE", message, evidence.getOldestFailureAt(), null)));
+    }
     return List.copyOf(current.values());
   }
+
+  public RetainedFailureEvidence.Page retainedFailureEvidence(
+      String source, String connector, int page) {
+    if (page < 0 || page > 100000)
+      throw new IllegalArgumentException("Failure-evidence page must be between 0 and 100000");
+    if (source != null && !source.matches("[A-Z][A-Z0-9_]{0,63}"))
+      throw new IllegalArgumentException("Invalid source filter");
+    if (connector != null && !connector.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,127}"))
+      throw new IllegalArgumentException("Invalid connector filter");
+    var rows = runRepository.retainedFailureEvidence(source, connector, page * 25);
+    var items =
+        rows.stream()
+            .limit(25)
+            .map(
+                row ->
+                    new RetainedFailureEvidence(
+                        row.getRunId(),
+                        row.getSource(),
+                        row.getConnectorName(),
+                        row.getStatus(),
+                        row.getStartedAt(),
+                        row.getCompletedAt(),
+                        IngestionDiagnostics.historicalType(row.getFailureType()),
+                        row.getFailureAt(),
+                        row.getFailureCount(),
+                        "UNKNOWN",
+                        failureRepository
+                            .findByIngestionRunIdOrderByOccurredAtAsc(row.getRunId())
+                            .stream()
+                            .flatMap(f -> f.failureScopes().stream())
+                            .limit(100)
+                            .map(
+                                scope ->
+                                    new com.goldys.platform.ingestion.port.ConnectorFailureScope(
+                                        scope.scope(),
+                                        IngestionDiagnostics.historicalType(scope.failureType()),
+                                        scope.retainedRawIds()))
+                            .toList(),
+                        failureRepository
+                            .findByIngestionRunIdOrderByOccurredAtAsc(row.getRunId())
+                            .stream()
+                            .mapToLong(f -> f.failureScopes().size())
+                            .sum()))
+            .toList();
+    return new RetainedFailureEvidence.Page(items, rows.size() > 25);
+  }
+
+  private record ConnectorKey(String source, String connector) {}
 
   public boolean deferSftpRetry(String deliveryRef, byte[] bytes) {
     return rawRecords

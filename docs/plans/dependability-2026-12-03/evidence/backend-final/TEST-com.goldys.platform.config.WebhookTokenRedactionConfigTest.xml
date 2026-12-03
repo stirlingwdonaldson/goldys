@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.config.WebhookTokenRedactionConfigTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:18.716Z" hostname="ai" time="0.002">
+  <properties/>
+  <testcase name="scrubTokenLeavesStringWithoutTokenUntouched()" classname="com.goldys.platform.config.WebhookTokenRedactionConfigTest" time="0.0"/>
+  <testcase name="nullQueryStringStaysNull()" classname="com.goldys.platform.config.WebhookTokenRedactionConfigTest" time="0.001"/>
+  <testcase name="leavesUrlWithoutQueryUntouched()" classname="com.goldys.platform.config.WebhookTokenRedactionConfigTest" time="0.0"/>
+  <testcase name="stripsTokenWhenItIsTheOnlyParam()" classname="com.goldys.platform.config.WebhookTokenRedactionConfigTest" time="0.0"/>
+  <testcase name="scrubTokenHandlesBareQueryStringWithoutQuestionMark()" classname="com.goldys.platform.config.WebhookTokenRedactionConfigTest" time="0.001"/>
+  <testcase name="bareQueryStringWithOnlyTokenBecomesEmpty()" classname="com.goldys.platform.config.WebhookTokenRedactionConfigTest" time="0.0"/>
+  <testcase name="stripsTokenFromUrlLeavingOtherParams()" classname="com.goldys.platform.config.WebhookTokenRedactionConfigTest" time="0.0"/>
+  <testcase name="stripsTokenFromBareQueryString()" classname="com.goldys.platform.config.WebhookTokenRedactionConfigTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

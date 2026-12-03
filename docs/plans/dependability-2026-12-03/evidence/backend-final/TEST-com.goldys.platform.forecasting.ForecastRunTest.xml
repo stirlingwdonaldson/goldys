@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.forecasting.ForecastRunTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:07.412Z" hostname="ai" time="0.006">
+  <properties/>
+  <testcase name="forecastDayRoundTripsDateAndQuantiles()" classname="com.goldys.platform.forecasting.ForecastRunTest" time="0.001"/>
+  <testcase name="markRunningTransitionsStatus()" classname="com.goldys.platform.forecasting.ForecastRunTest" time="0.0"/>
+  <testcase name="invalidOutcomeDoesNotPartiallyTransitionRun()" classname="com.goldys.platform.forecasting.ForecastRunTest" time="0.001"/>
+  <testcase name="terminalRunsCannotBeRestartedOrOverwritten()" classname="com.goldys.platform.forecasting.ForecastRunTest" time="0.001"/>
+  <testcase name="markFailedStoresErrorMessage()" classname="com.goldys.platform.forecasting.ForecastRunTest" time="0.0"/>
+  <testcase name="createYieldsQueuedRunWithGivenFields()" classname="com.goldys.platform.forecasting.ForecastRunTest" time="0.001"/>
+  <testcase name="markSucceededStoresSeriesModelVersionAndElapsedMs()" classname="com.goldys.platform.forecasting.ForecastRunTest" time="0.0"/>
+  <testcase name="markSucceededStoresDiagnostics()" classname="com.goldys.platform.forecasting.ForecastRunTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

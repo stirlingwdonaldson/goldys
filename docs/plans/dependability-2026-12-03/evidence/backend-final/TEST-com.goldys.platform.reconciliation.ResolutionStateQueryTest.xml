@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ResolutionStateQueryTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:38.537Z" hostname="ai" time="0.229">
+  <properties/>
+  <testcase name="derivedMetricsHaveNoDirectResolutionState()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.001"/>
+  <testcase name="labourCostMapsResolvedLabourDayRows()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.001"/>
+  <testcase name="salesGrossMapsResolvedDailySalesRows()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.0"/>
+  <testcase name="paymentMetricsMapResolvedPaymentRows()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.001"/>
+  <testcase name="provenanceValuesComeFromThePersistedDailyProjectionIncludingMissing()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.0"/>
+  <testcase name="productSalesAmountMapsResolvedProductSalesRows()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.221"/>
+  <testcase name="inventoryPurchasesMapsResolvedInventoryDayRows()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.001"/>
+  <testcase name="salesBevMapsResolvedProductSalesRows()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.001"/>
+  <testcase name="reservationsBookedCoversMapsResolvedReservationDayRows()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.001"/>
+  <testcase name="salesFoodMapsResolvedProductSalesRows()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.001"/>
+  <testcase name="reservationsCoversMapsResolvedReservationDayRows()" classname="com.goldys.platform.reconciliation.ResolutionStateQueryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

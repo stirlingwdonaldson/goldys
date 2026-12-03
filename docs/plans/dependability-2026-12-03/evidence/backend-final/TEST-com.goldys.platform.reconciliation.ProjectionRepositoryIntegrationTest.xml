@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ProjectionRepositoryIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:19.771Z" hostname="ai" time="0.05">
+  <properties/>
+  <testcase name="exceptionRowsRoundTripByIdClass()" classname="com.goldys.platform.reconciliation.ProjectionRepositoryIntegrationTest" time="0.022"/>
+  <testcase name="resolvedRowsRoundTripAndConflictCountWorks()" classname="com.goldys.platform.reconciliation.ProjectionRepositoryIntegrationTest" time="0.021"/>
+  <system-out><![CDATA[2026-12-03T18:51:19.773+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.ProjectionRepositoryIntegrationTest]: ProjectionRepositoryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:51:19.778+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.ProjectionRepositoryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

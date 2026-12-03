@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.WeeklyReportSalesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:42.621Z" hostname="ai" time="0.004">
+  <properties/>
+  <testcase name="reconcilesSignedAmountsWithoutTaxOrResidualGuessing()" classname="com.goldys.platform.application.WeeklyReportSalesTest" time="0.001"/>
+  <testcase name="missingHeadlineWithholdsResidualWithoutWithholdingObservedProductSales()" classname="com.goldys.platform.application.WeeklyReportSalesTest" time="0.0"/>
+  <testcase name="explicitlyObservedZeroSalesIsZeroButCoverageDenominatorIsUnknown()" classname="com.goldys.platform.application.WeeklyReportSalesTest" time="0.001"/>
+  <testcase name="preservesNinetyFivePercentGateAndVisibleKnownAndUnknownAmounts()" classname="com.goldys.platform.application.WeeklyReportSalesTest" time="0.0"/>
+  <testcase name="missingTaxAndUnresolvedAmountsWithholdEvenApprovedProducts()" classname="com.goldys.platform.application.WeeklyReportSalesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

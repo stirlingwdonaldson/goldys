@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.workspace.WorkspaceEvidenceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:55.632Z" hostname="ai" time="0.006">
+  <properties/>
+  <testcase name="validatesBothModelTextAndBrowserDetails()" classname="com.goldys.platform.workspace.WorkspaceEvidenceTest" time="0.003"/>
+  <testcase name="cannotBorrowEvidenceFromAnotherJobOrTool()" classname="com.goldys.platform.workspace.WorkspaceEvidenceTest" time="0.001"/>
+  <testcase name="bindingSurvivesObjectOrderAndDecimalScaleButNotValueChanges()" classname="com.goldys.platform.workspace.WorkspaceEvidenceTest" time="0.001"/>
+  <testcase name="unchangedLegacyEntriesRemainUnknownButCannotBeRelabelledOrAltered()" classname="com.goldys.platform.workspace.WorkspaceEvidenceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

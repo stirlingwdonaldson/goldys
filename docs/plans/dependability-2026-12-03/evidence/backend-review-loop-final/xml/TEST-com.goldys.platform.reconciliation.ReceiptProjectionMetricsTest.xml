@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ReceiptProjectionMetricsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:13:53.958Z" hostname="ai" time="0.004">
+  <properties/>
+  <testcase name="durableGenerationsDrivePendingAndFailedWithoutInventingInFlight()" classname="com.goldys.platform.reconciliation.ReceiptProjectionMetricsTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

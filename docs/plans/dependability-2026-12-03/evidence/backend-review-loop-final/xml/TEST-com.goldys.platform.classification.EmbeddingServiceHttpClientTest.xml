@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.EmbeddingServiceHttpClientTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:27.692Z" hostname="ai" time="0.132">
+  <properties/>
+  <testcase name="cluster_non_2xx_throws_embedding_exception()" classname="com.goldys.platform.classification.EmbeddingServiceHttpClientTest" time="0.113"/>
+  <testcase name="embed_returns_vectors()" classname="com.goldys.platform.classification.EmbeddingServiceHttpClientTest" time="0.011"/>
+  <testcase name="cluster_maps_null_parent_and_product_index()" classname="com.goldys.platform.classification.EmbeddingServiceHttpClientTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

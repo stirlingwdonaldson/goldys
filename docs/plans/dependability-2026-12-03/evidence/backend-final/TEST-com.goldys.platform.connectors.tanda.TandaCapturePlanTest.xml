@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.tanda.TandaCapturePlanTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:47:01.560Z" hostname="ai" time="0.488">
+  <properties/>
+  <testcase name="aggregateCaptureBudgetHoldsBeforeAccumulatingLargeDecodedPages()" classname="com.goldys.platform.connectors.tanda.TandaCapturePlanTest" time="0.001"/>
+  <testcase name="invalidOrUnboundedScopesFailAndPlansAreImmutable()" classname="com.goldys.platform.connectors.tanda.TandaCapturePlanTest" time="0.003"/>
+  <testcase name="[1] date=2024-02-28" classname="com.goldys.platform.connectors.tanda.TandaCapturePlanTest" time="0.248"/>
+  <testcase name="[2] date=2026-04-04" classname="com.goldys.platform.connectors.tanda.TandaCapturePlanTest" time="0.083"/>
+  <testcase name="[3] date=2026-10-03" classname="com.goldys.platform.connectors.tanda.TandaCapturePlanTest" time="0.075"/>
+  <testcase name="[4] date=2026-12-31" classname="com.goldys.platform.connectors.tanda.TandaCapturePlanTest" time="0.074"/>
+  <testcase name="regularPlanPreservesExistingEndpointOrderFlagsAndFuturePadding()" classname="com.goldys.platform.connectors.tanda.TandaCapturePlanTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -31,7 +31,7 @@ class LightspeedHeadlineSalesIntegrationTest {
 
   @BeforeEach
   void clean() {
-    jdbc.update("truncate canonical_daily_sales,resolved_daily_sales,daily_sales_override");
+    jdbc.update("truncate canonical_daily_sales,resolved_daily_sales,daily_sales_override cascade");
   }
 
   @Test

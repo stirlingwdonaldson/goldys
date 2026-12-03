@@ -12,7 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.HexFormat;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -32,45 +31,20 @@ class InventoryReplayRunnerIntegrationTest {
   @Autowired InventoryObservationQuery observations;
 
   @Test
-  void repeatFullPassesRetainVersionsAndApplyHeaderDateCorrections() throws Exception {
+  void withheldReplayPreservesRawEvidenceAndNeverWritesCanonicalFacts() throws Exception {
     raw(1, "ctb-stocktakes", null, header("2026-10-05"));
     raw(2, "ctb-stocktake-detail", "stocktake:1", detail("5"));
-    raw(3, "ctb-stocktake-detail", "stocktake:1", detail("6"));
-    raw(4, "ctb-wastage-detail", "wastage:7", waste("3"));
-    raw(5, "ctb-wastage-detail", "wastage:7", waste("4"));
-    var runner =
-        new StockWastageCanonicalizationRunner(
-            ledger, new CtbStocktakeParser(), new CtbWastageParser(), headers, counts, waste);
-    runner.run(null);
-    runner.run(null);
-    assertThat(versions("canonical_stock_count")).isEqualTo(2);
-    assertThat(versions("canonical_wastage")).isEqualTo(2);
-    assertThat(versions("inventory_observation_receipt")).isEqualTo(5);
-    raw(6, "ctb-stocktakes", null, header("2026-10-06"));
-    runner.run(null);
-    runner.run(null);
-    assertThat(versions("canonical_stock_count")).isEqualTo(3);
-    assertThat(versions("canonical_wastage")).isEqualTo(2);
-    assertThat(versions("canonical_stocktake")).isEqualTo(2);
-    assertThat(versions("inventory_observation_receipt")).isEqualTo(8);
-    assertThat(
-            observations.observations(
-                LocalDate.parse("2026-10-05"), LocalDate.parse("2026-10-05"), "COUNT", 0, 50))
-        .isEmpty();
-    assertThat(
-            observations.observations(
-                LocalDate.parse("2026-10-06"), LocalDate.parse("2026-10-06"), "COUNT", 0, 50))
-        .singleElement()
-        .satisfies(
-            row -> {
-              assertThat(row.quantity()).isEqualByComparingTo("6");
-              assertThat(row.unit()).isEqualTo("KG");
-            });
-    assertThat(
-            observations.observations(
-                LocalDate.parse("2026-10-05"), LocalDate.parse("2026-10-06"), "WASTE", 0, 50))
-        .singleElement()
-        .satisfies(row -> assertThat(row.quantity()).isEqualByComparingTo("4"));
+    raw(3, "ctb-wastage-detail", "wastage:7", waste("3"));
+    int rawBefore = versions("raw_record");
+    int countsBefore = versions("canonical_stock_count");
+    int wasteBefore = versions("canonical_wastage");
+    for (int i = 0; i < 2; i++)
+      org.assertj.core.api.Assertions.assertThatThrownBy(
+              () -> new StockWastageCanonicalizationRunner().run(null))
+          .hasFieldOrPropertyWithValue("failureType", "INVENTORY_REPLAY_WITHHELD");
+    assertThat(versions("raw_record")).isEqualTo(rawBefore);
+    assertThat(versions("canonical_stock_count")).isEqualTo(countsBefore);
+    assertThat(versions("canonical_wastage")).isEqualTo(wasteBefore);
   }
 
   private int versions(String table) {

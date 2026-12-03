@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.api.ProjectionPendingApiTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:04:54.389Z" hostname="ai" time="0.022">
+  <properties/>
+  <testcase name="pendingProjectionReturnsExplicitRetryableErrorInsteadOfSuccessOrZero()" classname="com.goldys.platform.api.ProjectionPendingApiTest" time="0.022"/>
+  <system-out><![CDATA[2026-12-04T10:04:54.408+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-04T10:04:54.408+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-04T10:04:54.408+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

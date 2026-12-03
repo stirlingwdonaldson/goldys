@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:43.060Z" hostname="ai" time="0.066">
+  <properties/>
+  <testcase name="uncodedModifierRetainsCompletenessWithoutInventingProductIdentity()" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.006"/>
+  <testcase name="[1] field=amount" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.006"/>
+  <testcase name="[2] field=costPerUnit" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.006"/>
+  <testcase name="[3] field=totalFoodCost" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.005"/>
+  <testcase name="[4] field=foodCost" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.005"/>
+  <testcase name="[5] field=discountedAmount" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.004"/>
+  <testcase name="[6] field=taxAmount" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.004"/>
+  <testcase name="[7] field=unitPrice" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.004"/>
+  <testcase name="[8] field=parentStockCode" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.006"/>
+  <testcase name="[9] field=uniqueId" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.005"/>
+  <testcase name="[10] field=quantitySold" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.005"/>
+  <testcase name="[11] field=stockDescription" classname="com.goldys.platform.connectors.ctb.CtbUncodedModifierTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

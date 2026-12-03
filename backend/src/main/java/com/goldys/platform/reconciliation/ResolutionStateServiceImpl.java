@@ -1,14 +1,19 @@
 package com.goldys.platform.reconciliation;
 
+import com.goldys.platform.semantic.ProjectionReadinessQuery;
 import com.goldys.platform.semantic.ResolutionState;
 import com.goldys.platform.semantic.ResolutionStateQuery;
 import com.goldys.platform.semantic.catalog.MetricId;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class ResolutionStateServiceImpl implements ResolutionStateQuery {
+  private final ProjectionReadinessQuery readiness;
   private final ResolvedDailySalesRepository dailySales;
   private final ResolvedProductSalesRepository productSales;
   private final ResolvedReservationDayRepository reservations;
@@ -22,8 +27,10 @@ public class ResolutionStateServiceImpl implements ResolutionStateQuery {
       ResolvedReservationDayRepository reservations,
       ResolvedLabourDayRepository labour,
       ResolvedInventoryDayRepository inventory,
-      ResolvedPaymentDayRepository payments) {
+      ResolvedPaymentDayRepository payments,
+      ProjectionReadinessQuery readiness) {
     this.dailySales = dailySales;
+    this.readiness = readiness;
     this.productSales = productSales;
     this.reservations = reservations;
     this.labour = labour;
@@ -50,6 +57,18 @@ public class ResolutionStateServiceImpl implements ResolutionStateQuery {
 
   @Override
   public List<ResolutionState> states(MetricId metric, LocalDate from, LocalDate to) {
+    switch (metric) {
+      case PAYMENTS_AMOUNT, PAYMENTS_TIP ->
+          readiness.requirePublished(ProjectionReadinessQuery.Kind.PAYMENTS, from, to);
+      case RESERVATIONS_BOOKINGS,
+          RESERVATIONS_EXPECTED_BOOKINGS,
+          RESERVATIONS_ATTENDED,
+          RESERVATIONS_COVERS,
+          RESERVATIONS_BOOKED_COVERS,
+          RESERVATIONS_NO_SHOWS ->
+          readiness.requirePublished(ProjectionReadinessQuery.Kind.RESERVATIONS, from, to);
+      default -> {}
+    }
     return switch (metric) {
       case SALES_GROSS, SALES_NET, SALES_GST ->
           dailySales.findByTradingDateBetweenOrderByTradingDateAsc(from, to).stream()

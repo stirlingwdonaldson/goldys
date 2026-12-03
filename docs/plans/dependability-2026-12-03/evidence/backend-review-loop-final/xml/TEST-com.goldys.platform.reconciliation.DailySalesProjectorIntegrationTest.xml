@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.DailySalesProjectorIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:12:11.976Z" hostname="ai" time="3.258">
+  <properties/>
+  <testcase name="recomputeAllIsIdempotent()" classname="com.goldys.platform.reconciliation.DailySalesProjectorIntegrationTest" time="0.134"/>
+  <testcase name="startupReclassifiesPopulatedHistoryWithoutReplayingCanonicalFacts()" classname="com.goldys.platform.reconciliation.DailySalesProjectorIntegrationTest" time="2.818"/>
+  <testcase name="dailyRuleChangesPreserveProductConflictAndFirstOpenTime()" classname="com.goldys.platform.reconciliation.DailySalesProjectorIntegrationTest" time="0.075"/>
+  <testcase name="conflictingSourcesProduceAnException()" classname="com.goldys.platform.reconciliation.DailySalesProjectorIntegrationTest" time="0.049"/>
+  <testcase name="detectedAtSurvivesRecomputeWhileOpen()" classname="com.goldys.platform.reconciliation.DailySalesProjectorIntegrationTest" time="0.064"/>
+  <testcase name="agreeingSourcesResolveWithNoException()" classname="com.goldys.platform.reconciliation.DailySalesProjectorIntegrationTest" time="0.061"/>
+  <system-out><![CDATA[2026-12-04T10:12:11.978+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.DailySalesProjectorIntegrationTest]: DailySalesProjectorIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:12:12.025+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.DailySalesProjectorIntegrationTest
+2026-12-04T10:12:14.965+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.r.StartupProjectionSeeder          : Resolved projections rebuilt from current canonical facts
+2026-12-04T10:12:14.976+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.r.StartupProjectionSeeder          : Resolved projections rebuilt from current canonical facts
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

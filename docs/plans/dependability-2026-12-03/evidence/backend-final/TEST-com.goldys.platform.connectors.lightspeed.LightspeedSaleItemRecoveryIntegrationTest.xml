@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemRecoveryIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:46:52.363Z" hostname="ai" time="0.266">
+  <properties/>
+  <testcase name="wrongManifestAndWrongDatasetFailBeforeWriting()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemRecoveryIntegrationTest" time="0.031"/>
+  <testcase name="conflictingSourceKeysAreHeldAndNeedAnExplicitManifestBeforeWrites()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemRecoveryIntegrationTest" time="0.04"/>
+  <testcase name="legacyBackfillCannotReplaceNewerFactsOrInsertUnreviewedMissingLines()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemRecoveryIntegrationTest" time="0.049"/>
+  <testcase name="previewDoesNotWriteAndRecoveryPreservesNewerFactsAndIsRepeatable()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemRecoveryIntegrationTest" time="0.107"/>
+  <testcase name="unsafeReportPersistsRawEvidenceAndPartialFailureWithoutCanonicalWrites()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemRecoveryIntegrationTest" time="0.03"/>
+  <system-out><![CDATA[2026-12-03T18:46:52.364+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.lightspeed.LightspeedSaleItemRecoveryIntegrationTest]: LightspeedSaleItemRecoveryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:46:52.369+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.lightspeed.LightspeedSaleItemRecoveryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

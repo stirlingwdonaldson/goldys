@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalReviewServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:36.514Z" hostname="ai" time="0.2">
+  <properties/>
+  <testcase name="record_unchanged_is_noop()" classname="com.goldys.platform.canonical.CanonicalReviewServiceTest" time="0.195"/>
+  <testcase name="record_changed_supersedes_and_inserts()" classname="com.goldys.platform.canonical.CanonicalReviewServiceTest" time="0.001"/>
+  <testcase name="publishes_review_recorded()" classname="com.goldys.platform.canonical.CanonicalReviewServiceTest" time="0.001"/>
+  <testcase name="query_filters_by_reviewed_at()" classname="com.goldys.platform.canonical.CanonicalReviewServiceTest" time="0.001"/>
+  <testcase name="logical_id_is_deterministic()" classname="com.goldys.platform.canonical.CanonicalReviewServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

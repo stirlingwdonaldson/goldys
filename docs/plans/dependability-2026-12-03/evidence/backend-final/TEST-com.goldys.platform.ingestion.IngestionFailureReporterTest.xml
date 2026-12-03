@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.IngestionFailureReporterTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:29.290Z" hostname="ai" time="0.273">
+  <properties/>
+  <testcase name="reportingWithoutAConfiguredSentryIsANoOp()" classname="com.goldys.platform.ingestion.IngestionFailureReporterTest" time="0.002"/>
+  <testcase name="sanitizedEventKeepsFramesButNeverTheOriginalMessageOrCause()" classname="com.goldys.platform.ingestion.IngestionFailureReporterTest" time="0.001"/>
+  <testcase name="classifiedSentryEventNeverIncludesDetailCausesOrSuppressedExceptions()" classname="com.goldys.platform.ingestion.IngestionFailureReporterTest" time="0.27"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

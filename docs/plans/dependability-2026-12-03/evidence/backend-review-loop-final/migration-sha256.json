@@ -1,0 +1,9 @@
+{
+  "backend/src/main/resources/db/migration/V137__ctb_revenue_recovery_attempt.sql": "c0c356a334a7a9c7cdbe5069d4b9a30bd6dc303d2d98df27ffbe47883d5ee7d0",
+  "backend/src/main/resources/db/migration/V136__inventory_parent_publications.sql": "b64c75e9cd9983abeb72be33c7b2cfe98f5750588c05148527869a71afd7ec4a",
+  "backend/src/main/resources/db/migration/V135__ingestion_failure_run_evidence_index.sql": "73232deba7e1ee486823faf953436d26af6bdac541369c96c350b39fda50d97d",
+  "backend/src/main/resources/db/migration/V134__dated_projection_retry.sql": "c0b55c3267b6e8badac7759084db7b17f74ea9a6e4c57583e6089159630da0ca",
+  "backend/src/main/resources/db/migration/V133__retained_weekly_reports.sql": "fcaa9a212f8e070f0f4e7a73d23f308069cdcb1d54415b86a10cf3e87306cf7b",
+  "backend/src/main/resources/db/migration/V131__ctb_revenue_captures.sql": "799344fe37170b240e801f960e6068a848e13f37dab66c02f929399041742909",
+  "backend/src/main/resources/db/migration/V132__receipt_evidence_projection_retry.sql": "16c3adb374015dab258d4785171643ebd9af1ee79033d65cf7555292a3a224a0"
+}

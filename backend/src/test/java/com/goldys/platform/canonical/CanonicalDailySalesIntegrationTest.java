@@ -23,7 +23,7 @@ class CanonicalDailySalesIntegrationTest {
 
   @BeforeEach
   void clean() {
-    jdbc.update("truncate table canonical_daily_sales");
+    jdbc.update("truncate table canonical_daily_sales cascade");
   }
 
   @Test

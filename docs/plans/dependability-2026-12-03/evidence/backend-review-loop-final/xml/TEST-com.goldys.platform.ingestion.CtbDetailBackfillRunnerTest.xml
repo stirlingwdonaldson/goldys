@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.CtbDetailBackfillRunnerTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:46.886Z" hostname="ai" time="0.206">
+  <properties/>
+  <testcase name="runStartsTheConstructedConnector()" classname="com.goldys.platform.ingestion.CtbDetailBackfillRunnerTest" time="0.206"/>
+  <system-out><![CDATA[2026-12-04T10:10:47.092+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.ingestion.CtbDetailBackfillRunner  : Starting one-off CTB detail backfill (connector ctb-detail-backfill)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

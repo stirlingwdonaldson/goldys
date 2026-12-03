@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.opentable.cdp.CdpConnectionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:09:22.253Z" hostname="ai" time="0.058">
+  <properties/>
+  <testcase name="closingFailsPendingCommandsAndRejectsNewOnes()" classname="com.goldys.platform.connectors.opentable.cdp.CdpConnectionTest" time="0.002"/>
+  <testcase name="dispatchesEventsToListenersUntilUnsubscribed()" classname="com.goldys.platform.connectors.opentable.cdp.CdpConnectionTest" time="0.0"/>
+  <testcase name="correlatesResponsesById()" classname="com.goldys.platform.connectors.opentable.cdp.CdpConnectionTest" time="0.001"/>
+  <testcase name="timesOutWhenNoResponse()" classname="com.goldys.platform.connectors.opentable.cdp.CdpConnectionTest" time="0.052"/>
+  <testcase name="protocolErrorBecomesCdpException()" classname="com.goldys.platform.connectors.opentable.cdp.CdpConnectionTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

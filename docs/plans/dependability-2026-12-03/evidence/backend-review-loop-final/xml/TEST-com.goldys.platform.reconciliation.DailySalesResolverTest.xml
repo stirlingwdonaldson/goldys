@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.DailySalesResolverTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:12:15.235Z" hostname="ai" time="0.005">
+  <properties/>
+  <testcase name="priorityRuleResolvesAConflict()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.001"/>
+  <testcase name="classifiesAgreedConflictAndSingle()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.0"/>
+  <testcase name="agreementResolvesToFirstSourceValue()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.0"/>
+  <testcase name="overrideForUnknownSourceDoesNotNpe()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.0"/>
+  <testcase name="toleranceUsesFullRangeAndConfiguredThresholdWithoutChangingOtherConflictRules()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.001"/>
+  <testcase name="roundingToleranceRequiresPriorityAndIsIndependentOfSourceOrder()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.001"/>
+  <testcase name="singleSourceResolvesToThatSource()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.0"/>
+  <testcase name="emptySourcesResolveToNothing()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.0"/>
+  <testcase name="conflictWithNoRuleIsUnresolved()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.0"/>
+  <testcase name="overrideResolvesToThatSource()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.0"/>
+  <testcase name="resolvesGstAndNetAlongsideTotalOnAgreement()" classname="com.goldys.platform.reconciliation.DailySalesResolverTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

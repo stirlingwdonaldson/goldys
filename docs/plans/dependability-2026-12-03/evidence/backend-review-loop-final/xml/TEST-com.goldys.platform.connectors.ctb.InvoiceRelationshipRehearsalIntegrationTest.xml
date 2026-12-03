@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.InvoiceRelationshipRehearsalIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:07:33.570Z" hostname="ai" time="0.436">
+  <properties/>
+  <testcase name="differentSupplierLegacyCandidateHoldsWithoutNumberOnlyReparenting()" classname="com.goldys.platform.connectors.ctb.InvoiceRelationshipRehearsalIntegrationTest" time="0.136"/>
+  <testcase name="structuralRecoveryPreservesEveryFinancialFieldEnrichmentAndPriorObservation()" classname="com.goldys.platform.connectors.ctb.InvoiceRelationshipRehearsalIntegrationTest" time="0.186"/>
+  <testcase name="realFixturePlaceholderIsHeldWhileUnrelatedInvoiceContinuesAndRetryIsIdempotent()" classname="com.goldys.platform.connectors.ctb.InvoiceRelationshipRehearsalIntegrationTest" time="0.107"/>
+  <system-out><![CDATA[2026-12-04T10:07:33.571+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.ctb.InvoiceRelationshipRehearsalIntegrationTest]: InvoiceRelationshipRehearsalIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:07:33.575+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.ctb.InvoiceRelationshipRehearsalIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

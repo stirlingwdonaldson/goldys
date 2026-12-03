@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.conversational.AnswerProviderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:47:55.559Z" hostname="ai" time="0.307">
+  <properties/>
+  <testcase name="recordsResponseModelRatherThanCurrentConfiguration()" classname="com.goldys.platform.conversational.AnswerProviderTest" time="0.307"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

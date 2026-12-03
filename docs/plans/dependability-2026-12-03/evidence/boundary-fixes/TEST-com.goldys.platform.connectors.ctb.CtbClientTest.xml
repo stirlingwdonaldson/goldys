@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbClientTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:40:28.693Z" hostname="ai" time="0.284">
+  <properties/>
+  <testcase name="[1] body={}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.121"/>
+  <testcase name="[2] body={&quot;data&quot;:{}}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.008"/>
+  <testcase name="[3] body={&quot;data&quot;:[]}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.007"/>
+  <testcase name="[4] body={&quot;data&quot;:[],&quot;totalCount&quot;:-1}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.006"/>
+  <testcase name="[5] body={&quot;data&quot;:[],&quot;totalCount&quot;:&quot;0&quot;}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.007"/>
+  <testcase name="[6] body={&quot;data&quot;:[],&quot;totalCount&quot;:2147483648}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.006"/>
+  <testcase name="[7] body={&quot;data&quot;:[],&quot;totalCount&quot;:0}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.01"/>
+  <testcase name="[1] body={}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.008"/>
+  <testcase name="[2] body={&quot;totalCount&quot;:null}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.005"/>
+  <testcase name="[3] body={&quot;totalCount&quot;:&quot;206&quot;}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.005"/>
+  <testcase name="[4] body={&quot;totalCount&quot;:2147483648}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.005"/>
+  <testcase name="permissionDeniedDetectsTheAuthorityHtmlInAJsonEnvelope()" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.0"/>
+  <testcase name="dataEndpointsSucceedOnDataWithoutAnyIsSuccessField()" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.0"/>
+  <testcase name="nonJsonDetailCarriesSafeMetadataWithoutBody()" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.003"/>
+  <testcase name="emptyRequestBodyIsReplacedSoIisDoesNotReturn411()" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.0"/>
+  <testcase name="dataEndpointsUseNestedMessageIsSuccess()" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.001"/>
+  <testcase name="permissionDeniedDetectsABareHtmlDenialPage()" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.0"/>
+  <testcase name="[1] body={}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.009"/>
+  <testcase name="[2] body={&quot;totalCount&quot;:null}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.009"/>
+  <testcase name="[3] body={&quot;totalCount&quot;:&quot;1&quot;}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.007"/>
+  <testcase name="[4] body={&quot;totalCount&quot;:1.5}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.006"/>
+  <testcase name="[5] body={&quot;totalCount&quot;:2147483648}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.005"/>
+  <testcase name="[6] body={&quot;totalCount&quot;:-1}" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.007"/>
+  <testcase name="loginUsesTopLevelIsSuccess()" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.0"/>
+  <testcase name="permissionDeniedIsFalseForNormalBodies()" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.001"/>
+  <testcase name="nonJsonDetailIsBoundedForALargeBody()" classname="com.goldys.platform.connectors.ctb.CtbClientTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

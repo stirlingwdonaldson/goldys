@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:42.813Z" hostname="ai" time="0.246">
+  <properties/>
+  <testcase name="invalidEnglishDatesAreRejectedRatherThanAdjusted()" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.0"/>
+  <testcase name="realHeaderAndLinesAreStoredRawBeforeCanonicalization()" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.22"/>
+  <testcase name="changedTotalStillWithholdsAnOtherwiseIdenticalDelivery()" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.003"/>
+  <testcase name="duplicatesCannotHideAShortDelivery()" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.001"/>
+  <testcase name="truncatedDetailIsRetainedRawButNeverPublishedAsComplete()" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.001"/>
+  <testcase name="[1] changed={&quot;id&quot;:1,&quot;stockDesc&quot;:&quot;Oil&quot;,&quot;qtyCount&quot;:6}" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.002"/>
+  <testcase name="[2] changed={&quot;id&quot;:1,&quot;stockDesc&quot;:&quot;Oil&quot;,&quot;qtyCount&quot;:5,&quot;unmappedField&quot;:true}" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.001"/>
+  <testcase name="[3] changed={&quot;id&quot;:1, &quot;stockDesc&quot;:&quot;Oil&quot;,&quot;qtyCount&quot;:5}" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.001"/>
+  <testcase name="identicalSourceRowsAcrossPagesArePublishedOnceWithFirstPageLineage()" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.006"/>
+  <testcase name="permissionFailureKeepsItsClassification()" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.002"/>
+  <testcase name="identicalRowsWithinOnePageCountTowardsDeliveryButArePublishedOnce()" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.001"/>
+  <testcase name="conflictingCopiesAcrossPagesAreWithheld()" classname="com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -25,6 +25,11 @@ public class CtbRevenueParser {
   }
 
   public List<CtbRevenue> parse(byte[] json) {
+    return parse(json, Integer.MAX_VALUE);
+  }
+
+  public List<CtbRevenue> parse(byte[] json, int maxRows) {
+    if (maxRows < 0) throw new IllegalArgumentException("Negative revenue row limit");
     JsonNode root;
     try {
       root = MAPPER.readTree(json);
@@ -36,6 +41,8 @@ public class CtbRevenueParser {
       throw new ConnectorFetchException(
           "CONNECTOR_SCHEMA_MISMATCH", "CTB revenue data must be an array");
     }
+    if (data.size() > maxRows)
+      throw new IllegalArgumentException("Retained revenue page row limit exceeded");
     List<CtbRevenue> out = new ArrayList<>();
     for (JsonNode n : data) {
       out.add(

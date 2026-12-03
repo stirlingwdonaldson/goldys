@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.ReconciliationApplicationServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:57.287Z" hostname="ai" time="1.085">
+  <properties/>
+  <testcase name="auditCombinesRuleAndOverrideHistoryNewestFirst()" classname="com.goldys.platform.application.ReconciliationApplicationServiceTest" time="0.013"/>
+  <testcase name="overrideProductDelegatesToTheOverrideService()" classname="com.goldys.platform.application.ReconciliationApplicationServiceTest" time="0.001"/>
+  <testcase name="overrideDailyDelegatesToTheOverrideService()" classname="com.goldys.platform.application.ReconciliationApplicationServiceTest" time="0.0"/>
+  <testcase name="auditDeniedThrows()" classname="com.goldys.platform.application.ReconciliationApplicationServiceTest" time="0.001"/>
+  <testcase name="readDeniedThrows()" classname="com.goldys.platform.application.ReconciliationApplicationServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

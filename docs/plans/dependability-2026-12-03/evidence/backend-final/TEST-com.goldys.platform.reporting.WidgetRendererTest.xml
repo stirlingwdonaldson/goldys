@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reporting.WidgetRendererTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:54.788Z" hostname="ai" time="0.006">
+  <properties/>
+  <testcase name="rendersSingleMetricAsTimeSeries()" classname="com.goldys.platform.reporting.WidgetRendererTest" time="0.0"/>
+  <testcase name="rejectsUnsupportedRenderType()" classname="com.goldys.platform.reporting.WidgetRendererTest" time="0.001"/>
+  <testcase name="stockSnapshotsCannotBeAddedByStatOrTablePresentation()" classname="com.goldys.platform.reporting.WidgetRendererTest" time="0.0"/>
+  <testcase name="rankedProductAmountsAndQuantitiesCarryTheirOwnUnits()" classname="com.goldys.platform.reporting.WidgetRendererTest" time="0.0"/>
+  <testcase name="genericRepeatedMetricsUseNeutralRolesEvenWhenFirstOccurrenceIsNotFirst()" classname="com.goldys.platform.reporting.WidgetRendererTest" time="0.001"/>
+  <testcase name="overlappingMetricsAndRepeatedPeriodsRetainDistinctKeysAndValues()" classname="com.goldys.platform.reporting.WidgetRendererTest" time="0.001"/>
+  <testcase name="dimensionIdentitiesRemainStableWhenGroupedResultsAreReordered()" classname="com.goldys.platform.reporting.WidgetRendererTest" time="0.001"/>
+  <testcase name="rendersCompositeAsTableWithOneColumnPerMetric()" classname="com.goldys.platform.reporting.WidgetRendererTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

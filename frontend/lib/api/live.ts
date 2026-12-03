@@ -95,6 +95,16 @@ export const liveApi: Api = {
   ...workspaceLive,
   getWeeklyTargets: week => fetchApi(`/api/reports/weekly/targets?week=${encodeURIComponent(week)}`),
   saveWeeklyTargets: input => fetchApi("/api/reports/weekly/targets", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) }),
+  createWeeklyReportDraft: (from, weeks) => fetchApi("/api/reports/weekly/drafts", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from, weeks }),
+  }),
+  getWeeklyReportDraft: (id, options) => fetchApi(`/api/reports/weekly/drafts/${encodeURIComponent(id)}`, { signal: options?.signal }),
+  getWeeklyReportWorkbook: (kind, id, options) => fetchApi(`/api/reports/weekly/${kind}/${encodeURIComponent(id)}/workbook`, { signal: options?.signal }),
+  issueWeeklyReport: input => fetchApi("/api/reports/weekly/issued", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
+  }),
+  getIssuedWeeklyReport: (id, options) => fetchApi(`/api/reports/weekly/issued/${encodeURIComponent(id)}`, { signal: options?.signal }),
+  listIssuedWeeklyReports: (from, weeks, offset = 0, options) => fetchApi(`/api/reports/weekly/issued?${new URLSearchParams({ from, weeks: String(weeks), offset: String(offset) })}`, { signal: options?.signal }),
   getWeeklyReport: (from, weeks = 4, options) => {
     const query = new URLSearchParams({ weeks: String(weeks) });
     if (from) query.set("from", from);
@@ -136,6 +146,7 @@ export const liveApi: Api = {
     fetchApi<ReconciliationRecord>(`/api/reconciliation/records/${id}`, { signal: options?.signal }),
   getProductRecord: (date: string, product: string, options?: { signal?: AbortSignal }) =>
     fetchApi<ReconciliationRecord>(`/api/reconciliation/products/${date}/${product}`, { signal: options?.signal }),
+  listConnectorFailures: (page, options) => fetchApi(`/api/connectors/failures?page=${page}`, { signal: options?.signal }),
   listConnectorStatuses: (options?: { signal?: AbortSignal }) => fetchApi<ConnectorStatus[]>("/api/connectors", { signal: options?.signal }),
   runConnector: (source: string) =>
     fetchApi<ConnectorStatus>(`/api/connectors/${source}/run`, { method: "POST" }),

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:31.922Z" hostname="ai" time="4.496">
+  <properties/>
+  <testcase name="[1] mode=403" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.042"/>
+  <testcase name="[2] mode=429" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.081"/>
+  <testcase name="[3] mode=503" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.13"/>
+  <testcase name="[4] mode=html" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.032"/>
+  <testcase name="[5] mode=malformed" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.025"/>
+  <testcase name="[6] mode=reviews" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.18"/>
+  <testcase name="[7] mode=items" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.174"/>
+  <testcase name="repeatMetadataOnlyResponsesRemainByteFaithfulInEachRun()" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.354"/>
+  <testcase name="saturatedParentsHaveDurableRawSpecificQualificationsEvenWhenChildrenComplete()" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="3.467"/>
+  <system-out><![CDATA[2026-12-03T18:48:31.923+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest]: OpenTablePullEvidenceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:48:31.927+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest
+2026-12-03T18:48:31.947+11:00  WARN 3486145 --- [goldys-platform] [         task-8] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_AUTH_FAILED
+2026-12-03T18:48:32.032+11:00  WARN 3486145 --- [goldys-platform] [         task-9] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_RATE_LIMITED
+2026-12-03T18:48:32.153+11:00  WARN 3486145 --- [goldys-platform] [         task-2] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_RATE_LIMITED
+2026-12-03T18:48:32.196+11:00  WARN 3486145 --- [goldys-platform] [         task-3] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:48:32.222+11:00  WARN 3486145 --- [goldys-platform] [         task-4] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:48:32.400+11:00  WARN 3486145 --- [goldys-platform] [         task-5] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reviews failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:48:32.578+11:00  WARN 3486145 --- [goldys-platform] [         task-6] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset menu-items failed: CONNECTOR_SCHEMA_MISMATCH
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

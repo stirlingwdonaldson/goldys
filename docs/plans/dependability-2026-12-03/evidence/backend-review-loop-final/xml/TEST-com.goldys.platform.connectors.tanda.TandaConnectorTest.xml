@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.tanda.TandaConnectorTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:09:38.151Z" hostname="ai" time="0.464">
+  <properties/>
+  <testcase name="fullPagesContinueAndLaterFailurePreservesEarlierPages()" classname="com.goldys.platform.connectors.tanda.TandaConnectorTest" time="0.022"/>
+  <testcase name="retainsBytesBeforeRejectingChangedSchema()" classname="com.goldys.platform.connectors.tanda.TandaConnectorTest" time="0.003"/>
+  <testcase name="rejectsReadableByOthersAndSymlinkTokens()" classname="com.goldys.platform.connectors.tanda.TandaConnectorTest" time="0.002"/>
+  <testcase name="missingTokenFailsBeforeNetworkAccess()" classname="com.goldys.platform.connectors.tanda.TandaConnectorTest" time="0.001"/>
+  <testcase name="splitsRostersIntoBoundedWindowsAndValidatesBeforePublishing()" classname="com.goldys.platform.connectors.tanda.TandaConnectorTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

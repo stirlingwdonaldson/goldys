@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.WeeklyReportOutputComparisonTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:24.039Z" hostname="ai" time="0.412">
+  <properties/>
+  <testcase name="[1] scenario=COMPLETE" classname="com.goldys.platform.application.WeeklyReportOutputComparisonTest" time="0.029"/>
+  <testcase name="[2] scenario=MIXED_TWO_WEEKS" classname="com.goldys.platform.application.WeeklyReportOutputComparisonTest" time="0.014"/>
+  <testcase name="[3] scenario=EMPTY" classname="com.goldys.platform.application.WeeklyReportOutputComparisonTest" time="0.01"/>
+  <testcase name="[4] scenario=COST_TAX_WITHDRAWN" classname="com.goldys.platform.application.WeeklyReportOutputComparisonTest" time="0.01"/>
+  <testcase name="[1] instant=2024-04-07T14:30:00Z, expectedCompletedStart=2024-04-01" classname="com.goldys.platform.application.WeeklyReportOutputComparisonTest" time="0.004"/>
+  <testcase name="[2] instant=2024-10-06T13:30:00Z, expectedCompletedStart=2024-09-30" classname="com.goldys.platform.application.WeeklyReportOutputComparisonTest" time="0.003"/>
+  <testcase name="[3] instant=2025-12-31T13:30:00Z, expectedCompletedStart=2025-12-22" classname="com.goldys.platform.application.WeeklyReportOutputComparisonTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

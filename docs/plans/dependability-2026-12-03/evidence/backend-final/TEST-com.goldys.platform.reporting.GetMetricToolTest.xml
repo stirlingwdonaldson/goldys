@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reporting.GetMetricToolTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:52.586Z" hostname="ai" time="0.005">
+  <properties/>
+  <testcase name="defaultsNullDimensionsToEmpty()" classname="com.goldys.platform.reporting.GetMetricToolTest" time="0.0"/>
+  <testcase name="rejectsWrongInputType()" classname="com.goldys.platform.reporting.GetMetricToolTest" time="0.0"/>
+  <testcase name="getMetricRendersAndCarriesProvenanceAndRelated()" classname="com.goldys.platform.reporting.GetMetricToolTest" time="0.001"/>
+  <testcase name="rendersRankedListMetricsAsRankedListWidget()" classname="com.goldys.platform.reporting.GetMetricToolTest" time="0.0"/>
+  <testcase name="rejectsNullMetricAndGrain()" classname="com.goldys.platform.reporting.GetMetricToolTest" time="0.0"/>
+  <testcase name="forwardsCatalogueValidationForUnsupportedDimension()" classname="com.goldys.platform.reporting.GetMetricToolTest" time="0.001"/>
+  <testcase name="rejectsBackwardsDateRange()" classname="com.goldys.platform.reporting.GetMetricToolTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

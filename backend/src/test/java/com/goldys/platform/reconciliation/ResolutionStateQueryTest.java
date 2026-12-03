@@ -38,7 +38,13 @@ class ResolutionStateQueryTest {
     payments = mock(ResolvedPaymentDayRepository.class);
     query =
         new ResolutionStateServiceImpl(
-            dailySales, productSales, reservations, labour, inventory, payments);
+            dailySales,
+            productSales,
+            reservations,
+            labour,
+            inventory,
+            payments,
+            mock(com.goldys.platform.semantic.ProjectionReadinessQuery.class));
   }
 
   @Test

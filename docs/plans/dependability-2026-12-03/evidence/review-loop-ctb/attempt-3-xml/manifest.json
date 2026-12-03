@@ -1,0 +1,66 @@
+[
+  {
+    "file": "TEST-com.goldys.platform.ingestion.UnresolvedConnectorFailuresIntegrationTest.xml",
+    "tests": "8",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-03T22:51:43.501Z"
+  },
+  {
+    "file": "TEST-com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest.xml",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-03T22:51:33.398Z"
+  },
+  {
+    "file": "TEST-com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest.xml",
+    "tests": "13",
+    "failures": "5",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-03T22:51:27.004Z"
+  },
+  {
+    "file": "TEST-com.goldys.platform.connectors.ctb.CtbConnectorTest.xml",
+    "tests": "41",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-03T22:51:24.477Z"
+  },
+  {
+    "file": "TEST-com.goldys.platform.canonical.CtbRevenueCaptureIntegrationTest.xml",
+    "tests": "12",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-03T22:51:03.119Z"
+  },
+  {
+    "file": "TEST-com.goldys.platform.api.ConnectorStatusControllerTest.xml",
+    "tests": "14",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-03T22:50:57.806Z"
+  },
+  {
+    "file": "TEST-com.goldys.platform.application.CtbRevenueCaptureRecoveryApplicationServiceTest.xml",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-03T22:51:02.798Z"
+  },
+  {
+    "file": "TEST-com.goldys.platform.architecture.ArchitectureBoundariesTest.xml",
+    "tests": "49",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-03T22:50:53.113Z"
+  }
+]

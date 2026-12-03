@@ -116,12 +116,23 @@ class RelationalQueryIntegrationTest {
 
   @Test
   void analyticalConnectionCannotReadRawOrWriteResolvedFacts() {
-    assertThat(executor.execute("select current_user", List.of()).getFirst().getFirst())
+    assertThat(
+            executor
+                .execute("select current_user", List.of(), java.util.Set.of())
+                .getFirst()
+                .getFirst())
         .isEqualTo("goldys_ro");
     assertThatThrownBy(
-            () -> executor.execute("select payload_bytes from raw_record limit 1", List.of()))
+            () ->
+                executor.execute(
+                    "select payload_bytes from raw_record limit 1", List.of(), java.util.Set.of()))
         .isInstanceOf(org.springframework.dao.DataAccessException.class);
-    assertThatThrownBy(() -> executor.execute("delete from resolved_daily_sales", List.of()))
+    assertThatThrownBy(
+            () ->
+                executor.execute(
+                    "delete from resolved_daily_sales",
+                    List.of(),
+                    java.util.Set.of("resolved_daily_sales")))
         .isInstanceOf(org.springframework.dao.DataAccessException.class);
     assertThat(jdbc.queryForObject("select count(*) from resolved_daily_sales", Integer.class))
         .isEqualTo(3);

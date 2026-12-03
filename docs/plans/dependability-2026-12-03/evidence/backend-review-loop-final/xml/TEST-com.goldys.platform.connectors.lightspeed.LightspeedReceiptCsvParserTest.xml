@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedReceiptCsvParserTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:08:40.012Z" hostname="ai" time="1.265">
+  <properties/>
+  <testcase name="acceptsQuotedMultilineOriginalExtraColumnsAndPreservesLocalTimeAndBlankNumbers()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptCsvParserTest" time="0.001"/>
+  <testcase name="realSevenDayExportsHaveFullObservedMappingCoverageAndStableTransactionFacts()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptCsvParserTest" time="1.261"/>
+  <testcase name="rejectsWrongSiteDateConflictingTransactionsAndMerchandiseColumns()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptCsvParserTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

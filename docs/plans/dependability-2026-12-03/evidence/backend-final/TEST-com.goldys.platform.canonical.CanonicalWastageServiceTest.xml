@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalWastageServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:38.021Z" hostname="ai" time="0.009">
+  <properties/>
+  <testcase name="recordsNewFactAndSetsFields()" classname="com.goldys.platform.canonical.CanonicalWastageServiceTest" time="0.003"/>
+  <testcase name="recordAllRecordsAllFacts()" classname="com.goldys.platform.canonical.CanonicalWastageServiceTest" time="0.002"/>
+  <testcase name="sameFactIsANoop()" classname="com.goldys.platform.canonical.CanonicalWastageServiceTest" time="0.002"/>
+  <testcase name="logicalIdIsDeterministic()" classname="com.goldys.platform.canonical.CanonicalWastageServiceTest" time="0.001"/>
+  <testcase name="supersedesOnChangedFact()" classname="com.goldys.platform.canonical.CanonicalWastageServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

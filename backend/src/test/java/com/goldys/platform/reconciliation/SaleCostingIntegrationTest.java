@@ -151,7 +151,12 @@ class SaleCostingIntegrationTest {
     line("steak", "$28 Steak Frites", BigDecimal.ONE);
     when(recipes.costing()).thenReturn(List.of(recipe(722, "$28 Steak Frites", "8.50", false)));
     var disabled =
-        new ResolvedSaleCostingQuery(jdbc, recipes, new ResolvedReceiptGroupQuery(jdbc), false)
+        new ResolvedSaleCostingQuery(
+                jdbc,
+                new ProjectionReadinessQueryImpl(jdbc),
+                recipes,
+                new ResolvedReceiptGroupQuery(jdbc, new ProjectionReadinessQueryImpl(jdbc)),
+                false)
             .costing("SP-100 1021082623", DAY, DAY);
     assertThat(disabled.recipeCost()).isNull();
     assertThat(disabled.margin()).isNull();

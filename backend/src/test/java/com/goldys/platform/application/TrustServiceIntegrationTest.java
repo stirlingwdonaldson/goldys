@@ -53,7 +53,7 @@ class TrustServiceIntegrationTest {
   void clean() {
     jdbc.update(
         "truncate table canonical_daily_sales, daily_sales_override, resolution_rule, "
-            + "resolved_daily_sales, reconciliation_exception");
+            + "resolved_daily_sales, reconciliation_exception cascade");
   }
 
   @Test

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.IngestionServicesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:31.775Z" hostname="ai" time="0.147">
+  <properties/>
+  <testcase name="arbitraryBytesSurviveAndReceiveADigest()" classname="com.goldys.platform.ingestion.IngestionServicesTest" time="0.011"/>
+  <testcase name="zeroPayloadsWithAFailureCompletesAsFailed()" classname="com.goldys.platform.ingestion.IngestionServicesTest" time="0.014"/>
+  <testcase name="payloadsWithoutFailuresCompleteAsSuccess()" classname="com.goldys.platform.ingestion.IngestionServicesTest" time="0.015"/>
+  <testcase name="completeIsIdempotent()" classname="com.goldys.platform.ingestion.IngestionServicesTest" time="0.016"/>
+  <testcase name="invalidUtf8RoundTripsByteForByte()" classname="com.goldys.platform.ingestion.IngestionServicesTest" time="0.01"/>
+  <testcase name="noPayloadsAndNoFailuresCompleteAsNoNewData()" classname="com.goldys.platform.ingestion.IngestionServicesTest" time="0.01"/>
+  <testcase name="digestMatchesThePublishedSha256Vector()" classname="com.goldys.platform.ingestion.IngestionServicesTest" time="0.009"/>
+  <testcase name="payloadsCannotBeAddedToACompletedRun()" classname="com.goldys.platform.ingestion.IngestionServicesTest" time="0.009"/>
+  <testcase name="payloadsPlusAFailureCompleteAsPartial()" classname="com.goldys.platform.ingestion.IngestionServicesTest" time="0.013"/>
+  <testcase name="recoverDanglingRunsMarksInterruptedRunsAndLeavesCompletedRunsAlone()" classname="com.goldys.platform.ingestion.IngestionServicesTest" time="0.03"/>
+  <system-out><![CDATA[2026-12-03T18:48:31.776+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.IngestionServicesTest]: IngestionServicesTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:48:31.781+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.IngestionServicesTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

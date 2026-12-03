@@ -22,7 +22,7 @@ class ReservationProjectorIntegrationTest {
 
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalReservationIngest ingest;
-  @Autowired ReservationProjector projector;
+  @Autowired ReservationProjectionListener projections;
   @Autowired ResolvedReservationDayRepository resolved;
 
   @BeforeEach
@@ -37,7 +37,7 @@ class ReservationProjectorIntegrationTest {
     recordReservation("r1", "2026-09-20T05:00:00Z", 4, "SEATED");
     recordReservation("r2", "2026-09-20T02:00:00Z", 2, "NO_SHOW");
 
-    projector.recompute(LocalDate.of(2026, 9, 20));
+    projections.flushPendingDates();
 
     List<ResolvedReservationDay> rows = rowsFor(LocalDate.of(2026, 9, 20));
     assertThat(rows).hasSize(2);
@@ -60,7 +60,7 @@ class ReservationProjectorIntegrationTest {
     recordReservation("r1", "2026-09-20T05:00:00Z", 4, "SEATED");
     recordReservation("r2", "2026-09-20T06:00:00Z", 2, "UNKNOWN_STATUS");
 
-    projector.recompute(LocalDate.of(2026, 9, 20));
+    projections.flushPendingDates();
 
     ResolvedReservationDay dinner = row(rowsFor(LocalDate.of(2026, 9, 20)), "DINNER");
     assertThat(dinner.bookings()).isEqualTo(2);

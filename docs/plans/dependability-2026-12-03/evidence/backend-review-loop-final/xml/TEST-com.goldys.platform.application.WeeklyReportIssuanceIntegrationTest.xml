@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:38.318Z" hostname="ai" time="3.908">
+  <properties/>
+  <testcase name="historyHasBoundedContinuationInsteadOfHidingOlderIssues()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="1.269"/>
+  <testcase name="sourceFactCorrectionChangesLiveReportAndRetainsOriginalFiguresAndWorkbook()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.422"/>
+  <testcase name="originalAndWorkbookStayExactAcrossTargetChangeAndLinkedCorrection()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.404"/>
+  <testcase name="operandRevocationDeniesEverySnapshotIssueHistoryAndArtifactEntrypoint()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.21"/>
+  <testcase name="newResourceGrantIsRequiredAndWriteRevocationBlocksMutationsOnly()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.15"/>
+  <testcase name="duplicateIssueIsIdempotentAndConflictingCorrectionOrRangeIsRejected()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.65"/>
+  <testcase name="concurrentDistinctDraftsCannotCreateTwoOriginalsForOnePeriod()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.336"/>
+  <testcase name="concurrentDuplicateIssuesReturnOneIssueAndConcurrentCorrectionsHaveOneWinner()" classname="com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest" time="0.457"/>
+  <system-out><![CDATA[2026-12-04T10:05:38.319+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest]: WeeklyReportIssuanceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:05:38.323+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.application.WeeklyReportIssuanceIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

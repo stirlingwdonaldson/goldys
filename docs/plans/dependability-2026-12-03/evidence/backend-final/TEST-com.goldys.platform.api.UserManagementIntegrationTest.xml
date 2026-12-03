@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.api.UserManagementIntegrationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:44.333Z" hostname="ai" time="1.528">
+  <properties/>
+  <testcase name="blankOrUnknownInputsAreValidationErrors()" classname="com.goldys.platform.api.UserManagementIntegrationTest" time="0.254"/>
+  <testcase name="anOwnerListsCreatesRenamesAndDeactivatesAccounts()" classname="com.goldys.platform.api.UserManagementIntegrationTest" time="0.343"/>
+  <testcase name="anAccountWithoutTheUsersGrantIsDenied()" classname="com.goldys.platform.api.UserManagementIntegrationTest" time="0.221"/>
+  <testcase name="anOwnerCannotDeactivateThemselves()" classname="com.goldys.platform.api.UserManagementIntegrationTest" time="0.218"/>
+  <testcase name="anonymousRequestsAreRejected()" classname="com.goldys.platform.api.UserManagementIntegrationTest" time="0.043"/>
+  <testcase name="unknownAccountIsAValidationError()" classname="com.goldys.platform.api.UserManagementIntegrationTest" time="0.217"/>
+  <testcase name="duplicateEmailIsRejectedRegardlessOfCase()" classname="com.goldys.platform.api.UserManagementIntegrationTest" time="0.22"/>
+  <system-out><![CDATA[2026-12-03T18:42:44.334+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.api.UserManagementIntegrationTest]: UserManagementIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:42:44.338+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.api.UserManagementIntegrationTest
+2026-12-03T18:42:44.562+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (83ms)
+2026-12-03T18:42:44.573+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/users -> 400 (9ms)
+2026-12-03T18:42:44.580+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : PATCH /api/users/2e987791-10c0-4e26-86eb-ab0c0e1ccf91 -> 400 (6ms)
+2026-12-03T18:42:44.589+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/users/eb0795b9-9b01-41ba-9150-fbf5d9e3bb0f/password-reset -> 400 (8ms)
+2026-12-03T18:42:44.799+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (81ms)
+2026-12-03T18:42:44.811+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/users -> 200 (11ms)
+2026-12-03T18:42:44.907+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/users -> 201 (94ms)
+2026-12-03T18:42:44.917+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : PATCH /api/users/25569488-59c3-46ae-bce7-ba4c6b22498f -> 200 (8ms)
+2026-12-03T18:42:44.928+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : PATCH /api/users/25569488-59c3-46ae-bce7-ba4c6b22498f -> 200 (9ms)
+2026-12-03T18:42:44.932+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 401 (3ms)
+2026-12-03T18:42:45.144+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (82ms)
+2026-12-03T18:42:45.152+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/users -> 403 (7ms)
+2026-12-03T18:42:45.362+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (74ms)
+2026-12-03T18:42:45.372+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : PATCH /api/users/1db83ee8-3d59-40e8-b9ab-4d61bc80bf8e -> 400 (7ms)
+2026-12-03T18:42:45.414+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/users -> 401 (4ms)
+2026-12-03T18:42:45.624+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (74ms)
+2026-12-03T18:42:45.634+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : PATCH /api/users/8b75bd22-706b-4c60-ae71-e9de1fcaa054 -> 400 (9ms)
+2026-12-03T18:42:45.844+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (77ms)
+2026-12-03T18:42:45.855+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/users -> 400 (9ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

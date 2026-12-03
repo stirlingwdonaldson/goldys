@@ -1,5 +1,6 @@
 package com.goldys.platform.reconciliation;
 
+import com.goldys.platform.semantic.ProjectionReadinessQuery;
 import com.goldys.platform.semantic.RecipeMetricsQuery;
 import com.goldys.platform.semantic.SaleCosting;
 import com.goldys.platform.semantic.SaleCostingQuery;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ResolvedSaleCostingQuery implements SaleCostingQuery {
   private static final int MAX_LINES = 10000;
   private final JdbcTemplate jdbc;
+  private final ProjectionReadinessQuery readiness;
   private final RecipeMetricsQuery recipes;
   private final boolean costsExcludeGst;
   private final com.goldys.platform.semantic.ReceiptGroupQuery groups;
@@ -23,11 +25,13 @@ public class ResolvedSaleCostingQuery implements SaleCostingQuery {
   @org.springframework.beans.factory.annotation.Autowired
   public ResolvedSaleCostingQuery(
       JdbcTemplate jdbc,
+      ProjectionReadinessQuery readiness,
       RecipeMetricsQuery recipes,
       com.goldys.platform.semantic.ReceiptGroupQuery groups,
       @Value("${ctb.recipes.costs-exclude-gst:true}") boolean costsExcludeGst) {
     this.groups = groups;
     this.jdbc = jdbc;
+    this.readiness = readiness;
     this.recipes = recipes;
     this.costsExcludeGst = costsExcludeGst;
   }
@@ -35,6 +39,7 @@ public class ResolvedSaleCostingQuery implements SaleCostingQuery {
   @Override
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public SaleCosting costing(String saleNumber, LocalDate from, LocalDate to) {
+    readiness.requirePublished(ProjectionReadinessQuery.Kind.RECEIPT_EVIDENCE, from, to);
     var links =
         jdbc.query(
             "select * from resolved_sale_recipe_link",

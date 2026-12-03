@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.HybridInvoicePdfExtractorTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:07:06.038Z" hostname="ai" time="0.339">
+  <properties/>
+  <testcase name="dropsAHeaderLabelReturnedAsTheInvoiceNumberAndAnnotationRows()" classname="com.goldys.platform.connectors.ctb.HybridInvoicePdfExtractorTest" time="0.335"/>
+  <testcase name="triesDeterministicTemplatesInOrder()" classname="com.goldys.platform.connectors.ctb.HybridInvoicePdfExtractorTest" time="0.001"/>
+  <testcase name="returnsTheDeterministicResultWhenItMatches()" classname="com.goldys.platform.connectors.ctb.HybridInvoicePdfExtractorTest" time="0.001"/>
+  <testcase name="fallsBackToTheLlmWhenDeterministicReturnsNoLines()" classname="com.goldys.platform.connectors.ctb.HybridInvoicePdfExtractorTest" time="0.001"/>
+  <system-out><![CDATA[2026-12-04T10:07:06.372+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.HybridInvoicePdfExtractor    : No deterministic invoice template matched; LLM fallback took 0 ms
+2026-12-04T10:07:06.377+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.HybridInvoicePdfExtractor    : No deterministic invoice template matched; LLM fallback took 0 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.InvoicePdfLinkBackfillRunnerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:07:22.196Z" hostname="ai" time="0.011">
+  <properties/>
+  <testcase name="aSingleUnreadablePdfDoesNotAbortThePass()" classname="com.goldys.platform.connectors.ctb.InvoicePdfLinkBackfillRunnerTest" time="0.004"/>
+  <testcase name="skipsAnAlreadyLinkedPdfWithoutExtractingOrLinking()" classname="com.goldys.platform.connectors.ctb.InvoicePdfLinkBackfillRunnerTest" time="0.001"/>
+  <testcase name="linksAResolvablePdfBackToItsInvoice()" classname="com.goldys.platform.connectors.ctb.InvoicePdfLinkBackfillRunnerTest" time="0.002"/>
+  <testcase name="countsAnUnknownInvoicePdfWithoutLinking()" classname="com.goldys.platform.connectors.ctb.InvoicePdfLinkBackfillRunnerTest" time="0.001"/>
+  <testcase name="countsAnUnresolvablePdfWithoutLinking()" classname="com.goldys.platform.connectors.ctb.InvoicePdfLinkBackfillRunnerTest" time="0.002"/>
+  <system-out><![CDATA[2026-12-04T10:07:22.200+11:00  WARN 3919208 --- [goldys-platform] [ool-21-thread-1] c.g.p.c.c.InvoicePdfLinkBackfillRunner   : CTB invoice PDF link backfill failed for raw record 46ae9a46-270c-4799-b068-f8cd50b07da3
+
+java.lang.RuntimeException: unparseable
+	at com.goldys.platform.connectors.ctb.InvoicePdfLinkBackfillRunner.lambda$run$0(InvoicePdfLinkBackfillRunner.java:71) ~[main/:na]
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1825) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+
+2026-12-04T10:07:22.200+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.c.InvoicePdfLinkBackfillRunner   : CTB invoice PDF link backfill linked 1 of 2 stored PDFs (0 already linked, 1 unresolved, 2 ms)
+2026-12-04T10:07:22.202+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.c.InvoicePdfLinkBackfillRunner   : CTB invoice PDF link backfill linked 0 of 1 stored PDFs (1 already linked, 0 unresolved, 1 ms)
+2026-12-04T10:07:22.204+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.c.InvoicePdfLinkBackfillRunner   : CTB invoice PDF link backfill linked 1 of 1 stored PDFs (0 already linked, 0 unresolved, 1 ms)
+2026-12-04T10:07:22.205+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.c.InvoicePdfLinkBackfillRunner   : CTB invoice PDF link backfill linked 0 of 1 stored PDFs (0 already linked, 1 unresolved, 1 ms)
+2026-12-04T10:07:22.207+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] c.g.p.c.c.InvoicePdfLinkBackfillRunner   : CTB invoice PDF link backfill linked 0 of 1 stored PDFs (0 already linked, 1 unresolved, 1 ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

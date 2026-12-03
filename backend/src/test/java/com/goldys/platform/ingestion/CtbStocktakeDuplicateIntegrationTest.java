@@ -45,7 +45,7 @@ class CtbStocktakeDuplicateIntegrationTest {
     when(client.searchStocktakes(0, 200)).thenReturn(new CtbClient.CtbPage(header, 1));
     when(client.getStocktakeDetail(parent, 0, 200)).thenReturn(new CtbClient.CtbPage(first, 201));
     when(client.getStocktakeDetail(parent, 200, 200)).thenReturn(new CtbClient.CtbPage(last, 201));
-    var refresh = new CtbStocktakeRefresh(new CtbStocktakeParser(), headers, counts);
+    var refresh = new CtbStocktakeRefresh(new CtbStocktakeParser(), counts);
     SourceConnector connector =
         new SourceConnector() {
           public String sourceSystem() {

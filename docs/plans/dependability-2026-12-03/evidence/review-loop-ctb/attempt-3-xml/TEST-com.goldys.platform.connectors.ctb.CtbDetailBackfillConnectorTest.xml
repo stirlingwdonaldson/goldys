@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" tests="13" skipped="0" failures="5" errors="0" timestamp="2026-12-03T22:51:27.004Z" hostname="ai" time="6.393">
+  <properties/>
+  <testcase name="perIdFailureIsIsolatedAndAggregated()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="1.019"/>
+  <testcase name="oneRawWritePerDetailIdWithCorrectIdentity()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="1.256"/>
+  <testcase name="recipeCostUsesJsonArrayRecipeIds()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.503"/>
+  <testcase name="detailPayloadsCarryTheirParentIdAsSourceRecordRef()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="1.259"/>
+  <testcase name="aFailingHeaderListSkipsItsFanoutButOthersRun()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.257"/>
+  <testcase name="shortHeaderPageCannotSkipAdvertisedPopulationOrStartItsFanout()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.006"/>
+  <testcase name="[1] mode=cap" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.565">
+    <failure message="java.lang.AssertionError: &#10;Expecting exception without cause, but cause was: com.goldys.platform.ingestion.port.ConnectorFetchException: CTB backfill page population changed or is incomplete; raw record 6ac9a9a7-2fcc-4cf2-aa13-34b680cb551e&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.truncated(CtbDetailBackfillConnector.java:197)&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pages(CtbDetailBackfillConnector.java:189)&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pullStocktakeDetail(CtbDetailBackfillConnector.java:143)&#10;&#9;...(149 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting exception without cause, but cause was: com.goldys.platform.ingestion.port.ConnectorFetchException: CTB backfill page population changed or is incomplete; raw record 6ac9a9a7-2fcc-4cf2-aa13-34b680cb551e
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.truncated(CtbDetailBackfillConnector.java:197)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pages(CtbDetailBackfillConnector.java:189)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pullStocktakeDetail(CtbDetailBackfillConnector.java:143)
+	...(149 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest.incompleteDetailsRetainPageAndStillAcquireIndependentWastage(CtbDetailBackfillConnectorTest.java:312)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="[2] mode=empty" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.506">
+    <failure message="java.lang.AssertionError: &#10;Expecting exception without cause, but cause was: com.goldys.platform.ingestion.port.ConnectorFetchException: CTB backfill page population changed or is incomplete; raw record 7047a380-1e05-4cf6-a34e-1172781a0d1a&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.truncated(CtbDetailBackfillConnector.java:197)&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pages(CtbDetailBackfillConnector.java:180)&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pullStocktakeDetail(CtbDetailBackfillConnector.java:143)&#10;&#9;...(149 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting exception without cause, but cause was: com.goldys.platform.ingestion.port.ConnectorFetchException: CTB backfill page population changed or is incomplete; raw record 7047a380-1e05-4cf6-a34e-1172781a0d1a
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.truncated(CtbDetailBackfillConnector.java:197)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pages(CtbDetailBackfillConnector.java:180)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pullStocktakeDetail(CtbDetailBackfillConnector.java:143)
+	...(149 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest.incompleteDetailsRetainPageAndStillAcquireIndependentWastage(CtbDetailBackfillConnectorTest.java:312)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="[3] mode=changed" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.507">
+    <failure message="java.lang.AssertionError: &#10;Expecting exception without cause, but cause was: com.goldys.platform.ingestion.port.ConnectorFetchException: CTB backfill page population changed or is incomplete; raw record 2d9a3484-c35a-41cb-b8aa-e1cb15479610&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.truncated(CtbDetailBackfillConnector.java:197)&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pages(CtbDetailBackfillConnector.java:180)&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pullStocktakeDetail(CtbDetailBackfillConnector.java:143)&#10;&#9;...(149 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting exception without cause, but cause was: com.goldys.platform.ingestion.port.ConnectorFetchException: CTB backfill page population changed or is incomplete; raw record 2d9a3484-c35a-41cb-b8aa-e1cb15479610
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.truncated(CtbDetailBackfillConnector.java:197)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pages(CtbDetailBackfillConnector.java:180)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pullStocktakeDetail(CtbDetailBackfillConnector.java:143)
+	...(149 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest.incompleteDetailsRetainPageAndStillAcquireIndependentWastage(CtbDetailBackfillConnectorTest.java:312)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="stocktakeDetailPagesUntilTotalCount()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.254"/>
+  <testcase name="emptyHeaderListsWriteNothingAndDoNotThrow()" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.001"/>
+  <testcase name="[1] mode=cap" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.24">
+    <failure message="java.lang.AssertionError: &#10;Expecting exception without cause, but cause was: com.goldys.platform.ingestion.port.ConnectorFetchException: CTB backfill page population changed or is incomplete; raw record f43c90ce-3f5d-43dc-8cfd-4546435385de&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.truncated(CtbDetailBackfillConnector.java:197)&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pages(CtbDetailBackfillConnector.java:189)&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.stocktakeIds(CtbDetailBackfillConnector.java:122)&#10;&#9;...(149 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting exception without cause, but cause was: com.goldys.platform.ingestion.port.ConnectorFetchException: CTB backfill page population changed or is incomplete; raw record f43c90ce-3f5d-43dc-8cfd-4546435385de
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.truncated(CtbDetailBackfillConnector.java:197)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pages(CtbDetailBackfillConnector.java:189)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.stocktakeIds(CtbDetailBackfillConnector.java:122)
+	...(149 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest.headerCapOrRepeatedPageCannotStartIncompleteFanout(CtbDetailBackfillConnectorTest.java:356)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="[2] mode=repeat" classname="com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest" time="0.006">
+    <failure message="java.lang.AssertionError: &#10;Expecting exception without cause, but cause was: com.goldys.platform.ingestion.port.ConnectorFetchException: CTB backfill page population changed or is incomplete; raw record 25cad5da-1815-4b4a-b26f-139aec02b7cb&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.truncated(CtbDetailBackfillConnector.java:197)&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pages(CtbDetailBackfillConnector.java:185)&#10;&#9;at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.stocktakeIds(CtbDetailBackfillConnector.java:122)&#10;&#9;...(149 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting exception without cause, but cause was: com.goldys.platform.ingestion.port.ConnectorFetchException: CTB backfill page population changed or is incomplete; raw record 25cad5da-1815-4b4a-b26f-139aec02b7cb
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.truncated(CtbDetailBackfillConnector.java:197)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.pages(CtbDetailBackfillConnector.java:185)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnector.stocktakeIds(CtbDetailBackfillConnector.java:122)
+	...(149 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.connectors.ctb.CtbDetailBackfillConnectorTest.headerCapOrRepeatedPageCannotStartIncompleteFanout(CtbDetailBackfillConnectorTest.java:356)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <system-out><![CDATA[2026-12-04T09:51:27.265+11:00  WARN 3907623 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill ctb-wastage-detail#60 failed; inspect the ingestion run diagnostics
+2026-12-04T09:51:27.518+11:00  WARN 3907623 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill ctb-recipe-ingredients#627 failed; inspect the ingestion run diagnostics
+2026-12-04T09:51:31.049+11:00  WARN 3907623 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill recipe-headers failed; inspect the ingestion run diagnostics
+2026-12-04T09:51:31.307+11:00  WARN 3907623 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill stocktake-headers failed; inspect the ingestion run diagnostics
+2026-12-04T09:51:31.363+11:00  WARN 3907623 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill ctb-stocktake-detail#38 failed; inspect the ingestion run diagnostics
+2026-12-04T09:51:31.879+11:00  WARN 3907623 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill ctb-stocktake-detail#38 failed; inspect the ingestion run diagnostics
+2026-12-04T09:51:32.387+11:00  WARN 3907623 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill ctb-stocktake-detail#38 failed; inspect the ingestion run diagnostics
+2026-12-04T09:51:33.386+11:00  WARN 3907623 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill stocktake-headers failed; inspect the ingestion run diagnostics
+2026-12-04T09:51:33.394+11:00  WARN 3907623 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbDetailBackfillConnector   : CTB detail backfill stocktake-headers failed; inspect the ingestion run diagnostics
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

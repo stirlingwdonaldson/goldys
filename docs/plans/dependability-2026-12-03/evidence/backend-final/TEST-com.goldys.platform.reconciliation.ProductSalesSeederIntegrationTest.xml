@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ProductSalesSeederIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:50:57.816Z" hostname="ai" time="0.149">
+  <properties/>
+  <testcase name="seedsProductExceptionsFromExistingCanonicalData()" classname="com.goldys.platform.reconciliation.ProductSalesSeederIntegrationTest" time="0.142"/>
+  <system-out><![CDATA[2026-12-03T18:50:57.817+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.ProductSalesSeederIntegrationTest]: ProductSalesSeederIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:50:57.821+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.ProductSalesSeederIntegrationTest
+2026-12-03T18:50:57.933+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Rebuilding recipe projection
+2026-12-03T18:50:57.944+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.reconciliation.RecipeProjector     : Prepared recipe projection: 0 recipes in 11 ms
+2026-12-03T18:50:57.959+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.r.StartupProjectionSeeder          : Resolved projections rebuilt from current canonical facts
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

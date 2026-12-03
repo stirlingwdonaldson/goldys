@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.ProductCategoryReportingServiceTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:55.480Z" hostname="ai" time="0.488">
+  <properties/>
+  <testcase name="runClassificationRejectsUnknownKind()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.466"/>
+  <testcase name="listRunsRequiresReadThenDelegates()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.005"/>
+  <testcase name="authorizesAndReturnsSales()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.003"/>
+  <testcase name="deniesWithoutPermission()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.003"/>
+  <testcase name="deleteDelegates()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.001"/>
+  <testcase name="applySuggestionsDelegates()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.002"/>
+  <testcase name="addSuggestionDelegates()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.001"/>
+  <testcase name="createRejectsBlankName()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.001"/>
+  <testcase name="deleteSuggestionDelegates()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.001"/>
+  <testcase name="listSuggestionsRequiresReadThenDelegates()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.002"/>
+  <testcase name="runClassificationRequiresWriteThenDelegates()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.001"/>
+  <testcase name="updateSuggestionDelegates()" classname="com.goldys.platform.application.ProductCategoryReportingServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

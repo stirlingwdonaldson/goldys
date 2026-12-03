@@ -1,0 +1,92 @@
+[
+  {
+    "name": "com.goldys.platform.api.WeeklyReportIssuanceApiTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:40:29.030Z",
+    "hostname": "ai",
+    "time": "1.001"
+  },
+  {
+    "name": "com.goldys.platform.architecture.ArchitectureBoundariesTest",
+    "tests": "49",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:40:00.294Z",
+    "hostname": "ai",
+    "time": "4.316"
+  },
+  {
+    "name": "com.goldys.platform.auth.AuthenticationIntegrationTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:40:04.656Z",
+    "hostname": "ai",
+    "time": "21.905"
+  },
+  {
+    "name": "com.goldys.platform.auth.ForcedPasswordChangeIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:40:26.564Z",
+    "hostname": "ai",
+    "time": "1.182"
+  },
+  {
+    "name": "com.goldys.platform.classification.ProductCategoryPermissionBoundaryTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:40:27.747Z",
+    "hostname": "ai",
+    "time": "0.945"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbClientTest",
+    "tests": "26",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:40:28.693Z",
+    "hostname": "ai",
+    "time": "0.284"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbConnectorTest",
+    "tests": "41",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:40:30.032Z",
+    "hostname": "ai",
+    "time": "2.829"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRawCaptureTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:40:28.977Z",
+    "hostname": "ai",
+    "time": "0.053"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:40:32.863Z",
+    "hostname": "ai",
+    "time": "9.426"
+  }
+]

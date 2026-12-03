@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.forecasting.ForecastRunRepositoryIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:10:29.088Z" hostname="ai" time="0.095">
+  <properties/>
+  <testcase name="findAllByOrderByCreatedAtDescOrdersNewestFirst()" classname="com.goldys.platform.forecasting.ForecastRunRepositoryIntegrationTest" time="0.018"/>
+  <testcase name="savesAndReloadsRunWithDiagnosticsAndEnrichedSeries()" classname="com.goldys.platform.forecasting.ForecastRunRepositoryIntegrationTest" time="0.014"/>
+  <testcase name="savesAndReloadsRunWithJsonbSeriesAndCovariates()" classname="com.goldys.platform.forecasting.ForecastRunRepositoryIntegrationTest" time="0.01"/>
+  <testcase name="findByStatusFindsOnlyMatchingRows()" classname="com.goldys.platform.forecasting.ForecastRunRepositoryIntegrationTest" time="0.014"/>
+  <testcase name="exactInputSnapshotRoundTripsWithNullGapsAndQualifications()" classname="com.goldys.platform.forecasting.ForecastRunRepositoryIntegrationTest" time="0.017"/>
+  <system-out><![CDATA[2026-12-04T10:10:29.089+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.forecasting.ForecastRunRepositoryIntegrationTest]: ForecastRunRepositoryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:10:29.107+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.forecasting.ForecastRunRepositoryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -28,14 +28,15 @@ class IngestionFailureDetailTest {
   @Test
   void latestRunPerSourceCarriesTheLatestFailureDetail() {
     UUID runId = runs.start("CTB", "ctb-revenue", null, Instant.now());
-    runs.recordFailure(runId, "AUTH_FAILED", "OAuth token rejected", null, Instant.now());
+    runs.recordFailure(
+        runId, "AUTH_FAILED", "arbitrary-secret payload=private", null, Instant.now());
     runs.complete(runId, null, Instant.now());
 
     IngestionRunSummary summary = ingestion.latestRunPerSource().get(0);
 
     assertThat(summary.failure()).isNotNull();
     assertThat(summary.failure().type()).isEqualTo("AUTH_FAILED");
-    assertThat(summary.failure().message()).isEqualTo("OAuth token rejected");
+    assertThat(summary.failure().message()).isEqualTo(IngestionDiagnostics.detail("AUTH_FAILED"));
     assertThat(summary.failure().at()).isNotNull();
   }
 

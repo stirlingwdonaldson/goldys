@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.auth.AuthenticationIntegrationTest" tests="6" skipped="0" failures="1" errors="0" timestamp="2026-12-03T07:30:19.114Z" hostname="ai" time="1.046">
+  <properties/>
+  <testcase name="loginThenLogoutWithCsrfCookie()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.213">
+    <failure message="java.lang.AssertionError: &#10;Expecting actual not to be null" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting actual not to be null
+	at com.goldys.platform.auth.AuthenticationIntegrationTest.loginThenLogoutWithCsrfCookie(AuthenticationIntegrationTest.java:118)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="signedOutApiRequestsReturnJsonInsteadOfRedirectingToTheBackend()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.049"/>
+  <testcase name="inactiveAccountCannotLogin()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.126"/>
+  <testcase name="meReportsTheForcedPasswordChangeFlag()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.214"/>
+  <testcase name="freshStaffIsExplicitlyDeniedOnReconciliation()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.215"/>
+  <testcase name="loginAndMeAreCaseInsensitiveAndPersistTheSession()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.222"/>
+  <system-out><![CDATA[2026-12-03T18:30:19.116+11:00  INFO 3468864 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.auth.AuthenticationIntegrationTest]: AuthenticationIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:30:19.120+11:00  INFO 3468864 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.auth.AuthenticationIntegrationTest
+2026-12-03T18:30:19.322+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (77ms)
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/auth/login
+       Parameters = {email=[a@b.com], password=[password123]}
+          Headers = [Content-Type:"application/x-www-form-urlencoded;charset=UTF-8"]
+             Body = null
+    Session Attrs = {org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository.CSRF_TOKEN=org.springframework.security.web.csrf.DefaultCsrfToken@1d5f5cd8, SPRING_SECURITY_CONTEXT=SecurityContextImpl [Authentication=UsernamePasswordAuthenticationToken [Principal=AccountUserDetails[id=2a20e3a1-9c48-4250-9ddb-d538cb9b7958, email=a@b.com, passwordHash=$2a$10$pTB6JhIVDzUG/o5V5u/PVuA34bkOLK0Jm3mvKIYC2B171dMZoENYm, displayName=A B, department=ALL, seniority=STAFF, active=true, mustChangePassword=false], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=127.0.0.1, SessionId=152], Granted Authorities=[]]]}
+
+Handler:
+             Type = null
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [X-Correlation-ID:"6fa1f93a-61e5-43b6-ab33-d0475d42d394", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"SAMEORIGIN"]
+     Content type = application/json
+             Body = {"displayName":"A B","department":"ALL","seniority":"STAFF","mustChangePassword":false}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+2026-12-03T18:30:19.375+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/me -> 401 (2ms)
+2026-12-03T18:30:19.378+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/workspace/jobs -> 401 (2ms)
+2026-12-03T18:30:19.505+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 401 (3ms)
+2026-12-03T18:30:19.712+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (75ms)
+2026-12-03T18:30:19.718+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/me -> 200 (5ms)
+2026-12-03T18:30:19.928+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (75ms)
+2026-12-03T18:30:19.934+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reconciliation/exceptions -> 403 (5ms)
+2026-12-03T18:30:20.153+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (78ms)
+2026-12-03T18:30:20.155+11:00 DEBUG 3468864 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/me -> 200 (1ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.ReportingRealWeekIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:14.939Z" hostname="ai" time="13.713">
+  <properties/>
+  <testcase name="completedWeekAccountsForAllRecordedSalesAndWasteWithoutApprovingHeldIdentities()" classname="com.goldys.platform.application.ReportingRealWeekIntegrationTest" time="13.704"/>
+  <system-out><![CDATA[2026-12-04T10:05:14.942+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.application.ReportingRealWeekIntegrationTest]: ReportingRealWeekIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:05:14.948+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.application.ReportingRealWeekIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

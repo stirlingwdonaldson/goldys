@@ -13,16 +13,19 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/reports/weekly")
 public class WeeklyReportController {
   private final WeeklyReportService reports;
+  private final com.goldys.platform.application.WeeklyReportIssuance issuance;
   private final CurrentUserService currentUser;
   private final com.goldys.platform.application.WeeklyReportTargets targets;
 
   public WeeklyReportController(
       WeeklyReportService reports,
       CurrentUserService currentUser,
-      com.goldys.platform.application.WeeklyReportTargets targets) {
+      com.goldys.platform.application.WeeklyReportTargets targets,
+      com.goldys.platform.application.WeeklyReportIssuance issuance) {
     this.reports = reports;
     this.currentUser = currentUser;
     this.targets = targets;
+    this.issuance = issuance;
   }
 
   @GetMapping("/targets")
@@ -45,5 +48,52 @@ public class WeeklyReportController {
       @RequestParam(defaultValue = "4") int weeks,
       @AuthenticationPrincipal AccountUserDetails user) {
     return reports.report(currentUser.roleOf(user), from, weeks);
+  }
+
+  @PostMapping("/drafts")
+  com.goldys.platform.application.WeeklyReportIssuance.Snapshot prepare(
+      @RequestBody com.goldys.platform.application.WeeklyReportIssuance.DraftRequest request,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return issuance.prepare(currentUser.roleOf(user), user.getUsername(), request);
+  }
+
+  @GetMapping("/drafts/{id}")
+  com.goldys.platform.application.WeeklyReportIssuance.Snapshot draft(
+      @PathVariable java.util.UUID id, @AuthenticationPrincipal AccountUserDetails user) {
+    return issuance.draft(currentUser.roleOf(user), id);
+  }
+
+  @GetMapping("/drafts/{id}/workbook")
+  com.goldys.platform.application.WeeklyReportIssuance.Workbook draftWorkbook(
+      @PathVariable java.util.UUID id, @AuthenticationPrincipal AccountUserDetails user) {
+    return issuance.draftWorkbook(currentUser.roleOf(user), id);
+  }
+
+  @PostMapping("/issued")
+  com.goldys.platform.application.WeeklyReportIssuance.Issued issue(
+      @RequestBody com.goldys.platform.application.WeeklyReportIssuance.IssueRequest request,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return issuance.issue(currentUser.roleOf(user), user.getUsername(), request);
+  }
+
+  @GetMapping("/issued")
+  com.goldys.platform.application.WeeklyReportIssuance.History history(
+      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @RequestParam(defaultValue = "4") int weeks,
+      @RequestParam(defaultValue = "0") int offset,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return issuance.history(currentUser.roleOf(user), from, weeks, offset);
+  }
+
+  @GetMapping("/issued/{id}")
+  com.goldys.platform.application.WeeklyReportIssuance.Issued issued(
+      @PathVariable java.util.UUID id, @AuthenticationPrincipal AccountUserDetails user) {
+    return issuance.issued(currentUser.roleOf(user), id);
+  }
+
+  @GetMapping("/issued/{id}/workbook")
+  com.goldys.platform.application.WeeklyReportIssuance.Workbook issuedWorkbook(
+      @PathVariable java.util.UUID id, @AuthenticationPrincipal AccountUserDetails user) {
+    return issuance.issuedWorkbook(currentUser.roleOf(user), id);
   }
 }

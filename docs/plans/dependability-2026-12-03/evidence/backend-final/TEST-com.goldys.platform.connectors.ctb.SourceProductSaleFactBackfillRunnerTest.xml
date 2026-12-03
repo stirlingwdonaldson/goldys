@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillRunnerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:45:36.943Z" hostname="ai" time="0.007">
+  <properties/>
+  <testcase name="rejectsUnparseableDay()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillRunnerTest" time="0.002"/>
+  <testcase name="replaysDatedRecordsAndRejectsBlankCodeRows()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillRunnerTest" time="0.001"/>
+  <testcase name="skipsRevenuePages()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillRunnerTest" time="0.001"/>
+  <testcase name="recoversDateFromCanonicalProvenanceForUndatedRecords()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillRunnerTest" time="0.001"/>
+  <testcase name="treatsUndatedRecordWithoutCanonicalDateAsAmbiguous()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillRunnerTest" time="0.0"/>
+  <testcase name="treatsUndatedRecordWithMultipleCanonicalDatesAsAmbiguous()" classname="com.goldys.platform.connectors.ctb.SourceProductSaleFactBackfillRunnerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

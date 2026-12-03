@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ResolvedReservationQueryIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:42.384Z" hostname="ai" time="0.102">
+  <properties/>
+  <testcase name="comparePeriodsComputesDelta()" classname="com.goldys.platform.reconciliation.ResolvedReservationQueryIntegrationTest" time="0.023"/>
+  <testcase name="zeroDenominatorsYieldNullOrEmpty()" classname="com.goldys.platform.reconciliation.ResolvedReservationQueryIntegrationTest" time="0.022"/>
+  <testcase name="summaryComputesDerivedRatios()" classname="com.goldys.platform.reconciliation.ResolvedReservationQueryIntegrationTest" time="0.018"/>
+  <testcase name="coversByServicePeriodReturnsOneRowPerPeriod()" classname="com.goldys.platform.reconciliation.ResolvedReservationQueryIntegrationTest" time="0.016"/>
+  <testcase name="dailyCoversSumsAcrossServicePeriods()" classname="com.goldys.platform.reconciliation.ResolvedReservationQueryIntegrationTest" time="0.015"/>
+  <system-out><![CDATA[2026-12-03T18:51:42.385+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.ResolvedReservationQueryIntegrationTest]: ResolvedReservationQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:51:42.389+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.ResolvedReservationQueryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:49:08.678Z" hostname="ai" time="0.352">
+  <properties/>
+  <testcase name="staffIsDeniedForEachDataset()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.021"/>
+  <testcase name="missingMeasureIsNullNotZero()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.018"/>
+  <testcase name="sortingAndPaginationRespectOrderLimitAndOffset()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.019"/>
+  <testcase name="unknownFieldIsRejectedForEachDataset()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.019"/>
+  <testcase name="groupingByMeasureIsRejected()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.015"/>
+  <testcase name="ingredientGroupedCostMatchesIndependentSql()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.02"/>
+  <testcase name="filterCanIsolateUnresolvedFactsByNullMeasure()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.019"/>
+  <testcase name="datasetsAreDiscoverableByOwnerOnlyAndAddNoRelationships()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.037"/>
+  <testcase name="filteringByDimensionReturnsOnlyMatchingRows()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.032"/>
+  <testcase name="reservationGroupedCountsMatchIndependentSql()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.023"/>
+  <testcase name="recipeCostAndUnresolvedNullsMatchIndependentSql()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.031"/>
+  <testcase name="relationshipsAreNotDisclosedToStaff()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.015"/>
+  <testcase name="fieldDiscoveryExposesExpectedFields()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.042"/>
+  <testcase name="inventoryPurchasesMatchIndependentSql()" classname="com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest" time="0.03"/>
+  <system-out><![CDATA[2026-12-03T18:49:08.679+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest]: ResolvedDomainBatchBQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:49:08.683+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.query.ResolvedDomainBatchBQueryIntegrationTest
+2026-12-03T18:49:08.722+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_inventory_day columns=2 rows=1 datasets=[resolved_inventory_day]
+2026-12-03T18:49:08.741+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_recipe columns=2 rows=1 datasets=[resolved_recipe]
+2026-12-03T18:49:08.795+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_recipe_ingredient columns=3 rows=2 datasets=[resolved_recipe_ingredient]
+2026-12-03T18:49:08.815+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_recipe columns=1 rows=1 datasets=[resolved_recipe]
+2026-12-03T18:49:08.882+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_reservation_day columns=2 rows=1 datasets=[resolved_reservation_day]
+2026-12-03T18:49:08.906+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_reservation_day columns=3 rows=2 datasets=[resolved_reservation_day]
+2026-12-03T18:49:08.936+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_recipe columns=1 rows=1 datasets=[resolved_recipe]
+2026-12-03T18:49:09.024+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_inventory_day columns=1 rows=1 datasets=[resolved_inventory_day]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

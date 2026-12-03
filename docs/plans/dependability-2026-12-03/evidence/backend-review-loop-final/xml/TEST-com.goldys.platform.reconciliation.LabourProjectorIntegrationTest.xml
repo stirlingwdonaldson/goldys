@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.LabourProjectorIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:12:47.611Z" hostname="ai" time="29.867">
+  <properties/>
+  <testcase name="rebuildPagesDatesAndAllowsMoreThanFiftyThousandFactsAcrossHistory()" classname="com.goldys.platform.reconciliation.LabourProjectorIntegrationTest" time="26.952"/>
+  <testcase name="sumsHoursAndCostPerDepartment()" classname="com.goldys.platform.reconciliation.LabourProjectorIntegrationTest" time="0.073"/>
+  <testcase name="nullCostPropagatesToNullDayCost()" classname="com.goldys.platform.reconciliation.LabourProjectorIntegrationTest" time="0.057"/>
+  <testcase name="overridesRejectMissingDepartmentAndKeepZeroAcrossRebuild()" classname="com.goldys.platform.reconciliation.LabourProjectorIntegrationTest" time="0.065"/>
+  <testcase name="oversizedSingleDateRollsBackEntireRebuild()" classname="com.goldys.platform.reconciliation.LabourProjectorIntegrationTest" time="2.635"/>
+  <testcase name="independentLegacyMeasuresPreserveMissingHours()" classname="com.goldys.platform.reconciliation.LabourProjectorIntegrationTest" time="0.071"/>
+  <system-out><![CDATA[2026-12-04T10:12:47.612+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.LabourProjectorIntegrationTest]: LabourProjectorIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:12:47.618+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.LabourProjectorIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

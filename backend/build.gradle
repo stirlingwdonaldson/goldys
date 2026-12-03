@@ -50,6 +50,7 @@ dependencies {
 }
 
 tasks.named('test') {
+	systemProperty 'goldys.main.runtime-classpath', sourceSets.main.runtimeClasspath.asPath
 	maxHeapSize = '2g'
 	useJUnitPlatform()
 	systemProperty 'api.version', System.getProperty('api.version', '1.40')

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.auth.UserManagementServiceTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:47.437Z" hostname="ai" time="0.592">
+  <properties/>
+  <testcase name="createRejectsADuplicateEmailRegardlessOfCase()" classname="com.goldys.platform.auth.UserManagementServiceTest" time="0.002"/>
+  <testcase name="deactivationAndResetRevokeLiveSessions()" classname="com.goldys.platform.auth.UserManagementServiceTest" time="0.251"/>
+  <testcase name="updateRefusesSelfDeactivation()" classname="com.goldys.platform.auth.UserManagementServiceTest" time="0.001"/>
+  <testcase name="updateRequiresAtLeastOneField()" classname="com.goldys.platform.auth.UserManagementServiceTest" time="0.001"/>
+  <testcase name="unknownAccountIsAValidationError()" classname="com.goldys.platform.auth.UserManagementServiceTest" time="0.001"/>
+  <testcase name="updateRefusesDeactivatingTheLastActiveOwner()" classname="com.goldys.platform.auth.UserManagementServiceTest" time="0.001"/>
+  <testcase name="listAuthorizesReadAndMarksTheCaller()" classname="com.goldys.platform.auth.UserManagementServiceTest" time="0.001"/>
+  <testcase name="createNormalizesEmailAndCreatesAnOwnerAwaitingPasswordChange()" classname="com.goldys.platform.auth.UserManagementServiceTest" time="0.163"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

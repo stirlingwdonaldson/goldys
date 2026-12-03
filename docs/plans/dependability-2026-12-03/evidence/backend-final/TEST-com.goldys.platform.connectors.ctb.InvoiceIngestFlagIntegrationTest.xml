@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:59.077Z" hostname="ai" time="0.201">
+  <properties/>
+  <testcase name="treatsNullAndNonNullDetailAsDistinct()" classname="com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest" time="0.019"/>
+  <testcase name="resolvedFlagsLeaveTheOpenListButRemainRecorded()" classname="com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest" time="0.022"/>
+  <testcase name="successfulExtractionClearsOnlyTheSameDocumentsExtractionFailures()" classname="com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest" time="0.047"/>
+  <testcase name="doesNotDuplicateAnEquivalentFlag()" classname="com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest" time="0.023"/>
+  <testcase name="persistsAnInvoiceExportIncompleteFlagAndDedupesOnIdentity()" classname="com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest" time="0.019"/>
+  <testcase name="amountBasisHoldPersistsAndIsNotClearedByAnotherObservation()" classname="com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest" time="0.019"/>
+  <testcase name="openPdfOnlyLineFlagsExposeIdentityForReconciliation()" classname="com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest" time="0.022"/>
+  <testcase name="persistsAFlagWithNullableIdentityColumns()" classname="com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest" time="0.019"/>
+  <system-out><![CDATA[2026-12-03T18:44:59.078+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest]: InvoiceIngestFlagIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:44:59.082+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.ctb.InvoiceIngestFlagIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

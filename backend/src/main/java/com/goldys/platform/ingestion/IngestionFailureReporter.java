@@ -11,15 +11,22 @@ final class IngestionFailureReporter {
 
   static void reportClassified(
       UUID runId, String sourceSystem, String failureType, String detail, Throwable source) {
-    report(runId, sourceSystem, failureType, failureType + ": " + detail, source);
+    report(
+        runId,
+        sourceSystem,
+        IngestionDiagnostics.type(failureType),
+        IngestionDiagnostics.detail(failureType),
+        source);
   }
 
   static void reportUnexpected(UUID runId, String sourceSystem, Throwable source) {
-    report(runId, sourceSystem, "UNEXPECTED", source.getClass().getName(), source);
+    report(runId, sourceSystem, "UNEXPECTED", IngestionDiagnostics.detail("UNEXPECTED"), source);
   }
 
   private static void report(
       UUID runId, String sourceSystem, String failureType, String message, Throwable source) {
+    sourceSystem = IngestionDiagnostics.source(sourceSystem);
+    final String safeSource = sourceSystem;
     try {
       SanitizedIngestionFailure event =
           new SanitizedIngestionFailure(
@@ -28,9 +35,9 @@ final class IngestionFailureReporter {
           event,
           scope -> {
             scope.setLevel(SentryLevel.ERROR);
-            scope.setTag("source_system", sourceSystem);
+            scope.setTag("source_system", safeSource);
             scope.setTag("failure_type", failureType);
-            scope.setFingerprint(List.of("ingestion-failure", sourceSystem, failureType));
+            scope.setFingerprint(List.of("ingestion-failure", safeSource, failureType));
             scope.setContexts("ingestion", Map.of("run_id", String.valueOf(runId)));
           });
     } catch (RuntimeException ignored) {

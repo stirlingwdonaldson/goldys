@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:33.589Z" hostname="ai" time="1.761">
+  <properties/>
+  <testcase name="priorObservationThatWouldSilentlySkipAnInsertRollsBackAndRecordsFailure()" classname="com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest" time="0.158"/>
+  <testcase name="refusesIncompletePagesAmbiguousDatesWrongSourcesAndDigests()" classname="com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest" time="0.045"/>
+  <testcase name="historicalProvenanceDatesLegacyRecordsWithoutChangingTotals()" classname="com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest" time="0.069"/>
+  <testcase name="existingOrConcurrentDetailHoldsRecoveryWithoutOverwriting()" classname="com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest" time="0.061"/>
+  <testcase name="previewDoesNotWriteAndApplyPreservesProvenanceAndIsIdempotent()" classname="com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest" time="0.128"/>
+  <testcase name="existingStoragePrecisionIsExplicitAndDoesNotBreakRetryRecognition()" classname="com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest" time="0.092"/>
+  <testcase name="acceptsRealRetainedRowCollisionFixtureAndRejectsPartialVersion()" classname="com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest" time="1.125"/>
+  <testcase name="requiresMaintenanceGrantBeforeAccessingRetainedData()" classname="com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest" time="0.025"/>
+  <system-out><![CDATA[2026-12-03T18:44:33.592+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest]: CtbProductDetailRecoveryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:44:33.638+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.ctb.CtbProductDetailRecoveryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

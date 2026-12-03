@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.ResolvedReviewMetricsQueryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:32.573Z" hostname="ai" time="0.345">
+  <properties/>
+  <testcase name="rating_trend_buckets_average_and_recommend_percent()" classname="com.goldys.platform.classification.ResolvedReviewMetricsQueryTest" time="0.002"/>
+  <testcase name="rating_distribution_counts_predicted_and_given()" classname="com.goldys.platform.classification.ResolvedReviewMetricsQueryTest" time="0.001"/>
+  <testcase name="overview_computes_average_and_split()" classname="com.goldys.platform.classification.ResolvedReviewMetricsQueryTest" time="0.0"/>
+  <testcase name="reviews_filters_by_aspect()" classname="com.goldys.platform.classification.ResolvedReviewMetricsQueryTest" time="0.004"/>
+  <testcase name="aspect_breakdown_rolls_up_sentiment()" classname="com.goldys.platform.classification.ResolvedReviewMetricsQueryTest" time="0.001"/>
+  <testcase name="reviews_populates_sub_ratings()" classname="com.goldys.platform.classification.ResolvedReviewMetricsQueryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

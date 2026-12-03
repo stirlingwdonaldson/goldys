@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbRecipeCostParserTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:07:04.679Z" hostname="ai" time="0.006">
+  <properties/>
+  <testcase name="portionSizeDecimalYieldsParsedValue()" classname="com.goldys.platform.connectors.ctb.CtbRecipeCostParserTest" time="0.001"/>
+  <testcase name="nonJsonThrowsSchemaMismatch()" classname="com.goldys.platform.connectors.ctb.CtbRecipeCostParserTest" time="0.002"/>
+  <testcase name="portionSizeNonNumericYieldsNullValue()" classname="com.goldys.platform.connectors.ctb.CtbRecipeCostParserTest" time="0.001"/>
+  <testcase name="portionSizeNumericYieldsParsedValue()" classname="com.goldys.platform.connectors.ctb.CtbRecipeCostParserTest" time="0.0"/>
+  <testcase name="parsesRecipeCostFields()" classname="com.goldys.platform.connectors.ctb.CtbRecipeCostParserTest" time="0.001"/>
+  <testcase name="stripsNullEscapes()" classname="com.goldys.platform.connectors.ctb.CtbRecipeCostParserTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

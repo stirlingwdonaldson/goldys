@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.DataExplorerQueryImplTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:50:01.801Z" hostname="ai" time="2.886">
+  <properties/>
+  <testcase name="listRawDelegatesToTheRawFacade()" classname="com.goldys.platform.reconciliation.DataExplorerQueryImplTest" time="0.001"/>
+  <testcase name="unknownResolvedDomainThrows()" classname="com.goldys.platform.reconciliation.DataExplorerQueryImplTest" time="0.001"/>
+  <testcase name="canonicalRowsDelegatesToTheFacade()" classname="com.goldys.platform.reconciliation.DataExplorerQueryImplTest" time="0.001"/>
+  <testcase name="resolvedDomainsEnumeratesEight()" classname="com.goldys.platform.reconciliation.DataExplorerQueryImplTest" time="0.002"/>
+  <testcase name="canonicalEntitiesDelegatesToTheFacade()" classname="com.goldys.platform.reconciliation.DataExplorerQueryImplTest" time="0.001"/>
+  <testcase name="resolvedRowsMapsDailySalesToGenericRow()" classname="com.goldys.platform.reconciliation.DataExplorerQueryImplTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

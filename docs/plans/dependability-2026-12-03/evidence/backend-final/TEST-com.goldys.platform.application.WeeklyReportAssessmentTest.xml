@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.WeeklyReportAssessmentTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:21.175Z" hostname="ai" time="0.009">
+  <properties/>
+  <testcase name="unknownMeasuresHaveNoInventedThresholdAndPlaceholdersRemainUnavailable()" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.001"/>
+  <testcase name="inclusiveSalesUsesReportedDecimalDifferenceAndIndependentPercentageAvailability()" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.0"/>
+  <testcase name="comparesSupportedMaximumWithoutRequiringDailyRatioCells()" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.001"/>
+  <testcase name="partialPositiveDifferenceRetainsValuesButCannotGetAFavourableVerdict()" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.001"/>
+  <testcase name="[1] actual=-0.0025" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.001"/>
+  <testcase name="[2] actual=0.0025" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.0"/>
+  <testcase name="[3] actual=0.00250001" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.0"/>
+  <testcase name="[1] problem=missing" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.0"/>
+  <testcase name="[2] problem=future" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.0"/>
+  <testcase name="[3] problem=different-value" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.0"/>
+  <testcase name="checksUnitsAndRequiresTheReportedCurrencyDifference()" classname="com.goldys.platform.application.WeeklyReportAssessmentTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

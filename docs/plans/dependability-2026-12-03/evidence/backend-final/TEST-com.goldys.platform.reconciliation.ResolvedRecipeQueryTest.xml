@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ResolvedRecipeQueryTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:42.379Z" hostname="ai" time="0.005">
+  <properties/>
+  <testcase name="costingNullWhenNoEffectivePrice()" classname="com.goldys.platform.reconciliation.ResolvedRecipeQueryTest" time="0.001"/>
+  <testcase name="costingCarriesYield()" classname="com.goldys.platform.reconciliation.ResolvedRecipeQueryTest" time="0.0"/>
+  <testcase name="costingNullWhenCostPerPortionZero()" classname="com.goldys.platform.reconciliation.ResolvedRecipeQueryTest" time="0.001"/>
+  <testcase name="costingUsesLastSoldPriceWhenNoCurrent()" classname="com.goldys.platform.reconciliation.ResolvedRecipeQueryTest" time="0.0"/>
+  <testcase name="costingNullGpWhenEffectivePriceZero()" classname="com.goldys.platform.reconciliation.ResolvedRecipeQueryTest" time="0.001"/>
+  <testcase name="costingComputesMarginGpCostGap()" classname="com.goldys.platform.reconciliation.ResolvedRecipeQueryTest" time="0.0"/>
+  <testcase name="recipesReturnsResolvedRows()" classname="com.goldys.platform.reconciliation.ResolvedRecipeQueryTest" time="0.001"/>
+  <testcase name="costingNullGpWhenMenuPriceZero()" classname="com.goldys.platform.reconciliation.ResolvedRecipeQueryTest" time="0.0"/>
+  <testcase name="costingNullWhenPriceOrCostNull()" classname="com.goldys.platform.reconciliation.ResolvedRecipeQueryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

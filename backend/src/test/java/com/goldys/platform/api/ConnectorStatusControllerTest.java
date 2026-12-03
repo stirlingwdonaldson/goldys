@@ -42,6 +42,50 @@ class ConnectorStatusControllerTest {
   @MockitoBean CurrentUserService currentUser;
 
   @Test
+  void retainedFailureEvidenceHasBoundedSafeContract() throws Exception {
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+    var item =
+        new com.goldys.platform.ingestion.RetainedFailureEvidence(
+            UUID.randomUUID(),
+            "CTB",
+            "ctb-revenue",
+            "PARTIAL",
+            java.time.Instant.EPOCH,
+            null,
+            "CONNECTOR_SCHEMA_MISMATCH",
+            java.time.Instant.EPOCH,
+            2,
+            "UNKNOWN",
+            java.util.List.of(),
+            0);
+    when(connectors.retainedFailureEvidence(ownerRole(), "CTB", "ctb-revenue", 0))
+        .thenReturn(
+            new com.goldys.platform.ingestion.RetainedFailureEvidence.Page(List.of(item), true));
+    mvc.perform(
+            get("/api/connectors/failures")
+                .param("source", "CTB")
+                .param("connector", "ctb-revenue")
+                .with(authenticated(owner())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.hasMore").value(true))
+        .andExpect(jsonPath("$.items[0].scope").value("UNKNOWN"))
+        .andExpect(jsonPath("$.items[0].failureCount").value(2))
+        .andExpect(jsonPath("$.items[0].message").doesNotExist())
+        .andExpect(jsonPath("$.items[0].stackTrace").doesNotExist());
+  }
+
+  @Test
+  void retainedFailureEvidenceDenialIsExplicit() throws Exception {
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+    doThrow(AccessDeniedException.forResource("connectors"))
+        .when(connectors)
+        .retainedFailureEvidence(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt());
+    mvc.perform(get("/api/connectors/failures").with(authenticated(owner())))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("NOT_PERMITTED"));
+  }
+
+  @Test
   void connectorsListsKnownSourcesMergedWithLatestRun() throws Exception {
     when(currentUser.roleOf(any())).thenReturn(ownerRole());
     when(connectors.connectors(any()))

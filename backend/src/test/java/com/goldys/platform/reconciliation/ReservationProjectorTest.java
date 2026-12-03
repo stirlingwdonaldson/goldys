@@ -23,7 +23,13 @@ class ReservationProjectorTest {
   private final ResolvedReservationDayRepository resolved =
       mock(ResolvedReservationDayRepository.class);
   private final ReservationProjector projector =
-      new ReservationProjector(reservations, overrides, resolved, "Australia/Melbourne", "15:00");
+      new ReservationProjector(
+          reservations,
+          overrides,
+          resolved,
+          "Australia/Melbourne",
+          "15:00",
+          org.mockito.Mockito.mock(ProjectionWriteLock.class));
 
   @Test
   void bookedCoversIsSumOfPartySizeExcludingCancelledAndWalkIns() {

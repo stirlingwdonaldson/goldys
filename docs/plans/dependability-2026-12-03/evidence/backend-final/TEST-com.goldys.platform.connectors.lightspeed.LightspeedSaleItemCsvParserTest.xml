@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" tests="19" skipped="1" failures="0" errors="0" timestamp="2026-12-03T07:46:51.945Z" hostname="ai" time="0.03">
+  <properties/>
+  <testcase name="parsesRowsByHeaderName()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.001"/>
+  <testcase name="verifiedThirteenLinesRetainSourceAmountsAndSeparateSameNameComponents()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.001"/>
+  <testcase name="[1] field=Saleline Payments Sale Number" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.0"/>
+  <testcase name="[2] field=Payment Data Payment Type Code" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.0"/>
+  <testcase name="[3] field=Product Salelines Product ID" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.001"/>
+  <testcase name="measuresRetainedReportCoverage()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="retainsRealAdjustmentsAndTenderJoinEvidence()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.001"/>
+  <testcase name="parsesFractionalQuantity()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.001"/>
+  <testcase name="failsOnMissingRequiredColumn()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.0"/>
+  <testcase name="all657RealHistoricalLinesRetainTenMinuteTiming()" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.015"/>
+  <testcase name="[1] value=24:00" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.001"/>
+  <testcase name="[2] value=2400" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.001"/>
+  <testcase name="[3] value=17:35" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.0"/>
+  <testcase name="[4] value=17:30:01" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.001"/>
+  <testcase name="[5] value=nonsense" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.0"/>
+  <testcase name="[1] value=17:30" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.0"/>
+  <testcase name="[2] value=1730" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.0"/>
+  <testcase name="[3] value=00:00" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.0"/>
+  <testcase name="[4] value=0" classname="com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

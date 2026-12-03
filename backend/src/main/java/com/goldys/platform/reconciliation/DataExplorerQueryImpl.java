@@ -6,6 +6,7 @@ import com.goldys.platform.semantic.DataExplorerQuery;
 import com.goldys.platform.semantic.DataPage;
 import com.goldys.platform.semantic.EntityDescriptor;
 import com.goldys.platform.semantic.GenericRow;
+import com.goldys.platform.semantic.ProjectionReadinessQuery;
 import com.goldys.platform.semantic.RawFilter;
 import com.goldys.platform.semantic.RawRecordDetail;
 import com.goldys.platform.semantic.RawRecordSummary;
@@ -18,6 +19,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DataExplorerQueryImpl implements DataExplorerQuery {
@@ -25,6 +28,7 @@ public class DataExplorerQueryImpl implements DataExplorerQuery {
 
   private static final int MAX_PAGE_SIZE = 200;
 
+  private final ProjectionReadinessQuery readiness;
   private final RawRecordBrowseQuery raw;
   private final CanonicalBrowseQuery canonical;
   private final ResolvedDailySalesRepository dailySales;
@@ -46,8 +50,10 @@ public class DataExplorerQueryImpl implements DataExplorerQuery {
       ResolvedInventoryDayRepository inventory,
       ResolvedPaymentDayRepository payments,
       ResolvedDeletedSaleDayRepository deletedSales,
-      ResolvedSaleItemDayRepository saleItems) {
+      ResolvedSaleItemDayRepository saleItems,
+      ProjectionReadinessQuery readiness) {
     this.raw = raw;
+    this.readiness = readiness;
     this.canonical = canonical;
     this.dailySales = dailySales;
     this.productSales = productSales;
@@ -57,6 +63,18 @@ public class DataExplorerQueryImpl implements DataExplorerQuery {
     this.payments = payments;
     this.deletedSales = deletedSales;
     this.saleItems = saleItems;
+  }
+
+  private void requirePublished(String domain) {
+    ProjectionReadinessQuery.Kind kind =
+        switch (domain) {
+          case "resolved_payment_day" -> ProjectionReadinessQuery.Kind.PAYMENTS;
+          case "resolved_sale_item_day" -> ProjectionReadinessQuery.Kind.SALE_ITEMS;
+          case "resolved_deleted_sale_day" -> ProjectionReadinessQuery.Kind.DELETED_SALES;
+          case "resolved_reservation_day" -> ProjectionReadinessQuery.Kind.RESERVATIONS;
+          default -> null;
+        };
+    if (kind != null) readiness.requirePublished(kind, null, null);
   }
 
   @Override
@@ -93,7 +111,9 @@ public class DataExplorerQueryImpl implements DataExplorerQuery {
   }
 
   @Override
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public DataPage<GenericRow> resolvedRows(String domainId, int page, int size) {
+    requirePublished(domainId);
     int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
     PageRequest pr =
         PageRequest.of(Math.max(page, 0), safeSize, Sort.by(Sort.Direction.DESC, "tradingDate"));
@@ -138,8 +158,10 @@ public class DataExplorerQueryImpl implements DataExplorerQuery {
     };
   }
 
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public DataPage<GenericRow> resolvedRows(
       String domainId, int page, int size, com.goldys.platform.semantic.RecordSort sort) {
+    requirePublished(domainId);
     int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
     PageRequest pr =
         PageRequest.of(Math.max(page, 0), safeSize, Sort.by(Sort.Direction.DESC, "tradingDate"));

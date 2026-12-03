@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:08:41.278Z" hostname="ai" time="31.716">
+  <properties/>
+  <testcase name="realFinancialMappingAndTransactionImportsRemainSeparateAndDetectAmbiguity()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest" time="29.784"/>
+  <testcase name="omissionsPreserveMappingsConflictsAreHeldAndLateTransactionsReevaluateGroups()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest" time="0.606"/>
+  <testcase name="importsDoNotWaitForReadersAndReadersKeepOneProjectionSnapshot()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest" time="0.175"/>
+  <testcase name="mappingWebhookRetainsEnvelopeAndScopesOnlyTheObservedRows()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest" time="0.15"/>
+  <testcase name="conflictingMappingsStaySearchableButNeverProduceTransactionCosting()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest" time="0.231"/>
+  <testcase name="changingTransactionClaimsAreHeldRatherThanSilentlyChoosingTheLatest()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest" time="0.354"/>
+  <testcase name="mappingsNeverCrossSitesAndConflictingDatesAreHeld()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest" time="0.319"/>
+  <testcase name="malformedImportRetainsRawFailureButPublishesNoEvidence()" classname="com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest" time="0.087"/>
+  <system-out><![CDATA[2026-12-04T10:08:41.279+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest]: LightspeedReceiptEvidenceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:08:41.283+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

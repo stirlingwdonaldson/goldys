@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalProductSalesIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:34.959Z" hostname="ai" time="0.312">
+  <properties/>
+  <testcase name="sourceIdentitySurvivesRenameAndRetainsEveryContributingPage()" classname="com.goldys.platform.canonical.CanonicalProductSalesIntegrationTest" time="0.094"/>
+  <testcase name="unchangedRetryDoesNotAppendAVersion()" classname="com.goldys.platform.canonical.CanonicalProductSalesIntegrationTest" time="0.04"/>
+  <testcase name="sameNamesWithDifferentCodesOrSitesRemainSeparateAndLegacyFactsAreNotMutated()" classname="com.goldys.platform.canonical.CanonicalProductSalesIntegrationTest" time="0.054"/>
+  <testcase name="identicalIntermediateReceiptCannotRestoreAnEarlierRevision()" classname="com.goldys.platform.canonical.CanonicalProductSalesIntegrationTest" time="0.077"/>
+  <testcase name="twoSourcesForTheSameProductAndDateShareTheLogicalId()" classname="com.goldys.platform.canonical.CanonicalProductSalesIntegrationTest" time="0.038"/>
+  <system-out><![CDATA[2026-12-03T18:43:34.961+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.CanonicalProductSalesIntegrationTest]: CanonicalProductSalesIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:43:34.965+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.CanonicalProductSalesIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

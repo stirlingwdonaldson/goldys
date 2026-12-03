@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.DeletedSaleListIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:06:07.025Z" hostname="ai" time="0.456">
+  <properties/>
+  <testcase name="ordersTheEntireFilteredDatasetBeforeThreeRowPages()" classname="com.goldys.platform.canonical.DeletedSaleListIntegrationTest" time="0.101"/>
+  <testcase name="dateCorrectionRemovesFormerDateAndMatchesFullRebuild()" classname="com.goldys.platform.canonical.DeletedSaleListIntegrationTest" time="0.297"/>
+  <testcase name="listsCurrentDeletedSalesNewestFirstWithSaleNumberFilter()" classname="com.goldys.platform.canonical.DeletedSaleListIntegrationTest" time="0.05"/>
+  <system-out><![CDATA[2026-12-04T10:06:07.027+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.DeletedSaleListIntegrationTest]: DeletedSaleListIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-04T10:06:07.031+11:00  INFO 3919208 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.DeletedSaleListIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

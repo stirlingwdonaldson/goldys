@@ -158,7 +158,9 @@ class CanonicalStockCount extends BitemporalEntity {
     if (a == null || b == null) {
       return a == b;
     }
-    return a.compareTo(b) == 0;
+    return a.setScale(4, java.math.RoundingMode.HALF_UP)
+            .compareTo(b.setScale(4, java.math.RoundingMode.HALF_UP))
+        == 0;
   }
 
   int stocktakeId() {

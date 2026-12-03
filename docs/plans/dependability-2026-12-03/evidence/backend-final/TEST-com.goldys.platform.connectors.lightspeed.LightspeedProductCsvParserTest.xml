@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedProductCsvParserTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:46:19.090Z" hostname="ai" time="0.002">
+  <properties/>
+  <testcase name="parsesProductRowsAndStripsCurrency()" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductCsvParserTest" time="0.001"/>
+  <testcase name="emptyCsvFailsLoudly()" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductCsvParserTest" time="0.001"/>
+  <testcase name="missingRequiredColumnFailsLoudly()" classname="com.goldys.platform.connectors.lightspeed.LightspeedProductCsvParserTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

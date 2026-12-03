@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.auth.PermissionServiceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:05:46.910Z" hostname="ai" time="0.012">
+  <properties/>
+  <testcase name="roleCodesAreNormalisedAndValidated()" classname="com.goldys.platform.auth.PermissionServiceTest" time="0.001"/>
+  <testcase name="failedAndNestedObservationCannotLeakChecksIntoNextOperation()" classname="com.goldys.platform.auth.PermissionServiceTest" time="0.005"/>
+  <testcase name="observesActualChecksIncludingDeniedDiscoveryWithoutGrantingAccess()" classname="com.goldys.platform.auth.PermissionServiceTest" time="0.001"/>
+  <testcase name="allowedRequestDoesNotThrow()" classname="com.goldys.platform.auth.PermissionServiceTest" time="0.0"/>
+  <testcase name="ownerHasNoHardcodedBypass()" classname="com.goldys.platform.auth.PermissionServiceTest" time="0.001"/>
+  <testcase name="writeIsCheckedSeparatelyFromRead()" classname="com.goldys.platform.auth.PermissionServiceTest" time="0.0"/>
+  <testcase name="concurrentObservationsRemainIsolated()" classname="com.goldys.platform.auth.PermissionServiceTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

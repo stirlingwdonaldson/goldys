@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.IngestionModelTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:30.065Z" hostname="ai" time="0.003">
+  <properties/>
+  <testcase name="successfulRunRecordsCountsAndCompletion()" classname="com.goldys.platform.ingestion.IngestionModelTest" time="0.0"/>
+  <testcase name="runCannotCompleteIntoTheRunningState()" classname="com.goldys.platform.ingestion.IngestionModelTest" time="0.001"/>
+  <testcase name="rawRecordDefensivelyCopiesBytes()" classname="com.goldys.platform.ingestion.IngestionModelTest" time="0.0"/>
+  <testcase name="completedRunCannotCompleteAgain()" classname="com.goldys.platform.ingestion.IngestionModelTest" time="0.001"/>
+  <testcase name="completedRunNoLongerCountsWork()" classname="com.goldys.platform.ingestion.IngestionModelTest" time="0.0"/>
+  <testcase name="rawRecordRequiresALowerCaseSha256Digest()" classname="com.goldys.platform.ingestion.IngestionModelTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

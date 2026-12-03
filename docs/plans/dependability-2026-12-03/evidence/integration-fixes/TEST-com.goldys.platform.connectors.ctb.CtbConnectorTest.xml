@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbConnectorTest" tests="40" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:26:12.747Z" hostname="ai" time="2.296">
+  <properties/>
+  <testcase name="pageCapTruncationIsReportedRatherThanSilent()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="1.383"/>
+  <testcase name="aBadWastageRecordFailsAloneAndTheRunIsPartial()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.044"/>
+  <testcase name="datasetFailureLogsNeverIncludeParserPayloadOrNestedExceptionMessages()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.029"/>
+  <testcase name="[1] mode=empty-positive" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.028"/>
+  <testcase name="[2] mode=short" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.021"/>
+  <testcase name="[3] mode=overfull" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.016"/>
+  <testcase name="[4] mode=changed" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.016"/>
+  <testcase name="[5] mode=cap" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.182"/>
+  <testcase name="capturesBothRealPagesAndRecoversCodedProductsDespiteFreeModifier()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.069"/>
+  <testcase name="saleRecipeLinksAreCanonicalized()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.016"/>
+  <testcase name="multipleDatasetFailuresAreSummarised()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.013"/>
+  <testcase name="saleItemsBackfillsThe90DayWindow()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.013"/>
+  <testcase name="recentWastageDetailIsPulledRawFirstAndCanonicalized()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.017"/>
+  <testcase name="[1] scenario=empty" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.033"/>
+  <testcase name="[2] scenario=short" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.022"/>
+  <testcase name="[3] scenario=changed-total" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.02"/>
+  <testcase name="[4] scenario=repeated" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.028"/>
+  <testcase name="[5] scenario=overlong" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.035"/>
+  <testcase name="[1] scenario=empty" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.017"/>
+  <testcase name="[2] scenario=changed-total" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.014"/>
+  <testcase name="[3] scenario=invalid-total" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.013"/>
+  <testcase name="[4] scenario=parent" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.029"/>
+  <testcase name="[5] scenario=conflict" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.026"/>
+  <testcase name="[6] scenario=shape" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.009"/>
+  <testcase name="onlyTheNewestWastageRecordsAreDetailed()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.011"/>
+  <testcase name="conflictingDayDoesNotBlockLaterDaysAndFailureIncludesItsDate()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.009"/>
+  <testcase name="watermarkFilteringDoesNotChangeDeliveredRevenuePopulationChecks()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.009"/>
+  <testcase name="wastageDetailPagesUntilTotalCount()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.033"/>
+  <testcase name="aFailingDatasetDoesNotAbortTheRest()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.009"/>
+  <testcase name="[1] total=0" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.009"/>
+  <testcase name="[2] total=1" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.008"/>
+  <testcase name="[3] total=201" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.009"/>
+  <testcase name="[1] id=1.5" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.009"/>
+  <testcase name="[2] id=4294967297" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.007"/>
+  <testcase name="inventoryEndpointsArePulledToRawLedgerWithTheirFetcherIdentity()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.007"/>
+  <testcase name="complete206RowReportPublishesOnlyAfterBothPages()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.022"/>
+  <testcase name="permissionDeniedFromClientPropagates()" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.009"/>
+  <testcase name="[1] mode=within-page" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.009"/>
+  <testcase name="[2] mode=across-pages" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.008"/>
+  <testcase name="[3] mode=before-watermark" classname="com.goldys.platform.connectors.ctb.CtbConnectorTest" time="0.008"/>
+  <system-out><![CDATA[2026-12-03T18:26:14.120+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-invoices-ajax failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.159+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage-detail#2 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.183+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset daily-sales failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.210+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset daily-sales failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.241+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset daily-sales failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.259+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset daily-sales failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.277+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset daily-sales failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.457+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset daily-sales failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.506+11:00  INFO 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB sale-items 2026-09-05 retained 1 uncoded free modifiers in raw evidence
+2026-12-03T18:26:14.570+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-recipes failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.571+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-stocks failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.631+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset sale-items:2026-09-05 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.653+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset sale-items:2026-09-05 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.673+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset sale-items:2026-09-05 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.701+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset sale-items:2026-09-05 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.720+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset sale-items:2026-09-05 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.759+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage-detail#9 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.774+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage-detail#9 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.788+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage-detail#9 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.817+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage-detail#9 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.844+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage-detail#9 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.854+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage-detail#9 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.870+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset sale-items:2026-07-25 failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.928+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-recipes failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.967+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:14.976+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-wastage failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:15.015+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset ctb-invoices-ajax failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:15.019+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset daily-sales failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:15.029+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset daily-sales failed; inspect the ingestion run diagnostics
+2026-12-03T18:26:15.037+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbConnector        : CTB dataset daily-sales failed; inspect the ingestion run diagnostics
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

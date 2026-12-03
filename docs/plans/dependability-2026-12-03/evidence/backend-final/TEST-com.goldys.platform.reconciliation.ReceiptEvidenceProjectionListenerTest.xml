@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ReceiptEvidenceProjectionListenerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:19.822Z" hostname="ai" time="0.003">
+  <properties/>
+  <testcase name="unavailableRetryDoesNotFailAlreadyCommittedIngestionOrStopScheduledRetry()" classname="com.goldys.platform.reconciliation.ReceiptEvidenceProjectionListenerTest" time="0.002"/>
+  <testcase name="requestFailurePropagatesSoCanonicalTransactionCannotCommitWithoutDurableRequest()" classname="com.goldys.platform.reconciliation.ReceiptEvidenceProjectionListenerTest" time="0.001"/>
+  <system-out><![CDATA[2026-12-03T18:51:19.824+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .g.p.r.ReceiptEvidenceProjectionListener : Receipt evidence projection retry unavailable (IllegalStateException)
+2026-12-03T18:51:19.824+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] .g.p.r.ReceiptEvidenceProjectionListener : Receipt evidence projection retry unavailable (IllegalStateException)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
