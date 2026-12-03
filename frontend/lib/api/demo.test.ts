@@ -50,6 +50,23 @@ describe("demoApi resolution rules", () => {
     await demoApi.deleteResolutionRule(created.id);
   });
 
+  it("uses daily-only tolerance defaults and clears them when crossing rule domains", async () => {
+    const daily = await demoApi.saveResolutionRule({entityType:"daily_sales", fieldKey:"daily_sales",
+      strategy:"priority", sourcePriority:["CTB", "LIGHTSPEED"]});
+    expect(daily.agreementTolerance).toBe(0.01);
+    const product = await demoApi.saveResolutionRule({id:daily.id, entityType:"product_sales", fieldKey:"*",
+      strategy:"priority", sourcePriority:["CTB", "LIGHTSPEED"]});
+    expect(product.agreementTolerance).toBeNull();
+    const freshProduct = await demoApi.saveResolutionRule({entityType:"product_sales", fieldKey:"*",
+      strategy:"priority", sourcePriority:["LIGHTSPEED", "CTB"]});
+    expect(freshProduct.agreementTolerance).toBeNull();
+    const backToDaily = await demoApi.saveResolutionRule({id:product.id, entityType:"daily_sales", fieldKey:"daily_sales",
+      strategy:"priority", sourcePriority:["CTB", "LIGHTSPEED"]});
+    expect(backToDaily.agreementTolerance).toBe(0.01);
+    await demoApi.deleteResolutionRule(daily.id);
+    await demoApi.deleteResolutionRule(freshProduct.id);
+  });
+
   it("applies a changed entity type, field key, and source priority when editing a rule", async () => {
     await demoApi.saveResolutionRule({
       id: "rule-2",

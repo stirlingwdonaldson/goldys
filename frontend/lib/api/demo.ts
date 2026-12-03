@@ -1488,7 +1488,9 @@ export const demoApi: Api = {
         strategy: input.strategy,
         sourcePriority: input.sourcePriority,
         customLogic: input.customLogic,
-        agreementTolerance: input.agreementTolerance ?? existing.agreementTolerance ?? 0.01,
+        agreementTolerance: input.entityType === "daily_sales"
+          ? input.agreementTolerance ?? (existing.entityType === "daily_sales" ? existing.agreementTolerance : undefined) ?? 0.01
+          : null,
         updatedAt: now,
       });
       ruleAudit = [
@@ -1525,7 +1527,7 @@ export const demoApi: Api = {
       strategy: input.strategy,
       sourcePriority: input.sourcePriority,
       customLogic: input.customLogic,
-      agreementTolerance: input.agreementTolerance ?? 0.01,
+      agreementTolerance: input.entityType === "daily_sales" ? input.agreementTolerance ?? 0.01 : null,
       updatedAt: now,
       updatedBy: "You",
     };

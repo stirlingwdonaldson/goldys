@@ -96,7 +96,8 @@ export function RuleEditor({
       fieldKey,
       strategy,
       sourcePriority: strategy === "priority" ? priority : undefined,
-      agreementTolerance: initial?.agreementTolerance,
+      agreementTolerance: entityType === "daily_sales" && initial?.entityType === "daily_sales"
+        ? initial.agreementTolerance : undefined,
       customLogic: strategy === "custom" ? customLogic : undefined,
     }); }
     catch (error) { setSaveError(error instanceof Error ? error.message : "Couldn't save the rule."); }
