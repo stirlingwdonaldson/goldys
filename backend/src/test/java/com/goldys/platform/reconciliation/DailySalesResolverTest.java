@@ -19,7 +19,7 @@ class DailySalesResolverTest {
     assertThat(classify(List.of(st("LIGHTSPEED", "10.00"), st("CTB", "10.00"))))
         .isEqualTo("agreed");
     assertThat(classify(List.of(st("LIGHTSPEED", "10.00"), st("CTB", "10.005"))))
-        .isEqualTo("agreed");
+        .isEqualTo("tolerated");
     assertThat(classify(List.of(st("LIGHTSPEED", "10.00"), st("CTB", "12.00"))))
         .isEqualTo("conflict");
     assertThat(classify(List.of(st("LIGHTSPEED", "10.00")))).isEqualTo("single");
@@ -142,6 +142,91 @@ class DailySalesResolverTest {
         DailySalesResolver.resolve(
             List.of(st("CTB", "20990.83")), Optional.of("LIGHTSPEED"), Optional.empty());
     assertThat(r).isEmpty();
+  }
+
+  @Test
+  void roundingToleranceRequiresPriorityAndIsIndependentOfSourceOrder() {
+    var sources = List.of(st("LIGHTSPEED", "100.00"), st("CTB", "100.01"));
+    var held =
+        DailySalesResolver.resolve(sources, Optional.empty(), Optional.empty()).orElseThrow();
+    assertThat(held.hasConflict()).isTrue();
+    assertThat(held.totalSales()).isNull();
+    var custom =
+        ResolutionRule.create(
+            "daily_sales",
+            "daily_sales",
+            "custom",
+            "highest",
+            List.of(),
+            "test@example.com",
+            Instant.EPOCH);
+    assertThat(
+            DailySalesResolver.resolve(sources, Optional.empty(), Optional.of(custom))
+                .orElseThrow()
+                .hasConflict())
+        .isTrue();
+    var rule = priority(new BigDecimal("0.01"), "CTB");
+    var forward =
+        DailySalesResolver.resolve(sources, Optional.empty(), Optional.of(rule)).orElseThrow();
+    var reverse =
+        DailySalesResolver.resolve(sources.reversed(), Optional.empty(), Optional.of(rule))
+            .orElseThrow();
+    assertThat(reverse).isEqualTo(forward);
+    assertThat(forward.totalSales()).isEqualByComparingTo("100.01");
+    assertThat(forward.appliedTolerance()).isEqualByComparingTo("0.01");
+    assertThat(forward.authoritativeSource()).isEqualTo("CTB");
+    assertThat(forward.net()).isNull();
+    assertThat(
+            DailySalesResolver.resolve(
+                    sources,
+                    Optional.empty(),
+                    Optional.of(priority(new BigDecimal("0.01"), "ABSENT")))
+                .orElseThrow()
+                .hasConflict())
+        .isTrue();
+    var override =
+        DailySalesResolver.resolve(sources, Optional.of("LIGHTSPEED"), Optional.of(rule))
+            .orElseThrow();
+    assertThat(override.totalSales()).isEqualByComparingTo("100");
+    assertThat(override.resolutionType()).isEqualTo("override");
+    assertThat(override.appliedTolerance()).isNull();
+  }
+
+  @Test
+  void toleranceUsesFullRangeAndConfiguredThresholdWithoutChangingOtherConflictRules() {
+    // Comparing every row to the middle would incorrectly classify this 0.02 range as 0.01.
+    var sources = List.of(st("A", "100.00"), st("B", "99.99"), st("C", "100.01"));
+    assertThat(classify(sources)).isEqualTo("conflict");
+    assertThat(classify(sources.reversed())).isEqualTo("conflict");
+    var strict =
+        DailySalesResolver.resolve(
+                sources, Optional.empty(), Optional.of(priority(new BigDecimal("0.01"), "B")))
+            .orElseThrow();
+    assertThat(strict.appliedTolerance())
+        .isNull(); // Existing explicit conflict rule, no tolerance claim.
+    var relaxed =
+        DailySalesResolver.resolve(
+                sources, Optional.empty(), Optional.of(priority(new BigDecimal("0.02"), "B")))
+            .orElseThrow();
+    assertThat(relaxed.appliedTolerance()).isEqualByComparingTo("0.02");
+    assertThat(relaxed.totalSales()).isEqualByComparingTo("99.99");
+    var missing =
+        List.of(
+            new SourceTotal("A", BigDecimal.TEN, null, null, Instant.EPOCH),
+            new SourceTotal("B", BigDecimal.TEN, BigDecimal.ZERO, null, Instant.EPOCH));
+    assertThat(classify(missing)).isEqualTo("conflict");
+  }
+
+  private static ResolutionRule priority(BigDecimal tolerance, String source) {
+    return ResolutionRule.create(
+        "daily_sales",
+        "daily_sales",
+        "priority",
+        null,
+        List.of(source),
+        "test@example.com",
+        Instant.EPOCH,
+        tolerance);
   }
 
   private static SourceTotal st(String source, String total) {

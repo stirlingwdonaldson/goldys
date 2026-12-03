@@ -77,6 +77,39 @@ class SalesMetricExecutorTest {
                     .contains("Incomplete subtotal", "1 unresolved", "1 day(s) without"));
   }
 
+  @Test
+  void toleranceUseIsVisibleAtEveryChartGrain() {
+    SalesMetricsQuery q = mock(SalesMetricsQuery.class);
+    when(q.dailySales(SEP_13, SEP_13))
+        .thenReturn(
+            List.of(
+                new DailySalesMetric(
+                    SEP_13,
+                    new BigDecimal("100.01"),
+                    null,
+                    null,
+                    "CTB",
+                    false,
+                    new BigDecimal("0.01"))));
+    for (TimeGrain grain : List.of(TimeGrain.DAY, TimeGrain.WEEK, TimeGrain.TOTAL)) {
+      var result =
+          (TimeSeriesResult)
+              new SalesMetricExecutor(q, new MetricCatalog())
+                  .evaluate(
+                      new MetricQuery(
+                          MetricId.SALES_GROSS,
+                          new TimeRange(SEP_13, SEP_13, Calendar.CALENDAR),
+                          grain,
+                          java.util.Set.of(),
+                          null));
+      assertThat(result.notices())
+          .anySatisfy(
+              note -> assertThat(note).contains("rounding tolerance 0.01", "CTB", "unchanged"));
+      assertThat(result.series().getFirst().points().getFirst().value())
+          .isEqualByComparingTo("100.01");
+    }
+  }
+
   private static DailySalesMetric metric(LocalDate d, String gross, String net, String gst) {
     return new DailySalesMetric(d, big(gross), big(net), big(gst), "agreed", gross == null);
   }

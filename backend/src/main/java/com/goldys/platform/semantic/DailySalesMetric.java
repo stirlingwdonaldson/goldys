@@ -9,4 +9,15 @@ public record DailySalesMetric(
     BigDecimal netSales,
     BigDecimal gst,
     String authoritativeSource,
-    boolean hasConflict) {}
+    boolean hasConflict,
+    BigDecimal appliedTolerance) {
+  public DailySalesMetric(
+      LocalDate date,
+      BigDecimal gross,
+      BigDecimal net,
+      BigDecimal gst,
+      String source,
+      boolean conflict) {
+    this(date, gross, net, gst, source, conflict, null);
+  }
+}

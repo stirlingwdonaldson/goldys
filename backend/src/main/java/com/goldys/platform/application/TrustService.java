@@ -161,6 +161,18 @@ public class TrustService implements TrustQuery {
     if (state == null) {
       return new ResolutionDetail(null, null, "no resolution for this date", null, null);
     }
+    if (state.appliedTolerance() != null) {
+      return new ResolutionDetail(
+          "rule",
+          state.authoritativeSource(),
+          "Source amounts differ within tolerance "
+              + state.appliedTolerance().toPlainString()
+              + "; configured source priority retained "
+              + state.authoritativeSource()
+              + " amounts (no arithmetic rounding).",
+          null,
+          state.resolvedAt());
+    }
     if ("override".equals(state.resolutionType())) {
       return dailyOverrides
           .latestFor(date)
@@ -195,7 +207,7 @@ public class TrustService implements TrustQuery {
         switch (state.resolutionType()) {
           case "override" -> "manually overridden";
           case "rule" -> "resolved by standing rule";
-          case "agreed" -> "sources agree within tolerance";
+          case "agreed" -> "sources agree exactly";
           case "conflict" -> "conflicting sources unresolved";
           case "single" -> "single source (no data from the other source)";
           default -> state.resolutionType();

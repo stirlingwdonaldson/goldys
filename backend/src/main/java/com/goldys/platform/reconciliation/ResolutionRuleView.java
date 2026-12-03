@@ -12,4 +12,26 @@ public record ResolutionRuleView(
     List<String> sourcePriority,
     String customLogic,
     Instant updatedAt,
-    String updatedBy) {}
+    String updatedBy,
+    java.math.BigDecimal agreementTolerance) {
+  public ResolutionRuleView(
+      UUID id,
+      String entityType,
+      String fieldKey,
+      String strategy,
+      List<String> sourcePriority,
+      String customLogic,
+      Instant updatedAt,
+      String updatedBy) {
+    this(
+        id,
+        entityType,
+        fieldKey,
+        strategy,
+        sourcePriority,
+        customLogic,
+        updatedAt,
+        updatedBy,
+        new java.math.BigDecimal("0.01"));
+  }
+}

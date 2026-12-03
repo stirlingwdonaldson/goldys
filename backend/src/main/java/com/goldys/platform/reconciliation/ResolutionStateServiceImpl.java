@@ -59,7 +59,8 @@ public class ResolutionStateServiceImpl implements ResolutionStateQuery {
                           r.tradingDate(),
                           r.resolutionType(),
                           r.authoritativeSource(),
-                          r.resolvedAt()))
+                          r.resolvedAt(),
+                          r.appliedTolerance()))
               .toList();
       case PAYMENTS_AMOUNT, PAYMENTS_TIP ->
           payments

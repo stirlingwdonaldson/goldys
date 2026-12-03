@@ -110,7 +110,8 @@ public class DailySalesProjector {
               r.resolutionType(),
               r.authoritativeSource(),
               r.hasConflict(),
-              now));
+              now,
+              r.appliedTolerance()));
     }
     resolved.saveAll(rows);
 

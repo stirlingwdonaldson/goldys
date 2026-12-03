@@ -39,6 +39,7 @@ public class ResolvedDailySalesQuery implements SalesMetricsQuery {
         r.netSales(),
         r.gst(),
         r.authoritativeSource(),
-        r.hasConflict());
+        r.hasConflict(),
+        r.appliedTolerance());
   }
 }

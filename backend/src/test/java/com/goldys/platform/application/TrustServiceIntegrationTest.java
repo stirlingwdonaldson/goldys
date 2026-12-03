@@ -43,6 +43,7 @@ class TrustServiceIntegrationTest {
   @Autowired DailySalesOverrideService overrides;
   @Autowired ResolutionRuleService rules;
   @Autowired TrustService trust;
+  @Autowired com.goldys.platform.reconciliation.DailySalesProjector dailyProjector;
 
   @BeforeEach
   void clean() {
@@ -72,7 +73,7 @@ class TrustServiceIntegrationTest {
     assertThat(provenance.rawRecordIds()).containsExactlyInAnyOrder(light, ctb);
     assertThat(provenance.resolution().kind()).isEqualTo("agreed");
     assertThat(provenance.resolution().source()).isEqualTo("agreed");
-    assertThat(provenance.resolution().reason()).isEqualTo("sources agree within tolerance");
+    assertThat(provenance.resolution().reason()).isEqualTo("sources agree exactly");
     assertThat(provenance.trust().state()).isEqualTo(TrustState.VERIFIED);
   }
 
@@ -81,6 +82,14 @@ class TrustServiceIntegrationTest {
     LocalDate date = LocalDate.of(2026, 2, 11);
     record(LIGHTSPEED, date, "100.00");
     record(CTB, date, "100.01");
+    assertThat(trust.provenanceFor(METRIC, date).resolvedValue()).isNull();
+    rules.save(
+        OWNER,
+        "test@example.com",
+        new ResolutionRuleService.RuleInput(
+            "daily_sales", "daily_sales", "priority", null, List.of(CTB), new BigDecimal("0.01")));
+    assertThat(trust.provenanceFor(METRIC, date).resolution().reason())
+        .contains("tolerance 0.01", "CTB");
     var projected =
         jdbc.queryForObject(
             "select total_sales from resolved_daily_sales where trading_date=?",
@@ -94,6 +103,47 @@ class TrustServiceIntegrationTest {
     assertThat(valueOf(provenance, CTB)).isEqualByComparingTo("100.01");
     jdbc.update("delete from resolved_daily_sales where trading_date=?", date);
     assertThat(trust.provenanceFor(METRIC, date).resolvedValue()).isNull();
+  }
+
+  @Test
+  void configuredTolerancePersistsThroughOldClientEditsAndRebuildWithoutChangingEvidence() {
+    LocalDate date = LocalDate.of(2026, 2, 12);
+    record(LIGHTSPEED, date, "100.00");
+    record(CTB, date, "100.02");
+    var first =
+        rules.save(
+            OWNER,
+            "test@example.com",
+            new ResolutionRuleService.RuleInput(
+                "daily_sales",
+                "daily_sales",
+                "priority",
+                null,
+                List.of(CTB),
+                new BigDecimal("0.02")));
+    var second =
+        rules.save(
+            OWNER,
+            "test@example.com",
+            new ResolutionRuleService.RuleInput(
+                "daily_sales", "daily_sales", "priority", null, List.of(CTB)));
+    assertThat(second.agreementTolerance()).isEqualByComparingTo("0.02");
+    assertThat(first.id()).isNotEqualTo(second.id());
+    assertThat(
+            jdbc.queryForObject(
+                "select agreement_tolerance from resolution_rule where id=? and superseded_at is not null",
+                BigDecimal.class,
+                first.id()))
+        .isEqualByComparingTo("0.02");
+    var before = trust.provenanceFor(METRIC, date);
+    assertThat(before.resolvedValue()).isEqualByComparingTo("100.02");
+    assertThat(before.resolution().reason())
+        .contains("tolerance 0.02", "CTB", "no arithmetic rounding");
+    dailyProjector.recomputeAll();
+    var after = trust.provenanceFor(METRIC, date);
+    assertThat(after.resolvedValue()).isEqualByComparingTo(before.resolvedValue());
+    assertThat(after.sources()).isEqualTo(before.sources());
+    assertThat(after.rawRecordIds()).isEqualTo(before.rawRecordIds());
   }
 
   @Test
