@@ -5,6 +5,7 @@ import com.goldys.platform.connectors.opentable.session.BrowserResponse;
 import com.goldys.platform.connectors.opentable.session.OpenTableBrowser;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.time.Duration;
+import java.util.function.Consumer;
 
 public class OpenTableApiClient {
   static final int MAX_ATTEMPTS = 10;
@@ -35,14 +36,23 @@ public class OpenTableApiClient {
   }
 
   public BrowserResponse get(String path) {
-    return send("GET", path, null);
+    return send("GET", path, null, r -> {});
   }
 
   public BrowserResponse post(String path, String jsonBody) {
-    return send("POST", path, jsonBody);
+    return send("POST", path, jsonBody, r -> {});
   }
 
-  private BrowserResponse send(String method, String path, String jsonBody) {
+  public BrowserResponse get(String path, Consumer<BrowserResponse> rejected) {
+    return send("GET", path, null, rejected);
+  }
+
+  public BrowserResponse post(String path, String body, Consumer<BrowserResponse> rejected) {
+    return send("POST", path, body, rejected);
+  }
+
+  private BrowserResponse send(
+      String method, String path, String jsonBody, Consumer<BrowserResponse> rejected) {
     Duration backoff = FIRST_BACKOFF;
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       sleeper.sleep(spacing);
@@ -51,6 +61,11 @@ public class OpenTableApiClient {
         response = browser.fetch(method, path, jsonBody);
       } catch (CdpException e) {
         throw browserFailed(e);
+      }
+      // Preserve rejected HTTP exchanges too, including each received retry response. A status
+      // of zero has no HTTP response body and is only a transport failure.
+      if (response.status() != 0 && (response.status() != 200 || !response.isJson())) {
+        rejected.accept(response);
       }
       int status = response.status();
       if (status == 401 || status == 403) {

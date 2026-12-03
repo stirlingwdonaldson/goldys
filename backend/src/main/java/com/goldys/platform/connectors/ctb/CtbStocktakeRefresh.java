@@ -1,7 +1,6 @@
 package com.goldys.platform.connectors.ctb;
 
 import com.goldys.platform.canonical.*;
-import com.goldys.platform.ingestion.FetchMethod;
 import com.goldys.platform.ingestion.port.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -107,13 +106,6 @@ public class CtbStocktakeRefresh {
 
   private static UUID write(
       IngestionSink sink, CtbClient.CtbPage page, String fetcher, String ref) {
-    return sink.accept(
-        new FetchedPayload(
-            FetchMethod.API,
-            "application/json",
-            page.json().getBytes(StandardCharsets.UTF_8),
-            StandardCharsets.UTF_8.name(),
-            fetcher,
-            ref));
+    return page.persist(sink, fetcher, ref);
   }
 }

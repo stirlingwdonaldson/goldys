@@ -166,7 +166,8 @@ class OpenTableApiConnectorTest {
   }
 
   @Test
-  void fullWindowIsSplitAndNotStored() {
+  void fullWindowIsRetainedAndSplitBeforeCanonicalization() {
+    // Any window longer than 3 days comes back at the page limit; shorter ones fit.
     browser.router =
         path -> {
           Matcher m = WINDOW.matcher(path);
@@ -181,8 +182,17 @@ class OpenTableApiConnectorTest {
     connector.fetch(null, this::sink);
 
     List<FetchedPayload> windows = storedAs("opentable-reservations");
-    assertContiguous(windows);
-    assertThat(windows)
+    List<FetchedPayload> completeWindows =
+        windows.stream()
+            .filter(
+                w -> {
+                  String[] r = w.sourceRecordRef().split("\\.\\.");
+                  return ChronoUnit.DAYS.between(LocalDate.parse(r[0]), LocalDate.parse(r[1])) <= 3;
+                })
+            .toList();
+    assertThat(windows.size()).isGreaterThan(completeWindows.size());
+    assertContiguous(completeWindows);
+    assertThat(completeWindows)
         .allSatisfy(
             w -> {
               String[] r = w.sourceRecordRef().split("\\.\\.");
@@ -204,7 +214,66 @@ class OpenTableApiConnectorTest {
             ConnectorFetchException.class,
             e -> assertThat(e.failureType()).isEqualTo("CONNECTOR_SCHEMA_MISMATCH"));
     verify(canonical, never()).record(any());
+    assertThat(storedAs("opentable-reservations")).isNotEmpty();
+    // The other datasets still ran.
     assertThat(storedAs("opentable-menu-items")).hasSize(1);
+  }
+
+  @Test
+  void prematureEmptyReviewPageRetainsEvidenceAndPartialProgress() {
+    browser.router =
+        path -> {
+          if (path.endsWith("/reviews/details")) {
+            boolean second = browser.requests.getLast().contains("\"page\":1");
+            String rows =
+                second
+                    ? ""
+                    : IntStream.range(0, 20)
+                        .mapToObj(
+                            i ->
+                                "{\"id\":\"OT-"
+                                    + i
+                                    + "\",\"source\":\"OpenTable\",\"reviewDate\":\"2026-10-13T02:06:40Z\"}")
+                        .collect(Collectors.joining(","));
+            return json(200, "{\"meta\":{\"totalCount\":30},\"data\":[" + rows + "]}");
+          }
+          return defaultRoute(path);
+        };
+    assertThatThrownBy(() -> connector.fetch(null, this::sink))
+        .isInstanceOfSatisfying(
+            ConnectorFetchException.class,
+            e -> assertThat(e.failureType()).isEqualTo("CONNECTOR_INCOMPLETE"));
+    assertThat(storedAs("opentable-reviews")).hasSize(2);
+    verify(reviewIngest, org.mockito.Mockito.times(20)).record(any());
+  }
+
+  @Test
+  void rejectedHttpResponseRetainsExactBytesBeforeClientValidation() {
+    byte[] rejected = "PRIVATE_SOURCE_MARKER".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    browser.router =
+        path ->
+            path.contains("reservations/gold")
+                ? new BrowserResponse(403, "text/html", rejected)
+                : defaultRoute(path);
+    assertThatThrownBy(() -> connector.fetch(null, this::sink))
+        .isInstanceOf(ConnectorFetchException.class)
+        .hasMessageNotContaining("PRIVATE_SOURCE_MARKER");
+    assertThat(storedAs("opentable-reservations").getFirst().bytes()).containsExactly(rejected);
+    verify(canonical, never()).record(any());
+  }
+
+  @Test
+  void malformedReservationBytesSurviveBeforeParserFailure() {
+    byte[] malformed = new byte[] {'{', (byte) 0xff};
+    browser.router =
+        path ->
+            path.contains("reservations/gold")
+                ? new BrowserResponse(200, "application/json", malformed)
+                : defaultRoute(path);
+    assertThatThrownBy(() -> connector.fetch(null, this::sink))
+        .isInstanceOf(ConnectorFetchException.class);
+    assertThat(storedAs("opentable-reservations").getFirst().bytes()).containsExactly(malformed);
+    verify(canonical, never()).record(any());
   }
 
   @Test

@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -134,8 +135,12 @@ public class OpenTableApiConnector implements SourceConnector {
   }
 
   private void pullReservationWindow(LocalDate start, LocalDate end, IngestionSink sink) {
-    BrowserResponse response = client.get(reservationsPath(start, end));
+    BrowserResponse response =
+        client.get(
+            reservationsPath(start, end),
+            rejected(sink, "opentable-reservations", start + ".." + end));
     byte[] body = response.body();
+    UUID rawId = store(body, "opentable-reservations", start + ".." + end, sink);
     if (parser.rowCount(body) >= RESERVATION_LIMIT) {
       if (start.equals(end)) {
         throw new ConnectorFetchException(
@@ -146,12 +151,12 @@ public class OpenTableApiConnector implements SourceConnector {
                 + start
                 + ")");
       }
+      // Retain the saturated response as evidence; only complete child windows publish facts.
       LocalDate mid = start.plusDays(ChronoUnit.DAYS.between(start, end) / 2);
       pullReservationWindow(start, mid, sink);
       pullReservationWindow(mid.plusDays(1), end, sink);
       return;
     }
-    UUID rawId = store(body, "opentable-reservations", start + ".." + end, sink);
     for (ReservationInput input : parser.parse(body, rawId)) {
       canonical.record(input);
     }
@@ -181,8 +186,13 @@ public class OpenTableApiConnector implements SourceConnector {
     String range = from + ".." + today;
     int fetched = 0;
     for (int page = 0; page < MAX_REVIEW_PAGES; page++) {
-      BrowserResponse response = client.post(path, reviewsBody(from, today, page));
+      BrowserResponse response =
+          client.post(
+              path,
+              reviewsBody(from, today, page),
+              rejected(sink, "opentable-reviews", range + "#p" + page));
       byte[] body = response.body();
+      UUID rawId = store(body, "opentable-reviews", range + "#p" + page, sink);
       JsonNode root = readTree(body, "reviews");
       JsonNode data = root.get("data");
       long total = root.path("meta").path("totalCount").asLong(-1);
@@ -192,9 +202,12 @@ public class OpenTableApiConnector implements SourceConnector {
             "OpenTable reviews response is missing data or totalCount");
       }
       if (data.isEmpty()) {
+        if (fetched < total)
+          throw new ConnectorFetchException(
+              "CONNECTOR_INCOMPLETE",
+              "OpenTable reviews ended before advertised totalCount; raw record " + rawId);
         return;
       }
-      UUID rawId = store(body, "opentable-reviews", range + "#p" + page, sink);
       for (ReviewInput review : reviewParser.parse(body, rawId)) {
         if (review.guestId() != null) {
           guestIngest.ensure(review.guestId(), review.guestName(), rawId);
@@ -240,14 +253,15 @@ public class OpenTableApiConnector implements SourceConnector {
                   + MENU_PAGE_SIZE
                   + "&pageNumber="
                   + page
-                  + "&statuses=Active%2CInactive%2CUnassigned%2CArchived");
+                  + "&statuses=Active%2CInactive%2CUnassigned%2CArchived",
+              rejected(sink, "opentable-menu-items", "p" + page));
       byte[] body = response.body();
+      store(body, "opentable-menu-items", "p" + page, sink);
       JsonNode items = readTree(body, "menu items").path("data").get("items");
       if (items == null || !items.isArray()) {
         throw new ConnectorFetchException(
             "CONNECTOR_SCHEMA_MISMATCH", "OpenTable menu items response has no data.items");
       }
-      store(body, "opentable-menu-items", "p" + page, sink);
       if (items.size() < MENU_PAGE_SIZE) {
         return;
       }
@@ -261,12 +275,26 @@ public class OpenTableApiConnector implements SourceConnector {
         client.get(
             "/gateway/proxies/menu-manager/restaurantMenuService/v1/restaurants/"
                 + restaurantId
-                + "/menus");
+                + "/menus",
+            rejected(sink, "opentable-menus", "menus"));
     byte[] body = response.body();
-    readTree(body, "menus");
     store(body, "opentable-menus", "menus", sink);
+    readTree(body, "menus");
   }
 
+  // ---- shared ---------------------------------------------------------------------------------
+
+  private Consumer<BrowserResponse> rejected(IngestionSink sink, String fetcher, String ref) {
+    return response ->
+        sink.accept(
+            new FetchedPayload(
+                FetchMethod.API, response.contentType(), response.body(), "UTF-8", fetcher, ref));
+  }
+
+  /**
+   * Hands the response to the sink unless its content matches the latest stored payload for the
+   * same dataset window, in which case that payload's id is returned instead (see class docs).
+   */
   private UUID store(byte[] body, String fetcherIdentity, String ref, IngestionSink sink) {
     Optional<StoredPayloads.Stored> previous = stored.latest(fetcherIdentity, ref);
     if (previous.isPresent() && sameContent(body, previous.get())) {
@@ -296,6 +324,10 @@ public class OpenTableApiConnector implements SourceConnector {
       }
       ObjectNode content = object.deepCopy();
       content.remove(VOLATILE_KEYS);
+      // Advertised review population is evidence, not volatile request metadata.
+      if (root.path("meta").has("totalCount")) {
+        content.putObject("meta").set("totalCount", root.path("meta").get("totalCount"));
+      }
       return sha256Hex(json.writeValueAsBytes(content));
     } catch (IOException e) {
       return null;

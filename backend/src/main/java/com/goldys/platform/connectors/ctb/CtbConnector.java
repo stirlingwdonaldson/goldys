@@ -189,7 +189,7 @@ public class CtbConnector implements SourceConnector {
 
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchRevenues(start, PAGE_SIZE);
-      UUID rawId = writeRaw(page.json(), "ctb-revenue", sink);
+      UUID rawId = page.persist(sink, "ctb-revenue", null);
 
       for (CtbRevenue revenue : parser.parse(page.json().getBytes(StandardCharsets.UTF_8))) {
         if (since != null && revenue.revenueDate().isBefore(since)) {
@@ -236,7 +236,7 @@ public class CtbConnector implements SourceConnector {
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page =
           client.searchSaleItems(day.toString(), day.toString(), start, PAGE_SIZE);
-      UUID rawId = writeRaw(page.json(), "ctb-revenue", "sale-items:" + day, sink);
+      UUID rawId = page.persist(sink, "ctb-revenue", "sale-items:" + day);
       List<CtbSaleItem> items = saleItemParser.parse(page.json().getBytes(StandardCharsets.UTF_8));
       writeRaw(
           MAPPER
@@ -301,7 +301,7 @@ public class CtbConnector implements SourceConnector {
     int total = -1;
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchDistinctSaleItemsForLinking(start, PAGE_SIZE);
-      UUID rawId = writeRaw(page.json(), "ctb-sale-recipe-links", sink);
+      UUID rawId = page.persist(sink, "ctb-sale-recipe-links", null);
       all.addAll(saleRecipeLinkParser.parse(page.json().getBytes(StandardCharsets.UTF_8), rawId));
       total = page.totalCount();
       pages++;
@@ -334,7 +334,7 @@ public class CtbConnector implements SourceConnector {
     int total = -1;
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchWastageRecords(start, PAGE_SIZE);
-      writeRaw(page.json(), "ctb-wastage", sink);
+      page.persist(sink, "ctb-wastage", null);
       JsonNode data = CtbWastageParser.data(page.json().getBytes(StandardCharsets.UTF_8));
       validateWastePage(page, data.size(), start, total);
       List<Integer> pageIds = new ArrayList<>();
@@ -375,7 +375,7 @@ public class CtbConnector implements SourceConnector {
     int total = -1;
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.getWastageRecordDetail(wastageRecordId, start, PAGE_SIZE);
-      UUID rawId = writeRaw(page.json(), "ctb-wastage-detail", "wastage:" + wastageRecordId, sink);
+      UUID rawId = page.persist(sink, "ctb-wastage-detail", "wastage:" + wastageRecordId);
       JsonNode data = CtbWastageParser.data(page.json().getBytes(StandardCharsets.UTF_8));
       validateWastePage(page, data.size(), start, total);
       captured.add(new WastePage(data, rawId));
@@ -450,7 +450,7 @@ public class CtbConnector implements SourceConnector {
     int total = -1;
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = pageFn.apply(start, PAGE_SIZE);
-      writeRaw(page.json(), fetcherIdentity, sink);
+      page.persist(sink, fetcherIdentity, null);
       total = page.totalCount();
       pages++;
       if (start + PAGE_SIZE >= total) {
@@ -464,7 +464,7 @@ public class CtbConnector implements SourceConnector {
 
   private void pullSingle(
       String fetcherIdentity, Supplier<CtbClient.CtbPage> pageFn, IngestionSink sink) {
-    writeRaw(pageFn.get().json(), fetcherIdentity, sink);
+    pageFn.get().persist(sink, fetcherIdentity, null);
   }
 
   private static void throwIfTruncated(String dataset, int pages, int start, int total) {

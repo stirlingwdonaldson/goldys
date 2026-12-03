@@ -66,7 +66,10 @@ class CtbClientRetryTest {
     try {
       var client = new CtbClient("http://127.0.0.1:" + server.getAddress().getPort());
       org.assertj.core.api.Assertions.assertThatThrownBy(
-              () -> client.searchSaleItems("2026-09-05", "2026-09-05", 200, 200))
+              () ->
+                  client
+                      .searchSaleItems("2026-09-05", "2026-09-05", 200, 200)
+                      .persist(payload -> java.util.UUID.randomUUID(), "ctb-revenue", null))
           .hasFieldOrPropertyWithValue(
               "failureType",
               status == 403 ? "CONNECTOR_PERMISSION_DENIED" : "CONNECTOR_FETCH_FAILED");

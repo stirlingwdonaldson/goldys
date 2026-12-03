@@ -36,6 +36,9 @@ class CtbDetailBackfillRunnerIntegrationTest {
     assertThat(rawRecords.findByIngestionRunId(runId))
         .extracting(RawRecord::fetcherIdentity)
         .containsExactlyInAnyOrder(
+            "ctb-stocktakes",
+            "ctb-wastage",
+            "ctb-recipes",
             "ctb-stocktake-detail",
             "ctb-wastage-detail",
             "ctb-recipe-ingredients",
