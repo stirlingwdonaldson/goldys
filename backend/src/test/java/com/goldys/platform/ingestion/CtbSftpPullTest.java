@@ -27,6 +27,59 @@ class CtbSftpPullTest {
   @Mock InvoicePdfEnrichmentService pdfEnrichment;
 
   @Test
+  void listFailureIsDurableAndPollClosesWithoutLeakingTransportDetails() {
+    UUID pollId = UUID.randomUUID();
+    when(ingestion.startSftpPoll()).thenReturn(pollId);
+    when(drop.list()).thenThrow(new IllegalStateException("PRIVATE_SOURCE_MARKER"));
+    new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment).pull();
+    var order = org.mockito.Mockito.inOrder(ingestion, drop);
+    order.verify(ingestion).startSftpPoll();
+    order.verify(drop).list();
+    order.verify(ingestion).recordSftpPollFailure(pollId, "SFTP_LIST_FAILED");
+    order.verify(ingestion).completeSftpPoll(pollId);
+  }
+
+  @Test
+  void failedDownloadAndArchiveDoNotBlockIndependentFilesAndAreDurable() {
+    UUID pollId = UUID.randomUUID();
+    when(ingestion.startSftpPoll()).thenReturn(pollId);
+    var failed = new SftpDrop.SftpFile("in/fail.csv", "fail.csv");
+    var archived = new SftpDrop.SftpFile("in/archive.csv", "archive.csv");
+    var good = new SftpDrop.SftpFile("in/good.csv", "good.csv");
+    when(drop.list()).thenReturn(List.of(failed, archived, good));
+    when(drop.download(failed.path()))
+        .thenThrow(new IllegalStateException("PRIVATE_SOURCE_MARKER"));
+    when(drop.download(archived.path())).thenReturn(new byte[] {1});
+    when(drop.download(good.path())).thenReturn(new byte[] {2});
+    doThrow(new IllegalStateException("PRIVATE_SOURCE_MARKER"))
+        .when(drop)
+        .markProcessed(archived.path());
+    new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment).pull();
+    verify(ingestion).recordSftpPollFailure(pollId, "SFTP_DOWNLOAD_FAILED");
+    verify(ingestion).recordSftpPollFailure(pollId, "SFTP_MARK_PROCESSED_FAILED");
+    verify(ingestion, org.mockito.Mockito.times(2)).recordSftpAcquired(pollId);
+    verify(csvIngest).ingest(new byte[] {2}, "sftp:in/good.csv");
+    verify(drop).markProcessed(good.path());
+    verify(ingestion).completeSftpPoll(pollId);
+  }
+
+  @Test
+  void retryLookupFailureIsDurableAndDoesNotArchiveTheDelivery() {
+    UUID pollId = UUID.randomUUID();
+    when(ingestion.startSftpPoll()).thenReturn(pollId);
+    var file = new SftpDrop.SftpFile("in/retry.csv", "retry.csv");
+    byte[] bytes = {3};
+    when(drop.list()).thenReturn(List.of(file));
+    when(drop.download(file.path())).thenReturn(bytes);
+    when(ingestion.deferSftpRetry("sftp:in/retry.csv", bytes))
+        .thenThrow(new IllegalStateException("PRIVATE_SOURCE_MARKER"));
+    new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment).pull();
+    verify(ingestion).recordSftpPollFailure(pollId, "SFTP_RETRY_CHECK_FAILED");
+    verify(drop, never()).markProcessed(any());
+    verify(ingestion).completeSftpPoll(pollId);
+  }
+
+  @Test
   void automaticCooldownDoesNotArchiveAndManualRetryBypassesIt() {
     var file = new SftpDrop.SftpFile("in/held.csv", "held.csv");
     byte[] bytes = {1};
