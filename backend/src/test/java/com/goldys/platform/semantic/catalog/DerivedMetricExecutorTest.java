@@ -86,7 +86,7 @@ class DerivedMetricExecutorTest {
                     query.metric(),
                     List.of(
                         new MetricSeries(null, List.of(new MetricPoint(SEP_13, BigDecimal.ONE)))),
-                    List.of(),
+                    List.of("shared qualification", "qualification for " + query.metric().value()),
                     new MetricProvenance(
                         query.metric(),
                         "1",
@@ -110,15 +110,21 @@ class DerivedMetricExecutorTest {
             product,
             catalog);
 
-    executor.evaluate(
-        new MetricQuery(
-            metric,
-            new TimeRange(SEP_13, SEP_13, Calendar.CALENDAR),
-            TimeGrain.DAY,
-            Set.of(),
-            null));
+    var result =
+        (TimeSeriesResult)
+            executor.evaluate(
+                new MetricQuery(
+                    metric,
+                    new TimeRange(SEP_13, SEP_13, Calendar.CALENDAR),
+                    TimeGrain.DAY,
+                    Set.of(),
+                    null));
 
     assertThat(reads).containsExactlyInAnyOrderElementsOf(catalog.constituents(metric));
+    assertThat(result.notices()).containsOnlyOnce("shared qualification");
+    for (MetricId operand : reads) {
+      assertThat(result.notices()).contains("qualification for " + operand.value());
+    }
     Set<String> required = new java.util.HashSet<>();
     required.add(catalog.definition(metric).requiredPermission());
     reads.forEach(id -> required.add(catalog.definition(id).requiredPermission()));
@@ -313,6 +319,52 @@ class DerivedMetricExecutorTest {
   }
 
   @Test
+  void salesToleranceDisclosureSurvivesDerivedRatioAndDepartmentPercent() {
+    when(reservations.dailySummaries(SEP_13, SEP_13))
+        .thenReturn(List.of(summary(SEP_13, 100, 90, 250, 10)));
+    when(sales.dailySales(SEP_13, SEP_13))
+        .thenReturn(
+            List.of(
+                new DailySalesMetric(
+                    SEP_13,
+                    new BigDecimal("5000.01"),
+                    null,
+                    null,
+                    "CTB",
+                    false,
+                    new BigDecimal("0.01"))));
+    when(labour.dailyLabour(SEP_13, SEP_13))
+        .thenReturn(
+            List.of(
+                new LabourMetric(
+                    SEP_13,
+                    "FOH",
+                    BigDecimal.ONE,
+                    BigDecimal.ONE,
+                    null,
+                    new BigDecimal("1000"),
+                    "TANDA",
+                    false)));
+    for (MetricId metric :
+        List.of(MetricId.SALES_AVERAGE_SPEND_PER_COVER, MetricId.LABOUR_FOH_PERCENT)) {
+      var result =
+          (TimeSeriesResult)
+              executor()
+                  .evaluate(
+                      new MetricQuery(
+                          metric,
+                          new TimeRange(SEP_13, SEP_13, Calendar.CALENDAR),
+                          TimeGrain.TOTAL,
+                          Set.of(),
+                          null));
+      assertThat(result.notices())
+          .filteredOn(note -> note.contains("rounding tolerance"))
+          .singleElement()
+          .satisfies(note -> assertThat(note).contains("0.01", "CTB", "unchanged"));
+    }
+  }
+
+  @Test
   void averageSpendPerCoverIsNullWhenCoversAreZero() {
     when(reservations.dailySummaries(SEP_13, SEP_13))
         .thenReturn(List.of(summary(SEP_13, 100, 90, 0, 10)));
@@ -392,7 +444,11 @@ class DerivedMetricExecutorTest {
                         null));
 
     assertThat(ts.series().get(0).points().get(0).value()).isEqualByComparingTo("0.6667");
-    assertThat(ts.notices()).isEmpty();
+    assertThat(ts.notices())
+        .anySatisfy(
+            note ->
+                assertThat(note)
+                    .contains("Reviewed effective-date reporting mappings", "Missing tax"));
   }
 
   @Test
