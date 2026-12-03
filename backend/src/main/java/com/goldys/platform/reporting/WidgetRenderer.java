@@ -41,6 +41,50 @@ public class WidgetRenderer {
     return composite(widgetId, renderType, results);
   }
 
+  /** Roles come from the comparison tool's explicit current/reference query pair only. */
+  public WidgetSpec renderPeriodComparison(String id, String type, List<MetricResult> results) {
+    if (results.size() != 2) throw new IllegalArgumentException("comparison requires two results");
+    WidgetSpec widget = render(id, type, results);
+    int currentCount =
+        "weekday-comparison".equals(type)
+            ? 1
+            : ((TimeSeriesResult) results.getFirst()).series().size();
+    if (widget instanceof TimeSeriesWidgetSpec ts) {
+      return new TimeSeriesWidgetSpec(
+          ts.id(),
+          ts.title(),
+          ts.description(),
+          periodRoles(ts.series(), currentCount),
+          ts.yFormat(),
+          ts.query());
+    }
+    if (widget instanceof BarChartWidgetSpec bar) {
+      return new BarChartWidgetSpec(
+          bar.id(),
+          bar.title(),
+          bar.description(),
+          periodRoles(bar.series(), currentCount),
+          bar.yFormat(),
+          bar.stacked(),
+          bar.query());
+    }
+    throw new IllegalArgumentException("unsupported period comparison render type: " + type);
+  }
+
+  private List<Series> periodRoles(List<Series> series, int currentCount) {
+    return IntStream.range(0, series.size())
+        .mapToObj(
+            index -> {
+              var item = series.get(index);
+              String role = index < currentCount ? "Current" : "Reference";
+              return new Series(
+                  role.toLowerCase(Locale.ROOT) + ":" + item.key(),
+                  role + " · " + item.label(),
+                  item.points());
+            })
+        .toList();
+  }
+
   private WidgetSpec single(String id, String type, MetricResult result) {
     if (result instanceof RankedListResult r) {
       if (!"ranked-list".equals(type)) {
@@ -182,22 +226,30 @@ public class WidgetRenderer {
                       seriesIndex -> {
                         var series = ts.series().get(seriesIndex);
                         return new Series(
-                            resultKey(index, ts) + ":series:" + seriesIndex,
+                            resultKey(index, ts) + ":" + dimensionKey(series.dimensionValue()),
                             seriesLabel(ts, series)
                                 + " · "
                                 + range.from()
                                 + " – "
                                 + range.to()
-                                + (results.stream().filter(r -> r.metric() == ts.metric()).count()
-                                        > 1
-                                    ? " (" + (index == 0 ? "current" : "reference " + index) + ")"
-                                    : ""),
+                                + " (result "
+                                + (index + 1)
+                                + ")",
                             series.points().stream()
                                 .map(p -> new Point(p.bucketStart().toString(), p.value()))
                                 .toList());
                       });
             })
         .toList();
+  }
+
+  private String dimensionKey(String dimension) {
+    return dimension == null
+        ? "ungrouped"
+        : "dimension:"
+            + java.util.Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(dimension.getBytes(java.nio.charset.StandardCharsets.UTF_8));
   }
 
   private String seriesLabel(TimeSeriesResult ts, MetricSeries s) {

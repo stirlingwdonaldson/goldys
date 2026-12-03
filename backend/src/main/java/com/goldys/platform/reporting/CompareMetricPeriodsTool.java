@@ -4,6 +4,7 @@ import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.semantic.catalog.Calendar;
 import com.goldys.platform.semantic.catalog.Comparison;
 import com.goldys.platform.semantic.catalog.ComparisonService;
+import com.goldys.platform.semantic.catalog.MetricCatalog;
 import com.goldys.platform.semantic.catalog.MetricPoint;
 import com.goldys.platform.semantic.catalog.MetricQuery;
 import com.goldys.platform.semantic.catalog.MetricQueryService;
@@ -21,11 +22,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class CompareMetricPeriodsTool extends MetricReportingTool {
   private final ComparisonService comparisons;
+  private final MetricCatalog catalog;
 
   public CompareMetricPeriodsTool(
-      MetricQueryService metrics, WidgetRenderer renderer, ComparisonService comparisons) {
+      MetricQueryService metrics,
+      WidgetRenderer renderer,
+      ComparisonService comparisons,
+      MetricCatalog catalog) {
     super(metrics, renderer);
     this.comparisons = comparisons;
+    this.catalog = catalog;
   }
 
   @Override
@@ -75,6 +81,12 @@ public class CompareMetricPeriodsTool extends MetricReportingTool {
 
   @Override
   protected List<String> additionalNotices(List<MetricQuery> queries, List<MetricResult> results) {
+    if (results.size() == 2) {
+      return List.of(
+          "Period summary and delta unavailable: "
+              + queries.getFirst().metric().value()
+              + " has no supported TOTAL aggregation. Chart observations are shown unchanged.");
+    }
     BigDecimal delta =
         ComparisonService.deltaPercent(
             totalOf((TimeSeriesResult) results.get(2)), totalOf((TimeSeriesResult) results.get(3)));
@@ -96,7 +108,15 @@ public class CompareMetricPeriodsTool extends MetricReportingTool {
     MetricQuery reference =
         new MetricQuery(
             in.metric(), comparisons.referenceRange(current), in.grain(), Set.of(), null);
-    return List.of(current, reference, summary(current), summary(reference));
+    return catalog.definition(in.metric()).allowedGrains().contains(TimeGrain.TOTAL)
+        ? List.of(current, reference, summary(current), summary(reference))
+        : List.of(current, reference);
+  }
+
+  @Override
+  protected com.goldys.platform.widget.WidgetSpec renderWidget(
+      String id, List<MetricResult> results) {
+    return renderer.renderPeriodComparison(id, renderType(results), results);
   }
 
   @Override

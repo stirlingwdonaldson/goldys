@@ -46,7 +46,7 @@ class CompareMetricPeriodsToolTest {
   private static final ComparisonService COMPARISONS = new ComparisonService();
 
   private static CompareMetricPeriodsTool tool(MetricQueryService metrics) {
-    return new CompareMetricPeriodsTool(metrics, RENDERER, COMPARISONS);
+    return new CompareMetricPeriodsTool(metrics, RENDERER, COMPARISONS, CATALOG);
   }
 
   private static CompareMetricPeriodsInput input(Comparison comparison) {
@@ -75,6 +75,10 @@ class CompareMetricPeriodsToolTest {
     assertThat(result.notices()).anyMatch(n -> n.contains("10.0%"));
     assertThat(result.widget()).isInstanceOf(TimeSeriesWidgetSpec.class);
     assertThat(((TimeSeriesWidgetSpec) result.widget()).series()).hasSize(2);
+    assertThat(((TimeSeriesWidgetSpec) result.widget()).series())
+        .extracting(s -> s.label())
+        .anyMatch(label -> label.startsWith("Current · "))
+        .anyMatch(label -> label.startsWith("Reference · "));
   }
 
   @Test
@@ -124,7 +128,8 @@ class CompareMetricPeriodsToolTest {
     assertThat(chart.series()).extracting(s -> s.key()).doesNotHaveDuplicates();
     assertThat(chart.series())
         .extracting(s -> s.label())
-        .containsExactly("9 Nov 2026 – 13 Nov 2026", "2 Nov 2026 – 6 Nov 2026");
+        .containsExactly(
+            "Current · 9 Nov 2026 – 13 Nov 2026", "Reference · 2 Nov 2026 – 6 Nov 2026");
     assertThat(chart.series().getFirst().points())
         .extracting(Point::x)
         .containsExactly("Mon", "Tue", "Wed", "Thu", "Fri");
@@ -266,6 +271,40 @@ class CompareMetricPeriodsToolTest {
                 OWNER);
     assertThat(result.notices()).contains("vs PREVIOUS_WEEK: 100.0%");
     assertThat(((TimeSeriesWidgetSpec) result.widget()).series()).hasSize(2);
+  }
+
+  @Test
+  void dayOnlyStockComparisonKeepsChartsWithoutInventingPeriodTotals() {
+    var executor = mock(com.goldys.platform.semantic.catalog.MetricExecutor.class);
+    when(executor.ids()).thenReturn(java.util.Set.of(MetricId.INVENTORY_STOCK_ON_HAND));
+    when(executor.evaluate(any()))
+        .thenAnswer(
+            inv -> {
+              MetricQuery q = inv.getArgument(0);
+              assertThat(q.grain()).isEqualTo(TimeGrain.DAY);
+              return tsResult(
+                  q.metric(), q.range().from(), q.range().to(), point(q.range().from(), "12"));
+            });
+    var trust = mock(com.goldys.platform.semantic.TrustQuery.class);
+    when(trust.trustFor(any(), any()))
+        .thenReturn(mock(com.goldys.platform.semantic.TrustSummary.class));
+    var metrics =
+        new com.goldys.platform.semantic.catalog.MetricQueryServiceImpl(
+            CATALOG, List.of(executor), trust);
+    var result =
+        tool(metrics)
+            .execute(
+                new CompareMetricPeriodsInput(
+                    MetricId.INVENTORY_STOCK_ON_HAND,
+                    JAN_8,
+                    JAN_14,
+                    Comparison.PREVIOUS_WEEK,
+                    TimeGrain.DAY),
+                OWNER);
+    assertThat(result.notices()).anyMatch(n -> n.contains("summary and delta unavailable"));
+    assertThat(result.provenance()).hasSize(2);
+    assertThat(((TimeSeriesWidgetSpec) result.widget()).series()).hasSize(2);
+    org.mockito.Mockito.verify(executor, org.mockito.Mockito.times(2)).evaluate(any());
   }
 
   @Test

@@ -1,7 +1,7 @@
 "use client";
 
 import { DashboardBlocks, DashboardBlockPicker, isTextBlock } from "./dashboard-blocks";
-import { DashboardWidgetSettings } from "./dashboard-widget-settings";
+import { DashboardChoice, DashboardWidgetSettings } from "./dashboard-widget-settings";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -333,21 +333,8 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
       <DashboardBlockPicker open={pickerOpen} onOpenChange={setPickerOpen} templates={templates.data ?? []} queries={savedQueries} add={addBlock} error={templates.error?.message ?? queryList.error?.message} retry={() => { void templates.refetch(); void queryList.refetch(); }} />
       <Sheet open={panel !== null && doc?.canEdit !== false} onOpenChange={open => { if (!open) openPanel(null); }}><SheetContent onCloseAutoFocus={e => { e.preventDefault(); panelTrigger.current?.focus(); }} className="overflow-y-auto sm:max-w-lg"><SheetHeader><SheetTitle>{panel === "settings" ? "Dashboard settings" : "Configure widget"}</SheetTitle><SheetDescription>Changes stay in your draft until you save.</SheetDescription></SheetHeader><div className="mt-6 space-y-6">
       {panel === "settings" ? <>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="dash-visibility">Visibility</Label>
-            <Select value={visibility} onValueChange={(v) => setVisibility(v as Visibility)}>
-              <SelectTrigger id="dash-visibility">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {VISIBILITY_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value} disabled>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <DashboardChoice label="Visibility" value={visibility} options={VISIBILITY_OPTIONS}
+            onChange={value => setVisibility(value as Visibility)} />
 
           <fieldset className="flex flex-col gap-2 rounded-md border p-3">
             <legend className="px-1 text-sm font-medium">Filters</legend>

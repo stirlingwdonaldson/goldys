@@ -41,7 +41,7 @@ class CompareMetricPeriodAggregationTest {
             catalog);
     var tool =
         new CompareMetricPeriodsTool(
-            derived::evaluate, new WidgetRenderer(catalog), new ComparisonService());
+            derived::evaluate, new WidgetRenderer(catalog), new ComparisonService(), catalog);
     var result =
         tool.execute(
             new CompareMetricPeriodsInput(

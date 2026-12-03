@@ -126,12 +126,35 @@ describe("DashboardEditor", () => {
     expect(await screen.findByText(notices[0])).toBeVisible();
   });
 
+  it("repairs a legacy per-widget comparison before saving without replacing the block", async () => {
+    const legacy = document();
+    legacy.widgets[0].queries[0].comparison = "PREVIOUS_WEEK";
+    const updateDashboard = updateMock();
+    render(<DashboardEditor api={editorApi({ getDashboard: async () => legacy, updateDashboard })} dashboardId="d1" />);
+    await screen.findByDisplayValue("Sales dashboard");
+    const actions = screen.getByRole("button", { name: "Block 1 actions" });
+    actions.focus();
+    fireEvent.keyDown(actions, { key: "Enter" });
+    expect(actions).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Configure widget" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remove comparison" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(updateDashboard).toHaveBeenCalled());
+    expect(updateDashboard.mock.calls[0][1].widgets).toEqual([
+      { ...legacy.widgets[0], queries: [{ ...legacy.widgets[0].queries[0], comparison: null }] },
+    ]);
+  });
+
   it("duplicates a widget with a fresh id and the same query/renderType/layout", async () => {
     const updateDashboard = updateMock();
     render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" />);
     await screen.findByDisplayValue("Sales dashboard");
 
-    fireEvent.keyDown(screen.getByRole("button", {name:"Block 1 actions"}), {key:"Enter"});
+    const actions = screen.getByRole("button", {name:"Block 1 actions"});
+    actions.focus();
+    fireEvent.keyDown(actions, {key:"Enter"});
     fireEvent.click(await screen.findByRole("menuitem", {name:"Duplicate block"}));
     expect(screen.getByRole("button", {name:"Block 2 actions"})).toBeInTheDocument();
 

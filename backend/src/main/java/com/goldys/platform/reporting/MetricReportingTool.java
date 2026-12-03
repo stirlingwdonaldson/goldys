@@ -11,7 +11,7 @@ import java.util.UUID;
 
 public abstract class MetricReportingTool implements ReportingTool {
   private final MetricQueryService metrics;
-  private final WidgetRenderer renderer;
+  protected final WidgetRenderer renderer;
 
   protected MetricReportingTool(MetricQueryService metrics, WidgetRenderer renderer) {
     this.metrics = metrics;
@@ -33,10 +33,15 @@ public abstract class MetricReportingTool implements ReportingTool {
     notices.addAll(additionalNotices(queries, results));
     var displayed = presentationResults(results);
     return new ToolResult(
-        renderer.render(UUID.randomUUID().toString(), renderType(displayed), displayed),
+        renderWidget(UUID.randomUUID().toString(), displayed),
         notices,
         results.stream().map(MetricResult::provenance).toList(),
         relatedMetrics(results));
+  }
+
+  protected com.goldys.platform.widget.WidgetSpec renderWidget(
+      String id, List<MetricResult> results) {
+    return renderer.render(id, renderType(results), results);
   }
 
   /** Summary reads retain notices and provenance but need not become chart series. */
