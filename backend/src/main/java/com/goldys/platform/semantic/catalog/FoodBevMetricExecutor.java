@@ -11,7 +11,6 @@ import java.util.Set;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
-/** Base executor for the food/beverage sales split, over the resolved product-sales projection. */
 @Component
 public class FoodBevMetricExecutor implements MetricExecutor {
   private final ProductCategoryMetricsQuery productCategory;
@@ -52,8 +51,6 @@ public class FoodBevMetricExecutor implements MetricExecutor {
                 query.range(),
                 query.grain(),
                 definition.sourceDomain(),
-                // TODO(provenance): plumb max(resolved_at) from the *MetricsQuery read, not
-                // Instant.EPOCH
                 null,
                 bucket.missingDays(),
                 definition.version())

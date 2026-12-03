@@ -1,4 +1,3 @@
-/** Dated audit reproduction; retains the original fixture and now verifies the corrected behavior. */
 import { expect, mock, test } from "bun:test";
 import fixture from "./balanced-day.json";
 mock.module("lucide-react", () => ({

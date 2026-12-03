@@ -5,7 +5,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 
-/** CTB's observed sale-report estimates; incomplete cost coverage never becomes complete COGS. */
 final class WeeklyReportCogs {
   private WeeklyReportCogs() {}
 
@@ -31,7 +30,6 @@ final class WeeklyReportCogs {
     return known(selected);
   }
 
-  /** Calculates complete theoretical-cost rows without requiring report placeholders or layout. */
   static WeeklyReportCalculation.Rows calculate(
       List<LocalDate> dates, List<Sale> observations, boolean costsExcludeGst) {
     List<WeeklyReport.Row> rows = new ArrayList<>();

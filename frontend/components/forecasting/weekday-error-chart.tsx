@@ -13,13 +13,8 @@ import { EmptyState } from "@/components/states/empty-state";
 import { AXIS_TICK, CHART_TOOLTIP_PROPS, compactAxis } from "@/components/widgets/chart-style";
 import type { WeekdayErrorRow } from "@/lib/api/types";
 
-/** A weekday error row with both members present (null rows are dropped). */
 type PlottableWeekday = WeekdayErrorRow & { day: string; mape: number };
 
-/**
- * Error by weekday — where the model is systematically weak. Rows whose day or MAPE is `null`
- * are dropped rather than drawn as a zero bar.
- */
 export function WeekdayErrorChart({ rows }: { rows: WeekdayErrorRow[] }) {
   const data: PlottableWeekday[] = rows.filter(
     (r): r is PlottableWeekday => r.day != null && r.mape != null,

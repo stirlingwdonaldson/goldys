@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/** Resolved labour hours, cost, scheduled-vs-actual variance, and FOH/BOH percentages. */
 @Component
 public class GetLabourVarianceTool extends MetricReportingTool {
 

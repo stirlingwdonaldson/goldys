@@ -14,13 +14,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * One-off replay: canonicalizes the {@code ctb-recipe-ingredients} raw records already in the
- * ledger (from the detail backfill) into {@code canonical_recipe_ingredient}. Runs only when {@code
- * app.recipe-ingredients-canonicalize=true}, before the projection seeder, and is idempotent — the
- * canonical service dedupes on {@code source_record_ref}. Projection is driven by the {@code
- * RecipeIngredientRecorded} event the batch record publishes.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(name = "app.recipe-ingredients-canonicalize", havingValue = "true")
@@ -54,7 +47,6 @@ public class RecipeIngredientCanonicalizationRunner implements ApplicationRunner
       }
       all.addAll(parser.parse(payload.bytes(), payload.id(), parentRecipeId));
     }
-    // One batch record → one projection rebuild, not one per line.
     ingest.recordAll(all);
     log.info("CTB recipe-ingredient canonicalization replayed {} lines", all.size());
   }

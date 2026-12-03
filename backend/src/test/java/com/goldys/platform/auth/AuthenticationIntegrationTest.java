@@ -94,7 +94,6 @@ class AuthenticationIntegrationTest {
                 .param("password", "password123"))
         .andExpect(status().isOk());
 
-    // A STAFF account has no permission grant, so the read is explicitly denied (403), not empty.
     mvc.perform(get("/api/reconciliation/exceptions").session(session))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("NOT_PERMITTED"));
@@ -115,8 +114,6 @@ class AuthenticationIntegrationTest {
             .andExpect(status().isOk())
             .andReturn();
 
-    // The SPA CSRF handler forces the XSRF-TOKEN cookie on every response; the browser sends the
-    // cookie automatically and the frontend echoes it back in the header. Mimic both.
     Cookie xsrf = loginResult.getResponse().getCookie("XSRF-TOKEN");
     assertThat(xsrf).isNotNull();
 

@@ -4,10 +4,6 @@ import type { ColumnGraph, FlowTone } from "@/components/flow/types";
 import { sourceLabel } from "@/lib/rule-logic";
 import { TRUST_LABEL } from "./trust-indicator";
 
-/**
- * How each backend resolution kind (`TrustService.resolutionDetail`) reads to an operator.
- * A conflict is `warn`, not `fail`: per the design system it's an expected, resolvable state.
- */
 const RESOLUTION: Record<string, { title: string; tone: FlowTone }> = {
   agreed: { title: "Sources agree", tone: "ok" },
   rule: { title: "Standing rule", tone: "info" },
@@ -26,14 +22,12 @@ const TRUST_TONE: Record<TrustState, FlowTone> = {
   NOT_RECEIVED: "missing",
 };
 
-/** A rule-kind resolution's `reason` is the rule's strategy id; say what it means instead. */
 const STRATEGY_LABEL: Record<string, string> = {
   priority: "Source priority",
   manual: "Manual decision",
   custom: "Custom logic",
 };
 
-/** Formats a metric value for display; sales metrics are money, everything else a plain number. */
 export function formatMetricValue(metricId: string, value: number | null): string {
   if (value == null) return "No value";
   if (metricId.startsWith("sales.") || metricId.endsWith(".cost")) {
@@ -42,12 +36,6 @@ export function formatMetricValue(metricId: string, value: number | null): strin
   return value.toLocaleString();
 }
 
-/**
- * One resolved value's lineage as a graph: each source's reported value → how it was resolved →
- * the value the screens show. The source the resolution chose is drawn in the resolution's colour;
- * a source with no value is dashed. Raw records are not drawn as nodes because the API doesn't
- * say which source each raw record came from — they're listed separately as evidence.
- */
 export function buildProvenanceGraph(p: Provenance, metricLabel: string): ColumnGraph {
   const resolution = (p.resolution.kind && RESOLUTION[p.resolution.kind]) || {
     title: "Not resolved",

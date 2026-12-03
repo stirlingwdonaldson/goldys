@@ -21,7 +21,6 @@ interface CanonicalReservationRepository extends BitemporalRepository<CanonicalR
   @Query("select r from CanonicalReservation r where r.supersededAt is null")
   List<CanonicalReservation> findAllCurrent();
 
-  /** Current reservations whose {@code reservation_at} falls in {@code [from, to)}. */
   @Query(
       "select r from CanonicalReservation r where r.supersededAt is null "
           + "and r.reservationAt >= :from and r.reservationAt < :to")

@@ -88,7 +88,6 @@ class InventoryReportingServiceTest {
     assertThat(summary.foodCostPercent()).isNull();
   }
 
-  /** Builds a {@link MetricQueryService} mock that resolves each (metric, value) pair. */
   private static MetricQueryService metricService(Object... idValues) {
     MetricQueryService metrics = mock(MetricQueryService.class);
     when(metrics.query(any()))

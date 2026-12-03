@@ -92,11 +92,6 @@ class CtbWastageParserTest {
     assertThat(w.recipeId()).isEqualTo(105);
   }
 
-  /**
-   * Real CTB response for wastage record 149, captured from the live site (HAR, 2026-10-23). CTB
-   * sends {@code recordDate} as a long-form English date and {@code recipeId: -1} for plain stock
-   * items; both previously made every live line fail to parse.
-   */
   @Test
   void parsesRealCtbDetailResponse() throws Exception {
     byte[] json =
@@ -122,7 +117,6 @@ class CtbWastageParserTest {
     assertThat(chips.supplierName()).isEqualTo("Sealane food services");
     assertThat(chips.unitOfMeasurementName()).isEqualTo("kilograms");
     assertThat(chips.unitSize()).isEqualTo("12 kilograms");
-    // cost is per stock unit: sum(quantity x cost) reproduces the header total CTB shows (154.325).
     assertThat(
             out.stream()
                 .map(w -> w.quantity().multiply(w.cost()))

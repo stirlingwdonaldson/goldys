@@ -13,11 +13,6 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * A persisted dashboard document: title, layout, the ordered widget queries to render, reusable
- * filters, visibility and pin state. Holds query configuration only — no embedded snapshot data, so
- * rendering always reads current resolved data.
- */
 @Entity
 @Table(name = "saved_dashboard")
 public class SavedDashboard {
@@ -129,17 +124,14 @@ public class SavedDashboard {
     this.updatedAt = now;
   }
 
-  /** Advances this document to the next revision number, written as a snapshot on save. */
   public void incrementRevision() {
     this.currentRevision = currentRevision + 1;
   }
 
-  /** Sets the sharing visibility (creator-only, role list, or org-wide). */
   public void setVisibility(Visibility visibility) {
     this.visibility = Objects.requireNonNull(visibility, "visibility");
   }
 
-  /** Toggles/ sets the pinned (favourite) flag. */
   public void setPinned(boolean pinned) {
     this.pinned = pinned;
   }

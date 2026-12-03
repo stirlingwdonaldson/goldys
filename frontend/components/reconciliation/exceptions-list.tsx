@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import type { ExceptionStatus, ReconciliationException } from "@/lib/api";
 import { difference, parseAmount } from "./source-values";
 
-
 export type StatusFilter = "all" | "conflict" | "missing";
 
 export interface ExceptionsListProps {
@@ -21,12 +20,11 @@ export interface ExceptionsListProps {
   query: string;
   selectedId: string | null;
   onReview: (ex: ReconciliationException) => void;
-  /** J/K/Enter only act while no sheet or dialog is open. */
+
   keyboardEnabled: boolean;
   pagination?: ComponentProps<typeof TablePagination>;
 }
 
-/** Counts (quantity sold, covers) are not money, so only other numeric fields get "$". */
 function isMoneyField(field: string): boolean {
   return !/quantity|qty|count|covers/i.test(field);
 }
@@ -42,8 +40,7 @@ export function StatusBadge({ status, missingSource }: { status: ExceptionStatus
   return status === "conflict" ? (
     <Badge variant="conflict">Conflict</Badge>
   ) : (
-    // Kept short so it never wraps in the row; the source with no data is named in the
-    // values column and in the tooltip.
+
     <Badge variant="missing" title={missingSource ? `No data from ${missingSource}` : undefined}>
       Missing data
     </Badge>
@@ -66,10 +63,6 @@ export function filterExceptions(
   });
 }
 
-/**
- * The reconciliation queue. Each row shows every source's value and the size of
- * the gap, so most decisions can be sized up before opening the record.
- */
 export function ExceptionsList({
   kind,
   exceptions,
@@ -80,24 +73,22 @@ export function ExceptionsList({
   keyboardEnabled,
   pagination,
 }: ExceptionsListProps) {
-  // Changing the filter starts a new result set, so it returns to the first page.
+
   const { page, setPage, pageSize, setPageSize } = usePageState(`${status}|${query}|${kind}`);
   const [active, setActive] = useState(0);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const filtered = filterExceptions(exceptions, status, query);
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
-  // Clamp: deciding an item can shrink the list under the current page.
+
   const safePage = Math.min(page, pageCount - 1);
   const start = safePage * pageSize;
   const rows = pagination ? filtered : filtered.slice(start, start + pageSize);
 
-  // A new page of rows starts the J/K cursor at the top.
   useEffect(() => {
     setActive(0);
   }, [status, query, kind, safePage, pageSize, pagination?.page]);
 
-  // J/K to move, Enter to open: a long queue shouldn't need the mouse (heuristic 7).
   useEffect(() => {
     if (!keyboardEnabled) return;
     function onKey(e: KeyboardEvent) {
@@ -157,8 +148,7 @@ export function ExceptionsList({
                     onFocus={() => setActive(i)}
                     aria-label={`Review ${kind === "product" ? ex.recordId : ""} ${formatDay(date)} ${ex.field}`.replace(/\s+/g, " ").trim()}
                     className={cn(
-                      // Wide: one line of [record | values | status]. Narrow: values drop to their own
-                      // row under the record instead of wrapping mid-cell.
+
                       "grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-left lg:grid-cols-[minmax(7rem,9rem)_1fr_auto]",
                       "transition-colors hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:outline-none",
                       selected && "bg-muted/60 shadow-[inset_3px_0_0_hsl(var(--primary))]",

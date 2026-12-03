@@ -26,15 +26,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import org.springframework.util.MimeType;
 
-/**
- * OCR-backed {@link DocumentTextExtractor} for scanned (image-only) invoice PDFs: renders each page
- * with PDFBox, then sends the page image to the vision {@link ChatModel} to transcribe the text.
- * Used as the fallback when {@link PdfBoxTextExtractor} returns no text layer.
- *
- * <p>The model is injected as an {@link ObjectProvider} because it is absent when {@code
- * spring.ai.model.chat=none} (the default). With no model available the extractor returns empty
- * text, so a scanned PDF is reported as unparseable rather than silently dropped.
- */
 @Component
 public class OcrDocumentTextExtractor implements DocumentTextExtractor {
 
@@ -42,11 +33,6 @@ public class OcrDocumentTextExtractor implements DocumentTextExtractor {
   private static final MimeType PNG = new MimeType("image", "png");
   private static final float DPI = 150;
 
-  /**
-   * Longest edge, in pixels, of the page image sent to the vision model. The model downscales large
-   * images anyway, and an oversized base64 payload trips Jackson's 20 MB string limit inside Spring
-   * AI's request serialization, so large pages are capped here rather than failing OCR outright.
-   */
   private static final int MAX_DIMENSION = 2000;
 
   private final ObjectProvider<ChatModel> chatModel;
@@ -105,7 +91,6 @@ public class OcrDocumentTextExtractor implements DocumentTextExtractor {
     return out.toByteArray();
   }
 
-  /** Scales {@code image} down so its longest edge is at most {@code maxDim}, preserving ratio. */
   private static BufferedImage resizeToFit(BufferedImage image, int maxDim) {
     int longest = Math.max(image.getWidth(), image.getHeight());
     if (longest <= maxDim) {

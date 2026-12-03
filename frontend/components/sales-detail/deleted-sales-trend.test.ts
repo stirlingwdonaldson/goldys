@@ -27,7 +27,7 @@ describe("buildDeletedSalesTrend", () => {
     expect(value.type).toBe("time-series");
     expect(value.yFormat).toBe("currency");
     expect(value.series).toHaveLength(1);
-    // A numeric string value is coerced to a number point.
+
     expect(value.series[0].points).toEqual([
       { x: "2026-10-04", y: 120 },
       { x: "2026-10-05", y: 65.5 },

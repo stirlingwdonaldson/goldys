@@ -24,7 +24,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** A saved relational query embedded in a dashboard widget renders as a table, re-authorized. */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class DashboardQueryWidgetRenderTest {
@@ -94,8 +93,6 @@ class DashboardQueryWidgetRenderTest {
 
   @Test
   void queryWidgetReauthorizesForTheViewer() {
-    // A saved query over invoice data (inventory.cost) embedded in a dashboard; a STAFF viewer
-    // (no inventory.cost) must see a denial, never the data.
     SavedQueryDetail saved =
         savedQueries.create(
             "owner@example.com",

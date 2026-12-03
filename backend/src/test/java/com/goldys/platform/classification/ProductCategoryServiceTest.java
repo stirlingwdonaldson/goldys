@@ -25,9 +25,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-/**
- * Curation-service coverage: permission gating, taxonomy edits, and manual assignment overrides.
- */
 class ProductCategoryServiceTest {
 
   private static final UserRole OWNER =
@@ -218,7 +215,6 @@ class ProductCategoryServiceTest {
             suggestions,
             mock(PermissionService.class));
 
-    // Empty string (the review panel sends "" when the group input is cleared) means "clear".
     service.updateSuggestion(OWNER, suggestion.id(), null, "");
 
     assertThat(suggestion.groupName()).isNull();

@@ -21,7 +21,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Two owners deactivating each other must not both win and leave zero active owners. */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class UserManagementConcurrencyTest {
@@ -86,7 +85,7 @@ class UserManagementConcurrencyTest {
               }
             });
 
-    Thread.sleep(200); // let the second transaction block on the first owner's row
+    Thread.sleep(200);
     releaseFirst.countDown();
 
     Throwable outcome = second.get(10, TimeUnit.SECONDS);

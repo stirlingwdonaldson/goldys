@@ -30,7 +30,6 @@ class CanonicalReservationQueryIntegrationTest {
 
   @Test
   void derivesLocalTradingDateInVenueZone() {
-    // 2026-09-20T05:00:00Z is 15:00 AEST (UTC+10) on 2026-09-20.
     service.record(
         new ReservationInput(
             "OPENTABLE",
@@ -42,7 +41,6 @@ class CanonicalReservationQueryIntegrationTest {
             "OpenTable",
             "Smith",
             rawRecord("OPENTABLE")));
-    // 2026-09-20T13:00:00Z is 23:00 AEST on 2026-09-20.
     service.record(
         new ReservationInput(
             "OPENTABLE",

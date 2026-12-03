@@ -1,8 +1,3 @@
-"""Single-slot, local-only sandbox broker. Never install on the application VM.
-
-The trusted worker can submit bytes, not container options or host paths. Docker
-privilege stays in this service; generated Python only runs inside runsc.
-"""
 import base64
 import json
 import os
@@ -70,7 +65,7 @@ def request(value):
 
 
 def collect_outputs(folder):
-    """Read only regular, single-link files after every sandbox process has stopped."""
+
     outputs = []
     total = 0
     for item in folder.iterdir():
@@ -148,7 +143,7 @@ def execute(value, connection):
                 time.sleep(0.1)
             if status != 'COMPLETED':
                 docker('kill', name) if state['Running'] else None
-            # Remove descendants and all writable container access before reading bytes.
+
             captured = docker('logs', '--tail=200', name)
             logs = (captured.stdout + captured.stderr)[-65536:].decode('utf-8', errors='replace')
             outputs = collect_outputs(output) if status == 'COMPLETED' else []
@@ -182,10 +177,10 @@ class Handler(socketserver.StreamRequestHandler):
         except (ValueError, KeyError, TypeError):
             result = {'status': 'REJECTED', 'notice': 'Invalid bounded execution request or output.'}
         except Exception:
-            # Never log scripts, input bytes, Docker diagnostics or private output.
+
             result = {'status': 'FAILED', 'notice': 'Sandbox execution failed.'}
         try:
-            # Retain the slot while serializing/writing large bounded output, too.
+
             for chunk in json.JSONEncoder().iterencode(result):
                 self.wfile.write(chunk.encode())
             self.wfile.write(b'\n')
@@ -215,7 +210,7 @@ def cleanup():
 def main():
     if not IMAGE.startswith('sha256:') or len(IMAGE) != 71:
         raise SystemExit('A local immutable analysis image ID is required')
-    # After broker loss no orphan gets adopted or replayed.
+
     cleanup()
     Path(SOCKET).unlink(missing_ok=True)
     with Server(SOCKET, Handler) as server:

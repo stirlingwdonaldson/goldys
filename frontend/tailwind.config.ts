@@ -2,10 +2,6 @@ import type { Config } from "tailwindcss";
 import { fontFamily } from "tailwindcss/defaultTheme";
 import tailwindcssAnimate from "tailwindcss-animate";
 
-// shadcn/ui's standard tailwind config shape (CSS-variable-driven theme).
-// `bunx shadcn add` may rewrite this file; the `brand`, `status`, `source` and
-// `sidebar` color groups and the font families below are Goldy's own additions
-// (docs/design/ui-direction.md) and must survive any such rewrite.
 const config: Config = {
   darkMode: ["class"],
   content: [
@@ -21,7 +17,7 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-        // Set by geist/font in app/layout.tsx.
+
         sans: ["var(--font-geist-sans)", ...fontFamily.sans],
         mono: ["var(--font-geist-mono)", ...fontFamily.mono],
       },
@@ -118,15 +114,15 @@ const config: Config = {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
-      // Goldy's type steps beyond Tailwind's scale (docs/design/ui-direction.md).
+
       fontSize: {
-        "2xs": ["0.65625rem", { lineHeight: "1rem" }], // 10.5px: key hints, source monograms
-        ui: ["0.8125rem", { lineHeight: "1.25rem" }], // 13px: labels, compact controls
-        nav: ["0.84375rem", { lineHeight: "1.25rem" }], // 13.5px: sidebar items
-        kpi: ["1.6875rem", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "600" }], // 27px figures
+        "2xs": ["0.65625rem", { lineHeight: "1rem" }],
+        ui: ["0.8125rem", { lineHeight: "1.25rem" }],
+        nav: ["0.84375rem", { lineHeight: "1.25rem" }],
+        kpi: ["1.6875rem", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "600" }],
       },
       boxShadow: {
-        // The raised inset panel and right-hand sheets.
+
         panel: "0 1px 2px rgba(23,23,26,0.04), 0 4px 16px rgba(23,23,26,0.04)",
         sheet: "-12px 0 32px rgba(23,23,26,0.08)",
       },

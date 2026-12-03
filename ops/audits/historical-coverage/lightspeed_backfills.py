@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect original retained sales exports; emit candidates, never an apply manifest.
 
-Financial conflict counts compare quantity/amount/tax only, not the full Java
-model. Unsafe joined reports are never classified as safe to replay.
-"""
 
 import argparse
 import collections

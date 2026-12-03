@@ -17,7 +17,6 @@ interface CanonicalReviewRepository extends BitemporalRepository<CanonicalReview
   @Query("select r from CanonicalReview r where r.supersededAt is null")
   List<CanonicalReview> findAllCurrent();
 
-  /** Current reviews whose {@code reviewed_at} falls in {@code [from, to)}. */
   @Query(
       "select r from CanonicalReview r where r.supersededAt is null "
           + "and r.reviewedAt >= :from and r.reviewedAt < :to")

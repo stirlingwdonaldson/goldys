@@ -1,6 +1,5 @@
 package com.goldys.platform.semantic.query;
 
-/** Cardinality of a registered relationship between two datasets. */
 public enum Cardinality {
   ONE_TO_ONE,
   ONE_TO_MANY,

@@ -12,17 +12,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Maps one GuestCenter reviews response ({@code reviews/details}) to canonical review inputs. The
- * response pages reviews 25 at a time under a {@code data} array; only the fields {@code
- * canonical_review} models are read here, and the rest stay in the raw ledger.
- *
- * <p>GuestCenter returns ratings as whole floats (e.g. {@code 5.0}) and uses {@code 0.0} for a
- * sub-rating the diner did not give; both normalise to the canonical 1-5 integer with {@code 0} →
- * {@code null}. {@code noiseText} is the free-text noise label (the numeric {@code noiseRating} is
- * deliberately not modelled — see the review analytics design spec). {@code id} and {@code
- * otReviewId} are identical; {@code id} is the review identity.
- */
 @Component
 public class OpenTableReviewJsonParser {
   static final String SOURCE_SYSTEM = "OPENTABLE";
@@ -33,7 +22,6 @@ public class OpenTableReviewJsonParser {
     this.json = json;
   }
 
-  /** Parses the {@code data} array; throws {@code CONNECTOR_SCHEMA_MISMATCH} on a shape change. */
   public List<ReviewInput> parse(byte[] body, UUID rawRecordId) {
     JsonNode data = readTree(body).get("data");
     if (data == null || !data.isArray()) {
@@ -69,7 +57,6 @@ public class OpenTableReviewJsonParser {
         rawRecordId);
   }
 
-  /** Whole-float rating ({@code 0.0}–{@code 5.0}) → integer; {@code 0} or absent → null. */
   private static Integer rating(JsonNode r, String field) {
     JsonNode value = r.get(field);
     if (value == null || value.isNull() || !value.isNumber()) {
@@ -79,7 +66,6 @@ public class OpenTableReviewJsonParser {
     return stars == 0 ? null : stars;
   }
 
-  /** ISO-8601 instant ({@code …Z} or an explicit offset); null only when optional and absent. */
   private static Instant instant(JsonNode r, String field, boolean required) {
     String value = text(r, field);
     if (value == null) {
@@ -103,7 +89,6 @@ public class OpenTableReviewJsonParser {
     return value.asBoolean();
   }
 
-  /** Array of non-blank strings; absent or non-array → empty list (matches the CSV parser). */
   private static List<String> stringList(JsonNode r, String field) {
     JsonNode value = r.get(field);
     if (value == null || value.isNull() || !value.isArray()) {

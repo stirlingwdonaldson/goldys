@@ -9,7 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Database-free parser check: payload bytes enter stdin; only counts leave stdout. */
+
 public final class RetainedPayloadProbe {
   public static void main(String[] args) {
     try {
@@ -34,7 +34,7 @@ public final class RetainedPayloadProbe {
         if (conflicts != 0) System.exit(1);
       } else throw new IllegalArgumentException();
     } catch (Exception e) {
-      // Parser messages can contain source values. Do not print messages or stack traces.
+
       System.err.println("Payload validation failed: " + e.getClass().getSimpleName());
       System.exit(1);
     }

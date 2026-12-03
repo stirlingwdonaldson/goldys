@@ -16,7 +16,6 @@ export default function FlowLabPage() {
   );
 }
 
-/** The chosen diagram lives in the URL (`?d=`), so each one can be linked to and shared. */
 function FlowLabContent() {
   const router = useRouter();
   const pathname = usePathname();

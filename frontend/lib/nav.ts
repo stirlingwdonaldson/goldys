@@ -22,25 +22,20 @@ import {
   Workflow,
 } from "lucide-react";
 
-/**
- * One navigation model shared by the sidebar, the header breadcrumb and the ⌘K
- * palette, so a page is called the same thing everywhere (heuristic 4).
- * Labels use the venue's words and Australian spelling (heuristic 2).
- */
 export interface NavItem {
   title: string;
   href: string;
   icon: LucideIcon;
-  /** Extra words the command palette should match on. */
+
   keywords?: string[];
 }
 
 export interface NavGroup {
   label: string;
   items: NavItem[];
-  /** Placeholder surfaces with no data yet; rendered collapsed (heuristic 8). */
+
   comingSoon?: boolean;
-  /** Rendered as an expandable group, closed unless it holds the current page. */
+
   collapsible?: boolean;
 }
 
@@ -103,8 +98,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    // Technical surfaces: most managers only need these when something is wrong, so the
-    // group starts collapsed unless it holds the current page or a failing source.
+
     label: "Administration",
     collapsible: true,
     items: [
@@ -134,7 +128,6 @@ export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** The group and item for the current path, for breadcrumbs. */
 export function findNav(pathname: string): { group: string | null; item: NavItem } | null {
   for (const group of NAV_GROUPS) {
     const item = group.items.find((i) => isActive(pathname, i.href));

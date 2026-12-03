@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 
-/** Routes a {@link MetricQuery} to its executor after validating it against the catalogue. */
 @Service
 public class MetricQueryServiceImpl implements MetricQueryService {
   private final MetricCatalog catalog;

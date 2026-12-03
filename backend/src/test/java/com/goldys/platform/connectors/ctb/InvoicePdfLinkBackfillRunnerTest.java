@@ -111,7 +111,6 @@ class InvoicePdfLinkBackfillRunnerTest {
 
     runner().run(null);
 
-    // The unreadable PDF is counted as unresolved, but the pass continues to the next one.
     verify(pdfLinkService).link("INV-2", idGood, null, InvoicePdfLinkSource.BACKFILL);
   }
 }

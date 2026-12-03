@@ -8,10 +8,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a source's recipe-cost fact. Fact fields are immutable; a correction (a changed
- * cost) closes this row and inserts a successor sharing the same logical identity (the recipe id).
- */
 @Entity
 @Table(name = "canonical_recipe_cost")
 class CanonicalRecipeCost extends BitemporalEntity {

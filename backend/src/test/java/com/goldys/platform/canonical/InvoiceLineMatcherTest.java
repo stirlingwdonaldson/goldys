@@ -9,10 +9,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/**
- * Behaviour of the PDF-line → canonical-line selector, built from the shapes actually observed in
- * the CTB export (synthetic {@code PDF_<hex>} codes, variant/embedded codes, noisy descriptions).
- */
 class InvoiceLineMatcherTest {
 
   private static Selection select(String code, String description, Candidate... candidates) {
@@ -43,7 +39,6 @@ class InvoiceLineMatcherTest {
 
   @Test
   void treatsCtbSyntheticCodeAsAbsentAndMatchesOnDescription() {
-    // Real case: invoice 4184820, CSVs stock code is a synthetic PDF_<hex> placeholder.
     Selection s =
         select(
             "LIMES",
@@ -56,7 +51,6 @@ class InvoiceLineMatcherTest {
 
   @Test
   void matchesCodeVariantByUniquePrefix() {
-    // Real case: CSV code HAMB008A1c vs PDF code HAMB008.
     Selection s =
         select(
             "HAMB008",
@@ -68,7 +62,6 @@ class InvoiceLineMatcherTest {
 
   @Test
   void matchesWhenCsvCodeEmbedsThePdfCode() {
-    // Real case: CSV code column carries "STM-RWJ 1KG - PREMIUM RED WINE JUS".
     Selection s =
         select(
             "STM-RWJ",
@@ -99,7 +92,6 @@ class InvoiceLineMatcherTest {
 
   @Test
   void doesNotMatchWhenTheOnlySharedTokenIsAPrefixOfADifferentProduct() {
-    // "tomatoes" must not silently absorb "cherry tomatoes".
     Selection s = select(null, "TOMATOES", new Candidate(null, "cherry tomatoes box"));
 
     assertThat(s.result()).isEqualTo(Result.NO_MATCH);
@@ -107,8 +99,6 @@ class InvoiceLineMatcherTest {
 
   @Test
   void matchesBySharedSignificantTokensWhenNeitherContainsTheOther() {
-    // p={grange,beef,burger,angus}, c={beef,burger,grange,patties}: neither token set contains
-    // the other, so only a majority of shared significant tokens can resolve it.
     Selection s =
         select(null, "grange beef burger angus", new Candidate(null, "beef burger grange patties"));
 

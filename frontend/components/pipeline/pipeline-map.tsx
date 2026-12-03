@@ -8,7 +8,6 @@ import { FlowCanvas } from "@/components/flow/flow-canvas";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buildPipelineGraph, type CountedLayer, type PipelineInput } from "./pipeline-graph";
 
-/** Resolve to the value, or null if the call fails — one unreadable count must not blank the map. */
 async function orNull<T>(p: Promise<T>): Promise<T | null> {
   try {
     return await p;
@@ -26,10 +25,6 @@ async function counted(
   );
 }
 
-/**
- * Gathers everything the pipeline map shows. Counts come from the explorer's paged endpoints
- * with `size=1` — only `total` is read, so each count is one cheap request.
- */
 async function loadPipeline(api: Api, connectors: ConnectorStatus[], signal?: AbortSignal): Promise<PipelineInput> {
   const [canonicalList, resolvedList, rawAll, rules, ...rawPerSource] = await Promise.all([
     orNull(api.listCanonicalEntities({ signal })),
@@ -59,10 +54,6 @@ async function loadPipeline(api: Api, connectors: ConnectorStatus[], signal?: Ab
   };
 }
 
-/**
- * The data pipeline as an n8n-style node graph. Takes the already-loaded connector list from
- * the Data health screen so the two views never disagree about a source's status.
- */
 export function PipelineMap({ connectors }: { connectors: ConnectorStatus[] }) {
   const queryApi = useApi();
   const input = useQuery({ queryKey: ["pipeline-map", connectors], queryFn: ({ signal }) => loadPipeline(queryApi, connectors, signal) });

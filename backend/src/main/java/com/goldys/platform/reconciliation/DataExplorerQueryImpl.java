@@ -19,12 +19,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-/**
- * {@link DataExplorerQuery} implementation: the explorer's registry. Raw and canonical browsing are
- * delegated to their package facades; the resolved half reads this package's own projection
- * repositories directly and maps to generic rows. This is the one place a new resolved domain is
- * registered.
- */
 @Service
 public class DataExplorerQueryImpl implements DataExplorerQuery {
   @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;

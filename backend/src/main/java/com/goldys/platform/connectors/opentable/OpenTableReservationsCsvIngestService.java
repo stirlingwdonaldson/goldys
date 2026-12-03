@@ -8,16 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * Manual CSV-drop pipeline for the rich GuestCenter reservations export: persist the dropped CSV
- * byte-faithfully, then parse and canonicalize each reservation row. The operator exports
- * GuestCenter's full 156-column Reservations CSV and POSTs it to {@code
- * /api/ingest/opentable-reservations}; there is no automated browser pull.
- *
- * <p>Supersession is not handled here: {@link CanonicalReservationIngest} closes and re-inserts a
- * fact when a re-uploaded row's fields have changed, so this service simply records every row it
- * parses.
- */
 @Service
 public class OpenTableReservationsCsvIngestService {
   private final IngestionService ingestion;

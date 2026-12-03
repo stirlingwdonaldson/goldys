@@ -7,12 +7,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.Objects;
 
-/**
- * One cached LLM invoice extraction, keyed by the SHA-256 of the input invoice text. Storing the
- * extraction makes the re-enrich replay deterministic: the same text always maps to the same
- * extracted invoice, instead of re-calling a probabilistic model that returns slightly different
- * lines each time.
- */
 @Entity
 @Table(name = "llm_extraction_cache")
 class LlmExtractionCache {

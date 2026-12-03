@@ -13,7 +13,6 @@ import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** Supplier-qualified invoice reads; supplier amounts are known ex-tax line subtotals. */
 @Service
 public class InvoiceGraphServiceImpl implements InvoiceGraphQuery {
 

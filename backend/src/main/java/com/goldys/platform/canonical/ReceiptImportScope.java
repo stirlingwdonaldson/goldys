@@ -2,7 +2,6 @@ package com.goldys.platform.canonical;
 
 import java.time.LocalDate;
 
-/** Operator-observed export selection, not a claim of source completeness. */
 public record ReceiptImportScope(long siteNumber, String siteName, LocalDate from, LocalDate to) {
   public ReceiptImportScope {
     if (siteNumber <= 0

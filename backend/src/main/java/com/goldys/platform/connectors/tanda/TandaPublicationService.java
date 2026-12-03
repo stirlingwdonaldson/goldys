@@ -14,9 +14,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Tanda-only receipt/proof boundary. Publication always maps retained bytes, never caller facts.
- */
 @Service
 public class TandaPublicationService {
   private static final ObjectMapper JSON = new ObjectMapper();
@@ -61,7 +58,6 @@ public class TandaPublicationService {
     return id;
   }
 
-  /** Called immediately after raw persistence, even before response shape is inspected. */
   @Transactional(timeout = 30)
   public void retain(UUID capture, int requestOrdinal, int pageNumber, UUID rawId) {
     jdbc.execute("set local lock_timeout='5s'");
@@ -195,7 +191,6 @@ public class TandaPublicationService {
                             || !input.labourDate().isAfter(workedTo))
                 .toList();
     String scope = "tanda:location:" + pages.getFirst().rows().get(0).path("id").asText();
-    // READY is not publication: canonical validation, membership and facts share one transaction.
     jdbc.update(
         "update tanda_labour_capture set status='READY',installation_scope=? where id=? and status='CAPTURING'",
         scope,

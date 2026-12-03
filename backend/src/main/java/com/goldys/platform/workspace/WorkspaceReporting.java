@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Worker-supplied roles, SQL and permission assertions are never accepted. */
 @Service
 public class WorkspaceReporting {
   private final WorkspaceJobs jobs;
@@ -78,9 +77,6 @@ public class WorkspaceReporting {
   public record Result(
       @JsonUnwrapped ToolResult reporting, DashboardDraft draft, UUID evidenceId) {}
 
-  // Reporting must not hold the conversation lock while queries run: heartbeats, Stop and
-  // snapshot saves need it too. Suspend dataset callers as well; the jobs methods open short
-  // transactions and recheck authorization/fencing before committing result evidence.
   @Transactional(propagation = Propagation.NOT_SUPPORTED)
   public Result execute(UUID job, UUID fence, ToolId id, JsonNode arguments) {
     var role = jobs.authorizedRole(job, fence);
@@ -99,7 +95,6 @@ public class WorkspaceReporting {
       throw new IllegalArgumentException("Invalid reporting arguments");
     }
     var observed = permissions.observe(() -> dispatcher.dispatch(id, input, role));
-    // Recheck lease/deadline after the query; an expired worker receives no data.
     jobs.authorizedRole(job, fence);
     DashboardDraft draft =
         tool instanceof CreateDashboardDraftTool draftTool ? draftTool.toDraft(input) : null;

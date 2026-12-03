@@ -29,23 +29,16 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ProviderLabel } from "./provider-label";
 import { formatDateTime } from "@/lib/format";
 
-/** A stable, short human-readable date for a thread row. */
 function formatUpdatedAt(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return date.toLocaleDateString("en-AU", { year: "numeric", month: "short", day: "numeric" });
 }
 
-/** Newest first (the backend already returns this order; sorted defensively). */
 function sortThreads(list: ConversationThreadSummary[]): ConversationThreadSummary[] {
   return [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-/**
- * The Ask Goldy's conversation history: a list of threads (title, last-updated, preview) with
- * open/rename/delete, and a transcript view once a thread is opened. Takes an explicit `api` so
- * tests can inject a stub; the page passes the demo/live singleton.
- */
 export function ConversationsScreen({ api }: { api: Api }) {
 
   const list = useQuery({
@@ -109,7 +102,6 @@ interface ThreadRowProps {
   onChanged: () => void;
 }
 
-/** One list entry: title (opens the transcript), preview, last-updated, rename and delete. */
 function ThreadRow({ thread, api, onOpen, onChanged }: ThreadRowProps) {
   const queryClient = useQueryClient();
   const renameMutation = useMutation({ mutationFn: (title: string) => api.renameThread(thread.id, title) });
@@ -261,7 +253,6 @@ interface ThreadTranscriptProps {
   onBack: () => void;
 }
 
-/** A thread's full transcript, reached by opening a row. */
 function ThreadTranscript({ api, threadId, onBack }: ThreadTranscriptProps) {
 
   const thread = useQuery({
@@ -315,7 +306,6 @@ function ThreadTranscript({ api, threadId, onBack }: ThreadTranscriptProps) {
   );
 }
 
-/** One message in the transcript: role, content, and any tool trace attached to it. */
 function MessageBlock({ message }: { message: ConversationMessage }) {
   const isUser = message.role === "user";
   return (

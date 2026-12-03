@@ -13,11 +13,6 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/**
- * Compile-and-shape test for the trust/provenance type surface. It references every type in the
- * {@code semantic} package so that a missing or misshaped type fails compilation; there is no
- * behaviour under test yet.
- */
 class TrustTypeSurfaceTest {
 
   private static final Instant AT = Instant.parse("2026-10-08T09:00:00Z");

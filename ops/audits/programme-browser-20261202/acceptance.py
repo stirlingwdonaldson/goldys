@@ -1,4 +1,3 @@
-"""Bounded local demo acceptance; all API requests are intercepted, never production."""
 from datetime import datetime, timezone
 from pathlib import Path
 import json, csv, io, re
@@ -39,12 +38,12 @@ with sync_playwright() as p:
     expect(explorer.get_by_text('Gross revenue',exact=True)).to_be_visible()
     expect(explorer.get_by_role('cell',name=re.compile('^No sauce '))).to_be_visible()
     explorer.screenshot(path=str(OUT/'ranking-desktop-gross.png'))
-    # Inspect supporting qualifications via the shared accessible information control.
+
     note=explorer.get_by_role('button',name='LIGHTSPEED product rankings: source notes',exact=True)
     note.focus(); page.keyboard.press('Enter')
     expect(page.get_by_text('Full-period coverage is unverified; partial history can change rank. An absent product is not zero sales. Signed returns and modifiers remain included separately.',exact=True)).to_be_visible()
     page.keyboard.press('Escape')
-    # Units are a separate accessible radio group; selecting it changes deterministic row order.
+
     units=explorer.get_by_role('radio',name='Signed units',exact=True)
     units.focus(); page.keyboard.press('Space')
     table=explorer.get_by_role('table')
@@ -56,7 +55,7 @@ with sync_playwright() as p:
     explorer.get_by_role('radio',name='Lightspeed',exact=True).click()
     expect(table.get_by_role('row').nth(1)).to_contain_text('No sauce')
     assert table.inner_text()==expected_rows
-    # Filter explicitly, use a single calendar day, and export all selected matching groups.
+
     explorer.get_by_role('radio',name='Cooking the Books',exact=True).click()
     explorer.get_by_label('Product name contains').fill('Return')
     explorer.get_by_role('button',name='Apply name filter',exact=True).click()
@@ -82,7 +81,7 @@ with sync_playwright() as p:
     assert table.evaluate('(table)=>{const box=table.parentElement; box.scrollLeft=box.scrollWidth; return box.scrollWidth>box.clientWidth && box.scrollLeft>0}')
     explorer.screenshot(path=str(OUT/'ranking-mobile-scrolled.png'))
     assert errors==[], errors
-    # The actual-observation report is a separate exact-response snapshot, not a ranking export.
+
     page.set_viewport_size({'width':1440,'height':1100})
     page.goto(ROOT+'/weekly-report?actualFrom=2026-11-30&actualTo=2026-12-02')
     page.wait_for_load_state('networkidle')

@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
-/** Read-only alias lookup facade for Lightspeed menu matching. */
 @Service
 public class ProductAliasQuery {
   private final ProductAliasRepository repository;

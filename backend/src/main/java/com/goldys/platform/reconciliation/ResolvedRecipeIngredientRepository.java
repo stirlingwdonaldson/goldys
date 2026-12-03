@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 
 interface ResolvedRecipeIngredientRepository extends JpaRepository<ResolvedRecipeIngredient, UUID> {
 
-  /** One recipe's lines, main lines before sub-recipe lines, then by recipe then detail id. */
   @Query(
       "select i from ResolvedRecipeIngredient i where i.parentRecipeId = :recipeId "
           + "order by i.isSubRecipe asc, i.lineRecipeName asc, i.recipeDetailId asc")

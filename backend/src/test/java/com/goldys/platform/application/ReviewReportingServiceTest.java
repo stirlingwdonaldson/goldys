@@ -30,7 +30,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Application-layer coverage: read authorization on {@code reviews} and delegation. */
 class ReviewReportingServiceTest {
 
   private static final UserRole OWNER =

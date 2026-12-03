@@ -6,11 +6,6 @@ import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only history of manual overrides, derived from the append-only override rows. Both
- * daily-sales and product-sales overrides are surfaced; a row whose {@code supersededAt} is set is
- * no longer authoritative (it was replaced by a later override for the same date/field).
- */
 @Service
 public class OverrideAuditService {
   private final DailySalesOverrideRepository daily;

@@ -14,7 +14,6 @@ import type {
   WeekdayErrorRow,
 } from "@/lib/api/types";
 
-/** A fully-populated forecast day; `overrides` drive the null-field cases. */
 function day(date: string, overrides: Partial<ForecastDayRow> = {}): ForecastDayRow {
   return {
     date,
@@ -39,7 +38,6 @@ function day(date: string, overrides: Partial<ForecastDayRow> = {}): ForecastDay
   };
 }
 
-/** A fully-populated backtest row; `overrides` drive the null-field cases. */
 function backtestRow(date: string, overrides: Partial<BacktestRow> = {}): BacktestRow {
   return {
     date,

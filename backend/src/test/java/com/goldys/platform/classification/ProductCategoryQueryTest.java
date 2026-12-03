@@ -12,7 +12,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Coverage for the read facades' run selection and null-safety. */
 class ProductCategoryQueryTest {
 
   private final ProductCategoryRepository categories = mock(ProductCategoryRepository.class);

@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** {@link RecipeIngredientMetricsQuery} backed by the resolved recipe-ingredient projection. */
 @Service
 public class ResolvedRecipeIngredientQuery implements RecipeIngredientMetricsQuery {
   private final ResolvedRecipeIngredientRepository repository;

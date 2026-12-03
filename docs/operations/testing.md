@@ -138,11 +138,13 @@ or sandbox containment. Use the existing worker/backend tests for their respecti
 
 ## Agent guidance
 
-From the repository root, using Python 3.12+ (standard library only):
+From the repository root, using Python 3.12+ and the pinned comment lexer:
 
 ```bash
+python3 -m pip install -r ops/agents/requirements.txt
 python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
 python3 ops/agents/check.py
+python3 ops/agents/comments.py
 ```
 
 The checks cover local inline Markdown file targets, preserved requirement source
@@ -170,3 +172,6 @@ formatter. Regression tests use a fake formatter and temporary files; they check
 path containment and error propagation without running Gradle. Full backend
 completion still requires `test spotlessCheck`. Neither formatter configuration
 nor command deny lists establish a production isolation boundary.
+
+The repository-wide [comment policy](comment-policy.md) uses an exact shrinking
+baseline and CI comparison against the base commit; use `--prune` after cleanup.

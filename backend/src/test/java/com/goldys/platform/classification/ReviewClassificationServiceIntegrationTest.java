@@ -19,13 +19,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-/**
- * Proves the classify-on-ingest path persists the {@code review_classification} row through an
- * independently committed transaction: the {@code AFTER_COMMIT} listener runs with the writer's
- * transaction synchronization still bound, so a plain repository {@code save()} would join the
- * already-committed transaction and be lost. Recording a canonical review must leave the
- * classification row visible from a fresh transaction (a new JDBC connection).
- */
 @SpringBootTest(properties = "classification.jev.enabled=true")
 @Import(PostgresContainerConfiguration.class)
 class ReviewClassificationServiceIntegrationTest {
@@ -74,11 +67,8 @@ class ReviewClassificationServiceIntegrationTest {
             "Ada Lovelace",
             rawId);
 
-    // Records the canonical fact transactionally and fires the AFTER_COMMIT classification listener
-    // on the same thread, which persists the classification in its own REQUIRES_NEW transaction.
     reviewIngest.record(input);
 
-    // A fresh JDBC connection (a new transaction) must already see the committed row.
     Integer count =
         jdbc.queryForObject(
             "select count(*) from review_classification where review_id = ?",

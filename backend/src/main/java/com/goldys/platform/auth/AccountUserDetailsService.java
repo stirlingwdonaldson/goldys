@@ -6,7 +6,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-/** Loads an account by (normalized) email for the {@code DaoAuthenticationProvider}. */
 @Service
 public class AccountUserDetailsService implements UserDetailsService {
   private final UserAccountRepository accounts;

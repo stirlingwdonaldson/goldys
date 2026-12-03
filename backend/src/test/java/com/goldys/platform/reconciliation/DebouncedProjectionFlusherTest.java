@@ -28,10 +28,8 @@ class DebouncedProjectionFlusherTest {
           recomputed.add(date);
         });
 
-    // The throw on b must not drop a or c.
     assertThat(recomputed).containsExactlyInAnyOrder(a, c);
 
-    // b was re-queued and succeeds on the next flush.
     flusher.flush(recomputed::add);
     assertThat(recomputed).containsExactlyInAnyOrder(a, b, c);
   }

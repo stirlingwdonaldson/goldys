@@ -8,13 +8,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * One version of a source's guest fact. Fact fields are immutable; a correction closes this row and
- * inserts a successor sharing the same logical identity (the OpenTable Guest ID).
- *
- * <p>Schema-only this slice: the reservation export carries no Guest ID, so the entity is not
- * populated until the reviews slice. No ingest/service/query facade exists yet.
- */
 @Entity
 @Table(name = "canonical_guest")
 class CanonicalGuest extends BitemporalEntity {

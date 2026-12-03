@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** A normalized labour fact from one source, to be recorded as a canonical version. */
 public record LabourInput(
     String sourceSystem,
     String sourceRecordRef,

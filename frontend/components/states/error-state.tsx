@@ -11,11 +11,6 @@ interface ErrorStateProps {
   onRetry?: () => void;
 }
 
-/**
- * Says what went wrong and offers the way out (heuristic 9). The correlation ID
- * stays available for support but sits behind a copy button instead of being
- * the most prominent thing on screen.
- */
 export function ErrorState({
   title = "Something went wrong",
   message,
@@ -31,7 +26,7 @@ export function ErrorState({
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      // Clipboard can be unavailable (insecure context); the ID is still visible below.
+
     }
   }
 

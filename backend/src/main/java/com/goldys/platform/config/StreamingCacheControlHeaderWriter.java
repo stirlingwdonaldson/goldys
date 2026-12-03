@@ -6,14 +6,6 @@ import java.util.Locale;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.web.header.HeaderWriter;
 
-/**
- * Adds {@code no-transform} to {@code Cache-Control} on Server-Sent Events responses.
- *
- * <p>The Next.js proxy gzip-compresses responses, and compressing a stream buffers it: the browser
- * receives no events (or delayed bursts) and the stream appears dead. {@code no-transform} tells
- * the proxy, and any CDN in front of it, to leave the stream uncompressed. Requests matched by
- * content type so every SSE endpoint is covered without listing paths.
- */
 public final class StreamingCacheControlHeaderWriter implements HeaderWriter {
   private static final String EVENT_STREAM = "text/event-stream";
   private static final String NO_TRANSFORM = "no-transform";

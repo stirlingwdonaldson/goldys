@@ -9,18 +9,13 @@ import { buildWorkQueue, defaultFocus, type Focus, type WorkItem } from "@/lib/w
 
 export interface WorkQueueResult {
   items: WorkItem[];
-  /** Signals that couldn't be read (not permitted, or the request failed), in plain words. */
+
   unavailable: string[];
   truncated: string[];
 }
 
-/**
- * Reads every signal the queue is built from. Each one fails independently: a manager
- * who can't read invoice flags still gets their reconciliation decisions, and the page
- * says which part is missing instead of failing outright.
- */
 export async function loadWorkQueue(api: Api, signal?: AbortSignal, connectorsRead = () => api.listConnectorStatuses({ signal })): Promise<WorkQueueResult> {
-  // shortcut: each decision category reads 200 items; add paging when the queue supports navigation.
+
   const [daily, product, connectors, flags, recompute] = await Promise.allSettled([
     api.listReconciliationExceptions(0, 200, { signal }),
     api.listProductExceptions(0, 200, { signal }),
@@ -61,11 +56,6 @@ export function useWorkQueue() {
 const FOCUS_KEY = "goldys.focus";
 const FOCUS_VALUES: Focus[] = ["business", "venue", "kitchen", "foh"];
 
-/**
- * The person's chosen perspective, remembered per browser. Starts from their profile
- * (see `defaultFocus`) until they pick one. Storage can be unavailable (private mode,
- * blocked site data), so every access is guarded and the default still works.
- */
 export function useFocus(): [Focus, (f: Focus) => void] {
   const { user } = useCurrentUser();
   const [stored, setStored] = useState<Focus | null>(null);
@@ -75,7 +65,7 @@ export function useFocus(): [Focus, (f: Focus) => void] {
       const v = window.localStorage.getItem(FOCUS_KEY);
       if (v && (FOCUS_VALUES as string[]).includes(v)) setStored(v as Focus);
     } catch {
-      // Storage blocked: fall back to the profile default.
+
     }
   }, []);
 
@@ -84,7 +74,7 @@ export function useFocus(): [Focus, (f: Focus) => void] {
     try {
       window.localStorage.setItem(FOCUS_KEY, f);
     } catch {
-      // Not persisted; the choice still applies for this visit.
+
     }
   }, []);
 

@@ -10,11 +10,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses CTB's {@code RecipeBook/GetSelectedRecipeFullRecords} envelope (the batched per-recipe
- * derived cost) into canonical recipe-cost inputs. CTB JSON may contain literal {@code \u0000}
- * escapes; string fields are sanitised so no control character reaches a canonical column.
- */
 @Component
 public class CtbRecipeCostParser {
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -49,7 +44,6 @@ public class CtbRecipeCostParser {
     return out;
   }
 
-  /** Parse the raw {@code portionSize} text to a numeric value when it is a plain number. */
   private static BigDecimal portionSizeValue(String portionSize) {
     if (portionSize == null || portionSize.isBlank()) {
       return null;

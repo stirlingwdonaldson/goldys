@@ -5,11 +5,6 @@ import type { ConnectorStatus } from "@/lib/api";
 import { useApi } from "@/lib/demo-mode";
 import { useQuery } from "@tanstack/react-query";
 
-/**
- * App-wide status shown in the chrome on every page (heuristic 1): how many
- * figures need a decision, and whether every source is delivering. Fetched once
- * by the shell and refreshed when the window regains focus.
- */
 interface ShellStatus {
   openConflicts: number | null;
   connectors: ConnectorStatus[] | null;
@@ -34,8 +29,7 @@ export function ShellStatusProvider({ children }: { children: ReactNode }) {
   const reloadConnectors = connectors.refetch;
 
   const value: ShellStatus = {
-    // Permission errors or outages leave these null; the chrome then shows nothing
-    // rather than a misleading zero.
+
     openConflicts: summary.data?.openConflicts ?? null,
     connectors: connectors.data ?? null,
     refresh: () => {
@@ -47,7 +41,6 @@ export function ShellStatusProvider({ children }: { children: ReactNode }) {
   return <ShellStatusContext.Provider value={value}>{children}</ShellStatusContext.Provider>;
 }
 
-/** A source counts as failing when its latest run failed outright. */
 export function isFailing(c: ConnectorStatus): boolean {
   return c.status === "failed";
 }

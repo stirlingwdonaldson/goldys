@@ -15,15 +15,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical invoice line items, locking the current source fact and publishing a projection
- * event so the affected date's COGS is re-projected in the same transaction.
- *
- * <p>The line's identity is content-based (its {@code sourceRecordRef} is computed by the caller
- * from the line's content, not its ordinal position), so reordered lines keep their identity and
- * re-ingest is idempotent. The {@code invoiceLogicalId} parent reference ties each line to its
- * invoice entity.
- */
 @Service
 class CanonicalInvoiceLineService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -92,17 +83,13 @@ class CanonicalInvoiceLineService {
             input.unitQuantity(),
             input.packSize(),
             input.wetAmount(),
-            null, // lineTotalIncTax — CSV does not supply tax treatment
-            null, // lineGstAmount
-            null, // lineTaxRate
-            null, // incGst
+            null,
+            null,
+            null,
+            null,
             input.origin()));
   }
 
-  /**
-   * Unknown export scope retains omissions; unambiguous revisions must reconcile with header
-   * changes.
-   */
   @Transactional
   void recordCsvInvoice(
       InvoiceIdentity invoice,
@@ -177,17 +164,6 @@ class CanonicalInvoiceLineService {
         ("invoice-line:" + sourceRecordRef).getBytes(StandardCharsets.UTF_8));
   }
 
-  /**
-   * One-off re-key: resolves the parent invoice reference for every current line whose {@code
-   * invoiceLogicalId} is still null (legacy rows ingested before the column existed). Each such
-   * line is closed and re-inserted with its parent id via {@code reparented}, so the bitemporal
-   * "close-and-reinsert, never UPDATE" invariant holds. Lines whose invoice number resolves to zero
-   * current invoices (orphans) or to more than one distinct current invoice (ambiguous) are left
-   * null — an explicit unresolved relationship, never a guess. No projection event is published:
-   * re-parenting changes only the structural join key, never a fact, so COGS is unaffected.
-   *
-   * @return the number of lines re-keyed.
-   */
   @Transactional
   int backfillInvoiceLogicalId() {
     Instant now = CLOCK.instant();
@@ -207,12 +183,6 @@ class CanonicalInvoiceLineService {
     return migrated;
   }
 
-  /**
-   * Closes every current CSV-sourced line of one invoice whose {@code sourceRecordRef} is not in
-   * {@code currentSourceRefs} (a line the re-ingested export no longer carries). PDF-derived lines
-   * are untouched — they are managed by the gap-recovery convergence path. Publishes one
-   * re-projection event per affected invoice date and returns the number of lines closed.
-   */
   @Transactional
   int convergeCsvLines(UUID invoiceLogicalId, Set<String> currentSourceRefs) {
     Instant now = CLOCK.instant();
@@ -232,11 +202,6 @@ class CanonicalInvoiceLineService {
     return superseded;
   }
 
-  /**
-   * Closes every current PDF-derived line of one invoice (bitemporal supersede, never delete) and
-   * publishes one re-projection event per affected invoice date, so the resolved COGS for those
-   * dates no longer counts the PDF gap lines. Returns the number of lines closed.
-   */
   @Transactional
   int supersedePdfOriginLines(String invoiceNumber) {
     invoiceQuery.requireUnambiguousNumber(invoiceNumber);
@@ -263,17 +228,6 @@ class CanonicalInvoiceLineService {
     return pdfLines.size();
   }
 
-  /**
-   * Prunes the current PDF-derived lines of one invoice down to the amount the CSV still leaves
-   * uncovered: keeps lines in a deterministic order (recorded-at, then id) while their running
-   * {@code lineTotal} stays within {@code allowedSum + tolerance}, superseding the rest. This is
-   * the partial-catch-up path — when the CSV export is only partly fixed, the still-stale PDF gap
-   * lines must stop over-counting COGS without removing the ones that still cover the remaining
-   * shortfall.
-   *
-   * <p>Returns the number of lines superseded (0 when the CSV shortfall already admits every PDF
-   * line). Publishes one re-projection event per affected invoice date.
-   */
   @Transactional
   int prunePdfOriginLines(String invoiceNumber, BigDecimal allowedSum, BigDecimal tolerance) {
     invoiceQuery.requireUnambiguousNumber(invoiceNumber);

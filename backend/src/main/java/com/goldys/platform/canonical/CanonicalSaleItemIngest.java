@@ -2,7 +2,6 @@ package com.goldys.platform.canonical;
 
 import org.springframework.stereotype.Service;
 
-/** Public write facade for canonical sale items, so connectors can record parsed facts. */
 @Service
 public class CanonicalSaleItemIngest {
   private final CanonicalSaleItemService service;
@@ -11,7 +10,6 @@ public class CanonicalSaleItemIngest {
     this.service = service;
   }
 
-  /** Insert-only recovery, returning whether a missing source key was recorded. */
   public boolean recordMissing(SaleItemInput input) {
     return service.recordMissing(input);
   }

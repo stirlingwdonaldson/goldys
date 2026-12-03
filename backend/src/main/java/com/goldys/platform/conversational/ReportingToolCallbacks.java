@@ -16,11 +16,6 @@ import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
 import org.springframework.stereotype.Component;
 
-/**
- * Adapts each {@link ReportingTool} into a Spring AI {@link ToolCallback}, bound to the request's
- * {@link UserRole}, so the model can only reach the fixed tool set through the {@link
- * ToolDispatcher} (the single authorization + enum-validation choke point).
- */
 @Component
 public class ReportingToolCallbacks {
 
@@ -93,7 +88,6 @@ public class ReportingToolCallbacks {
         try {
           return call.get();
         } catch (RuntimeException error) {
-          // Record construction/schema errors happen before the typed function is invoked.
           for (Throwable cause = error; cause != null; cause = cause.getCause()) {
             if (cause instanceof com.fasterxml.jackson.core.JsonProcessingException) {
               return "{\"ok\":false,\"error\":\"Invalid tool arguments. Check all required fields, enum values and ISO dates in this tool's schema, then correct the call.\"}";

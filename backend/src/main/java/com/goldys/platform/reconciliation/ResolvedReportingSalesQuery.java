@@ -33,7 +33,6 @@ public class ResolvedReportingSalesQuery implements ReportingSalesQuery {
         to);
   }
 
-  // Materialize each bounded basis once: inlining both views can multiply lateral policy lookups.
   @Override
   public List<Sale> salesWithCosts(LocalDate from, LocalDate to) {
     return jdbc.query(

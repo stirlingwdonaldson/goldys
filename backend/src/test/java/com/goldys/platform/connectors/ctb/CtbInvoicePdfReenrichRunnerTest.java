@@ -122,7 +122,6 @@ class CtbInvoicePdfReenrichRunnerTest {
 
     runner().run(null);
 
-    // The unreadable PDF is skipped, but the pass continues to the next one.
     verify(pdfEnrichment).enrich(bad, null, idBad);
     verify(pdfEnrichment).enrich(good, null, idGood);
   }

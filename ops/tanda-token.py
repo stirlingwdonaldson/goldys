@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enter a Tanda token without terminal echo, command arguments or repository storage."""
+
 import getpass
 import os
 from pathlib import Path
@@ -29,7 +29,7 @@ def save_token(destination: Path, token: str) -> None:
             output.write(token + "\n")
             output.flush()
             os.fsync(output.fileno())
-        # Atomic creation without overwriting any existing file or following a symlink.
+
         os.link(temporary, destination)
     finally:
         os.unlink(temporary)

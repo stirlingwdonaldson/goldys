@@ -14,12 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 
-/**
- * Wires the Conversational BI beans, gated on the OpenAI chat model being selected ({@code
- * spring.ai.model.chat=openai}, which is {@code none} by default in application.yml). Gating on the
- * property rather than {@code @ConditionalOnBean(ChatModel)} avoids the bean-ordering ambiguity of
- * that annotation outside an auto-configuration.
- */
 @Configuration
 public class ConversationalAiConfig {
 

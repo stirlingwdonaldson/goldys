@@ -105,7 +105,6 @@ class SaleCostingIntegrationTest {
   @Test
   void scalesLineRecipeEstimatesButWithholdsUnverifiedTransactionTotals() {
     line("steak", "$28 Steak Frites", new BigDecimal("2"));
-    // Synthetic zero is deliberate: test verified zero recipe cost, not the POS zero placeholder.
     when(recipes.costing()).thenReturn(List.of(recipe(722, "$28 Steak Frites", "0", false)));
     var result = query.costing("SP-100 1021082623", DAY, DAY);
     assertThat(result.complete()).isFalse();

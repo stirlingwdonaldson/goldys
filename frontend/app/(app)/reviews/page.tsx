@@ -21,11 +21,6 @@ import { ReviewExplorer, sentimentLabel } from "@/components/reviews/review-expl
 
 const SENTIMENTS = ["POSITIVE", "NEUTRAL", "NEGATIVE"] as const;
 
-/**
- * Reviews analytics: one shared filter bar drives six views. The date range feeds
- * every aggregate endpoint; source/sentiment/aspect/search additionally scope the
- * review explorer's list (the only endpoint that accepts those filters).
- */
 export default function ReviewsPage() {
   const queryApi = useApi();
   const [range, setRange] = useState(defaultRange);
@@ -54,7 +49,6 @@ export default function ReviewsPage() {
   );
   const reviews = useQuery({ queryKey: ["getReviews", reviewFilter], queryFn: ({ signal }) => queryApi.getReviews(reviewFilter, { signal }) });
 
-  // The filter bar's source/aspect options derive from the aggregate data already on screen.
   const sourceOptions = sources.data ?? [];
   const aspectOptions = aspects.data ?? [];
 
@@ -126,7 +120,6 @@ export default function ReviewsPage() {
     </div>
   );
 
-
   return (
     <div className="flex flex-col gap-6">
       {header}
@@ -176,7 +169,6 @@ export default function ReviewsPage() {
   );
 }
 
-/** A labelled filter input, matching the Sales-detail date filter's layout. */
 function Field({
   label,
   htmlFor,

@@ -20,13 +20,12 @@ class LightspeedAllSalesCsvParserTest {
 
     List<LightspeedAllSale> sales = new LightspeedAllSalesCsvParser().parse(csv);
 
-    assertThat(sales).hasSize(4); // the trailing blank row is skipped
+    assertThat(sales).hasSize(4);
 
     assertThat(sales.get(0).saleDate()).isEqualTo(LocalDate.parse("2026-09-20"));
     assertThat(sales.get(0).totalIncTax()).isEqualByComparingTo("93.00");
     assertThat(sales.get(0).totalTax()).isEqualByComparingTo("8.45");
 
-    // A sale with no reconciliation date is still keyed by its closed date, and "$" is stripped.
     assertThat(sales.get(3).saleDate()).isEqualTo(LocalDate.parse("2020-12-07"));
     assertThat(sales.get(3).totalIncTax()).isEqualByComparingTo("10.00");
   }

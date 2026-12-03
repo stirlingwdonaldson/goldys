@@ -3,7 +3,6 @@ package com.goldys.platform.connectors.lightspeed;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** One receipt-line row from the Lightspeed Insights "sales-details" scheduled CSV. */
 public record LightspeedSaleItem(
     String receiptLineId,
     LocalDate saleDate,

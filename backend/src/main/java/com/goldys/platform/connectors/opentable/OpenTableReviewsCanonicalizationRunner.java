@@ -15,16 +15,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * One-off replay: canonicalizes the {@code opentable-reviews} raw records already in the ledger
- * (from the assisted-session JSON pull) into {@code canonical_review}, populating {@code
- * canonical_guest} from each review's {@code Guest ID}. Runs only when {@code
- * app.opentable-reviews-canonicalize=true}, before the projection seeder, and is idempotent — the
- * canonical services dedupe on the review id / Guest ID, and classification is driven by the {@code
- * ReviewRecorded} event each record publishes.
- *
- * <p>This recovers reviews ingested raw-only before the API connector canonicalized them on sync.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(name = "app.opentable-reviews-canonicalize", havingValue = "true")

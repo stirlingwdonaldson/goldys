@@ -27,7 +27,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Provenance assembly for {@link TrustService}: override/rule detail surfaces reason and actor. */
 class TrustServiceProvenanceTest {
 
   private static final MetricId METRIC = MetricId.SALES_GROSS;

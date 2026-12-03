@@ -24,10 +24,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/**
- * Lightspeed "all-payments" webhook pipeline: persist the Looker envelope byte-faithfully, then
- * parse the embedded CSV and record one canonical payment per tender row.
- */
 @Service
 public class LightspeedPaymentIngestService {
   private static final Logger log = LoggerFactory.getLogger(LightspeedPaymentIngestService.class);
@@ -89,13 +85,6 @@ public class LightspeedPaymentIngestService {
         payments.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
   }
 
-  /**
-   * Re-parse one already-persisted raw payload into canonical rows, without re-persisting it. Used
-   * to recover the bulk "all-payments" report that was stored before the {@code maxStringLength}
-   * fix but never fully canonicalized. Idempotent: a re-parsed row whose facts are unchanged is a
-   * no-op at the canonical layer. An unparseable payload is logged and skipped rather than aborting
-   * the pass.
-   */
   public void backfill(RawLedgerQuery.RawPayload payload) {
     try {
       recordPayments(parsePayments(payload.bytes()), payload.id());
@@ -110,7 +99,6 @@ public class LightspeedPaymentIngestService {
     var keys = new HashSet<PaymentKey>();
     for (LightspeedPayment payment : payments) {
       requiredAmount(payment.amount());
-      // Match the canonical identity exactly. Omitted report dimensions must not overwrite a row.
       var key =
           new PaymentKey(
               payment.saleNumber(),

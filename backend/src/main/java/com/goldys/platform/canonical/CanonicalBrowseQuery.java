@@ -12,12 +12,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only browse access to every canonical entity for the data explorer. Rows are returned as
- * generic {@code {id, columns}} maps (shared bitemporal columns first, then entity columns) so the
- * UI renders any entity without knowing it. This is the canonical half of the explorer's registry:
- * the descriptor list here is the single place a new canonical entity is registered.
- */
 @Service
 public class CanonicalBrowseQuery {
   @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;

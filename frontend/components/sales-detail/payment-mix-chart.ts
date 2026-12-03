@@ -2,15 +2,6 @@ import { toNumber } from "@/lib/format";
 import type { PaymentMix } from "@/lib/api/types";
 import type { BarChartWidget, SeriesPoint } from "@/components/widgets/types";
 
-/**
- * Turns the resolved payment mix into a stacked bar chart: one series per distinct
- * payment type, x = trading date, y = amount. Points keep the API's order and series
- * keep first-seen order, so the chart is stable across re-renders. The type names are
- * the venue's own tender labels; nothing here renames them.
- *
- * Chart values are read only from the resolved `getPaymentMix`, never recomputed from
- * the (canonical) payments list.
- */
 export function buildPaymentMixWidget(mix: PaymentMix[]): BarChartWidget {
   const order: string[] = [];
   const pointsByType = new Map<string, SeriesPoint[]>();

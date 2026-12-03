@@ -6,12 +6,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
-/**
- * The production {@link DocumentTextExtractor}: extracts the PDF text layer with PDFBox, and falls
- * back to OCR (the vision model) when the PDF has no extractable text — i.e. the scanned invoices.
- * Marked {@code @Primary} so single injections of {@link DocumentTextExtractor} resolve to this
- * composite rather than the individual text/OCR extractors.
- */
 @Component
 @Primary
 public class FallbackDocumentTextExtractor implements DocumentTextExtractor {
@@ -32,7 +26,6 @@ public class FallbackDocumentTextExtractor implements DocumentTextExtractor {
     if (text != null && !text.isBlank()) {
       return text;
     }
-    // No text layer — a scanned invoice. OCR is the expensive vision-model path, so call it out.
     long started = System.currentTimeMillis();
     String ocrText = ocr.extractText(document, contentType);
     log.info(

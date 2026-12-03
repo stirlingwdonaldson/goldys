@@ -17,11 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/**
- * The generic relational query entry point: compiles a plan (validation, authorization, fanout and
- * complexity limits) and executes it read-only, returning typed results with schema and provenance
- * metadata. A single generic interface serves every business question — no bespoke query method.
- */
 @Service
 public class RelationalQueryService {
   private static final Logger log = LoggerFactory.getLogger(RelationalQueryService.class);
@@ -53,7 +48,6 @@ public class RelationalQueryService {
     QueryResult.Semantics semantics =
         new QueryResult.Semantics(
             currentFact, compiled.grain(), compiled.readMode(), compiled.datasets(), Instant.now());
-    // Audit the resolved plan (never the result rows or private values).
     log.info(
         "relational query dataset={} columns={} rows={} datasets={}",
         plan.dataset(),
@@ -78,7 +72,6 @@ public class RelationalQueryService {
         notices);
   }
 
-  /** The datasets the role may read, hiding any it may not. */
   public List<DatasetDescriptor> datasets(UserRole role) {
     return registry.datasets().stream()
         .filter(
@@ -87,7 +80,6 @@ public class RelationalQueryService {
         .toList();
   }
 
-  /** A dataset's fields, denied explicitly when the role cannot read the dataset. */
   public List<FieldDescriptor> fields(UserRole role, String datasetId) {
     DatasetDescriptor d = registry.dataset(datasetId);
     if (d == null) {
@@ -106,7 +98,6 @@ public class RelationalQueryService {
         .toList();
   }
 
-  /** The relationships the role may join, hiding any it may not. */
   public List<RelationshipDescriptor> relationships(UserRole role) {
     return registry.relationships().stream()
         .filter(

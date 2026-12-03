@@ -49,13 +49,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Saved-dashboard CRUD, rendering, versioning and sharing. Dashboards persist bounded semantic
- * query configuration only; rendering re-runs those queries through the shared {@link
- * WidgetRenderer} with per-metric authorization at render time, so a reopened dashboard always
- * shows current resolved data, never a stale snapshot, and a denied metric renders an explicit
- * denial.
- */
 @Service
 public class SavedDashboardApplicationService {
   private static final ResourceKey RESOURCE = new ResourceKey("dashboards");
@@ -124,7 +117,6 @@ public class SavedDashboardApplicationService {
         permissions.require(role, RESOURCE, PermissionAction.WRITE);
         editable = true;
       } catch (AccessDeniedException ignored) {
-        // Read access does not imply permission to change a dashboard.
       }
     }
     return toDocument(dashboard, editable);
@@ -149,14 +141,10 @@ public class SavedDashboardApplicationService {
     return toDocument(saved);
   }
 
-  /** The nine code-based starting-point templates. */
   public List<DashboardTemplate> templates() {
     return templateCatalog.templates();
   }
 
-  /**
-   * Copies a template into a new PRIVATE dashboard owned by the caller, via the normal create path.
-   */
   @Transactional
   public DashboardDocument instantiate(UserRole role, String email, String templateId) {
     DashboardTemplate template = templateCatalog.byId(templateId);
@@ -210,8 +198,6 @@ public class SavedDashboardApplicationService {
             doc.filters(),
             doc.visibility(),
             doc.widgets());
-    // Replace the dashboard's share rows with the snapshot's BEFORE re-running update, so the new
-    // revision written by update captures the restored shares rather than the pre-restore ones.
     shares.deleteAll(shares.findByDashboardId(id));
     for (ShareSnapshot s : snapshot.shares()) {
       shares.save(SavedDashboardShare.create(id, s.department(), s.seniority()));
@@ -252,7 +238,6 @@ public class SavedDashboardApplicationService {
     return new DashboardSharing(d.visibility(), roles);
   }
 
-  /** Toggles the pinned (favourite) flag and returns the updated document. */
   @Transactional
   public DashboardDocument pin(UserRole role, String email, UUID id) {
     SavedDashboard d = requireEditable(role, email, id);
@@ -261,7 +246,6 @@ public class SavedDashboardApplicationService {
     return toDocument(d);
   }
 
-  /** Re-runs each widget's stored queries, authorizing per metric at render time. */
   public List<RenderedWidget> render(UserRole role, String email, UUID id) {
     SavedDashboard d = requireVisible(role, email, id);
     return d.widgets().stream()
@@ -310,7 +294,6 @@ public class SavedDashboardApplicationService {
         results.stream().flatMap(result -> result.notices().stream()).distinct().toList());
   }
 
-  /** Runs an embedded saved query, re-authorizing its operands, and renders it as a table. */
   private RenderedWidget renderQueryWidget(UserRole role, SavedWidget w, DashboardFilters filters) {
     try {
       QueryResult result = savedQueries.runForViewer(role, w.savedQueryId());
@@ -352,13 +335,6 @@ public class SavedDashboardApplicationService {
     return null;
   }
 
-  /**
-   * Collapses per-metric trust into a single worst-case summary for a widget. A composite widget
-   * must not report "verified" while any of its metrics is stale or conflicted, so the state is the
-   * least-trusted {@link TrustState} (by enum ordinal) and the freshness is the worst {@link
-   * FreshnessState}; the provenance fields are copied from the first result attaining the worst
-   * state. A single metric keeps its trust unchanged.
-   */
   private static TrustSummary aggregateTrust(List<MetricResult> results) {
     if (results.size() == 1) {
       return results.get(0).provenance().trust();
@@ -391,7 +367,6 @@ public class SavedDashboardApplicationService {
         base.threshold());
   }
 
-  /** Worst-first freshness ranking: SOURCE_FAILURE &gt; STALE &gt; UNKNOWN &gt; FRESH. */
   private static int freshnessRank(FreshnessState freshness) {
     return switch (freshness) {
       case FRESH -> 0;
@@ -409,9 +384,7 @@ public class SavedDashboardApplicationService {
       case SHARED -> {
         if (!isSharedWith(role, id)) throw AccessDeniedException.forResource("dashboard");
       }
-      case ORG_WIDE -> {
-        /* fall through to read check below */
-      }
+      case ORG_WIDE -> {}
     }
     permissions.require(role, RESOURCE, PermissionAction.READ);
     return d;
@@ -450,7 +423,6 @@ public class SavedDashboardApplicationService {
     }
   }
 
-  /** Dashboard-level filters merged into a widget query, gated by the metric's valid dimensions. */
   static MetricQuery merge(MetricQuery q, DashboardFilters f, MetricCatalog catalog) {
     TimeRange range = f.dateRange() != null ? f.dateRange() : q.range();
     Comparison comparison = f.comparison() != null ? f.comparison() : q.comparison();
@@ -572,7 +544,6 @@ public class SavedDashboardApplicationService {
 
   public record DashboardRevisionSummary(int revision, String createdBy, Instant createdAt) {}
 
-  /** Visibility plus the role list that can open a {@code SHARED} dashboard. */
   public record DashboardSharing(Visibility visibility, List<UserRole> roles) {}
 
   public record DashboardDocument(
@@ -590,7 +561,6 @@ public class SavedDashboardApplicationService {
       Instant updatedAt,
       Boolean canEdit) {}
 
-  /** One widget's render outcome: a resolved spec, or the metric that denied it. */
   public record RenderedWidget(
       String widgetId,
       WidgetSpec widget,
@@ -598,11 +568,7 @@ public class SavedDashboardApplicationService {
       TrustSummary trust,
       List<String> notices) {}
 
-  /**
-   * A revision snapshot: the document plus the share roles in force when the revision was written.
-   */
   record RevisionSnapshot(DashboardDocument document, List<ShareSnapshot> shares) {}
 
-  /** One share role captured in a revision snapshot (department × seniority). */
   record ShareSnapshot(String department, String seniority) {}
 }

@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** The same authorised report snapshot is rendered on screen and exported to Excel. */
 public record WeeklyReport(
     LocalDate from, LocalDate to, Instant generatedAt, String timezone, List<Week> weeks) {
   public record Week(
@@ -38,7 +37,6 @@ public record WeeklyReport(
     COMPARISON_UNAVAILABLE
   }
 
-  /** Eligibility is separate from numeric availability and never certifies source completeness. */
   public record Assessment(AssessmentOutcome outcome, AssessmentReason reason) {}
 
   public record WasteReason(

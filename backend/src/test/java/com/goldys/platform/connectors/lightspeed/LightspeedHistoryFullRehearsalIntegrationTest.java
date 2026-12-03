@@ -76,7 +76,6 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
       named = "GOLDYS_HISTORY_FULL_REHEARSAL",
       matches = "true")
   void fullReviewedManifestThroughAuthenticatedOperation() throws Exception {
-    // Explicit opt-in private fixtures; this context is always PostgreSQL 16 Testcontainers.
     String baselinePath = System.getenv("GOLDYS_HISTORY_BASELINE");
     assertThat(baselinePath).as("Explicit private baseline path is required").isNotBlank();
     Path baselineFile = Path.of(baselinePath);
@@ -109,8 +108,6 @@ class LightspeedHistoryFullRehearsalIntegrationTest {
         "alter table canonical_sale_item add constraint "
             + constraint
             + " foreign key(raw_record_id) references raw_record(id) not valid");
-    // This fresh disposable table was bulk-loaded through JDBC, before autovacuum has statistics.
-    // Model the populated table's statistics explicitly; never issue this against production here.
     jdbc.execute("ANALYZE canonical_sale_item");
     jdbc.execute(
         "create table rehearsal_baseline as select * from canonical_sale_item where superseded_at is null");

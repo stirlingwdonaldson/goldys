@@ -9,7 +9,6 @@ interface ActivityChartProps {
   title?: string;
 }
 
-/** Connector-run activity, rendered through the shared widget runtime. */
 export function ActivityChart({ points, title = "Connector activity" }: ActivityChartProps) {
   const widget: BarChartWidget = {
     schemaVersion: 2,

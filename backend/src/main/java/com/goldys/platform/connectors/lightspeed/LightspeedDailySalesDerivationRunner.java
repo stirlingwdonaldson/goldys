@@ -14,21 +14,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * One-off derivation: fill daily-sales totals for a window the Lightspeed daily report never
- * covered (2026 Q1) by summing the already-canonicalized Lightspeed payment amounts per trading
- * date. GST is estimated at the standard Australian 1/11 (10% inclusive); net is total minus GST.
- *
- * <p>Recorded under the {@code LIGHTSPEED_PAYMENTS} source so the resolved view keeps the derived
- * provenance distinct from a genuine {@code LIGHTSPEED} daily report. Idempotent: re-running is a
- * no-op once the same value is current. Gated on {@code
- * app.lightspeed-daily-sales-derivation=true}, off by default; run it after the payments replay has
- * populated {@code canonical_payment}.
- *
- * <p>Ordered one step below the other Lightspeed backfill runners (which replay payments at {@code
- * HIGHEST_PRECEDENCE}) so the derivation reads a complete {@code canonical_payment} even if both
- * flags are enabled in a single deploy.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 1)
 @ConditionalOnProperty(name = "app.lightspeed-daily-sales-derivation", havingValue = "true")

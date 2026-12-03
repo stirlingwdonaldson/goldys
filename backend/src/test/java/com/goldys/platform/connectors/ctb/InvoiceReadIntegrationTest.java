@@ -90,7 +90,6 @@ class InvoiceReadIntegrationTest {
 
   @Test
   void legacyPdfAvailabilityCanBeReadWithoutAWriteTransaction() {
-    // HTTP reads have no enclosing write transaction; a PDF filename must not require one.
     assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
     ingest.ingest(
         ("Invoice,Supplier,SupplierCode,Date,PDF,StockCode,StockDescription,LineQuantity,LineTotalExTax\n"
@@ -108,7 +107,6 @@ class InvoiceReadIntegrationTest {
         .singleElement()
         .satisfies(document -> assertThat(document.filename()).isEqualTo("invoice.pdf"));
 
-    // A filename shared by different suppliers does not qualify a legacy number-only PDF link.
     ingest.ingest(
         ("Invoice,Supplier,SupplierCode,Date,PDF,StockCode,StockDescription,LineQuantity,LineTotalExTax\n"
                 + "PDF-2,B,SUP-B,2026-10-01,invoice.pdf,B,Item B,1,200\n")

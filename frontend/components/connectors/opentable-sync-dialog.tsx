@@ -23,7 +23,6 @@ import { Button } from "@/components/ui/button";
 import { PermissionDenied } from "@/components/states/permission-denied";
 import { cn } from "@/lib/utils";
 
-/** Keys sent as key events; everything printable goes as text. Mirrors the server allow-list. */
 const KEY_EVENTS = new Set([
   "Enter",
   "Backspace",
@@ -40,7 +39,6 @@ const KEY_EVENTS = new Set([
 const MAX_TEXT = 256;
 const MOVE_INTERVAL_MS = 80;
 
-/** Maps a pointer position on the displayed frame to the remote page's CSS pixels. */
 export function toRemotePoint(
   clientX: number,
   clientY: number,
@@ -55,12 +53,10 @@ export function toRemotePoint(
   };
 }
 
-/** CDP modifier bitmask: Alt=1, Ctrl=2, Meta=4, Shift=8. */
 function modifiers(e: { altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) {
   return (e.altKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.metaKey ? 4 : 0) | (e.shiftKey ? 8 : 0);
 }
 
-/** What a keydown should become: a key event, typed text, or nothing (shortcuts stay local). */
 export function classifyKey(e: {
   key: string;
   ctrlKey: boolean;
@@ -76,11 +72,6 @@ function buttonName(button: number): "left" | "middle" | "right" {
   return button === 1 ? "middle" : button === 2 ? "right" : "left";
 }
 
-/**
- * Sync OpenTable: shows the VM's browser at the GuestCenter login, relays the owner's clicks and
- * typing to it, and closes the loop once the backend detects the sign-in and starts the sync run.
- * Nothing typed here is logged or stored; it goes straight to the remote browser.
- */
 export function OpenTableSyncDialog({
   open,
   onOpenChange,
@@ -88,7 +79,7 @@ export function OpenTableSyncDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Called when a sync run finishes, so the page can refresh connector status. */
+
   onSynced: () => void;
 }) {
   const api = useApi();
@@ -101,16 +92,14 @@ export function OpenTableSyncDialog({
   const imageRef = useRef<HTMLImageElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const lastMove = useRef(0);
-  // The previous state seen on the stream: onSynced fires only on an observed SYNCING → DONE/FAILED
-  // transition, not when reopening the dialog replays an earlier sync's final state.
+
   const previousStateRef = useRef<string | null>(null);
-  // Held in a ref so a new callback identity from the parent never reopens the stream.
+
   const onSyncedRef = useRef(onSynced);
   useEffect(() => {
     onSyncedRef.current = onSynced;
   }, [onSynced]);
 
-  // Load state and follow the stream while the dialog is open.
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
@@ -152,13 +141,12 @@ export function OpenTableSyncDialog({
 
   const send = useCallback(
     (input: OpenTableInput) => {
-      // Fire-and-forget: a dropped keystroke is better than blocking typing on a round trip.
+
       api.sendOpenTableInput(input).catch(() => {});
     },
     [api],
   );
 
-  // Wheel needs a non-passive listener to stop the dialog scrolling instead.
   useEffect(() => {
     const image = imageRef.current;
     if (!image || !frame) return;
@@ -176,7 +164,7 @@ export function OpenTableSyncDialog({
     try {
       const s = await api.startOpenTableSession(mode);
       setSession(s);
-      // Focus the view so typing goes to the remote page straight away.
+
       requestAnimationFrame(() => viewRef.current?.focus());
     } catch (e) {
       setProblem("error");
@@ -187,7 +175,7 @@ export function OpenTableSyncDialog({
   }
 
   async function close(signOut: boolean) {
-    // Leaving mid-sign-in ends the view; once syncing, the run carries on without us.
+
     if (signOut || session?.state === "LOGIN_REQUIRED") {
       await api.endOpenTableSession(signOut).catch(() => {});
     }
@@ -216,7 +204,7 @@ export function OpenTableSyncDialog({
 
   function keyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     const kind = classifyKey(e);
-    if (kind === null) return; // Let paste/copy shortcuts work locally (paste is relayed below).
+    if (kind === null) return;
     e.preventDefault();
     if (kind === "key") send({ type: "key", action: "down", key: e.key, modifiers: modifiers(e) });
     else send({ type: "text", text: e.key });

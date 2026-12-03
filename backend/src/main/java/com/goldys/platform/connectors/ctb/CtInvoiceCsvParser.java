@@ -22,16 +22,9 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses CTB's Custom Invoice Export CSV — a single file with header AND line columns, one row per
- * line item, header columns repeated on every row. Rows are grouped by invoice number, so one file
- * can carry many invoices. Rows whose line description is blank are skipped. This replaces the old
- * parser that read only the pre-2026 header-only export.
- */
 @Component
 public class CtInvoiceCsvParser {
 
-  /** The versioned source dataset contract this parser is bound to. */
   static final String CONTRACT = "connectors/ctb-invoice-csv.contract.json";
 
   private static final com.fasterxml.jackson.databind.ObjectMapper OUTPUT_MAPPER =
@@ -54,8 +47,6 @@ public class CtInvoiceCsvParser {
       throw new ConnectorFetchException("CONNECTOR_SCHEMA_MISMATCH", "Invoice CSV is empty");
     }
     Map<String, Integer> columns = columnIndex(records.get(0));
-    // Contract-driven schema validation: a missing required column is a failure; an unknown column
-    // is additive drift that is surfaced (never silently discarded) and kept in the raw ledger.
     HeaderValidation validation =
         validator.validateHeader(CONTRACT, new ArrayList<>(columns.keySet()));
     if (!validation.valid()) {
@@ -65,7 +56,6 @@ public class CtInvoiceCsvParser {
               + String.join("', '", validation.missingRequired())
               + "' in invoice CSV");
     }
-    // A header-only delivery (no data rows) is a legitimate empty response, not a failure.
     if (records.size() < 2) {
       return new ParseResult(List.of(), validation.unknownColumns());
     }
@@ -76,7 +66,7 @@ public class CtInvoiceCsvParser {
       CSVRecord r = records.get(i);
       String description = optionalString(columns, r, "StockDescription");
       if (description == null) {
-        continue; // header-only / blank row — not a line
+        continue;
       }
       String invoiceNumber = requireValue(columns, r, "Invoice");
       String supplierCode = optionalString(columns, r, "SupplierCode");
@@ -143,7 +133,6 @@ public class CtInvoiceCsvParser {
     return new ParseResult(out, validation.unknownColumns());
   }
 
-  /** Header fields captured from the first line row of an invoice, plus its accumulated lines. */
   private static final class Group {
     final String supplierCode;
     final String supplierName;
@@ -218,9 +207,6 @@ public class CtInvoiceCsvParser {
     return blankToNull(get(columns, r, name));
   }
 
-  /**
-   * CTB exports dates as d/M/yyyy (e.g. 1/05/2026, day and month unpadded); ISO is also accepted.
-   */
   private static final DateTimeFormatter CTB_DATE = DateTimeFormatter.ofPattern("d/M/yyyy");
 
   private static LocalDate parseDate(String value) {

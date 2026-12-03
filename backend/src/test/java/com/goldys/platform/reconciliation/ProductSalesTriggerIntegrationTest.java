@@ -35,8 +35,7 @@ class ProductSalesTriggerIntegrationTest {
   @Autowired ResolutionRuleService ruleService;
   @Autowired ReconciliationExceptionRowRepository exceptions;
 
-  @MockitoBean
-  PermissionService permissions; // no-op mock so saves succeed without a permission fixture
+  @MockitoBean PermissionService permissions;
 
   @BeforeEach
   void clean() {

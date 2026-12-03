@@ -1,4 +1,3 @@
-"""Offline guard checks: never contacts a database or source."""
 import copy
 import importlib.util
 import json

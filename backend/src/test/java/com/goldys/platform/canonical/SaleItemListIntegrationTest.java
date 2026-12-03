@@ -35,12 +35,9 @@ class SaleItemListIntegrationTest {
 
   @Test
   void listsCurrentSaleItemsNewestFirstAcrossFilterCombinations() {
-    // A beverage line on SALE-1 that is later corrected to a higher amount (superseded).
     ingest.record(saleItem(DAY_1, "SALE-1", "LINE-1", "BEV", "90.00"));
     ingest.record(saleItem(DAY_1, "SALE-1", "LINE-1", "BEV", "100.00"));
-    // A food line on the same DAY_1, so same-date ordering (ascending receipt-line id) is pinned.
     ingest.record(saleItem(DAY_1, "SALE-1", "LINE-3", "FOOD", "25.00"));
-    // A beverage line on SALE-2, one day later.
     ingest.record(saleItem(DAY_2, "SALE-2", "LINE-2", "BEV", "40.00"));
 
     DataPage<SaleItemRow> all = query.page(null, null, DAY_1, DAY_2, 0, 50);
@@ -67,11 +64,8 @@ class SaleItemListIntegrationTest {
 
   @Test
   void currentSaleItemIdentitiesReturnsDistinctNameCategoryPairs() {
-    // Two sale lines share the same item name but different categories, and the first is later
-    // corrected (superseded). The identity list should collapse to the two distinct (name,
-    // category) pairs with no superseded row or duplicate line.
     ingest.record(saleItem(DAY_1, "SALE-1", "LINE-1", "BEV", "90.00"));
-    ingest.record(saleItem(DAY_1, "SALE-1", "LINE-1", "BEV", "100.00")); // supersedes LINE-1
+    ingest.record(saleItem(DAY_1, "SALE-1", "LINE-1", "BEV", "100.00"));
     ingest.record(saleItem(DAY_1, "SALE-1", "LINE-3", "FOOD", "25.00"));
 
     assertThat(query.currentSaleItemIdentities())

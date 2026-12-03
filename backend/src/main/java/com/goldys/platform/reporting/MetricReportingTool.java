@@ -9,10 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Catalogue tools prepare their reads once. The dispatcher authorizes that immutable list and
- * passes the same list to execution; presentation receives results, never a query service.
- */
 public abstract class MetricReportingTool implements ReportingTool {
   private final MetricQueryService metrics;
   private final WidgetRenderer renderer;

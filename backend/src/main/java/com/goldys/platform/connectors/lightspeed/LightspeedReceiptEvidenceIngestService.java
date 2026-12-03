@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/** Manual scoped evidence imports. Financial facts are never written through this adapter. */
 @Service
 public class LightspeedReceiptEvidenceIngestService {
   private final IngestionService ingestion;

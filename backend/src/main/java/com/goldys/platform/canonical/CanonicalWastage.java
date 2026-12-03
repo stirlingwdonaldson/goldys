@@ -9,11 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One wastage observation (product quantity discarded). Fact fields are immutable; a correction
- * closes this row and inserts a successor sharing the same logical identity ({@code
- * (wastageRecordId, lineId)}).
- */
 @Entity
 @Table(name = "canonical_wastage")
 class CanonicalWastage extends BitemporalEntity {

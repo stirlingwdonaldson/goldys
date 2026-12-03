@@ -1,20 +1,3 @@
-"""Tests for ``forecast.py`` — the recursive forward forecast, its baseline,
-the backtest summary, and the book-maturity top-up.
-
-Three behaviours the refactor depends on:
-
-1. An empty future book (``booked_covers = 0``) is topped up to the same-weekday
-   average by the additive maturity model — ``bookings_used`` is never 0.
-2. ``baseline_net_revenue`` on a forecast day is the mean of the last four
-   same-weekdays in the history.
-3. ``backtest_summary`` emits a ``worst_days`` frame ordered by ``abs_pct_error``
-   descending.
-
-None of these touch the network: ``build_external_features`` is monkeypatched to
-a schema-only stub, and the models are stubs (the maths under test is the
-recursive pass, the baseline, and the maturity top-up, not XGBoost itself).
-"""
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -33,7 +16,7 @@ from model import evaluate_window
 
 
 class _StubModel:
-    """A model whose ``predict`` returns a constant (log-space for net)."""
+
 
     def __init__(self, value: float) -> None:
         self.value = value
@@ -52,7 +35,7 @@ def _stub_models() -> TrainedModels:
 
 
 def _stub_external(config, start, end, force_refresh=False) -> pd.DataFrame:
-    """Schema-only stand-in for ``build_external_features`` (no network)."""
+
     columns = (
         PUBLIC_HOLIDAY_COLUMNS + SCHOOL_COLUMNS + UNIVERSITY_COLUMNS + WEATHER_COLUMNS
     )
@@ -63,7 +46,7 @@ def _stub_external(config, start, end, force_refresh=False) -> pd.DataFrame:
 
 
 def _history_frame(n: int = 70) -> pd.DataFrame:
-    """Deterministic history with a weekday-only rhythm in revenue and covers."""
+
     dates = pd.date_range("2026-01-05", periods=n, freq="D")
     dow = dates.dayofweek
     net = 1000.0 + 200.0 * np.sin(2 * np.pi * dow / 7)
@@ -81,28 +64,27 @@ def _history_frame(n: int = 70) -> pd.DataFrame:
 
 
 def test_emptyFutureBookTopsUpToWeekdayAverage():
-    # Four weeks of settled covers where every weekday seats a constant number
-    # (Mondays = 50, Tuesdays = 60, …), then a future Monday with an empty book.
+
+
     history = pd.date_range("2026-01-05", periods=28, freq="D")
     daily = pd.DataFrame(
         {"date": history, "booked_covers": (50.0 + 10.0 * history.dayofweek)}
     )
-    snapshot = history[-1]  # Sunday 2026-02-01, settled
-    future = pd.Timestamp("2026-02-02")  # Monday, nobody booked yet
+    snapshot = history[-1]
+    future = pd.Timestamp("2026-02-02")
     daily = pd.concat(
         [daily, pd.DataFrame({"date": [future], "booked_covers": [0.0]})],
         ignore_index=True,
     )
 
-    # m(0) = 1 (settled), m(1..) = 0 (book entirely immature one day out), so
-    # the additive top-up is observed(0) + (1 - 0) * weekday_average.
+
     curve = pd.Series(1.0, index=range(61))
     curve.iloc[1:] = 0.0
 
     out = forecast_module.apply_maturity(daily, snapshot, curve)
     topped_up = out.loc[out["date"] == future, "booked_covers"].iloc[0]
 
-    # Mondays settle at 50 covers; the topped-up book is 50, never 0.
+
     assert topped_up == pytest.approx(50.0)
 
 

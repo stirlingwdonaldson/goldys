@@ -10,12 +10,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One connector execution, from the moment it opens until it reaches a terminal state.
- *
- * <p>The run is the unit an operator asks "did this source work?" about, so its terminal state is
- * recorded explicitly rather than inferred from how many rows happen to exist.
- */
 @Entity
 @Table(name = "ingestion_run")
 class IngestionRun {
@@ -94,9 +88,8 @@ class IngestionRun {
     this.completedAt = Objects.requireNonNull(completedAt, "completedAt");
   }
 
-  /** Stored bytes remain safe, but a later transformation failure cannot remain a clean run. */
   void processingFailed(IngestionStageKind stage) {
-    if (status == IngestionStatus.RUNNING) return; // Normal completion will read the failure row.
+    if (status == IngestionStatus.RUNNING) return;
     status = persistedCount > 0 ? IngestionStatus.PARTIAL : IngestionStatus.FAILED;
     failureSummary = "Processing failed at " + stage.name();
   }

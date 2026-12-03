@@ -9,13 +9,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Stores source bytes before anything tries to understand them.
- *
- * <p>Each payload commits in its own transaction so evidence accepted before a later connector
- * failure survives; the digest is computed over the same copy that is stored, so the two can never
- * describe different bytes.
- */
 @Service
 class RawPayloadService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -44,7 +37,6 @@ class RawPayloadService {
             .orElseThrow(
                 () -> new IllegalArgumentException("Unknown ingestion run " + ingestionRunId));
 
-    // Rejects a completed run before any evidence is written.
     run.recordPersisted();
 
     byte[] storedBytes = payloadBytes.clone();

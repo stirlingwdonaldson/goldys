@@ -10,12 +10,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical recipe-ingredient facts, locking the current source fact so concurrent
- * corrections cannot leave two current versions. The logical identity is a deterministic UUID of
- * {@code (parentRecipeId, recipeDetailId, stockId)} — the recipe detail id is OWNER-scoped, so the
- * parent recipe must anchor it.
- */
 @Service
 class CanonicalRecipeIngredientService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -36,10 +30,6 @@ class CanonicalRecipeIngredientService {
     return saved;
   }
 
-  /**
-   * Record a batch of facts in one transaction, publishing a single event so the projector rebuilds
-   * once instead of once per line (the projector's rebuild is whole-table).
-   */
   @Transactional
   void recordAll(List<RecipeIngredientInput> inputs) {
     for (RecipeIngredientInput input : inputs) {

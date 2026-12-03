@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-/** Source observations for classification discovery, never a financial reporting query. */
 @Service
 public class ClassificationEvidenceQuery {
   public record Evidence(

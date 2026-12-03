@@ -3,7 +3,6 @@ package com.goldys.platform.canonical;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/** A normalized recipe-cost fact from one source, to be recorded as a canonical version. */
 public record RecipeCostInput(
     String sourceSystem,
     int recipeId,

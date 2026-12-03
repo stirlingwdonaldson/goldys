@@ -32,10 +32,7 @@ const state = vi.hoisted(() => {
       applyCategorySuggestions: vi.fn(async () => []),
     },
   };
-  // The read side routes by invoking the fetcher, not by matching its source text. Each
-  // method returns its own dataset's sentinel, read at call time from `store` (which is the
-  // object the tests mutate — `Object.assign` returns it), so a renamed method throws, and a
-  // wrong-but-existing method returns the wrong dataset's sentinel: both fail loudly below.
+
   return Object.assign(store, {
     readApi: {
       getCategoryTaxonomy: () => store.taxonomy,
@@ -51,8 +48,7 @@ const state = vi.hoisted(() => {
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...await importOriginal<typeof import("@tanstack/react-query")>(),
   useQuery: ({ queryFn: fetcher }: { queryFn: (context: unknown) => unknown }) => {
-    // No `String(fetcher)` substring here: the fetcher itself does the routing, so a
-    // misrouted fetch cannot silently resolve to `null` → `[]`.
+
     const data = fetcher(state.readApi);
     return { data, isPending: false, error: null, refetch: async () => {} };
   },
@@ -60,13 +56,9 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
 
 vi.mock("@/lib/demo-mode", () => ({ useApi: () => ({ ...state.api, ...state.readApi }) }));
 
-// The taxonomy tree renders React Flow, which reads the router on mount.
 vi.mock("next/navigation", async (importOriginal) => ({
   ...await importOriginal<typeof import("next/navigation")>(), useRouter: () => ({ push: vi.fn() }) }));
 
-// Distinct sentinel fixtures, one per Api method. Each carries a marker (a category name or
-// product key) that exists only in its own dataset, so the tests assert that the right
-// dataset reached the right view rather than degrading to an empty state.
 const taxonomy: CategoryNode[] = [
   { id: "cat-beer", name: "Beer", groupName: null, productCount: 24 },
   { id: "cat-mains", name: "Mains", groupName: null, productCount: 41 },
@@ -134,12 +126,10 @@ function seed() {
   state.suggestions = [];
 }
 
-/** The taxonomy canvas: category names also appear in the move selects, so scope to it. */
 function taxonomyTree() {
   return within(screen.getByRole("region", { name: /taxonomy/i }));
 }
 
-/** A React Flow node's laid-out x, read from the node wrapper's transform. */
 function nodeX(nodeTitle: HTMLElement): number {
   const node = nodeTitle.closest(".react-flow__node") as HTMLElement;
   const match = /translate\((-?[\d.]+)px,\s*[^)]+\)/.exec(node.style.transform);
@@ -154,14 +144,10 @@ describe("ProductsPage", () => {
     const tree = taxonomyTree();
     expect(screen.getByRole("heading", { name: "Products" })).toBeInTheDocument();
 
-    // Sentinels unique to the taxonomy dataset must reach the tree: a fetch misrouted to
-    // any other dataset would leave these names absent and this assertion would throw.
     expect(tree.getByText("Beer")).toBeInTheDocument();
     expect(tree.getByText("Wine")).toBeInTheDocument();
     expect(tree.getByText("Red Wine")).toBeInTheDocument();
 
-    // A null-group category is a root: it shares the group nodes' column, and its grouped
-    // siblings sit one level to the right.
     expect(nodeX(tree.getByText("Beer"))).toBe(nodeX(tree.getByText("Wine")));
     expect(nodeX(tree.getByText("Red Wine"))).toBeGreaterThan(nodeX(tree.getByText("Wine")));
   });
@@ -170,16 +156,14 @@ describe("ProductsPage", () => {
     seed();
     render(<ProductsPage />);
 
-    // `parma` is the assignment dataset's sentinel: it reaches the queue, not the tree.
     expect(screen.getByText("parma")).toBeInTheDocument();
-    // The pill lives in the assignment table; the stat card labels the same queue.
+
     expect(within(screen.getByRole("table")).getByText("Needs review")).toHaveClass("text-status-conflict");
     expect(within(screen.getByRole("table")).getByText("Unassigned")).toHaveClass("text-status-missing");
   });
 
   it("renders the taxonomy empty state when there are no categories yet", () => {
-    // Only the taxonomy is empty here; the other datasets keep their sentinels, so the
-    // empty state comes from the taxonomy itself rather than a wholesale absence of data.
+
     state.taxonomy = [];
     state.assignments = assignments;
     state.points = points;
@@ -187,7 +171,7 @@ describe("ProductsPage", () => {
     render(<ProductsPage />);
 
     expect(screen.getByText("No categories yet")).toBeInTheDocument();
-    // The rest of the page still works off the other datasets.
+
     expect(screen.getByText("parma")).toBeInTheDocument();
   });
 
@@ -199,9 +183,8 @@ describe("ProductsPage", () => {
     expect(screen.getByRole("tab", { name: "Clusters" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Pipeline" })).toBeInTheDocument();
 
-    // Radix Tabs activate on mouse-down, not click.
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Clusters" }));
-    // The dendrogram region is the Clusters view's sentinel: it reaches that tab.
+
     expect(screen.getByRole("region", { name: /dendrogram/i })).toBeInTheDocument();
 
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Pipeline" }));
@@ -259,8 +242,6 @@ describe("ProductsPage", () => {
     seed();
     render(<ProductsPage />);
 
-    // The status line is always visible, not gated behind the Pipeline tab, so a run that is
-    // submitted from any tab still reports its outcome.
     const status = within(screen.getByTestId("latest-run-status"));
     expect(status.getByText("SUCCEEDED")).toBeInTheDocument();
     expect(status.getByText(/3 products/)).toBeInTheDocument();

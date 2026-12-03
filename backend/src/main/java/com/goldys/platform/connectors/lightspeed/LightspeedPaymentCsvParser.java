@@ -16,13 +16,6 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses the CSV that Lightspeed Insights embeds in its "all-payments" scheduled-report webhook.
- *
- * <p>Columns are located by header display name, never by position: the {@code query.fields} order
- * in the Looker envelope does not match the CSV column order. A missing required column fails
- * loudly rather than producing silently wrong rows.
- */
 @Component
 public class LightspeedPaymentCsvParser {
 
@@ -40,7 +33,7 @@ public class LightspeedPaymentCsvParser {
     for (int i = 1; i < records.size(); i++) {
       CSVRecord r = records.get(i);
       if (text(r, columns, "Payments Sale Number") == null) {
-        continue; // trailing/blank row
+        continue;
       }
       out.add(
           new LightspeedPayment(

@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        // Goldy's gold. Reserve for the single most important action on a screen.
+
         brand:
           "border border-brand bg-brand text-brand-foreground shadow-sm hover:bg-brand/85",
         destructive:

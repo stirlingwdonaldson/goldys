@@ -11,11 +11,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical Lightspeed product facts, locking the current source fact so concurrent
- * corrections cannot leave two current versions. The logical identity is a deterministic UUID of
- * the Lightspeed product id, so a rename (same product id) supersedes in place rather than forking.
- */
 @Service
 class CanonicalProductService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -29,10 +24,6 @@ class CanonicalProductService {
     this.publisher = publisher;
   }
 
-  /**
-   * Record a batch of facts in one transaction, publishing a single event so the projector rebuilds
-   * once instead of once per fact (the projector's rebuild is whole-table, not per-product).
-   */
   @Transactional
   void recordAll(List<ProductInput> inputs) {
     for (ProductInput input : inputs) {
@@ -43,11 +34,6 @@ class CanonicalProductService {
     }
   }
 
-  /**
-   * Snapshot versioning: close every current product whose id is absent from {@code
-   * presentProductIds}, so "current" always equals the latest snapshot and history is retained
-   * rather than deleted. Publishes a single {@link ProductRecorded} when anything was closed.
-   */
   @Transactional
   void closeAbsent(Set<Integer> presentProductIds) {
     List<CanonicalProduct> current = repository.lockAllCurrent();

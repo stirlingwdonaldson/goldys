@@ -2,9 +2,6 @@ package com.goldys.platform.semantic;
 
 import java.time.LocalDate;
 
-/**
- * Independent dimensions; UNKNOWN is an explicit abstention, never inferred from menu hierarchy.
- */
 public record ProductReportingMapping(
     Scope scope,
     String sourceSystem,

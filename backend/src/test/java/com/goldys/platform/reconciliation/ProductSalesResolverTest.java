@@ -30,7 +30,6 @@ class ProductSalesResolverTest {
         .isEqualTo("agreed");
     assertThat(classify(List.of(st("LIGHTSPEED", "10", "100.00"), st("CTB", "11", "100.00"))))
         .isEqualTo("conflict");
-    // A single source is trusted, not a conflict (sources don't overlap 1:1 for products).
     assertThat(classify(List.of(st("LIGHTSPEED", "10", "100.00")))).isEqualTo("single");
   }
 
@@ -40,7 +39,6 @@ class ProductSalesResolverTest {
         .isEqualTo("agreed");
     assertThat(classify(List.of(st("LIGHTSPEED", "10", "100.00"), st("CTB", "10", "99.98"))))
         .isEqualTo("conflict");
-    // Quantity must still match exactly even when amount is within a cent.
     assertThat(
             classify(
                 List.of(st("LIGHTSPEED", "10.0000", "100.00"), st("CTB", "10.0001", "100.00"))))

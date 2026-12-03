@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/** Use-case facade for saved query definitions, keeping REST delivery off the query package. */
 @Service
 public class SavedQueryApplicationService {
   private final SavedQueryService queries;

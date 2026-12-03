@@ -39,7 +39,6 @@ class ReportingToolIntegrationTest {
 
   @Test
   void returnsTheResolvedTotalEndToEnd() {
-    // Two sources agree on 13 Sep, so the resolved total is that value.
     dailySales.record(
         new DailySalesInput(
             "LIGHTSPEED", SEP_13, bd("27650.66"), bd("2502.36"), bd("25148.30"), rawRecord()));

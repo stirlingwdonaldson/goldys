@@ -5,7 +5,6 @@ import { connectorDisplayStatus, type ConnectorDisplayStatus } from "@/lib/sourc
 import { sourceLabel } from "@/lib/rule-logic";
 import type { ColumnGraph, FlowTone } from "@/components/flow/types";
 
-/** A layer descriptor with its row count; `count` is null when the count couldn't be read. */
 export interface CountedLayer extends EntityDescriptor {
   count: number | null;
 }
@@ -13,12 +12,12 @@ export interface CountedLayer extends EntityDescriptor {
 export interface PipelineInput {
   unavailable?: string[];
   connectors: ConnectorStatus[];
-  /** Raw-record count per connector `source` (live sources are raw `sourceSystem` codes). */
+
   rawCountBySource: Record<string, number | null>;
   rawTotal: number | null;
   canonical: CountedLayer[];
   resolved: CountedLayer[];
-  /** Standing resolution rules; null when the role can't read them. */
+
   ruleCount: number | null;
 }
 
@@ -47,14 +46,6 @@ function count(n: number | null, one: string, many: string): string {
   return `${n.toLocaleString()} ${n === 1 ? one : many}`;
 }
 
-/**
- * The three-layer data model (system-context.md) as a left-to-right graph:
- * sources → raw ledger → canonical entities → resolution → resolved domains.
- *
- * Canonical entities and resolved domains are joined through a single resolution node
- * rather than per-entity edges: the API doesn't expose which canonical entity feeds which
- * resolved domain, and drawing guessed edges would misstate lineage.
- */
 export function buildPipelineGraph(input: PipelineInput): ColumnGraph {
   const sources = input.connectors.map((c) => {
     const status = connectorDisplayStatus(c);
@@ -133,7 +124,7 @@ export function buildPipelineGraph(input: PipelineInput): ColumnGraph {
       source: `src:${c.source}`,
       target: "raw",
       label: n == null ? undefined : count(n, "record", "records"),
-      // A source that has never delivered anything draws a dashed "nothing flowing" edge.
+
       tone: n === 0 ? "missing" : tone === "fail" || tone === "warn" ? tone : "neutral",
     });
   }

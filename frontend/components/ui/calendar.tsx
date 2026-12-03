@@ -7,7 +7,6 @@ import { DayPicker, getDefaultClassNames } from "react-day-picker"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-/** shadcn's Calendar for react-day-picker v9, styled from the theme tokens. */
 function Calendar({
   className,
   classNames,

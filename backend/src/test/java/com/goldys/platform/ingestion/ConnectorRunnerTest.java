@@ -197,7 +197,6 @@ class ConnectorRunnerTest {
 
     UUID runId = runner.run(connector, null);
 
-    // Simulate startup recovery closing the run while the fetch is still in flight.
     firstPayloadPersisted.await();
     runService.recordFailure(
         runId, "RUN_INTERRUPTED", "interrupted by application restart", null, Instant.now());
@@ -207,7 +206,6 @@ class ConnectorRunnerTest {
     secondAttemptFinished.await();
 
     assertThat(awaitTerminal(runId)).isEqualTo(IngestionStatus.PARTIAL);
-    // The lifecycle race must not be recorded as a spurious UNEXPECTED connector failure.
     assertThat(failures.findByIngestionRunIdOrderByOccurredAtAsc(runId))
         .extracting(IngestionFailure::failureType)
         .containsExactly("RUN_INTERRUPTED");
@@ -225,7 +223,6 @@ class ConnectorRunnerTest {
     assertThat(payload.bytes()).isEqualTo(new byte[] {1, 2, 3});
   }
 
-  /** Polls the run until it leaves RUNNING, then returns its terminal status. */
   private IngestionStatus awaitTerminal(UUID runId) {
     long deadline = System.currentTimeMillis() + 10_000;
     while (System.currentTimeMillis() < deadline) {

@@ -22,11 +22,6 @@ import org.springframework.integration.sftp.session.DefaultSftpSessionFactory;
 import org.springframework.integration.sftp.session.SftpRemoteFileTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Proves the SFTP path end-to-end: a real (in-memory) SFTP server serves a CSV, the pull downloads
- * it, and it lands in the canonical ledger. Uses Apache SSHD — already on the classpath via
- * spring-integration-sftp — so no external server or Docker is needed.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class SftpIngestionIntegrationTest {

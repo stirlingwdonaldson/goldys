@@ -55,7 +55,6 @@ class OpenTableReviewsCsvIngestServiceTest {
             eq("opentable-reviews"));
     assertThat(bytes.getValue()).isEqualTo(csv);
 
-    // Validation only: a malformed header is rejected loudly rather than silently ingested.
     assertThatThrownBy(() -> service.ingest(badHeader()))
         .isInstanceOfSatisfying(
             ConnectorFetchException.class,
@@ -96,7 +95,6 @@ class OpenTableReviewsCsvIngestServiceTest {
     UUID rawId = UUID.randomUUID();
     when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
 
-    // Capture the interleaving of ensure/record calls to prove ensure precedes its row's record.
     List<String> events = new ArrayList<>();
     doAnswer(
             inv -> {
@@ -121,7 +119,6 @@ class OpenTableReviewsCsvIngestServiceTest {
             "record",
             "ensure:6ac9e28dea382244a46e5053",
             "record",
-            // The Google review carries no Guest ID, so its record is not preceded by an ensure.
             "record");
   }
 
@@ -133,7 +130,6 @@ class OpenTableReviewsCsvIngestServiceTest {
 
     service.ingest(csv);
 
-    // Only the two OpenTable rows carry a Guest ID; the Google row must not trigger an ensure.
     verify(guestIngest, times(2)).ensure(any(String.class), any(String.class), any(UUID.class));
 
     ArgumentCaptor<ReviewInput> input = ArgumentCaptor.forClass(ReviewInput.class);
@@ -146,7 +142,6 @@ class OpenTableReviewsCsvIngestServiceTest {
   }
 
   private static byte[] badHeader() {
-    // Missing the required "Review Date" column: a shape change must fail loudly.
     return "Review ID,Source\nOT-1,OpenTable\n".getBytes(StandardCharsets.UTF_8);
   }
 }

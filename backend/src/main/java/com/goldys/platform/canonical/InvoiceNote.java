@@ -7,12 +7,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.Objects;
 
-/**
- * Invoice-level annotations (delivery notes) parsed from a supplier PDF that are not costable
- * purchase lines. A plain idempotent evidence table (like {@code invoice_ingest_flag} and {@code
- * invoice_pdf_link}), not bitemporal: recording a note must not force a supersession of the invoice
- * fact. Keyed by invoice number, so each invoice carries at most one concatenated note.
- */
 @Entity
 @Table(name = "invoice_note")
 class InvoiceNote {

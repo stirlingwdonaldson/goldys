@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Real PostgreSQL acceptance against temporary resolved relations; no production access. */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 @Transactional

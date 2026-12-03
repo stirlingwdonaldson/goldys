@@ -12,10 +12,6 @@ interface State {
   hasError: boolean;
 }
 
-/**
- * Catches render errors within a screen so a component bug surfaces as an
- * inline, retryable card instead of a blank page.
- */
 export class ScreenErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false };
 

@@ -8,11 +8,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Resolves a source product to a stable logical identity. The identity is the source's own product
- * code; the name is an attribute that may change. Two products with different codes stay distinct
- * even when their names match.
- */
 @Service
 class SourceProductService {
   private static final Clock CLOCK = Clock.systemUTC();

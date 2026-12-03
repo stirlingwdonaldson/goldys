@@ -5,7 +5,6 @@ type Presentation = {
   tone: "good" | "bad" | "target" | "qualified" | "unavailable";
 };
 
-/** Wording only: eligibility and verdicts belong to the authorised report snapshot. */
 export function presentWeeklyAssessment(assessment: WeeklyReportAssessment | undefined): Presentation {
   switch (assessment?.outcome) {
     case "MEETS_TARGET": return { label: "Meets target", tone: "good" };
@@ -24,7 +23,7 @@ export function presentWeeklyAssessment(assessment: WeeklyReportAssessment | und
       };
       return { label: assessment.reason ? labels[assessment.reason] : "Comparison unavailable", tone: "qualified" };
     }
-    // Older snapshots cannot acquire a verdict merely because a numeric total exists.
+
     default: return { label: "Assessment unavailable", tone: "qualified" };
   }
 }

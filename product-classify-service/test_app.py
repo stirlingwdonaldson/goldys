@@ -1,11 +1,3 @@
-"""Tests for the FastAPI product classification service using a fake predictor.
-
-The real model (``EmbeddingPredictor``) imports ``sentence_transformers``/``sklearn``
-lazily, so this suite runs with only ``fastapi``, ``httpx``, ``pydantic``, and ``pytest``
-installed. Each test swaps the app's module-level ``predictor`` for a fake so the model
-is never exercised and no weights are downloaded.
-"""
-
 import pytest
 from fastapi.testclient import TestClient
 
@@ -13,7 +5,7 @@ import app as app_module
 
 
 class FakePredictor:
-    """Deterministic stand-in: records its calls and returns a fixed result."""
+
 
     warm = True
 
@@ -70,7 +62,7 @@ def test_embed_returns_vectors(client):
     assert response.status_code == 200
     body = response.json()
     assert body["vectors"] == [[0.1, 0.2, 0.3], [0.1, 0.2, 0.3]]
-    # One vector per input text, in order, passed through to the predictor.
+
     assert app_module.predictor.last_embed_texts == ["apple", "banana"]
 
 

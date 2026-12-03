@@ -15,14 +15,6 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Maintains the inventory read model ({@code resolved_inventory_day}) from canonical invoice lines
- * and manual overrides.
- *
- * <p>Inventory is single-source (CTB), so there is no multi-source conflict. Purchases (COGS) is
- * computed from invoice line totals grouped by invoice date — never from invoice header totals.
- * Wastage and stock-on-hand are modelled but have no ingestion source yet, so they stay null.
- */
 @Service
 public class InventoryProjector {
   private static final Clock CLOCK = Clock.systemUTC();

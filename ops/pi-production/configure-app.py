@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Operator-invoked main-host setup. Updates only Pi settings; never prints secrets."""
+
 import os
 from pathlib import Path
 import re

@@ -2,10 +2,6 @@ package com.goldys.platform.semantic.query;
 
 import java.util.List;
 
-/**
- * A filter tree node: an internal {@code AND}/{@code OR}/{@code NOT} (via {@code logic} + {@code
- * children}), or a leaf {@link Predicate}. Exactly one of {@code logic}/{@code predicate} is set.
- */
 public record FilterNode(String logic, List<FilterNode> children, Predicate predicate) {
 
   public FilterNode {

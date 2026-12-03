@@ -2,12 +2,6 @@ package com.goldys.platform.auth;
 
 import org.springframework.stereotype.Component;
 
-/**
- * Database-backed {@link PermissionLookup}.
- *
- * <p>An absent row is denied; a present row grants the requested action only. There is no inference
- * across seniorities and no owner branch.
- */
 @Component
 class JpaPermissionLookup implements PermissionLookup {
   private final PermissionRepository repository;

@@ -29,11 +29,6 @@ interface DrillInProps {
   saving: boolean;
 }
 
-/**
- * The body of the reconciliation side sheet. Exception-first: fields that need a
- * decision are shown in full; fields where every source agrees are collapsed out
- * of the way but one click from view (docs/design/design-system.md §6).
- */
 export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: DrillInProps) {
   const queryApi = useApi();
   const { data: record, isPending: loading, error, refetch: reload } = useQuery({ queryKey: ["drill-in", ...deps], queryFn: ({ signal }) => (fetchRecord)(queryApi, signal) });
@@ -143,7 +138,7 @@ function FieldDecision({
 
   function submit() {
     setAttempted(true);
-    // A reason is required: overrides change reported figures and must be explainable later (heuristic 5).
+
     if (!source || reasonMissing) return;
     void onSave(field.name, source, reason.trim(), field.label);
   }
@@ -163,8 +158,7 @@ function FieldDecision({
 
       {decide ? (
         <>
-          {/* The explanation above already names any standing rule (heuristic 6); offer the
-              shortcut to make this decision automatic next time. */}
+
           {!rule ? (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <ShieldCheck className="size-3.5" aria-hidden="true" />

@@ -7,7 +7,6 @@ import { registerThreadStream } from "@/lib/stream-lifecycle";
 import { streamChat } from "./stream";
 import type { ChatMessage, ChatTurn } from "./types";
 
-/** Retains every exchange, including its widgets and qualifications, across follow-up questions. */
 export function useAskGoldys() {
   const queryClient = useQueryClient();
   const generation = useRef(0);
@@ -26,7 +25,7 @@ export function useAskGoldys() {
     const current = ++generation.current;
     const controller = new AbortController();
     active.current = controller;
-    // Only the thread ID and new question go to the server, never client history.
+
     const id = threadId.current ?? crypto.randomUUID();
     threadId.current = id;
     const release = registerThreadStream(id, controller);
@@ -54,7 +53,7 @@ export function useAskGoldys() {
         release();
         if (current !== generation.current) return;
         active.current = null;
-        // External thread deletion can abort this stream without resetting this hook.
+
         setTurns(previous => previous.map(turn => turn.id === turnId ? { ...turn, working: false } : turn));
         void queryClient.invalidateQueries({ queryKey: ["listThreads"] });
         void queryClient.invalidateQueries({ queryKey: ["getThread", id] });
@@ -67,7 +66,6 @@ export function useAskGoldys() {
     threadId.current = null;
   }, [cancel]);
 
-  // Retain the text-only view for callers that need it; presentation uses complete turns.
   const messages = useMemo<ChatMessage[]>(() => turns.flatMap(turn => [
     { role: "user" as const, content: turn.question },
     ...(!turn.working && turn.summary ? [{ role: "assistant" as const, content: turn.summary }] : []),

@@ -2,7 +2,6 @@ import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { formatAgo } from "@/lib/format";
 import type { FreshnessState, MissingDataStatus, TrustState, TrustSummary } from "@/lib/api/types";
 
-/** Venue-friendly labels for each trust state (mirrors the trust vocabulary in the design spec). */
 export const TRUST_LABEL: Record<TrustState, string> = {
   VERIFIED: "Verified",
   RESOLVED_BY_RULE: "Resolved by rule",
@@ -13,7 +12,6 @@ export const TRUST_LABEL: Record<TrustState, string> = {
   NOT_RECEIVED: "No data",
 };
 
-/** Venue-friendly labels for each reason a value is absent. `ZERO` is a genuine zero. */
 export const MISSING_LABEL: Record<MissingDataStatus, string> = {
   ZERO: "0",
   UNKNOWN: "Unknown",
@@ -23,8 +21,6 @@ export const MISSING_LABEL: Record<MissingDataStatus, string> = {
   NOT_PERMITTED: "Not permitted",
 };
 
-// A conflict is an expected, resolvable state, so it uses the conflict tone rather
-// than destructive (which is reserved for genuine system failures).
 export const TRUST_VARIANT: Record<TrustState, BadgeProps["variant"]> = {
   VERIFIED: "success",
   RESOLVED_BY_RULE: "info",
@@ -50,19 +46,14 @@ function freshnessText(trust: TrustSummary): string {
 }
 
 interface TrustIndicatorProps {
-  /** The trust + freshness summary for the metric. */
+
   trust: TrustSummary;
-  /** The resolved value, or null when there is no value for this period. */
+
   value?: number | null;
-  /** Why the value is absent; only meaningful when `value` is null. */
+
   status?: MissingDataStatus | null;
 }
 
-/**
- * A compact trust badge: the venue-friendly trust label plus either the freshness
- * ("updated 7 min ago" / "stale" / "source failed" / "no data") or, for a null value,
- * the missing-data reason ("No data" / "Unresolved" / …). A null value is never shown as "0".
- */
 export function TrustIndicator({ trust, value = null, status = null }: TrustIndicatorProps) {
   const missing = value == null;
   const secondary = missing ? (status ? MISSING_LABEL[status] : "No data") : freshnessText(trust);
@@ -74,5 +65,4 @@ export function TrustIndicator({ trust, value = null, status = null }: TrustIndi
   );
 }
 
-// Re-exported for existing callers; the implementation lives with the other formatters.
 export { formatAgo };

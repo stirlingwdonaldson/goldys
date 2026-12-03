@@ -1,15 +1,9 @@
 import type { ConnectorStatus, ConnectorRunStatus } from "@/lib/api";
 
-/**
- * The one registry of source systems: display name, monogram, and identity
- * colour classes. Both `sourceLabel` (rule-logic) and the source tiles read
- * from here, so a source is named and coloured the same way everywhere.
- * Colours encode identity only, never state.
- */
 export interface SourceIdentity {
   label: string;
   initials: string;
-  /** Tailwind classes for the tinted tile (tokens in globals.css). */
+
   className: string;
 }
 
@@ -33,7 +27,6 @@ const KNOWN: { match: RegExp; identity: SourceIdentity }[] = [
   },
 ];
 
-/** Resolves a source code or name ("LIGHTSPEED", "CTB", "opentable") to its identity. */
 export function sourceIdentity(source: string): SourceIdentity {
   const known = KNOWN.find((k) => k.match.test(source));
   if (known) return known.identity;
@@ -46,11 +39,6 @@ export function sourceIdentity(source: string): SourceIdentity {
   return { label: source, initials: initials || "?", className: "bg-muted text-muted-foreground" };
 }
 
-/**
- * Display name for a connector tile. Most sources have one connector and read the
- * registry label; OpenTable has several exports (the four datasets share the OPENTABLE
- * source), so each gets a distinct name.
- */
 export function connectorDisplayName(source: string, connectorName: string): string {
   if (source.toUpperCase() !== "OPENTABLE") return sourceIdentity(source).label;
   switch (connectorName) {
@@ -67,7 +55,6 @@ export function connectorDisplayName(source: string, connectorName: string): str
   }
 }
 
-/** The connector name when the tile is an upload target, else null (run-only or deprecated). */
 export function uploadTargetFor(connectorName: string): string | null {
   switch (connectorName) {
     case "opentable-reservations":
@@ -79,12 +66,10 @@ export function uploadTargetFor(connectorName: string): string | null {
   }
 }
 
-/** True for the deprecated thin 8-column OpenTable CSV drop (raw-only, no upload action). */
 export function isLegacyCsvDrop(connectorName: string): boolean {
   return connectorName === "opentable-csv-drop";
 }
 
-/** Short label for an OpenTable dataset, for the single-card upload picker. */
 export function opentableDatasetLabel(connectorName: string): string {
   switch (connectorName) {
     case "opentable-reservations":
@@ -98,10 +83,8 @@ export function opentableDatasetLabel(connectorName: string): string {
   }
 }
 
-/** How bad a run status is, for aggregating several connectors under one source. */
 export type ConnectorDisplayStatus = ConnectorRunStatus | "notes";
 
-/** Only known, solitary coverage qualifications are informational; unknown/mixed failures stay visible. */
 export function connectorDisplayStatus(c: ConnectorStatus): ConnectorDisplayStatus {
   if (c.status === "partial" && c.failureCount === 1 &&
       (c.failure?.type === "RECEIPT_EVIDENCE_UNVERIFIED" || c.failure?.type === "SALE_ITEM_METADATA_UNOBSERVED")) {
@@ -120,7 +103,6 @@ const STATUS_SEVERITY: Record<ConnectorDisplayStatus, number> = {
   failed: 5,
 };
 
-/** Connectors grouped under one source system, with an aggregate status. */
 export interface SourceGroup {
   source: string;
   connectors: ConnectorStatus[];
@@ -132,7 +114,6 @@ export interface SourceGroup {
   syncable: boolean;
 }
 
-/** A qualification is not proof that processing failed or that financial rows are absent. */
 export function connectorIssue(type: string): { title: string; guidance: string; qualification: boolean } {
   switch (type) {
     case "TANDA_MAPPING_PENDING":
@@ -160,11 +141,6 @@ export function connectorIssue(type: string): { title: string; guidance: string;
   }
 }
 
-/**
- * Groups connectors by source system so each source is one card (OpenTable's several
- * exports and Lightspeed's two feeds collapse into one), dropping the deprecated thin
- * OpenTable CSV drop. The card's status is the worst of its members.
- */
 export function groupConnectors(connectors: ConnectorStatus[]): SourceGroup[] {
   const bySource = new Map<string, ConnectorStatus[]>();
   for (const c of connectors) {

@@ -13,13 +13,6 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
-/**
- * Exercises the Jev adapter against the real TypeSafe {@code Choice} schema confirmed at
- * https://docs.typesafe.ai/primitives/choice: the request is a {@code systemone} evaluation with a
- * {@code state}, {@code model}, and one {@code choice} question; the answer is nested under {@code
- * answers.<questionId>} and carries {@code choice}, {@code probabilities}, and {@code confidence}
- * keyed by option name (the category name). The adapter maps those names back to category ids.
- */
 class JevProductClassifierTest {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -69,8 +62,6 @@ class JevProductClassifierTest {
       assertThat(result.probabilities().get(SNACKS)).isEqualByComparingTo("0.2");
       assertThat(result.confidence()).isEqualByComparingTo("0.81");
 
-      // The request must follow the documented systemone Choice shape, and the option keys are the
-      // category names (so the model sees readable labels), not the raw UUIDs.
       JsonNode body = MAPPER.readTree(capturedBody.get());
       assertThat(body.get("state").asText())
           .contains(

@@ -1,4 +1,3 @@
-"""Independent verification of the isolated recovery, never a production writer."""
 import csv
 import hashlib
 import io
@@ -87,7 +86,7 @@ annual = list(rows("SELECT sum(quantity_sold) quantity,sum(amount) amount,sum(to
 assert [Decimal(annual[k]) for k in ('quantity', 'amount', 'tax')] == [Decimal('454317'), Decimal('6440790.38'), Decimal('583412.68')]
 projection = list(rows("SELECT sum(quantity) quantity,sum(amount) amount FROM resolved_sale_item_day WHERE trading_date BETWEEN '2025-01-01' AND '2025-12-31'"))[0]
 assert all(Decimal(projection[k]) == Decimal(annual[k]) for k in ('quantity', 'amount'))
-# resolved_sale_line is the application's merchandise-history view, not a second ad hoc import.
+
 resolved = list(rows("SELECT item_name,sum(quantity_sold) quantity,count(distinct trading_date) days FROM resolved_sale_line WHERE source_system='LIGHTSPEED' AND trading_date BETWEEN '2025-01-01' AND '2025-12-31' AND lower(item_name) LIKE '%parma%' GROUP BY item_name ORDER BY item_name"))
 for row in resolved:
     assert Decimal(row['quantity']) == parma[row['item_name']]['quantity']

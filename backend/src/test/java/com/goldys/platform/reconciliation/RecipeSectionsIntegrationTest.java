@@ -98,7 +98,7 @@ class RecipeSectionsIntegrationTest {
         jdbc.queryForObject(
             "select count(*) from canonical_recipe_section where recipe_id=377 and section='DIETARY'",
             Integer.class);
-    ingest.record(observed); // Repeated evidence must not create another canonical version.
+    ingest.record(observed);
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from canonical_recipe_section where recipe_id=377 and section='DIETARY'",

@@ -18,24 +18,18 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Consumer;
 
-/** {@link OpenTableBrowser} driving the {@code opentable-browser} sidecar over DevTools. */
 public final class CdpOpenTableBrowser implements OpenTableBrowser {
   static final String GUESTCENTER = "https://guestcenter.opentable.com";
   private static final String USER_CONTEXT =
       GUESTCENTER + "/gateway/proxies/gcrestaurant/api/userContext";
   private static final Duration COMMAND_TIMEOUT = Duration.ofSeconds(15);
-  // A 1000-row reservations window is several MB and GuestCenter's reporting backend is slow.
   private static final Duration FETCH_TIMEOUT = Duration.ofSeconds(150);
   private static final Duration NAVIGATION_WAIT = Duration.ofSeconds(20);
-  // The live view is driven by this capture cadence. DevTools' own screencast is damage-driven:
-  // it sends nothing for an idle page, so the sign-in form would never appear.
   private static final Duration FRAME_INTERVAL = Duration.ofMillis(500);
 
-  /** Origins whose storage holds the GuestCenter/Okta login. */
   private static final List<String> LOGIN_ORIGINS =
       List.of(GUESTCENTER, "https://restauth.opentable.com", "https://www.opentable.com");
 
-  /** Windows virtual key codes for the allowed non-printable keys (CDP needs them for defaults). */
   private static final Map<String, Integer> KEY_CODES =
       Map.ofEntries(
           Map.entry("Enter", 13),
@@ -54,11 +48,6 @@ public final class CdpOpenTableBrowser implements OpenTableBrowser {
           Map.entry("Alt", 18),
           Map.entry("Meta", 91));
 
-  /**
-   * Runs one same-origin fetch in the page and returns status, content type and the body as base64
-   * of the exact bytes (via Blob + FileReader, so nothing is decoded and re-encoded). Arguments are
-   * appended as JSON literals, never concatenated into the script body.
-   */
   private static final String FETCH_SCRIPT =
       """
       (async (method, path, body) => {
@@ -104,10 +93,6 @@ public final class CdpOpenTableBrowser implements OpenTableBrowser {
     this.port = port;
   }
 
-  /**
-   * Opens GuestCenter's root, which redirects to {@code /login} when signed out. The restaurant
-   * path ({@code /restaurant/<id>/}) 404s while signed out, so the root is the way in.
-   */
   @Override
   public synchronized void navigateToGuestCenter() {
     ObjectNode params = connection().params();
@@ -117,8 +102,6 @@ public final class CdpOpenTableBrowser implements OpenTableBrowser {
 
   @Override
   public boolean isAuthenticated() {
-    // From the Okta login origin this cross-origin request fails CORS and yields 0, which is
-    // correctly "not signed in"; on GuestCenter a signed-out session answers 401.
     String script =
         "(async () => { try { const r = await fetch("
             + literal(USER_CONTEXT)
@@ -126,11 +109,6 @@ public final class CdpOpenTableBrowser implements OpenTableBrowser {
     return evaluate(script, COMMAND_TIMEOUT).asInt(0) == 200;
   }
 
-  /**
-   * Streams the page to {@code onFrame} by capturing it on a timer: DevTools' {@code
-   * Page.startScreencast} only emits a frame when the page repaints, so an idle login form would
-   * stream nothing. The first capture is synchronous, so a failure here is reported to the caller.
-   */
   @Override
   public synchronized void startScreencast(Consumer<ScreencastFrame> onFrame) {
     stopScreencast();
@@ -160,7 +138,6 @@ public final class CdpOpenTableBrowser implements OpenTableBrowser {
     }
   }
 
-  /** One JPEG of the current viewport, with the CSS pixel size the live view scales to. */
   private ScreencastFrame captureFrame() {
     CdpConnection cdp = connection();
     ObjectNode params = cdp.params();
@@ -201,7 +178,6 @@ public final class CdpOpenTableBrowser implements OpenTableBrowser {
       }
       case InputEvent.Key k -> {
         boolean down = k.action() == InputEvent.KeyAction.DOWN;
-        // Enter needs "keyDown" with text so it submits forms; other editing keys are raw keys.
         boolean enter = "Enter".equals(k.key());
         params.put("type", down ? (enter ? "keyDown" : "rawKeyDown") : "keyUp");
         params.put("key", k.key());
@@ -266,10 +242,6 @@ public final class CdpOpenTableBrowser implements OpenTableBrowser {
     cdp.send("Page.navigate", blank, COMMAND_TIMEOUT);
   }
 
-  /**
-   * In-page fetches use relative paths, so the page must be on GuestCenter (after login it is; a
-   * human may have clicked away). Navigates home and waits for the origin if not.
-   */
   private void ensureOnGuestCenter() {
     if (GUESTCENTER.equals(evaluate("location.origin", COMMAND_TIMEOUT).asText())) {
       return;
@@ -299,7 +271,6 @@ public final class CdpOpenTableBrowser implements OpenTableBrowser {
     params.put("returnByValue", true);
     JsonNode result = cdp.send("Runtime.evaluate", params, timeout);
     if (result.has("exceptionDetails")) {
-      // The exception text could echo page data; report only that the script threw.
       throw new CdpException("In-page script failed");
     }
     return result.path("result").path("value");
@@ -316,7 +287,7 @@ public final class CdpOpenTableBrowser implements OpenTableBrowser {
 
   private String literal(String value) {
     try {
-      return json.writeValueAsString(value); // JSON string/null literals are valid JavaScript.
+      return json.writeValueAsString(value);
     } catch (JsonProcessingException e) {
       throw new IllegalArgumentException("Unencodable argument", e);
     }

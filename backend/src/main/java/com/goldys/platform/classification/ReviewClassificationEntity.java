@@ -13,14 +13,6 @@ import java.util.Objects;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * The persisted, read-only ML classification of one review, keyed directly on the logical review id
- * (the {@code Review ID} string). Derived state, not bitemporal: re-classification upserts the
- * single row for a review (latest-wins), so there is no valid_from/valid_to/superseded_at here.
- *
- * <p>The {@code aspects} list is serialized to the {@code aspects jsonb} column as raw JSON text;
- * the {@code String aspectsJson} field holds that text (see {@link #aspectsJson()}).
- */
 @Entity
 @Table(name = "review_classification")
 class ReviewClassificationEntity {

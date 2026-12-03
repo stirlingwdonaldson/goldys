@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Pure weekly calculations; report layout and data access stay with their callers. */
 final class WeeklyReportCalculation {
   private WeeklyReportCalculation() {}
 
@@ -26,7 +25,6 @@ final class WeeklyReportCalculation {
       WeeklyReport.Wastage wastage,
       Set<String> supported) {}
 
-  /** Internal evidence: recorded operands support comparison, not certified source completeness. */
   record Rows(List<WeeklyReport.Row> rows, Set<String> supported) {
     Rows {
       rows = List.copyOf(rows);
@@ -39,7 +37,6 @@ final class WeeklyReportCalculation {
       List<Sale> sales,
       List<Waste> waste,
       List<WeeklyReportTargets.Target> targets) {
-    // Keep additional report rows in their established sales, wastage, then cost order.
     var salesRows = WeeklyReportSales.calculate(context.dates(), sales, context.headlineNetSales());
     var rows = new ArrayList<>(salesRows.rows());
     var supported = new HashSet<>(salesRows.supported());

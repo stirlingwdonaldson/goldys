@@ -6,7 +6,6 @@ import com.goldys.platform.semantic.ConnectorHealthQuery;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** Implements the semantic {@link ConnectorHealthQuery} over the ingestion ledger. */
 @Service
 public class ConnectorHealthService implements ConnectorHealthQuery {
   private final IngestionService ingestion;

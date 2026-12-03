@@ -14,7 +14,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Coverage for the in-memory join that turns resolved product sales into category sales. */
 class ResolvedProductCategoryQueryTest {
 
   private static final Instant NOW = Instant.parse("2026-10-13T00:00:00Z");
@@ -150,7 +149,6 @@ class ResolvedProductCategoryQueryTest {
     ProductCategoryAssignment assignment = ProductCategoryAssignment.create("kids fish", NOW);
     assignment.markAssigned(mains.id(), new BigDecimal("0.9"), AssignmentSource.JEV, NOW);
 
-    // A null day after a non-null day exercises nullSafeAdd(non-null, null), the previous NPE path.
     when(productMetrics.productSales(FROM, TO))
         .thenReturn(
             List.of(

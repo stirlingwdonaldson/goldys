@@ -7,7 +7,6 @@ import { formatRecentTime } from "@/lib/format";
 import { StatusDot } from "@/components/ui/status-dot";
 import { isFailing, useShellStatus } from "./shell-status";
 
-/** Collection activity is separate from the age and completeness of business evidence. */
 export function FreshnessChip() {
   const { connectors } = useShellStatus();
   if (!connectors || connectors.length === 0) return null;

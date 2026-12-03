@@ -4,14 +4,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Pure product-sales resolution: override → single source (trusted) → agreement (one-cent tolerance
- * on amount, exact quantity) → rule (evaluated on quantity_sold) → unresolved. No I/O and no
- * permissions; the projector and any future consumer share this one implementation.
- *
- * <p>Unlike daily sales, a product reported by only one source is trusted as-is rather than
- * flagged: sources do not overlap 1:1 for product-level data.
- */
 final class ProductSalesResolver {
   private static final BigDecimal ONE_CENT = new BigDecimal("0.01");
 
@@ -31,7 +23,6 @@ final class ProductSalesResolver {
       List<ProductSourceTotal> sources,
       Optional<String> overrideSource,
       Optional<ResolutionRule> rule) {
-    // A name that represents multiple products in one source has no safe first-match override.
     if (sources.stream().map(ProductSourceTotal::sourceSystem).distinct().count() != sources.size())
       return Optional.of(new Result("conflict", null, null, null));
     if (overrideSource.isPresent()) {
@@ -65,7 +56,6 @@ final class ProductSalesResolver {
     return Optional.of(new Result("conflict", null, null, null));
   }
 
-  /** Classifies two or more sources as "agreed" (within tolerance) or "conflict". */
   static String classify(List<ProductSourceTotal> sources) {
     if (sources.size() < 2) {
       return "single";

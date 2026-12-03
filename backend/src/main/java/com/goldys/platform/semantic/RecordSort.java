@@ -4,7 +4,6 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.function.Function;
 
-/** Single-column record order. Query identifiers always come from a domain-owned allowlist. */
 public record RecordSort(String field, String direction) {
   public RecordSort {
     if (field == null || field.isBlank()) throw new IllegalArgumentException("Sort field required");

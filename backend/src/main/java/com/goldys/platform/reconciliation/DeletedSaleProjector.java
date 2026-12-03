@@ -16,10 +16,6 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Maintains the deleted-sales read model ({@code resolved_deleted_sale_day}) from canonical deleted
- * sales. Single-source (Lightspeed), so rows are tagged {@code single}.
- */
 @Service
 public class DeletedSaleProjector {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -33,7 +29,6 @@ public class DeletedSaleProjector {
     this.resolved = resolved;
   }
 
-  /** Rebuild the whole read model from canonical. */
   @Transactional
   public void recomputeAll() {
     resolved.deleteAllInBatch();
@@ -44,7 +39,6 @@ public class DeletedSaleProjector {
     project(dates);
   }
 
-  /** Recompute just the given dates. */
   @Transactional
   public void recompute(LocalDate... dates) {
     project(Set.of(dates));

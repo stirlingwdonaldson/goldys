@@ -36,9 +36,6 @@ class SavedDashboardMigrationTest {
 
   @Test
   void migrationMapsKnownToolAndDropsUnknownToolWithoutNulls() throws Exception {
-    // V18-shaped widgets: one known tool, one unknown tool. The known tool is mapped to the new
-    // {id, renderType, queries[], layout} shape; the unknown tool is dropped, and no null element
-    // is emitted.
     String migrated =
         migrate(
             """
@@ -67,12 +64,6 @@ class SavedDashboardMigrationTest {
     assertThat(widgets).isEmpty();
   }
 
-  /**
-   * Runs the V25 widget transform against a seeded V18-shaped widgets array and returns the
-   * migrated JSON as text. Flyway has already applied V25 by the time the context starts, so the
-   * transform is exercised directly against a temporary scenario rather than by re-running the
-   * migration.
-   */
   private String migrate(String v18Widgets) {
     return jdbc.queryForObject(
         """

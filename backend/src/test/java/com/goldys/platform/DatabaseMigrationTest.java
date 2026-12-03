@@ -30,7 +30,6 @@ class DatabaseMigrationTest {
     int mismatched = original ^ 1;
     jdbc.update("update flyway_schema_history set checksum = ? where version = '1'", mismatched);
     try {
-      // Exercise the same initializer and optional strategy used by application startup.
       var initializer = new FlywayMigrationInitializer(flyway, migrationStrategy.getIfAvailable());
       assertThatThrownBy(initializer::afterPropertiesSet)
           .isInstanceOf(FlywayValidateException.class);

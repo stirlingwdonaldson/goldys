@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only Pi probes; fixed status codes only. No job IDs, payloads or exception text."""
+
 import importlib.util
 import json
 import os
@@ -29,7 +29,7 @@ def worker_running():
 
 def certificate_current(origin):
     url = urlsplit(origin)
-    # Inspect the certificate actually served through the tunnel, not a stale disk copy.
+
     context = ssl.create_default_context(cafile=CA)
     with socket.create_connection((url.hostname, url.port or 443), timeout=10) as connection:
         with context.wrap_socket(connection, server_hostname=url.hostname) as secured:
@@ -57,7 +57,7 @@ def probes(origin):
 
 
 def checkin(dsn, probe, healthy):
-    """Sentry's documented check_in envelope; no SDK breadcrumbs or environment capture."""
+
     url = urlsplit(dsn)
     prefix, _, project = url.path.rstrip('/').rpartition('/')
     if (url.scheme not in ('http', 'https') or not url.hostname or not url.username
@@ -74,7 +74,7 @@ def checkin(dsn, probe, healthy):
     body = '\n'.join(json.dumps(item) for item in ({'dsn': dsn}, {'type': 'check_in'}, payload)) + '\n'
     request = urllib.request.Request(endpoint, data=body.encode(),
                                      headers={'Content-Type': 'application/x-sentry-envelope'})
-    # HTTP is supported for the existing private ops-sentry LAN destination only.
+
     with urllib.request.build_opener(preflight.NoRedirect()).open(request, timeout=10) as response:
         if response.status not in (200, 202):
             raise ValueError('Monitoring delivery failed')

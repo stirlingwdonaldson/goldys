@@ -30,7 +30,6 @@ import { PageHeader } from "@/components/layout/page-header";
 
 const ENTITIES = ["daily_sales", "product_sales"];
 
-/** A "?" next to the page title explaining that rule changes take effect immediately. */
 function RulesApplyHelp() {
   return (
     <HoverCard openDelay={150}>
@@ -54,11 +53,6 @@ function RulesApplyHelp() {
   );
 }
 
-/**
- * The resolution-rules screen: the rule list, editor, recompute banner, and audit.
- * Backed by the demo fixtures in demo mode and the live rule-engine endpoints in
- * live mode.
- */
 export function ResolutionRulesContent() {
   const queryApi = useApi();
   const api = useApi();
@@ -77,7 +71,7 @@ export function ResolutionRulesContent() {
 
   const [editing, setEditing] = useState<ResolutionRule | null>(null);
   const [creating, setCreating] = useState(false);
-  // Deleting a rule can't be undone, so it is confirmed first (heuristic 5).
+
   const [deleting, setDeleting] = useState<ResolutionRule | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const { toast } = useToast();

@@ -19,12 +19,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Full provenance drill-down for a metric's resolved value on one date. The compact trust summary
- * is already gated by the metric's permission; the raw per-source and resolution detail exposed
- * here is gated on the metric's domain read, enforced before any provenance is assembled. Raw
- * ingestion record references are additionally gated on the {@code connectors} read.
- */
 @RestController
 @RequestMapping("/api/provenance")
 public class ProvenanceController {
@@ -59,7 +53,6 @@ public class ProvenanceController {
     return mayReadRawRecords(role) ? provenance : withoutRawRecords(provenance);
   }
 
-  /** Raw-record references are gated on {@code connectors} READ (spec §8). */
   private boolean mayReadRawRecords(UserRole role) {
     try {
       permissions.require(role, CONNECTORS, PermissionAction.READ);

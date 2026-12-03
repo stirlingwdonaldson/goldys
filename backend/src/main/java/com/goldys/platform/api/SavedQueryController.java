@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Saved query definitions: owner-scoped CRUD plus a re-validated, re-authorized run. */
 @RestController
 @RequestMapping("/api/query/saved")
 public class SavedQueryController {

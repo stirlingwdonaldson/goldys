@@ -61,12 +61,6 @@ interface CanonicalProductSalesRepository extends BitemporalRepository<Canonical
       "select s from CanonicalProductSales s where s.tradingDate in :dates and s.supersededAt is null")
   List<CanonicalProductSales> findCurrentByDates(Collection<LocalDate> dates);
 
-  /**
-   * The distinct trading dates of canonical product-sales rows (any version, superseded or not)
-   * that cite the given raw record. Used by the source-product-sale-fact replay to recover the
-   * trading date of a retained sale-item page whose request window was never persisted on the raw
-   * record — the date is durable in the canonical provenance, not inferred.
-   */
   @Query(
       value =
           "select distinct cast(s.trading_date as text) from canonical_product_sales s left join product_sales_contributor c on c.canonical_version_id=s.id where s.raw_record_id=:rawRecordId or c.raw_record_id=:rawRecordId",

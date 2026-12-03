@@ -84,7 +84,7 @@ class ConnectorApplicationServiceTest {
             s -> {
               assertThat(s.connectorName()).isEqualTo("ctb-invoices");
               assertThat(s.status()).isEqualTo("partial");
-              assertThat(s.failureCount()).isEqualTo(1); // not the invoice/export-position digits
+              assertThat(s.failureCount()).isEqualTo(1);
               assertThat(s.failure().type()).isEqualTo("INVOICE_IDENTITY_WITHHELD");
             });
   }
@@ -179,8 +179,6 @@ class ConnectorApplicationServiceTest {
 
   @Test
   void preservesDistinctConnectorNamesWhenSourceHasARun() {
-    // A source's latest run must not overwrite the other connectors of that source (the four
-    // OpenTable exports share source "OPENTABLE"); each tile keeps its own connector name.
     when(ingestion.connectorHealthRuns())
         .thenReturn(
             List.of(

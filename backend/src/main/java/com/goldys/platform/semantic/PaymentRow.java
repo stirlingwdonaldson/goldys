@@ -3,7 +3,6 @@ package com.goldys.platform.semantic;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** A typed view of one current payment tender, for the Payments list endpoint. */
 public record PaymentRow(
     LocalDate tradingDate,
     String saleNumber,

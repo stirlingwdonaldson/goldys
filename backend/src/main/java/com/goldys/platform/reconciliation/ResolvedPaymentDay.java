@@ -10,11 +10,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 
-/**
- * One date/payment-type's resolved payment totals. Disposable projection; reconstructed from {@code
- * canonical_payment} by {@link PaymentProjector}. Payments are single-source (Lightspeed), so there
- * is no multi-source conflict; rows are tagged {@code single}.
- */
 @Entity
 @Table(name = "resolved_payment_day")
 @IdClass(ResolvedPaymentDay.Id.class)

@@ -1,4 +1,4 @@
-/** WidgetSpec v2 is data, never executable component names, handlers or markup. */
+
 import type { WidgetSpec } from "./parse";
 export type { WidgetSpec } from "./parse";
 

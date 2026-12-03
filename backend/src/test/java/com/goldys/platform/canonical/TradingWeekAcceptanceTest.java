@@ -15,10 +15,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * End-to-end acceptance for the daily-sales slice: canonicalize two sources, then read the resolved
- * projection. Includes the known 13 Sep gap.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class TradingWeekAcceptanceTest {
@@ -40,7 +36,6 @@ class TradingWeekAcceptanceTest {
 
   @Test
   void surfacesTheKnownConflictAndResolvesToUnresolved() {
-    // Lightspeed ~$6.7k higher than CTB on 13 Sep; they agree on 14 Sep.
     dailySales.record(
         new DailySalesInput(
             "LIGHTSPEED", SEP_13, bd("27650.66"), bd("2502.36"), bd("25148.30"), rawRecord()));
@@ -61,7 +56,7 @@ class TradingWeekAcceptanceTest {
 
     var resolved = salesMetrics.dailySales(SEP_13, SEP_13);
     assertThat(resolved).hasSize(1);
-    assertThat(resolved.get(0).grossSales()).isNull(); // unresolved conflict
+    assertThat(resolved.get(0).grossSales()).isNull();
   }
 
   private UUID rawRecord() {

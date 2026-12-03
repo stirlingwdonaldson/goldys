@@ -84,8 +84,6 @@ class DashboardVersioningTest {
 
     var d = service.create(OWNER, "a@b.com", input);
 
-    // Prove the JSONB round-trip: re-reading the saved entity returns the same LocalDate-bearing
-    // widgets and filters that went in.
     SavedDashboard reread = repository.findById(d.id()).orElseThrow();
     assertThat(reread.widgets()).isEqualTo(input.widgets());
     assertThat(reread.filters()).isEqualTo(input.filters());
@@ -98,7 +96,7 @@ class DashboardVersioningTest {
     assertThat(doc.title()).isEqualTo("original");
     assertThat(doc.widgets()).isEqualTo(input.widgets());
     assertThat(doc.filters()).isEqualTo(input.filters());
-    assertThat(service.revisions(OWNER, "a@b.com", d.id())).hasSize(4); // 3 edits + 1 restore
+    assertThat(service.revisions(OWNER, "a@b.com", d.id())).hasSize(4);
   }
 
   @Test
@@ -108,9 +106,7 @@ class DashboardVersioningTest {
 
     var d = service.create(OWNER, "a@b.com", inputWithTitle("v1", Visibility.SHARED));
     service.setSharing(OWNER, "a@b.com", d.id(), Visibility.SHARED, List.of(boh));
-    // update writes revision 2, snapshotting visibility=SHARED + shares=[boh]
     service.update(OWNER, "a@b.com", d.id(), inputWithTitle("v2", Visibility.SHARED));
-    // drift the share list away from what revision 2 captured
     service.setSharing(OWNER, "a@b.com", d.id(), Visibility.SHARED, List.of(foh));
 
     service.restore(OWNER, "a@b.com", d.id(), 2);

@@ -9,10 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a source's reservation fact. Fact fields are immutable; a correction closes this
- * row and inserts a successor sharing the same logical identity (the OpenTable reservation id).
- */
 @Entity
 @Table(name = "canonical_reservation")
 class CanonicalReservation extends BitemporalEntity {
@@ -529,8 +525,6 @@ class CanonicalReservation extends BitemporalEntity {
         && Objects.equals(guestTags, input.guestTags());
   }
 
-  // Money fields are compared by value: Postgres numeric(19,4) normalizes the scale, so a
-  // re-upload of the same amount with a different scale must still count as the same fact.
   private static boolean sameAmount(BigDecimal a, BigDecimal b) {
     if (a == null || b == null) {
       return a == b;

@@ -1,4 +1,3 @@
-"""Offline safety tests; no database or source requests."""
 import csv
 import hashlib
 import importlib.util

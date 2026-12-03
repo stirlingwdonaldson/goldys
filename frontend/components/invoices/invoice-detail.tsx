@@ -33,12 +33,10 @@ export function invoicePdfUrl(invoiceNumber: string): string {
   return `/api/invoices/${encodeURIComponent(invoiceNumber)}/pdf`;
 }
 
-/** Full-page route for one invoice; also what "Copy link" copies. */
 export function invoiceHref(invoiceNumber: string): string {
   return invoiceNumber.startsWith("id:") ? `/invoices/id/${encodeURIComponent(invoiceNumber.slice(3))}` : `/invoices/${encodeURIComponent(invoiceNumber.replace(/^number:/, ""))}`;
 }
 
-/** Copies the invoice's full-page link to the clipboard, with a toast either way. */
 export function useCopyInvoiceLink(invoiceNumber: string): () => Promise<void> {
   const { toast } = useToast();
   return async () => {
@@ -59,12 +57,6 @@ export interface InvoiceData {
   previous: InvoiceDetail | null;
 }
 
-/**
- * Loads one invoice plus the context the detail view annotates it with: this invoice's ingestion
- * flags, and the same supplier's previous invoice (for unit-cost movement). The previous invoice
- * is the newest one dated strictly before this one; same-day invoices have no defined order, so
- * they're never compared against each other.
- */
 export function useInvoiceData(invoiceNumber: string): InvoiceData {
   const queryApi = useApi();
   const detail = useQuery({ queryKey: ["invoice-detail", invoiceNumber], queryFn: ({ signal }) => invoiceNumber.startsWith("id:")
@@ -82,13 +74,12 @@ export function useInvoiceData(invoiceNumber: string): InvoiceData {
 
   return {
     detail,
-    // Flags and the price comparison are annotations: if they fail, the invoice still shows.
+
     flags: detail.data?.numberAmbiguous ? [] : (allFlags.data ?? []).filter((f) => f.invoiceNumber === detail.data?.invoiceNumber),
     previous: previous.data ?? null,
   };
 }
 
-/** Header figures: total, issue and due dates, purchase number. */
 export function InvoiceSummaryGrid({ invoice }: { invoice: InvoiceDetail }) {
   return (
     <div><DataQualifications label={`Invoice ${invoice.invoiceNumber} line subtotal`} scope={`${invoice.supplierName} · ${invoice.invoiceDate}`} notices={invoice.notices}><span className="tabular-nums">Known line subtotal: {formatCurrency(invoice.lineSubtotal)}</span></DataQualifications><dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
@@ -127,7 +118,6 @@ export function InvoiceSummaryGrid({ invoice }: { invoice: InvoiceDetail }) {
   );
 }
 
-/** This invoice's ingestion anomalies, so a reader knows which lines to double-check. */
 export function InvoiceFlags({ flags }: { flags: InvoiceIngestFlag[] }) {
   if (flags.length === 0) return null;
   return (
@@ -167,11 +157,6 @@ function PriceChangeBadge({ change, previousLabel }: { change: PriceChange; prev
   );
 }
 
-/**
- * The line items: product (with its stock code only when it says something the name doesn't),
- * quantity with unit, unit cost with movement versus the previous invoice, and line total. The
- * footer adds the lines up and flags a gap against the header total.
- */
 export function InvoiceLinesTable({
   invoice,
   flags,
@@ -294,7 +279,6 @@ function InvoiceLineRow({
   );
 }
 
-/** The PDF preview, or a note when there isn't one to show. */
 export function InvoicePdf({
   invoice,
   className,
@@ -320,7 +304,6 @@ export function InvoicePdf({
   );
 }
 
-/** Download and open-in-new-tab buttons; nothing when there's no PDF or in demo mode. */
 export function InvoicePdfActions({ invoice }: { invoice: Pick<InvoiceDetail, "invoiceNumber" | "hasPdf" | "invoiceId"> }) {
   const { demo } = useDemoMode();
   if (invoice.invoiceId || !invoice.hasPdf || demo) return null;
@@ -343,10 +326,6 @@ export function InvoicePdfActions({ invoice }: { invoice: Pick<InvoiceDetail, "i
   );
 }
 
-/**
- * The body shared by the slide-over and the full page. `layout="sheet"` puts lines and PDF on
- * tabs (the sheet is too narrow for both); `layout="page"` sets them side by side on wide screens.
- */
 export function InvoiceDetailBody({
   data,
   layout,
@@ -369,7 +348,7 @@ export function InvoiceDetailBody({
   const lines = <InvoiceLinesTable invoice={invoice} flags={flags} previous={previous} />;
 
   if (layout === "page") {
-    // Without a PDF there's nothing to set alongside, so keep one readable column.
+
     if (!invoice.hasPdf && !invoice.invoiceId) {
       return (
         <div className="flex max-w-4xl flex-col gap-5">
@@ -413,8 +392,6 @@ export function InvoiceDetailBody({
   );
 }
 
-
-/** Explicit selection keeps filename, bytes and invoice relationship on the same source link. */
 function QualifiedInvoicePdf({ invoice, className }: {
   invoice: Pick<InvoiceDetail, "invoiceId" | "canReadDocuments" | "pdfStatus">;
   className?: string;

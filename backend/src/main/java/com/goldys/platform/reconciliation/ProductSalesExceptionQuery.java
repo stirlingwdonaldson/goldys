@@ -11,10 +11,6 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only facade over the product_sales exception projection, joined back to canonical for the
- * per-source values shown in the exceptions UI.
- */
 @Service
 public class ProductSalesExceptionQuery {
   private static final String ENTITY_TYPE = "product_sales";

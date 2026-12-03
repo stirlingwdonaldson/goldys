@@ -2,7 +2,6 @@ package com.goldys.platform.reporting;
 
 import java.util.List;
 
-/** A bounded composition of existing metric queries; every step carries explicit scope. */
 public record RunMetricAnalysisInput(List<GetMetricInput> queries, ChartOptions chart)
     implements ToolInput {
   public RunMetricAnalysisInput(List<GetMetricInput> queries) {

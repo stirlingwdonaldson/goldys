@@ -19,9 +19,6 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
-/**
- * The verified sale-closed-date daily report; reconciliation-date reports cannot write headlines.
- */
 @Component
 public class LightspeedInsightsCsvParser {
   private static final String DATE = "Sales Data Sale Closed Date";
@@ -47,7 +44,6 @@ public class LightspeedInsightsCsvParser {
         LocalDate date;
         try {
           date = LocalDate.parse(row.get(columns.get(DATE)));
-          // Daily sales identity has no site component: this contract is for Goldy's single venue.
           if (Long.parseLong(row.get(columns.get(SITE))) != 96181)
             throw mismatch("Daily sales report must contain only site 96181");
         } catch (java.time.DateTimeException | NumberFormatException e) {

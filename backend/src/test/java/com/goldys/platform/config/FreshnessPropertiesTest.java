@@ -10,11 +10,6 @@ import org.springframework.boot.test.context.ConfigDataApplicationContextInitial
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Verifies that the provisional per-domain freshness thresholds in {@code application.yml} bind to
- * {@link FreshnessProperties} as {@link Duration}s, exercising the same
- * {@code @ConfigurationPropertiesScan} registration the application uses.
- */
 class FreshnessPropertiesTest {
 
   private final ApplicationContextRunner contextRunner =

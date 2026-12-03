@@ -10,7 +10,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Owned investigation discovery; restricted rows never disclose prompts or attempt metadata. */
 @Service
 public class WorkspaceThreads {
   public record Summary(
@@ -26,7 +25,6 @@ public class WorkspaceThreads {
     this.authorization = authorization;
   }
 
-  /** Deletion checks write access and ownership without disclosing restricted history. */
   @Transactional
   public void delete(UUID owner, UUID id) {
     authorization.require(owner, PermissionAction.WRITE);
@@ -37,7 +35,6 @@ public class WorkspaceThreads {
             id,
             owner);
     if (owned.isEmpty()) throw AccessDeniedException.forResource("workspace.investigations");
-    // Cascades remove snapshots, attempts, queue and file bytes. Daily charges remain reserved.
     jdbc.update("delete from workspace_thread where id=?", id);
   }
 

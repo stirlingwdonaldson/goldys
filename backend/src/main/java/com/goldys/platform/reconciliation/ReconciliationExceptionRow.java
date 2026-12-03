@@ -9,10 +9,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 
-/**
- * One open reconciliation exception. Disposable projection; {@code detectedAt} is the time the
- * exception first opened and is preserved while it stays open.
- */
 @Entity
 @Table(name = "reconciliation_exception")
 @IdClass(ReconciliationExceptionRow.Id.class)

@@ -60,8 +60,8 @@ UI components needed for the current task are part of that change, even on first
 reducing line count does not justify bypassing them. Preserve trust-boundary
 validation, error handling, security, accessibility and data-loss protections.
 Nontrivial new logic leaves a small meaningful test or assert-based self-check.
-Comment non-obvious reasons; use `shortcut: <limit>, <when to upgrade>` for a known
-limit. End replies with what was skipped/not checked and any material risk.
+Record non-obvious reasons in `docs/decisions/` and implementation defects in issues.
+Follow [the comment policy](docs/operations/comment-policy.md) and its shrinking baseline. End replies with what was skipped/not checked and any material risk.
 Production safeguards and architecture invariants always bind.
 
 ## Verification and project constraints

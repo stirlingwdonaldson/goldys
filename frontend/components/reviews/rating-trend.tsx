@@ -14,7 +14,6 @@ import { EmptyState } from "@/components/states/empty-state";
 import { AXIS_TICK, CHART_TOOLTIP_PROPS, formatXTick } from "@/components/widgets/chart-style";
 import type { RatingTrendBucket } from "@/lib/api";
 
-/** Avg rating in the primary (good) hue, recommend share in a secondary hue (red kept for "bad"). */
 const RATING_COLOR = "hsl(var(--chart-1))";
 const RECOMMEND_COLOR = "hsl(var(--chart-3))";
 
@@ -23,10 +22,6 @@ function tooltipFormatter(value: unknown, name: unknown): [string, string] {
   return [`${value}`, String(name)];
 }
 
-/**
- * Weekly average rating (0–5, left axis) and the share of reviewers who would recommend
- * (0–100%, right axis), so the two reputation signals read against the same weeks.
- */
 export function RatingTrend({ buckets }: { buckets: RatingTrendBucket[] }) {
   if (buckets.length === 0) {
     return (

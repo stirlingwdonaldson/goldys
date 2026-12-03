@@ -17,14 +17,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Maintains the reservation read model ({@code resolved_reservation_day}) from canonical
- * reservations and manual overrides.
- *
- * <p>Reservations are single-source (OpenTable), so there is no multi-source conflict; the
- * projector aggregates current facts into day × service-period counts and applies any manual
- * override. Ratios (avg party size, no-show rate, conversion) are left to the semantic layer.
- */
 @Service
 public class ReservationProjector {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -48,7 +40,6 @@ public class ReservationProjector {
     this.lunchCutoff = LocalTime.parse(lunchCutoff);
   }
 
-  /** Rebuild the whole read model from canonical + overrides. Used on deploy backfill. */
   @Transactional
   public void recomputeAll() {
     resolved.deleteAllInBatch();
@@ -59,7 +50,6 @@ public class ReservationProjector {
     project(dates);
   }
 
-  /** Recompute just the given dates. */
   @Transactional
   public void recompute(LocalDate... dates) {
     project(Set.of(dates));
@@ -156,9 +146,7 @@ public class ReservationProjector {
         }
         case "CANCELLED" -> cancelled++;
         case "NO_SHOW" -> noShows++;
-        default -> {
-          // Unknown status counts only as a booking, never as attended/covers/no-show/cancelled.
-        }
+        default -> {}
       }
     }
   }

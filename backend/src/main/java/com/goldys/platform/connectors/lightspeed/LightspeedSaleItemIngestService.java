@@ -13,13 +13,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * Lightspeed "sales-details" webhook pipeline: persist the Looker envelope byte-faithfully, then
- * parse the embedded CSV and record one canonical sale line item per receipt line.
- *
- * <p>The report must be scheduled without the {@code Product Salelines → Product ID} field; that
- * join silently drops ~92% of rows (see the design spec).
- */
 @Service
 public class LightspeedSaleItemIngestService {
 
@@ -97,7 +90,6 @@ public class LightspeedSaleItemIngestService {
         items.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
   }
 
-  /** Legacy broad replay cannot establish whether retained facts precede a correction. */
   public void backfill(RawLedgerQuery.RawPayload payload) {
     ingestion.recordQualification(
         payload.id(),
@@ -110,7 +102,6 @@ public class LightspeedSaleItemIngestService {
         new ConnectorFetchException("LEGACY_SALE_ITEM_REPLAY_WITHHELD", "Legacy replay withheld"));
   }
 
-  /** Parse and validate a retained report without changing ledger/canonical state. */
   public List<LightspeedSaleItem> preview(RawLedgerQuery.RawPayload payload) {
     List<LightspeedSaleItem> items = parseRows(payload.bytes());
     for (LightspeedSaleItem item : items) {
@@ -121,7 +112,6 @@ public class LightspeedSaleItemIngestService {
     return items;
   }
 
-  /** Targeted recovery never replaces an existing source fact and propagates every failure. */
   public int recoverMissing(RawLedgerQuery.RawPayload payload, List<LightspeedSaleItem> items) {
     int inserted = 0;
     try {
@@ -153,7 +143,6 @@ public class LightspeedSaleItemIngestService {
   private List<LightspeedSaleItem> validateItems(byte[] csv) {
     parser.requireReceiptLineGrain(csv);
     List<LightspeedSaleItem> out = parser.parse(csv);
-    // Tender joins repeat whole items. Distinct components need a verified aggregation contract.
     java.util.Map<String, LightspeedSaleItem> distinct = new java.util.LinkedHashMap<>();
     for (LightspeedSaleItem item : out) {
       if (item.quantity() == null || item.amount() == null)

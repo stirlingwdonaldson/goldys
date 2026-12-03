@@ -9,15 +9,6 @@ import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Pushes page frames from {@code capture} on a fixed cadence until {@link #close()}.
- *
- * <p>Chromium's DevTools {@code Page.startScreencast} is damage-driven: it emits a frame only when
- * the page repaints, so an idle page (a login form waiting for input) streams nothing and the live
- * view stays blank. Capturing the page on a timer instead always yields the current view, whether
- * or not it changed. A {@code null} capture (nothing to send) is skipped; a failed capture is
- * logged and retried on the next tick rather than stopping the loop.
- */
 final class LiveFramePoller implements AutoCloseable {
   private static final Logger log = LoggerFactory.getLogger(LiveFramePoller.class);
 
@@ -39,7 +30,6 @@ final class LiveFramePoller implements AutoCloseable {
     this.onFrame = onFrame;
   }
 
-  /** Begins pushing frames immediately and then every {@code interval}. */
   void start() {
     long millis = Math.max(1, interval.toMillis());
     task = scheduler.scheduleWithFixedDelay(this::tick, 0, millis, TimeUnit.MILLISECONDS);
@@ -52,7 +42,6 @@ final class LiveFramePoller implements AutoCloseable {
         onFrame.accept(frame);
       }
     } catch (RuntimeException e) {
-      // A transient CDP failure (e.g. mid-navigation); the next tick retries.
       log.debug("Live view frame capture failed: {}", e.getMessage());
     }
   }

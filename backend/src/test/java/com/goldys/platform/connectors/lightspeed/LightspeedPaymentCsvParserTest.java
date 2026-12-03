@@ -29,11 +29,9 @@ class LightspeedPaymentCsvParserTest {
     assertThat(first.tendered()).isEqualByComparingTo("222");
     assertThat(first.paymentCount()).isEqualTo(4);
 
-    // Split tender: the same sale appears again with a different tender.
     assertThat(payments.get(1).saleNumber()).isEqualTo("SP-100 0919000001");
     assertThat(payments.get(1).paymentTypeName()).isEqualTo("Cash");
 
-    // Surcharge, tip and customer fields are preserved.
     LightspeedPayment third = payments.get(2);
     assertThat(third.surcharge()).isEqualByComparingTo("0.10");
     assertThat(third.tip()).isEqualByComparingTo("1.00");

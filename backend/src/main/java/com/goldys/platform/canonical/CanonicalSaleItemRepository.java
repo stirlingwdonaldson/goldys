@@ -13,7 +13,6 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 interface CanonicalSaleItemRepository extends BitemporalRepository<CanonicalSaleItem> {
-  // Take the table lock first so a bounded repair cannot deadlock with an identity-lock holder.
   @org.springframework.data.jpa.repository.Modifying
   @Query(value = "LOCK TABLE canonical_sale_item IN ROW EXCLUSIVE MODE", nativeQuery = true)
   void lockForWrite();
@@ -62,12 +61,6 @@ interface CanonicalSaleItemRepository extends BitemporalRepository<CanonicalSale
           + "from CanonicalSaleItem s where s.supersededAt is null")
   List<SaleItemPriceSource> findCurrentPriceInputs();
 
-  /**
-   * The distinct (name, category) pairs across current sale items, without materialising the full
-   * entity list. The categorisation feature text only needs these two fields per product, and the
-   * sale-item table is far too large to load in full; pushing the {@code distinct} into the
-   * database keeps the JVM working set to the distinct pairs rather than every line ever sold.
-   */
   @Query(
       "select distinct s.itemName, s.categoryName from CanonicalSaleItem s "
           + "where s.supersededAt is null order by s.itemName, s.categoryName")

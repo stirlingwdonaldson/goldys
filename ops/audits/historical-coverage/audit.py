@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Aggregate retained coverage, never certify source completeness or mutate the database.
 
-Run with an explicitly selected container. No environment files, credentials, source
-payloads, names, or individual staff/customer records are read or emitted.
-"""
 
 import argparse
 import json
@@ -47,7 +43,7 @@ def read(container, sql):
         + sql + "\nROLLBACK;\n", text=True, capture_output=True,
     )
     if result.returncode:
-        # Do not echo database errors which could contain source values.
+
         raise RuntimeError("Read-only audit failed; no complete result produced")
     return [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
 

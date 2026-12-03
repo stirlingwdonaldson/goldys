@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-/** Separate source populations: never a union or an inferred historical cutover. */
 public interface SourceProductRankingQuery {
   enum Source {
     LIGHTSPEED,

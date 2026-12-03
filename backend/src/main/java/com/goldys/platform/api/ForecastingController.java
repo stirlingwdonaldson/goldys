@@ -17,10 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * TimesFM forecasting: list forecastable metrics, submit runs, and compare to actuals.
- * Delivery-only.
- */
 @RestController
 @RequestMapping("/api/forecasting")
 public class ForecastingController {

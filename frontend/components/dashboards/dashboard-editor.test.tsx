@@ -79,7 +79,6 @@ function updateMock() {
   return vi.fn<UpdateDashboardMock>(async (_id, input) => saveResult(input));
 }
 
-/** A stub Api with sane editor defaults; override any method in tests. */
 function editorApi(overrides: Partial<Api> = {}): Api {
   return {
     getDashboard: async () => document(),
@@ -130,7 +129,6 @@ describe("DashboardEditor", () => {
     expect(widgets[1].queries).toEqual(widgets[0].queries);
     expect(widgets[1].layout).toEqual(widgets[0].layout);
   });
-
 
   it("renders a per-widget not-permitted placeholder for a denied resource", async () => {
     const denied: RenderedWidget[] = [{ widgetId: "w1", widget: null, deniedResource: "labour.cost", trust: null }];
@@ -186,7 +184,6 @@ describe("dashboard library", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /new from template/i }));
 
-    // The dialog must actually appear (the regression was that it was never mounted here).
     expect(await screen.findByText("Daily Management")).toBeInTheDocument();
   });
 

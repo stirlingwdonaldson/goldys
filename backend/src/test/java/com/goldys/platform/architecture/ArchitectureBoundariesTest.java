@@ -22,22 +22,6 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-/**
- * Machine-checks the backend dependency direction:
- *
- * <pre>
- *   api / conversational   (delivery)
- *        ↓
- *   application            (use-case composition + authorization)
- *        ↓
- *   semantic / reconciliation / ingestion / auth   (business reads + domain + persistence)
- * </pre>
- *
- * Delivery and conversational code depend on application/semantic contracts, never directly on
- * canonical source reads or persistence internals. Reconciliation internals are free to read
- * canonical — the rule is that <em>final business consumers</em> must not derive truth from
- * canonical observations.
- */
 @AnalyzeClasses(
     packages = "com.goldys.platform",
     importOptions = ImportOption.DoNotIncludeTests.class)
@@ -77,7 +61,6 @@ class ArchitectureBoundariesTest {
           .resideInAnyPackage(
               "..canonical..", "..ingestion..", "..reconciliation..", "org.springframework.ai..");
 
-  /** The semantic layer is a leaf: interfaces and metric records with no platform dependencies. */
   @ArchTest
   static final ArchRule semanticIsALeaf =
       noClasses()
@@ -98,7 +81,6 @@ class ArchitectureBoundariesTest {
               "..widget..",
               "..dashboard..");
 
-  /** The metric catalogue is a leaf: no in-platform dependencies beyond the semantic interfaces. */
   @ArchTest
   static final ArchRule catalogIsALeaf =
       noClasses()
@@ -119,7 +101,6 @@ class ArchitectureBoundariesTest {
               "..widget..",
               "..dashboard..");
 
-  /** The widget contract is a leaf: schema records only, no platform dependencies. */
   @ArchTest
   static final ArchRule widgetContractIsALeaf =
       noClasses()
@@ -140,7 +121,6 @@ class ArchitectureBoundariesTest {
               "..semantic..",
               "..dashboard..");
 
-  /** REST controllers must not read canonical source facts directly. */
   @ArchTest
   static final ArchRule apiDoesNotReadCanonical =
       noClasses()
@@ -153,7 +133,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .haveFullyQualifiedName("com.goldys.platform.ingestion.RawLedgerQuery");
 
-  /** Reporting tools consume the semantic layer, not canonical or reconciliation internals. */
   @ArchTest
   static final ArchRule reportingConsumesSemanticOnly =
       noClasses()
@@ -163,7 +142,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAnyPackage("..canonical..", "..reconciliation..");
 
-  /** Conversational BI reaches tools + auth, never persistence. */
   @ArchTest
   static final ArchRule conversationalDoesNotReachPersistence =
       noClasses()
@@ -173,7 +151,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAnyPackage("..canonical..", "..reconciliation..", "..ingestion..");
 
-  /** The reservation controller must not read canonical source facts directly. */
   @ArchTest
   static final ArchRule reservationControllerDoesNotReadCanonical =
       noClasses()
@@ -183,7 +160,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAPackage("..canonical..");
 
-  /** The reservation reporting tool consumes the semantic layer, not canonical/reconciliation. */
   @ArchTest
   static final ArchRule reservationToolConsumesSemanticOnly =
       noClasses()
@@ -193,7 +169,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAnyPackage("..canonical..", "..reconciliation..");
 
-  /** The reservation semantic interface is implemented only in the reconciliation package. */
   @ArchTest
   static final ArchRule reservationMetricsImplementedInReconciliation =
       classes()
@@ -202,7 +177,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..reconciliation..");
 
-  /** The labour controller must not read canonical source facts directly. */
   @ArchTest
   static final ArchRule labourControllerDoesNotReadCanonical =
       noClasses()
@@ -212,7 +186,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAPackage("..canonical..");
 
-  /** The labour reporting tool consumes the semantic layer, not canonical/reconciliation. */
   @ArchTest
   static final ArchRule labourToolConsumesSemanticOnly =
       noClasses()
@@ -222,7 +195,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAnyPackage("..canonical..", "..reconciliation..");
 
-  /** The labour semantic interface is implemented only in the reconciliation package. */
   @ArchTest
   static final ArchRule labourMetricsImplementedInReconciliation =
       classes()
@@ -231,7 +203,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..reconciliation..");
 
-  /** The inventory controller must not read canonical source facts directly. */
   @ArchTest
   static final ArchRule inventoryControllerDoesNotReadCanonical =
       noClasses()
@@ -241,7 +212,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAPackage("..canonical..");
 
-  /** The inventory reporting tool consumes the semantic layer, not canonical/reconciliation. */
   @ArchTest
   static final ArchRule inventoryToolConsumesSemanticOnly =
       noClasses()
@@ -259,7 +229,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..reconciliation..");
 
-  /** The inventory semantic interface is implemented only in the reconciliation package. */
   @ArchTest
   static final ArchRule inventoryMetricsImplementedInReconciliation =
       classes()
@@ -268,9 +237,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..reconciliation..");
 
-  /**
-   * The invoice line-metrics semantic interface is implemented only in the reconciliation package.
-   */
   @ArchTest
   static final ArchRule invoiceLineMetricsImplementedInReconciliation =
       classes()
@@ -279,7 +245,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..reconciliation..");
 
-  /** The payment semantic interface is implemented only in the reconciliation package. */
   @ArchTest
   static final ArchRule paymentMetricsImplementedInReconciliation =
       classes()
@@ -288,7 +253,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..reconciliation..");
 
-  /** The deleted-sale semantic interface is implemented only in the reconciliation package. */
   @ArchTest
   static final ArchRule deletedSaleMetricsImplementedInReconciliation =
       classes()
@@ -297,7 +261,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..reconciliation..");
 
-  /** The sale-item semantic interface is implemented only in the reconciliation package. */
   @ArchTest
   static final ArchRule saleItemMetricsImplementedInReconciliation =
       classes()
@@ -322,7 +285,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..reconciliation..");
 
-  /** The recipe controller must not read canonical source facts directly. */
   @ArchTest
   static final ArchRule recipeControllerDoesNotReadCanonical =
       noClasses()
@@ -332,7 +294,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAPackage("..canonical..");
 
-  /** The recipe reporting tool consumes the semantic layer, not canonical/reconciliation. */
   @ArchTest
   static final ArchRule recipeToolConsumesSemanticOnly =
       noClasses()
@@ -342,7 +303,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAnyPackage("..canonical..", "..reconciliation..");
 
-  /** The recipe semantic interface is implemented only in the reconciliation package. */
   @ArchTest
   static final ArchRule recipeMetricsImplementedInReconciliation =
       classes()
@@ -351,7 +311,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..reconciliation..");
 
-  /** The recipe-ingredient controller must not read canonical source facts directly. */
   @ArchTest
   static final ArchRule recipeIngredientControllerDoesNotReadCanonical =
       noClasses()
@@ -361,9 +320,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAPackage("..canonical..");
 
-  /**
-   * The recipe-ingredient reporting tool consumes the semantic layer, not canonical/reconciliation.
-   */
   @ArchTest
   static final ArchRule recipeIngredientToolConsumesSemanticOnly =
       noClasses()
@@ -373,7 +329,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAnyPackage("..canonical..", "..reconciliation..");
 
-  /** The recipe-ingredient semantic interface is implemented only in the reconciliation package. */
   @ArchTest
   static final ArchRule recipeIngredientMetricsImplementedInReconciliation =
       classes()
@@ -382,11 +337,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..reconciliation..");
 
-  /**
-   * The dashboard layer is a read-side leaf: query configuration, template catalogue and its own
-   * JPA repositories. It must not reach reconciliation, canonical, ingestion, or the REST `api`
-   * delivery layer.
-   */
   @ArchTest
   static final ArchRule dashboardLayerDoesNotReachPersistenceOrApi =
       noClasses()
@@ -396,10 +346,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAnyPackage("..reconciliation..", "..canonical..", "..ingestion..", "..api..");
 
-  /**
-   * Conversational AI may reference dashboard value types (the {@code SavedWidget} / {@code
-   * DashboardFilters} records) to validate a draft, but never the dashboard repositories.
-   */
   @ArchTest
   static final ArchRule conversationalDoesNotReachDashboardRepositories =
       noClasses()
@@ -409,10 +355,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat(
               resideInAPackage("..dashboard..").and(simpleNameEndingWith("Repository")));
 
-  /**
-   * The platform map is composed from catalogue metadata, config and connector health; it never
-   * reads canonical facts or reconciliation internals.
-   */
   @ArchTest
   static final ArchRule platformMapDoesNotReadCanonicalOrReconciliation =
       noClasses()
@@ -424,7 +366,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAnyPackage("..canonical..", "..reconciliation..");
 
-  /** The network graph wire records are semantic contracts, shared by every graph endpoint. */
   @ArchTest
   static final ArchRule networkGraphRecordsLiveInSemantic =
       classes()
@@ -435,11 +376,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..semantic..");
 
-  /**
-   * The relational query backend compiles SQL over the allowlisted catalogue only: it must never
-   * reach the canonical/reconciliation/ingestion persistence packages, nor the reporting,
-   * conversational, dashboard, widget, forecasting or classification packages.
-   */
   @ArchTest
   static final ArchRule queryPackageDoesNotReachPersistenceOrDelivery =
       noClasses()
@@ -459,7 +395,6 @@ class ArchitectureBoundariesTest {
               "..forecasting..",
               "..classification..");
 
-  /** REST delivery reaches the query backend only through the application service. */
   @ArchTest
   static final ArchRule apiDoesNotReachQueryPackage =
       noClasses()
@@ -469,12 +404,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAPackage("com.goldys.platform.query..");
 
-  /**
-   * The forecasting domain is a leaf: it composes the semantic catalogue and auth with its own JPA
-   * persistence, and reaches nothing else in the platform — not the reconciliation/canonical/
-   * ingestion internals, the API / application delivery layers, nor the dashboard/reporting/
-   * connectors/widget/config/metrics packages.
-   */
   @ArchTest
   static final ArchRule forecastingIsALeaf =
       noClasses()
@@ -495,7 +424,6 @@ class ArchitectureBoundariesTest {
               "..config..",
               "..metrics..");
 
-  /** The forecasting application service is the single bridge into the forecasting domain. */
   @ArchTest
   static final ArchRule forecastingApplicationServiceBridgesForecasting =
       classes()
@@ -505,10 +433,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAPackage("..forecasting..");
 
-  /**
-   * The OpenTable live view is reached only through {@code OpenTableSessionApplicationService},
-   * which authorizes every call: delivery code never touches the sidecar browser or CDP directly.
-   */
   @ArchTest
   static final ArchRule openTableBrowserIsReachedOnlyThroughTheApplicationService =
       noClasses()
@@ -520,7 +444,6 @@ class ArchitectureBoundariesTest {
               "com.goldys.platform.connectors.opentable.session..",
               "com.goldys.platform.connectors.opentable.cdp..");
 
-  /** The forecasting controller must not read canonical source facts or the raw ledger directly. */
   @ArchTest
   static final ArchRule forecastingControllerDoesNotReadCanonical =
       noClasses()
@@ -533,13 +456,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .haveFullyQualifiedName("com.goldys.platform.ingestion.RawLedgerQuery");
 
-  /**
-   * The classification domain is a leaf: it composes {@code canonical} (feature extraction), {@code
-   * semantic} (implements {@code ProductCategoryMetricsQuery} and returns the category DTOs) and
-   * {@code auth} (permission checks) with its own JPA persistence, and reaches nothing else in the
-   * platform — not the API / application delivery layers, nor reporting / conversational /
-   * reconciliation / ingestion / connectors / dashboard / widget / forecasting / config / metrics.
-   */
   @ArchTest
   static final ArchRule classificationDoesNotReachHigherPackages =
       noClasses()
@@ -561,7 +477,6 @@ class ArchitectureBoundariesTest {
               "..config..",
               "..metrics..");
 
-  /** REST delivery reaches the classification domain only through the application service. */
   @ArchTest
   static final ArchRule apiDoesNotReachClassification =
       noClasses()
@@ -571,7 +486,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAPackage("..classification..");
 
-  /** Reporting tools consume the semantic contracts, never the classification implementation. */
   @ArchTest
   static final ArchRule reportingDoesNotReachClassification =
       noClasses()
@@ -581,7 +495,6 @@ class ArchitectureBoundariesTest {
           .dependOnClassesThat()
           .resideInAPackage("..classification..");
 
-  /** The product-category semantic interface is implemented only in the classification package. */
   @ArchTest
   static final ArchRule productCategoryMetricsImplementedInClassification =
       classes()
@@ -590,7 +503,6 @@ class ArchitectureBoundariesTest {
           .should()
           .resideInAPackage("..classification..");
 
-  /** The review semantic interface is implemented only in the classification package. */
   @ArchTest
   static final ArchRule reviewMetricsQueryImplementedInClassification =
       classes()

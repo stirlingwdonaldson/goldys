@@ -6,12 +6,6 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.stereotype.Component;
 
-/**
- * Kicks off a review-classification backfill on startup, submitting {@link
- * ReviewClassificationService#backfill()} to the application task executor so startup is never
- * blocked. When every review is already classified the pass classifies nothing (a no-op) and just
- * records a {@code SUCCEEDED} run with a zero count.
- */
 @Component
 public class ReviewClassificationBackfillRunner implements ApplicationRunner {
 

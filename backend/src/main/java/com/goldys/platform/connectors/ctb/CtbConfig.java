@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Wires the CTB connector, reading credentials from environment variables. */
 @Configuration
 public class CtbConfig {
   @Bean

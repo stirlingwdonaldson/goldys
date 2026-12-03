@@ -28,31 +28,16 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.stereotype.Service;
 
-/**
- * Orchestrates a forecast run end to end: validates the request, fetches the target and the
- * internal covariate series through the semantic layer, assembles the model payload, calls the
- * self-hosted forecasting runtime asynchronously, and persists the outcome.
- *
- * <p>The run is created in {@code QUEUED} state and dispatched to the application task executor, so
- * a slow inference call never blocks the submission. Any run left {@code QUEUED} or {@code RUNNING}
- * when the process starts is flipped to {@code FAILED}, so a restart can never strand a row.
- */
 @Service
 public class ForecastService {
 
-  /** The minimum number of resolved target points required before a forecast is attempted. */
   static final int MIN_HISTORY_POINTS = 14;
 
-  /**
-   * The quantile levels requested from the runtime. The wire only carries the median plus the
-   * p10/p90 band, so only those three are requested (the nine-decile map no longer comes back).
-   */
   static final List<String> QUANTILES = List.of("0.1", "0.5", "0.9");
 
   private static final String MODEL_VERSION = "timesfm-3.0";
   private static final String INTERRUPTED_MESSAGE = "service restarted before completion";
 
-  // shortcut: single-instance execution ownership; use a database claim before adding replicas.
   private final Set<UUID> executing = ConcurrentHashMap.newKeySet();
 
   private final ForecastRunRepository runs;
@@ -63,7 +48,6 @@ public class ForecastService {
   private final TimesFmProperties properties;
   private final Clock clock;
 
-  /** The venue-zone clock is supplied by configuration; forecasting stays a leaf. */
   @Autowired
   public ForecastService(
       ForecastRunRepository runs,
@@ -82,10 +66,6 @@ public class ForecastService {
     this.clock = clock;
   }
 
-  /**
-   * Validates the request, persists a {@code QUEUED} run, and dispatches inference to the executor.
-   * The caller gets the run back immediately; the run reaches a terminal state asynchronously.
-   */
   public ForecastRun submit(
       String targetMetric,
       List<String> covariateMetrics,
@@ -149,7 +129,6 @@ public class ForecastService {
     return run;
   }
 
-  /** Runs inference for a queued run and advances it to {@code SUCCEEDED} or {@code FAILED}. */
   public void execute(UUID runId) {
     if (!executing.add(runId)) return;
     try {
@@ -188,7 +167,6 @@ public class ForecastService {
     runs.save(run);
   }
 
-  /** Fetches one metric as a single daily series, rejecting ranked-list or multi-series results. */
   MetricSeries series(MetricId id, TimeRange range) {
     return result(id, range).series().getFirst();
   }
@@ -243,7 +221,6 @@ public class ForecastService {
     return result.series().getFirst().points();
   }
 
-  /** Fails both nonterminal states: queued work also lives only in the previous executor. */
   @PostConstruct
   void failInterruptedRuns() {
     for (ForecastRunStatus status : List.of(ForecastRunStatus.QUEUED, ForecastRunStatus.RUNNING)) {
@@ -255,21 +232,14 @@ public class ForecastService {
   }
 
   private MetricId requireForecastable(String metric) {
-    MetricId id = MetricId.fromValue(metric); // throws on an unknown id
+    MetricId id = MetricId.fromValue(metric);
     if (!ForecastableMetrics.forecastable(id)) {
       throw new IllegalArgumentException("metric is not forecastable: " + metric);
     }
-    // Defence in depth: the catalogue is the source of truth for what a metric is, so a catalogued
-    // id that is missing from the catalogue (drift between enum and catalogue) is rejected too.
     catalog.definition(id);
     return id;
   }
 
-  /**
-   * Reconstructs the persisted {@link ForecastDay}s from the wire's per-day rows: the wire carries
-   * only median/p10/p90 (no nine-decile map), so the quantile map is rebuilt from those three, and
-   * the wire's 0/1/null flag integers are bridged to {@code Boolean} drivers.
-   */
   private List<ForecastDay> toForecastDays(ForecastModelResponse response) {
     List<ForecastDay> days = new ArrayList<>(response.forecast().size());
     for (ForecastModelResponse.Day day : response.forecast()) {
@@ -299,15 +269,11 @@ public class ForecastService {
     return days;
   }
 
-  /** The wire's 0/1/null flag integer as a {@code Boolean} (1 → true, 0 → false, null → null). */
   private static Boolean flag(Integer value) {
     return value == null ? null : value == 1;
   }
 
   private String failureMessage(RuntimeException e) {
-    // ForecastModelException messages are already operator-facing (no payload, credentials, or
-    // tokens). Anything else gets a class-only label: its message may carry a URL, token, or
-    // payload.
     if (e instanceof ForecastModelException) {
       return e.getMessage();
     }

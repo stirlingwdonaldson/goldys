@@ -16,11 +16,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
-/**
- * One DevTools session with a page target: numbered commands matched to their responses, plus
- * method-keyed event listeners. Connected directly to the page's own WebSocket URL, so no flattened
- * {@code sessionId} routing is needed.
- */
 public final class CdpConnection implements AutoCloseable {
   private final CdpTransport transport;
   private final ObjectMapper json;
@@ -39,7 +34,6 @@ public final class CdpConnection implements AutoCloseable {
     return open.get();
   }
 
-  /** Sends {@code method} and waits for its result, failing on a protocol error or timeout. */
   public JsonNode send(String method, ObjectNode params, Duration timeout) {
     if (!open.get()) {
       throw new CdpException("CDP connection is closed (" + method + ")");
@@ -70,7 +64,6 @@ public final class CdpConnection implements AutoCloseable {
     }
   }
 
-  /** Fire-and-forget command (e.g. screencast frame acks) whose response nobody waits for. */
   public void post(String method, ObjectNode params) {
     if (!open.get()) {
       return;
@@ -82,11 +75,9 @@ public final class CdpConnection implements AutoCloseable {
     try {
       transport.send(json.writeValueAsString(message));
     } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
-      // A lost ack only pauses the screencast; the next start re-arms it.
     }
   }
 
-  /** Registers a listener for protocol events named {@code method}; returns an unsubscriber. */
   public Runnable on(String method, Consumer<JsonNode> listener) {
     List<Consumer<JsonNode>> forMethod =
         listeners.computeIfAbsent(method, m -> new CopyOnWriteArrayList<>());
@@ -108,7 +99,7 @@ public final class CdpConnection implements AutoCloseable {
     try {
       message = json.readTree(text);
     } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
-      return; // Not a protocol message; nothing to correlate it with.
+      return;
     }
     JsonNode id = message.get("id");
     if (id != null && id.canConvertToLong()) {
@@ -118,8 +109,6 @@ public final class CdpConnection implements AutoCloseable {
       }
       JsonNode error = message.get("error");
       if (error != null) {
-        // CDP error messages describe the protocol fault (e.g. "Cannot find context"), not page
-        // data.
         response.completeExceptionally(
             new CdpException("CDP error: " + error.path("message").asText("unknown")));
       } else {

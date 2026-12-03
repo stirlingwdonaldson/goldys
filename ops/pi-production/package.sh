@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds only a worker image and a release directory; never touches running services.
+
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 out=${1:?Usage: package.sh /absolute/new/output-directory}

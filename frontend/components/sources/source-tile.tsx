@@ -1,11 +1,6 @@
 import { cn } from "@/lib/utils";
 import { sourceIdentity } from "@/lib/sources";
 
-/**
- * Each source system keeps one colour and monogram everywhere it appears, so
- * people recognise it at a glance instead of reading a label (heuristic 6).
- * Identity comes from the registry in lib/sources.ts.
- */
 interface SourceTileProps {
   source: string;
   size?: "sm" | "lg";
@@ -29,7 +24,6 @@ export function SourceTile({ source, size = "sm", className }: SourceTileProps) 
   );
 }
 
-/** Tile plus the source's name, for inline use in lists and tables. */
 export function SourceLabel({
   source,
   children,

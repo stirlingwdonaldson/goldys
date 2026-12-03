@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
-/** {@link SalesMetricsQuery} backed by the resolved daily-sales projection. */
 @Service
 public class ResolvedDailySalesQuery implements SalesMetricsQuery {
   private final ResolvedDailySalesRepository repository;

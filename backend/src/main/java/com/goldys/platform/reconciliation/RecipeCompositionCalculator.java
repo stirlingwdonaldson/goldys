@@ -7,7 +7,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 
-/** Cost estimates over resolved observations. CTB-reported figures are never rewritten. */
 final class RecipeCompositionCalculator {
   private static final MathContext MATH = MathContext.DECIMAL128;
   private final Map<Integer, RecipeDefinition> definitions;
@@ -133,8 +132,6 @@ final class RecipeCompositionCalculator {
     }
     BigDecimal childTotal = total(child, path, issues);
     if (childTotal == null) return null;
-    // CTB's originalPortionSize describes one portion's yield, while noOfPortion describes how
-    // many such portions the child batch makes. Preserve both denominators and signed usage.
     BigDecimal contribution =
         childTotal
             .divide(header.portionCount(), MATH)

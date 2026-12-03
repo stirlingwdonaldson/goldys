@@ -13,11 +13,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * The Staff & Labor screen's read model. Authorizes the read and composes single-domain labour
- * metrics with cross-domain denominators (covers and sales) to produce hours/cost-per-cover and
- * FOH/BOH labour-cost percentages.
- */
 @Service
 public class LabourReportingService {
   private static final ResourceKey RESOURCE_HOURS = new ResourceKey("labour.hours");
@@ -36,7 +31,6 @@ public class LabourReportingService {
     this.labour = labour;
   }
 
-  /** Period aggregates and ratios share catalogue semantics and retain qualifications. */
   public LabourSummary summary(UserRole role, LocalDate from, LocalDate to) {
     permissions.require(role, RESOURCE_HOURS, PermissionAction.READ);
     permissions.require(role, RESOURCE_COST, PermissionAction.READ);

@@ -1,7 +1,6 @@
 import type { VenueSettings } from "./types";
 import { ApiError } from "./errors";
 
-/** Demo mutations enforce the same public schedule contract as the server. */
 export function validateVenueSettings(settings: VenueSettings) {
   const fail = (message: string): never => { throw new ApiError("VALIDATION_FAILED", message); };
   if (!settings.address.trim() || settings.address.length > 500) fail("Enter a venue address of at most 500 characters.");

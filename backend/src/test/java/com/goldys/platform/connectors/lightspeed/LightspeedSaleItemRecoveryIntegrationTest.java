@@ -59,7 +59,7 @@ class LightspeedSaleItemRecoveryIntegrationTest {
   void previewDoesNotWriteAndRecoveryPreservesNewerFactsAndIsRepeatable() throws Exception {
     String prefix = UUID.randomUUID().toString();
     UUID old = store(body(prefix, "10", true));
-    service.ingest(body(prefix, "20", false)); // A later correction for the existing first line.
+    service.ingest(body(prefix, "20", false));
     long rawBefore = count("raw_record"), versionsBefore = count("canonical_sale_item");
     long stagesBefore = count("ingestion_stage");
     var preview = runner(old, true, 2).recover();

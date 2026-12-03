@@ -3,9 +3,6 @@ package com.goldys.platform.canonical;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * Public write facade for canonical sale-item→recipe links, so connectors can record parsed facts.
- */
 @Service
 public class SaleRecipeLinkIngest {
   private final CanonicalSaleRecipeLinkService service;
@@ -22,7 +19,6 @@ public class SaleRecipeLinkIngest {
     service.recordAll(inputs);
   }
 
-  /** Set (or clear) the resolved Lightspeed product id on the current link. */
   public void setProductId(int saleItemRecipeId, Integer lightspeedProductId) {
     service.setProductId(saleItemRecipeId, lightspeedProductId);
   }

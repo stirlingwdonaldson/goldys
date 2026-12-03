@@ -17,7 +17,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
-/** Private retained source bytes; mocked facades cannot publish or retire canonical membership. */
 @EnabledIfEnvironmentVariable(named = "GOLDYS_CTB_RETAINED_DIRECTORY", matches = ".+")
 class CtbRetainedCaptureRehearsalTest {
   @Test
@@ -33,7 +32,6 @@ class CtbRetainedCaptureRehearsalTest {
       var client = mock(CtbClient.class);
       var headers = mock(CanonicalStocktakeIngest.class);
       var counts = mock(CanonicalStockCountIngest.class);
-      // Header scaffolding supplies independently observed date context; detail bytes are original.
       String header =
           "{\"data\":[{\"stocktakeId\":" + parent + ",\"stocktakeDate\":\"" + date + "\"}]}";
       when(client.searchStocktakes(0, 200)).thenReturn(new CtbClient.CtbPage(header, 1));

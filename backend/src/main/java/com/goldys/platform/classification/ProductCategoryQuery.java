@@ -13,11 +13,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * Read facades over the curated classification state: the category taxonomy (with per-category
- * product counts), the latest run's dendrogram, the latest run's embedding projection joined to the
- * current assignments, and the assignment queue. All mappings are in-memory (pub scale).
- */
 @Service
 public class ProductCategoryQuery {
 
@@ -43,7 +38,6 @@ public class ProductCategoryQuery {
     this.suggestions = suggestions;
   }
 
-  /** The category taxonomy in group/display/name order, each with its assigned product count. */
   public List<CategoryNode> taxonomy() {
     Map<UUID, Integer> countByCategory = new HashMap<>();
     for (ProductCategoryAssignment assignment : assignments.findAll()) {
@@ -63,7 +57,6 @@ public class ProductCategoryQuery {
         .toList();
   }
 
-  /** The latest clustering run's dendrogram nodes, in deterministic merge/leaf order. */
   public List<DendrogramNode> dendrogram() {
     return latestRunWithClusters()
         .map(run -> clusters.findByRunIdOrderByNodeOrderAsc(run.id()))
@@ -73,7 +66,6 @@ public class ProductCategoryQuery {
         .toList();
   }
 
-  /** The latest run's embedding projection, joined to each product's current assignment. */
   public List<ProductPoint> embeddingSpace() {
     Optional<ClassificationRun> run = latestRunWithClusters();
     if (run.isEmpty()) {
@@ -101,7 +93,6 @@ public class ProductCategoryQuery {
         .toList();
   }
 
-  /** The assignment queue, optionally filtered to a single status ({@code null} = all). */
   public List<AssignmentView> assignments(AssignmentStatus status) {
     Map<UUID, ProductCategory> categoryById = new HashMap<>();
     for (ProductCategory category : categories.findAll()) {
@@ -128,10 +119,6 @@ public class ProductCategoryQuery {
         .toList();
   }
 
-  /**
-   * The pending taxonomy draft, in {@code display_order}. There is one draft at a time — applying
-   * (or a new run) clears it — so this reads all rows rather than filtering by run.
-   */
   public List<CategorySuggestionView> suggestions() {
     return suggestions.findAllByOrderByDisplayOrderAsc().stream()
         .map(
@@ -141,11 +128,6 @@ public class ProductCategoryQuery {
         .toList();
   }
 
-  /**
-   * The most recent {@code SUCCEEDED} {@code CLUSTER} or {@code FULL} run. Status is filtered so a
-   * newer {@code RUNNING}/{@code FAILED}/{@code PARTIAL} run never blanks the artifacts of the last
-   * run that actually produced them.
-   */
   private Optional<ClassificationRun> latestRunWithClusters() {
     ClassificationRun cluster =
         runs.findTopByKindAndStatusOrderByStartedAtDesc(
@@ -165,8 +147,6 @@ public class ProductCategoryQuery {
   }
 
   private DendrogramNode toDendrogramNode(ClassificationCluster cluster) {
-    // Leaves store mergeHeight/size as NULL in the entity (Ruling D); a leaf is a single product at
-    // distance zero, so map null -> 0.0 / 1 for the primitive record fields.
     double mergeHeight = cluster.mergeHeight() == null ? 0.0 : cluster.mergeHeight();
     int size = cluster.size() == null ? 1 : cluster.size();
     return new DendrogramNode(

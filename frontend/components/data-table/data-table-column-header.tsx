@@ -11,7 +11,6 @@ interface DataTableColumnHeaderProps<TData, TValue> {
   className?: string;
 }
 
-/** A sortable column header: the first click sorts ascending, later clicks flip the direction. */
 export function DataTableColumnHeader<TData, TValue>({
   column,
   title,

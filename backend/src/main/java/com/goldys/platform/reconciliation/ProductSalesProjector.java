@@ -15,13 +15,6 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Maintains the product-sales read model ({@code resolved_product_sales} and {@code
- * reconciliation_exception}) from canonical rows, overrides, and rules.
- *
- * <p>Injects repositories (not the trigger services) to avoid a Spring bean cycle with {@link
- * ProductSalesOverrideService} and {@link ResolutionRuleService}.
- */
 @Service
 public class ProductSalesProjector {
   private static final String ENTITY_TYPE = "product_sales";
@@ -51,7 +44,6 @@ public class ProductSalesProjector {
     this.metrics = metrics;
   }
 
-  /** Recompute one product/day pair's resolved value and exception. */
   @Transactional
   public void recompute(String productNameKey, LocalDate date) {
     List<ProductSourceTotal> sources = sourcesFor(date, productNameKey);
@@ -69,10 +61,6 @@ public class ProductSalesProjector {
     reconcileException(productNameKey, date, result, now);
   }
 
-  /**
-   * Rebuild the whole read model from canonical + overrides + rules. Used on rule changes and
-   * deploy backfill.
-   */
   @Transactional
   public void recomputeAll() {
     Timer.Sample sample = metrics.start();
@@ -193,7 +181,6 @@ public class ProductSalesProjector {
       } else if (!status.equals(existing.get(0).status())) {
         existing.get(0).changeStatus(status);
       }
-      // else: unchanged — keep the original detectedAt
     } else if (!existing.isEmpty()) {
       exceptions.deleteAll(existing);
     }

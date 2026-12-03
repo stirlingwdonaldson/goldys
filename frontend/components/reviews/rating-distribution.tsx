@@ -14,10 +14,6 @@ import { EmptyState } from "@/components/states/empty-state";
 import { AXIS_TICK, CHART_TOOLTIP_PROPS } from "@/components/widgets/chart-style";
 import type { RatingBucket } from "@/lib/api";
 
-/**
- * The star histogram: the stars guests actually gave against the stars the
- * classifier predicted, so a systematic over/under-prediction reads at a glance.
- */
 export function RatingDistribution({ buckets }: { buckets: RatingBucket[] }) {
   if (buckets.length === 0) {
     return (

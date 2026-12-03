@@ -16,13 +16,6 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses the CSV that Lightspeed Insights embeds in its "all-deleted-orders" scheduled-report
- * webhook.
- *
- * <p>Columns are located by header display name, never by position (see the design spec). A missing
- * required column fails loudly.
- */
 @Component
 public class LightspeedDeletedSaleCsvParser {
 
@@ -40,7 +33,7 @@ public class LightspeedDeletedSaleCsvParser {
     for (int i = 1; i < records.size(); i++) {
       CSVRecord r = records.get(i);
       if (text(r, columns, "Sales Data Sale Number") == null) {
-        continue; // trailing/blank row
+        continue;
       }
       out.add(
           new LightspeedDeletedSale(

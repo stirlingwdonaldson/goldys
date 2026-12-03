@@ -11,16 +11,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses CTB's {@code RecipeBook/GetIngredientsIncludingSubRecipeIngredients} envelope (one request
- * per recipe) into canonical recipe-ingredient inputs.
- *
- * <p>{@code parentRecipeId} is the recipe the payload was fetched for (the raw record's {@code
- * source_record_ref = "recipe:{id}"}), not read from the lines: a line's own {@code recipeId} is
- * the recipe that line belongs to (the parent for main lines, a sub-recipe for {@code isSubRecipe}
- * lines). CTB JSON may contain literal {@code \u0000} escapes; string fields are sanitised so no
- * control character reaches a canonical column.
- */
 @Component
 public class CtbRecipeIngredientsParser {
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -66,12 +56,9 @@ public class CtbRecipeIngredientsParser {
               bool(n.get("isBrokenLink")),
               rawRecordId));
     }
-    // Collapse exact-duplicate lines (recipe 617 repeats four lines verbatim with the same detail
-    // id AND stock id). A LinkedHashSet keeps first-seen order and drops byte-identical repeats.
     return new ArrayList<>(new LinkedHashSet<>(out));
   }
 
-  /** A non-positive stock id is CTB's "no reference" sentinel, stored as null. */
   private static Integer stockId(JsonNode n) {
     Integer v = integer(n);
     return v == null || v <= 0 ? null : v;
@@ -95,7 +82,6 @@ public class CtbRecipeIngredientsParser {
     }
   }
 
-  /** Defensive BigDecimal parse: null on missing or non-numeric text, never throws. */
   private static BigDecimal decimal(JsonNode n) {
     if (n == null || n.isNull()) {
       return null;

@@ -84,7 +84,7 @@ describe("ruleDetail", () => {
 
 describe("buildRuleRows", () => {
   it("emits one row per known field, marking unruly fields unresolved", () => {
-    const rules = [rule()]; // only daily_sales.daily_sales has a rule
+    const rules = [rule()];
     const known = { daily_sales: ["daily_sales"], product_sales: ["*", "garlic aioli"] };
     const rows = buildRuleRows(rules, known);
     expect(rows).toHaveLength(3);

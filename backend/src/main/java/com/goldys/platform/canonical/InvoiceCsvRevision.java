@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Matches CSV occurrences without treating a balanced total as proof of export completeness. */
 final class InvoiceCsvRevision {
   private InvoiceCsvRevision() {}
 
@@ -48,8 +47,7 @@ final class InvoiceCsvRevision {
     if (changed.isEmpty()) return;
     if (previousHeader == null || header == null) throw new InvoiceRevisionWithheldException();
     BigDecimal delta = BigDecimal.ZERO;
-    int roundedAmounts =
-        2; // Each header and each changed before/after line can round by half a cent.
+    int roundedAmounts = 2;
     for (InvoiceLineInput input : changed) {
       var candidates = remaining.stream().filter(line -> sameProduct(line, input)).toList();
       if (candidates.size() > 1
@@ -67,8 +65,6 @@ final class InvoiceCsvRevision {
         roundedAmounts++;
       }
     }
-    // A percentage of invoice value would hide missing purchases on large invoices. Bound the
-    // rounding allowance by the number of changed amounts, capped at five cents for any invoice.
     BigDecimal tolerance =
         new BigDecimal("0.005")
             .multiply(BigDecimal.valueOf(roundedAmounts))

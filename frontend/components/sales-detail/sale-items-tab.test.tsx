@@ -28,7 +28,7 @@ const ROWS: SaleItemRow[] = [
   },
   {
     tradingDate: "2026-10-05",
-    // A receipt line with no matched sale: the row still lists, but offers no navigation.
+
     saleNumber: null,
     receiptLineId: "LINE-3",
     itemName: "chicken schnitzel",
@@ -79,7 +79,7 @@ describe("SaleItemsTab", () => {
     );
 
     expect(await screen.findByText("pint carlton draught")).toBeInTheDocument();
-    // The resolved mix chart is titled from the builder.
+
     expect(screen.getByText("Sale item mix")).toBeInTheDocument();
     expect(await screen.findByText("chicken schnitzel")).toBeInTheDocument();
     expect(screen.getByText("SKU-100")).toBeInTheDocument();
@@ -87,14 +87,12 @@ describe("SaleItemsTab", () => {
     expect(screen.getByText("17:30")).toBeInTheDocument();
     expect(screen.getByText("P-100")).toBeInTheDocument();
 
-    // Currency columns are formatted (sold price, cost, total).
     expect(screen.getByText("$12.00")).toBeInTheDocument();
     expect(screen.getByText("$6.40")).toBeInTheDocument();
     expect(screen.getByText("$24.00")).toBeInTheDocument();
-    // The second row's sold price and total are both $26.50.
+
     expect(screen.getAllByText("$26.50").length).toBeGreaterThan(0);
 
-    // Nullable text and cost fall back to an em dash (LINE-3 has no product, SKU or cost).
     expect(screen.getAllByText("—").length).toBeGreaterThan(0);
   });
 

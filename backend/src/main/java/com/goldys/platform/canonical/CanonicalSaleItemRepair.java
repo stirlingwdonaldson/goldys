@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Maintenance facade: snapshot facts and make a guarded, quantity-only versioned correction. */
 @Service
 public class CanonicalSaleItemRepair {
   private final CanonicalSaleItemRepository repository;
@@ -33,7 +32,6 @@ public class CanonicalSaleItemRepair {
 
   @Transactional(readOnly = true)
   public List<Snapshot> snapshot(String source, LocalDate day, Collection<String> refs) {
-    // A nullable day OR makes generic plans scan every source row instead of using exact keys.
     var matches =
         day == null
             ? repository.repairSnapshotByRefs(source, refs)
@@ -54,7 +52,6 @@ public class CanonicalSaleItemRepair {
 
   @Transactional(propagation = Propagation.MANDATORY)
   public void lockForRepair() {
-    // Block SELECT FOR UPDATE too, so row-lock holders cannot deadlock the subsequent writes.
     jdbc.execute("SET LOCAL lock_timeout = '10s'");
     jdbc.execute("LOCK TABLE canonical_sale_item IN EXCLUSIVE MODE");
   }
@@ -109,7 +106,6 @@ public class CanonicalSaleItemRepair {
     publisher.publishEvent(new SaleItemRecorded(previous.tradingDate()));
   }
 
-  /** Read actual persisted precision/scale before a commit receipt freezes exact snapshots. */
   @Transactional(propagation = Propagation.MANDATORY)
   public List<Snapshot> persistedSnapshot(String source, Collection<String> refs) {
     entities.flush();
@@ -117,7 +113,6 @@ public class CanonicalSaleItemRepair {
     return snapshot(source, null, refs);
   }
 
-  /** Exact history lookup retains both time axes, including closed versions. */
   @Transactional(readOnly = true)
   public Version version(UUID id) {
     var row =
@@ -140,9 +135,6 @@ public class CanonicalSaleItemRepair {
             s -> repository.lockSourceIdentity(s.fact().sourceSystem(), s.fact().receiptLineId()));
   }
 
-  /**
-   * Administrative retraction of an exact recovery version, never source deletion or zero sales.
-   */
   @Transactional(propagation = Propagation.MANDATORY)
   public void withdrawRecovered(Snapshot expected, Instant at) {
     var previous = lockedExpected(expected);
@@ -151,7 +143,6 @@ public class CanonicalSaleItemRepair {
     publisher.publishEvent(new SaleItemRecorded(previous.tradingDate()));
   }
 
-  /** Restore a reviewed pre-version by copying all its fields into a new system-time version. */
   @Transactional(propagation = Propagation.MANDATORY)
   public void reverseFinancials(Snapshot expected, Snapshot before, UUID intentRawId, Instant at) {
     var previous = lockedExpected(expected);

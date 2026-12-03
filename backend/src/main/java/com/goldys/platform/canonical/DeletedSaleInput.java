@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** A normalized deleted-order fact from one source, to be recorded as a canonical version. */
 public record DeletedSaleInput(
     String sourceSystem,
     LocalDate tradingDate,

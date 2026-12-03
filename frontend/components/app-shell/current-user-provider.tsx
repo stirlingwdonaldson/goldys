@@ -27,7 +27,6 @@ interface CurrentUserContextValue {
 
 const CurrentUserContext = createContext<CurrentUserContextValue | null>(null);
 
-/** Standalone demo/fixture providers may mount without the authenticated app shell. */
 export function useOptionalCurrentUser(): CurrentUserContextValue | null {
   return useContext(CurrentUserContext);
 }
@@ -38,7 +37,6 @@ export function useCurrentUser(): CurrentUserContextValue {
   return ctx;
 }
 
-/** Keep an open app in sync with session loss without polling away the idle timeout. */
 function useSessionChecks(status: AuthStatus, clear: () => void, generation: RefObject<number>) {
   useEffect(() => {
     window.addEventListener(SESSION_EXPIRED_EVENT, clear);
@@ -50,7 +48,7 @@ function useSessionChecks(status: AuthStatus, clear: () => void, generation: Ref
     const controller = new AbortController();
     const current = generation.current;
     let checking = false;
-    // Check returning tabs without hiding the app or extending idle sessions by polling.
+
     const checkSession = () => {
       if (document.visibilityState === "hidden" || checking) return;
       checking = true;
@@ -92,7 +90,7 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
     const current = cancelActive();
     const controller = new AbortController();
     active.current = controller;
-    // A prior identity must not grant presentation privileges during verification.
+
     setUser(null);
     setStatus("loading");
     setError(null);

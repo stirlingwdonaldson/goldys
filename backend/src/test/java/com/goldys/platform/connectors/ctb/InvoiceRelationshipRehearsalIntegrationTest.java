@@ -14,7 +14,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Isolated legacy-state rehearsal using retained sanitised source evidence, never production. */
 @SpringBootTest(
     properties = {
       "app.scheduling.ctb.enabled=false",
@@ -106,9 +105,6 @@ class InvoiceRelationshipRehearsalIntegrationTest {
         jdbc.queryForObject(
             "select logical_entity_id from canonical_invoice where superseded_at is null",
             java.util.UUID.class);
-    // A genuine bare-number legacy header has its own enduring ID. Keeping the UUID derived
-    // from this incoming scoped key would manufacture two current versions of one entity,
-    // rather than the different-supplier candidate this test is meant to exercise.
     var legacyLogicalId = java.util.UUID.randomUUID();
     assertThat(legacyLogicalId).isNotEqualTo(scopedLogicalId);
     jdbc.update(
@@ -169,7 +165,6 @@ class InvoiceRelationshipRehearsalIntegrationTest {
   }
 
   private String facts(String table) {
-    // Compare all persisted fields except the explicitly permitted structural/version changes.
     return jdbc.queryForObject(
         "select coalesce(jsonb_agg(to_jsonb(t)-array['id','source_record_ref','raw_record_id','supplier_logical_id','supplier_source_ref','invoice_logical_id','valid_from','recorded_at','superseded_at'] order by logical_entity_id),'[]'::jsonb)::text from "
             + table
@@ -178,7 +173,6 @@ class InvoiceRelationshipRehearsalIntegrationTest {
   }
 
   private String history(String table) {
-    // After recovery this selects the closed original versions, proving their content survived.
     boolean closed =
         jdbc.queryForObject(
             "select exists(select 1 from " + table + " where superseded_at is not null)",

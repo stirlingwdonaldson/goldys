@@ -12,7 +12,6 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Records permission-gated, append-only manual overrides for a trading date. */
 @Service
 public class DailySalesOverrideService {
   private static final ResourceKey RESOURCE = new ResourceKey("reconciliation.sales");
@@ -39,8 +38,6 @@ public class DailySalesOverrideService {
       UserRole actor, String actorEmail, LocalDate date, String source, String reason) {
     permissions.require(actor, RESOURCE, PermissionAction.WRITE);
 
-    // Reject an override that names a source with no canonical row for the date — otherwise the
-    // conflict would silently vanish with no resolved total anywhere.
     boolean sourceKnown =
         dailySales.currentDailySalesForDate(date).stream()
             .anyMatch(s -> s.sourceSystem().equals(source));
@@ -60,12 +57,10 @@ public class DailySalesOverrideService {
     return saved;
   }
 
-  /** The current authoritative source for a date, if any override is active. */
   public Optional<String> currentAuthoritativeSource(LocalDate date) {
     return repository.findCurrent(date).map(DailySalesOverride::authoritativeSource);
   }
 
-  /** The latest non-superseded manual override for a date, for provenance drill-down. */
   public Optional<OverrideDetail> latestFor(LocalDate date) {
     return repository
         .findCurrent(date)
@@ -75,7 +70,6 @@ public class DailySalesOverrideService {
                     o.authoritativeSource(), o.reason(), o.actorEmail(), o.recordedAt()));
   }
 
-  /** A public, immutable view of a manual override for the provenance read model. */
   public record OverrideDetail(
       String authoritativeSource, String reason, String actorEmail, Instant recordedAt) {}
 }

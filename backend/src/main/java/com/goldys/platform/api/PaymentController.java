@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Resolved payment metrics for the Payments screen. Delivery-only. */
 @RestController
 @RequestMapping("/api/payments")
 public class PaymentController {

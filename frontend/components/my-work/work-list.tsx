@@ -23,11 +23,10 @@ const SEVERITY: Record<WorkSeverity, { label: string; tone: "failed" | "conflict
 
 function when(at: string | null): string | null {
   if (!at) return null;
-  // Business dates read as a day; instants read as "3 hours ago".
+
   return /^\d{4}-\d{2}-\d{2}$/.test(at) ? formatDay(at) : formatAgo(at);
 }
 
-/** One actionable row: what it is, how urgent, and a link to where it gets resolved. */
 export function WorkItemRow({ item }: { item: WorkItem }) {
   const Icon = CATEGORY_ICON[item.category];
   const severity = SEVERITY[item.severity];
@@ -68,7 +67,6 @@ export function WorkList({ items, label }: { items: WorkItem[]; label: string })
   );
 }
 
-/** Pick the perspective Home and My work are read from. Changes emphasis, never access. */
 export function FocusSwitcher({ value, onChange }: { value: Focus; onChange: (f: Focus) => void }) {
   return (
     <ToggleGroup

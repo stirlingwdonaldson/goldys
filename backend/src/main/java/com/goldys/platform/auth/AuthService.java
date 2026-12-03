@@ -7,7 +7,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Self-service credential changes: validate, hash, and clear the forced-change flag. */
 @Service
 public class AuthService {
   private static final int MIN_PASSWORD_LENGTH = 8;

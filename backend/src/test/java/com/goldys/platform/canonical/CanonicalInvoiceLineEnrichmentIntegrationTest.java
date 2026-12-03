@@ -101,7 +101,7 @@ class CanonicalInvoiceLineEnrichmentIntegrationTest {
             null,
             LocalDate.of(2026, 9, 20),
             "beef rump cap",
-            null, // no stock code on the CSV line
+            null,
             new BigDecimal("3.25"),
             new BigDecimal("31.50"),
             new BigDecimal("102.38"),
@@ -137,9 +137,6 @@ class CanonicalInvoiceLineEnrichmentIntegrationTest {
 
   @Test
   void enrichesWhenCsvStockCodeIsACtbSyntheticPdfPlaceholder() {
-    // Real production case (invoice 4184820): CTB wrote a synthetic code and a noisy description
-    // for a line whose PDF code/description are clean. Exact matching missed it; the matcher must
-    // not, and must still copy only the PDF fields.
     lineService.record(
         new InvoiceLineInput(
             "CTB",
@@ -214,7 +211,7 @@ class CanonicalInvoiceLineEnrichmentIntegrationTest {
             jdbc.queryForObject(
                 "select count(*) from canonical_invoice_line where invoice_number = 'INV-9003'",
                 Integer.class))
-        .isEqualTo(2); // original superseded + one current (no third row)
+        .isEqualTo(2);
   }
 
   @Test
@@ -243,7 +240,6 @@ class CanonicalInvoiceLineEnrichmentIntegrationTest {
     enrichment.enrich(
         "INV-9004", "BEEF025", null, "KG", null, null, null, null, null, null, null, null, null);
 
-    // Re-ingest the same CSV line (uom=null) — enrichment must survive, no version churn.
     lineService.record(csv);
 
     assertThat(

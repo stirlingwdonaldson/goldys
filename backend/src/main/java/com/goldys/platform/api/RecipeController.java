@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Resolved recipe costing for the Recipes screen. Delivery-only. */
 @RestController
 @RequestMapping("/api/recipes")
 public class RecipeController {

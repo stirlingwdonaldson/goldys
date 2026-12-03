@@ -1,10 +1,3 @@
-"""Predictor abstraction for the TimesFM inference service.
-
-The real forecaster wraps Google's TimesFM 3.0. ``torch`` and ``timesfm`` are imported
-lazily inside :class:`TimesFmPredictor` — never at module import time — so the FastAPI
-app (and its test suite) can be imported and run with neither installed.
-"""
-
 from __future__ import annotations
 
 import datetime as dt
@@ -15,14 +8,14 @@ import numpy as np
 
 
 class Predictor(Protocol):
-    """The interface ``app`` depends on; tests inject a ``FakePredictor``."""
+
 
     @property
     def warm(self) -> bool:
-        """Whether the model is loaded and ready to serve predictions."""
+        pass
 
     def warmup(self) -> None:
-        """Pre-load the model (downloading weights on first call) without predicting."""
+        pass
 
     def predict(
         self,
@@ -35,23 +28,14 @@ class Predictor(Protocol):
         *,
         past_future_covariates: np.ndarray | None = None,
     ) -> tuple[list[str], dict[str, list[float]]]:
-        """Forecast ``horizon`` steps ahead of ``dates[-1]``.
-
-        ``target`` and every covariate array are aligned to ``dates`` by index; missing
-        values are ``float("nan")``. ``past_future_covariates`` (when given) holds the
-        covariates known for both the context and the horizon, shaped
-        ``(num_covariates, context_len + horizon)``; it is passed straight through to
-        TimesFM's ``past_future_covariates``. Returns the future dates (ascending) and
-        one value per quantile per date.
-        """
+        pass
 
 
-# The nine deciles TimesFM 3.0's quantile head returns, in ascending order.
 QUANTILE_HEAD = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 
 
 def forecast_dates(last_date: str, horizon: int, freq: str) -> list[str]:
-    """The ``horizon`` dates that follow ``last_date`` at ``freq`` (daily only)."""
+
     if freq != "D":
         raise ValueError(f"unsupported frequency: {freq!r}")
     last = dt.date.fromisoformat(last_date)
@@ -59,7 +43,7 @@ def forecast_dates(last_date: str, horizon: int, freq: str) -> list[str]:
 
 
 class TimesFmPredictor:
-    """TimesFM 3.0 forecaster, loaded lazily on first :meth:`predict`."""
+
 
     def __init__(self) -> None:
         self._forecaster = None
@@ -69,12 +53,12 @@ class TimesFmPredictor:
         return self._forecaster is not None
 
     def warmup(self) -> None:
-        """Pre-load the model so the first forecast isn't stalled by the weight download."""
+
         self._load()
 
     def _load(self):
         if self._forecaster is None:
-            # Lazy import: torch/timesfm are only required at inference time.
+
             from timesfm3 import TimesFM3Forecaster
 
             model = os.environ.get("TIMESFM_MODEL", "google/timesfm-3.0-pytorch")
@@ -107,7 +91,7 @@ class TimesFmPredictor:
             return_quantiles=True,
         )
 
-        # output.quantiles has shape (horizon, 9), one column per QUANTILE_HEAD decile.
+
         matrix = output.quantiles
         result = {
             q: [float(value) for value in matrix[:, QUANTILE_HEAD.index(float(q))]]

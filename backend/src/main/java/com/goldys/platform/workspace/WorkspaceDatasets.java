@@ -11,7 +11,6 @@ import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** One reviewed dataset: existing daily governed sales metrics, never a generic query/export. */
 @Service
 public class WorkspaceDatasets {
   private final WorkspaceReporting reporting;

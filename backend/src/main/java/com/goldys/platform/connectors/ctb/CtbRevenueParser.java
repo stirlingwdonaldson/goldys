@@ -11,12 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses CTB's {@code Revenue/SearchRevenues} envelope into revenue rows.
- *
- * <p>CTB stores dates as .NET ticks (100 ns since 0001-01-01); they are converted to a venue-local
- * date here.
- */
 @Component
 public class CtbRevenueParser {
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -24,7 +18,7 @@ public class CtbRevenueParser {
   private final VenueClock venueClock;
 
   private static final long TICKS_PER_SECOND = 10_000_000L;
-  private static final long EPOCH_TICKS = 621_355_968_000_000_000L; // 0001-01-01 -> 1970-01-01
+  private static final long EPOCH_TICKS = 621_355_968_000_000_000L;
 
   public CtbRevenueParser(VenueClock venueClock) {
     this.venueClock = venueClock;

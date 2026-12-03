@@ -15,21 +15,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * JDK {@link HttpClient} adapter for the hosted TypeSafe Jev "System One" service, which assigns a
- * product to one candidate category via a single {@code Choice} question.
- *
- * <p>The wire schema follows https://docs.typesafe.ai/primitives/choice: {@code POST
- * {baseUrl}/v1/systemone} with a {@code state} (the product's feature text), a {@code model}, and a
- * {@code questions} map holding one {@code choice} question whose {@code criteria} are the category
- * names (the model sees readable labels) mapped to their descriptions. The answer comes back under
- * {@code answers.<questionId>} with a {@code choice} name, a {@code probabilities} map keyed by
- * category name, and a {@code confidence}. This adapter maps those names back to the category ids
- * supplied in the request, relying on the globally-unique {@code product_category.name} invariant.
- *
- * <p>Failures — non-2xx, IO, or an unparseable/unexpected body — surface as {@link JevException}
- * with an operator-facing message that never carries the request payload or the API key.
- */
 @Component
 public class JevProductClassifier implements ProductClassifier {
 
@@ -49,8 +34,6 @@ public class JevProductClassifier implements ProductClassifier {
     this.baseUrl = properties.baseUrl();
     this.apiKey = properties.apiKey();
     this.mapper = mapper;
-    // Pin HTTP/1.1 for the same reason as ForecastModelHttpClient: the default builder sends
-    // HTTP/2 cleartext upgrade headers that some upstream front proxies reject.
     this.http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
   }
 
@@ -60,7 +43,6 @@ public class JevProductClassifier implements ProductClassifier {
     ObjectNode criteria = mapper.createObjectNode();
     for (CategoryOption option : request.options()) {
       categoryIdByName.put(option.name(), option.categoryId());
-      // A description is the best rubric for the model; fall back to the name when absent.
       String description =
           (option.description() == null || option.description().isBlank())
               ? option.name()

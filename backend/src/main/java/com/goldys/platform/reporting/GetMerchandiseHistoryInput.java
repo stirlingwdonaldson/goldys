@@ -3,7 +3,6 @@ package com.goldys.platform.reporting;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-/** Product names are bounded literal values, never SQL, regex or filter expressions. */
 public record GetMerchandiseHistoryInput(
     Mode mode, LocalDate startDate, LocalDate endDate, int limit, String productName, int page)
     implements ToolInput {

@@ -6,13 +6,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * One version of a source-product → business-product mapping. A mapping can change over time (a
- * product is re-classified, a name match is later accepted or rejected), so it is bitemporal:
- * superseding a mapping closes it and inserts a successor. {@code confidence} records how the link
- * was made ({@code SOURCE_CODE}, {@code NAME}, {@code MANUAL}) and {@code reviewStatus} records
- * whether it is auto-suggested or has been accepted/rejected by a human.
- */
 @Entity
 @Table(name = "product_mapping")
 class ProductMapping extends BitemporalEntity {

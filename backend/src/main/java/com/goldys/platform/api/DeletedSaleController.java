@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Resolved deleted-sale totals and the typed deleted-sale list. Delivery-only. */
 @RestController
 @RequestMapping("/api/deleted-sales")
 public class DeletedSaleController {

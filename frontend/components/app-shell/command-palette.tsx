@@ -28,10 +28,6 @@ export function useCommandPalette(): CommandPaletteValue {
   return useContext(CommandPaletteContext);
 }
 
-/**
- * ⌘K / Ctrl+K jumps to any page or action without the mouse (heuristic 7).
- * Pages come from the shared nav model, so the palette never drifts from the sidebar.
- */
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();

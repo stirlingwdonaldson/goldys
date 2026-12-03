@@ -18,21 +18,6 @@ import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * One-off backfill of the CTB line detail behind the header-only datasets: stocktake counted lines,
- * wastage line items, recipe ingredients, and CTB's derived per-recipe cost. Raw ledger only — no
- * canonicalization, no projection, no scheduling.
- *
- * <p>Re-fetches the three header lists (stocktakes, wastage, recipes) with the existing {@link
- * CtbClient} methods, then fans out one request per id, writing each response under its own {@code
- * fetcherIdentity} so the ledger distinguishes them. Failures are isolated per id — a failed detail
- * is logged and skipped while the remaining ids are still pulled — and rethrown aggregated at the
- * end so the run closes {@code PARTIAL} rather than silently dropping rows.
- *
- * <p>Not a Spring bean on purpose: {@code IngestionService} keys its connector map by {@code
- * sourceSystem}, and a second {@code CTB} bean would collide with the scheduled {@code
- * CtbConnector}. It is constructed explicitly by {@code CtbDetailBackfillRunner}.
- */
 public class CtbDetailBackfillConnector implements SourceConnector {
   private static final Logger log = LoggerFactory.getLogger(CtbDetailBackfillConnector.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -92,9 +77,6 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     }
   }
 
-  /**
-   * Attempt one detail request, recording a classified failure instead of aborting the backfill.
-   */
   private static void pull(
       String key, Map<String, ConnectorFetchException> failures, Runnable attempt) {
     try {
@@ -105,7 +87,6 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     }
   }
 
-  /** Fetch a header list, recording a classified failure and returning no ids on failure. */
   private static List<Integer> collectIds(
       String key, Map<String, ConnectorFetchException> failures, Supplier<List<Integer>> ids) {
     try {
@@ -117,10 +98,6 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     }
   }
 
-  /**
-   * A single failed request is rethrown verbatim so its failure type and stack stay intact; several
-   * are summarised (with each request's own detail) so the run records what is missing.
-   */
   private static ConnectorFetchException aggregate(Map<String, ConnectorFetchException> failures) {
     if (failures.size() == 1) {
       return failures.values().iterator().next();
@@ -264,7 +241,6 @@ public class CtbDetailBackfillConnector implements SourceConnector {
             sourceRecordRef));
   }
 
-  /** Small inter-request delay so the ~810-request one-off pass stays polite to CTB. */
   private static void politeDelay() {
     try {
       Thread.sleep(INTER_REQUEST_DELAY_MS);

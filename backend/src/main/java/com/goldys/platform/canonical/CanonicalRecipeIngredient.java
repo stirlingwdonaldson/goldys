@@ -8,16 +8,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a source's recipe ingredient-line fact. Fact fields are immutable; a correction
- * closes this row and inserts a successor sharing the same logical identity.
- *
- * <p>{@code parentRecipeId} is the recipe the raw payload was fetched for; {@code lineRecipeId} is
- * the recipe the line belongs to (the parent itself for main lines, a sub-recipe for sub-recipe
- * lines). Identity is {@code (parentRecipeId, recipeDetailId, stockId)}: {@code recipeDetailId} is
- * CTB's OWNER-scoped line id, so the parent recipe must be part of the key, and {@code stockId}
- * disambiguates lines that share a detail id.
- */
 @Entity
 @Table(name = "canonical_recipe_ingredient")
 class CanonicalRecipeIngredient extends BitemporalEntity {

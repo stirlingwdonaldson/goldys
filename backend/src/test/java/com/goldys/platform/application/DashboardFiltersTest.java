@@ -28,7 +28,7 @@ class DashboardFiltersTest {
 
     MetricQuery merged = SavedDashboardApplicationService.merge(q, f, CATALOG);
 
-    assertThat(merged.dimensions()).isEmpty(); // sales.gross declares no DEPARTMENT
+    assertThat(merged.dimensions()).isEmpty();
   }
 
   @Test

@@ -21,14 +21,6 @@ import org.apache.commons.csv.CSVRecord;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses the OpenTable GuestCenter reviews export into {@link OpenTableReviewDetail} rows. The
- * header is read from the CSV and the required columns are validated, so a report-shape change
- * fails loudly rather than silently producing wrong rows.
- *
- * <p>The parsed rows are not canonicalized yet (reviews canonicalization is a later slice); this
- * parser validates the CSV shape and hands the typed rows to that slice.
- */
 @Component
 public class OpenTableReviewsCsvParser {
 
@@ -110,7 +102,6 @@ public class OpenTableReviewsCsvParser {
     }
   }
 
-  /** Parses a {@code Yes}/{@code No} value; blank maps to {@code null}. */
   private Boolean booleanValue(String value, String name) {
     String v = blankToNull(value);
     if (v == null) {
@@ -123,7 +114,6 @@ public class OpenTableReviewsCsvParser {
     };
   }
 
-  /** Splits a comma-separated list; blank maps to an empty list. */
   private static List<String> commaList(String value) {
     String v = blankToNull(value);
     if (v == null) {

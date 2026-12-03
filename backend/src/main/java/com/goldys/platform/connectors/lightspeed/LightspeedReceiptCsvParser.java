@@ -11,7 +11,6 @@ import java.util.*;
 import org.apache.commons.csv.*;
 import org.springframework.stereotype.Component;
 
-/** Parses real Sales Feed and mapping exports; source time is kept local and unqualified. */
 @Component
 public class LightspeedReceiptCsvParser {
   private static final List<String> MAPPING_HEADERS =

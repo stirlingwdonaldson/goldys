@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/** Read-only access to the raw ingestion ledger, for backfill/replay. */
 @Service
 public class RawLedgerQuery {
   private final RawRecordRepository rawRecords;
@@ -21,26 +20,20 @@ public class RawLedgerQuery {
         .toList();
   }
 
-  /** Stored payloads of one source and content type (e.g. CTB invoice PDFs), for replay. */
   public List<RawPayload> rawPayloadsForSource(String sourceSystem, String contentType) {
     return rawRecords.findBySourceSystemAndContentType(sourceSystem, contentType).stream()
         .map(r -> new RawPayload(r.id(), r.payloadBytes()))
         .toList();
   }
 
-  /** Raw-record ids of one fetcher identity (dataset key), for replay/backfill. */
   public List<UUID> rawRecordIdsForFetcher(String fetcherIdentity) {
     return rawRecords.findIdsByFetcherIdentity(fetcherIdentity);
   }
 
-  /** The stored bytes of one raw record (a defensive copy), for replay. */
   public byte[] payloadBytes(UUID id) {
     return rawRecords.findById(id).map(RawRecord::payloadBytes).orElse(null);
   }
 
-  /**
-   * One bounded retained CSV selection, with metadata validation before bytes leave this facade.
-   */
   public RawPayload invoiceCsv(UUID id) {
     RawRecord record =
         rawRecords
@@ -54,7 +47,6 @@ public class RawLedgerQuery {
     return new RawPayload(record.id(), record.payloadBytes());
   }
 
-  /** Bounded recovery must validate the source and content type before invoking a parser. */
   public RawPayload invoicePdf(UUID id) {
     RawRecord record =
         rawRecords
@@ -66,7 +58,6 @@ public class RawLedgerQuery {
     return new RawPayload(record.id(), record.payloadBytes());
   }
 
-  /** Exact, bounded recovery evidence; arbitrary ledger rows are never recovery authority. */
   public RecoveryPayload lightspeedRecoveryEvidence(UUID id, String fetcher) {
     int limit =
         switch (fetcher) {
@@ -96,7 +87,6 @@ public class RawLedgerQuery {
         record.id(), record.payloadSha256(), bytes, record.sourceRecordRef());
   }
 
-  /** Validated retained Tanda page; the connector binds this metadata into its capture receipt. */
   public TandaPage tandaPage(UUID id) {
     var record =
         rawRecords
@@ -133,7 +123,6 @@ public class RawLedgerQuery {
 
   public record RecoveryPayload(UUID id, String sha256, byte[] bytes, String sourceRecordRef) {}
 
-  /** Capture metadata for a just-stored response; payload contents are not exposed here. */
   public RawRecordRef rawRecordRef(UUID id) {
     return rawRecords
         .findById(id)
@@ -141,18 +130,12 @@ public class RawLedgerQuery {
         .orElseThrow(() -> new IllegalArgumentException("Raw response was not stored"));
   }
 
-  /** Stored payloads of one source and fetcher identity (e.g. the batched recipe-cost page). */
   public List<RawPayload> rawPayloadsForFetcher(String sourceSystem, String fetcherIdentity) {
     return rawRecords.findBySourceSystemAndFetcherIdentity(sourceSystem, fetcherIdentity).stream()
         .map(r -> new RawPayload(r.id(), r.payloadBytes()))
         .toList();
   }
 
-  /**
-   * Stored payloads of one source and fetcher identity, with each record's {@code
-   * source_record_ref} (e.g. {@code "recipe:617"} for the per-recipe ingredient payloads), for
-   * replay that must key on the record's identity rather than bytes alone.
-   */
   public List<RawPayloadWithRef> rawPayloadsForFetcherWithRef(
       String sourceSystem, String fetcherIdentity) {
     return rawRecords.findBySourceSystemAndFetcherIdentity(sourceSystem, fetcherIdentity).stream()
@@ -160,11 +143,6 @@ public class RawLedgerQuery {
         .toList();
   }
 
-  /**
-   * Lightweight references (id, source-record ref, fetch time) of one source and fetcher identity,
-   * ascending by {@code fetched_at} then id, without loading any {@code payload_bytes}. Used by the
-   * source-product-sale-fact replay to stream bytes one record at a time.
-   */
   public List<RawRecordRef> rawRecordRefsForFetcher(String sourceSystem, String fetcherIdentity) {
     return rawRecords
         .findRefsBySourceSystemAndFetcherIdentity(sourceSystem, fetcherIdentity)
@@ -173,11 +151,6 @@ public class RawLedgerQuery {
         .toList();
   }
 
-  /**
-   * The latest stored payload's id and SHA-256 for one dataset window ({@code source_record_ref}),
-   * without loading its bytes; empty when that window was never stored. Lets a connector skip
-   * re-storing a byte-identical response.
-   */
   public Optional<StoredDigest> latestDigest(
       String sourceSystem, String fetcherIdentity, String sourceRecordRef) {
     return rawRecords
@@ -190,17 +163,11 @@ public class RawLedgerQuery {
     return rawRecords.recipeEvidence(id, endpoint).orElseThrow();
   }
 
-  /** A stored raw payload's id and lowercase hex SHA-256. */
   public record StoredDigest(UUID id, String sha256) {}
 
-  /** A stored raw payload: its record id and a defensive copy of its bytes. */
   public record RawPayload(UUID id, byte[] bytes) {}
 
-  /** A stored raw payload plus its source-record reference. */
   public record RawPayloadWithRef(UUID id, byte[] bytes, String sourceRecordRef) {}
 
-  /**
-   * A lightweight raw-record reference: id, source-record ref and fetch time, without its bytes.
-   */
   public record RawRecordRef(UUID id, String sourceRecordRef, Instant fetchedAt) {}
 }

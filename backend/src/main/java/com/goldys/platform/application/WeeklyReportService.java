@@ -310,7 +310,6 @@ public class WeeklyReportService {
     Map<String, WeeklyReport.Row> remaining = new LinkedHashMap<>();
     for (var row : calculated) remaining.put(row.id(), row);
     List<WeeklyReport.Row> rows = new ArrayList<>();
-    // Keep established field positions; additional calculated rows retain their calculation order.
     for (var row : layout) {
       var replacement = remaining.remove(row.id());
       rows.add(replacement == null ? row : replacement);

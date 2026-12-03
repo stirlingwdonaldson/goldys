@@ -134,8 +134,6 @@ class InvoicePdfEnrichmentServiceTest {
             any(),
             any());
     verify(flags, never()).flag(any(), any(), any(), any(), anyString());
-    // Recovery runs for every enriched PDF (matched or not); a fully-matched PDF passes an empty
-    // unmatched set so the invoice-level reconciliation still runs.
     verify(gapRecovery)
         .recover(eq("INV-1"), eq("bruno-1.pdf"), eq(pdf), eq(PDF_RAW_ID), eq(lines), eq(Set.of()));
   }
@@ -217,7 +215,6 @@ class InvoicePdfEnrichmentServiceTest {
 
     service().enrich(pdf, "bruno-1.pdf", PDF_RAW_ID);
 
-    // The viewer needs the invoice→PDF pointer regardless of how well the lines matched.
     verify(pdfLinkService)
         .link("INV-1", PDF_RAW_ID, "bruno-1.pdf", InvoicePdfLinkSource.ENRICHMENT);
   }
@@ -327,7 +324,6 @@ class InvoicePdfEnrichmentServiceTest {
             eq("a.pdf"),
             eq(null),
             anyString());
-    // No lines to reconcile: recovery is not reached.
     verify(gapRecovery, never()).recover(any(), any(), any(), any(), any(), any());
   }
 
@@ -352,8 +348,6 @@ class InvoicePdfEnrichmentServiceTest {
 
   @Test
   void fallsBackToTheStoredInvoiceFilenameForFlagIdentityWhenReplayedWithoutOne() {
-    // During a replay the raw PDF record has no filename, so the flag must reuse the invoice's
-    // stored pdf_filename or a resolved flag would be re-created under a different identity.
     byte[] pdf = new byte[] {1};
     List<PdfExtractedLine> lines =
         List.of(new PdfExtractedLine("CODE", "desc", null, "KG", null, null, null, null));
@@ -566,8 +560,6 @@ class InvoicePdfEnrichmentServiceTest {
 
   @Test
   void anUnresolvedReplayedPdfRaisesNoFlag() {
-    // Replay has no filename, so an unresolved text number most likely means the parser misread a
-    // PDF the live path already joined by filename. Flagging it would be a false alarm.
     List<PdfExtractedLine> lines =
         List.of(new PdfExtractedLine("A", "d1", null, "KG", null, null, null, null));
     when(extractor.extractText(any(), eq("application/pdf"))).thenReturn("text");

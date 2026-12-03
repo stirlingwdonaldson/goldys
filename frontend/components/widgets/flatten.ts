@@ -5,7 +5,6 @@ export interface FlatRow {
   [key: string]: string | number | null;
 }
 
-/** Merge multiple series (keyed by x) into Recharts' tidy row shape. */
 export function flattenSeries(series: Series[]): FlatRow[] {
   const rows = new Map<string, FlatRow>();
   for (const s of series) {

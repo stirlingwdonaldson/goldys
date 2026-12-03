@@ -13,7 +13,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Replays complete capture groups, never combining independently fetched versions of a recipe. */
 @Component
 @Order(-100)
 @ConditionalOnProperty(name = "ctb.recipes.replay", havingValue = "true")

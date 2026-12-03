@@ -9,16 +9,6 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/**
- * The single source of truth for whether a widget's {@code renderType}↔metric mapping and
- * per-metric dimensions are valid. Both the saved-dashboard service and the AI draft tool route
- * through here, so a widget that validates in one path can never 500 at render time in the other.
- *
- * <p>The contract mirrors {@link com.goldys.platform.reporting.WidgetRenderer}: a ranked-list
- * result ({@link MetricId#PRODUCT_TOP_SELLERS}) renders only as {@code "ranked-list"} and only as a
- * single query; {@code "stat"} and {@code "ranked-list"} are single-query only; composite
- * (multi-query) widgets render as {@code "time-series"}, {@code "bar-chart"} or {@code "table"}.
- */
 @Component
 public class DashboardWidgetValidator {
   private static final Set<String> RENDER_TYPES =
@@ -35,10 +25,6 @@ public class DashboardWidgetValidator {
     this.catalog = catalog;
   }
 
-  /**
-   * Validates a widget's render type, query count, renderType↔metric mapping and per-metric
-   * dimensions, throwing {@link IllegalArgumentException} on the first violation.
-   */
   public void validate(SavedWidget widget) {
     if (widget.isText()) {
       int limit = "heading".equals(widget.renderType()) ? 200 : 5000;

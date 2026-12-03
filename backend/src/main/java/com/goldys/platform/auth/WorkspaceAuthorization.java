@@ -8,7 +8,6 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-/** Fresh account and policy checks, including on worker requests without a browser session. */
 @Service
 public class WorkspaceAuthorization {
   private static final ResourceKey RESOURCE = new ResourceKey("workspace.investigations");
@@ -42,7 +41,6 @@ public class WorkspaceAuthorization {
     }
   }
 
-  /** Shared conservative history stamp; each caller retains its own permission resource. */
   public String require(UUID accountId, ResourceKey resource, PermissionAction action) {
     var accounts =
         jdbc.query(
@@ -55,8 +53,6 @@ public class WorkspaceAuthorization {
     if (accounts.isEmpty()) throw AccessDeniedException.forResource(resource.value());
     var account = accounts.getFirst();
     var role = new UserRole(new DepartmentCode(account[0]), new SeniorityCode(account[1]));
-    // shortcut: any grant/account change invalidates the whole context; replace with precise
-    // dependency reauthorization only after provenance covers every summary and file.
     var policy =
         jdbc.query(
             """

@@ -18,13 +18,6 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Maintains the daily-sales read model ({@code resolved_daily_sales} and {@code
- * reconciliation_exception}) from canonical rows, overrides, and rules.
- *
- * <p>Injects repositories rather than the services that trigger it ({@link
- * DailySalesOverrideService}, {@link ResolutionRuleService}) to avoid a Spring bean cycle.
- */
 @Service
 public class DailySalesProjector {
   private static final String ENTITY_TYPE = "daily_sales";
@@ -53,10 +46,6 @@ public class DailySalesProjector {
     this.metrics = metrics;
   }
 
-  /**
-   * Rebuild the whole read model from canonical + overrides + rules. Used on rule changes and
-   * deploy backfill.
-   */
   @Transactional
   public void recomputeAll() {
     Timer.Sample sample = metrics.start();
@@ -73,7 +62,6 @@ public class DailySalesProjector {
     }
   }
 
-  /** Recompute just the given dates (bulk). */
   @Transactional
   public void recompute(LocalDate... dates) {
     recompute(Set.of(dates));
@@ -149,7 +137,6 @@ public class DailySalesProjector {
         } else if (!r.resolutionType().equals(existingRow.status())) {
           existingRow.changeStatus(r.resolutionType());
         }
-        // else: unchanged — keep the original detectedAt
       } else if (existingRow != null) {
         toDelete.add(existingRow);
       }

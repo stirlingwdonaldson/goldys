@@ -13,12 +13,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Per-recipe ingredient composition for Ask Goldy's: each line's ingredient, quantity, unit, CTB
- * cost and supplier, plus the sub-recipe flag. Reads {@link RecipeIngredientMetricsQuery} directly
- * (recipe ingredient lines are master data, not a time-series catalogue metric), so {@code
- * toMetricQueries} is empty and the widget is not re-runnable from a saved dashboard.
- */
 @Component
 public class GetRecipeIngredientsTool implements ReportingTool {
   private final RecipeIngredientMetricsQuery metrics;

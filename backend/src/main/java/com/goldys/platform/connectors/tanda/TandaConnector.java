@@ -15,10 +15,6 @@ import java.time.LocalDate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * Tanda evidence capture and validated roster/worked observations. Re-fetches the bounded window to
- * retain corrections; unproven membership changes hold the window and preserve prior facts.
- */
 @Component
 public class TandaConnector implements SourceConnector {
   private final TandaClient client;

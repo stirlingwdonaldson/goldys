@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
 
-/** Maps retained Tanda observations; pay-period envelopes are never counted as shifts. */
 final class TandaLabourMapper {
   record Page(String dataset, JsonNode rows, UUID rawId) {}
 
@@ -67,7 +66,6 @@ final class TandaLabourMapper {
     for (Page page : pages)
       if (page.dataset().equals("locations"))
         for (JsonNode row : page.rows()) locations.add(id(row, "id"));
-    // This installation serves one pub. Multi-location accounts need an explicit venue filter.
     if (locations.size() != 1)
       throw invalid("Expected one Tanda venue; configure venue scope before reporting");
     for (Page page : pages)

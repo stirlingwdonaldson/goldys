@@ -10,11 +10,6 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * One snapshot of a dashboard document, written on every create/update/restore. {@link #document}
- * is the serialized {@code DashboardDocument} JSON; the current document lives in {@code
- * saved_dashboard} and points at its latest revision number.
- */
 @Entity
 @Table(name = "saved_dashboard_revision")
 public class SavedDashboardRevision {

@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Observed Lightspeed merchandise, separate from reconciled product/day metrics. */
 public interface MerchandiseHistoryQuery {
   record Coverage(
       String dataset, LocalDate firstDate, LocalDate lastDate, long observedDays, long rows) {}
@@ -36,6 +35,5 @@ public interface MerchandiseHistoryQuery {
 
   List<Product> products(LocalDate from, LocalDate to, int limit);
 
-  /** Case-insensitive literal name substring, applied before grouping and pagination. */
   ProductPage products(LocalDate from, LocalDate to, String productName, int page, int limit);
 }

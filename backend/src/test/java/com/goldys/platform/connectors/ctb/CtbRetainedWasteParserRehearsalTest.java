@@ -14,9 +14,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
-/**
- * Actual retained business values with server-side person/reason redaction; no canonical writes.
- */
 @EnabledIfEnvironmentVariable(named = "GOLDYS_CTB_WASTE_SANITIZED_DIRECTORY", matches = ".+")
 class CtbRetainedWasteParserRehearsalTest {
   @Test

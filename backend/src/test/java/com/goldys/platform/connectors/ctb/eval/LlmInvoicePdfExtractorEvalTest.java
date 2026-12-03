@@ -27,18 +27,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 
-/**
- * Live-LLM eval for {@link LlmInvoicePdfExtractor}: runs the real model over fixture PDF texts and
- * asserts the extracted lines match the expected enrichment fields exactly. Because a hallucinated
- * UOM / pack size / WET silently corrupts unit-cost and liquor-tax accounting, this eval is strict
- * — a mismatch is a failure, not a score.
- *
- * <p>Off by default and skipped in CI: enabled only with {@code INVOICE_PDF_EVAL_ENABLED=true},
- * then aborted (not failed) when no {@link ChatModel} bean is present (the default {@code
- * spring.ai.model.chat=none} context). To run: {@code INVOICE_PDF_EVAL_ENABLED=true
- * SPRING_AI_MODEL_CHAT=openai OPENAI_API_KEY=… ./gradlew test --tests
- * com.goldys.platform.connectors.ctb.eval.LlmInvoicePdfExtractorEvalTest}.
- */
 @Tag("llm")
 @EnabledIfEnvironmentVariable(named = "INVOICE_PDF_EVAL_ENABLED", matches = "true")
 @SpringBootTest
@@ -70,12 +58,10 @@ class LlmInvoicePdfExtractorEvalTest {
     Files.createDirectories(reportPath.getParent());
     Files.writeString(reportPath, report);
 
-    // Strict: every fixture's lines must match the expected enrichment fields exactly.
     assertThat(results)
         .allSatisfy(r -> assertThat(r.diff()).as("fixture %s", r.fixture().name()).isEmpty());
   }
 
-  /** Field-by-field mismatches; empty when the extraction is exact. */
   private static List<String> diff(Fixture fixture, PdfExtractedInvoice out) {
     List<String> diffs = new ArrayList<>();
     if (!java.util.Objects.equals(fixture.invoiceNumber(), out.invoiceNumber())) {

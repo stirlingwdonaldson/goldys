@@ -11,7 +11,6 @@ import java.util.Set;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
-/** Base executor for inventory metrics, over the resolved inventory projection. */
 @Component
 public class InventoryMetricExecutor implements MetricExecutor {
   private final InventoryMetricsQuery inventory;

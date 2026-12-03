@@ -13,12 +13,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
-/**
- * Exercises the Jev review-classification adapter against the real System One response shape: each
- * answer comes back under {@code answers.<questionId>} — a {@code choice} answer with {@code
- * choice} + {@code confidence}, and the {@code score} rating answer with a 0-based {@code score}
- * (https://docs.typesafe.ai).
- */
 class JevReviewClassifierTest {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -76,11 +70,8 @@ class JevReviewClassifierTest {
 
       assertThat(result.sentiment().label()).isEqualTo("NEGATIVE");
       assertThat(result.sentiment().confidence()).isEqualByComparingTo("0.94");
-      // The rating is a 0-based Jev score over the five star levels, shifted onto 1..5.
       assertThat(result.predictedRating()).isEqualByComparingTo("1.8");
 
-      // Sparse aspects: ambience, value and noise fall below the 0.5 presence threshold and are
-      // dropped even though their sentiment was also asked.
       assertThat(result.aspects()).hasSize(3);
       assertThat(result.aspects())
           .extracting(AspectSentiment::aspect)
@@ -90,13 +81,11 @@ class JevReviewClassifierTest {
           .containsExactly("NEGATIVE", "NEGATIVE", "NEGATIVE");
       assertThat(result.aspects().get(1).confidence()).isEqualByComparingTo("0.97");
 
-      // The request must follow the System One envelope: the state is the feature text and the
-      // model is the Jev model id; the API key travels as a bearer token.
       JsonNode body = MAPPER.readTree(capturedBody.get());
       assertThat(body.get("state").asText())
           .isEqualTo("Disinterested wait staff. Plonked food down");
       assertThat(body.get("model").asText()).isEqualTo("jev-latest");
-      assertThat(body.path("questions")).hasSize(14); // sentiment + rating + 6 aspects + 6 presence
+      assertThat(body.path("questions")).hasSize(14);
       assertThat(body.path("questions").path("rating").path("type").asText()).isEqualTo("score");
       assertThat(body.path("questions").path("food").path("type").asText()).isEqualTo("choice");
       assertThat(body.path("questions").path("food_mentioned").path("type").asText())

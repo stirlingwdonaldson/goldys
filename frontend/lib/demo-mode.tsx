@@ -30,9 +30,7 @@ export function useDemoMode(): DemoModeContextValue {
 
 export function DemoModeProvider({ children }: { children: ReactNode }) {
   const auth = useOptionalCurrentUser();
-  // Server and client must agree on the initial render to avoid a hydration
-  // mismatch. Both use the build-time env (NEXT_PUBLIC_* is inlined); the
-  // localStorage override is applied only after mount, in a useEffect below.
+
   const envDefault = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
   const [ready, setReady] = useState(false);
   const [demo, setDemoState] = useState<boolean>(envDefault);
@@ -53,13 +51,6 @@ export function DemoModeProvider({ children }: { children: ReactNode }) {
   return <DemoModeContext.Provider value={value}>{ready ? <QueryProvider key={`${demo}:${auth?.sessionGeneration ?? 0}:${auth?.status ?? "standalone"}`} enabled={demo || auth?.status === "authenticated"}>{children}</QueryProvider> : null}</DemoModeContext.Provider>;
 }
 
-/**
- * The data source for the current demo/live mode. Screens call this, never
- * demo/live directly.
- *
- * IMPORTANT: this must return a referentially stable value (the module-singleton
- * `demoApi`/`liveApi`), because query consumers use the adapter identity for demo/live isolation. Do not wrap the return in a fresh object or useMemo-less call.
- */
 export function useApi(): Api {
   const { demo } = useDemoMode();
   return demo ? demoApi : liveApi;

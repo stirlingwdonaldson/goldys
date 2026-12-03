@@ -9,17 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a supplier-invoice metadata fact. Fact fields are immutable; a correction closes
- * this row and inserts a successor sharing the same logical identity.
- *
- * <p>The identity is supplier-scoped: {@code sourceRecordRef} is {@code
- * "<supplierSourceRef>::<invoiceNumber>"} and {@code logicalEntityId} derives from it, so two
- * suppliers that issue the same invoice number are distinct invoices. {@code supplierLogicalId} is
- * the stable supplier identity (the supplier's own {@code logicalEntityId}); {@code supplierName}
- * and {@code supplierSourceRef} are denormalized snapshots kept for compatibility with existing
- * queries.
- */
 @Entity
 @Table(name = "canonical_invoice")
 class CanonicalInvoice extends BitemporalEntity {

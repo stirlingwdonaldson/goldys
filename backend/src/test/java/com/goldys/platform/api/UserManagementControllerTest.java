@@ -130,7 +130,6 @@ class UserManagementControllerTest {
 
   @Test
   void anonymousRequestsAreRejected() throws Exception {
-    // Anonymous API requests return 401 so the frontend opens its sign-in page.
     mvc.perform(get("/api/users")).andExpect(status().isUnauthorized());
   }
 

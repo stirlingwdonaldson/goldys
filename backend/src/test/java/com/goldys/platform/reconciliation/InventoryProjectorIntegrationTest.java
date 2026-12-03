@@ -34,7 +34,6 @@ class InventoryProjectorIntegrationTest {
   @Test
   void computesPurchasesFromLineTotalsWithoutInvoiceMetadata() {
     LocalDate d = LocalDate.of(2026, 9, 20);
-    // Two lines for INV-1001, with no CanonicalInvoice row present (out-of-order ingest).
     recordLine("INV-1001:1", "INV-1001", d, "potatoes", "25.00");
     recordLine("INV-1001:2", "INV-1001", d, "beef", "45.00");
 

@@ -3,7 +3,6 @@ package com.goldys.platform.canonical;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** Public write facade for canonical wastage facts, so connectors can record parsed facts. */
 @Service
 public class CanonicalWastageIngest {
   private final CanonicalWastageService service;

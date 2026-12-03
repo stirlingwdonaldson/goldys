@@ -1,6 +1,5 @@
 import type { SourceProductRanking } from "./api/types";
 
-/** Export the exact all-page API snapshot with its source, basis and qualifications. */
 export function productRankingCsv(result: SourceProductRanking): string {
   const text = (value: string | null) => {
     const safe = value && /^\s*[=+\-@]/.test(value) ? `'${value}` : value ?? "";

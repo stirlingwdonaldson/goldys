@@ -12,7 +12,7 @@ async function isolate(page: Page, difference = 0) {
     else if (path === "/api/sale-items/mix") body = balancedDay.saleItemMix.map(row => ({ ...row, quantity: 1, hasConflict: false }));
     else if (path === "/api/payments/mix") body = balancedDay.paymentMix.map((row, i) => ({ ...row, amount: Number(row.amount) + (i === 0 ? difference : 0), tip: 0, count: 1, hasConflict: false }));
     else if (path === "/api/payments" || path.startsWith("/api/data/")) body = { items: [], total: 0, page: 0, size: 10 };
-    // All API traffic is local fixture data; these tests never contact the production backend.
+
     await route.fulfill({ json: body });
   });
 }

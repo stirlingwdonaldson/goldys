@@ -74,10 +74,8 @@ class PaymentListIntegrationTest {
 
   @Test
   void listsCurrentPaymentsNewestFirstAcrossFilterCombinations() {
-    // A Tyro tender on SALE-1 that is later corrected to a higher amount (superseded).
     ingest.record(payment(DAY_1, "SALE-1", "TYRO", "Tyro", "90.00"));
     ingest.record(payment(DAY_1, "SALE-1", "TYRO", "Tyro", "100.00"));
-    // A Cash tender on SALE-2, one day later.
     ingest.record(payment(DAY_2, "SALE-2", "CASH", "Cash", "40.00"));
 
     DataPage<PaymentRow> all = query.page(null, null, DAY_1, DAY_2, 0, 50);

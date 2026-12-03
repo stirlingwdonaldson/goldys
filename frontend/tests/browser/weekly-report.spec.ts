@@ -2,8 +2,6 @@ import { demoWeeklyReport } from "../../lib/api/weekly-report-demo";
 import { test, expect, type Route } from "@playwright/test";
 import { demoActualObservationReport } from "../../lib/actual-observation-report";
 
-// The page also requests a separate report. Give it a valid fixture so these
-// weekly-flow tests do not crash on an unrelated, invalid [] response.
 function fulfillOtherApi(route: Route) {
   const url = new URL(route.request().url());
   if (url.pathname === "/api/reports/actual-observations") {
@@ -37,8 +35,7 @@ for (const width of [1280, 800, 390]) {
     await expect(summary.getByText("$90,000.00", { exact: true })).toBeVisible();
     await expect(targets.getByText("Below target", { exact: true })).toHaveCount(0);
     await expect(targets.getByText("Incomplete comparison evidence", { exact: true })).toHaveCount(4);
-    // Weekly details remain in the drawer; the separate actual-observation report has
-    // its own collapsed daily disclosure on this page.
+
     await expect(page.getByRole("dialog", { name: "Report detail", exact: true })).not.toBeVisible();
     const actualDisclosure = page.getByRole("region", { name: "Actual observations for any date range" }).locator("details");
     await expect(actualDisclosure).toHaveCount(1);

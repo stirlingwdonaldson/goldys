@@ -65,7 +65,7 @@ describe("priceChanges", () => {
       [line({ stockCode: "CB-1", unitCost: 10 }), line({ stockCode: "BM-2", unitCost: 9 })],
     );
     expect(changes.get("code:cb-1")).toEqual({ previousUnitCost: 10, ratio: 0.25 });
-    // Unchanged prices aren't reported.
+
     expect(changes.has("code:bm-2")).toBe(false);
   });
 

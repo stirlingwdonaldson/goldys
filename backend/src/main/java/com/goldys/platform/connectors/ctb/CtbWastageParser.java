@@ -16,13 +16,6 @@ import java.util.Locale;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses CTB's wastage-detail envelope ({@code
- * WastageRecord/GetWastageRecordDetailByWastageRecordId}) into canonical wastage inputs. Wastage
- * has no stock code in the source, so product identity is the normalized {@code stockDesc}. CTB
- * JSON may contain literal {@code \u0000} escapes; string fields are sanitised before they reach a
- * canonical column.
- */
 @Component
 public class CtbWastageParser {
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -51,7 +44,6 @@ public class CtbWastageParser {
               recipeId(n.get("recipeId")),
               rawRecordId));
     }
-    // Collapse exact-duplicate lines so a repeated source row is not double-counted.
     return new ArrayList<>(new LinkedHashSet<>(out));
   }
 
@@ -75,22 +67,15 @@ public class CtbWastageParser {
       throw new ConnectorFetchException("CONNECTOR_SCHEMA_MISMATCH", "Missing wastage record date");
     }
     String text = n.asText().trim();
-    // CTB sends a long-form English date ("Wednesday, 21 October 2026", captured live
-    // 2026-10-23). ISO is still accepted so already-normalized inputs keep working.
     for (DateTimeFormatter format : DATE_FORMATS) {
       try {
         return LocalDate.parse(text, format);
       } catch (DateTimeParseException e) {
-        // try the next accepted format
       }
     }
     throw new ConnectorFetchException("CONNECTOR_SCHEMA_MISMATCH", "Invalid wastage record date");
   }
 
-  /**
-   * CTB uses {@code -1} for "no recipe" (a plain stock item); anything non-positive is not a real
-   * recipe id, so it is recorded as absent rather than as a bogus link.
-   */
   private static Integer recipeId(JsonNode n) {
     Integer id = integer(n);
     return id == null || id <= 0 ? null : id;

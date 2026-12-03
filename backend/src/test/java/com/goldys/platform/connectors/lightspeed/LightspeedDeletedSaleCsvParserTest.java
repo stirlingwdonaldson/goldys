@@ -32,7 +32,6 @@ class LightspeedDeletedSaleCsvParserTest {
     assertThat(first.openedRegisterName()).isEqualTo("Functions POS");
     assertThat(first.deletedByStaffName()).isEqualTo("Example Staff");
 
-    // Third row carries a customer and no note.
     LightspeedDeletedSale third = sales.get(2);
     assertThat(third.note()).isNull();
     assertThat(third.customerName()).isEqualTo("Example Customer");

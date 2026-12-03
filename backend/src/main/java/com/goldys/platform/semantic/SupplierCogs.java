@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
-/** Known invoice purchases and WET; retained type name for API compatibility. */
 public record SupplierCogs(
     String supplier,
     BigDecimal lineTotal,

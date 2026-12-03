@@ -35,13 +35,11 @@ interface AnswerBlockProps {
   api: Api;
 }
 
-/** A compact textual summary of a draft widget: render type + metric count (drafts are SavedWidgets). */
 function draftWidgetSummary(widget: SavedWidget): string {
   const count = widget.queries.length;
   return `${widget.renderType} · ${count} ${count === 1 ? "metric" : "metrics"}`;
 }
 
-/** A human-readable one-liner for a metric's provenance: range + freshness + unresolved periods. */
 function provenanceSummary(p: MetricProvenance): string {
   const parts = [
     `${p.range.from} → ${p.range.to}`,
@@ -51,7 +49,6 @@ function provenanceSummary(p: MetricProvenance): string {
   return parts.join(" · ");
 }
 
-/** Trust states ordered strongest to weakest; a higher rank is worse (mirrors backend enum ordinal). */
 const TRUST_STATE_RANK: Record<TrustState, number> = {
   VERIFIED: 0,
   RESOLVED_BY_RULE: 1,
@@ -62,7 +59,6 @@ const TRUST_STATE_RANK: Record<TrustState, number> = {
   NOT_RECEIVED: 6,
 };
 
-/** Worst-first freshness ranking: SOURCE_FAILURE > STALE > UNKNOWN > FRESH (mirrors backend). */
 const FRESHNESS_RANK: Record<FreshnessState, number> = {
   FRESH: 0,
   UNKNOWN: 1,
@@ -70,13 +66,6 @@ const FRESHNESS_RANK: Record<FreshnessState, number> = {
   SOURCE_FAILURE: 3,
 };
 
-/**
- * Collapses a trace entry's per-metric trust into a single worst-case summary. A tool result must
- * not report "verified" while any of its metrics is stale or conflicted, so the state is the
- * least-trusted {@link TrustState} and the freshness the worst {@link FreshnessState}; the
- * provenance fields come from the first entry attaining the worst state (mirrors the backend
- * `aggregateTrust`). A single metric keeps its trust unchanged.
- */
 function worstTrust(trusts: (TrustSummary | null)[]): TrustSummary | null {
   let worst: TrustSummary | null = null;
   let worstFreshness: FreshnessState = "FRESH";
@@ -104,7 +93,6 @@ function AnswerError({ error, onRetry }: { error: Error; onRetry?: () => void })
   return <ErrorState title="Couldn't answer your question" message={error.message} onRetry={onRetry} />;
 }
 
-/** Full qualifications remain available without interrupting the answer. */
 function QueryNotes({ notices, hasConflict }: { notices: string[]; hasConflict: boolean }) {
   const [notesOpen, setNotesOpen] = useState(false);
   const [hintOpen, setHintOpen] = useState(false);
@@ -139,7 +127,6 @@ function QueryNotes({ notices, hasConflict }: { notices: string[]; hasConflict: 
   ) : null;
 }
 
-/** The answer anatomy: summary + widgets + "How I got this" trace + "as of" + notices + draft. */
 export function AnswerBlock({ summary, answer, error, api, onRetry }: AnswerBlockProps) {
   const queryClient = useQueryClient();
   const writes = dashboardWrites(api, queryClient);
@@ -242,8 +229,7 @@ export function AnswerBlock({ summary, answer, error, api, onRetry }: AnswerBloc
                       {t.tool} — {t.description}
                     </span>
                     {trust ? (
-                      // A non-null representative value tells TrustIndicator to show freshness
-                      // ("stale", "source failed", "updated X ago") rather than a missing reason.
+
                       <TrustIndicator trust={trust} value={trust.state === "NOT_RECEIVED" ? null : 1} />
                     ) : null}
                   </div>

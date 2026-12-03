@@ -3,7 +3,6 @@ package com.goldys.platform.semantic.catalog;
 import java.util.List;
 import java.util.Objects;
 
-/** A ranked-list metric result (used by {@code product.top_sellers}). */
 public record RankedListResult(
     MetricId metric,
     List<MetricRankedItem> items,

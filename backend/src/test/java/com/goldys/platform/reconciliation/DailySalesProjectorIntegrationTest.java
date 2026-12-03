@@ -114,9 +114,6 @@ class DailySalesProjectorIntegrationTest {
     var second = resolved.findAll();
 
     assertThat(second).hasSize(first.size());
-    // Compare by field values, not entity identity: recompute builds fresh ResolvedDailySales
-    // instances and refreshed resolvedAt timestamps each pass, so neither default equality nor a
-    // full recursive comparison applies. Idempotency means the same trading dates and resolutions.
     assertThat(second)
         .usingRecursiveFieldByFieldElementComparatorIgnoringFields("resolvedAt")
         .containsExactlyInAnyOrderElementsOf(first);
@@ -147,8 +144,6 @@ class DailySalesProjectorIntegrationTest {
         rawRecord(source));
   }
 
-  // canonical_daily_sales.raw_record_id is a NOT NULL FK to raw_record(id), so each canonical
-  // row needs a real ingestion_run + raw_record row (mirrors CanonicalDailySalesIntegrationTest).
   private UUID rawRecord(String source) {
     UUID runId = UUID.randomUUID();
     UUID recordId = UUID.randomUUID();

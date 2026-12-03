@@ -10,10 +10,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * An append-only manual override for one date/department's resolved actual hours. A new override
- * supersedes the prior one for the same key; neither is ever mutated or deleted.
- */
 @Entity
 @Table(name = "labour_override")
 class LabourOverride {

@@ -3,18 +3,12 @@ import { readApiResponse, type JsonResponseOptions, type OptionalJsonResponseOpt
 
 export type { JsonResponseOptions, OptionalJsonResponseOptions, VoidResponseOptions } from "./response";
 
-/** The CSRF token Spring sets in a cookie, read back into the X-XSRF-TOKEN header. */
 function csrfToken(): string | null {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-/**
- * Fetch a backend endpoint and parse either its JSON body (2xx) or the stable
- * error envelope (any non-2xx). Endpoint owners declare optional/void bodies and schemas.
- * Failures are ApiError; native cancellations remain AbortError.
- */
 export function fetchApi<T>(path: string, init: RequestInit | undefined, options: OptionalJsonResponseOptions<T>): Promise<T | undefined>;
 export function fetchApi<T>(path: string, init?: RequestInit, options?: JsonResponseOptions<T>): Promise<T>;
 export function fetchApi<T extends void = void>(path: string, init: RequestInit | undefined, options: VoidResponseOptions): Promise<T>;

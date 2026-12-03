@@ -24,7 +24,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Bounded recovery of reviewed originals; resume always requires a fresh preview. */
 @Service
 public class LightspeedHistoryRecovery {
   static final int BATCH_SIZE = 25;
@@ -75,7 +74,6 @@ public class LightspeedHistoryRecovery {
       throw new IllegalArgumentException("Apply requires a reviewed preview SHA-256");
     long started = budget.start();
     var export = manifest.load(bytes);
-    // Review all existing fields and versions again before persisting any evidence.
     Reviewed reviewed =
         read.execute(
             status -> {
@@ -129,7 +127,6 @@ public class LightspeedHistoryRecovery {
                   },
                   workers));
         }
-        // Join every started batch before reporting progress, including after another batch failed.
         for (var pendingBatch : pending) committed += pendingBatch.join();
       }
     }
@@ -181,7 +178,6 @@ public class LightspeedHistoryRecovery {
             "lightspeed-history-recovery-plan",
             "lightspeed-history:" + preview.sha256());
     ingestion.recordStage(raw, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
-    // Processing-required references keep both runs RUNNING until a terminal stage is recorded.
     return new Evidence(raw, plan);
   }
 
@@ -281,8 +277,6 @@ public class LightspeedHistoryRecovery {
           rows.subList(start, Math.min(start + 1000, rows.size())).stream()
               .map(LightspeedSaleItem::receiptLineId)
               .toList();
-      // Null date deliberately selects only exact source identities, including wrong-date
-      // conflicts.
       canonical
           .snapshot("LIGHTSPEED", null, refs)
           .forEach(s -> result.put(s.fact().receiptLineId(), s));

@@ -15,7 +15,6 @@ const metrics: ForecastMetric[] = [
   { metric: "labour.scheduled_hours", name: "Scheduled hours", unit: "hours", sourceDomain: "resolved_labour_day", requiredPermission: "labour.hours" },
 ];
 
-/** A diagnostics payload whose model beats the baseline, with importance and a backtest. */
 const diagnostics: ForecastDiagnostics = {
   modelVersion: "timesfm-3.0 + xgboost-twin",
   diagnosticModel: "xgboost",
@@ -71,7 +70,6 @@ const succeededRun: ForecastRun = {
   diagnostics,
 };
 
-/** A succeeded run whose model lost to the baseline, to exercise the banner. */
 const losingRun: ForecastRun = {
   ...succeededRun,
   id: "fc-lose",
@@ -118,19 +116,16 @@ vi.mock("@/lib/demo-mode", () => ({
   useApi: () => mocks.api,
 }));
 
-// The screen renders the fixed revenue target once the metric list has loaded; await it before
-// driving the run flow. The tab bar renders immediately.
 async function renderLoaded() {
   render(<ForecastingPage />);
   await screen.findByText("Net sales — resolved_daily_sales · AUD");
 }
 
-/** Drives the run flow to a succeeded run (create returns QUEUED, the poll resolves to SUCCEEDED). */
 async function runForecast() {
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Run forecast" }));
   });
-  // The poll resolves the queued run to SUCCEEDED and the forecast-vs-baseline chart renders.
+
   await screen.findByTestId("forecast-vs-baseline-chart");
 }
 
@@ -156,17 +151,15 @@ describe("ForecastingPage", () => {
   it("shows the fixed config with no predictor picker and a changeable horizon", async () => {
     await renderLoaded();
 
-    // The target is locked to revenue and shown read-only.
     expect(screen.getByText("Net sales — resolved_daily_sales · AUD")).toBeInTheDocument();
-    // The model's covariate set is fixed, described but not selectable.
+
     expect(
       screen.getByText(/A fixed set of internal covariates — net revenue, booked covers, bookings, food/),
     ).toBeInTheDocument();
-    // There is no target dropdown or covariate checkbox to change.
+
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
 
-    // The horizon stays changeable.
     expect(screen.getByRole("button", { name: "7 days" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "14 days" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "30 days" })).toBeInTheDocument();
@@ -184,15 +177,11 @@ describe("ForecastingPage", () => {
       expect.objectContaining({ target: "sales.net", covariates: [], horizonDays: 7 }),
     );
 
-    // The forecast-vs-baseline and food/bev split charts render.
     expect(screen.getByTestId("forecast-vs-baseline-chart")).toBeInTheDocument();
     expect(screen.getByTestId("food-bev-split-chart")).toBeInTheDocument();
 
-    // The split carries the approximation note.
     expect(screen.getByText(/Food\/bev split is approximate — pending category refinement/)).toBeInTheDocument();
 
-    // The day-by-day list renders with driver chips: booked covers, school hols, public holiday
-    // with its name, uni in session, and weather.
     const dayByDay = screen.getByTestId("day-by-day");
     expect(within(dayByDay).getByText("60 booked covers")).toBeInTheDocument();
     expect(within(dayByDay).getByText("120 estimated final covers")).toBeInTheDocument();
@@ -209,12 +198,11 @@ describe("ForecastingPage", () => {
     await renderLoaded();
     await runForecast();
 
-    // Radix Tabs activate on mouse-down, not click.
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Model" }), { button: 0 });
 
     expect(await screen.findByTestId("feature-importance-chart")).toBeInTheDocument();
     expect(screen.getByText(/XGBoost does not beat the seasonal-naive baseline/)).toBeInTheDocument();
-    // The accuracy-vs-baseline table is present too.
+
     expect(screen.getByText("Accuracy vs baseline")).toBeInTheDocument();
     expect(screen.getByText(/these scores and feature importances do not measure TimesFM accuracy/)).toBeInTheDocument();
   });
@@ -250,7 +238,7 @@ describe("ForecastingPage", () => {
 
     expect(await screen.findByTestId("weekday-error-chart")).toBeInTheDocument();
     expect(screen.getByText("Worst misses")).toBeInTheDocument();
-    // The worst-miss row (2026-10-03) with its absolute percentage error.
+
     expect(screen.getByText("8.5%")).toBeInTheDocument();
   });
 
@@ -279,7 +267,6 @@ describe("ForecastingPage", () => {
     const runs = await screen.findByTestId("runs-list");
     fireEvent.click(within(runs).getByRole("button", { name: "View" }));
 
-    // View fetches the full run and switches back to the Forecast tab with its charts.
     expect(await screen.findByTestId("forecast-vs-baseline-chart")).toBeInTheDocument();
     expect(mocks.api.getForecastRun).toHaveBeenCalledWith("fc-2");
   });

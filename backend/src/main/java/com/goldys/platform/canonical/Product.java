@@ -7,11 +7,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * The internal business-product hub: a stable identity plus a display name. Source products map
- * onto it; the hub survives source renames and re-keying. The name is our canonical display name,
- * not an identity key — mapping decisions live in {@code product_mapping}, never here.
- */
 @Entity
 @Table(name = "product")
 class Product {

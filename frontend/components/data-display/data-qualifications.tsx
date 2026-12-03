@@ -10,13 +10,12 @@ import { Button } from "@/components/ui/button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 
-/** Recognise the producer's coverage notices individually; unknown interpretation warnings stay visible. */
 export function isIncompleteNotice(notice: string) {
-  // PeriodMetricReader prefixes evidence with its catalogue metric ID.
+
   const message = notice.trim().replace(/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+:\s*/i, "");
   return /^(no attributed line detail;|incomplete(?:\b|:)|partial coverage\b|\d+ day\(s\) unresolved\b|ratio unavailable: missing inputs\b|no shared coverage for\b|unreconciled:|missing inputs\b)/i.test(message);
 }
-/** Preserve the consequence inline; supporting detail belongs in the local information control. */
+
 function qualificationSummary(notices: string[]) {
   return [...new Set(notices.map(notice => {
     if (/^WET incomplete/i.test(notice)) return "WET amounts missing";
@@ -34,7 +33,7 @@ interface Props {
   notices?: string[] | null;
   label?: string;
   scope?: string;
-  /** Only the affected value/result belongs here; unaffected information stays outside. */
+
   children?: ReactNode;
   recovery?: { href: string; label: string };
 }

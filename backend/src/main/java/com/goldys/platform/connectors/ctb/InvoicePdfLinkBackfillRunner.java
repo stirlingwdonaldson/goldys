@@ -21,18 +21,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * One-off backfill: re-derives the invoice→PDF link for the CTB invoice PDFs already stored in the
- * raw ledger by parsing each PDF's own text for its invoice number, then recording a {@link
- * InvoicePdfLinkSource#BACKFILL} link when that number resolves to an invoice the CTB export knows.
- * Recovers links for the historical PDFs ingested before the link was captured on the live path,
- * without re-fetching anything. Runs only when {@code app.ctb-invoice-pdf-link-backfill=true},
- * before the projection seeder.
- *
- * <p>Idempotent: an already-linked PDF ({@code isLinked}) is skipped without re-extracting, and
- * {@link InvoicePdfLinkService#link} is a no-op for a raw record that already has a link. A single
- * unreadable PDF is counted as unresolved and logged rather than aborting the pass.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(name = "app.ctb-invoice-pdf-link-backfill", havingValue = "true")
@@ -65,8 +53,6 @@ public class InvoicePdfLinkBackfillRunner implements ApplicationRunner {
   public void run(ApplicationArguments args) {
     List<RawLedgerQuery.RawPayload> pdfs = rawLedger.rawPayloadsForSource("CTB", "application/pdf");
     long started = System.currentTimeMillis();
-    // Linking is per-PDF independent, so PDFs can be processed concurrently with no shared state.
-    // A fixed pool bounds the combined PDFBox/LLM work, mirroring the re-enrich runner.
     ExecutorService pool = Executors.newFixedThreadPool(concurrency);
     try {
       AtomicInteger linked = new AtomicInteger();
@@ -85,9 +71,6 @@ public class InvoicePdfLinkBackfillRunner implements ApplicationRunner {
                     String text = extractor.extractText(pdf.bytes(), "application/pdf");
                     String number = parser.extract(text).invoiceNumber();
                     if (number != null && invoiceQuery.isKnownInvoice(number)) {
-                      // No filename: the raw PDF record does not retain it, so the link records
-                      // only
-                      // the invoice number and raw record id.
                       pdfLinkService.link(number, pdf.id(), null, InvoicePdfLinkSource.BACKFILL);
                       linked.incrementAndGet();
                     } else {

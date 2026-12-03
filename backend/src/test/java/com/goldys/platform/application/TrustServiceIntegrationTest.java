@@ -28,15 +28,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * End-to-end trust/provenance derivation over real Postgres (Testcontainers).
- *
- * <p>Each test seeds canonical daily sales in one resolution state and asserts that {@link
- * TrustService} — wired through the real {@code ResolutionStateQuery}, canonical query, rule and
- * override services — derives the expected {@link TrustState} and assembles the expected {@link
- * Provenance}. No derivation dependency is mocked: the only thing stubbed at the boundary is the
- * raw ingestion ledger row each canonical fact points at.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class TrustServiceIntegrationTest {
@@ -181,7 +172,6 @@ class TrustServiceIntegrationTest {
     return rawRecordId;
   }
 
-  // canonical_daily_sales.raw_record_id is a NOT NULL FK to raw_record(id) — insert real rows.
   private UUID rawRecord(String source) {
     UUID runId = UUID.randomUUID();
     UUID recordId = UUID.randomUUID();

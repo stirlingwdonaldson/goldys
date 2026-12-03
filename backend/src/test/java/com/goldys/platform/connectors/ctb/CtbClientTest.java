@@ -96,7 +96,6 @@ class CtbClientTest {
 
   @Test
   void permissionDeniedDetectsTheAuthorityHtmlInAJsonEnvelope() {
-    // A denied action is still JSON, but Info (and message.Info) carries the HTML denial string.
     String body =
         "{\"IsSuccess\":false,\"Info\":\"<p><b>You don't have authority to perform this action.</b></p>\","
             + "\"message\":{\"IsSuccess\":false,\"Info\":\"<p><b>You don't have authority to perform this action.</b></p>\"}}";
@@ -142,8 +141,6 @@ class CtbClientTest {
 
   @Test
   void emptyRequestBodyIsReplacedSoIisDoesNotReturn411() {
-    // Java's HttpClient sends no Content-Length for an empty body; IIS replies 411 "Length
-    // Required" with an HTML page. Every request must carry a non-empty form.
     assertThat(CtbClient.requestBody("")).isEqualTo("keyword=");
     assertThat(CtbClient.requestBody(null)).isEqualTo("keyword=");
     assertThat(CtbClient.requestBody("keyword=&start=0&limit=200"))

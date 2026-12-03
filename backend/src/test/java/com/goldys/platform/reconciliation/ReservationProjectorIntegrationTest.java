@@ -34,9 +34,7 @@ class ReservationProjectorIntegrationTest {
 
   @Test
   void aggregatesCoversAndNoShowsPerServicePeriod() {
-    // 15:00 AEST → DINNER, party 4 seated.
     recordReservation("r1", "2026-09-20T05:00:00Z", 4, "SEATED");
-    // 12:00 AEST → LUNCH, party 2 no-show.
     recordReservation("r2", "2026-09-20T02:00:00Z", 2, "NO_SHOW");
 
     projector.recompute(LocalDate.of(2026, 9, 20));

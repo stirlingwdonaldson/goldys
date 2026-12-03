@@ -16,7 +16,6 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/** Discovers business meaning directly from the executable catalogue, never a second ontology. */
 @Component
 public class DescribeMetricsTool implements ReportingTool {
   private final MetricCatalog catalog;

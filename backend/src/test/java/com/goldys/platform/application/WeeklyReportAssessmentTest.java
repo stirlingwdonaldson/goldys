@@ -33,7 +33,6 @@ class WeeklyReportAssessmentTest {
     assertThat(assessments.get("net_sales").outcome()).isEqualTo(MEETS_TARGET);
     assertThat(assessments.get("sales_difference").outcome()).isEqualTo(MEETS_TARGET);
     assertThat(assessments.get("sales_difference_percent").outcome()).isEqualTo(UNAVAILABLE);
-    // The reported difference is the financial authority; do not subtract rounded display values.
     rows = sales("100", "100", "-0.00000001", "-0.0000000001");
     assertThat(
             assess(rows, targets("sales_target", "100"), Set.of("net_sales"))

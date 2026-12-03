@@ -8,11 +8,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a Lightspeed product fact from the menu export. Fact fields are immutable; a
- * correction (a changed name, category, price, modifier flag or reporting group) closes this row
- * and inserts a successor sharing the same logical identity (the Lightspeed product id).
- */
 @Entity
 @Table(name = "canonical_product")
 class CanonicalProduct extends BitemporalEntity {

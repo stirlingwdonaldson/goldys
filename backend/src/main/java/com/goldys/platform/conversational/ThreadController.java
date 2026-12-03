@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Thread CRUD for the persisted Ask Goldy's conversations, scoped to the authenticated user. */
 @RestController
 @RequestMapping("/api/conversational/threads")
 public class ThreadController {

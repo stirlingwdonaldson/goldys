@@ -15,10 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
-/**
- * End-to-end: the backfill connector, run through {@link ConnectorRunner}, lands one run + four
- * identities.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class CtbDetailBackfillRunnerIntegrationTest {
@@ -77,7 +73,6 @@ class CtbDetailBackfillRunnerIntegrationTest {
     return new CtbClient.CtbPage(json, total);
   }
 
-  /** Polls the run until it leaves RUNNING, then returns its terminal status. */
   private IngestionStatus awaitTerminal(UUID runId) {
     long deadline = System.currentTimeMillis() + 10_000;
     while (System.currentTimeMillis() < deadline) {

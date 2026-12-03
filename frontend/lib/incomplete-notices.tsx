@@ -18,7 +18,7 @@ export function IncompleteNoticesProvider({ children }: { children: ReactNode })
     try {
       setShowIncompleteState(window.localStorage.getItem(STORAGE_KEY) === "true");
     } catch {
-      // Storage may be unavailable; keep the default for this session.
+
     }
   }, []);
 
@@ -27,7 +27,7 @@ export function IncompleteNoticesProvider({ children }: { children: ReactNode })
     try {
       window.localStorage.setItem(STORAGE_KEY, String(value));
     } catch {
-      // The preference still works for this session when storage is unavailable.
+
     }
   }
 

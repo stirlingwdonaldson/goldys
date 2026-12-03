@@ -20,12 +20,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Proves the pull-run guard is atomic: many threads calling {@code runConnector} for the same
- * source at once must start exactly one run. A check-then-act race (cron tick vs "Run now") would
- * otherwise start several. The extra connector is a test-only stub whose {@code fetch} sleeps so
- * the first run stays {@code RUNNING} while the other threads race.
- */
 @SpringBootTest
 @Import({PostgresContainerConfiguration.class, RunConnectorConcurrencyIntegrationTest.Stub.class})
 class RunConnectorConcurrencyIntegrationTest {
@@ -82,7 +76,7 @@ class RunConnectorConcurrencyIntegrationTest {
               }));
     }
     for (Future<IngestionRunSummary> future : futures) {
-      future.get(); // let any failure propagate
+      future.get();
     }
     pool.shutdown();
 

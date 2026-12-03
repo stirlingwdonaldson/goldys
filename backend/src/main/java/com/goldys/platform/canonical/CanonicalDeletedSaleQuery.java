@@ -8,10 +8,6 @@ import java.util.List;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only query facade for canonical deleted sales, so modules outside this package never touch
- * the package-private entity or repository directly.
- */
 @Service
 public class CanonicalDeletedSaleQuery {
   @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
@@ -24,20 +20,14 @@ public class CanonicalDeletedSaleQuery {
     this.repository = repository;
   }
 
-  /** All current deleted sales, mapped to views. */
   public List<DeletedSaleView> currentDeletedSales() {
     return repository.findAllCurrent().stream().map(this::toView).toList();
   }
 
-  /** Current deleted sales whose trading date falls in {@code dates}. */
   public List<DeletedSaleView> currentDeletedSalesForDates(Collection<LocalDate> dates) {
     return repository.findCurrentByTradingDateIn(dates).stream().map(this::toView).toList();
   }
 
-  /**
-   * Paged, filterable listing of current deleted sales over the inclusive date range. A null sale
-   * number matches anything; rows come back newest first.
-   */
   public DataPage<DeletedSaleRow> page(
       String saleNumber, LocalDate from, LocalDate to, int page, int size) {
     int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);

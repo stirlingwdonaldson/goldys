@@ -125,8 +125,6 @@ class PushProcessingIntegrationTest {
     var service = new LightspeedSaleItemIngestService(ingestion, canonical, parser);
     byte[] bytes =
         ("interrupted-ingress-" + java.util.UUID.randomUUID()).getBytes(StandardCharsets.UTF_8);
-    // Error bypasses the ordinary RuntimeException handler, modelling a process stop without
-    // killing it.
     assertThatThrownBy(() -> service.ingestCsv(bytes)).isSameAs(interrupted);
     var rawId =
         jdbc.queryForObject(

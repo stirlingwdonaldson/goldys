@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
-/** Base executor for labour metrics, over the resolved labour projection. */
 @Component
 public class LabourMetricExecutor implements MetricExecutor {
   private final LabourMetricsQuery labour;

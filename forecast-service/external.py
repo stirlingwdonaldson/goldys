@@ -1,26 +1,3 @@
-"""External daily features: public holidays, Victorian school terms,
-university teaching calendars and trading-hours weather.
-
-Every fetcher degrades gracefully: if a source is unreachable the feature
-columns are still created (as NA) so the downstream schema never changes.
-
-Configuration comes from environment variables (``FORECAST_*``) rather than a
-``config.yaml``, but the behaviour mirrors the reference pipeline:
-
-* ``FORECAST_VENUE_LAT`` / ``FORECAST_VENUE_LON`` — venue coordinates;
-* ``FORECAST_TIMEZONE`` — Open-Meteo localisation;
-* ``FORECAST_OPEN_WEEKDAY`` / ``FORECAST_OPEN_WEEKEND`` / ``FORECAST_CLOSE`` —
-  the trading-hours window used to aggregate weather;
-* ``FORECAST_INCLUDE_WEATHER`` / ``FORECAST_INCLUDE_SCHOOL`` /
-  ``FORECAST_INCLUDE_UNIVERSITY`` — feature toggles;
-* ``FORECAST_INCLUDE_BOOKED_COVERS`` (``true``/``false``/``force``) and
-  ``FORECAST_BOOKED_COVERS_MIN_COVERAGE`` — the booked-covers coverage gate;
-* ``FORECAST_REVENUE_LAGS`` / ``FORECAST_REVENUE_ROLLING_WINDOWS`` /
-  ``FORECAST_FEATURE_EXCLUDE`` — comma-separated feature-selection overrides;
-* ``FORECAST_HISTORY_START`` — the earliest history date;
-* ``FORECAST_CACHE_DIR`` — where HTTP responses are cached on disk.
-"""
-
 from __future__ import annotations
 
 import io
@@ -80,13 +57,8 @@ WEATHER_COLUMNS = [
 ]
 
 
-# ---------------------------------------------------------------------------
-# Environment-based configuration
-# ---------------------------------------------------------------------------
-
-
 class ConfigError(RuntimeError):
-    """Raised when configuration is missing something the pipeline needs."""
+    pass
 
 
 def _as_bool(value: str) -> bool:
@@ -94,8 +66,8 @@ def _as_bool(value: str) -> bool:
 
 
 def _as_include_booked_covers(value: str) -> bool | str:
-    """``true``/``false`` as a bool, ``force`` as the string the coverage gate
-    treats as "always use, however sparse"."""
+
+
     stripped = value.strip().lower()
     if stripped == "force":
         return "force"
@@ -110,7 +82,6 @@ def _as_str_list(value: str) -> list[str]:
     return [part.strip() for part in value.split(",") if part.strip()]
 
 
-# Defaults match the reference repo's ``config.yaml`` venue block.
 _CONFIG_DEFAULTS: dict[str, Any] = {
     "venue.latitude": -37.79653,
     "venue.longitude": 144.98986,
@@ -146,12 +117,7 @@ DEFAULT_CACHE_DIR = Path(__file__).resolve().parent / ".cache"
 
 
 class Config:
-    """Small env-backed stand-in for the reference ``pipeline.config.Config``.
 
-    Keeps the same ``get``/``require``/``resolve``/``cache_dir`` surface so the
-    ported functions are unchanged, but the values come from ``FORECAST_*`` env
-    vars (with the reference's defaults) instead of a YAML file.
-    """
 
     def __init__(self, *, cache_dir: str | Path | None = None) -> None:
         self.raw: dict[str, Any] = dict(_CONFIG_DEFAULTS)
@@ -187,11 +153,6 @@ class Config:
         return self._cache_dir
 
 
-# ---------------------------------------------------------------------------
-# Cached HTTP (urllib-free: httpx is already a service dependency)
-# ---------------------------------------------------------------------------
-
-
 _REQUEST_TIMEOUT = 60
 _MAX_RETRIES = 4
 _HTTP_HEADERS = {"User-Agent": "goldys-forecast/1.0"}
@@ -199,7 +160,7 @@ _HTTP_HEADERS = {"User-Agent": "goldys-forecast/1.0"}
 
 @dataclass
 class CachedResponse:
-    """Thin stand-in for ``requests.Response`` exposing ``.json()``/``.content``."""
+
 
     content: bytes
     url: str = ""
@@ -223,7 +184,7 @@ def cached_get(
     headers: dict[str, str] | None = None,
     force_refresh: bool = False,
 ) -> CachedResponse:
-    """GET ``url`` with retries, cached on disk keyed by ``cache_key``."""
+
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
     body_path = cache_dir / f"{_safe_filename(cache_key)}.bin"
@@ -273,11 +234,6 @@ def cached_get(
     raise RuntimeError(f"GET failed after {_MAX_RETRIES} attempts: {url}") from last_error
 
 
-# ---------------------------------------------------------------------------
-# DataVic important dates (public holidays + school terms)
-# ---------------------------------------------------------------------------
-
-
 def _normalise_columns(frame: pd.DataFrame) -> pd.DataFrame:
     result = frame.copy()
     result.columns = [
@@ -288,7 +244,7 @@ def _normalise_columns(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def fetch_datavic_dates(config: Config, *, force_refresh: bool) -> pd.DataFrame:
-    """Download the Victorian Government important-dates dataset."""
+
     package = cached_get(
         DATAVIC_PACKAGE_URL,
         cache_dir=config.cache_dir,
@@ -335,15 +291,15 @@ def fetch_datavic_dates(config: Config, *, force_refresh: bool) -> pd.DataFrame:
 
 
 def melbourne_cup_day(year: int) -> pd.Timestamp:
-    """First Tuesday of November — fixed by statute, so it can be computed
-    rather than looked up. The DataVic feed does not publish it in advance."""
+
+
     first = pd.Timestamp(year=year, month=11, day=1)
     return first + pd.Timedelta(days=(1 - first.dayofweek) % 7)
 
 
 def load_manual_events(config: Config, years: list[int]) -> dict[pd.Timestamp, str]:
-    """Holidays the DataVic feed omits: Melbourne Cup (computed) and AFL
-    Grand Final Friday (fixture-dependent, so listed in manual_events.yaml)."""
+
+
     events: dict[pd.Timestamp, str] = {}
 
     for year in years:
@@ -405,7 +361,7 @@ def build_public_holidays(
         years = sorted({int(y) for y in frame["date"].dt.year.unique()})
         manual = load_manual_events(config, years)
         added = [d for d in manual if d not in lookup]
-        # The feed wins where it has the date; manual entries only fill gaps.
+
         for day in added:
             lookup[day] = manual[day]
         in_range = [d for d in added if frame["date"].min() <= d <= frame["date"].max()]
@@ -431,12 +387,8 @@ def build_public_holidays(
 def _school_term_intervals(
     dates: pd.DataFrame,
 ) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
-    """Pair 'Term N YYYY - Start date' rows with their matching end rows.
 
-    The dataset publishes term boundaries out to 2030 but only publishes
-    explicit SCHOOL_HOLIDAY rows to 2025, so holidays are derived as the
-    gaps between terms instead.
-    """
+
     terms = dates[dates["_type"].str.contains("SCHOOL_TERM", na=False)]
     starts: dict[tuple[int, int], pd.Timestamp] = {}
     ends: dict[tuple[int, int], pd.Timestamp] = {}
@@ -475,8 +427,7 @@ def build_school_dates(dates: pd.DataFrame, frame: pd.DataFrame) -> pd.DataFrame
     for start, end in intervals:
         in_term |= result["date"].between(start, end)
 
-    # Only mark holidays inside the span the dataset actually covers,
-    # so dates outside coverage stay NA rather than looking like holidays.
+
     covered = result["date"].between(
         min(start for start, _ in intervals), max(end for _, end in intervals)
     )
@@ -486,16 +437,11 @@ def build_school_dates(dates: pd.DataFrame, frame: pd.DataFrame) -> pd.DataFrame
     return result
 
 
-# ---------------------------------------------------------------------------
-# University calendars
-# ---------------------------------------------------------------------------
-
-
 _WARNED: set[str] = set()
 
 
 def _warn_once(message: str, *args: Any) -> None:
-    """Avoid repeating the same calendar warning on every pipeline stage."""
+
     rendered = message % args if args else message
     if rendered not in _WARNED:
         _WARNED.add(rendered)
@@ -580,18 +526,12 @@ def build_university_dates(config: Config, frame: pd.DataFrame) -> pd.DataFrame:
                         pd.Timestamp(window[0]), pd.Timestamp(window[1])
                     )
 
-    # Fraction of nearby campuses actively teaching — a smoother, more
-    # informative signal than a single on/off flag.
+
     result["uni_teaching_weeks"] = (teaching_count / total_weight).round(3)
     result["uni_in_session"] = (teaching_count > 0).astype("int8")
     result["uni_assessment"] = assessment.astype("int8")
     result["uni_break"] = on_break.astype("int8")
     return result
-
-
-# ---------------------------------------------------------------------------
-# Weather
-# ---------------------------------------------------------------------------
 
 
 def _month_chunks(
@@ -620,10 +560,7 @@ def fetch_weather_hourly(
     today = pd.Timestamp(date.today())
     pieces: list[pd.DataFrame] = []
 
-    # Observations are always fetched through yesterday regardless of the
-    # requested end date, and chunked by calendar month. Over-fetching is
-    # free once cached, and it keeps cache keys stable so a narrower request
-    # is a cache hit instead of a full re-download of every month of history.
+
     historical_end = today - pd.Timedelta(days=1)
     if start <= historical_end:
         for chunk_start, chunk_end in _month_chunks(start, historical_end):
@@ -685,9 +622,9 @@ def fetch_weather_hourly(
     hourly = hourly.dropna(subset=["time"])
     hourly["date"] = hourly["time"].dt.normalize()
     hourly["hour"] = hourly["time"].dt.hour
-    # Observed rows win where archive and forecast windows overlap.
+
     hourly = hourly.drop_duplicates(subset=["time"], keep="first")
-    # Trim the over-fetched observations back to what the caller asked for.
+
     return hourly[hourly["date"].between(start, end)]
 
 
@@ -699,14 +636,8 @@ def _is_thunderstorm(code: Any) -> int:
 
 
 def aggregate_service_weather(config: Config, hourly: pd.DataFrame) -> pd.DataFrame:
-    """Collapse hourly weather to one row per day, over trading hours only.
 
-    Rain at 6am is irrelevant to a pub. Rain at 7pm on a Friday is not.
 
-    Trading hours are venue-specific: Fri-Sun are weekend-style early-open
-    days (``weekend_open``, 12:00), while Mon-Thu open later (``weekday_open``,
-    15:00); every day closes at ``closing`` (23:00).
-    """
     if hourly.empty:
         return pd.DataFrame(columns=["date", *WEATHER_COLUMNS])
 
@@ -716,7 +647,7 @@ def aggregate_service_weather(config: Config, hourly: pd.DataFrame) -> pd.DataFr
 
     rows: list[dict[str, Any]] = []
     for day, group in hourly.groupby("date"):
-        # dayofweek 4 == Friday, so Fri-Sun (>= 4) get the weekend early open.
+
         opening = weekend_open if day.dayofweek >= 4 else weekday_open
         service = group[(group["hour"] >= opening) & (group["hour"] <= closing)]
         if service.empty:
@@ -727,9 +658,7 @@ def aggregate_service_weather(config: Config, hourly: pd.DataFrame) -> pd.DataFr
         cloud = pd.to_numeric(service["cloud_cover"], errors="coerce")
         gusts = pd.to_numeric(service["wind_gusts_10m"], errors="coerce")
 
-        # precipitation_probability is forecast-only; observed archive rows
-        # carry it as all-NA and some callers omit it entirely. A missing
-        # column must degrade to NA, not crash `pd.to_numeric(None)`.
+
         if "precipitation_probability" in service.columns:
             rain_probability = pd.to_numeric(
                 service["precipitation_probability"], errors="coerce"
@@ -759,14 +688,9 @@ def aggregate_service_weather(config: Config, hourly: pd.DataFrame) -> pd.DataFr
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------------------
-# Orchestration
-# ---------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class ExternalFeatures:
-    """Daily drivers and safe qualifications for the sources used to assemble them."""
+
 
     frame: pd.DataFrame
     warnings: tuple[str, ...] = ()
@@ -779,7 +703,7 @@ def build_external_features(
     *,
     force_refresh: bool = False,
 ) -> ExternalFeatures:
-    """One row per date between start and end, with all external features."""
+
     warnings: list[str] = []
     frame = pd.DataFrame({"date": pd.date_range(start, end, freq="D")})
 
@@ -793,9 +717,8 @@ def build_external_features(
         warnings.append("DataVic calendar unavailable; public holidays use manual events only and school dates may be missing")
         for column in SCHOOL_COLUMNS:
             frame[column] = pd.NA
-        # Manual events don't need the feed, so still apply them rather than
-        # blanking the holiday columns entirely. Object dtypes keep the empty
-        # columns string-accessible so `_type.str.contains` does not fail.
+
+
         empty = pd.DataFrame(columns=["_type", "_date", "_name"], dtype="object")
         frame = build_public_holidays(empty, frame, config)
 

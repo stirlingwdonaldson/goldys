@@ -5,10 +5,6 @@ import java.util.Collection;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only query facade for canonical labour facts, so modules outside this package never touch
- * the package-private entity or repository directly.
- */
 @Service
 public class CanonicalLabourQuery {
   private final CanonicalLabourEntryRepository repository;
@@ -17,7 +13,6 @@ public class CanonicalLabourQuery {
     this.repository = repository;
   }
 
-  /** Current labour facts whose labour date falls in {@code dates}. */
   public List<LabourView> currentLabourForDates(Collection<LocalDate> dates) {
     if (dates.isEmpty()) return List.of();
     var current =
@@ -28,7 +23,6 @@ public class CanonicalLabourQuery {
     return current.stream().map(CanonicalLabourQuery::toView).toList();
   }
 
-  /** Bounded keyset page for rebuilding history without loading all facts. */
   public List<LocalDate> currentDatesAfter(LocalDate after) {
     var page = org.springframework.data.domain.PageRequest.of(0, 256);
     return after == null

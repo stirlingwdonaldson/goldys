@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Set;
 
-/** Input for {@link ToolId#GET_METRIC}. */
 public record GetMetricInput(
     MetricId metric,
     LocalDate startDate,

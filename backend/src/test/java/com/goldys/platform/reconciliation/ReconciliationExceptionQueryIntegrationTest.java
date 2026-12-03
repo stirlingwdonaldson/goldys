@@ -85,8 +85,6 @@ class ReconciliationExceptionQueryIntegrationTest {
     assertThat(result).extracting(DailyException::tradingDate).containsExactly(SEP_14, SEP_13);
   }
 
-  // ingest fires the projector synchronously; reset the projections so this test controls its own
-  // exception rows deterministically (canonical rows are untouched).
   private void resetProjections() {
     jdbc.update("truncate table reconciliation_exception");
     jdbc.update("truncate table resolved_daily_sales");
@@ -102,8 +100,6 @@ class ReconciliationExceptionQueryIntegrationTest {
         rawRecord(source));
   }
 
-  // canonical_daily_sales.raw_record_id is a NOT NULL FK to raw_record(id), so each canonical
-  // row needs a real ingestion_run + raw_record row (mirrors DailySalesProjectorIntegrationTest).
   private UUID rawRecord(String source) {
     UUID runId = UUID.randomUUID();
     UUID recordId = UUID.randomUUID();

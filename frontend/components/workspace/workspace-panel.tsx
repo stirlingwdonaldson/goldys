@@ -20,7 +20,6 @@ import { WorkspaceComposer } from "./workspace-composer";
 
 const states = { QUEUED: "Waiting for a worker", RUNNING: "Investigating", COMPLETED: "Completed", CANCELLED: "Stopped", INTERRUPTED: "Interrupted", FAILED: "Failed", BUDGET_EXHAUSTED: "Budget exhausted" };
 
-/** Mounted only while visible; unmount cancels reads, never server work. */
 export function WorkspacePanel({ api, jobId, select }: { api: WorkspaceApi; jobId: string | null; select: (id: string | null) => void }) {
   const queries = useWorkspace(api, jobId);
   const { history, investigation, followUps } = queries;

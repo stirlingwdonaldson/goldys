@@ -41,7 +41,7 @@ describe("VisualTween", () => {
     tween.resolve("a", dark, 0);
     tween.resolve("a", light, 1000);
     const halfway = tween.resolve("a", light, 1050);
-    // Reversed mid-fade: the first frame of the new motion is where the old one had got to.
+
     expect(tween.resolve("a", dark, 1050)).toEqual(halfway);
   });
 });

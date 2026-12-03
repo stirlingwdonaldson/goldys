@@ -38,7 +38,7 @@ export function FieldCatalogue({ week }: { week: WeeklyReportWeek }) {
       </Button>)}
     </div>
     <Sheet open={panel.isOpen} onOpenChange={open => { if (!open) panel.close(); }}>
-      {/* An open source-note popover owns Escape; keep the report panel behind it. */}
+
       <SheetContent onEscapeKeyDown={event => { if (notesOpen) event.preventDefault(); }} className="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl" onCloseAutoFocus={panel.restoreFocus}>
         <SheetHeader className="border-b p-6 pr-12 text-left"><SheetTitle>Report detail</SheetTitle><SheetDescription>{week.start} – {week.end} · {week.rows.length} fields. Missing values stay unavailable; all source qualifications are retained.</SheetDescription></SheetHeader>
         <Tabs value={selected} onValueChange={tab => { setNotesOpen(false); panel.select(tab); }} orientation="vertical" className="flex min-h-0 flex-1 flex-col md:flex-row">

@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-/** Operator-only preview/apply; ordinary scheduled webhooks retain their existing behaviour. */
 @RestController
 @RequestMapping("/api/connectors/lightspeed/historical-repair")
 public class LightspeedHistoricalRepairController {

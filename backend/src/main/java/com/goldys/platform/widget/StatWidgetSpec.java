@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.util.Objects;
 
-/** A single metric value with an optional format hint and caption. */
 public record StatWidgetSpec(
     String id,
     String title,

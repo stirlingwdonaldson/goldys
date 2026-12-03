@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Exercises evidence through calculations into the same assessment interface used by reports. */
 class WeeklyReportAssessmentEvidenceTest {
   private static final LocalDate START = LocalDate.parse("2026-10-26");
   private static final List<LocalDate> DATES = START.datesUntil(START.plusDays(7)).toList();

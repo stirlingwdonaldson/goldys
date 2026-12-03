@@ -7,7 +7,6 @@ import type { WorkspaceApi, WorkspaceJob } from "@/lib/api/workspace";
 export const workspaceKey = ["workspace"] as const;
 export const isWorking = (job: WorkspaceJob | undefined) => !job?.readOnly && (job?.state === "QUEUED" || job?.state === "RUNNING");
 
-/** Query cache is scoped by the existing identity/demo provider. Errors must hide cached history. */
 export function useWorkspace(api: WorkspaceApi, jobId: string | null) {
   const client = useQueryClient();
   const previous = useRef<{ id: string | null; working: boolean }>({ id: jobId, working: false });
@@ -28,7 +27,7 @@ export function useWorkspace(api: WorkspaceApi, jobId: string | null) {
     staleTime: 0,
     retry: false,
     refetchOnMount: "always",
-    // Completed history also needs periodic current-permission checks while visible.
+
     refetchInterval: query => query.state.error ? false : isWorking(query.state.data) ? 1000 : 10000,
   });
   const followUps = useQuery({

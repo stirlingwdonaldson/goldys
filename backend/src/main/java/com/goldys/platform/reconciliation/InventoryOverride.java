@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/** An append-only manual override for one date's resolved purchases (COGS). */
 @Entity
 @Table(name = "inventory_override")
 class InventoryOverride {

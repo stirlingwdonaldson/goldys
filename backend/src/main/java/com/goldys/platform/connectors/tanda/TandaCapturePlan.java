@@ -6,13 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Pure request planning; a plan neither fetches nor authorizes historical publication. */
 public final class TandaCapturePlan {
   private TandaCapturePlan() {}
 
   public record Request(String endpoint, String dataset, boolean paged) {}
 
-  /** Explicit inclusive historical scope. First use and source coverage remain unverified. */
   public static List<Request> historical(LocalDate from, LocalDate to) {
     return requests(from, to, to);
   }
@@ -55,7 +53,6 @@ public final class TandaCapturePlan {
     requests.add(
         new Request(
             "leave?from=" + from + "&to=" + rosterTo + "&include_inactive=true", "leave", true));
-    // Pay-period envelopes repeat across dates; the validated mapper deduplicates shift IDs.
     for (LocalDate day = from; !day.isAfter(workedTo); day = day.plusDays(1)) {
       requests.add(
           new Request(

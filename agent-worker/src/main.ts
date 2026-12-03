@@ -16,7 +16,7 @@ function required(name: string): string {
   return value;
 }
 
-/** Dedicated worker only. Never run in the application checkout or with ambient source credentials. */
+
 export async function main(): Promise<void> {
   const host = new SpringJobs(required('GOLDYS_SPRING_ORIGIN'), await configuredSecret('worker-token', 'GOLDYS_WORKER_TOKEN'));
   const provider = required('GOLDYS_MODEL_PROVIDER');
@@ -72,7 +72,7 @@ export async function main(): Promise<void> {
         });
         await runClaim(claim, host, session, { provider, model: modelId, requestAud, maxOutputTokens }, shutdown.signal, budget);
       } catch {
-        // Publish no exception content. If Spring is unreachable, lease expiry remains the fallback.
+
         await host.fail(claim, budget.exhausted ? 'BUDGET_EXHAUSTED' : 'INTERRUPTED').catch(() => {
           console.error('Interruption could not be reported; lease expiry will fence this attempt.');
         });

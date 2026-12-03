@@ -16,11 +16,6 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses the Lightspeed product-catalog CSV drop (the menu export's product table) into {@link
- * LightspeedProduct} rows. The header is read from the CSV and the required columns are validated,
- * so a report-shape change fails loudly rather than silently producing wrong rows.
- */
 @Component
 public class LightspeedProductCatalogParser {
 
@@ -63,7 +58,6 @@ public class LightspeedProductCatalogParser {
     if (v == null) {
       return null;
     }
-    // Prices carry the currency symbol and thousands grouping, e.g. "$1,234.50".
     String cleaned = v.replace("$", "").replace(",", "").trim();
     try {
       return new BigDecimal(cleaned);

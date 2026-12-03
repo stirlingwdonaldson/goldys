@@ -6,13 +6,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * One version of a canonical shift.
- *
- * <p>Fact fields are immutable; a correction closes this row and inserts a successor sharing the
- * same logical identity. Matching tolerances are deliberately absent until shift matching is
- * designed from Deputy/OpenTable samples.
- */
 @Entity
 @Table(name = "canonical_shift")
 class CanonicalShift extends BitemporalEntity {

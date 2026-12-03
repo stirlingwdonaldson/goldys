@@ -34,12 +34,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Resolves a {@link QueryPlan} against the registered catalogue and compiles it to parameterised
- * SQL. Identifiers are always resolved from the catalogue (never user text) and values are always
- * bind parameters, so the plan cannot become uncontrolled SQL. Enforces operand-level
- * authorization, type checks, fanout safety and complexity limits before any SQL is built.
- */
 @Component
 public class QueryCompiler {
 
@@ -58,14 +52,12 @@ public class QueryCompiler {
     this.permissions = permissions;
   }
 
-  /** A resolved, qualified field reference. */
   private record Field(String dataset, String alias, String column, FieldType type, String unit) {}
 
   private record ResolvedSelect(Field field, AggregateFunction aggregate, boolean distinct) {}
 
   private record GroupField(Field field, Grain grain) {}
 
-  /** Compiled SQL with typed bind parameters, result metadata, and pagination. */
   public record CompiledSql(
       String sql,
       List<Object> params,
@@ -95,7 +87,6 @@ public class QueryCompiler {
           Map.of("identifier", plan.dataset()));
     }
 
-    // Resolve the query's datasets and aliases (primary d0, joins d1..).
     Map<String, DatasetDescriptor> datasets = new LinkedHashMap<>();
     Map<String, String> aliases = new LinkedHashMap<>();
     datasets.put(primary.id(), primary);
@@ -121,13 +112,11 @@ public class QueryCompiler {
       current = rel.to();
     }
 
-    // Operand-level authorization.
     authorize(role, primary, datasets, resolvedJoins, plan.select());
     for (GroupByItem item : plan.groupBy()) authorizeField(role, datasets, item.field());
     for (OrderByItem item : plan.orderBy()) authorizeField(role, datasets, item.field());
     authorizeFilter(role, datasets, plan.filter(), 0);
 
-    // Resolve select fields.
     List<SelectItem> select = plan.select();
     if (select.isEmpty() || select.size() > MAX_SELECT) {
       throw new QueryException(
@@ -151,7 +140,6 @@ public class QueryCompiler {
       resolvedSelect.add(new ResolvedSelect(f, item.aggregate(), item.distinct()));
     }
 
-    // Resolve group-by fields (dimensions only, with optional time grain).
     if (plan.groupBy().size() > MAX_GROUP) {
       throw new QueryException(QueryErrorCode.COMPLEXITY_EXCEEDED, "Too many group-by fields");
     }
@@ -177,7 +165,6 @@ public class QueryCompiler {
       throw new QueryException(QueryErrorCode.COMPLEXITY_EXCEEDED, "Too many order-by fields");
     }
 
-    // Group-by consistency with aggregation.
     if (anyAggregate) {
       for (ResolvedSelect s : resolvedSelect) {
         if (s.aggregate() == null && !containsColumn(groupBy, s.field())) {
@@ -192,7 +179,6 @@ public class QueryCompiler {
           QueryErrorCode.INVALID_PLAN, "groupBy requires an aggregate in select");
     }
 
-    // DISTINCT values do not deduplicate entities: equal invoice amounts remain different facts.
     for (ResolvedSelect s : resolvedSelect) {
       if (s.aggregate() == AggregateFunction.SUM
           || s.aggregate() == AggregateFunction.AVG
@@ -212,7 +198,6 @@ public class QueryCompiler {
       }
     }
 
-    // Compile filter (depth-bounded, type-checked, value-coerced).
     List<Object> params = new ArrayList<>();
     String where = null;
     if (plan.filter() != null) {
@@ -231,7 +216,6 @@ public class QueryCompiler {
               : where + " AND " + String.join(" AND ", currentFact);
     }
 
-    // Compile SQL.
     String sql =
         buildSql(
             primary,
@@ -386,7 +370,6 @@ public class QueryCompiler {
             .append(" NULLS LAST");
       }
     }
-    // A stable population must not duplicate or omit tied records across limit/offset pages.
     List<String> ties = new ArrayList<>();
     if (!groupBy.isEmpty()) {
       for (GroupField group : groupBy) ties.add(groupExpression(group) + " ASC NULLS LAST");
@@ -413,7 +396,6 @@ public class QueryCompiler {
                     && f.field().dataset().equals(target.dataset()));
   }
 
-  /** The SQL expression for a selected field, applying grain and aggregation. */
   private static String selectExpression(ResolvedSelect s, List<GroupField> groupBy) {
     String col = s.field().alias() + "." + s.field().column();
     if (s.aggregate() == null) {
@@ -428,7 +410,6 @@ public class QueryCompiler {
     return s.aggregate().name() + "(" + (s.distinct() ? "DISTINCT " : "") + col + ")";
   }
 
-  /** The SQL expression for a group-by field, applying a time grain to DATE fields. */
   private static String groupExpression(GroupField g) {
     if (g.grain() == Grain.MONTH && g.field().type() == FieldType.DATE) {
       return "date_trunc('month', " + g.field().alias() + "." + g.field().column() + ")";
@@ -539,7 +520,6 @@ public class QueryCompiler {
     };
   }
 
-  /** Coerces a JSON value to the typed Java object the field's column expects. */
   private static Object coerce(Field f, JsonNode value) {
     try {
       return switch (f.type()) {

@@ -181,19 +181,17 @@ class WeeklyReportIntegrationTest {
 
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.CsvSource({
-    "2023-12-25,true", // Year boundary and pre-CTB history.
-    "2024-02-26,true", // Leap day.
-    "2024-04-01,false", // Melbourne DST ends.
-    "2024-09-30,true", // Melbourne DST starts and month boundary.
-    "2025-07-14,false", // Includes 18 July recovery boundary.
+    "2023-12-25,true",
+    "2024-02-26,true",
+    "2024-04-01,false",
+    "2024-09-30,true",
+    "2025-07-14,false",
     "2025-12-29,true",
     "2026-11-23,false"
   })
   void historicalCalendarWindowsPreserveObservedValuesAndMissingDays(
       java.time.LocalDate monday, boolean full) throws Exception {
     var session = ownerSession();
-    // Date-only resolved facts retain their supplied dates across timezone transitions.
-    // Outside sentinels detect inclusive-boundary mistakes in the real semantic query.
     for (int day = -1; day <= 7; day++) {
       if (!full && day == 3) continue;
       var date = monday.plusDays(day);
@@ -211,8 +209,6 @@ class WeeklyReportIntegrationTest {
           net * 0.1,
           day < 4 ? "LIGHTSPEED" : "CTB");
     }
-    // Arbitrary calendar ranges already work through the shared metric surface; these are
-    // observations, not a prorated weekly target or a new report definition.
     var zeroDay = salesMetric(monday.plusDays(2), monday.plusDays(2));
     org.assertj.core.api.Assertions.assertThat(zeroDay.series().getFirst().points())
         .singleElement()
@@ -297,7 +293,6 @@ class WeeklyReportIntegrationTest {
     mvc.perform(get("/api/reports/weekly").param("from", "2025-07-14"))
         .andExpect(status().isUnauthorized());
     var session = ownerSession();
-    // Revoke one operand grant after login: the report must reauthorize every read.
     jdbc.update("delete from permission where department = 'ALL' and seniority = 'OWNER'");
     mvc.perform(get("/api/reports/weekly").session(session).param("from", "2025-07-14"))
         .andExpect(status().isForbidden());

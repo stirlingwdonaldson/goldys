@@ -20,7 +20,6 @@ class ConversationalAiConfigTest {
 
   @Test
   void assistantServiceIsAbsentWithoutAnApiKey() {
-    // The default context runs with spring.ai.model.chat=none and no key.
     assertThat(assistant.getIfAvailable()).isNull();
   }
 

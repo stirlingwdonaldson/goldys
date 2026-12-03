@@ -4,15 +4,12 @@ import type { CustomLogic, ResolutionRule, RuleStrategy } from "@/lib/rule-logic
 
 export type { CustomLogic, ResolutionRule, RuleStrategy };
 
-/** The validated staff profile for the current Spring session. */
 export type { CurrentUser } from "./auth-schema";
 
-/** `GET /api/health` response body. */
 export interface HealthResponse {
   status: string;
 }
 
-/** The one envelope every API error uses (mirrors the backend's `ApiErrorResponse`). */
 export interface ApiErrorResponse {
   code: string;
   message: string;
@@ -20,7 +17,6 @@ export interface ApiErrorResponse {
   fields?: Record<string, string>;
 }
 
-/** A source's value for a field. `value: null` means the source has no data. */
 export interface SourceValue {
   source: string;
   value: string | null;
@@ -43,7 +39,7 @@ export interface ReconciliationField {
   sources: SourceValue[];
   overridden: boolean;
   authoritativeSource?: string;
-  /** Why an override was chosen: the reason/actor/timestamp recorded when it was saved. */
+
   overrideReason?: string | null;
   overrideActor?: string | null;
   overrideAt?: string | null;
@@ -64,13 +60,12 @@ export type ConnectorRunStatus =
   | "running"
   | "never_run";
 
-/** One day of connector-run activity for the dashboard trend. */
 export interface ActivityPoint {
-  /** UTC day in ISO-8601 (YYYY-MM-DD). */
+
   date: string;
-  /** Runs that completed SUCCESS or NO_NEW_DATA. */
+
   clean: number;
-  /** Runs that completed FAILED or PARTIAL. */
+
   failed: number;
 }
 
@@ -80,13 +75,12 @@ export interface ConnectorStatus {
   lastRunAt: string | null;
   status: ConnectorRunStatus;
   failureCount: number;
-  /** Latest run's failure; null when the latest run had no failure. `message` is nullable. */
+
   failure?: { type: string; message: string | null; at: string; stackTrace?: string | null } | null;
-  /** True when the source has a pull connector (i.e. "Run now" applies). */
+
   runnable: boolean;
 }
 
-/** Assisted OpenTable sign-in state (`OpenTableSessionApplicationService.SessionState`). */
 export type OpenTableSessionStateName =
   | "DISCONNECTED"
   | "LOGIN_REQUIRED"
@@ -94,31 +88,24 @@ export type OpenTableSessionStateName =
   | "DONE"
   | "FAILED";
 
-/** INCREMENTAL: recent + upcoming reservations, last 120 days of reviews. FULL: all history. */
 export type OpenTableSyncMode = "INCREMENTAL" | "FULL";
 
 export interface OpenTableSessionState {
   state: OpenTableSessionStateName;
   mode: OpenTableSyncMode;
-  /** The sync run's terminal status (SUCCESS, PARTIAL, …) once known. */
+
   runStatus: string | null;
-  /** A short operator message; never page content. */
+
   detail: string | null;
   at: string;
 }
 
-/** One live-view frame. `width`/`height` are the remote page's CSS viewport. */
 export interface OpenTableFrame {
   jpegBase64: string;
   width: number;
   height: number;
 }
 
-/**
- * One input event for the remote browser, in the remote page's CSS pixels. Printable
- * characters and pastes go as `text`; `key` is limited server-side to editing keys.
- * These carry what the owner types (their OpenTable password): never log them.
- */
 export type OpenTableInput =
   | {
       type: "mouse";
@@ -135,11 +122,10 @@ export type OpenTableInput =
 export interface OpenTableSessionHandlers {
   onState(state: OpenTableSessionState): void;
   onFrame(frame: OpenTableFrame): void;
-  /** The stream ended (another viewer took over, the session ended, or the connection dropped). */
+
   onClosed(): void;
 }
 
-/** One daily-sales total for a (date, source) pair. */
 export interface DailySales {
   date: string;
   source: string;
@@ -148,7 +134,6 @@ export interface DailySales {
   net: number | string;
 }
 
-/** One date's resolved reservation summary. Ratios are null when their denominator is zero. */
 export interface ReservationSummary {
   date: string;
   bookings: number;
@@ -162,7 +147,6 @@ export interface ReservationSummary {
   bookingToCoverConversion: number | null;
 }
 
-/** One day's resolved covers (mirrors `semantic.CoversMetric`). */
 export interface DailyCovers {
   date: string;
   covers: number;
@@ -170,11 +154,6 @@ export interface DailyCovers {
   hasConflict: boolean;
 }
 
-/**
- * Period totals for the Staff & Labor screen (mirrors `LabourReportingService.LabourSummary`).
- * Every figure is null when nothing resolved for the period — never a fabricated zero. The
- * department percentages are fractions (0.28 = 28%) of gross sales.
- */
 export interface LabourDay {
   date: string;
   department: string;
@@ -201,21 +180,16 @@ export interface LabourSummary {
   days?: LabourDay[];
 }
 
-/**
- * Period totals for the Kitchen screen (mirrors `InventoryReportingService.InventorySummary`).
- * `foodCostPercent` is purchases ÷ gross sales as a fraction; null when either side is missing.
- */
 export interface InventorySummary {
   from: string;
   to: string;
   purchases: number | null;
   wastage: number | null;
-  /** Withdrawn until consumed cost/valuation evidence is available. */
+
   foodCostPercent: number | null;
   notices?: string[];
 }
 
-/** Blended unit cost for one unit-of-measure over a period (mirrors `semantic.UomUnitCost`). */
 export interface UomUnitCost {
   uom: string | null;
   lineTotal: number;
@@ -223,7 +197,6 @@ export interface UomUnitCost {
   unitCost: number | null;
 }
 
-/** Purchases and WET grouped by supplier over a period (mirrors `semantic.SupplierCogs`). */
 export interface SupplierCogs {
   wetLineCount?: number;
   wetApplicability?: "APPLICABLE" | "NOT_APPLICABLE" | "UNKNOWN";
@@ -236,7 +209,6 @@ export interface SupplierCogs {
   wetAmount: number | null;
 }
 
-/** Line-level inventory enrichment breakdown for the Kitchen screen. */
 export interface InventoryLineBreakdown {
   from: string;
   to: string;
@@ -244,21 +216,19 @@ export interface InventoryLineBreakdown {
   cogsBySupplier: SupplierCogs[];
 }
 
-/** One node of a network graph (mirrors `semantic.NetworkNodeDto`). */
 export interface NetworkNodeDto {
   id: string;
-  /** `source`, `domain`, `metric`, `derived-metric`, `dashboard`, `permission` or `product`. */
+
   kind: string;
   label: string;
   subtitle: string | null;
-  /** `ok`, `warn`, `fail`, `missing`, `info` or `neutral`. */
+
   tone: string;
   size: number;
   group: string | null;
   href: string | null;
 }
 
-/** One undirected edge of a network graph (mirrors `semantic.NetworkEdgeDto`). */
 export interface NetworkEdgeDto {
   source: string;
   target: string;
@@ -266,13 +236,11 @@ export interface NetworkEdgeDto {
   label: string | null;
 }
 
-/** The platform map (`GET /api/platform-map`, mirrors `semantic.NetworkGraphDto`). */
 export interface NetworkGraphDto {
   nodes: NetworkNodeDto[];
   edges: NetworkEdgeDto[];
 }
 
-/** One supplier in the invoice node graph (mirrors `semantic.SupplierGraphNode`). */
 export interface SupplierGraphNode {
   supplierId?: string | null;
   invoicesWithoutLines?: number;
@@ -282,7 +250,6 @@ export interface SupplierGraphNode {
   totalSpend: number | null;
 }
 
-/** One invoice header in the invoice node graph (mirrors `semantic.InvoiceGraphNode`). */
 export interface InvoiceGraphNode {
   invoiceId?: string | null;
   amountExTax?: number | null;
@@ -293,7 +260,6 @@ export interface InvoiceGraphNode {
   pdfFilename: string | null;
 }
 
-/** One invoice line in the invoice node graph (mirrors `semantic.LineGraphNode`). */
 export interface LineGraphNode {
   productNameKey: string;
   stockCode: string | null;
@@ -301,18 +267,13 @@ export interface LineGraphNode {
   unitCost: number | null;
   lineTotal: number;
   uom: string | null;
-  /** PDF-parsed tax treatment; absent/null when the PDF didn't print it. */
+
   lineTotalIncTax?: number | null;
   lineGstAmount?: number | null;
   lineTaxRate?: number | null;
   incGst?: boolean | null;
 }
 
-/**
- * One current invoice header for the browse list (mirrors the backend
- * `InvoiceReportingService.InvoiceSummary`). `invoiceDate` is an ISO date string; the other
- * nullable fields stay `| null` and are never defaulted.
- */
 export interface InvoiceSummary {
   invoiceId?: string | null;
   supplierId?: string | null;
@@ -326,7 +287,6 @@ export interface InvoiceSummary {
   hasPdf: boolean;
 }
 
-/** One invoice header plus its line graph nodes (mirrors the backend `InvoiceDetail`). */
 export interface InvoiceDocument { documentId: string; filename: string | null; linkedAt: string; }
 
 export interface InvoiceDetail extends InvoiceSummary {
@@ -335,33 +295,27 @@ export interface InvoiceDetail extends InvoiceSummary {
   lineSubtotal?: number | null;
   headerDifference?: number | null;
   notices?: string[];
-  /** The invoice's ex-tax goods total, against which line totals are reconciled. */
+
   amountExTax: number | null;
   gstAmount: number | null;
   freightAmount: number | null;
   lines: LineGraphNode[];
 }
 
-/** Browse-list filters; an absent field means "any". */
 export interface InvoiceFilter {
   supplier?: string;
   from?: string;
   to?: string;
 }
 
-/**
- * The latest trading date's resolved total, or nulls when there is no data yet or the latest
- * date is still unresolved. `total: null` with a non-null `date` means "needs a decision".
- */
 export interface LatestSales {
   date: string | null;
   total: number | null;
   authoritativeSource: string | null;
 }
 
-/** Per-dish costing: CTB recipe cost vs Lightspeed price/cost (mirrors backend `RecipeCosting`). */
 export interface RecipeCosting {
-  /** Explicit CTB folder identity; unavailable for legacy-only observations. */
+
   folderId?: number | null;
   capturedAt?: string | null;
   costSource?: string;
@@ -377,20 +331,15 @@ export interface RecipeCosting {
   menuPrice: number | null;
   margin: number | null;
   gpPercent: number | null;
-  /** "ON_MENU" | "OFF_MENU" | "UNKNOWN" — the recipe's current menu status. */
+
   menuState: string;
-  /** "CURRENT" | "HISTORICAL" | "NONE" — where the effective menu price came from. */
+
   priceSource: string;
   lastSoldPrice: number | null;
   lastSoldCost: number | null;
   lastSoldDate: string | null;
 }
 
-/**
- * One recipe's resolved ingredient line (mirrors backend `RecipeIngredient`). `lineRecipeName` is
- * the recipe the line belongs to (the parent for main lines, a sub-recipe for sub-recipe lines).
- * Quantity and cost are null when CTB sent nothing parseable — never a fabricated zero.
- */
 export interface RecipeIngredient {
   parentRecipeId: number;
   lineRecipeId: number | null;
@@ -411,7 +360,6 @@ export interface RecipeIngredient {
   isBrokenLink: boolean | null;
 }
 
-/** One curated category in the taxonomy (mirrors backend `CategoryNode`). `groupName` is null for flat (top-level) categories. */
 export interface CategoryNode {
   description?: string | null;
   id: string;
@@ -420,11 +368,6 @@ export interface CategoryNode {
   productCount: number;
 }
 
-/**
- * One node of the agglomerative dendrogram for a classification run (mirrors backend
- * `DendrogramNode`). Leaves are products (`productNameKey` set); internal nodes are merges
- * (`productNameKey` null) with a `mergeHeight` and a `size` of leaves beneath them.
- */
 export interface DendrogramNode {
   id: string;
   parentId: string | null;
@@ -434,10 +377,6 @@ export interface DendrogramNode {
   size: number;
 }
 
-/**
- * One product's position in the 2-D embedding projection of the latest run (mirrors backend
- * `ProductPoint`). `categoryId` and `confidence` are null while the product is unassigned.
- */
 export interface ProductPoint {
   productNameKey: string;
   x: number;
@@ -446,10 +385,6 @@ export interface ProductPoint {
   confidence: number | null;
 }
 
-/**
- * A product→category assignment as surfaced to the UI (mirrors backend `AssignmentView`).
- * `categoryId`/`categoryName`/`groupName`/`confidence`/`source` are null when unassigned.
- */
 export interface AssignmentRow {
   productNameKey: string;
   categoryId: string | null;
@@ -460,7 +395,6 @@ export interface AssignmentRow {
   status: string;
 }
 
-/** Body for `POST /api/products/categories/categories` (mirrors the controller's `CreateCategoryRequest`). */
 export interface CreateCategoryInput {
   name: string;
   groupName?: string | null;
@@ -468,24 +402,16 @@ export interface CreateCategoryInput {
   description?: string | null;
 }
 
-/** Body for `PATCH /api/products/categories/categories/{id}`. A field left null is left unchanged. */
 export interface UpdateCategoryInput {
   description?: string | null;
   name?: string | null;
   groupName?: string | null;
 }
 
-/** What a classification run does (mirrors the backend `ClassificationRunKind`). */
 export type ClassificationRunKind = "CLUSTER" | "ASSIGN" | "FULL";
 
-/** Lifecycle of a persisted classification run (mirrors `ClassificationRunStatus`). */
 export type ClassificationRunStatus = "RUNNING" | "SUCCEEDED" | "FAILED" | "PARTIAL";
 
-/**
- * The public shape of a classification run (mirrors `semantic.ClassificationRunView`). `kind` and
- * `status` are the enum names; `productCount`/`finishedAt` are null while a run is in flight and
- * `errorMessage` is null unless it failed or partially completed.
- */
 export interface ClassificationPreview {
   runId: string;
   contextSnapshot: string | null;
@@ -498,17 +424,13 @@ export interface ClassificationRun {
   kind: ClassificationRunKind;
   status: ClassificationRunStatus;
   productCount: number | null;
-  /** ISO-8601 instant. */
+
   startedAt: string;
-  /** ISO-8601 instant; null while running. */
+
   finishedAt: string | null;
   errorMessage: string | null;
 }
 
-/**
- * One taxonomy suggestion awaiting review (mirrors `semantic.CategorySuggestionView`). `runId` is
- * null for staff-added suggestions; `groupName`/`hint` are null when absent.
- */
 export interface CategorySuggestion {
   id: string;
   runId: string | null;
@@ -518,7 +440,6 @@ export interface CategorySuggestion {
   hint: string | null;
 }
 
-/** One invoice-ingestion anomaly, read-only (mirrors the backend `InvoiceIngestFlagView`). */
 export interface InvoiceIngestFlag {
   flagType: string;
   invoiceNumber: string | null;
@@ -535,7 +456,6 @@ export interface DashboardSummary {
   overrideUsage: { count: number; period: string } | null;
 }
 
-/** The dashboard's whole initial render, fetched in one request. */
 export interface DashboardBootstrap {
   summary: DashboardSummary;
   latestSales: LatestSales;
@@ -546,21 +466,18 @@ export interface DashboardBootstrap {
   foodCost: FoodCost;
 }
 
-/** Today's resolved reservation figures. Each is null when there is no data yet. */
 export interface CoversToday {
   covers: number | null;
   bookings: number | null;
   noShows: number | null;
 }
 
-/** Food-cost over the trailing window. `foodCostPercent` is a ratio (e.g. 0.3125). */
 export interface FoodCost {
   foodCostPercent: number | null;
   purchases: number | null;
   wastage: number | null;
 }
 
-/** A top-selling product over a recent window. `quantitySold`/`amount` are null when unresolved. */
 export interface TopSeller {
   name: string;
   quantitySold: number | string | null;
@@ -568,7 +485,6 @@ export interface TopSeller {
   hasConflict: boolean;
 }
 
-/** One day of resolved daily sales for the dashboard trend. */
 export interface MetricCoverage {
   from: string;
   to: string;
@@ -616,7 +532,7 @@ export interface ProductOverrideInput {
 }
 
 export interface SaveResolutionRuleInput {
-  id?: string; // present when editing an existing rule
+  id?: string;
   entityType: string;
   fieldKey: string;
   strategy: RuleStrategy;
@@ -632,7 +548,7 @@ export interface RecomputeStatus {
 }
 
 export interface RuleAuditEntry {
-  ruleId: string | null; // null => the rule was deleted
+  ruleId: string | null;
   entityType: string;
   fieldKey: string;
   change: "created" | "updated" | "deleted";
@@ -640,15 +556,13 @@ export interface RuleAuditEntry {
   by: string;
 }
 
-/** The combined reconciliation audit change kinds (rule + override). */
 export type ReconciliationAuditChange =
-  | "created" // rule
-  | "updated" // rule
-  | "deleted" // rule
-  | "set" // override (authoritative source chosen)
-  | "removed"; // override (superseded / no longer authoritative)
+  | "created"
+  | "updated"
+  | "deleted"
+  | "set"
+  | "removed";
 
-/** One entry in the combined rule + override audit history (mirrors the backend `AuditEntry`). */
 export interface ReconciliationAuditEntry {
   kind: "rule" | "override";
   change: ReconciliationAuditChange;
@@ -660,7 +574,6 @@ export interface ReconciliationAuditEntry {
   at: string;
 }
 
-/** The bounded semantic query behind a persisted widget. */
 export interface MetricQuery {
   metric: string;
   range: { from: string; to: string; calendar: "TRADING" | "CALENDAR" };
@@ -669,23 +582,19 @@ export interface MetricQuery {
   comparison: string | null;
 }
 
-/** A generic metric-query result (mirrors the backend sealed `MetricResult`). */
 export type MetricResult = TimeSeriesMetricResult | RankedListMetricResult;
 
-/** One bucket's value in a metric series; `status` explains a null value. */
 export interface MetricSeriesPoint {
   bucketStart: string;
   value: number | string | null;
   status: MissingDataStatus | null;
 }
 
-/** One series of points; `dimensionValue` is null for an ungrouped series. */
 export interface MetricSeries {
   dimensionValue: string | null;
   points: MetricSeriesPoint[];
 }
 
-/** One row in a ranked-list result (used by `product.top_sellers`). */
 export interface MetricRankedItem {
   label: string;
   primary: number | string;
@@ -693,7 +602,6 @@ export interface MetricRankedItem {
   hasConflict: boolean;
 }
 
-/** Provenance for a metric result (mirrors the backend `MetricProvenance` record). */
 export interface MetricResultProvenance {
   metric: string;
   definitionVersion: string;
@@ -707,7 +615,6 @@ export interface MetricResultProvenance {
   trust: TrustSummary | null;
 }
 
-/** A time-series (or multi-series) metric result. */
 export interface TimeSeriesMetricResult {
   metric: string;
   series: MetricSeries[];
@@ -715,7 +622,6 @@ export interface TimeSeriesMetricResult {
   provenance: MetricResultProvenance;
 }
 
-/** A ranked-list metric result. */
 export interface RankedListMetricResult {
   metric: string;
   items: MetricRankedItem[];
@@ -723,25 +629,22 @@ export interface RankedListMetricResult {
   provenance: MetricResultProvenance;
 }
 
-/** A widget's grid span: width in 12-column units, height in row units. */
 export interface WidgetLayout {
   w: number;
   h: number;
 }
 
-/** One persisted widget: a bounded set of semantic queries plus a render type and a grid span. */
 export interface SavedWidget {
-  /** Plain text for heading and explanatory text blocks; never HTML. */
+
   content?: string | null;
   id: string;
   renderType: string;
   queries: MetricQuery[];
   layout: WidgetLayout;
-  /** Set (with renderType "query") for an embedded saved relational query; null for metric widgets. */
+
   savedQueryId?: string | null;
 }
 
-/** Dashboard-level reusable filters merged into each widget's query at render. */
 export interface DashboardFilters {
   dateRange: { from: string; to: string; calendar: "TRADING" | "CALENDAR" } | null;
   comparison: string | null;
@@ -750,11 +653,6 @@ export interface DashboardFilters {
 
 export type Visibility = "PRIVATE" | "SHARED" | "ORG_WIDE";
 
-/**
- * A dashboard's list entry. `description`/`createdBy`/`pinned`/`visibility` are optional
- * because the live `GET /api/dashboards` summary predates the richer card contract and may
- * not return them yet; the library card renders gracefully when they are absent.
- */
 export interface SavedDashboardSummary {
   id: string;
   title: string;
@@ -790,17 +688,15 @@ export interface SaveDashboardInput {
   widgets: SavedWidget[];
 }
 
-/** One widget's render outcome: a resolved spec, or the metric that denied it. */
 export interface RenderedWidget {
   widgetId: string;
   widget: import("@/components/widgets/types").WidgetSpec | null;
   deniedResource: string | null;
   notices?: string[];
-  /** Trust + freshness summary for the widget's metric; null when denied or unresolved. */
+
   trust: TrustSummary | null;
 }
 
-/** A named starting-point dashboard built from catalogue metrics. */
 export interface DashboardTemplate {
   id: string;
   name: string;
@@ -808,37 +704,32 @@ export interface DashboardTemplate {
   widgets: SavedWidget[];
 }
 
-/** One revision of a saved dashboard. */
 export interface DashboardRevisionSummary {
   revision: number;
   createdBy: string;
   createdAt: string;
 }
 
-/** A department × seniority role grant for a SHARED dashboard. */
 export interface DashboardSharingRole {
   department: { value: string };
   seniority: { value: string };
 }
 
-/** Visibility plus the role list that can open a SHARED dashboard. */
 export interface DashboardSharing {
   visibility: Visibility;
   roles: DashboardSharingRole[];
 }
 
-/** A compact row for the Ask Goldy's conversation list (mirrors `ConversationService.ThreadSummary`). */
 export interface ConversationThreadSummary {
   provider?: string | null;
   model?: string | null;
   id: string;
   title: string;
   updatedAt: string;
-  /** The tail of the last message, truncated by the backend. Empty string when there is none. */
+
   lastPreview: string;
 }
 
-/** One persisted message in a thread (mirrors the `ConversationMessage` entity's JSON). */
 export interface ConversationMessage {
   provider?: string | null;
   model?: string | null;
@@ -850,14 +741,12 @@ export interface ConversationMessage {
   createdAt: string;
 }
 
-/** A thread and its full message history, for the owning user (mirrors `ThreadView`). */
 export interface ConversationThreadView {
   id: string;
   title: string;
   messages: ConversationMessage[];
 }
 
-/** One current payment tender, for the Payments list endpoint (mirrors `semantic.PaymentRow`). */
 export interface PaymentRow {
   tradingDate: string;
   saleNumber: string;
@@ -881,7 +770,6 @@ export interface PaymentRow {
   customerName: string | null;
 }
 
-/** One current deleted order, for the Deleted-sales list endpoint (mirrors `semantic.DeletedSaleRow`). */
 export interface DeletedSaleRow {
   tradingDate: string;
   saleNumber: string;
@@ -900,7 +788,6 @@ export interface DeletedSaleRow {
   customerName: string | null;
 }
 
-/** One current sale line item, for the Sale-items list endpoint (mirrors `semantic.SaleItemRow`). */
 export interface SaleAdjustment {
   finalExTax: number | string | null;
   grossIncTax: number | string | null;
@@ -938,14 +825,14 @@ export interface SaleCosting {
 }
 
 export interface SaleItemRow {
-  /** Source-local sale-close bucket, with ten-minute precision. */
+
   saleClosedTenMinuteTime?: string | null;
   adjustment?: SaleAdjustment | null;
   tradingDate: string;
   saleNumber: string | null;
   siteNumber?: number | null;
   receiptAssociation?: string;
-  /** The Lightspeed receipt-line id (the backend's `source_record_ref`). */
+
   receiptLineId: string;
   itemName: string | null;
   productNumber: string | null;
@@ -963,7 +850,6 @@ export interface SaleItemRow {
   tableNumber: string | null;
 }
 
-/** One date/payment-type's resolved payment mix (mirrors `semantic.PaymentMix`). */
 export interface PaymentMix {
   tradingDate: string;
   paymentTypeName: string;
@@ -973,7 +859,6 @@ export interface PaymentMix {
   hasConflict: boolean;
 }
 
-/** One date's resolved deleted-sale totals (mirrors `semantic.DeletedSaleDay`). */
 export interface DeletedSaleDay {
   tradingDate: string;
   count: number;
@@ -982,7 +867,6 @@ export interface DeletedSaleDay {
   hasConflict: boolean;
 }
 
-/** One date/category's resolved sale-item mix (mirrors `semantic.SaleItemMix`). */
 export interface SaleItemMix {
   tradingDate: string;
   categoryName: string;
@@ -991,7 +875,6 @@ export interface SaleItemMix {
   hasConflict: boolean;
 }
 
-/** Optional filter for the Payments list (from/to are inclusive ISO dates). */
 export interface PaymentFilter {
   from?: string;
   to?: string;
@@ -999,14 +882,12 @@ export interface PaymentFilter {
   saleNumber?: string;
 }
 
-/** Optional filter for the Deleted-sales list (from/to are inclusive ISO dates). */
 export interface DeletedSaleFilter {
   from?: string;
   to?: string;
   saleNumber?: string;
 }
 
-/** Optional filter for the Sale-items list (from/to are inclusive ISO dates). */
 export interface SaleItemFilter {
   from?: string;
   to?: string;
@@ -1014,17 +895,14 @@ export interface SaleItemFilter {
   saleNumber?: string;
 }
 
-/** Optional filter for the Daily-sales list (from/to are inclusive ISO dates). */
 export interface SalesFilter {
   source?: string;
   from?: string;
   to?: string;
 }
 
-/** Lifecycle of a TimesFM forecast run (mirrors the backend `ForecastRunStatus`). */
 export type ForecastRunStatus = "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED";
 
-/** One forecastable metric's catalogue metadata (mirrors `application.ForecastMetricDto`). */
 export interface ForecastMetric {
   metric: string;
   name: string;
@@ -1033,32 +911,25 @@ export interface ForecastMetric {
   requiredPermission: string;
 }
 
-/** One forecasted day: the median plus the p10/p90 deciles (mirrors `ForecastSeriesPointDto`). */
 export interface ForecastSeriesPoint {
-  /** Forecast date, YYYY-MM-DD. */
+
   date: string;
-  /** A decile is `null` when the model had no estimate for it (NaN serialised as JSON null). */
+
   median: number | null;
   p10: number | null;
   p90: number | null;
 }
 
-/**
- * One enriched forecast day: the quantiles plus the food/bev split, the seasonal-naive baseline,
- * the booked covers on the book, and the external driver flags known at forecast time. Every field
- * beyond `date` is nullable — a missing decile or a driver whose source was unavailable degrades to
- * `null`, never a failed point (mirrors the enriched `ForecastSeriesPointDto`).
- */
 export interface ForecastDayRow extends ForecastSeriesPoint {
-  /** Net revenue attributable to food. */
+
   food: number | null;
-  /** Net revenue attributable to beverage. */
+
   bev: number | null;
-  /** The seasonal-naive baseline (mean of the last four same-weekdays). */
+
   baseline: number | null;
-  /** Estimated final covers after maturity adjustment or weekday fallback. */
+
   bookedCovers: number | null;
-  /** Unadjusted reservation snapshot; null for historical runs without this field. */
+
   observedBookedCovers: number | null;
   publicHoliday: boolean | null;
   publicHolidayEve: boolean | null;
@@ -1071,11 +942,6 @@ export interface ForecastDayRow extends ForecastSeriesPoint {
   serviceRainMm: number | null;
 }
 
-/**
- * Holdout/CV accuracy for one model: mean-absolute-error, RMSE, MAPE, and the sample size. Every
- * member is nullable: the backend `ForecastDiagnosticsDto` wraps each in `BigDecimal`/`Integer` and
- * a metric block is `null` when that model could not be trained.
- */
 export interface ForecastAccuracyMetric {
   mae: number | null;
   rmse: number | null;
@@ -1083,20 +949,15 @@ export interface ForecastAccuracyMetric {
   n: number | null;
 }
 
-/** One feature's gain-based importance in the net model. Both members are nullable on the wire. */
 export interface ForecastImportanceRow {
   feature: string | null;
   importance: number | null;
 }
 
-/**
- * One backtest day: actual vs predicted net, the error, and the food/bev split. Every member is
- * nullable — a missing split or a missing baseline degrades to `null`, never a fabricated zero.
- */
 export interface BacktestRow {
-  /** YYYY-MM-DD. */
+
   date: string | null;
-  /** Weekday name, e.g. "Monday". */
+
   day: string | null;
   actualNet: number | null;
   predictedNet: number | null;
@@ -1109,7 +970,6 @@ export interface BacktestRow {
   baselineNet: number | null;
 }
 
-/** One weekday's aggregated backtest error. Every member is nullable on the wire. */
 export interface WeekdayErrorRow {
   day: string | null;
   n: number | null;
@@ -1119,7 +979,6 @@ export interface WeekdayErrorRow {
   meanPredicted: number | null;
 }
 
-/** The walk-forward backtest: per-day rows, weekday error summary, residuals, and worst days. */
 export interface ForecastBacktest {
   rows: BacktestRow[] | null;
   byWeekday: WeekdayErrorRow[] | null;
@@ -1128,12 +987,6 @@ export interface ForecastBacktest {
   worstDays: BacktestRow[] | null;
 }
 
-/**
- * The parsed diagnostic payload of a succeeded forecast run (mirrors `ForecastDiagnosticsDto`).
- * The backend DTO is explicit that every field beyond `modelVersion` is nullable (nullable
- * wrappers throughout), so `live.ts`'s unvalidated JSON pass-through may hand `null` for any of
- * them — consumers must null-check. `modelVersion` is the only non-null field.
- */
 export interface ForecastDiagnostics {
   modelVersion: string;
   diagnosticModel: string | null;
@@ -1154,21 +1007,17 @@ export interface ForecastDiagnostics {
   backtest: ForecastBacktest | null;
 }
 
-/**
- * The public shape of a forecast run (mirrors `application.ForecastRunDto`). `series` and
- * `diagnostics` are populated only once the run has `SUCCEEDED`; until then they are `null`.
- */
 export interface ForecastRun {
   id: string;
   status: ForecastRunStatus;
   targetMetric: string;
   covariates: string[];
-  /** YYYY-MM-DD. */
+
   historyFrom: string;
-  /** YYYY-MM-DD. */
+
   historyTo: string;
   horizonDays: number;
-  /** ISO-8601 instant. */
+
   createdAt: string;
   series: ForecastDayRow[] | null;
   errorMessage: string | null;
@@ -1177,24 +1026,21 @@ export interface ForecastRun {
   notices?: string[];
 }
 
-/** Body for `POST /api/forecasting/runs` (mirrors `application.CreateForecastRequest`). */
 export interface CreateForecastInput {
   target: string;
   covariates: string[];
-  /** YYYY-MM-DD. */
+
   historyFrom: string;
   horizonDays: number;
 }
 
-/** One forecast date compared against its resolved actual (mirrors `ForecastComparisonPointDto`). */
 export interface ForecastComparisonPoint {
-  /** YYYY-MM-DD. */
+
   date: string;
   predictedMedian: number;
   actual: number | null;
 }
 
-/** Forecast-versus-actual for a succeeded run (mirrors `application.ForecastComparisonDto`). */
 export interface ForecastComparison {
   runId: string;
   mape: number | null;
@@ -1202,7 +1048,6 @@ export interface ForecastComparison {
   points: ForecastComparisonPoint[];
 }
 
-/** Headline review metrics over a range (mirrors `semantic.ReviewOverview`). */
 export interface ReviewOverview {
   total: number;
   averageRating: number;
@@ -1212,7 +1057,6 @@ export interface ReviewOverview {
   wouldRecommendPct: number;
 }
 
-/** One weekly sentiment bucket; `periodStart` is the inclusive start of the week (ISO date). */
 export interface SentimentBucket {
   periodStart: string;
   positive: number;
@@ -1220,14 +1064,12 @@ export interface SentimentBucket {
   negative: number;
 }
 
-/** One weekly bucket of average rating and % who would recommend (mirrors `semantic.RatingTrendBucket`). */
 export interface RatingTrendBucket {
   periodStart: string;
   avgRating: number | null;
   recommendPercent: number | null;
 }
 
-/** Mentions and sentiment totals for one review aspect (mirrors `semantic.AspectSentimentSummary`). */
 export interface AspectSentimentSummary {
   aspect: string;
   mentions: number;
@@ -1236,14 +1078,12 @@ export interface AspectSentimentSummary {
   negative: number;
 }
 
-/** Counts for one star rating (1..5), actual and predicted (mirrors `semantic.RatingBucket`). */
 export interface RatingBucket {
   stars: number;
   given: number;
   predicted: number;
 }
 
-/** Aggregated review figures for one source system (mirrors `semantic.SourceSummary`). */
 export interface SourceSummary {
   source: string;
   total: number;
@@ -1252,22 +1092,12 @@ export interface SourceSummary {
   negative: number;
 }
 
-/**
- * Per-aspect sentiment in a review read view (mirrors `semantic.AspectSentimentView`).
- * `label` is the sentiment label ("POSITIVE" | "NEUTRAL" | "NEGATIVE").
- */
 export interface AspectSentimentView {
   aspect: string;
   label: string;
   confidence: number;
 }
 
-/**
- * One resolved review as read by the analytics page (mirrors `semantic.ReviewView`). Nullable
- * fields: `overallRating`, the sub-ratings (`foodRating`, `serviceRating`, `ambienceRating`,
- * `valueRating`), `sentiment`, `predictedRating`, `comment`, `guestName`. `reviewedAt` is an
- * ISO-8601 instant; `sentiment` is "POSITIVE" | "NEUTRAL" | "NEGATIVE" | null.
- */
 export interface ReviewView {
   reviewId: string;
   source: string;
@@ -1285,10 +1115,6 @@ export interface ReviewView {
   aspects: AspectSentimentView[];
 }
 
-/**
- * Optional filter for the review list (mirrors `semantic.ReviewFilter`); a null/absent field means
- * "no filter". `query` maps to the endpoint's `q` param (free text over comment + guest name).
- */
 export interface ReviewFilter {
   from?: string | null;
   to?: string | null;
@@ -1299,7 +1125,6 @@ export interface ReviewFilter {
   query?: string | null;
 }
 
-/** The data contract the screens depend on. `demoApi` and `liveApi` both implement it. */
 export interface ReceiptImportScope {
   siteNumber: number;
   siteName: string;
@@ -1380,16 +1205,16 @@ export interface Api extends WorkspaceApi {
   listConnectorStatuses(options?: { signal?: AbortSignal }): Promise<ConnectorStatus[]>;
   runConnector(source: string): Promise<ConnectorStatus>;
   retryInvoiceFiles(): Promise<void>;
-  /** Uploads a CSV drop for one connector (the OpenTable GuestCenter datasets). */
+
   uploadConnectorCsv(connectorName: string, file: File): Promise<void>;
-  /** Fails with NOT_CONFIGURED when the assisted sync isn't enabled on this deployment. */
+
   getOpenTableSession(options?: { signal?: AbortSignal }): Promise<OpenTableSessionState>;
   startOpenTableSession(mode: OpenTableSyncMode): Promise<OpenTableSessionState>;
-  /** Relays one input event; events arriving after sign-in completes are dropped silently. */
+
   sendOpenTableInput(input: OpenTableInput): Promise<void>;
-  /** Stops the live view; `signOut` also clears the OpenTable login from the VM browser. */
+
   endOpenTableSession(signOut: boolean): Promise<void>;
-  /** Subscribes to state and frames; returns an unsubscribe function. */
+
   watchOpenTableSession(handlers: OpenTableSessionHandlers): () => void;
   saveOverride(input: SaveOverrideInput): Promise<OverrideResult>;
   saveProductOverride(input: ProductOverrideInput): Promise<OverrideResult>;
@@ -1422,7 +1247,7 @@ export interface Api extends WorkspaceApi {
   getInvoiceById(invoiceId: string, options?: { signal?: AbortSignal }): Promise<InvoiceDetail>;
   getInvoiceDocuments(invoiceId: string, options?: { signal?: AbortSignal }): Promise<InvoiceDocument[]>;
   listInvoiceFlags(options?: { signal?: AbortSignal }): Promise<InvoiceIngestFlag[]>;
-  /** Sources → domains → metrics → dashboards; requires `connectors` READ. */
+
   getPlatformMap(options?: { signal?: AbortSignal }): Promise<NetworkGraphDto>;
   getLabourSummary(from: string, to: string, options?: { signal?: AbortSignal }): Promise<LabourSummary>;
   listDailyCovers(from: string, to: string, options?: { signal?: AbortSignal }): Promise<DailyCovers[]>;
@@ -1430,7 +1255,7 @@ export interface Api extends WorkspaceApi {
   getProductRankings(selection: ProductRankingSelection, options?: { signal?: AbortSignal; export?: boolean }): Promise<SourceProductRanking>;
   getTopSellers(from?: string, to?: string, limit?: number, options?: { signal?: AbortSignal }): Promise<TopSellersResult>;
   getSalesTrend(from?: string, to?: string, options?: { signal?: AbortSignal }): Promise<SalesTrendResult>;
-  /** Runs a bounded catalogue query and returns the raw metric result (time-series or ranked list). */
+
   queryMetrics(query: MetricQuery, options?: { signal?: AbortSignal }): Promise<MetricResult>;
   listDashboards(options?: { signal?: AbortSignal }): Promise<SavedDashboardSummary[]>;
   getDashboard(id: string, options?: { signal?: AbortSignal }): Promise<DashboardDocument>;
@@ -1481,18 +1306,18 @@ export interface Api extends WorkspaceApi {
   getCategoryTaxonomy(options?: { signal?: AbortSignal }): Promise<CategoryNode[]>;
   getCategoryDendrogram(options?: { signal?: AbortSignal }): Promise<DendrogramNode[]>;
   getCategoryEmbeddingSpace(options?: { signal?: AbortSignal }): Promise<ProductPoint[]>;
-  /** Omit `status` (or pass null/undefined) for all assignments; never pass an empty string. */
+
   getCategoryAssignments(status?: string, options?: { signal?: AbortSignal }): Promise<AssignmentRow[]>;
   createCategory(input: CreateCategoryInput): Promise<CategoryNode>;
-  /** Renames and/or regroups a category; a null field is left unchanged. */
+
   renameCategory(id: string, input: UpdateCategoryInput): Promise<void>;
-  /** Deletes a category; its products return to UNASSIGNED. */
+
   deleteCategory(id: string): Promise<void>;
   moveProduct(productNameKey: string, categoryId: string): Promise<void>;
   clearProductOverride(productNameKey: string): Promise<void>;
-  /** Submits an asynchronous categorisation run; accepted (202) immediately. */
+
   runClassification(kind: ClassificationRunKind): Promise<void>;
-  /** Recent classification runs, newest first. */
+
   listClassificationRuns(options?: { signal?: AbortSignal }): Promise<ClassificationRun[]>;
   getClassificationPreview(id: string): Promise<ClassificationPreview>;
   getReviewOverview(from: string, to: string, options?: { signal?: AbortSignal }): Promise<ReviewOverview>;
@@ -1503,13 +1328,12 @@ export interface Api extends WorkspaceApi {
   getReviewSources(from: string, to: string, options?: { signal?: AbortSignal }): Promise<SourceSummary[]>;
   getReviews(filter: ReviewFilter, options?: { signal?: AbortSignal }): Promise<ReviewView[]>;
 
-  /** The datasets the relational query backend exposes (authorized; unauthorized ones are hidden). */
   listQueryDatasets(options?: { signal?: AbortSignal }): Promise<QueryDataset[]>;
-  /** A dataset's fields (denied explicitly when the role cannot read the dataset). */
+
   listQueryFields(dataset: string, options?: { signal?: AbortSignal }): Promise<QueryField[]>;
-  /** The relationships the role may join. */
+
   listQueryRelationships(options?: { signal?: AbortSignal }): Promise<QueryRelationship[]>;
-  /** Runs a validated, parameterised query plan and returns typed rows + schema metadata. */
+
   runQuery(plan: QueryPlan): Promise<QueryResult>;
   listSavedQueries(options?: { signal?: AbortSignal }): Promise<SavedQuerySummary[]>;
   getSavedQuery(id: string, options?: { signal?: AbortSignal }): Promise<SavedQueryDetail>;
@@ -1518,19 +1342,18 @@ export interface Api extends WorkspaceApi {
   deleteSavedQuery(id: string): Promise<void>;
   listSavedQueryRevisions(id: string, options?: { signal?: AbortSignal }): Promise<SavedQueryRevision[]>;
   restoreSavedQuery(id: string, revision: number): Promise<SavedQueryDetail>;
-  /** Re-validates and re-authorizes a saved query, then runs it read-only. */
+
   runSavedQuery(id: string): Promise<QueryResult>;
 
-  /** The pending taxonomy draft, in display order. */
   getCategorySuggestions(options?: { signal?: AbortSignal }): Promise<CategorySuggestion[]>;
   addCategorySuggestion(input: { name: string; groupName?: string | null }): Promise<CategorySuggestion>;
-  /** Renames and/or regroups a suggestion; a null field is left unchanged. */
+
   updateCategorySuggestion(
     id: string,
     input: { name?: string | null; groupName?: string | null },
   ): Promise<void>;
   deleteCategorySuggestion(id: string): Promise<void>;
-  /** Applies the draft: promotes its suggestions to confirmed categories and clears it. */
+
   applyCategorySuggestions(): Promise<CategoryNode[]>;
 
   listUsers(options?: { signal?: AbortSignal }): Promise<ManagedUser[]>;
@@ -1580,7 +1403,6 @@ export interface WeeklyReport {
   weeks: WeeklyReportWeek[];
 }
 
-/** An owner account as the user-management screen sees it. `self` is the caller's own row. */
 export interface ManagedUser {
   id: string;
   email: string;
@@ -1601,7 +1423,6 @@ export interface UpdateUserInput {
   active?: boolean;
 }
 
-/** How a resolved value earned the operator's trust, strongest to weakest (backend `TrustState`). */
 export type TrustState =
   | "VERIFIED"
   | "RESOLVED_BY_RULE"
@@ -1611,10 +1432,8 @@ export type TrustState =
   | "INCOMPLETE"
   | "NOT_RECEIVED";
 
-/** Freshness of the source data relative to its ingestion cadence (backend `FreshnessState`). */
 export type FreshnessState = "FRESH" | "STALE" | "SOURCE_FAILURE" | "UNKNOWN";
 
-/** Why a period carries no value, in venue-friendly language (backend `MissingDataStatus`). */
 export type MissingDataStatus =
   | "ZERO"
   | "UNKNOWN"
@@ -1623,10 +1442,6 @@ export type MissingDataStatus =
   | "NOT_APPLICABLE"
   | "NOT_PERMITTED";
 
-/**
- * Trust and freshness summary for a metric over a range (mirrors the backend `TrustSummary` record).
- * `threshold` is the backend `Duration`, serialized as an ISO 8601 duration (for example, `PT48H`).
- */
 export interface TrustSummary {
   state: TrustState;
   freshness: FreshnessState;
@@ -1636,18 +1451,12 @@ export interface TrustSummary {
   threshold: string | null;
 }
 
-/**
- * A value contributed by one source system (mirrors the backend `semantic.SourceValue`). Named
- * `ProvenanceSourceValue` because the reconciliation `SourceValue` above already occupies the
- * unqualified name with a different shape.
- */
 export interface ProvenanceSourceValue {
   sourceSystem: string;
   value: number | null;
   recordedAt: string | null;
 }
 
-/** Why and how a resolved value was chosen (mirrors the backend `ResolutionDetail`). */
 export interface ResolutionDetail {
   kind: string | null;
   source: string | null;
@@ -1656,7 +1465,6 @@ export interface ResolutionDetail {
   at: string | null;
 }
 
-/** Full provenance for one resolved metric value on one date (mirrors the backend `Provenance`). */
 export interface Provenance {
   metric: string;
   date: string;
@@ -1667,7 +1475,6 @@ export interface Provenance {
   rawRecordIds: string[];
 }
 
-/** Optional filter for the data explorer's raw-record list. */
 export interface RawRecordFilter {
   source?: string;
   fetcher?: string;
@@ -1676,7 +1483,6 @@ export interface RawRecordFilter {
   to?: string;
 }
 
-/** Metadata for one raw ingestion record, without the payload bytes. */
 export interface RawRecordSummary {
   id: string;
   sourceSystem: string;
@@ -1689,7 +1495,6 @@ export interface RawRecordSummary {
   sha256: string;
 }
 
-/** One raw record's metadata plus its payload. */
 export interface RawRecordDetail {
   summary: RawRecordSummary;
   payload: string;
@@ -1697,20 +1502,17 @@ export interface RawRecordDetail {
   sha256: string;
 }
 
-/** A browsable canonical entity type or resolved domain. */
 export interface EntityDescriptor {
   id: string;
   label: string;
   placeholder: boolean;
 }
 
-/** One entity/domain row rendered as an ordered column map. */
 export interface GenericRow {
   id: string;
   columns: Record<string, string>;
 }
 
-/** A paged result for the explorer's list endpoints. */
 export interface DataPage<T> {
   items: T[];
   total: number;
@@ -1718,9 +1520,6 @@ export interface DataPage<T> {
   size: number;
 }
 
-// ---- Relational query backend (Phase 3) ----
-
-/** Native types exposed on dataset fields (mirrors `semantic.query.FieldType`). */
 export type QueryFieldType =
   | "DATE"
   | "DECIMAL"
@@ -1730,13 +1529,10 @@ export type QueryFieldType =
   | "UUID"
   | "INTEGER";
 
-/** Whether a field is a grouping dimension or an aggregatable measure. */
 export type QueryFieldKind = "DIMENSION" | "MEASURE";
 
-/** How a dataset is read. */
 export type QueryReadMode = "RESOLVED" | "CANONICAL_DIRECT";
 
-/** One exposed field of a dataset (mirrors `semantic.query.FieldDescriptor`). */
 export interface QueryField {
   name: string;
   column: string;
@@ -1747,7 +1543,6 @@ export interface QueryField {
   permission: string | null;
 }
 
-/** A registered dataset (mirrors `semantic.query.DatasetDescriptor`). */
 export interface QueryDataset {
   id: string;
   table: string;
@@ -1758,14 +1553,12 @@ export interface QueryDataset {
   fields: QueryField[];
 }
 
-/** Relationship cardinality. */
 export type QueryCardinality =
   | "ONE_TO_ONE"
   | "ONE_TO_MANY"
   | "MANY_TO_ONE"
   | "MANY_TO_MANY";
 
-/** A registered relationship (mirrors `semantic.query.RelationshipDescriptor`). */
 export interface QueryRelationship {
   id: string;
   from: string;
@@ -1776,10 +1569,8 @@ export interface QueryRelationship {
   permission: string;
 }
 
-/** Aggregate functions the query layer supports. */
 export type QueryAggregate = "SUM" | "AVG" | "MIN" | "MAX" | "COUNT" | "COUNT_DISTINCT";
 
-/** Filter comparison operators. */
 export type QueryFilterOp =
   | "EQ"
   | "NE"
@@ -1791,49 +1582,40 @@ export type QueryFilterOp =
   | "IN"
   | "IS_NULL";
 
-/** Time grain a DATE field may be grouped by. */
 export type QueryGrain = "DAY" | "MONTH";
 
-/** Sort direction. */
 export type QuerySortDirection = "ASC" | "DESC";
 
-/** A scalar value or a list of values for a predicate. */
 export type QueryValue = string | number | boolean | null | (string | number | boolean | null)[];
 
-/** One selected expression (mirrors `semantic.query.SelectItem`). */
 export interface QuerySelectItem {
   field: string;
   aggregate?: QueryAggregate | null;
   distinct?: boolean;
 }
 
-/** A group-by item with optional time grain (mirrors `semantic.query.GroupByItem`). */
 export interface QueryGroupByItem {
   field: string;
   grain?: QueryGrain | null;
 }
 
-/** An order-by item (mirrors `semantic.query.OrderByItem`). */
 export interface QueryOrderByItem {
   field: string;
   direction: QuerySortDirection;
 }
 
-/** A leaf filter (mirrors `semantic.query.Predicate`). */
 export interface QueryPredicate {
   field: string;
   op: QueryFilterOp;
   value: QueryValue;
 }
 
-/** A filter tree node: an AND/OR/NOT of children, or a leaf predicate. */
 export interface QueryFilterNode {
   logic?: "AND" | "OR" | "NOT" | null;
   children?: QueryFilterNode[];
   predicate?: QueryPredicate | null;
 }
 
-/** A versioned query plan (mirrors `semantic.query.QueryPlan`). */
 export interface QueryPlan {
   version: number;
   dataset: string;
@@ -1846,14 +1628,12 @@ export interface QueryPlan {
   offset: number;
 }
 
-/** One result column's schema metadata (mirrors `semantic.query.ResultColumn`). */
 export interface QueryResultColumn {
   name: string;
   type: QueryFieldType;
   unit: string | null;
 }
 
-/** A query result (mirrors `semantic.query.QueryResult`). */
 export interface QueryResult {
   notices?: string[];
   columns: QueryResultColumn[];
@@ -1868,9 +1648,6 @@ export interface QueryResult {
   };
 }
 
-// ---- Saved query definitions (Phase 4) ----
-
-/** A saved query's list entry (mirrors `semantic.query.SavedQuerySummary`). */
 export interface SavedQuerySummary {
   id: string;
   title: string;
@@ -1879,25 +1656,21 @@ export interface SavedQuerySummary {
   updatedAt: string;
 }
 
-/** A saved query's full definition (mirrors `semantic.query.SavedQueryDetail`). */
 export interface SavedQueryDetail extends SavedQuerySummary {
   plan: QueryPlan;
 }
 
-/** One revision snapshot (mirrors `semantic.query.SavedQueryRevisionView`). */
 export interface SavedQueryRevision {
   revision: number;
   createdBy: string;
   createdAt: string;
 }
 
-/** Body for creating/updating a saved query (mirrors `semantic.query.SaveQueryRequest`). */
 export interface SaveQueryInput {
   title: string;
   plan: QueryPlan;
 }
 
-/** Dated source observation, not a current balance or comparable valuation. */
 export interface InventoryObservation {
   kind: "COUNT" | "WASTE"; sourceSystem: string; sourceRecordRef: string;
   logicalId: string; date: string; productName: string; stockCode: string | null;
@@ -1910,7 +1683,6 @@ export interface InventoryObservationPage {
   observations: InventoryObservation[]; page: number; size: number; hasMore: boolean; notices: string[];
 }
 
-// Complete CTB recipe observations. Missing source values remain null.
 export interface RecipeHeader {
   recipeId: number;
   name: string | null;
@@ -2046,7 +1818,6 @@ export interface ReportingReviewQueue {
     missingDate: number; knownValue: number | null; unknownValue: number | null};
 }
 
-/** Source populations stay separate, including overlapping dates. */
 export interface ProductRankingSelection {
   source: "LIGHTSPEED" | "CTB"; from: string; to: string; name: string | null;
   order: "REVENUE" | "SIGNED_UNITS"; page: number; limit: number;

@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Resolved reservation metrics for the Reservations screen. Delivery-only. */
 @RestController
 @RequestMapping("/api/reservations")
 public class ReservationController {

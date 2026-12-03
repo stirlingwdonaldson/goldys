@@ -15,8 +15,7 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
         outline: "text-foreground",
-        // Soft status pills (docs/design/ui-direction.md): tinted background,
-        // coloured text. State reads at a glance without a wall of solid colour.
+
         success: "border-transparent bg-status-success-soft text-status-success",
         conflict: "border-transparent bg-status-conflict-soft text-status-conflict",
         missing: "border-transparent bg-status-missing-soft text-status-missing",

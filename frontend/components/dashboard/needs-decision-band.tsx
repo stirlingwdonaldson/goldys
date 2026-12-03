@@ -9,10 +9,6 @@ interface NeedsDecisionBandProps {
   href?: string;
 }
 
-/**
- * The dashboard's one live signal: how many numbers still need a decision.
- * When there is work, it carries the screen's single gold action.
- */
 export function NeedsDecisionBand({ openCount, href = "/reconciliation" }: NeedsDecisionBandProps) {
   const hasConflicts = openCount > 0;
   const Icon = hasConflicts ? Scale : CircleCheck;

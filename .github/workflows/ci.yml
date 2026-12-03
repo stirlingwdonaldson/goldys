@@ -11,9 +11,22 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - run: python3 -m pip install -r ops/agents/requirements.txt
+      - name: Comment ratchet
+        env:
+          COMMENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          if git cat-file -e "$COMMENT_BASE:ops/agents/comment-baseline.json" 2>/dev/null; then
+            python3 ops/agents/comments.py --ratchet-base "$COMMENT_BASE"
+          else
+            python3 ops/agents/comments.py
+          fi
       - run: python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
       - run: python3 ops/agents/check.py
 

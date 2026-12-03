@@ -11,7 +11,6 @@ import java.util.Set;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
-/** Base executor for sale-item metrics, over the resolved sale-item projection. */
 @Component
 public class SaleItemMetricExecutor implements MetricExecutor {
   private final SaleItemMetricsQuery saleItems;

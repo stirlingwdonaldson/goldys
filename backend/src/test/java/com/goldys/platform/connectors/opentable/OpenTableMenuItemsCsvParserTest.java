@@ -32,7 +32,6 @@ class OpenTableMenuItemsCsvParserTest {
     assertThat(tarot.name()).isEqualTo("Tarot Grenache");
     assertThat(tarot.price()).isEqualByComparingTo(new BigDecimal("72.00"));
 
-    // A blank Price column maps to null rather than failing the parse.
     OpenTableMenuItem lager = rows.get(1);
     assertThat(lager.name()).isEqualTo("Goldy's! 'One Off The Wood' Lager");
     assertThat(lager.price()).isNull();

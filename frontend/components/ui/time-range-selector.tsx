@@ -8,7 +8,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { parseIsoDate, toIsoDate } from "@/components/ui/date-picker";
 import { cn } from "@/lib/utils";
 
-/** An inclusive trading-date range as "yyyy-mm-dd" strings. */
 export interface DateRange {
   from: string;
   to: string;
@@ -23,19 +22,16 @@ const PRESETS: { id: Preset; label: string; daysBack: number }[] = [
   { id: "year", label: "Past year", daysBack: 364 },
 ];
 
-/** An inclusive range ending today for the given preset, in local time (no UTC shift). */
 export function presetRange(preset: Preset, now = new Date()): DateRange {
   const from = new Date(now);
   from.setDate(from.getDate() - (PRESETS.find((p) => p.id === preset)?.daysBack ?? 0));
   return { from: toIsoDate(from), to: toIsoDate(now) };
 }
 
-/** Trailing 30-day window ("Past month"), so a screen renders without touching a control. */
 export function defaultRange(now = new Date()): DateRange {
   return presetRange("month", now);
 }
 
-/** The preset whose range equals the value today, or "custom". */
 function matchPreset(value: DateRange): Preset | "custom" {
   for (const p of PRESETS) {
     const r = presetRange(p.id);
@@ -59,11 +55,6 @@ interface TimeRangeSelectorProps {
   className?: string;
 }
 
-/**
- * The shared time-range control: quick presets (Today / Past week / month / year) plus a
- * custom calendar range. Values stay "yyyy-mm-dd" strings, the shape the API and the old
- * `<input type="date">` used, so callers swap it in without changing their state.
- */
 export function TimeRangeSelector({ value, onChange, className }: TimeRangeSelectorProps) {
   const [open, setOpen] = useState(false);
   const active = matchPreset(value);

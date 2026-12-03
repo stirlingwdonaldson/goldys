@@ -9,10 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * An append-only manual override for one date/service-period's resolved covers. A new override
- * supersedes the prior one for the same key; neither is ever mutated or deleted.
- */
 @Entity
 @Table(name = "reservation_override")
 class ReservationOverride {

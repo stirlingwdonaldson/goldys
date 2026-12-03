@@ -26,27 +26,13 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
-/**
- * Email + password session auth. Only the health, webhook, signup and login endpoints are public.
- */
 @Configuration
 public class SecurityConfig {
   private final ObjectMapper objectMapper = new ObjectMapper();
 
-  /**
-   * Token-gated server-to-server ingest endpoints. Every controller under {@code /api/ingest}
-   * performs its own shared-token check (via the {@code X-Webhook-Token} header or the {@code
-   * token} query param) and fails closed when the token is unset, so the whole subtree is public
-   * and CSRF-exempt. This single matcher replaces the earlier hand-copied list, which silently
-   * dropped {@code /api/ingest/lightspeed-zreport}. A webhook added under {@code /api/ingest} is
-   * covered automatically; never rely on session auth anywhere in this subtree (see {@code
-   * IngestWebhookSecurityTest}, which fails if a mapped ingest endpoint is not reachable without a
-   * session).
-   */
   private static final RequestMatcher INGEST_WEBHOOKS =
       AntPathRequestMatcher.antMatcher("/api/ingest/**");
 
-  // Every route checks the private worker token and fails closed when unset or disabled.
   private static final RequestMatcher WORKSPACE_WORKER =
       AntPathRequestMatcher.antMatcher("/api/workspace-worker/**");
 
@@ -83,21 +69,13 @@ public class SecurityConfig {
                     INGEST_WEBHOOKS,
                     WORKSPACE_WORKER,
                     AntPathRequestMatcher.antMatcher("/api/auth/login"),
-                    // Prometheus scrape + load-balancer health checks are unauthenticated.
-                    // See docs/operations/performance.md for the production hardening note.
                     AntPathRequestMatcher.antMatcher("/actuator/health"),
                     AntPathRequestMatcher.antMatcher("/actuator/prometheus"),
-                    // Spring Boot forwards error handling (e.g. a bodyless POST to a
-                    // @RequestBody endpoint) to /error as a separate error-dispatch. That
-                    // dispatch runs through the AuthorizationFilter, so /error must be public
-                    // or the 4xx it is trying to report becomes a 302 redirect to /login.
                     AntPathRequestMatcher.antMatcher("/error"))
                 .permitAll()
                 .anyRequest()
                 .authenticated());
 
-    // The server-to-server webhook and the unauthenticated auth endpoints are CSRF-exempt; browser
-    // sessions keep CSRF via a cookie the frontend reads back into the X-XSRF-TOKEN header.
     http.csrf(
         csrf ->
             csrf.ignoringRequestMatchers(
@@ -131,8 +109,6 @@ public class SecurityConfig {
 
     http.addFilterAfter(new MustChangePasswordFilter(), AuthorizationFilter.class);
 
-    // API clients need a 401 to open their own sign-in page. A form-login redirect points
-    // at the backend origin, which browsers cannot reach through the frontend's private tunnel.
     http.exceptionHandling(
         exceptions ->
             exceptions.defaultAuthenticationEntryPointFor(
@@ -163,12 +139,6 @@ public class SecurityConfig {
                 .logoutSuccessHandler(
                     (request, response, authentication) -> response.setStatus(204)));
 
-    // Keep proxy compression away from SSE: a gzipped stream is buffered, so the browser never
-    // receives the events (the live view and Ask Goldy's chat both go through the Next.js proxy).
-    // Frame the API only from our own origin: the invoice detail view previews the supplier PDF in
-    // an <iframe> that resolves same-origin through the Next.js /api proxy. Spring Security's
-    // default X-Frame-Options: DENY blocks even that same-origin frame, which the browser reports
-    // as "<host> refused to connect". SAMEORIGIN keeps cross-origin clickjacking blocked.
     http.headers(
         headers ->
             headers

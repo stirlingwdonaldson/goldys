@@ -34,19 +34,15 @@ const DEFAULT_PRIORITY = [...SOURCES];
 
 interface RuleEditorProps {
   open: boolean;
-  initial: ResolutionRule | null; // null => creating
+  initial: ResolutionRule | null;
   entities: string[];
   fieldsByEntity: Record<string, string[]>;
-  /** True when running on demo fixtures, so the product list can be flagged as sample data. */
+
   demo?: boolean;
   onSave: (input: SaveResolutionRuleInput) => void;
   onCancel: () => void;
 }
 
-/**
- * The rule editor. It edits a local copy (never the live rule in place), and
- * calls onSave with a SaveResolutionRuleInput on submit.
- */
 export function RuleEditor({
   open,
   initial,

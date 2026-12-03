@@ -4,11 +4,6 @@ import { StatCard } from "@/components/data-display/stat-card";
 import { formatNumber } from "@/lib/format";
 import type { ReviewOverview } from "@/lib/api";
 
-/**
- * The headline KPI strip above the charts: volume, average rating, the sentiment
- * split, and the share of reviewers who would recommend. A missing value is never
- * shown as a zero — `formatNumber` renders an em dash for nulls.
- */
 export function OverviewStrip({ overview }: { overview: ReviewOverview | null }) {
   if (!overview) return null;
   return (

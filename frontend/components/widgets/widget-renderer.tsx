@@ -10,11 +10,6 @@ import { TableWidgetView } from "./table-widget";
 import { TimeSeriesWidgetView } from "./time-series-widget";
 import type { WidgetSpec } from "./types";
 
-/**
- * A non-null representative value for the widget, used only to tell {@link TrustIndicator}
- * whether the widget has data (so it shows freshness) or is empty (so it shows the missing
- * reason). The value itself is never displayed.
- */
 function widgetValue(widget: WidgetSpec): number | null {
   switch (widget.type) {
     case "stat":
@@ -37,15 +32,10 @@ function widgetValue(widget: WidgetSpec): number | null {
 
 interface WidgetRendererProps {
   widget: WidgetSpec;
-  /** Optional trust + freshness summary from the metric result, surfaced as a subtle badge. */
+
   trust?: TrustSummary | null;
 }
 
-/**
- * Renders a validated widget spec through exhaustive dispatch. Unknown types degrade to a
- * notice — never a crash, never arbitrary code execution. When a metric's {@link TrustSummary} is
- * provided, a subtle trust badge is shown above the widget.
- */
 export function WidgetRenderer({ widget, trust = null }: WidgetRendererProps) {
   if (!trust) {
     return <>{renderWidget(widget)}</>;
@@ -69,7 +59,7 @@ function renderWidget(widget: WidgetSpec) {
     case "table": return <TableWidgetView widget={widget} />;
     case "ranked-list": return <RankedListWidgetView widget={widget} />;
     default: {
-      // Exhaustive for validated data, with a visible fallback for untyped callers.
+
       const unsupported: never = widget;
       return <p className="text-sm text-muted-foreground">Unsupported widget type: {(unsupported as { type: string }).type}</p>;
     }

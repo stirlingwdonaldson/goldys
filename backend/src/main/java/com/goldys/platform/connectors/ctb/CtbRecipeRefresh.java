@@ -9,7 +9,6 @@ import java.time.Instant;
 import java.util.*;
 import java.util.function.Supplier;
 
-/** Paced recipe refresh inside the existing CTB connector's source lock and session. */
 @org.springframework.stereotype.Component
 @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
     name = "ctb.recipes.enabled",

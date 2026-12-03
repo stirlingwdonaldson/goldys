@@ -65,8 +65,6 @@ class RecipeProductMatcherTest {
   @Test
   void aliasResolvesDeterministicallyToFirstCanonical() {
     when(productQuery.currentProducts()).thenReturn(List.of(product(20, "Kids Gnocchi Bolognese")));
-    // 1:many alias "kids gnocchi" → {bolognese, napoli}; lookupCanonical returns the
-    // lexicographically-first canonical name deterministically.
     when(aliasQuery.lookupCanonical("kids gnocchi"))
         .thenReturn(Optional.of("kids gnocchi bolognese"));
     when(linkQuery.currentLinks()).thenReturn(List.of(link(14, "Kids Gnocchi", null)));
@@ -89,8 +87,6 @@ class RecipeProductMatcherTest {
   @Test
   void staleIdKeptWhenUnmatched() {
     when(productQuery.currentProducts()).thenReturn(List.of());
-    // The link still points at a product (99) that has since disappeared from the snapshot; the
-    // stale id is a retirement signal and must NOT be cleared to null.
     when(linkQuery.currentLinks()).thenReturn(List.of(link(13, "Satay Schnitty", 99)));
 
     matcher().match();

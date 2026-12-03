@@ -64,7 +64,7 @@ const VISIBILITY_OPTIONS: { value: Visibility; label: string }[] = [
 const NO_COMPARISON = "__none__";
 
 let widgetIdCounter = 0;
-/** A fresh, locally unique widget id (duplicated widgets must not share ids). */
+
 function freshWidgetId(): string {
   widgetIdCounter += 1;
   return `w-${Date.now().toString(36)}-${widgetIdCounter}`;
@@ -73,9 +73,9 @@ function freshWidgetId(): string {
 interface DashboardEditorProps {
   api: Api;
   dashboardId: string;
-  /** Returns to the library. */
+
   onClose?: () => void;
-  /** Called after a successful delete. */
+
   onDeleted?: () => void;
 }
 
@@ -111,12 +111,6 @@ function useDirtyDashboardGuard(dirty: boolean) {
   }, [dirty]);
 }
 
-/**
- * The dashboard editor: a form over the persisted {@link DashboardDocument} (title/description/
- * filters/visibility), a widget list with add/remove/duplicate/reorder/resize, a live render
- * preview with per-widget permission placeholders, and a revisions panel with restore. Saving
- * routes through `updateDashboard`; the preview re-runs `renderDashboard`.
- */
 export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: DashboardEditorProps) {
   const [editing, setEditing] = useState(true);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -211,7 +205,6 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
   }
   const invalid = !title.trim() || Boolean(fromDate) !== Boolean(toDate) || Boolean(fromDate && toDate && fromDate > toDate) || widgets.length > 100;
   const selectedWidget = widgets.find(w => w.id === panel);
-
 
   function buildFilters(): DashboardFilters {
     return {
@@ -421,7 +414,6 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
               </div>
             </div>
           </fieldset>
-
 
         <p className="text-xs text-muted-foreground">Sharing a dashboard does not grant access to its data. Shared visibility uses the dashboard’s existing role grants.</p>
         {onDeleted ? <Button variant="outline" onClick={deleteDashboard} disabled={saving}><Trash2 className="size-4" />Delete dashboard</Button> : null}

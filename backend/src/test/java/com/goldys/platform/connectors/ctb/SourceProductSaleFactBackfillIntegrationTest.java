@@ -27,12 +27,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Historical replay of retained {@code ctb-revenue} sale-item raw records into {@code
- * source_product_sale_fact}: field retention, date/window association, re-pull dedup and
- * supersession, distinct-group preservation, null/zero handling, resolved-projection isolation,
- * queryability, authorization, provenance and idempotency.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class SourceProductSaleFactBackfillIntegrationTest {
@@ -370,9 +364,7 @@ class SourceProductSaleFactBackfillIntegrationTest {
   @Test
   void undatedRecordsAreAmbiguousAndBlankCodesRejected() {
     rawRecord(
-        null, // undated: no durable trading date
-        page("STK-AMB-1", "G-1", "13.75", "250.00"),
-        Instant.parse("2026-09-14T04:00:00Z"));
+        null, page("STK-AMB-1", "G-1", "13.75", "250.00"), Instant.parse("2026-09-14T04:00:00Z"));
     String blankCode =
         "{\"data\":[{\"stockCode\":\"\",\"stockDescription\":\"Blank\",\"amount\":1.0}]}";
     rawRecord("sale-items:2026-09-14", blankCode, Instant.parse("2026-09-14T04:00:00Z"));
@@ -391,7 +383,7 @@ class SourceProductSaleFactBackfillIntegrationTest {
   void recoversDateFromCanonicalProvenanceForUndatedRecords() {
     UUID raw =
         rawRecord(
-            null, // undated raw record: no source-record reference (pre-fix)
+            null,
             page("STK-CANON-1", "G-1", "13.75", "250.00"),
             Instant.parse("2026-09-14T04:00:00Z"));
     canonicalProductSale(raw, "2026-09-14", "beer");

@@ -213,8 +213,6 @@ class LightspeedSaleItemIngestServiceTest {
         .thenReturn(rawId);
     when(parser.parse(any())).thenReturn(List.of());
 
-    // The real "all data, ever" reports carry attachment.data well over Jackson's default 20MB
-    // string cap; without the raised StreamReadConstraints this is reported as "Non-JSON".
     String large = "x".repeat(21 * 1024 * 1024);
     byte[] big = ("{\"attachment\":{\"data\":\"" + large + "\"}}").getBytes(StandardCharsets.UTF_8);
 

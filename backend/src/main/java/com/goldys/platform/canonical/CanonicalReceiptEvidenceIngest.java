@@ -6,7 +6,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Public atomic write boundary; no source-specific staging or mutation of financial facts. */
 @Service
 public class CanonicalReceiptEvidenceIngest {
   private final EntityManager entities;

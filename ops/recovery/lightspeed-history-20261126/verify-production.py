@@ -1,4 +1,3 @@
-"""Read-only verification of the authorized history recovery. Never performs an import."""
 import csv
 import hashlib
 import io
@@ -68,7 +67,7 @@ def main():
     assert not financial_diffs, 'Financial/date mismatch'
     assert provenance == 369531
     assert len(names) == 10
-    # IDs are numeric source keys from the reviewed fixture, never user-supplied SQL.
+
     assert all(ref.isdigit() for ref in old_refs)
     refs_sql = ','.join("'" + ref + "'" for ref in sorted(old_refs))
     versions = [json.loads(line) for line in query(
@@ -86,7 +85,7 @@ def main():
             assert {k:v for k,v in current[ref].items() if k not in mutable} == {k:v for k,v in old.items() if k not in mutable}, 'Correction changed other fields'
         else:
             assert current[ref] == old, 'Retained row changed'
-    # No recovered or corrected identity may have additional recovery-created versions.
+
     version_counts = rows("select count(*) versions, count(*) filter(where superseded_at is not null) superseded from canonical_sale_item where raw_record_id in (select id from raw_record where fetcher_identity='lightspeed-history-recovery')")
     assert version_counts == [{'versions':'369531','superseded':'0'}]
     annual = rows("select sum(quantity_sold) quantity,sum(amount) amount,sum(total_tax) tax from canonical_sale_item where superseded_at is null and source_system='LIGHTSPEED' and trading_date between '2025-01-01' and '2025-12-31'")[0]

@@ -23,11 +23,6 @@ import org.apache.commons.csv.CSVRecord;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses the rich 156-column GuestCenter reservation export into {@link OpenTableReservationDetail}
- * rows. The header is read from the CSV and the required columns are validated, so a report-shape
- * change fails loudly rather than silently producing wrong rows.
- */
 @Component
 public class OpenTableReservationsCsvParser {
 
@@ -216,8 +211,6 @@ public class OpenTableReservationsCsvParser {
     if (v == null) {
       return null;
     }
-    // Amounts are plain numbers, but strip a currency prefix defensively in case a future export
-    // decorates them (the lightspeed pattern).
     String stripped = v;
     if (stripped.startsWith("A$") || stripped.startsWith("a$")) {
       stripped = stripped.substring(2).trim();
@@ -237,7 +230,6 @@ public class OpenTableReservationsCsvParser {
       return null;
     }
     try {
-      // First/Recent Visit Date are full timestamps; Birthday/Anniversary are pure dates.
       if (v.length() > 10) {
         return LocalDateTime.parse(v, TIMESTAMP).toLocalDate();
       }
@@ -342,7 +334,6 @@ public class OpenTableReservationsCsvParser {
     return trimmed.isEmpty() ? null : trimmed;
   }
 
-  /** Masked PII (e.g. {@code **********}) maps to null, like a blank cell. */
   private static String pii(String value) {
     String v = blankToNull(value);
     if (v == null) {

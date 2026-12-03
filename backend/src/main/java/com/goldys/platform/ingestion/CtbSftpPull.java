@@ -10,11 +10,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/**
- * Polls the CTB SFTP drop for invoice files. CSVs are fed through the CSV pipeline (raw +
- * canonicalize); PDFs are stored byte-faithfully raw and enriched onto the CSV lines. Disabled
- * until {@code ctb.sftp.enabled=true}; cron in Australia/Melbourne.
- */
 @Component
 @ConditionalOnProperty(name = "ctb.sftp.enabled", havingValue = "true")
 public class CtbSftpPull {
@@ -43,7 +38,6 @@ public class CtbSftpPull {
     pull(false);
   }
 
-  /** An explicit operator retry bypasses the automatic cooldown after reviewing the cause. */
   public void pullNow() {
     pull(true);
   }
@@ -51,20 +45,17 @@ public class CtbSftpPull {
   private synchronized void pull(boolean forceRetry) {
     try {
       List<SftpDrop.SftpFile> files = drop.list();
-      // Phase 1: CSVs first, so canonical lines exist before PDFs try to enrich them.
       for (SftpDrop.SftpFile file : files) {
         if (file.filename().toLowerCase().endsWith(".csv")) {
           process(file, forceRetry);
         }
       }
-      // Phase 2: PDFs (stored raw + enrichment).
       for (SftpDrop.SftpFile file : files) {
         if (!file.filename().toLowerCase().endsWith(".csv")) {
           process(file, forceRetry);
         }
       }
     } catch (RuntimeException e) {
-      // list() itself failed (e.g. unreachable host); surface it without killing the task thread.
       log.warn("SFTP drop poll failed", e);
     }
   }
@@ -110,8 +101,6 @@ public class CtbSftpPull {
       log.info("SFTP drop processed {}", file.filename());
       drop.markProcessed(file.path());
     } catch (RuntimeException e) {
-      // Keep pulling the rest; a single bad file must not stop the poll. If markProcessed failed
-      // after a successful ingest, the file stays and is re-processed next tick (idempotent).
       log.warn("SFTP drop pull failed for {}", file.path(), e);
     }
   }

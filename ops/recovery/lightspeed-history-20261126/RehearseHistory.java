@@ -17,7 +17,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Local-only rehearsal. Deliberately has no production URL or apply mode. */
+
 public class RehearseHistory {
   static final Path WORK = Path.of("/tmp/goldys-history-rehearsal-20261126");
   static final Path SOURCE = Path.of("/home/stiring/goldys-lightspeed-handoff-20261126/original-downloads");
@@ -68,7 +68,7 @@ public class RehearseHistory {
     }
     check(allIds.size()==411260 && rowsByFile.size()==13, "Manifest scope changed");
     var app=new SpringApplication(PlatformApplication.class);
-    // The normal application remains intact; scheduled source/projection jobs do not run here.
+
     app.addInitializers(ctx -> ctx.addBeanFactoryPostProcessor(factory -> {
       var registry=(BeanDefinitionRegistry)factory;
       if(registry.containsBeanDefinition("startupProjectionSeeder"))registry.removeBeanDefinition("startupProjectionSeeder");
@@ -89,7 +89,7 @@ public class RehearseHistory {
       boolean resumed=jdbc.queryForObject("select to_regclass('rehearsal_baseline') is not null",Boolean.class);
       if(!resumed) {
       check(jdbc.queryForObject("select count(*) from canonical_sale_item",Long.class)==0, "Rehearsal requires empty database");
-      // Only the private baseline fixture lacks copied raw payloads. New imports retain real bytes.
+
       jdbc.execute("ALTER TABLE canonical_sale_item DROP CONSTRAINT canonical_sale_item_raw_record_id_fkey");
       var baseline=Files.readAllLines(WORK.resolve("baseline.ndjson"));
       check(baseline.size()==41743, "Baseline count changed");
@@ -138,7 +138,7 @@ public class RehearseHistory {
       check(jdbc.queryForObject("select count(*) from rehearsal_baseline b join canonical_sale_item c using(id) where to_jsonb(b)<>to_jsonb(c)",Long.class)==0,"Existing metadata or facts changed");
       long duplicate=jdbc.queryForObject("select count(*) from (select source_record_ref from canonical_sale_item where superseded_at is null group by 1 having count(*)<>1) x",Long.class);
       check(duplicate==0,"Duplicate current identities");
-      // A full retry exercises the same service, including already-present source keys.
+
       int retry=0;
       for(var entry:rowsByFile.entrySet()) {
         UUID raw=rawIds.get(entry.getKey());var rows=entry.getValue();

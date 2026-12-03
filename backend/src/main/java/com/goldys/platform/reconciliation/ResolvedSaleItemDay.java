@@ -10,11 +10,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 
-/**
- * One date/category's resolved sale-item totals. Disposable projection; reconstructed from {@code
- * canonical_sale_item} by {@link SaleItemProjector}. Sale items are single-source (Lightspeed), so
- * there is no multi-source conflict.
- */
 @Entity
 @Table(name = "resolved_sale_item_day")
 @IdClass(ResolvedSaleItemDay.Id.class)

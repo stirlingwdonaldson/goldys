@@ -14,7 +14,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Durable admission and ownership; conversation semantics remain in Pi. */
 @Service
 public class WorkspaceJobs {
   public record Job(
@@ -74,7 +73,6 @@ public class WorkspaceJobs {
 
   public record Health(boolean acceptingJobs, boolean active, boolean stalled) {}
 
-  /** Aggregate operational state only: no ownership data, cleanup, claims or lease renewal. */
   @Transactional(readOnly = true)
   public Health health() {
     return jdbc.queryForObject(
@@ -121,7 +119,6 @@ public class WorkspaceJobs {
             threadId);
     if (active != null && active > 0)
       throw new WorkspaceConflict("An investigation is already active");
-    // PostgreSQL now() is fixed at transaction start, even across lock/query waits.
     Instant started = jdbc.queryForObject("select clock_timestamp()", Timestamp.class).toInstant();
     Instant deadline = started.plus(Duration.ofMinutes(15));
     budgets.reserve(started, deadline);
@@ -264,7 +261,6 @@ public class WorkspaceJobs {
         != 1) throw new WorkspaceConflict("Follow-up is no longer editable");
   }
 
-  /** Atomically finish or take the oldest follow-up; no arrival can fall between these actions. */
   @Transactional
   public FollowUp settle(UUID id, UUID fence, long revision, JsonNode snapshot) {
     heartbeat(id, fence);
@@ -303,7 +299,6 @@ public class WorkspaceJobs {
     if (!java.util.Set.of("INTERRUPTED", "FAILED", "BUDGET_EXHAUSTED").contains(outcome))
       throw new IllegalArgumentException("Invalid terminal outcome");
     thread(threadId(id));
-    // Failure reporting carries no data and remains allowed after policy revocation.
     if (jdbc.update(
             "update workspace_job set state=?,fence=gen_random_uuid(),lease_until=null where id=? and fence=? and state='RUNNING'",
             outcome,
@@ -347,7 +342,6 @@ public class WorkspaceJobs {
 
   @Transactional
   public Claim claim() {
-    // Lock thread before job everywhere; expired attempts are interrupted, never replayed.
     List<UUID> threads =
         jdbc.query(
             """
@@ -396,7 +390,6 @@ public class WorkspaceJobs {
 
   @Transactional
   public void heartbeat(UUID id, UUID fence) {
-    // Use database wall time at each fence; a transaction may have outlived its lease.
     ThreadRow thread = thread(threadId(id));
     checkPolicy(thread, PermissionAction.READ);
     int changed =
@@ -448,7 +441,6 @@ public class WorkspaceJobs {
     if (changed != 1) throw new WorkspaceConflict("Stale conversation revision");
   }
 
-  /** Commit server-observed dependencies before returning any reporting data to the worker. */
   @Transactional
   public UUID recordReportingEvidence(
       UUID id,
@@ -539,7 +531,6 @@ public class WorkspaceJobs {
         || !value.path("entries").isArray()
         || !"session".equals(value.path("entries").path(0).path("type").asText())
         || !value.has("leafId")) throw new IllegalArgumentException("Invalid Pi snapshot");
-    // Validate tree structure before replacing committed state. Pi still owns its semantics.
     var ids = new java.util.HashSet<String>();
     for (int index = 1; index < value.path("entries").size(); index++) {
       JsonNode entry = value.path("entries").get(index);

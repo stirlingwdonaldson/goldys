@@ -3,7 +3,6 @@ import type { ColumnGraph, FlowTone } from "@/components/flow/types";
 import { formatCurrency, formatNumber, toNumber, type Numeric } from "@/lib/format";
 import type { DeletedSaleDay, PaymentMix, SaleItemMix } from "@/lib/api/types";
 
-/** One aggregate in the settlement: a category of items rung, or a tender type. */
 export interface SettlementItem {
   id: string;
   label: string;
@@ -11,24 +10,22 @@ export interface SettlementItem {
 }
 
 export interface SettlementInput {
-  /** Items rung in the period, grouped by category (e.g. Drinks, Food, Other). */
+
   itemsRung: SettlementItem[];
-  /** Deleted orders are separate observations, never a deduction from completed sales. */
+
   deletedOrders: { count: number; value: number | null };
-  /** Tenders received, grouped by payment type (e.g. Tyro, Cash, LS Payments). */
+
   tenders: SettlementItem[];
   hasConflict?: boolean;
   hasCoverageGap?: boolean;
 }
 
-/** The raw, date-scoped API rows the settlement is aggregated from. */
 export interface SettlementSources {
   saleItemMix: SaleItemMix[];
   paymentMix: PaymentMix[];
   deletedSaleTotals: DeletedSaleDay[];
 }
 
-/** Keep the source's four decimal places while summing; round only the displayed totals. */
 function sumAmounts(values: Numeric[]): number | null {
   if (values.length === 0) return null;
   let units = 0;
@@ -41,7 +38,6 @@ function sumAmounts(values: Numeric[]): number | null {
   return units / 10_000;
 }
 
-/** AUD comparisons use cents, with half cents rounded away from zero on either sign. */
 function cents(value: number | null): number | null {
   if (value === null) return null;
   const units = Math.round(value * 10_000);
@@ -49,7 +45,6 @@ function cents(value: number | null): number | null {
   return rounded === 0 ? 0 : Math.sign(units) * rounded;
 }
 
-/** Groups per-day mix rows without treating an absent amount as zero. */
 function groupTotals<T>(rows: T[], name: (row: T) => string, value: (row: T) => Numeric): SettlementItem[] {
   const groups = new Map<string, Numeric[]>();
   for (const row of rows) {
@@ -63,7 +58,6 @@ function groupTotals<T>(rows: T[], name: (row: T) => string, value: (row: T) => 
     .sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
 }
 
-/** Aggregates the date-scoped API rows into the graph's input shape. */
 export function buildSettlementInput(sources: SettlementSources): SettlementInput {
   const saleDates = new Set(sources.saleItemMix.map((row) => row.tradingDate));
   const paymentDates = new Set(sources.paymentMix.map((row) => row.tradingDate));
@@ -101,7 +95,6 @@ function moneyEdge(source: string, target: string, value: number | null): Column
   return { source, target, value };
 }
 
-/** Compare observed merchandise and POS tenders; this is not bank settlement evidence. */
 export function buildSettlementGraph(input: SettlementInput): ColumnGraph {
   const salesCents = cents(sumAmounts(input.itemsRung.map((item) => item.value)));
   const paymentCents = cents(sumAmounts(input.tenders.map((item) => item.value)));
@@ -175,7 +168,7 @@ export function buildSettlementGraph(input: SettlementInput): ColumnGraph {
   for (const tender of input.tenders) {
     edges.push(moneyEdge(`tender:${tender.id}`, "settled", tender.value));
   }
-  // Deleted orders are an annotation, not flowing money: a dashed edge, no value to scale.
+
   edges.push({
     source: "sales",
     target: "deleted",

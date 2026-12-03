@@ -5,7 +5,6 @@ import type { SupplierCogs } from "@/lib/api/types";
 import { InformationHint } from "@/components/data-display/information-hint";
 import { formatCurrency } from "@/lib/format";
 
-/** Recorded amounts remain evidence; unknown applicability never implies a missing tax charge. */
 export function PurchaseTaxDetails({ supplier }: { supplier: SupplierCogs }) {
   const lines = supplier.wetLines ?? [];
   const relevant = lines.filter(line => line.applicability !== "NOT_APPLICABLE" || line.amount !== null);

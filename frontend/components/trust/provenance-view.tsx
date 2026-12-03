@@ -14,13 +14,12 @@ import { TrustIndicator } from "./trust-indicator";
 
 interface ProvenanceViewProps {
   metricId: string;
-  /** Human name for the metric, e.g. "Gross sales". */
+
   metricLabel: string;
-  /** ISO-8601 date (YYYY-MM-DD). */
+
   date: string;
 }
 
-/** Fetches and draws one metric/date's provenance: the node graph plus its raw-record evidence. */
 export function ProvenanceView({ metricId, metricLabel, date }: ProvenanceViewProps) {
   const queryApi = useApi();
   const result = useQuery({ queryKey: ["getProvenance", metricId, date], queryFn: ({ signal }) => queryApi.getProvenance(metricId, date, { signal }) });

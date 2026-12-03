@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analysis-VM preflight. Prints no credentials; never claims a job or calls a model."""
+
 import argparse
 import json
 import os

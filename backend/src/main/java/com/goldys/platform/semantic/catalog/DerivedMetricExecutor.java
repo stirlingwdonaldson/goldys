@@ -17,7 +17,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import org.springframework.stereotype.Component;
 
-/** Executes derived metrics as plain functions over base-metric results. */
 @Component
 public class DerivedMetricExecutor implements MetricExecutor {
   private static final int SCALE = 4;
@@ -103,12 +102,6 @@ public class DerivedMetricExecutor implements MetricExecutor {
     };
   }
 
-  /**
-   * Per-day value map for a base metric, obtained by querying its base executor at DAY grain. A day
-   * with no resolved value stays present with a {@code null} value so downstream {@link
-   * GrainAggregator} can flag it {@code UNRESOLVED} rather than silently zeroing the gap. Built
-   * with an explicit loop because {@code Collectors.toMap} rejects null values.
-   */
   private Map<LocalDate, BigDecimal> daySeries(MetricQuery query, MetricId operand) {
     MetricQuery sub = new MetricQuery(operand, query.range(), TimeGrain.DAY, Set.of(), null);
     TimeSeriesResult r = (TimeSeriesResult) base.get(operand).evaluate(sub);
@@ -121,14 +114,6 @@ public class DerivedMetricExecutor implements MetricExecutor {
     return byDay;
   }
 
-  /**
-   * numerator ÷ denominator, computed per bucket at the requested grain. Both operands are summed
-   * over the <em>same</em> set of days — the days on which both have a resolved value — so a week
-   * with seven days of sales but one day of covers no longer yields a spend-per-cover ~7× too high.
-   * A bucket with no shared coverage is a null point ({@code UNRESOLVED} when at least one operand
-   * had data, {@code NOT_RECEIVED} otherwise); a bucket with partial coverage still returns its
-   * value but carries a notice naming the excluded days.
-   */
   private TimeSeriesResult ratio(MetricQuery query, MetricId numId, MetricId denId) {
     List<Aligned> aligned =
         align(
@@ -166,7 +151,6 @@ public class DerivedMetricExecutor implements MetricExecutor {
         query.metric(), List.of(new MetricSeries(null, points)), notices, provenance(query));
   }
 
-  /** a − b, per bucket at the requested grain, over the days where both operands resolve. */
   private TimeSeriesResult difference(MetricQuery query, MetricId aId, MetricId bId) {
     List<Aligned> aligned =
         align(
@@ -194,7 +178,6 @@ public class DerivedMetricExecutor implements MetricExecutor {
         query.metric(), List.of(new MetricSeries(null, points)), notices, provenance(query));
   }
 
-  /** department actual cost ÷ gross sales, per bucket at the requested grain, over shared days. */
   private TimeSeriesResult departmentPercent(MetricQuery query, String department) {
     LocalDate from = query.range().from();
     LocalDate to = query.range().to();
@@ -248,12 +231,6 @@ public class DerivedMetricExecutor implements MetricExecutor {
     }
   }
 
-  /**
-   * Buckets two per-day operand maps at the requested grain, summing each operand over the days on
-   * which <em>both</em> have a resolved value. Days outside that shared set (one operand missing or
-   * unresolved) are recorded as excluded so the caller can flag partial coverage instead of
-   * silently presenting a ratio computed over mismatched day sets.
-   */
   private static List<Aligned> align(
       Map<LocalDate, BigDecimal> numerator,
       Map<LocalDate, BigDecimal> denominator,
@@ -285,7 +262,6 @@ public class DerivedMetricExecutor implements MetricExecutor {
     return List.copyOf(buckets.values());
   }
 
-  /** One grain bucket's two operands summed over their shared (both-resolved) days. */
   private static final class Aligned {
     final LocalDate start;
     BigDecimal numerator = BigDecimal.ZERO;
@@ -328,7 +304,6 @@ public class DerivedMetricExecutor implements MetricExecutor {
         query.range(),
         query.grain(),
         d.sourceDomain(),
-        // TODO(provenance): plumb max(resolved_at) from the *MetricsQuery read, not Instant.EPOCH
         null,
         missingDates,
         d.version());

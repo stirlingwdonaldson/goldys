@@ -10,7 +10,6 @@ declare module "@tanstack/react-query" {
   interface Register { defaultError: ApiError; }
 }
 
-/** Mounted within AuthGate and keyed by mode: no cache survives identity verification or mode changes. */
 export function QueryProvider({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
   const chatPage = usePathname() === "/ask-goldys";
   const [client] = useState(() => new QueryClient({ mutationCache: new MutationCache({ onError: error => { captureException(error); } }), defaultOptions: {
@@ -18,7 +17,6 @@ export function QueryProvider({ children, enabled = true }: { children: ReactNod
   } }));
   return <QueryClientProvider client={client}><div className={chatPage ? "flex h-dvh flex-col overflow-hidden" : undefined}><BackgroundRefreshNotice client={client} />{children}</div></QueryClientProvider>;
 }
-
 
 function BackgroundRefreshNotice({ client }: { client: QueryClient }) {
   const cache = client.getQueryCache();

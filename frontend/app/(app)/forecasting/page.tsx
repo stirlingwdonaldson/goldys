@@ -44,12 +44,6 @@ const TABS = [
 
 type Tab = (typeof TABS)[number]["value"];
 
-/**
- * Fixed forecasting configuration: predict net revenue from the demand signals a pub knows ahead
- * of time. The target and the model's covariate set are intentionally not user-editable — the
- * runtime trains on a fixed internal set (`net`, `booked_covers`, `bookings`, `food`, `bev`), so
- * every run uses the same, sensible model.
- */
 const TARGET_METRIC = "sales.net";
 
 const STATUS_VARIANT: Record<ForecastRun["status"], "success" | "failed" | "info" | "neutral"> = {
@@ -59,18 +53,12 @@ const STATUS_VARIANT: Record<ForecastRun["status"], "success" | "failed" | "info
   RUNNING: "info",
 };
 
-/** YYYY-MM-DD one year before today, the default history window start. */
 function oneYearAgoISO(): string {
   const d = new Date();
   d.setUTCFullYear(d.getUTCFullYear() - 1);
   return d.toISOString().slice(0, 10);
 }
 
-/**
- * The external-driver chips for one forecast day: the booked covers on the book, public-holiday
- * flags (with the holiday's name), school/university terms, and the forecast weather. Only drivers
- * actually present are shown; a day with no drivers renders no chips.
- */
 function driverChips(day: ForecastDayRow): string[] {
   const chips: string[] = [];
   if (day.observedBookedCovers != null) chips.push(`${formatNumber(day.observedBookedCovers)} booked covers`);
@@ -92,7 +80,6 @@ function driverChips(day: ForecastDayRow): string[] {
   return chips;
 }
 
-/** Day-by-day forecast: each day's median and its driver chips. */
 function DayByDay({ rows }: { rows: ForecastDayRow[] }) {
   return (
     <ul data-testid="day-by-day" className="divide-y">
@@ -115,7 +102,6 @@ function DayByDay({ rows }: { rows: ForecastDayRow[] }) {
   );
 }
 
-/** The full forecast table: one row per forecast day, paged like the other plain tables. */
 function ForecastTable({ rows }: { rows: ForecastDayRow[] }) {
   const { pageRows, pagination } = useClientPagination(rows);
   return (
@@ -155,7 +141,6 @@ function ForecastTable({ rows }: { rows: ForecastDayRow[] }) {
   );
 }
 
-/** Holdout and cross-validation accuracy of the model against the seasonal-naive baseline. */
 function AccuracyComparisonTable({ diagnostics }: { diagnostics: ForecastDiagnostics }) {
   const rows = [
     { label: "Holdout", model: diagnostics.holdoutNetXgboost, baseline: diagnostics.holdoutNetBaseline },
@@ -187,7 +172,6 @@ function AccuracyComparisonTable({ diagnostics }: { diagnostics: ForecastDiagnos
   );
 }
 
-/** A banner that calls out when the model lost to the seasonal-naive baseline on holdout. */
 function BeatsBaselineBanner({ beatsBaseline }: { beatsBaseline: boolean | null }) {
   if (beatsBaseline == null) return null;
   return beatsBaseline ? (
@@ -204,7 +188,6 @@ function BeatsBaselineBanner({ beatsBaseline }: { beatsBaseline: boolean | null 
   );
 }
 
-/** Error by weekday: where the model is systematically weak. */
 function WeekdayErrorTable({ rows }: { rows: WeekdayErrorRow[] }) {
   return (
     <Table className="w-full text-sm">
@@ -230,7 +213,6 @@ function WeekdayErrorTable({ rows }: { rows: WeekdayErrorRow[] }) {
   );
 }
 
-/** The backtest days the model missed worst, largest absolute percentage error first. */
 function WorstMissesTable({ rows }: { rows: BacktestRow[] }) {
   return (
     <Table className="w-full text-sm">
@@ -267,7 +249,6 @@ interface ComparisonState {
 
 type ComparisonPoint = ForecastComparison["points"][number];
 
-/** Predicted median against the actual, one row per forecast day, paged. */
 function ComparisonTable({ points }: { points: ComparisonPoint[] }) {
   const { pageRows, pagination } = useClientPagination(points);
   return (

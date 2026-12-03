@@ -3,13 +3,6 @@ package com.goldys.platform.canonical;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/**
- * A read-only view of one current invoice line carrying the full enrichment field set (stock code,
- * UOM, per-pack unit quantity, pack size, WET) plus the PDF-parsed tax treatment (tax-inclusive
- * line total, GST amount, tax rate, GST-inclusive flag). Used by line-level reporting
- * (unit-cost-per-UOM, COGS-by-supplier/WET); CSV remains authoritative for quantity/unitCost/
- * lineTotal.
- */
 public record EnrichedInvoiceLine(
     String invoiceNumber,
     LocalDate invoiceDate,
@@ -101,7 +94,6 @@ public record EnrichedInvoiceLine(
         null);
   }
 
-  /** Convenience constructor for callers that do not carry tax treatment. */
   public EnrichedInvoiceLine(
       String invoiceNumber,
       LocalDate invoiceDate,

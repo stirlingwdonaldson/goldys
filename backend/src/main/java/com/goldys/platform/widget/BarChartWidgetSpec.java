@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Objects;
 
-/** A bar chart of one or more series (stacked when {@code stacked}). */
 public record BarChartWidgetSpec(
     String id,
     String title,

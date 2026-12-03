@@ -1,17 +1,3 @@
-"""Tests for ``model.py`` — the diagnostic XGBoost twin.
-
-Two behaviours the refactor depends on:
-
-1. ``feature_importance`` returns one row per feature sorted by importance,
-   descending (gain from the net-revenue model).
-2. ``train`` always reports a chronological holdout for both the XGBoost model
-   and the seasonal-naive baseline, so the caller can judge whether the model
-   is earning its keep.
-
-No test touches the network: ``train`` only needs a synthetic daily frame with
-calendar and lag features already applied.
-"""
-
 import numpy as np
 import pandas as pd
 
@@ -21,13 +7,8 @@ from external import Config
 
 
 def _frame(n: int = 160) -> pd.DataFrame:
-    """A synthetic daily frame with a strong weekly rhythm.
 
-    ``net_revenue`` follows a weekday pattern plus light noise, ``food_share`` is
-    already clipped, and ``food_revenue``/``bev_revenue`` are derived so the
-    holdout metrics have real targets. ``n`` is above ``min_rows_for_xgboost``
-    (120) so the result is ``reliable``.
-    """
+
     dates = pd.date_range("2026-01-05", periods=n, freq="D")
     rng = np.random.RandomState(0)
     dow = dates.dayofweek

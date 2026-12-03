@@ -21,12 +21,10 @@ import { useReportUrl } from "@/components/trust/use-report-url";
 import { Badge } from "@/components/ui/badge";
 import { ProvenanceSheet } from "@/components/trust/provenance-sheet";
 
-/** The browser's "today" as YYYY-MM-DD, using the browser's local calendar date. */
 function today(): string {
   return new Date().toLocaleDateString("en-CA");
 }
 
-/** The 30 days ending today, as local calendar dates. */
 function last30Days(): { from: string; to: string } {
   const to = new Date();
   const from = new Date(to.getFullYear(), to.getMonth(), to.getDate() - 29);

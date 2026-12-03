@@ -16,19 +16,15 @@ import {
 } from "./invoice-detail";
 
 interface InvoiceSheetProps {
-  /** The open invoice; null closes the sheet. */
+
   invoiceNumber: string | null;
-  /** Invoice numbers in the order the list shows them, for previous/next. */
+
   order: string[];
   onNavigate: (invoiceNumber: string) => void;
   onClose: () => void;
   onRestoreFocus?: () => void;
 }
 
-/**
- * A right-hand slide-over for one invoice. It floats over the list, so it stays in view however
- * far the list is scrolled. ↑/↓ (or k/j) step through the list without closing; Esc closes.
- */
 export function InvoiceSheet({ invoiceNumber, order, onNavigate, onClose, onRestoreFocus }: InvoiceSheetProps) {
   return (
     <Sheet open={invoiceNumber != null} onOpenChange={(open) => (open ? undefined : onClose())}>
@@ -40,7 +36,7 @@ export function InvoiceSheet({ invoiceNumber, order, onNavigate, onClose, onRest
       >
         {invoiceNumber ? (
           <InvoiceSheetContent
-            // Remount per invoice so the tab and scroll position reset on previous/next.
+
             key={invoiceNumber}
             invoiceNumber={invoiceNumber}
             order={order}
@@ -84,7 +80,6 @@ function InvoiceSheetContent({
       onNavigate(target);
     }
   }
-
 
   return (
     <div className="flex min-h-full flex-col" onKeyDown={onKeyDown}>

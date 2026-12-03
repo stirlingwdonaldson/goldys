@@ -7,7 +7,6 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Pure-JUnit coverage of the {@link ReviewClassificationEntity} factory and accessors. */
 class ReviewClassificationEntityTest {
 
   @Test

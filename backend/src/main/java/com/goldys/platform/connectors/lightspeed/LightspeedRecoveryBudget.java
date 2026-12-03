@@ -8,7 +8,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Local execution limits; HTTP/upload/pool limits still require deployment verification. */
 @Component
 class LightspeedRecoveryBudget {
   private final LongSupplier nanos;

@@ -8,7 +8,6 @@ import { isWorking, workspaceKey } from "./use-workspace";
 
 type Send = WorkspaceSubmission & { jobId?: string };
 
-/** Mutations never replay themselves. An uncertain delivery retains its original command ID. */
 export function useWorkspaceCommands(api: WorkspaceApi, job: WorkspaceJob | undefined, select: (id: string) => void) {
   const client = useQueryClient();
   const [question, setQuestion] = useState("");

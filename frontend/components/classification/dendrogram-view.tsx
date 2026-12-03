@@ -18,34 +18,31 @@ import {
   type DendroTone,
 } from "./dendrogram-layout";
 
-/** What a selected cluster can be curated into. */
 export type DendroAction = "rename" | "merge" | "split";
 
-/** A selected dendrogram node, resolved against the assignment queue. */
 export interface DendroSelection {
-  /** The selected node: a product leaf, or a merge of the leaves beneath it. */
+
   node: DendrogramNode;
-  /** Product leaves beneath the node (the node itself, when it is a leaf). */
+
   leaves: DendrogramNode[];
-  /** The one category covering those leaves; null when they are uncategorised or disagree. */
+
   categoryId: string | null;
-  /** That category's name, when the leaves share one. */
+
   categoryName: string | null;
-  /** How many of the leaves have no category yet. */
+
   unassigned: number;
-  /** Mean confidence across the leaves that have one; null when none does. */
+
   confidence: number | null;
 }
 
 interface DendrogramViewProps {
   nodes: DendrogramNode[];
-  /** The assignment queue, used to say whether a cluster already maps to a category. */
+
   assignments: AssignmentRow[];
   onCurate: (action: DendroAction, selection: DendroSelection, name?: string) => void;
   height?: number;
 }
 
-/** Walks the parent links downwards: the product leaves beneath a merge node. */
 export function leavesUnder(nodeId: string, nodes: DendrogramNode[]): DendrogramNode[] {
   const children = new Map<string, DendrogramNode[]>();
   for (const node of nodes) {
@@ -64,7 +61,6 @@ export function leavesUnder(nodeId: string, nodes: DendrogramNode[]): Dendrogram
   return leaves;
 }
 
-/** Mean confidence across the leaves that have one; null when none does. */
 function meanConfidence(leaves: DendrogramNode[], assignments: AssignmentRow[]): number | null {
   const values = leaves
     .map((leaf) => assignments.find((a) => a.productNameKey === leaf.productNameKey)?.confidence)
@@ -73,7 +69,6 @@ function meanConfidence(leaves: DendrogramNode[], assignments: AssignmentRow[]):
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
-/** Resolves a dendrogram node into the cluster it covers, against the assignment queue. */
 export function toSelection(
   node: DendrogramNode,
   nodes: DendrogramNode[],
@@ -83,7 +78,7 @@ export function toSelection(
   const byKey = new Map(assignments.map((a) => [a.productNameKey, a]));
   const rows = leaves.map((leaf) => byKey.get(leaf.productNameKey ?? "") ?? null);
   const categoryIds = new Set(rows.map((row) => row?.categoryId ?? null));
-  // One category across every leaf names the cluster; disagreement or none leaves it null.
+
   const shared = categoryIds.size === 1 ? rows[0]?.categoryId ?? null : null;
   return {
     node,
@@ -99,12 +94,10 @@ function nodeLabel(node: DendrogramNode): string {
   return node.productNameKey ?? `Merge of ${node.size}`;
 }
 
-/** A merge distance rendered on the axis: two decimals, or three when the range is sub-unit. */
 function formatHeight(value: number, maxHeight: number): string {
   return maxHeight >= 1 ? value.toFixed(1) : value.toFixed(2);
 }
 
-// Tone → colour. Problems draw the eye; a settled node reads as quiet ink, never a loud green.
 const TONE_FILL: Record<DendroTone, string> = {
   settled: "hsl(var(--muted-foreground))",
   mixed: "hsl(var(--status-conflict))",
@@ -121,11 +114,6 @@ const EDGE_STROKE: Record<DendroTone, string> = {
   missing: "hsl(var(--status-missing))",
 };
 
-/**
- * The select-then-action bar: what the selected cluster covers, and the curation it
- * offers. Rename replaces the shared category's name; Merge puts every product below the
- * node into one category; Split drops those products' manual overrides.
- */
 function ActionBar({
   selection,
   renameName,
@@ -182,7 +170,7 @@ function ActionBar({
             <Button
               variant="outline"
               size="sm"
-              // Only a cluster that already maps to one category has a name to change.
+
               disabled={selection.categoryId == null}
               title={selection.categoryId == null ? "Merge the cluster into a category first." : undefined}
               onClick={onRenameStart}
@@ -209,7 +197,6 @@ function ActionBar({
   );
 }
 
-/** One selectable node: a leaf dot + rotated label, or a merge dot. */
 function NodeGlyph({
   node,
   leafY,
@@ -288,7 +275,7 @@ function NodeGlyph({
           aria-hidden="true"
         />
       ) : null}
-      {/* Generous invisible hit target so a small dot is easy to click. */}
+
       <circle
         cx={node.x}
         cy={node.isLeaf ? leafY : node.y}
@@ -302,7 +289,6 @@ function NodeGlyph({
   );
 }
 
-/** Measures the container so a small tree stretches to fill it while a wide one scrolls. */
 function useContainerWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(960);
@@ -319,12 +305,6 @@ function useContainerWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   return [ref, width];
 }
 
-/**
- * The agglomerative dendrogram for the latest clustering run: leaves in a row along the bottom,
- * merges raised by their merge height on the distance axis. Selecting a node says which cluster it
- * covers and offers curation of that cluster. A proper dendrogram, not a node graph: the vertical
- * axis is the merge distance, edges are undirected elbows, and only problems get colour.
- */
 export function DendrogramView({ nodes, assignments, onCurate, height = 800 }: DendrogramViewProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
@@ -336,7 +316,6 @@ export function DendrogramView({ nodes, assignments, onCurate, height = 800 }: D
     [nodes, assignments, width, height],
   );
 
-  // One legend entry per assigned category, so the colours carry a name.
   const legend = useMemo(() => {
     const seen = new Map<string, string>();
     for (const a of assignments) {
@@ -388,7 +367,7 @@ export function DendrogramView({ nodes, assignments, onCurate, height = 800 }: D
             style={{ margin: "0 auto" }}
             aria-hidden={nodes.length > 0 ? undefined : true}
           >
-            {/* Distance axis, ticks at the bottom, middle and top of the merge range. */}
+
             <line
               x1={DENDRO_LEFT_PAD}
               y1={leafY}
@@ -417,7 +396,6 @@ export function DendrogramView({ nodes, assignments, onCurate, height = 800 }: D
               );
             })}
 
-            {/* Undirected elbows: child rises to the parent's height, then across to the parent. */}
             {laid.edges.map((edge) => {
               const source = laid.nodes.find((n) => n.id === edge.source);
               const target = laid.nodes.find((n) => n.id === edge.target);

@@ -1,6 +1,5 @@
 import { isApiError } from "@/lib/api";
 
-/** Shared auth feedback keeps unrecognized exceptions out of user-facing copy. */
 export function AuthFeedback({ error, message }: { error: unknown; message?: string }) {
   if (error == null) return null;
   const apiError = isApiError(error) ? error : null;

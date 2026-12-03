@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stages a new certificate/key pair only; never changes active TLS or services.
+
 set -euo pipefail
 out=${1:?Usage: renew-certificate.sh /absolute/new/private-directory}
 [[ "$out" = /* && ! -e "$out" ]] || { echo 'Use a new absolute directory.' >&2; exit 1; }

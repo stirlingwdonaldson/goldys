@@ -93,13 +93,11 @@ class CtbSaleItemParserTest {
             + "\"profit\":null,\"discountedAmount\":0,\"taxAmount\":0,\"unitPrice\":null,"
             + "\"uniqueGroupId\":null}]}";
     CtbSaleItem item = parser.parse(json.getBytes(StandardCharsets.UTF_8)).get(0);
-    // Missing values stay null — never fabricated as zero.
     assertThat(item.costPerUnit()).isNull();
     assertThat(item.foodCost()).isNull();
     assertThat(item.profit()).isNull();
     assertThat(item.unitPrice()).isNull();
     assertThat(item.uniqueGroupId()).isNull();
-    // Present zeros stay zero — never conflated with null.
     assertThat(item.totalFoodCost()).isEqualByComparingTo("0");
     assertThat(item.discountedAmount()).isEqualByComparingTo("0");
     assertThat(item.taxAmount()).isEqualByComparingTo("0");

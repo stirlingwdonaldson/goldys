@@ -28,13 +28,6 @@ import java.util.TreeMap;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-/**
- * {@link ReviewMetricsQuery} backed by the resolved read direction: current {@code
- * canonical_review} facts (via {@link CanonicalReviewQuery}) joined in memory to {@code
- * review_classification} (via {@link ReviewClassificationRepository}), at pub scale (~1,578
- * reviews). The venue zone turns the caller's {@link LocalDate} range into the instants the
- * canonical query keys on, and buckets the weekly trend.
- */
 @Service
 public class ResolvedReviewMetricsQuery implements ReviewMetricsQuery {
 
@@ -42,7 +35,6 @@ public class ResolvedReviewMetricsQuery implements ReviewMetricsQuery {
   private static final String NEUTRAL = "NEUTRAL";
   private static final String NEGATIVE = "NEGATIVE";
 
-  /** Same plain mapper the {@link ReviewClassificationEntity} writes {@code aspectsJson} with. */
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   private final CanonicalReviewQuery reviews;
@@ -103,7 +95,6 @@ public class ResolvedReviewMetricsQuery implements ReviewMetricsQuery {
     List<ReviewFact> facts = reviews.currentReviews(start(from), end(to));
     Map<String, ReviewClassificationEntity> byReview = classificationById();
 
-    // Week start (ISO Monday) -> [positive, neutral, negative].
     Map<LocalDate, long[]> byWeek = new TreeMap<>();
     for (ReviewFact fact : facts) {
       LocalDate day = fact.reviewedAt().atZone(zone).toLocalDate();
@@ -124,7 +115,6 @@ public class ResolvedReviewMetricsQuery implements ReviewMetricsQuery {
   public List<RatingTrendBucket> ratingTrend(LocalDate from, LocalDate to) {
     List<ReviewFact> facts = reviews.currentReviews(start(from), end(to));
 
-    // Week start (ISO Monday) -> [ratingSum, ratingCount, recommend, recommendKnown].
     Map<LocalDate, long[]> byWeek = new TreeMap<>();
     for (ReviewFact fact : facts) {
       LocalDate day = fact.reviewedAt().atZone(zone).toLocalDate();
@@ -164,7 +154,6 @@ public class ResolvedReviewMetricsQuery implements ReviewMetricsQuery {
     List<ReviewFact> facts = reviews.currentReviews(start(from), end(to));
     Map<String, ReviewClassificationEntity> byReview = classificationById();
 
-    // Aspect key -> [mentions, positive, neutral, negative].
     Map<String, long[]> byAspect = new TreeMap<>();
     for (ReviewFact fact : facts) {
       ReviewClassificationEntity entity = byReview.get(fact.reviewId());
@@ -218,7 +207,6 @@ public class ResolvedReviewMetricsQuery implements ReviewMetricsQuery {
     List<ReviewFact> facts = reviews.currentReviews(start(from), end(to));
     Map<String, ReviewClassificationEntity> byReview = classificationById();
 
-    // Source -> [total, ratingSum, ratingCount, positive, negative].
     Map<String, long[]> bySource = new TreeMap<>();
     for (ReviewFact fact : facts) {
       long[] b = bySource.computeIfAbsent(fact.source(), k -> new long[5]);
@@ -349,7 +337,6 @@ public class ResolvedReviewMetricsQuery implements ReviewMetricsQuery {
     return map;
   }
 
-  /** Parses the {@code aspects jsonb} text back to the classification value records. */
   private static List<AspectSentiment> parseAspects(String aspectsJson) {
     if (aspectsJson == null || aspectsJson.isBlank()) {
       return List.of();
@@ -365,12 +352,10 @@ public class ResolvedReviewMetricsQuery implements ReviewMetricsQuery {
     return entity == null ? null : entity.sentiment();
   }
 
-  /** Increments the {@code [positive, neutral, negative]} counters at {@code offset} 0. */
   private static void incrementSentiment(long[] counters, String sentiment) {
     incrementSentiment(counters, 0, sentiment);
   }
 
-  /** Increments one of {@code [.., positive, neutral, negative]} counters at {@code offset}. */
   private static void incrementSentiment(long[] counters, int offset, String sentiment) {
     if (POSITIVE.equals(sentiment)) {
       counters[offset]++;

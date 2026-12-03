@@ -6,11 +6,6 @@ import type { GenericRow } from "@/lib/api/types";
 import { DataTable } from "@/components/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 
-/**
- * Renders generic {@link GenericRow}s as a shadcn data table. Columns are the union of keys across
- * all rows so a column that happens to be null in the first row is not hidden when later rows carry
- * it. The server orders the entire authorised dataset before paging.
- */
 export function GenericTable({ rows, sorting, onSortingChange, pending }: { rows: GenericRow[]; sorting: SortingState; onSortingChange: OnChangeFn<SortingState>; pending?: boolean }) {
   const columns = useMemo<ColumnDef<GenericRow>[]>(() => {
     const keys = rows.length > 0 ? Array.from(new Set(rows.flatMap((r) => Object.keys(r.columns)))) : [];

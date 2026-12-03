@@ -3,12 +3,12 @@ import type { AgentSession } from '@earendil-works/pi-coding-agent';
 export interface ModelChargeBound {
   provider: string;
   model: string;
-  /** Reviewed worst-case AUD charge for a full-context request at maxOutputTokens. */
+
   requestAud: number;
   maxOutputTokens: number;
 }
 
-/** Conservative reservations include failures/retries; unknown prices never mean free. */
+
 export class InvestigationBudget {
   private reservedMicros = 0;
   exhausted = false;
@@ -33,7 +33,7 @@ export class InvestigationBudget {
   get reservedAud(): number { return this.reservedMicros / 1_000_000; }
 }
 
-/** Pi uses this same stream function for turns and compaction. Install before prompting. */
+
 export function guardModelRequests(
   session: AgentSession, bound: ModelChargeBound, budget: InvestigationBudget,
   authorize: () => Promise<void>,

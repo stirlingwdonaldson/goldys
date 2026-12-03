@@ -16,12 +16,6 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses the per-product CSV the scheduled Lightspeed report delivers (the "Sales By" export).
- *
- * <p>The header is read from the CSV itself and the required columns are validated, so a change to
- * the report shape fails loudly instead of silently misparsing.
- */
 @Component
 public class LightspeedProductCsvParser {
 

@@ -6,7 +6,6 @@ import { StatusDot } from "@/components/ui/status-dot";
 import { cn } from "@/lib/utils";
 import type { NetworkGraph, NetworkKind } from "./types";
 
-/** The words a screen reader hears for a tone; `ok`/`neutral` say nothing extra. */
 export const TONE_TEXT: Record<FlowTone, string | null> = {
   ok: null,
   neutral: null,
@@ -29,10 +28,6 @@ interface NetworkListProps {
   onFocus: (id: string) => void;
 }
 
-/**
- * The same graph as a list, grouped by kind. It is the accessible view on every screen and the
- * only view on a phone, where a force layout is unusable.
- */
 export function NetworkList({ graph, kinds, focusId, onFocus }: NetworkListProps) {
   const groups = kinds
     .map(({ kind, label }) => ({

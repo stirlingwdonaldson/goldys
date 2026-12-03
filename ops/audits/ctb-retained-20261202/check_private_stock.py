@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify private original stock bytes; emit only structural aggregates, never source text."""
+
 import argparse
 import hashlib
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 
 def entries(text):
     decoder = json.JSONDecoder()
-    # Original envelopes have a data array; find its start without reserialising entries.
+
     import re
     match = re.search(r'"data"\s*:\s*\[', text)
     if match is None:

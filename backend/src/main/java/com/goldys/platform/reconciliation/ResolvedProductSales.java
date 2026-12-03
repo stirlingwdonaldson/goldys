@@ -10,10 +10,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 
-/**
- * One product/day's authoritative resolved product-sales value. Disposable projection; {@code
- * quantitySold}/{@code amount} are null while the pair is unresolved.
- */
 @Entity
 @Table(name = "resolved_product_sales")
 @IdClass(ResolvedProductSales.Id.class)
@@ -65,7 +61,6 @@ class ResolvedProductSales {
     this.resolvedAt = resolvedAt;
   }
 
-  /** Rebuild an existing projection row in place with a fresh resolution. */
   void replace(
       BigDecimal quantitySold,
       BigDecimal amount,

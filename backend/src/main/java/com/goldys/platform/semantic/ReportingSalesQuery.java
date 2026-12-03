@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Source-matched ex-tax observations and reviewed dimensions; unknown bases remain null. */
 public interface ReportingSalesQuery {
   record Sale(
       LocalDate date,
@@ -29,7 +28,6 @@ public interface ReportingSalesQuery {
 
   List<Sale> sales(LocalDate from, LocalDate to);
 
-  /** Cost observations additionally require inventory.cost READ at the application boundary. */
   default List<Sale> salesWithCosts(LocalDate from, LocalDate to) {
     return sales(from, to);
   }

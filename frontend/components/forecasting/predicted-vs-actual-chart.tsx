@@ -20,13 +20,8 @@ import {
 import { formatNumber } from "@/lib/format";
 import type { BacktestRow } from "@/lib/api/types";
 
-/** A backtest point with both coordinates present (null coordinates are dropped). */
 type PlottablePoint = BacktestRow & { actualNet: number; predictedNet: number };
 
-/**
- * Predicted vs actual scatter with the y = x line: points above the line are over-predictions.
- * Rows with a `null` actual or predicted coordinate are dropped (they cannot be placed).
- */
 export function PredictedVsActualChart({ rows }: { rows: BacktestRow[] }) {
   const points: PlottablePoint[] = rows.filter(
     (r): r is PlottablePoint => r.actualNet != null && r.predictedNet != null,

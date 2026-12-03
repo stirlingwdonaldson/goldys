@@ -21,7 +21,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Separate test context: this full-ledger replay must not read other suites' raw fixtures. */
 @SpringBootTest(properties = "test.inventory-replay-runner=true")
 @Import(PostgresContainerConfiguration.class)
 class InventoryReplayRunnerIntegrationTest {

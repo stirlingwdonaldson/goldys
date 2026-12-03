@@ -11,12 +11,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Exercises source-scoped product identity and the reviewable source→hub mapping: a rename versions
- * the name (not the identity), multiple source ids map to one hub, cross-source ids stay distinct,
- * a correction supersedes the prior mapping, and a one-to-many hub never duplicates a source
- * product.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class ProductIdentityIntegrationTest {
@@ -37,7 +31,6 @@ class ProductIdentityIntegrationTest {
     productMapping.mapSourceProduct(source("LIGHTSPEED", "product:1", "Beer", raw));
     productMapping.mapSourceProduct(source("LIGHTSPEED", "product:1", "Beer Premium", raw));
 
-    // One current source product, two versions; the logical id is stable across the rename.
     assertThat(count("select count(*) from source_product where source_record_ref='product:1'"))
         .isEqualTo(2);
     assertThat(
@@ -53,7 +46,6 @@ class ProductIdentityIntegrationTest {
     productMapping.mapSourceProduct(source("LIGHTSPEED", "product:1", "Beer", raw));
     productMapping.mapSourceProduct(source("CTB", "STK-1", "Beer", raw));
 
-    // One hub ("beer"), two source products, two mappings — never merged into one source identity.
     assertThat(count("select count(*) from product")).isEqualTo(1);
     assertThat(count("select count(*) from source_product")).isEqualTo(2);
     assertThat(count("select count(*) from product_mapping where superseded_at is null"))
@@ -66,7 +58,6 @@ class ProductIdentityIntegrationTest {
     productMapping.mapSourceProduct(source("LIGHTSPEED", "product:1", "Beer", raw));
     productMapping.mapSourceProduct(source("CTB", "product:1", "Wine", raw));
 
-    // Same code text, different source system: two distinct source products.
     assertThat(count("select count(*) from source_product")).isEqualTo(2);
   }
 
@@ -75,14 +66,13 @@ class ProductIdentityIntegrationTest {
     UUID raw = rawRecord();
     UUID hub = productMapping.mapSourceProduct(source("CTB", "STK-1", "Beer", raw));
 
-    // A human re-maps the source product to a different hub (a manual correction).
     UUID otherHub = jdbc.queryForObject("select gen_random_uuid()", UUID.class);
     jdbc.update("insert into product (id, name, created_at) values (?, 'other', now())", otherHub);
     productMapping.map(
         new ProductMappingInput("CTB", "STK-1", otherHub, "MANUAL", "ACCEPTED", raw));
 
     assertThat(count("select count(*) from product_mapping where source_record_ref='STK-1'"))
-        .isEqualTo(2); // auto mapping superseded by the manual correction
+        .isEqualTo(2);
     assertThat(
             count(
                 "select count(*) from product_mapping where source_record_ref='STK-1' "
@@ -121,7 +111,6 @@ class ProductIdentityIntegrationTest {
     productMapping.mapSourceProduct(source("LIGHTSPEED", "product:2", "Beer", raw));
     productMapping.mapSourceProduct(source("CTB", "STK-1", "Beer", raw));
 
-    // Three distinct source products, one hub — each source product appears exactly once.
     assertThat(count("select count(*) from source_product")).isEqualTo(3);
     assertThat(count("select count(*) from product")).isEqualTo(1);
     assertThat(
@@ -137,8 +126,6 @@ class ProductIdentityIntegrationTest {
     productMapping.mapSourceProduct(source("LIGHTSPEED", "product:1", "Beer", raw));
     productMapping.mapSourceProduct(source("CTB", "STK-1", "Beer", raw));
 
-    // The same-name match from the second source is recorded as a NAME-confidence mapping, so a
-    // human reviews the cross-source assumption rather than it being silently asserted.
     assertThat(
             jdbc.queryForObject(
                 "select confidence from product_mapping "

@@ -3,7 +3,6 @@ package com.goldys.platform.canonical;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Source-local time has no verified offset; do not convert it to an instant. */
 public record SaleTransactionInput(
     String transactionId,
     String receiptNumber,

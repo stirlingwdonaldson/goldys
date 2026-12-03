@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** Reads one catalogue period aggregate while retaining its missing-input qualifications. */
 final class PeriodMetricReader {
   private final MetricQueryService metrics;
   private final TimeRange range;

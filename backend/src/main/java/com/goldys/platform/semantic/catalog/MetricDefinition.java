@@ -4,9 +4,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-/**
- * The documented contract for a metric: what it means, where it comes from, and how to query it.
- */
 public record MetricDefinition(
     MetricId id,
     String name,

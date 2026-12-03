@@ -24,7 +24,6 @@ class IngestionFailureReporterTest {
 
   @Test
   void reportingWithoutAConfiguredSentryIsANoOp() {
-    // No DSN in tests: the reporter must neither throw nor interfere with ingestion.
     assertThatCode(
             () -> {
               IngestionFailureReporter.reportUnexpected(

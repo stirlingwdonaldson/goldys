@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 
-/** Unit coverage of the canonical review record service and read facade. */
 class CanonicalReviewServiceTest {
 
   private static final UUID RAW = UUID.fromString("00000000-0000-0000-0000-000000000001");

@@ -2,10 +2,6 @@ package com.goldys.platform.semantic.query;
 
 import java.util.List;
 
-/**
- * A versioned query-plan request. Every identifier (dataset, field, relationship, aggregate,
- * operator) must resolve through the registered catalogue; the plan carries no raw SQL.
- */
 public record QueryPlan(
     int version,
     String dataset,

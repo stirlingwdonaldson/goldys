@@ -11,10 +11,6 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * An append-only standing resolution rule for one reconciliation unit ({@code entity_type} + {@code
- * field_key}). A new row supersedes the prior one for the same key; rows are never mutated.
- */
 @Entity
 @Table(name = "resolution_rule")
 class ResolutionRule {

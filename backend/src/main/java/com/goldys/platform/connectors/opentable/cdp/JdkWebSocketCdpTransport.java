@@ -8,7 +8,6 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/** {@link CdpTransport} over the JDK's built-in WebSocket client. */
 public final class JdkWebSocketCdpTransport implements CdpTransport {
   private final URI uri;
   private final HttpClient http;
@@ -39,7 +38,6 @@ public final class JdkWebSocketCdpTransport implements CdpTransport {
     if (ws == null || closed.get()) {
       throw new CdpException("CDP channel is not open");
     }
-    // The JDK WebSocket allows one outstanding send at a time; serialize callers.
     synchronized (this) {
       ws.sendText(message, true).join();
     }
@@ -56,10 +54,6 @@ public final class JdkWebSocketCdpTransport implements CdpTransport {
     }
   }
 
-  /**
-   * Reassembles fragmented text frames: Chrome splits large messages (a 1000-row reservations
-   * response is several MB) across many frames, and only the last carries {@code last == true}.
-   */
   private final class Listener implements WebSocket.Listener {
     private final Consumer<String> onMessage;
     private final StringBuilder partial = new StringBuilder();

@@ -2,7 +2,6 @@ package com.goldys.platform.canonical;
 
 import java.util.Locale;
 
-/** The key a product is matched on: a normalized name with the "New " alias folded in. */
 public final class ProductNameKey {
   private ProductNameKey() {}
 

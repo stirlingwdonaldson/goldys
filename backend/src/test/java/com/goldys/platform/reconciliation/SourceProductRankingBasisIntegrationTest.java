@@ -18,7 +18,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Exercises the migrated view against real canonical facts and selected resolved product rows. */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 @Transactional

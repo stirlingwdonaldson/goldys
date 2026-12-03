@@ -7,7 +7,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Conservative admission reservations; unknown provider charges are never refunded. */
 @Service
 public class WorkspaceBudgets {
   private static final ZoneId VENUE_ZONE = ZoneId.of("Australia/Melbourne");
@@ -22,9 +21,6 @@ public class WorkspaceBudgets {
     if (!deadline.isAfter(start)
         || Duration.between(start, deadline).compareTo(Duration.ofMinutes(15)) > 0)
       throw new IllegalArgumentException("Invalid investigation budget window");
-    // Reserve in date order to serialize concurrent admission without opposite lock ordering.
-    // shortcut: reserve the full ceiling on each touched day; replace only with verified
-    // per-request accounting that includes unknown and in-flight provider charges.
     var lastDay = deadline.atZone(VENUE_ZONE).toLocalDate();
     for (var day = start.atZone(VENUE_ZONE).toLocalDate();
         !day.isAfter(lastDay);
@@ -39,7 +35,6 @@ public class WorkspaceBudgets {
     }
   }
 
-  /** Caller holds the job's thread lock and has checked the live fence. */
   public void reserveRequest(
       java.util.UUID job, java.util.UUID request, String kind, java.math.BigDecimal aud) {
     var expected =
@@ -76,17 +71,13 @@ public class WorkspaceBudgets {
         aud);
   }
 
-  /**
-   * Release unused admission capacity only after a completed, fully accounted attempt. Recorded
-   * bounds still cover failed requests; actual invoice reconciliation remains external.
-   */
   public void reconcileCompleted(java.util.UUID job) {
     var total =
         jdbc.queryForObject(
             "select sum(bound_aud) from workspace_request_reservation where job_id=?",
             java.math.BigDecimal.class,
             job);
-    if (total == null) return; // Older workers have no request ledger: retain the full reservation.
+    if (total == null) return;
     if (jdbc.update(
             "update workspace_job set budget_reconciled=true where id=? and state='COMPLETED' and not budget_reconciled",
             job)

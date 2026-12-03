@@ -34,34 +34,12 @@ import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Pulls CTB daily revenue and per-product sale items through the authenticated AJAX endpoints,
- * streaming each page to the sink immediately and canonicalizing daily totals + per-product totals.
- *
- * <p>The inventory/purchasing endpoints (invoices, recipes, stocks, suppliers, stocktakes, wastage,
- * stock orders, statements, variance, missing-revenue, and reference data) are ingested to the raw
- * ledger only — each under its own {@code fetcherIdentity} so the ledger distinguishes them — with
- * no canonicalization yet. Stocktake headers and all their count lines are refreshed and
- * canonicalized each run. The other exception is wastage: the newest {@link
- * #RECENT_WASTAGE_RECORDS} wastage records also have their item lines pulled ({@code
- * ctb-wastage-detail}) and canonicalized every run, so new wastage reaches {@code
- * canonical_wastage} without a manual backfill. See {@code
- * docs/connectors/matching-and-identity.md} for the invoice double-source note and the deferred
- * canonical types.
- */
 public class CtbConnector implements SourceConnector {
   private static final Logger log = LoggerFactory.getLogger(CtbConnector.class);
   private static final int PAGE_SIZE = 200;
   private static final int MAX_PAGES = 250;
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
-  /**
-   * How many of the newest wastage records get their item lines re-pulled each run. The header list
-   * carries no date (only a free-text description), so "recent" is by id: CTB returns ids newest
-   * first. At the current ~3 records a day this is roughly three weeks, which covers edits staff
-   * make to recent records while keeping each run to a few dozen small requests. Older records are
-   * covered by the one-off {@code ctb-detail-backfill} plus the stock/wastage replay runner.
-   */
   static final int RECENT_WASTAGE_RECORDS = 60;
 
   private final CtbClient client;
@@ -114,7 +92,6 @@ public class CtbConnector implements SourceConnector {
     this.venueClock = venueClock;
   }
 
-  /** Optional startup wiring keeps the existing connector constructor compatible. */
   @org.springframework.beans.factory.annotation.Autowired(required = false)
   void setRecipeRefresh(CtbRecipeRefresh recipeRefresh) {
     this.recipeRefresh = recipeRefresh;
@@ -134,16 +111,11 @@ public class CtbConnector implements SourceConnector {
   public void fetch(String watermark, IngestionSink sink) {
     client.login(email, password);
 
-    // Each dataset is attempted independently: one endpoint failing (for example a non-JSON
-    // "recipes" response) must not silently drop every dataset that would have been pulled after
-    // it. Failures are collected and rethrown at the end, so the run still closes PARTIAL/FAILED
-    // and a missing dataset is never mistaken for "no new data".
     Map<String, ConnectorFetchException> failures = new LinkedHashMap<>();
 
     pull("daily-sales", failures, () -> pullRevenue(watermark, sink));
     pullSaleItems(watermark, sink, failures);
 
-    // Inventory / purchasing / food-cost endpoints — raw ledger only, per fetcher identity.
     pull(
         "ctb-invoices-ajax",
         failures,
@@ -174,7 +146,6 @@ public class CtbConnector implements SourceConnector {
     }
   }
 
-  /** Attempt one dataset, recording a classified failure instead of aborting the whole pull. */
   private static void pull(
       String dataset, Map<String, ConnectorFetchException> failures, Runnable attempt) {
     try {
@@ -185,11 +156,6 @@ public class CtbConnector implements SourceConnector {
     }
   }
 
-  /**
-   * A single failed dataset retains its type/cause and includes its dataset/date; several are
-   * summarised (with each dataset's own detail) so the run records what is missing rather than only
-   * the first, and the captured response evidence is not lost.
-   */
   private static ConnectorFetchException aggregate(Map<String, ConnectorFetchException> failures) {
     if (failures.size() == 1) {
       var failure = failures.entrySet().iterator().next();
@@ -253,9 +219,6 @@ public class CtbConnector implements SourceConnector {
 
   private void pullSaleItems(
       String watermark, IngestionSink sink, Map<String, ConnectorFetchException> failures) {
-    // CTB's sale-items endpoint has no per-row date (the date is the range supplied to the
-    // call), so pull one day at a time and attribute every row to that day. CTB keeps a
-    // rolling ~90 days of sale items, so backfill that window.
     LocalDate to = watermarkDate(watermark);
     LocalDate from = to.minusDays(90);
     for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
@@ -307,7 +270,6 @@ public class CtbConnector implements SourceConnector {
     }
     throwIfTruncated("sale-items for " + day, pages, start, total);
 
-    // Capture every page before unresolved product identity can reject the day.
     CtbProductSalesBatch batch = new CtbProductSalesBatch(day);
     for (SaleItemPage page : captured)
       for (CtbSaleItem item : page.items()) batch.add(item, page.rawId());
@@ -332,7 +294,6 @@ public class CtbConnector implements SourceConnector {
     productSales.recordAll(batch.totals());
   }
 
-  /** Page the sale-item→recipe links, writing each page raw and recording canonical links once. */
   private void pullSaleRecipeLinks(IngestionSink sink) {
     List<SaleRecipeLinkInput> all = new ArrayList<>();
     int start = 0;
@@ -366,12 +327,6 @@ public class CtbConnector implements SourceConnector {
     }
   }
 
-  /**
-   * Pages the wastage headers to the raw ledger ({@code ctb-wastage}), then pulls and canonicalizes
-   * the item lines of the newest {@link #RECENT_WASTAGE_RECORDS} records. Each record's detail is
-   * its own dataset in {@code failures}, so one bad record closes the run PARTIAL without hiding
-   * the others.
-   */
   private void pullWastage(IngestionSink sink, Map<String, ConnectorFetchException> failures) {
     List<Integer> ids = new ArrayList<>();
     int start = 0;
@@ -402,7 +357,6 @@ public class CtbConnector implements SourceConnector {
       throw new ConnectorFetchException(
           "CONNECTOR_TRUNCATED", "Wastage headers repeat identities; population is incomplete");
 
-    // Sort explicitly rather than relying on CTB's response order.
     List<Integer> recent =
         ids.stream()
             .distinct()
@@ -414,11 +368,6 @@ public class CtbConnector implements SourceConnector {
     }
   }
 
-  /**
-   * Pulls every page of one wastage record's lines raw-first (source ref {@code wastage:<id>}, the
-   * same identity the backfill uses), then records the parsed lines through the canonical facade.
-   * The facade is idempotent and supersedes per (record, line), so re-pulling daily is safe.
-   */
   private void pullWastageDetail(int wastageRecordId, IngestionSink sink) {
     List<WastePage> captured = new ArrayList<>();
     int start = 0;
@@ -438,7 +387,6 @@ public class CtbConnector implements SourceConnector {
       start += PAGE_SIZE;
     }
     throwIfTruncated("ctb-wastage-detail for " + wastageRecordId, pages, start, total);
-    // Validate the whole parent before the transactional writer can accept any receipt.
     Map<Integer, JsonNode> observations = new LinkedHashMap<>();
     List<WastageInput> lines = new ArrayList<>();
     for (WastePage page : captured) {
@@ -477,10 +425,6 @@ public class CtbConnector implements SourceConnector {
 
   private record WastePage(JsonNode data, UUID rawId) {}
 
-  /**
-   * Supplier statements use a rolling 12-month window. Single-shot: {@code SearchStatement} returns
-   * the full list in one response and ignores {@code start}/{@code limit}, so it must not be paged.
-   */
   private void pullStatements(IngestionSink sink) {
     LocalDate end = venueClock.today();
     LocalDate start = end.minusMonths(12);
@@ -497,7 +441,6 @@ public class CtbConnector implements SourceConnector {
     pullSingle("ctb-reference-data", client::getAllMeasurementConversions, sink);
   }
 
-  /** Page through a paged-list endpoint ({@code start}/{@code limit}/{@code totalCount}). */
   private void pullRaw(
       String fetcherIdentity,
       BiFunction<Integer, Integer, CtbClient.CtbPage> pageFn,
@@ -519,18 +462,11 @@ public class CtbConnector implements SourceConnector {
     throwIfTruncated(fetcherIdentity, pages, start, total);
   }
 
-  /** Pull a single-response endpoint (reference data, {@code GetAll*}). */
   private void pullSingle(
       String fetcherIdentity, Supplier<CtbClient.CtbPage> pageFn, IngestionSink sink) {
     writeRaw(pageFn.get().json(), fetcherIdentity, sink);
   }
 
-  /**
-   * Throws a classified failure when a paging loop stopped because it hit {@link #MAX_PAGES} while
-   * the source's {@code totalCount} still reports more rows — a silent truncation that would
-   * otherwise look like a complete pull. The pages already persisted stay in the ledger, and the
-   * caller's per-dataset {@code pull(...)} collection closes the run {@code PARTIAL}.
-   */
   private static void throwIfTruncated(String dataset, int pages, int start, int total) {
     if (pages >= MAX_PAGES && start + PAGE_SIZE < total) {
       throw new ConnectorFetchException(
@@ -539,15 +475,10 @@ public class CtbConnector implements SourceConnector {
     }
   }
 
-  /** Store one raw page byte-faithfully and return its ledger id. */
   private UUID writeRaw(String json, String fetcherIdentity, IngestionSink sink) {
     return writeRaw(json, fetcherIdentity, null, sink);
   }
 
-  /**
-   * Store one raw page byte-faithfully with an out-of-band source-record reference (e.g. the
-   * sale-items request day), and return its ledger id.
-   */
   private UUID writeRaw(
       String json, String fetcherIdentity, String sourceRecordRef, IngestionSink sink) {
     byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
@@ -566,7 +497,6 @@ public class CtbConnector implements SourceConnector {
       try {
         return LocalDate.parse(watermark);
       } catch (DateTimeParseException e) {
-        // not a date — fall through to today
       }
     }
     return venueClock.today();

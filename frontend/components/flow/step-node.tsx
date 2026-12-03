@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { NODE_HEIGHT, NODE_WIDTH } from "./layout";
 import type { FlowTone, StepNode } from "./types";
 
-/** Icon-tile tint per tone. The tile carries the colour; the card body stays neutral. */
 const TILE_CLASS: Record<FlowTone, string> = {
   ok: "bg-status-success-soft text-status-success",
   warn: "bg-status-conflict-soft text-status-conflict",
@@ -26,7 +25,6 @@ const BORDER_CLASS: Record<FlowTone, string> = {
   neutral: "border-border",
 };
 
-/** The small corner badge n8n uses to show a node's last outcome. Only problems + success get one. */
 function CornerBadge({ tone }: { tone: FlowTone }) {
   const config = {
     ok: { Icon: Check, cls: "bg-status-success text-white", label: "OK" },

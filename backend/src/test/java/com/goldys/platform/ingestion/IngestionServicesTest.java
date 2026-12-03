@@ -15,7 +15,6 @@ import org.springframework.context.annotation.Import;
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class IngestionServicesTest {
-  /** Published SHA-256 test vector for the ASCII string "abc". */
   private static final String ABC_SHA_256 =
       "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
@@ -188,8 +187,6 @@ class IngestionServicesTest {
 
     runs.complete(runId, null, Instant.now());
 
-    // A second close (e.g. startup recovery racing a still-finishing fetch) must not throw and must
-    // not re-derive the terminal status.
     assertThat(runs.complete(runId, null, Instant.now())).isEqualTo(IngestionStatus.SUCCESS);
     assertThat(runRepository.findById(runId).orElseThrow().status())
         .isEqualTo(IngestionStatus.SUCCESS);

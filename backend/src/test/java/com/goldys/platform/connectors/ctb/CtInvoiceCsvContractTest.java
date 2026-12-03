@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** The CTB invoice CSV parser, driven by its versioned source dataset contract. */
 class CtInvoiceCsvContractTest {
 
   private static final String CONTRACT = "connectors/ctb-invoice-csv.contract.json";
@@ -33,7 +32,6 @@ class CtInvoiceCsvContractTest {
     return (header() + "\n" + String.join("\n", rows)).getBytes(StandardCharsets.UTF_8);
   }
 
-  // 1. Valid expected input parses and conforms to the JSON Schema.
   @Test
   void validInputParsesAndConforms() {
     ParseResult result =
@@ -44,7 +42,6 @@ class CtInvoiceCsvContractTest {
     assertThat(validator.validateOutput(CONTRACT, toJson(result.invoices().get(0)))).isEmpty();
   }
 
-  // 2. Missing required columns fail with a diagnosable schema-mismatch error.
   @Test
   void missingRequiredColumnFails() {
     byte[] csv =
@@ -57,7 +54,6 @@ class CtInvoiceCsvContractTest {
         .hasMessageContaining("StockCode");
   }
 
-  // 3. A previously unknown column is additive drift — surfaced, not silently discarded.
   @Test
   void unknownColumnSurfacesAsDrift() {
     byte[] csv =
@@ -70,7 +66,6 @@ class CtInvoiceCsvContractTest {
     assertThat(result.unknownColumns()).contains("BrandNewColumn");
   }
 
-  // 4a. A wrong numeric type fails.
   @Test
   void wrongNumericTypeFails() {
     byte[] csv =
@@ -83,7 +78,6 @@ class CtInvoiceCsvContractTest {
         .hasMessageContaining("Bad amount");
   }
 
-  // 4b. A wrong date type fails.
   @Test
   void wrongDateTypeFails() {
     byte[] csv =
@@ -96,14 +90,12 @@ class CtInvoiceCsvContractTest {
         .hasMessageContaining("Bad date");
   }
 
-  // 5. A header-only delivery is a legitimate empty response, not a failure.
   @Test
   void headerOnlyDeliveryIsEmptyNotFailure() {
     ParseResult result = parser.parse(header().getBytes(StandardCharsets.UTF_8));
     assertThat(result.invoices()).isEmpty();
   }
 
-  // 6. Duplicate source records parse idempotently (same normalized output).
   @Test
   void duplicateDeliveryIsIdempotent() {
     byte[] csv = csv("INV-1,Bruno's,BRUNO,2026-09-20,STK-7,Beer,1 EACH,120.00,120.00");
@@ -114,7 +106,6 @@ class CtInvoiceCsvContractTest {
     assertThat(second.get(0).lines()).hasSize(first.get(0).lines().size());
   }
 
-  // 7. A changed source schema (a required column renamed) fails loudly.
   @Test
   void changedSourceSchemaFails() {
     byte[] csv =
@@ -128,7 +119,6 @@ class CtInvoiceCsvContractTest {
         .hasMessageContaining("Missing required column");
   }
 
-  // 8. An invalid source identifier (blank invoice number) fails.
   @Test
   void blankInvoiceNumberFails() {
     byte[] csv =
@@ -141,7 +131,6 @@ class CtInvoiceCsvContractTest {
         .hasMessageContaining("Missing value for 'Invoice'");
   }
 
-  // 9. Unknown versus zero: a blank unit cost stays null; an explicit zero stays zero.
   @Test
   void unknownStaysNullAndZeroStaysZero() {
     ParseResult result =
@@ -156,7 +145,6 @@ class CtInvoiceCsvContractTest {
             .orElseThrow();
     CtInvoiceLine line = invoice.lines().get(0);
     assertThat(line.lineTotalExTax()).isEqualByComparingTo("120.00");
-    // unitCostExTax is optional; a blank column parses to null (never fabricated as zero).
     assertThat(line.unitCostExTax()).isNull();
 
     CtInvoice zero =
@@ -167,7 +155,6 @@ class CtInvoiceCsvContractTest {
     assertThat(zero.lines().get(0).lineTotalExTax()).isEqualByComparingTo("0.00");
   }
 
-  // 10. Historical contract compatibility: the current parser output conforms to the pinned schema.
   @Test
   void outputConformsToPinnedContract() {
     ParseResult result =

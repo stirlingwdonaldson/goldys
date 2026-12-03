@@ -52,10 +52,10 @@ describe("layoutDendrogram", () => {
     expect(leafYs.size).toBe(1);
 
     const leafY = byId.get("a")!.y;
-    // Internal nodes sit above the leaf row, and the root above its merges.
+
     expect(byId.get("m1")!.y).toBeLessThan(leafY);
     expect(byId.get("root")!.y).toBeLessThan(byId.get("m1")!.y);
-    // A later merge (0.6) is closer to the root than an earlier one (0.4).
+
     expect(byId.get("m1")!.y).toBeGreaterThan(byId.get("m2")!.y);
   });
 

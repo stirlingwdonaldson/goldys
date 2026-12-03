@@ -13,12 +13,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Recipe costing for Ask Goldy's: cost per portion, actual cost, cost gap, menu price, margin and
- * gross-profit percent per dish, rendered as a table. Reads {@link RecipeMetricsQuery} directly
- * (the recipe master data is not a time-series catalogue metric), so {@code toMetricQueries} is
- * empty and the widget is not re-runnable from a saved dashboard.
- */
 @Component
 public class GetRecipeCostingTool implements ReportingTool {
   private final RecipeMetricsQuery metrics;

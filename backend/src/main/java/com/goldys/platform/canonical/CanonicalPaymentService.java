@@ -9,15 +9,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical payment facts, locking the current source fact so concurrent corrections cannot
- * leave two current versions.
- *
- * <p>Lightspeed exposes no payment id, so the source record reference is a composite of the fields
- * that jointly identify a tender: {@code sale_number|payment_type_code|register_code|trading_date}.
- * This is unique in the captured data and stable across re-deliveries (see the design spec for the
- * open question).
- */
 @Service
 class CanonicalPaymentService {
   private static final Clock CLOCK = Clock.systemUTC();

@@ -3,13 +3,6 @@ package com.goldys.platform.auth;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/**
- * A validated seniority code such as {@code STAFF}, {@code MANAGER}, or {@code OWNER}.
- *
- * <p>Normalized the same way as {@link DepartmentCode}. There is deliberately no ordinal comparison
- * between seniorities: broader access comes from explicit permission rows, never from {@code OWNER}
- * ranking above {@code STAFF} in code.
- */
 public record SeniorityCode(String value) {
   private static final Pattern PATTERN = Pattern.compile("[A-Z][A-Z0-9_-]{0,99}");
 

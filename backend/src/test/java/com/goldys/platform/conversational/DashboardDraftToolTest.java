@@ -45,8 +45,6 @@ class DashboardDraftToolTest {
 
   @Test
   void draftRejectsRankedListRenderTypeForTimeSeriesMetric() {
-    // MetricId is an enum, so an unknown metric cannot be constructed; instead assert the
-    // equivalent invalid case: a render type that the metric does not support.
     assertThatThrownBy(
             () ->
                 tool.validate(
@@ -95,7 +93,6 @@ class DashboardDraftToolTest {
 
   @Test
   void draftRejectsDimensionNotValidForMetric() {
-    // SALES_GROSS declares no valid dimensions, so any grouping axis is rejected.
     assertThatThrownBy(
             () ->
                 tool.validate(
@@ -120,7 +117,6 @@ class DashboardDraftToolTest {
 
   @Test
   void draftAcceptsDimensionValidForMetric() {
-    // RESERVATIONS_BOOKINGS declares SERVICE_PERIOD as a valid dimension.
     CreateDashboardDraftInput input =
         new CreateDashboardDraftInput(
             "Bookings by service",

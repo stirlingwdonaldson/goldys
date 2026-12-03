@@ -46,7 +46,7 @@ describe("buildPipelineGraph", () => {
     const edge = (s: string) => g.edges.find((e) => e.source === s && e.target === "raw");
     expect(edge("src:CTB")?.label).toBe("120 records");
     expect(edge("src:DEPUTY")?.tone).toBe("fail");
-    // Nothing has flowed from a never-run source: dashed "missing" edge, not a failure.
+
     expect(edge("src:OPENTABLE")?.tone).toBe("missing");
   });
 

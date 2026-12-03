@@ -2,10 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ModelRuntime } from '@earendil-works/pi-coding-agent';
 
-/** Reviewed 16 Nov 2026: peak USD prices, 2 AUD/USD conservative bound.
- * Full 1M input + 8192 output at 0.30/1.20 USD per million is below A$0.65.
- * Provider-side search is never enabled by this model registration.
- */
+
 export const DEEPSEEK_PREVIEW = {
   provider: 'goldys-deepseek', model: 'deepseek-flash', requestAud: 0.65, maxOutputTokens: 8192,
 } as const;
@@ -19,7 +16,7 @@ export function registerDeepSeek(runtime: ModelRuntime): void {
   });
 }
 
-/** Read only the explicitly injected systemd credential; no ambient key discovery. */
+
 export async function configuredSecret(name: string, fallback: string): Promise<string> {
   const directory = process.env.CREDENTIALS_DIRECTORY;
   const value = directory

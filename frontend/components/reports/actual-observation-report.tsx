@@ -12,7 +12,6 @@ import { DataQualifications } from "@/components/data-display/data-qualification
 import { QueryRegion } from "@/components/states/query-region";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 
-/** A small independent report; weekly targets and Excel keep their existing weekly scope. */
 export function ActualObservationReportPanel() {
   const api = useApi();
   const { demo } = useDemoMode();

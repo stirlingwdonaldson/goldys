@@ -7,7 +7,6 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
-/** Explicit opt-in, read-only access proof; credentials are never fixture data or test output. */
 @EnabledIfEnvironmentVariable(named = "CTB_EMAIL", matches = ".+")
 @EnabledIfEnvironmentVariable(named = "CTB_PASSWORD", matches = ".+")
 class CtbRecipeLiveAccessTest {

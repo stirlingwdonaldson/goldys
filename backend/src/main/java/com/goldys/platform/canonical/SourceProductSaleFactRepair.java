@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Maintenance guard: recover an empty CTB day, never replace existing history. */
 @Service
 public class SourceProductSaleFactRepair {
   private final SourceProductSaleFactRepository repository;

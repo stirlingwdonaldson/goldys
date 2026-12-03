@@ -43,7 +43,6 @@ class CanonicalSaleRecipeLinkServiceTest {
         "CTB", 9001, "STOCK-1", "Kids Fish", 1, "Kids Fish", folder, true, null, RAW);
   }
 
-  /** Stub save/lock against an in-memory list so supersession chains are observable. */
   private void trackRows() {
     when(repository.save(any()))
         .thenAnswer(

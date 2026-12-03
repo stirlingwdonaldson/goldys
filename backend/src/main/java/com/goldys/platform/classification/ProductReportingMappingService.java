@@ -10,7 +10,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Curated reporting policy revisions, separate from source observations and model proposals. */
 @Service
 public class ProductReportingMappingService {
   private final JdbcTemplate jdbc;
@@ -208,7 +207,6 @@ public class ProductReportingMappingService {
       throw new IllegalArgumentException("Merchandise must have OTHER sales nature");
   }
 
-  /** All revisions through the upper date, newest first; effective dates govern every lookup. */
   public List<ProductReportingMapping> revisions(LocalDate to) {
     return jdbc.query(
         """

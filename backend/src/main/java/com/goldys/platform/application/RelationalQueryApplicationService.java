@@ -10,11 +10,6 @@ import com.goldys.platform.semantic.query.RelationshipDescriptor;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * Use-case facade for the generic relational query path. Authorization is operand-level (inside the
- * query compiler), so this service is a thin boundary that keeps the REST delivery from reaching
- * the query package directly.
- */
 @Service
 public class RelationalQueryApplicationService {
   private final RelationalQueryService queries;

@@ -20,11 +20,6 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-/**
- * Permission boundary for the product categorisation screen: an {@code ALL × OWNER} account (seeded
- * {@code products.category} in V62) reads and edits the taxonomy and suggestions, while a fresh
- * account with no grant is explicitly denied (403) rather than served an empty list.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(PostgresContainerConfiguration.class)
@@ -44,7 +39,6 @@ class ProductCategoryPermissionBoundaryTest {
     testAccounts.createOwner("owner@example.com", "Owner", "password123");
     Login owner = login("owner@example.com", "password123");
 
-    // An empty taxonomy is a valid 200 for a freshly migrated database.
     mvc.perform(get("/api/products/categories/taxonomy").session(owner.session()))
         .andExpect(status().isOk());
   }

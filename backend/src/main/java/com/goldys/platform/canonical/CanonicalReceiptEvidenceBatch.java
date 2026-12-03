@@ -8,7 +8,6 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Immutable observation aggregate. Omitted rows never retract a previous observation. */
 @Entity
 @Table(name = "canonical_receipt_evidence_batch")
 class CanonicalReceiptEvidenceBatch extends BitemporalEntity {
@@ -51,7 +50,6 @@ class CanonicalReceiptEvidenceBatch extends BitemporalEntity {
       ReceiptImportScope scope,
       List<ReceiptMappingInput> mappings,
       List<SaleTransactionInput> transactions) {
-    // Valid time is the observation time: source-effective revision ordering is unverified.
     super(rawId, "LIGHTSPEED", kind + ":" + rawId, rawId, Instant.now(), Instant.now());
     this.kind = kind;
     this.scopeRawId = scopeRawId;

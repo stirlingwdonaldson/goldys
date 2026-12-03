@@ -18,10 +18,6 @@ export interface ProvenanceTarget {
   date: string;
 }
 
-/**
- * A side sheet that traces one figure back to its sources. Screens provide a `target` from local or URL state
- * and set it from a table row's "Trace" action; `null` closes the sheet.
- */
 export function ProvenanceSheet({
   target,
   onClose,

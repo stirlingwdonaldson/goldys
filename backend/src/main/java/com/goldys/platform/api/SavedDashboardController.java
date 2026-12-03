@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Saved dashboards: declarative documents rendered through the shared widget runtime. */
 @RestController
 @RequestMapping("/api/dashboards")
 public class SavedDashboardController {
@@ -61,34 +60,29 @@ public class SavedDashboardController {
     dashboards.delete(currentUser.roleOf(user), user.email(), id);
   }
 
-  /** Re-runs the dashboard's stored queries and returns current widget specs. */
   @GetMapping("/{id}/render")
   List<SavedDashboardApplicationService.RenderedWidget> render(
       @PathVariable UUID id, @AuthenticationPrincipal AccountUserDetails user) {
     return dashboards.render(currentUser.roleOf(user), user.email(), id);
   }
 
-  /** The nine code-based starting-point templates. */
   @GetMapping("/templates")
   List<DashboardTemplate> templates(@AuthenticationPrincipal AccountUserDetails user) {
     return dashboards.templates();
   }
 
-  /** Copies a template into a new PRIVATE dashboard owned by the caller. */
   @PostMapping("/from-template/{templateId}")
   SavedDashboardApplicationService.DashboardDocument fromTemplate(
       @PathVariable String templateId, @AuthenticationPrincipal AccountUserDetails user) {
     return dashboards.instantiate(currentUser.roleOf(user), user.email(), templateId);
   }
 
-  /** Revision history (restricted to viewers of the dashboard). */
   @GetMapping("/{id}/revisions")
   List<SavedDashboardApplicationService.DashboardRevisionSummary> revisions(
       @PathVariable UUID id, @AuthenticationPrincipal AccountUserDetails user) {
     return dashboards.revisions(currentUser.roleOf(user), user.email(), id);
   }
 
-  /** Restores a revision (writes a new revision). */
   @PostMapping("/{id}/revisions/{rev}/restore")
   SavedDashboardApplicationService.DashboardDocument restore(
       @PathVariable UUID id,
@@ -97,14 +91,12 @@ public class SavedDashboardController {
     return dashboards.restore(currentUser.roleOf(user), user.email(), id, rev);
   }
 
-  /** Toggles the pinned (favourite) flag. */
   @PutMapping("/{id}/pin")
   SavedDashboardApplicationService.DashboardDocument pin(
       @PathVariable UUID id, @AuthenticationPrincipal AccountUserDetails user) {
     return dashboards.pin(currentUser.roleOf(user), user.email(), id);
   }
 
-  /** Visibility plus the role list that can open a SHARED dashboard. */
   @GetMapping("/{id}/sharing")
   SavedDashboardApplicationService.DashboardSharing sharing(
       @PathVariable UUID id, @AuthenticationPrincipal AccountUserDetails user) {

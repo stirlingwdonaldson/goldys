@@ -9,10 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a stocktake-header fact. Fact fields are immutable; a correction closes this row
- * and inserts a successor sharing the same logical identity (the stocktake id).
- */
 @Entity
 @Table(name = "canonical_stocktake")
 class CanonicalStocktake extends BitemporalEntity {

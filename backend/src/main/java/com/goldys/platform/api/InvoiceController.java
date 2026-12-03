@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Invoices browse, detail and PDF download. Delivery-only; authorization lives in the services. */
 @RestController
 @RequestMapping("/api/invoices")
 public class InvoiceController {

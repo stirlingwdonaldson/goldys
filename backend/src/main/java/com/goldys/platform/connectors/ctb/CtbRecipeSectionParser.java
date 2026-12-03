@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.goldys.platform.semantic.*;
 import java.util.*;
 
-/** Field paths identify the exact scalar in the retained response, not inferred business facts. */
 public class CtbRecipeSectionParser {
   public RecipeSection parse(int id, String section, byte[] bytes, RecipeEvidence evidence) {
     JsonNode root = CtbRecipeDefinitionParser.json(bytes);
@@ -64,7 +63,6 @@ public class CtbRecipeSectionParser {
       n.fields()
           .forEachRemaining(
               e -> {
-                // Account/session and approval-user details are not recipe business fields.
                 if (!Set.of(
                         "userApprovalInfo",
                         "userRequestForApprovalInfo",

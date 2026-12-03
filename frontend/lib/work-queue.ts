@@ -8,11 +8,6 @@ import { formatDay, humanizeKey } from "@/lib/format";
 import { connectorDisplayStatus } from "@/lib/sources";
 import { sourceLabel } from "@/lib/rule-logic";
 
-/**
- * The management perspectives a person can read Goldy's from. A perspective only
- * changes what is surfaced first; it never widens access (the backend still decides
- * what each signal returns for the signed-in role).
- */
 export type Focus = "business" | "venue" | "kitchen" | "foh";
 
 export const FOCUS_OPTIONS: { value: Focus; label: string; description: string }[] = [
@@ -22,11 +17,6 @@ export const FOCUS_OPTIONS: { value: Focus; label: string; description: string }
   { value: "foh", label: "Front of house", description: "Sales, bookings and service." },
 ];
 
-/**
- * A sensible starting perspective from the profile. Owners default to the whole
- * business; a BOH or FOH department defaults to its own area; anyone else (department
- * ALL, or no profile, e.g. demo mode) gets the venue view.
- */
 export function defaultFocus(user: { department?: string | null; seniority?: string | null } | null): Focus {
   if (user?.seniority?.trim().toUpperCase() === "OWNER") return "business";
   const dept = user?.department?.trim().toUpperCase();
@@ -45,7 +35,6 @@ export const CATEGORY_LABEL: Record<WorkCategory, string> = {
   recompute: "Rule changes",
 };
 
-/** One thing that needs a person: what it is, how urgent, and where to act on it. */
 export interface WorkItem {
   id: string;
   category: WorkCategory;
@@ -53,13 +42,12 @@ export interface WorkItem {
   title: string;
   detail: string;
   href: string;
-  /** When the underlying signal happened, if known (ISO timestamp or date). */
+
   at: string | null;
-  /** Perspectives this item is relevant to. "business" always sees everything. */
+
   focus: Focus[];
 }
 
-/** Each signal is null when it couldn't be read (not permitted, or the request failed). */
 export interface WorkQueueInput {
   dailyExceptions: ReconciliationException[] | null;
   productExceptions: ReconciliationException[] | null;
@@ -68,10 +56,6 @@ export interface WorkQueueInput {
   recompute: RecomputeStatus | null;
 }
 
-/**
- * Which areas a source mainly feeds. A failing source matters most to the people whose
- * numbers it carries; owners and GMs see every failure regardless.
- */
 const SOURCE_FOCUS: Record<string, Focus[]> = {
   LIGHTSPEED: ["venue", "foh", "kitchen"],
   CTB: ["venue", "kitchen"],
@@ -91,7 +75,6 @@ function fieldLabel(field: string): string {
   return humanizeKey(field).toLowerCase();
 }
 
-/** Daily-sales records are keyed by business date; other records carry their own name. */
 function subjectOf(ex: ReconciliationException): string {
   return ISO_DATE.test(ex.recordId) ? formatDay(ex.recordId) : ex.entity || ex.recordId;
 }
@@ -109,8 +92,7 @@ function decisionItems(input: WorkQueueInput): WorkItem[] {
   const daily = (input.dailyExceptions ?? []).map<WorkItem>((ex) => ({
     id: `daily:${ex.id}`,
     category: "decision",
-    // A disagreement between sources is reported as disputed until someone decides,
-    // so it outranks a figure that's simply missing from one source.
+
     severity: ex.status === "conflict" ? "high" : "medium",
     title:
       ex.status === "conflict"
@@ -122,7 +104,7 @@ function decisionItems(input: WorkQueueInput): WorkItem[] {
     focus: ["venue", "foh"],
   }));
   const product = (input.productExceptions ?? []).map<WorkItem>((ex) => {
-    // Product exception ids are "<date>:<product>"; see the reconciliation page.
+
     const date = ex.id.split(":")[0];
     return {
       id: `product:${ex.id}`,
@@ -195,7 +177,6 @@ const FLAG_LABEL: Record<string, string> = {
   AMBIGUOUS_PDF: "Invoice PDF not linked to one invoice",
 };
 
-/** A readable label for an invoice ingestion flag type ("MISSING_PDF" → "Invoice PDF missing"). */
 export function invoiceFlagLabel(flagType: string): string {
   return FLAG_LABEL[flagType] ?? flagType.replace(/_/g, " ").toLowerCase();
 }
@@ -233,7 +214,6 @@ function recomputeItems(input: WorkQueueInput): WorkItem[] {
 
 const SEVERITY_RANK: Record<WorkSeverity, number> = { high: 0, medium: 1, low: 2 };
 
-/** Newest first; unknown times sort last. ISO dates and timestamps compare lexically. */
 function compareAt(a: string | null, b: string | null): number {
   if (a === b) return 0;
   if (a == null) return 1;
@@ -241,17 +221,12 @@ function compareAt(a: string | null, b: string | null): number {
   return a < b ? 1 : -1;
 }
 
-/**
- * Turns the signals Goldy's already exposes into one prioritised queue: most severe
- * first, then most recent. Pure, so the ordering rules are unit-testable.
- */
 export function buildWorkQueue(input: WorkQueueInput): WorkItem[] {
   return [...recomputeItems(input), ...sourceItems(input), ...decisionItems(input), ...invoiceItems(input)].sort(
     (a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || compareAt(a.at, b.at),
   );
 }
 
-/** Items relevant to a perspective. The whole-business view sees everything. */
 export function filterByFocus(items: WorkItem[], focus: Focus): WorkItem[] {
   if (focus === "business") return items;
   return items.filter((i) => i.focus.includes(focus));

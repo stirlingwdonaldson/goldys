@@ -11,15 +11,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
-/**
- * Finds (or opens) the sidecar's page target and returns its DevTools WebSocket URL.
- *
- * <p>DevTools rejects HTTP requests whose {@code Host} header is a hostname rather than an IP or
- * {@code localhost} (a DNS-rebinding guard), and the JDK client won't let us override {@code Host}.
- * So the sidecar's service name is resolved to its container IP first and every request goes to the
- * IP. The returned WebSocket URL is rewritten to the same authority, because Chromium reports its
- * own loopback bind address and port, which aren't reachable from the backend.
- */
 public final class CdpTargets {
   private final HttpClient http;
   private final ObjectMapper json;
@@ -39,7 +30,6 @@ public final class CdpTargets {
         return rewrite(target.path("webSocketDebuggerUrl").asText(), authority);
       }
     }
-    // No page (the last tab was closed): open a blank one. Chromium requires PUT for /json/new.
     JsonNode created = getJson("http://" + authority + "/json/new?about:blank", "PUT");
     return rewrite(created.path("webSocketDebuggerUrl").asText(), authority);
   }

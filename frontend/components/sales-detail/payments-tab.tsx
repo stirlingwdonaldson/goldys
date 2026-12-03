@@ -25,13 +25,12 @@ import { buildPaymentMixWidget } from "./payment-mix-chart";
 interface PaymentsTabProps {
   from: string;
   to: string;
-  /** Present when the parent can navigate to a single sale (e.g. a drill-down). */
+
   onViewSale?: (saleNumber: string) => void;
-  /** Injected by tests; defaults to the demo/live singleton. */
+
   apiOverride?: Api;
 }
 
-/** A nullable text column: sorts on the raw value, shows an em dash when absent. */
 function textColumn<T>(key: keyof T & string, title: string): ColumnDef<T> {
   return {
     accessorKey: key,
@@ -41,7 +40,6 @@ function textColumn<T>(key: keyof T & string, title: string): ColumnDef<T> {
   };
 }
 
-/** The row action that opens a sale, modelled on the data table's `traceColumn`. */
 function viewSaleColumn(onViewSale: (saleNumber: string) => void): ColumnDef<PaymentRow> {
   return {
     id: "view-sale",
@@ -81,11 +79,6 @@ function paymentColumns(onViewSale?: (saleNumber: string) => void): ColumnDef<Pa
   ];
 }
 
-/**
- * The Payments tab: the resolved payment mix over time, then the canonical payment
- * tenders behind it. The chart reads `getPaymentMix`; the table pages `listPayments`
- * server-side, always scoped by the shared date range.
- */
 export function PaymentsTab({ from, to, onViewSale, apiOverride }: PaymentsTabProps) {
   const queryApi = useApi();
   const sortUrl = useInvestigationUrl();
@@ -103,8 +96,6 @@ export function PaymentsTab({ from, to, onViewSale, apiOverride }: PaymentsTabPr
   const mix = useQuery({ queryKey: ["getPaymentMix", from, to], queryFn: ({ signal }) => (apiOverride ?? queryApi).getPaymentMix(from, to, { signal }) });
   const rows = useQuery({ placeholderData: keepPreviousData, queryKey: ["listPayments", sort, { from, to, paymentType }, page, pageSize], queryFn: ({ signal }) => (apiOverride ?? queryApi).listPayments({ from, to, paymentType }, page, pageSize, { signal, sort }) });
 
-
-  // The dropdown offers exactly the tender types present in the resolved mix.
   const paymentTypes = useMemo(() => {
     const seen: string[] = [];
     for (const entry of mix.data ?? []) {
@@ -115,7 +106,6 @@ export function PaymentsTab({ from, to, onViewSale, apiOverride }: PaymentsTabPr
 
   const columns = useMemo(() => paymentColumns(onViewSale), [onViewSale]);
 
-  // A denied request hides the whole tab behind one clear state.
   if (mix.error?.code === "NOT_PERMITTED" || rows.error?.code === "NOT_PERMITTED") {
     return <PermissionDenied subject="payments" />;
   }
@@ -179,8 +169,7 @@ export function PaymentsTab({ from, to, onViewSale, apiOverride }: PaymentsTabPr
             columns={columns}
             data={rows.data.items}
             pageSize={false}
-            // `dateColumn` derives its id from the accessor key, so sort on "tradingDate"
-            // (the ruling's "date" refers to no column and silently sorts nothing).
+
             sorting={sorting}
             manualSorting
             sortingPending={rows.isPlaceholderData}

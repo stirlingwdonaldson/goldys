@@ -20,11 +20,6 @@ interface Shortcut {
   icon: LucideIcon;
 }
 
-/**
- * The pages each perspective reaches for first. Owners and GMs look at trends and
- * decisions; the venue manager at this week's trading; the kitchen at cost; front of
- * house at bookings and the till. Access is still enforced on each page.
- */
 export const SHORTCUTS: Record<Focus, Shortcut[]> = {
   business: [
     { title: "Sales", description: "Resolved trend and source totals", href: "/sales", icon: TrendingUp },

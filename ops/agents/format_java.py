@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Format one edited Java file in this checkout; expose formatter failures."""
 import json
 from pathlib import Path
 import subprocess

@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Declares the single {@link VenueClock} bean, whose zone is {@code app.venue.timezone}. */
 @Configuration
 public class VenueClockConfig {
 

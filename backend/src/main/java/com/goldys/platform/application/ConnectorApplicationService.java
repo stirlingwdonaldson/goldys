@@ -20,16 +20,10 @@ import java.util.Map;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
-/** The connectors screen's read model and run/upload actions. */
 @Service
 public class ConnectorApplicationService {
   private static final ResourceKey RESOURCE = new ResourceKey("connectors");
 
-  /**
-   * Phase 1 sources in a stable display order. Sources with no ingestion run yet are reported as
-   * {@code never_run} so the connectors screen can offer their actions (e.g. the OpenTable CSV
-   * upload) before the first data arrives.
-   */
   private static final List<ConnectorStatus> KNOWN_SOURCES =
       List.of(
           new ConnectorStatus(
@@ -37,8 +31,6 @@ public class ConnectorApplicationService {
           new ConnectorStatus(
               "LIGHTSPEED", "lightspeed-product-catalog", null, "never_run", 0, null, false),
           new ConnectorStatus("CTB", "ctb-revenue", null, "never_run", 0, null, false),
-          // The thin 8-column drop is deprecated in favour of the three rich exports below; it
-          // remains registered (raw-only) so its historical run status still surfaces.
           new ConnectorStatus("OPENTABLE", "opentable-csv-drop", null, "never_run", 0, null, false),
           new ConnectorStatus(
               "OPENTABLE", "opentable-reservations", null, "never_run", 0, null, false),
@@ -101,37 +93,31 @@ public class ConnectorApplicationService {
     return toStatus(ingestion.runConnector(source));
   }
 
-  /** Ingests a manually-exported GuestCenter reservations CSV for the OpenTable source. */
   public void uploadOpenTableCsv(UserRole role, byte[] bytes) {
     permissions.require(role, RESOURCE, PermissionAction.WRITE);
     openTableCsvIngest.ingest(bytes);
   }
 
-  /** Ingests the rich GuestCenter reservations export for the OpenTable source. */
   public void uploadOpenTableReservationsCsv(UserRole role, byte[] bytes) {
     permissions.require(role, RESOURCE, PermissionAction.WRITE);
     openTableReservationsIngest.ingest(bytes);
   }
 
-  /** Ingests the GuestCenter reviews export for the OpenTable source. */
   public void uploadOpenTableReviewsCsv(UserRole role, byte[] bytes) {
     permissions.require(role, RESOURCE, PermissionAction.WRITE);
     openTableReviewsIngest.ingest(bytes);
   }
 
-  /** Ingests the GuestCenter menu export for the OpenTable source. */
   public void uploadOpenTableMenuItemsCsv(UserRole role, byte[] bytes) {
     permissions.require(role, RESOURCE, PermissionAction.WRITE);
     openTableMenuItemsIngest.ingest(bytes);
   }
 
-  /** Ingests the Lightspeed product-catalog CSV drop. */
   public void uploadLightspeedProductsCsv(UserRole role, byte[] bytes) {
     permissions.require(role, RESOURCE, PermissionAction.WRITE);
     lightspeedProductCatalogIngest.ingest(bytes);
   }
 
-  /** Triggers the CTB SFTP drop pull on demand (requires {@code ctb.sftp.enabled=true}). */
   public void runSftpPull(UserRole role) {
     permissions.require(role, RESOURCE, PermissionAction.WRITE);
     CtbSftpPull pull = sftpPull.getIfAvailable();
@@ -164,8 +150,7 @@ public class ConnectorApplicationService {
       case "FAILED" -> "failed";
       case "NO_NEW_DATA" -> "no_new_data";
       case "RUNNING" -> "running";
-      default ->
-          "failed"; // a RUNNING run that never completed (e.g. a crash) is a failure to finish
+      default -> "failed";
     };
   }
 

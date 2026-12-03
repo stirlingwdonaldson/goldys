@@ -8,13 +8,6 @@ import { sourceIdentity } from "@/lib/sources";
 import { formatCurrency, formatDay, formatNumber, toNumber, type Numeric } from "@/lib/format";
 import { DataTableColumnHeader } from "./data-table-column-header";
 
-/**
- * Column factories for the recurring column types, so every table formats
- * dates, money and sources the same way (heuristic 4). Each factory sorts on
- * the raw value and only formats for display.
- */
-
-/** An ISO date column: sorts on YYYY-MM-DD, shows "Sun 5 Oct". */
 export function dateColumn<T>(key: keyof T & string, title = "Date"): ColumnDef<T> {
   return {
     id: key,
@@ -26,7 +19,6 @@ export function dateColumn<T>(key: keyof T & string, title = "Date"): ColumnDef<
   };
 }
 
-/** A source-system column: filters and sorts on the human label, shows the source tile. */
 export function sourceColumn<T>(
   get: (row: T) => string | null | undefined,
   options: { id?: string; title?: string } = {},
@@ -47,7 +39,6 @@ export function sourceColumn<T>(
   };
 }
 
-/** A right-aligned currency column. */
 export function currencyColumn<T>(id: string, title: string, get: (row: T) => Numeric): ColumnDef<T> {
   return {
     id,
@@ -58,7 +49,6 @@ export function currencyColumn<T>(id: string, title: string, get: (row: T) => Nu
   };
 }
 
-/** A right-aligned number column, with up to `maxDecimals` fraction digits. */
 export function numberColumn<T>(
   id: string,
   title: string,
@@ -74,7 +64,6 @@ export function numberColumn<T>(
   };
 }
 
-/** The row action that opens a figure's provenance graph. */
 export function traceColumn<T>(describe: (row: T) => string, onTrace: (row: T) => void): ColumnDef<T> {
   return {
     id: "trace",

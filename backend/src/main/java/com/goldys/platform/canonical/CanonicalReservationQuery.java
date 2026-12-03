@@ -9,10 +9,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only query facade for canonical reservations, so modules outside this package never touch
- * the package-private entity or repository directly.
- */
 @Service
 public class CanonicalReservationQuery {
   private final CanonicalReservationRepository repository;
@@ -25,19 +21,14 @@ public class CanonicalReservationQuery {
     this.zone = ZoneId.of(zone);
   }
 
-  /** All current reservations, mapped to views. */
   public List<ReservationView> currentReservations() {
     return repository.findAllCurrent().stream().map(this::toView).toList();
   }
 
-  /** Current reservations whose local trading date falls in {@code dates}. */
   public List<ReservationView> currentReservationsForDates(Collection<LocalDate> dates) {
     if (dates.isEmpty()) {
       return List.of();
     }
-    // Scope to the date range in the venue zone instead of loading every current reservation and
-    // filtering in Java: a bulk backfill records tens of thousands of facts, and the per-record
-    // projection recompute otherwise re-reads the whole table each time (quadratic).
     LocalDate min = Collections.min(dates);
     LocalDate max = Collections.max(dates);
     Instant from = min.atStartOfDay(zone).toInstant();

@@ -7,12 +7,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a supplier-scoped stock item: a purchasable item identified by a supplier plus a
- * stock code. Distinct from a sold product — a purchased ingredient is not the same entity as a
- * sold menu item. {@code sourceProductId} links the stock item to its source product when the
- * source evidence connects them; it is null when no such link is observed.
- */
 @Entity
 @Table(name = "stock_item")
 class StockItem extends BitemporalEntity {

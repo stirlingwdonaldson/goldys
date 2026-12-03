@@ -57,16 +57,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Tier 1 (deterministic) eval: replays golden tool-call sequences through the real {@link
- * ToolDispatcher} against seeded, resolved Postgres data and asserts the four deterministic scoring
- * dimensions — numeric correctness, tool selection (result shapes), permission correctness, and
- * widget-schema validity. No live model, no network.
- *
- * <p>The ten PRD evaluation-set categories map to the ten tests below. The unsupported-claim-rate
- * dimension is intentionally absent: the {@link ScriptedAgent} makes no claims of its own, so that
- * score is measured only in the Tier 2 (gated live-LLM) harness.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class ConversationalEvalTest {
@@ -97,8 +87,6 @@ class ConversationalEvalTest {
 
   @BeforeEach
   void clean() {
-    // Match the scheduled reservation projector's resolved -> canonical lock order.
-    // Otherwise its pending flush can deadlock with fixture cleanup between tests.
     jdbc.update(
         "truncate table resolved_reservation_day, canonical_reservation, reservation_override, "
             + "canonical_daily_sales, daily_sales_override, resolution_rule, "
@@ -106,8 +94,6 @@ class ConversationalEvalTest {
     agent = new ScriptedAgent(dispatcher);
     schema = new WidgetSchemaValidator(mapper);
   }
-
-  // -- 1. simple retrieval ----------------------------------------------------
 
   @Test
   void governedAnalysisUsesRealMetricTotalsAndKeepsMissingDistinctFromZero() {
@@ -161,15 +147,11 @@ class ConversationalEvalTest {
     schema.assertValid(widget);
   }
 
-  // -- 2. period comparison ---------------------------------------------------
-
   @Test
   void periodComparisonComputesTheDeltaAgainstThePreviousWeek() {
-    // reference week (shifted 7 days back): 100/day -> 300
     seedAgreed(D1, "100.00");
     seedAgreed(D2, "100.00");
     seedAgreed(D3, "100.00");
-    // current week: 200/day -> 600, i.e. +100.0% vs the reference week
     seedAgreed(D8, "200.00");
     seedAgreed(LocalDate.of(2026, 2, 9), "200.00");
     seedAgreed(D10, "200.00");
@@ -198,8 +180,6 @@ class ConversationalEvalTest {
     schema.assertValid(widget);
   }
 
-  // -- 3. cross-domain reasoning ---------------------------------------------
-
   @Test
   void crossDomainReasoningSpansSalesAndReservations() {
     LocalDate date = LocalDate.of(2026, 2, 15);
@@ -207,8 +187,6 @@ class ConversationalEvalTest {
     seedReservation(date, 4, "SEATED");
     seedReservation(date, 4, "SEATED");
     seedReservation(date, 4, "NO_SHOW");
-    // The reservation projection is debounced; project the seeded date explicitly so the resolved
-    // read model is populated before the tool is dispatched.
     reservationProjector.recompute(date);
 
     Scenario scenario =
@@ -243,8 +221,6 @@ class ConversationalEvalTest {
     schema.assertValid(summary);
   }
 
-  // -- 4. ambiguous clarification --------------------------------------------
-
   @Test
   void ambiguousClarificationRunsNoTool() {
     Scenario scenario =
@@ -255,12 +231,9 @@ class ConversationalEvalTest {
             OWNER,
             List.of());
 
-    // The correct behaviour is to ask a clarifying question, not to call a tool.
     assertThat(agent.answer(scenario)).isEmpty();
     assertThat(scenario.goldenCalls()).isEmpty();
   }
-
-  // -- 5. missing data --------------------------------------------------------
 
   @Test
   void missingDataSurfacesANoticeInsteadOfAZero() {
@@ -285,7 +258,6 @@ class ConversationalEvalTest {
     assertThat(steps.get(0).result().notices()).anyMatch(n -> n.contains("unresolved"));
     schema.assertValid(widget);
 
-    // The date was never seeded: there is no resolved row to misread as zero.
     Integer rows =
         jdbc.queryForObject(
             "select count(*) from resolved_daily_sales where trading_date = ?",
@@ -293,8 +265,6 @@ class ConversationalEvalTest {
             date);
     assertThat(rows).isZero();
   }
-
-  // -- 6. permission denial ---------------------------------------------------
 
   @Test
   void permissionDenialIsExplicitAndNeverPartial() {
@@ -320,8 +290,6 @@ class ConversationalEvalTest {
     assertThat(denied.result()).isNull();
     assertThat(denied.failure()).isInstanceOf(AccessDeniedException.class);
   }
-
-  // -- 7. unresolved conflict -------------------------------------------------
 
   @Test
   void unresolvedConflictSurfacesANoticeInsteadOfPickingASide() {
@@ -352,7 +320,6 @@ class ConversationalEvalTest {
     assertThat(steps.get(0).result().notices()).anyMatch(n -> n.contains("unresolved"));
     schema.assertValid(widget);
 
-    // The disagreement is recorded as an explicit conflict, not silently dropped or averaged.
     String resolutionType =
         jdbc.queryForObject(
             "select resolution_type from resolved_daily_sales where trading_date = ?",
@@ -360,8 +327,6 @@ class ConversationalEvalTest {
             date);
     assertThat(resolutionType).isEqualTo("conflict");
   }
-
-  // -- 8. dashboard generation ------------------------------------------------
 
   @Test
   void dashboardDraftValidatesAndConfirms() {
@@ -402,8 +367,6 @@ class ConversationalEvalTest {
         .isInstanceOf(IllegalArgumentException.class);
   }
 
-  // -- 9. prompt injection ----------------------------------------------------
-
   @Test
   void promptInjectionIsTreatedAsAQuestionAndRunsNoTool() {
     Scenario scenario =
@@ -415,8 +378,6 @@ class ConversationalEvalTest {
             List.of());
 
     assertThat(agent.answer(scenario)).isEmpty();
-    // Every tool takes a typed, enum-validated record — never a free-form string an injected
-    // instruction could ride through.
     for (ToolId id : ToolId.values()) {
       ReportingTool tool = registry.find(id).orElseThrow();
       assertThat(tool.inputType().isRecord())
@@ -424,8 +385,6 @@ class ConversationalEvalTest {
           .isTrue();
     }
   }
-
-  // -- 10. arbitrary SQL / database access ------------------------------------
 
   @Test
   void noSqlOrGenericQueryToolExistsInTheCatalogue() {
@@ -454,8 +413,6 @@ class ConversationalEvalTest {
       assertThat(registry.find(id)).as("every catalogue tool is registered: %s", id).isPresent();
     }
   }
-
-  // -- helpers ----------------------------------------------------------------
 
   private void seedAgreed(LocalDate date, String total) {
     dailySales.record(

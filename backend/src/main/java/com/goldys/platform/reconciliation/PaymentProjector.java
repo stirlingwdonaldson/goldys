@@ -16,12 +16,6 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Maintains the payments read model ({@code resolved_payment_day}) from canonical payments.
- *
- * <p>Payments are single-source (Lightspeed), so there is no multi-source conflict; the projector
- * aggregates current facts into day × payment-type totals with resolution type {@code single}.
- */
 @Service
 public class PaymentProjector {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -34,7 +28,6 @@ public class PaymentProjector {
     this.resolved = resolved;
   }
 
-  /** Rebuild the whole read model from canonical. */
   @Transactional
   public void recomputeAll() {
     resolved.deleteAllInBatch();
@@ -45,7 +38,6 @@ public class PaymentProjector {
     project(dates);
   }
 
-  /** Recompute just the given dates. */
   @Transactional
   public void recompute(LocalDate... dates) {
     project(Set.of(dates));

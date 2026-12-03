@@ -8,11 +8,6 @@ import { SourceTile } from "@/components/sources/source-tile";
 import { formatNumber } from "@/lib/format";
 import type { SourceSummary } from "@/lib/api";
 
-/**
- * Human label for a review source code. The source registry (`lib/sources.ts`)
- * falls back to the raw code for sources it does not know (Google, TripAdvisor),
- * so review sources get their own friendly names here.
- */
 export function reviewSourceLabel(source: string): string {
   const known: Record<string, string> = {
     OPENTABLE: "OpenTable",
@@ -63,7 +58,6 @@ const columns: ColumnDef<SourceSummary>[] = [
   },
 ];
 
-/** OpenTable vs Google vs TripAdvisor: volume, average rating, and the sentiment split. */
 export function SourceComparison({ sources }: { sources: SourceSummary[] }) {
   if (sources.length === 0) {
     return (

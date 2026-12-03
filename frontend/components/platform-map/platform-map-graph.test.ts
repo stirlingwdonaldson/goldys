@@ -15,7 +15,6 @@ const n = (id: string, kind: string, tone = "neutral"): NetworkNodeDto => ({
 });
 const e = (source: string, target: string) => ({ source, target, weight: 1, label: null });
 
-// Two sources → one domain each → metrics → a derived metric → a dashboard.
 const dto: NetworkGraphDto = {
   nodes: [
     n("source:A", "source", "ok"),

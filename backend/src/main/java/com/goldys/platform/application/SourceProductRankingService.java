@@ -22,7 +22,6 @@ public class SourceProductRankingService {
     return query.rank(selection);
   }
 
-  /** Export every selected group under the same database snapshot, without page truncation. */
   @org.springframework.transaction.annotation.Transactional(
       readOnly = true,
       isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)

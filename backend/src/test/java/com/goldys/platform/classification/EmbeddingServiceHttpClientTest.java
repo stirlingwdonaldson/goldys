@@ -12,12 +12,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
-/**
- * Exercises the embedding-service adapter against its wire contract: {@code POST {baseUrl}/embed}
- * takes {@code {texts:[…]}} and returns {@code {vectors:[[…]]}}; {@code POST {baseUrl}/cluster}
- * takes {@code {vectors:[[…]]}} and returns {@code {nodes:[…], labels:[…], projection:[…]}} where a
- * node's {@code parentId}/{@code productIndex} may be JSON {@code null}.
- */
 class EmbeddingServiceHttpClientTest {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();

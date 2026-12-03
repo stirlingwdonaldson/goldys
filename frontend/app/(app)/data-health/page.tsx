@@ -59,10 +59,6 @@ export default function DataHealthPage() {
     refreshShell();
   }, [reloadConnectors, refreshShell]);
 
-  // A pull runs asynchronously on the server: "Run now" returns while the run is still
-  // RUNNING. Poll quietly while any source reports "running" so the card stays disabled
-  // until the run actually finishes (whoever started it: this tab, another tab, or the
-  // schedule), then announce the outcome of runs started from this page.
   const anyRunning = connectors.data?.some((c) => c.status === "running") ?? false;
   const refreshConnectors = connectors.refetch;
   const startedHere = useRef(new Set<string>());
@@ -142,9 +138,6 @@ export default function DataHealthPage() {
     }
   }
 
-  // Every branch renders `<>{body}{syncDialog}</>` so the dialog keeps the same position in the
-  // tree: finishing a sync reloads the connector list (briefly showing the loading state), and the
-  // open dialog, with its result, must stay mounted through that.
   const syncDialog = (
     <OpenTableSyncDialog open={syncOpen} onOpenChange={setSyncOpen} onSynced={onOpenTableSynced} />
   );
@@ -203,7 +196,6 @@ export default function DataHealthPage() {
 
         <LightspeedReceiptImport />
 
-        {/* Hidden file input for the OpenTable CSV upload, triggered from its card. */}
         <input
           ref={fileInputRef}
           type="file"
@@ -314,11 +306,6 @@ function runOutcomeToast(c: ConnectorStatus) {
       };
 }
 
-/**
- * One source system. A failure states what happened and puts the fix next to it
- * (heuristic 9); "No new data" stays neutral because it is an expected state,
- * not a fault (docs/design/design-system.md).
- */
 function ConnectorCard({
   group,
   running,
@@ -343,10 +330,9 @@ function ConnectorCard({
   const failed = group.status === "failed";
   const notes = group.connectors.filter((c) => connectorDisplayStatus(c) === "notes");
   const isSync = onSync !== undefined;
-  // Sources arrive as codes ("LIGHTSPEED"); the card is named by the source system.
+
   const name = sourceIdentity(group.source).label;
 
-  // OpenTable: sign in through the live view to sync, or drop one of the three CSV exports.
   const action = isSync ? (
     <>
       <Button variant={failed ? "default" : "outline"} size="sm" onClick={onSync}>

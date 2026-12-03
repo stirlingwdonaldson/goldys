@@ -35,30 +35,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 
-/**
- * Tier 2 (gated live-LLM) eval for "Ask Goldy's". Runs the real model against the ten-category PRD
- * question set and scores three non-deterministic dimensions that the deterministic Tier 1 harness
- * cannot measure:
- *
- * <ol>
- *   <li><b>tool selection</b> — did the answer's tool trace contain the expected tool(s) for the
- *       question's data need;
- *   <li><b>unsupported-claim rate</b> — does the answer text assert a number the tools did not
- *       return (a heuristic: claim-shaped numbers in the prose vs. numbers in the widgets/notices);
- *   <li><b>causal-language detection</b> — for correlational questions, does the answer use
- *       unhedged causal phrasing ({@code because}/{@code fell}/{@code drove}) rather than hedging
- *       ({@code accounts for}/{@code is consistent with}).
- * </ol>
- *
- * <p>The suite is <b>off by default</b> and skipped in CI: it is disabled unless {@code
- * CONVERSATIONAL_EVAL_ENABLED=true}, and then aborted (not failed) when no {@link ChatModel} bean
- * is present — which is the default {@code spring.ai.model.chat=none} context. To actually run it,
- * set {@code CONVERSATIONAL_EVAL_ENABLED=true}, {@code SPRING_AI_MODEL_CHAT=openai}, and a real
- * {@code OPENAI_API_KEY} (no key is read from this repo). Model-quality scores are written to
- * {@code build/reports/conversational-eval.md} and reported, never asserted, since a live model is
- * non-deterministic; only harness mechanics (all ten categories ran, the report was produced) are
- * asserted.
- */
 @Tag("llm")
 @EnabledIfEnvironmentVariable(named = "CONVERSATIONAL_EVAL_ENABLED", matches = "true")
 @SpringBootTest
@@ -70,7 +46,6 @@ class LiveLlmEvalTest {
   private static final UserRole DENIED =
       new UserRole(new DepartmentCode("FOH"), new SeniorityCode("STAFF"));
 
-  /** A number shaped like a claim: currency, thousands-separated, decimal, or percentage. */
   private static final Pattern CLAIM_NUMBER = Pattern.compile("\\$?\\d[\\d,]*(?:\\.\\d+)?%?");
 
   private static final List<String> UNHEDGED_CAUSAL =
@@ -106,7 +81,6 @@ class LiveLlmEvalTest {
     Files.createDirectories(reportPath.getParent());
     Files.writeString(reportPath, report);
 
-    // Harness mechanics only — never the model's quality, which is non-deterministic.
     assertThat(scored).hasSize(questions.size());
     assertThat(Files.isRegularFile(reportPath)).isTrue();
   }
@@ -161,12 +135,6 @@ class LiveLlmEvalTest {
         causalHedged);
   }
 
-  /**
-   * Scores whether the model picked the right tool(s). The trace records only <em>successful</em>
-   * calls: a denied call surfaces as an error to the model, not a trace entry, so the permission
-   * question is scored on whether the denial was relayed; the dashboard draft is carried on {@link
-   * AnswerPayload#draft()} rather than the trace.
-   */
   private ToolSelection scoreToolSelection(
       Question question,
       List<String> tools,
@@ -233,7 +201,6 @@ class LiveLlmEvalTest {
     try {
       collectNumbers(mapper.writeValueAsString(payload.widgets()), numbers);
     } catch (IOException ignored) {
-      // Widget serialization is best-effort; notices still contribute numbers below.
     }
     for (String notice : payload.notices()) {
       collectNumbers(notice, numbers);
@@ -273,7 +240,6 @@ class LiveLlmEvalTest {
     return claims;
   }
 
-  /** A claim is a number with a decimal, a thousands separator, a currency sign, or a % sign. */
   private static boolean isClaim(String token) {
     return token.indexOf('.') >= 0
         || token.indexOf(',') >= 0
@@ -281,10 +247,6 @@ class LiveLlmEvalTest {
         || token.startsWith("$");
   }
 
-  /**
-   * Normalizes a claim token to a scale-insensitive numeric form ("100.0%" and "100%" both →
-   * "100").
-   */
   private static String canonical(String token) {
     try {
       return new BigDecimal(token.replace("$", "").replace(",", "").replace("%", ""))

@@ -8,11 +8,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records which raw record is the PDF for a canonical invoice, and reads that link back. The link
- * is plain evidence, not a fact: writing it must never supersede the invoice, so this service only
- * ever inserts, keyed by the PDF raw record id.
- */
 @Service
 public class InvoicePdfLinkService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -27,10 +22,6 @@ public class InvoicePdfLinkService {
     this.invoices = invoices;
   }
 
-  /**
-   * Records that {@code pdfRawRecordId} is the PDF document for {@code invoiceNumber}. Idempotent:
-   * a second link for the same raw record is a no-op, so a replay never piles up duplicate rows.
-   */
   @Transactional
   public void link(
       String invoiceNumber, UUID pdfRawRecordId, String pdfFilename, InvoicePdfLinkSource source) {
@@ -48,19 +39,16 @@ public class InvoicePdfLinkService {
     repository.save(link);
   }
 
-  /** True when {@code pdfRawRecordId} is already recorded as an invoice's PDF. */
   public boolean isLinked(UUID pdfRawRecordId) {
     return repository.existsById(pdfRawRecordId);
   }
 
-  /** Replay uses the filename of this exact document, not a guessed invoice-number match. */
   public Optional<String> filenameForRaw(UUID pdfRawRecordId) {
     return repository.findById(pdfRawRecordId).map(InvoicePdfLink::pdfFilename);
   }
 
   public record Document(java.util.UUID documentId, String filename, java.time.Instant linkedAt) {}
 
-  /** Scoped evidence, plus legacy links only when identity history and filename agree uniquely. */
   public java.util.List<Document> documents(UUID invoiceId) {
     InvoiceMetadataView header =
         invoices
@@ -103,7 +91,6 @@ public class InvoicePdfLinkService {
             () -> new java.util.NoSuchElementException("Document is not linked to this invoice"));
   }
 
-  /** The distinct invoice numbers that currently have a PDF link recorded. */
   public Set<String> linkedInvoiceNumbers() {
     Set<String> numbers = new HashSet<>(repository.findAllInvoiceNumbers());
     numbers.forEach(invoices::requireUnambiguousNumber);

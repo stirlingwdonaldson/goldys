@@ -39,7 +39,6 @@ function view(id: string, title: string): ConversationThreadView {
   };
 }
 
-/** A stub Api with a mutable thread list so delete/rename reflect through `listThreads`. */
 function stubApi(initial: ConversationThreadSummary[]): {
   api: Api;
   threads: ConversationThreadSummary[];
@@ -134,7 +133,6 @@ describe("ConversationsScreen", () => {
     await screen.findByText("Sales last week");
     fireEvent.click(screen.getByRole("button", { name: "Delete Sales last week" }));
 
-    // The confirmation dialog appears; confirm the delete.
     const confirm = await screen.findByRole("button", { name: "Delete" });
     fireEvent.click(confirm);
 

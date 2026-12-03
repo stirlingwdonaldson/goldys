@@ -18,11 +18,6 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import org.springframework.stereotype.Service;
 
-/**
- * The Invoices screen's read model: a paged, filterable browse of current invoice headers plus a
- * per-invoice detail with its lines. Gated on the same {@code inventory.cost} READ permission as
- * the rest of the inventory surface, and never touched directly by the REST controller.
- */
 @Service
 public class InvoiceReportingService {
 
@@ -45,11 +40,6 @@ public class InvoiceReportingService {
     this.permissions = permissions;
   }
 
-  /**
-   * Current invoice headers filtered by case-insensitive supplier substring and inclusive dates.
-   * The default order is newest invoice date first, with stable invoice identity ties. Ordering
-   * precedes pagination over the complete authorized matching set.
-   */
   public DataPage<InvoiceSummary> list(
       UserRole role, String supplier, LocalDate from, LocalDate to, int page, int size) {
     return list(
@@ -93,8 +83,6 @@ public class InvoiceReportingService {
         fromIndex < 0 || fromIndex >= summaries.size()
             ? List.of()
             : summaries.subList(fromIndex, Math.min(fromIndex + safeSize, summaries.size()));
-    // Only PDF ordering needs document availability for the entire matching population.
-    // Other sorts resolve that evidence for the selected page only.
     if (!"pdf".equals(sort.field())) items = items.stream().map(this::withPdf).toList();
     return new DataPage<>(items, summaries.size(), safePage, safeSize);
   }
@@ -115,7 +103,6 @@ public class InvoiceReportingService {
         InvoiceSummary::invoiceId, Comparator.nullsLast(Comparator.naturalOrder()));
   }
 
-  /** One invoice's header plus its lines (newest line total first), or {@code NOT_FOUND}. */
   public InvoiceDetail detail(UserRole role, String invoiceNumber) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     invoices.requireUnambiguousNumber(invoiceNumber);
@@ -238,7 +225,6 @@ public class InvoiceReportingService {
         && (to == null || !date.isAfter(to));
   }
 
-  /** One current invoice header row for the list endpoint. */
   public record InvoiceSummary(
       String supplierName,
       String invoiceNumber,
@@ -251,7 +237,6 @@ public class InvoiceReportingService {
       java.util.UUID supplierId,
       String pdfStatus) {}
 
-  /** One current invoice header plus its line graph nodes, for the detail endpoint. */
   public record InvoiceDetail(
       String supplierName,
       String invoiceNumber,

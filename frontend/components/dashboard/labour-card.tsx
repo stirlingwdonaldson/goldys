@@ -11,7 +11,6 @@ export interface DashboardLabourState {
   reload: () => void;
 }
 
-/** Reuses the authorised wage metric; never invents a labour percentage from unmatched totals. */
 export function LabourCard({ state }: { state?: DashboardLabourState }) {
   const { data, loading, error } = state ?? { loading: false };
   const denied = error?.code === "NOT_PERMITTED";

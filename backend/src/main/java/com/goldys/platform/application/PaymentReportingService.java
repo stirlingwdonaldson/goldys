@@ -13,10 +13,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * The Payments screen's read model. Authorizes the read and delegates to the resolved payment
- * semantic query; business metrics come only from the resolved projection.
- */
 @Service
 public class PaymentReportingService {
   private static final ResourceKey RESOURCE = new ResourceKey("payments.metrics");
@@ -32,13 +28,11 @@ public class PaymentReportingService {
     this.permissions = permissions;
   }
 
-  /** Resolved payment mix over the inclusive range. */
   public List<PaymentMix> dailyMix(UserRole role, LocalDate from, LocalDate to) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     return metrics.dailyMix(from, to);
   }
 
-  /** Paged, filterable listing of current payment tenders (canonical browse surface). */
   public DataPage<PaymentRow> list(
       UserRole role,
       String paymentType,

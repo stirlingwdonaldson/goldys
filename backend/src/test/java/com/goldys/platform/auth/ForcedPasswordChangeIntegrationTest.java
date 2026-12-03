@@ -76,7 +76,6 @@ class ForcedPasswordChangeIntegrationTest {
 
     users.update(ownerRole, secondId, ownerId, null, false);
 
-    // A browser sends JSESSIONID as the requested session id; MockMvc's .session() alone does not.
     mvc.perform(get("/api/me").with(requestedSession(ownerLogin.session())))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
@@ -101,7 +100,6 @@ class ForcedPasswordChangeIntegrationTest {
 
     users.resetPassword(ownerRole, ownerId, "newpassword123");
 
-    // A browser sends JSESSIONID as the requested session id; MockMvc's .session() alone does not.
     mvc.perform(get("/api/me").with(requestedSession(ownerLogin.session())))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));

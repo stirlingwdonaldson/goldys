@@ -11,7 +11,6 @@ import java.util.Set;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
-/** Base executor for reservation metrics, over the resolved reservation projection. */
 @Component
 public class ReservationMetricExecutor implements MetricExecutor {
   private final ReservationMetricsQuery reservations;

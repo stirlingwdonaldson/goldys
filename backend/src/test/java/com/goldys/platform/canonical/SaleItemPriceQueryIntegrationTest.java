@@ -70,7 +70,6 @@ class SaleItemPriceQueryIntegrationTest {
         .hasSize(1000)
         .doesNotHaveDuplicates()
         .doesNotContain("price-test:1001");
-    // Managed sale history makes every subsequent evidence query dirty-check the entire history.
     assertThat(entityManager.unwrap(Session.class).getStatistics().getEntityCount()).isZero();
   }
 }

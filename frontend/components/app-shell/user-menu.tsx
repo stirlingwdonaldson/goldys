@@ -23,8 +23,7 @@ function initials(name: string): string {
 }
 
 function SignedInUser({ user, signingOut, onSignOut }: { user: CurrentUser; signingOut: boolean; onSignOut: () => void }) {
-  // Collapsed (icon) mode shows only the avatar and an icon-only sign-out, so the two stay
-  // aligned with the icon buttons above them and no text hangs outside the rail.
+
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   return (

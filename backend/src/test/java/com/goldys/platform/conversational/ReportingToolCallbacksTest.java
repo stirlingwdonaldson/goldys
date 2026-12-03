@@ -158,7 +158,6 @@ class ReportingToolCallbacksTest {
         callback.call(
             "{\"startDate\":\"2026-09-13\",\"endDate\":\"2026-09-13\",\"metric\":\"REVENUE\"}");
     assertThat(result).contains("\"ok\":false", "Invalid tool arguments");
-    // Invalid enums remain outside the dispatcher; the model receives a repairable error.
     verifyNoInteractions(dispatcher);
   }
 

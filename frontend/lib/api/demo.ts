@@ -123,8 +123,6 @@ const delay = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, 
   signal?.addEventListener("abort", abort, { once: true });
 });
 
-// In-memory, mutable fixtures so the override flow genuinely resolves an exception
-// and it drops from the list — the demo behaves like the real data would.
 const records: Record<string, ReconciliationRecord> = {
   "sale-4821": {
     id: "sale-4821",
@@ -212,7 +210,6 @@ let productExceptions: ReconciliationException[] = [
   },
 ];
 
-// Mutable per-product records for the drill-in; the override flips overridden here too.
 const productRecords: Record<string, ReconciliationRecord> = {
   "garlic aioli": {
     id: "garlic aioli",
@@ -232,14 +229,13 @@ const productRecords: Record<string, ReconciliationRecord> = {
   },
 };
 
-/** A plausible trailing-14-day run series, ending today (UTC), for the demo chart. */
 function activityFixture(): ActivityPoint[] {
   const points: ActivityPoint[] = [];
   const today = new Date();
   for (let i = 13; i >= 0; i--) {
     const day = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - i));
     const date = day.toISOString().slice(0, 10);
-    // Mostly clean days, a couple of failed runs sprinkled in.
+
     const failed = i === 2 || i === 7 ? 2 : i === 10 ? 1 : 0;
     const clean = 3 + (i % 3);
     points.push({ date, clean, failed });
@@ -247,10 +243,6 @@ function activityFixture(): ActivityPoint[] {
   return points;
 }
 
-// Demo-only product list: in live mode the product names come from canonical
-// product sales, but no "list products" endpoint exists yet, so the editor's
-// product picker falls back to these fixtures. They are demo data, not real menu
-// items, and are surfaced as such in the UI.
 const DEMO_PRODUCTS = ["garlic aioli", "pint carlton draught"];
 
 let rules: ResolutionRule[] = [
@@ -298,8 +290,6 @@ let ruleAudit: RuleAuditEntry[] = [
   },
 ];
 
-// Combined rule + override history surfaced on the reconciliation screen. Demo fixtures mirror
-// the live `/api/reconciliation/audit` shape (rule created/updated/deleted, override set/removed).
 let reconciliationAudit: ReconciliationAuditEntry[] = [
   {
     kind: "rule",
@@ -323,8 +313,6 @@ let reconciliationAudit: ReconciliationAuditEntry[] = [
   },
 ];
 
-// In-memory Ask Goldy's conversation history. Mutable so rename/delete behave like the live
-// endpoints: a renamed thread keeps its spot, a deleted one drops from the list.
 let demoThreads: ConversationThreadSummary[] = [
   {
     id: "thread-1",
@@ -384,8 +372,6 @@ const demoThreadMessages: Record<string, ConversationMessage[]> = {
   ],
 };
 
-// Data-explorer demo fixtures: a couple of raw records, the descriptor lists, and a few generic rows
-// so the /data screen renders without a backend.
 const demoRawRecords: RawRecordSummary[] = [
   {
     id: "raw-1",
@@ -474,9 +460,6 @@ const demoResolvedRows: Record<string, GenericRow[]> = {
   ],
 };
 
-// Sales-detail demo fixtures: a few payments across two dates and three types, two deleted
-// orders, and a few sale line items across two categories, so the /sales-detail screen renders
-// without a backend. The list methods filter these the way the live endpoints do.
 const demoPayments: PaymentRow[] = [
   {
     tradingDate: "2026-10-04",
@@ -702,8 +685,6 @@ const demoSaleItemMix: SaleItemMix[] = [
   { tradingDate: "2026-10-05", categoryName: "Food", quantity: 2, amount: 54.5, hasConflict: false },
 ];
 
-// Forecasting demo fixtures: the forecastable metric picker plus a queued and a succeeded run so
-// the forecasting screen renders (list, run history, and a comparison) without a backend.
 const demoForecastMetrics: ForecastMetric[] = [
   { metric: "sales.gross", name: "Gross sales", unit: "AUD", sourceDomain: "resolved_daily_sales", requiredPermission: "reconciliation.sales" },
   { metric: "sales.net", name: "Net sales", unit: "AUD", sourceDomain: "resolved_daily_sales", requiredPermission: "reconciliation.sales" },
@@ -714,12 +695,6 @@ const demoForecastMetrics: ForecastMetric[] = [
   { metric: "inventory.food_cost_percent", name: "Food cost % (unavailable)", unit: "%", sourceDomain: "derived", requiredPermission: "inventory.cost" },
 ];
 
-/**
- * A deterministic enriched median/p10/p90 series: p10 < median < p90 on every day, split into a
- * 45/55 food/bev pair, a slightly-lower seasonal-naive baseline, booked covers, and a couple of
- * external-driver flags (one public holiday with its eve and day-after) so the day-by-day
- * breakdown renders without a backend.
- */
 function demoForecastSeries(historyTo: string, horizonDays: number): ForecastDayRow[] {
   const points: ForecastDayRow[] = [];
   const start = new Date(`${historyTo}T00:00:00Z`);
@@ -754,11 +729,6 @@ function demoForecastSeries(historyTo: string, horizonDays: number): ForecastDay
   return points;
 }
 
-/**
- * The diagnostic payload for the succeeded demo run, mirroring the forecast runtime's snapshot
- * shape: accuracy vs baseline (holdout + CV), feature importance, and a walk-forward backtest
- * with weekday error summary and worst misses. Demo data only.
- */
 const demoForecastDiagnostics: ForecastDiagnostics = {
   modelVersion: "timesfm-3.0 + xgboost-twin",
   diagnosticModel: "xgboost",
@@ -825,12 +795,6 @@ const demoForecastDiagnostics: ForecastDiagnostics = {
   },
 };
 
-/**
- * The deterministic SUCCEEDED run the create-forecast flow returns. The demo has no background
- * worker to advance a queued run, so `createForecastRun` returns a finished run (with a full
- * series) and `getForecastRun` serves it straight back — the run-flow poll loop sees SUCCEEDED
- * immediately. No `Date.now()`/`Math.random()` so the shape is stable across reloads.
- */
 function buildCreatedForecastRun(input: CreateForecastInput): ForecastRun {
   const from = new Date(`${input.historyFrom}T00:00:00Z`);
   const to = new Date(from);
@@ -852,8 +816,6 @@ function buildCreatedForecastRun(input: CreateForecastInput): ForecastRun {
   };
 }
 
-// The run materialized by the most recent `createForecastRun` call, so `getForecastRun` can
-// return the same SUCCEEDED run the create-forecast flow just handed back to the caller.
 let demoCreatedForecastRun: ForecastRun | null = null;
 
 const demoForecastRuns: ForecastRun[] = [
@@ -900,16 +862,12 @@ const demoForecastComparison: ForecastComparison = {
   ],
 };
 
-/** Inclusive ISO-date range check (string comparison is safe for YYYY-MM-DD). */
 function inDateRange(date: string, from?: string, to?: string): boolean {
   if (from && date < from) return false;
   if (to && date > to) return false;
   return true;
 }
 
-// Recipe ingredient fixtures: one recipe with a full main + sub-recipe breakdown (the demo's
-// "Cheeseburger", recipe 3) and every other recipe empty — mirroring the ~52 recipes with no
-// lines. Includes a null quantity/cost line (broken link) and null suppliers. Demo data only.
 const demoRecipeIngredients: Record<number, RecipeIngredient[]> = {
   3: [
     { parentRecipeId: 3, lineRecipeId: 3, lineRecipeName: "Cheeseburger", isSubRecipe: false, recipeDetailId: 101, stockId: 42, stockCode: "BUN", stockDescription: "Brioche bun", portionWeight: 1, unitOfMeasurement: "each", costPerQty: 0.9, costPerUnit: 0.9, supplierName: "Bakehouse", stockUomShortname: "each", stockUsable: 0, stockWastage: null, isBrokenLink: false },
@@ -923,9 +881,6 @@ const demoRecipeIngredients: Record<number, RecipeIngredient[]> = {
   ],
 };
 
-// Product-categorisation demo fixtures: a curated taxonomy (flat + grouped categories), a small
-// dendrogram, a few embedding-space points, and an assignment queue with a NEEDS_REVIEW row — so
-// the categorisation screen renders without a backend. Demo data only.
 const demoCategoryTaxonomy: CategoryNode[] = [
   { id: "cat-beer", name: "Beer", groupName: null, productCount: 24 },
   { id: "cat-mains", name: "Mains", groupName: null, productCount: 41 },
@@ -962,9 +917,6 @@ const demoCategoryAssignments: AssignmentRow[] = [
   { productNameKey: "garlic aioli", categoryId: null, categoryName: null, groupName: null, confidence: null, source: null, status: "UNASSIGNED" },
 ];
 
-// One historical SUCCEEDED run so the page's run-status display is populated on first load. A
-// `runClassification` call prepends a RUNNING run that the next `listClassificationRuns` flips to
-// SUCCEEDED, because the demo has no background worker (mirroring the forecast-run fixtures).
 const demoClassificationRuns: ClassificationRun[] = [
   {
     id: "cls-1",
@@ -977,8 +929,6 @@ const demoClassificationRuns: ClassificationRun[] = [
   },
 ];
 
-// A pending taxonomy draft: two suggested categories (one grouped, one flat with a merge hint) that
-// staff can rename/delete, plus an "Apply taxonomy" action that promotes them into the taxonomy.
 const demoCategorySuggestions: CategorySuggestion[] = [
   {
     id: "sg-1",
@@ -991,9 +941,6 @@ const demoCategorySuggestions: CategorySuggestion[] = [
   { id: "sg-2", runId: "cls-1", name: "House Wines", groupName: null, displayOrder: 1, hint: null },
 ];
 
-// Invoice browse fixtures: realistic current headers covering the hard states — a linked PDF, one
-// with no PDF, a null due date and a null total. Lines exist for two invoices; the rest return an
-// empty line set, mirroring a header with no enriched lines. Demo data only.
 const demoInvoiceSummaries: Omit<InvoiceDetail, "lines">[] = [
   { supplierName: "Paramount Liquor", invoiceNumber: "INV-1042", invoiceDate: "2026-09-28", dueDate: "2026-10-28", totalAmount: 154.0, purchaseNumber: "PO-88", hasPdf: true, amountExTax: 140.0, gstAmount: 14.0, freightAmount: 0 },
   { supplierName: "Paramount Liquor", invoiceNumber: "INV-1091", invoiceDate: "2026-09-21", dueDate: null, totalAmount: 240.02, purchaseNumber: "PO-91", hasPdf: false, amountExTax: 218.2, gstAmount: 21.82, freightAmount: 0 },
@@ -1028,17 +975,12 @@ const demoInvoiceLines: Record<string, LineGraphNode[]> = {
   ],
   "INV-1091": [
     { productNameKey: "house red", stockCode: "HR-1", quantity: 12, unitCost: 8.25, lineTotal: 99.0, uom: "BT" },
-    // Same items as INV-1042 a week earlier, so the detail view shows a unit-cost movement.
+
     { productNameKey: "chicken breast", stockCode: "CB-1", quantity: 4, unitCost: 11.8, lineTotal: 47.2, uom: "CTN" },
     { productNameKey: "beef mince", stockCode: "BM-2", quantity: 8, unitCost: 9.0, lineTotal: 72.0, uom: "KG" },
   ],
 };
 
-/**
- * Demo OpenTable assisted sign-in. There is no remote browser: the live view shows a placeholder
- * frame, pressing Enter in it "signs in", and a short simulated sync follows. A 1x1 grey JPEG keeps
- * the real image path exercised.
- */
 const DEMO_OPENTABLE_FRAME =
   "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=";
 let demoOpenTable: OpenTableSessionState = {
@@ -1058,7 +1000,7 @@ function setDemoOpenTable(patch: Partial<OpenTableSessionState>) {
 function demoOpenTableSignedIn() {
   setDemoOpenTable({ state: "SYNCING", detail: "Signed in. Syncing; you can close this page" });
   setTimeout(() => {
-    // Update the card first: announcing DONE makes Data health reload the connector list.
+
     const opentable = connectorStatuses.find((c) => c.source === "OPENTABLE");
     if (opentable) {
       opentable.lastRunAt = new Date().toISOString();
@@ -1069,9 +1011,6 @@ function demoOpenTableSignedIn() {
   }, 2500);
 }
 
-// Review-analytics demo fixtures: a handful of reviews with mixed sentiment/aspects, including a
-// Google row with no star rating (and one with a null guest name), so the reviews screen renders
-// without a backend. Demo data only.
 const demoReviews: ReviewView[] = [
   {
     reviewId: "rv-1001",
@@ -1180,7 +1119,6 @@ const demoReviews: ReviewView[] = [
   },
 ];
 
-// Fixed demo evidence includes zero, unavailable amounts and absent dates.
 const DEMO_SALES: SalesTrendPoint[] = [
   { date: "2026-10-01", total: 0 },
   { date: "2026-10-02", total: 33909.35 },
@@ -1189,7 +1127,7 @@ const DEMO_SALES: SalesTrendPoint[] = [
   { date: "2026-10-05", total: 9880.28 },
 ];
 function demoDashboardRange(from: string | undefined, to: string | undefined, days: number) {
-  // Fixed last completed fixture date; explicit requests preserve their full scope.
+
   const end = to ?? "2026-10-05";
   const start = new Date(`${end}T00:00:00Z`);
   start.setUTCDate(start.getUTCDate() - days + 1);
@@ -1226,7 +1164,7 @@ function demoSalesTrend(requestedFrom?: string, requestedTo?: string): SalesTren
 function demoTopSellers(requestedFrom?: string, requestedTo?: string, limit = 5): TopSellersResult {
   const { from, to } = demoDashboardRange(requestedFrom, requestedTo, 30);
   if (limit <= 0) throw new ApiError("VALIDATION_FAILED", "limit must be positive");
-  // Product fixture subtotals belong to this single date; do not invent a daily allocation.
+
   const coverage = demoCoverage(from, to, [], ["2026-10-05"]);
   const items: TopSeller[] = from <= "2026-10-05" && to >= "2026-10-05" ? [
     { name: "pint carlton draught", quantitySold: 493, amount: 7904.25, hasConflict: false },
@@ -1394,7 +1332,7 @@ export const demoApi: Api = {
 
   async retryInvoiceFiles(): Promise<void> {
     await delay(300);
-    // Retrying does not prove that a held invoice or missing source field was corrected.
+
   },
 
   async uploadLightspeedReceiptCsv() {
@@ -1411,7 +1349,7 @@ export const demoApi: Api = {
       ] : [] };
   },
   async uploadConnectorCsv(connectorName: string, _file: File): Promise<void> {
-    void _file; // demo no-op: nothing to upload
+    void _file;
     await delay(600);
     const connector = connectorStatuses.find((c) => c.connectorName === connectorName);
     if (connector) {
@@ -1993,8 +1931,7 @@ export const demoApi: Api = {
     await delay(300, options?.signal);
     const found = savedDashboards.find((d) => d.id === id);
     if (!found) throw new ApiError("VALIDATION_FAILED", `No dashboard with id ${id}.`);
-    // Demo renders each saved widget as the fixed daily-sales time-series spec (the demo has no
-    // real metric query runtime), so the shape mirrors the live RenderedWidget contract.
+
     return found.widgets.filter(w => w.renderType !== "heading" && w.renderType !== "text").map((w) => ({
       widgetId: w.id,
       widget: demoWidgetSpec(w, found.filters),
@@ -2426,7 +2363,7 @@ export const demoApi: Api = {
 
   async runClassification(kind: ClassificationRunKind): Promise<void> {
     await delay(400);
-    // No background worker: the run is RUNNING now and completes on the next list poll.
+
     demoClassificationRuns.unshift({
       id: `cls-${Date.now()}`,
       kind,
@@ -2446,8 +2383,7 @@ export const demoApi: Api = {
 
   async listClassificationRuns(options?: { signal?: AbortSignal }): Promise<ClassificationRun[]> {
     await delay(300, options?.signal);
-    // Advance any RUNNING run to SUCCEEDED so the poll loop observes completion, and refresh the
-    // counts so a successful run reflects the (still-populated) demo taxonomy/assignments.
+
     for (const run of demoClassificationRuns) {
       if (run.status === "RUNNING") {
         run.status = "SUCCEEDED";
@@ -2523,7 +2459,7 @@ export const demoApi: Api = {
 
   async getReviews(filter: ReviewFilter, options?: { signal?: AbortSignal }): Promise<ReviewView[]> {
     await delay(300, options?.signal);
-    // Hoist the nullable filter fields so the closures below narrow them to strings/numbers.
+
     const q = filter.query?.trim().toLowerCase();
     const aspect = filter.aspect?.toLowerCase();
     const sentiment = filter.sentiment?.toLowerCase();
@@ -2770,7 +2706,6 @@ const demoQueryRelationships: QueryRelationship[] = [
   },
 ];
 
-/** Shared synthetic result builder for both `runQuery` and `runSavedQuery`. */
 async function buildDemoQueryResult(plan: QueryPlan): Promise<QueryResult> {
   const dataset = demoQueryDatasets.find((d) => d.id === plan.dataset);
   const columns = plan.select.map((s) => {
@@ -2817,7 +2752,7 @@ function loadDemoDashboards() {
       const revisions = dashboardSchema.array().array().safeParse(parsed.revisions);
       if (revisions.success) demoDashboardRevisions = Object.fromEntries(revisions.data.filter(r=>r.length).map(r=>[r[0].id,r]));
     }
-  } catch { /* Demo storage is optional; live dashboards always use the server. */ }
+  } catch {  }
   for (const d of savedDashboards) if (!demoDashboardRevisions[d.id]?.length) demoDashboardRevisions[d.id] = [structuredClone(d)];
   committedDemoDashboards = structuredClone(savedDashboards);
   committedDemoRevisions = structuredClone(demoDashboardRevisions);
@@ -2837,7 +2772,6 @@ function persistDemoDashboards() {
 
 const emptyFilters = (): DashboardFilters => ({ dateRange: null, comparison: null, dimensions: [] });
 
-/** Illustrative values follow the selected block shape and period, never a live source. */
 function demoWidgetSpec(w: SavedWidget, filters: DashboardFilters): WidgetSpec {
   const title = w.queries.map(q => q.metric.replaceAll(/[._]/g, " ")).join(" + ") || "Saved report";
   const base = {schemaVersion: 2 as const, id: w.id, title, description: "Illustrative demo data"};
@@ -2910,7 +2844,6 @@ const demoTemplates: DashboardTemplate[] = [
   },
 ];
 
-/** A deterministic covers series for the demo: weekends busier, one conflicted day. */
 function demoCovers(from: string, to: string): DailyCovers[] {
   const out: DailyCovers[] = [];
   const end = new Date(`${to}T00:00:00Z`);
@@ -2928,10 +2861,6 @@ function demoCovers(from: string, to: string): DailyCovers[] {
   return out.reverse();
 }
 
-/**
- * Demo provenance: two sources that disagree on odd days (resolved by the source-priority rule)
- * and agree on even days, so the provenance graph shows both shapes.
- */
 function demoProvenance(metricId: string, date: string): Provenance {
   const day = Number(date.slice(-2)) || 1;
   const base = metricId.startsWith("reservations") ? 300 + day : 10000 + day * 137.25;
@@ -2975,7 +2904,6 @@ function recordSortValue(row: object, field: string): unknown {
   return value != null && numericSortFields.has(field) ? Number(value) : value;
 }
 
-// Sparse dated observations deliberately demonstrate that observed dates are not complete coverage.
 const rankingDemoObservations = [
   { date: "2026-11-30", key: "1", name: "Chicken schnitzel", units: 10, gross: 110, tax: 10 },
   { date: "2026-12-01", key: "1", name: "Chicken schnitzel", units: 5, gross: 55, tax: 5 },

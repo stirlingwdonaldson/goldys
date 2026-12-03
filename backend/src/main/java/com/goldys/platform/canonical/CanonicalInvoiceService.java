@@ -9,14 +9,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical invoice metadata, locking the current source fact for concurrent corrections.
- *
- * <p>The identity is supplier-scoped: the invoice's {@code sourceRecordRef} is {@code
- * "<supplierKey>::<invoiceNumber>"}, so an invoice number is not treated as globally unique. The
- * supplier is resolved through {@link CanonicalSupplierService}, which keys on the source's own
- * supplier code and never merges on name alone.
- */
 @Service
 class CanonicalInvoiceService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -60,8 +52,6 @@ class CanonicalInvoiceService {
     UUID logicalId =
         UUID.nameUUIDFromBytes(("invoice:" + scopedRef).getBytes(StandardCharsets.UTF_8));
 
-    // Transition: supersede any legacy current row keyed on the bare invoice number that represents
-    // the same supplier + number (rows recorded before supplier-scoped identity existed).
     Optional<CanonicalInvoice> current = repository.lockCurrentSourceFact(sourceSystem, scopedRef);
     Optional<CanonicalInvoice> legacy =
         repository.lockCurrentSourceFact(sourceSystem, input.invoiceNumber());
@@ -70,7 +60,6 @@ class CanonicalInvoiceService {
     BigDecimal previousAmount =
         current.or(() -> matchingLegacy).map(CanonicalInvoice::amountExTax).orElse(null);
     if (matchingLegacy.isPresent()) {
-      // Keep the enduring entity ID so already-backfilled children do not become orphans.
       logicalId = legacy.get().logicalEntityId();
       legacy.get().supersede(recordedAt);
       repository.saveAndFlush(legacy.get());
@@ -84,8 +73,6 @@ class CanonicalInvoiceService {
         throw new InvoiceIdentityWithheldException();
       }
       if (existing.sameFact(input)) {
-        // A fresh supplier-qualified observation can complete a missing relationship without
-        // changing the original fact's identity, valid interval or financial/enrichment fields.
         if (explicitSupplier
             && (existing.supplierLogicalId() == null || existing.supplierSourceRef() == null)) {
           existing.supersede(recordedAt);

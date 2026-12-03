@@ -20,17 +20,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * One-off replay: canonicalizes the {@code ctb-stocktakes}, {@code ctb-stocktake-detail} and {@code
- * ctb-wastage-detail} raw records already in the ledger (from the CTB scheduled pull and the detail
- * backfill) into {@code canonical_stocktake}, {@code canonical_stock_count} and {@code
- * canonical_wastage}. Runs only when {@code app.stock-wastage-canonicalize=true}, and is idempotent
- * — canonical services track processed raw receipts and reject regressive replay.
- *
- * <p>Stocktake detail carries no date, so a line's {@code counted_date} is resolved from the
- * canonical header. A line whose stocktake has no header is a hard failure (never a silent skip),
- * because a dated stock-count fact cannot be recorded without it.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(name = "app.stock-wastage-canonicalize", havingValue = "true")
@@ -65,7 +54,6 @@ public class StockWastageCanonicalizationRunner implements ApplicationRunner {
     Map<Integer, StocktakeInput> latest = latestHeaders();
     List<RawLedgerQuery.RawRecordRef> detailRefs =
         rawLedger.rawRecordRefsForFetcher("CTB", "ctb-stocktake-detail");
-    // Validate date dependencies before writing any headers/counts for this replay pass.
     validateHeaders(detailRefs, latest);
     for (StocktakeInput header : latest.values()) stocktakeIngest.record(header);
 
@@ -80,7 +68,6 @@ public class StockWastageCanonicalizationRunner implements ApplicationRunner {
       var rows =
           stocktakeParser.parseStocktakeLines(
               payload(ref), ref.id(), id, latest.get(id).stocktakeDate());
-      // One payload/transaction, never a whole-ledger batch. Receipt and version writes are atomic.
       stockCountIngest.recordAll(rows);
       counts += rows.size();
     }
@@ -100,8 +87,6 @@ public class StockWastageCanonicalizationRunner implements ApplicationRunner {
 
   private Map<Integer, StocktakeInput> latestHeaders() {
     Map<Integer, StocktakeInput> latest = new LinkedHashMap<>();
-    // References are ordered by fetched_at then UUID, matching the canonical receipt guard.
-    // Only the latest header per stocktake is selected, preserving the existing backfill behaviour.
     for (RawLedgerQuery.RawRecordRef ref :
         rawLedger.rawRecordRefsForFetcher("CTB", "ctb-stocktakes")) {
       for (StocktakeInput header : stocktakeParser.parseStocktakes(payload(ref), ref.id()))

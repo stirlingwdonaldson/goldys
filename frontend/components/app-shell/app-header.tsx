@@ -18,12 +18,11 @@ import { cn } from "@/lib/utils";
 import { useCurrentUser } from "./current-user-provider";
 import { FreshnessChip } from "./freshness-chip";
 
-
 export function AppHeader() {
   const { user } = useCurrentUser();
   const pathname = usePathname();
   const here = findNav(pathname);
-  // Where am I: section › page, using the same names as the sidebar (heuristics 1 and 6).
+
   const crumbs = [here?.group, here?.item.title].filter((c): c is string => Boolean(c));
 
   return (
@@ -41,7 +40,7 @@ export function AppHeader() {
           ) : (
             crumbs.map((c, i) => (
               <Fragment key={c}>
-                {/* The section crumb drops out on narrow headers; the page name never wraps. */}
+
                 {i > 0 ? <BreadcrumbSeparator className="hidden md:block" /> : null}
                 <BreadcrumbItem className={cn("min-w-0", i < crumbs.length - 1 && "hidden md:inline-flex")}>
                   {i === crumbs.length - 1 ? (

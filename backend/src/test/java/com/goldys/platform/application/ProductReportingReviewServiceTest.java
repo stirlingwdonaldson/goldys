@@ -69,7 +69,6 @@ class ProductReportingReviewServiceTest {
 
   @Test
   void cost_and_category_access_cannot_read_stock_without_stock_permission() {
-    // Other resource checks are allowed; only stock READ is denied for this role.
     doThrow(new AccessDeniedException("stock denied"))
         .when(permissions)
         .require(role, new ResourceKey("inventory.stock"), PermissionAction.READ);

@@ -31,7 +31,6 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Application-layer coverage: read authorization and denial propagation. */
 class ProductCategoryReportingServiceTest {
 
   private static final UserRole OWNER =

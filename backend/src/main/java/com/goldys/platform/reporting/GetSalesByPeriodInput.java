@@ -6,7 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Input for {@link ToolId#GET_SALES_BY_PERIOD}. */
 public record GetSalesByPeriodInput(LocalDate startDate, LocalDate endDate, MetricId metric)
     implements ToolInput {
   public GetSalesByPeriodInput {
@@ -18,7 +17,6 @@ public record GetSalesByPeriodInput(LocalDate startDate, LocalDate endDate, Metr
     }
   }
 
-  /** The re-runnable query parameters, for persisting this widget in a saved dashboard. */
   public Map<String, Object> toMap() {
     Map<String, Object> map = new LinkedHashMap<>();
     map.put("startDate", startDate.toString());

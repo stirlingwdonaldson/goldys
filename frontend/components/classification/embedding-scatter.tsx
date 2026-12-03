@@ -11,7 +11,7 @@ import type { CategoryNode, ProductPoint } from "@/lib/api";
 interface EmbeddingScatterProps {
   points: ProductPoint[];
   categories: CategoryNode[];
-  /** Called with the point the user selected, so the page can move that product. */
+
   onSelect?: (point: ProductPoint) => void;
   height?: number;
 }
@@ -23,10 +23,6 @@ interface ScatterSeries {
   data: ProductPoint[];
 }
 
-/**
- * One series per category, so each keeps its own colour and legend entry. Products with
- * no category yet form a series of their own at the end, in the "no data" grey.
- */
 function toSeries(points: ProductPoint[], categories: CategoryNode[]): ScatterSeries[] {
   const names = new Map(categories.map((category) => [category.id, category.name]));
   const groups = new Map<string | null, ProductPoint[]>();
@@ -53,10 +49,6 @@ interface DotProps {
   onSelect?: (point: ProductPoint) => void;
 }
 
-/**
- * A scatter point. The `<title>` answers "what is this dot?" for every user agent;
- * Recharts' tooltip renders the same answer on top, with the category name.
- */
 function ProductDot({ cx, cy, fill, payload, onSelect }: DotProps) {
   if (cx == null || cy == null) return null;
   return (
@@ -65,7 +57,7 @@ function ProductDot({ cx, cy, fill, payload, onSelect }: DotProps) {
       cy={cy}
       r={5}
       fill={fill}
-      // Unassigned products are the ones a curator has to look at, so they read quieter.
+
       fillOpacity={payload?.categoryId == null ? 0.5 : 0.85}
       stroke="hsl(var(--background))"
       strokeWidth={1}
@@ -107,11 +99,6 @@ function ScatterTooltip({
   );
 }
 
-/**
- * The 2-D projection of the product embeddings, coloured by category: the picture behind
- * the latest clustering run. Selecting a point reports that product, so the page can
- * offer to move it.
- */
 export function EmbeddingScatter({ points, categories, onSelect, height = 320 }: EmbeddingScatterProps) {
   const names = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
   const series = useMemo(() => toSeries(points, categories), [points, categories]);
@@ -174,7 +161,6 @@ export function EmbeddingScatter({ points, categories, onSelect, height = 320 }:
         </ResponsiveContainer>
       </div>
 
-      {/* The colours carry no meaning on their own, so every series is named and counted. */}
       <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         {series.map((s) => (
           <li key={s.key} className="flex items-center gap-1.5">

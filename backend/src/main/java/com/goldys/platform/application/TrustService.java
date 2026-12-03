@@ -32,7 +32,6 @@ import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/** Derives a metric's trust state and freshness from its resolution history and connectors. */
 @Service
 public class TrustService implements TrustQuery {
   private final ResolutionStateQuery resolution;
@@ -75,7 +74,6 @@ public class TrustService implements TrustQuery {
     TrustState state = aggregate(states, range);
     FreshnessState fresh = freshnessState(states, connectors.health(), sources, threshold);
     String authoritative = states.isEmpty() ? null : states.getFirst().authoritativeSource();
-    // A range has one authority only when every observed row names that same source.
     if (authoritative != null) {
       String candidate = authoritative;
       if (states.stream().anyMatch(row -> !candidate.equals(row.authoritativeSource()))) {
@@ -91,7 +89,6 @@ public class TrustService implements TrustQuery {
     return new TrustSummary(state, fresh, authoritative, resolvedAt, lastIngest, threshold);
   }
 
-  /** A derived metric has no resolution state of its own; trust its base operands instead. */
   private TrustSummary derivedTrust(MetricId metric, TimeRange range) {
     TrustSummary worst = null;
     for (MetricId constituent : catalog.constituents(metric)) {
@@ -113,8 +110,6 @@ public class TrustService implements TrustQuery {
     }
     String authoritative = a.authoritativeSource();
     if (authoritative != null && authoritative.equals(b.authoritativeSource())) return worst;
-    // Keep the existing worst-operand trust/freshness policy, but do not attribute a
-    // multi-source calculation to whichever operand happened to be least trusted.
     return new TrustSummary(
         worst.state(),
         worst.freshness(),
@@ -162,7 +157,6 @@ public class TrustService implements TrustQuery {
     };
   }
 
-  /** The value surfaced to operators: the winning source's figure, or null while unresolved. */
   private static BigDecimal resolvedValueFor(
       MetricId metric, ResolutionState state, List<DailySalesView> rows) {
     if (state == null) {
@@ -181,7 +175,7 @@ public class TrustService implements TrustQuery {
     if ("agreed".equals(state.resolutionType())) {
       return rows.stream().findFirst().map(r -> valueFor(metric, r)).orElse(null);
     }
-    return null; // "conflict" carries no resolved total
+    return null;
   }
 
   private ResolutionDetail resolutionDetail(LocalDate date, ResolutionState state) {
@@ -255,7 +249,6 @@ public class TrustService implements TrustQuery {
   }
 
   private static TrustState leastTrusted(TrustState a, TrustState b) {
-    // VERIFIED is most trusted; NOT_RECEIVED least (ranked by enum ordinal, reversed).
     return a.ordinal() >= b.ordinal() ? a : b;
   }
 
@@ -272,8 +265,6 @@ public class TrustService implements TrustQuery {
         .anyMatch(c -> "FAILED".equals(c.status()) || "PARTIAL".equals(c.status()))) {
       return FreshnessState.SOURCE_FAILURE;
     }
-    // A successful recent fetch does not establish the covered business interval or decision
-    // fitness. Keep historical data usable; context-specific recency policies remain unadopted.
     return FreshnessState.UNKNOWN;
   }
 

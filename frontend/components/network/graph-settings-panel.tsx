@@ -9,10 +9,6 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
-/**
- * The floating settings card in the graph's top-right corner, after Obsidian's: collapsible
- * sections of switches and sliders over the canvas. Collapses to a single icon button.
- */
 export function GraphSettingsPanel({
   open,
   onOpenChange,
@@ -74,7 +70,6 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
   );
 }
 
-/** A collapsible section ("Filters", "Groups", …). */
 export function SettingsSection({
   title,
   defaultOpen = false,

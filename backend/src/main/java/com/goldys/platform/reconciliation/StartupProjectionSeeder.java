@@ -6,7 +6,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-/** Rebuilds disposable resolved projections from canonical facts and accepted decisions on boot. */
 @Component
 public class StartupProjectionSeeder implements ApplicationRunner {
   private static final Logger log = LoggerFactory.getLogger(StartupProjectionSeeder.class);
@@ -57,13 +56,8 @@ public class StartupProjectionSeeder implements ApplicationRunner {
 
   @Override
   public void run(ApplicationArguments args) {
-    // Changed resolver semantics must reach populated history after deployment too. Rebuild only
-    // the disposable projection; source facts, raw evidence, overrides and rules are retained.
     receiptEvidenceProjector.recomputeAll();
     projector.recomputeAll();
-    // Product, reservation, labour, inventory, payment, deleted-sale, sale-item, recipe and
-    // recipe-ingredient projections are backfilled on every boot: "no conflicts" and "never seeded"
-    // are indistinguishable without a checkpoint table.
     productProjector.recomputeAll();
     reservationProjector.recomputeAll();
     labourProjector.recomputeAll();

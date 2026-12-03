@@ -8,7 +8,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/** One normalized alias pair used for Lightspeed menu matching. */
 @Entity
 @Table(name = "product_alias")
 class ProductAlias {

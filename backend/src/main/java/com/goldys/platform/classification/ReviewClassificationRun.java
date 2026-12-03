@@ -10,12 +10,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * A persisted review-classification run, used only by the backfill runner (on-ingest classification
- * is accounted for by the existing ingestion-run stage). Minimal, mirroring {@link
- * ClassificationRun}: the run kind, lifecycle status, review count and — once finished — the finish
- * timestamp and any operator-facing error message.
- */
 @Entity
 @Table(name = "review_classification_run")
 class ReviewClassificationRun {
@@ -57,7 +51,6 @@ class ReviewClassificationRun {
     return new ReviewClassificationRun(kind, now);
   }
 
-  /** Records a successful run with the number of reviews it covered. */
   public void markSucceeded(int count, Instant now) {
     this.status = ClassificationRunStatus.SUCCEEDED;
     this.reviewCount = count;
@@ -65,7 +58,6 @@ class ReviewClassificationRun {
     this.errorMessage = null;
   }
 
-  /** Records a failed run with an operator-facing message (never credentials or payloads). */
   public void markFailed(String message, Instant now) {
     this.status = ClassificationRunStatus.FAILED;
     this.errorMessage = Objects.requireNonNull(message, "message");

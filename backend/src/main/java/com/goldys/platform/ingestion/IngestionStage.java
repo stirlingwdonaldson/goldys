@@ -10,11 +10,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One observed outcome of one pipeline stage for one dataset within an ingestion run, recorded
- * append-only. Failed transformation stages also mark the owning run PARTIAL/FAILED so connector
- * health cannot mistake stored evidence for successfully processed business facts.
- */
 @Entity
 @Table(name = "ingestion_stage")
 class IngestionStage {

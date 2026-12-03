@@ -26,7 +26,6 @@ const MODE_TONE: Record<DiagramMode, "info" | "brand" | "neutral"> = {
   Inspect: "neutral",
 };
 
-/** How each node tone reads in the inspector. Neutral nodes get no status pill. */
 const TONE_BADGE: Record<FlowTone, { label: string; variant: "success" | "conflict" | "failed" | "missing" | "info" } | null> = {
   ok: { label: "Healthy", variant: "success" },
   warn: { label: "Needs attention", variant: "conflict" },
@@ -41,7 +40,6 @@ interface FlowLabViewProps {
   onSelect: (id: string) => void;
 }
 
-/** Picker and prev/next on top; the canvas gets the full width so wide graphs stay legible. */
 export function FlowLabView({ diagram, onSelect }: FlowLabViewProps) {
   const index = DIAGRAMS.findIndex((d) => d.id === diagram.id);
   const prev = DIAGRAMS[(index - 1 + DIAGRAMS.length) % DIAGRAMS.length];
@@ -71,7 +69,6 @@ export function FlowLabView({ diagram, onSelect }: FlowLabViewProps) {
         </Button>
       </div>
 
-      {/* Keyed so the canvas and inspector reset cleanly when the diagram changes. */}
       <DiagramPanel key={diagram.id} diagram={diagram} index={index} />
     </div>
   );
@@ -79,7 +76,7 @@ export function FlowLabView({ diagram, onSelect }: FlowLabViewProps) {
 
 function DiagramPanel({ diagram, index }: { diagram: ConceptDiagram; index: number }) {
   const graph = useMemo(() => toColumnGraph(diagram), [diagram]);
-  // Orientation is chosen per diagram for the typical desktop canvas size.
+
   const direction = useMemo(() => bestDirection(graph, { width: 1100, height: CANVAS_HEIGHT }), [graph]);
   const [selected, setSelected] = useState<string | null>(null);
 

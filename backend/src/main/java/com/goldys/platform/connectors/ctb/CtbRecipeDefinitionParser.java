@@ -9,7 +9,6 @@ import java.time.Instant;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
-/** Parses the three independent responses only after their exact bytes are safely in raw. */
 @Component
 public class CtbRecipeDefinitionParser {
   private static final ObjectMapper JSON =
@@ -38,7 +37,6 @@ public class CtbRecipeDefinitionParser {
     return new RecipeDefinition(header(h), stocks, usages, observedAt);
   }
 
-  /** Exact duplicate rows are collapsed before identity validation, never silently merged. */
   private static void requireUniqueIds(List<?> ids) {
     if (new HashSet<>(ids).size() != ids.size()) throw schema("Repeated recipe line identity");
   }

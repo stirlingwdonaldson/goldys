@@ -1,20 +1,3 @@
-"""FastAPI app exposing the self-hosted forecasting runtime.
-
-``POST /forecast`` takes Goldy's daily internal series (net revenue, booked
-covers, reservations, food/bev split) plus a horizon and quantiles, builds one
-feature matrix across history + horizon, and returns:
-
-  * ``forecast`` — the headline TimesFM net-revenue quantiles (median/p10/p90),
-    split into food/bev by the XGBoost share model, with the per-day baseline and
-    drivers (booked covers, holidays, school/uni, weather);
-  * ``diagnostics`` — the XGBoost twin's holdout/CV accuracy, feature importance
-    and backtest (null when the twin fails; the forecast is never lost).
-
-``torch``/``timesfm`` are imported lazily inside :class:`~predictor.TimesFmPredictor`,
-so this module imports cleanly without them. The module-level ``predictor`` is
-swapped for a fake in tests.
-"""
-
 from __future__ import annotations
 
 import datetime as dt
@@ -46,14 +29,10 @@ LOGGER = logging.getLogger(__name__)
 
 MODEL_VERSION = "timesfm-3.0"
 
-# Swapped for a FakePredictor in tests.
+
 predictor: Predictor = TimesFmPredictor()
 
-# The columns passed to TimesFM as ``past_future_covariates``: everything whose
-# value is known for both the context and the horizon — the booked covers (with
-# future maturity top-up) and the external drivers (holidays, school/uni, weather).
-# Calendar features are inferred by TimesFM from the timestamps, and lag features
-# are past-only for the target, so neither belongs here.
+
 FUTURE_KNOWN_COLUMNS = (
     ["booked_covers"]
     + PUBLIC_HOLIDAY_FEATURE_COLUMNS
@@ -69,9 +48,8 @@ def _prewarm_enabled() -> bool:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Pre-download/load the model in a background thread so /health responds immediately
-    # and the first forecast isn't stalled by the (multi-hundred-MB) weight download.
-    # The cache volume persists the download across restarts.
+
+
     if _prewarm_enabled():
         threading.Thread(target=predictor.warmup, name="timesfm-prewarm", daemon=True).start()
     yield
@@ -138,19 +116,11 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
     config = Config()
     internal = _build_internal(request)
 
-    # One feature matrix across history + horizon: external drivers, calendar,
-    # and the future booked-covers maturity top-up. Lags are added separately
-    # (below) because the twin needs them and TimesFM's covariates do not.
+
     frame, cutoff, external_warnings = build_future_frame(internal, config, horizon=request.horizon)
     lagged = add_lag_features(frame, config)
 
-    # The headline forecast: TimesFM net-revenue quantiles conditioned on the
-    # future-known covariates. TimesFM is anchored at the last labelled net date
-    # (``cutoff``): trailing null-net dates are the future book, not context.
-    # Dropping them keeps the context length consistent with the covariate time
-    # dimension and anchors ``forecast_dates`` at ``cutoff``, so the forecast
-    # rows and the frame's future rows stay date-aligned.
-    # (``build_future_frame`` above guarantees at least one labelled date.)
+
     cutoff_index = max(i for i, value in enumerate(request.net) if value is not None)
     history_dates = request.dates[: cutoff_index + 1]
     target = [_nan_if_none(value) for value in request.net[: cutoff_index + 1]]
@@ -169,7 +139,7 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
     p10_values = quantiles.get("0.1", [])
     p90_values = quantiles.get("0.9", [])
 
-    # The XGBoost twin is best-effort: its failure must never lose the forecast.
+
     diagnostics: dict | None = None
     shares: list[float | None] = [None] * len(future_dates)
     warnings: list[str] = list(external_warnings)
@@ -194,16 +164,9 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
     return ForecastResponse(forecast=rows, diagnostics=diagnostics, warnings=warnings)
 
 
-# ---------------------------------------------------------------------------
-# Request -> internal daily frame
-# ---------------------------------------------------------------------------
-
-
 def _build_internal(request: ForecastRequest) -> pd.DataFrame:
-    """The request's aligned series as the internal frame ``assemble_dataset`` /
-    ``build_future_frame`` expect: ``date`` + ``net_revenue`` + ``food_share`` +
-    ``food_revenue``/``bev_revenue`` + ``booked_covers`` (``bookings`` rides along
-    unused — the count is not a feature in Goldy's)."""
+
+
     frame = pd.DataFrame({"date": pd.to_datetime(request.dates)})
     frame[TARGET_NET] = [_nan_if_none(value) for value in request.net]
     frame["booked_covers"] = (
@@ -220,9 +183,7 @@ def _build_internal(request: ForecastRequest) -> pd.DataFrame:
     if request.bookings is not None:
         frame["bookings"] = [_nan_if_none(value) for value in request.bookings]
 
-    # The share target is the food fraction of food+bev, both gross (inc-GST),
-    # so it is internally consistent. food / net would be ~1.1x off once the
-    # target is net (ex-GST), and net_forecast x share would not sum to net.
+
     food = frame["food_revenue"]
     bev = frame["bev_revenue"]
     denom = food + bev
@@ -231,24 +192,12 @@ def _build_internal(request: ForecastRequest) -> pd.DataFrame:
     return frame
 
 
-# ---------------------------------------------------------------------------
-# TimesFM future-known covariates
-# ---------------------------------------------------------------------------
-
-
 def _future_known_covariates(frame: pd.DataFrame) -> np.ndarray:
-    """The future-known columns stacked as ``(n_features, n_timesteps)`` float32.
 
-    Missing values are NaN, which TimesFM treats as an absent covariate.
-    """
+
     columns = [c for c in FUTURE_KNOWN_COLUMNS if c in frame.columns]
     matrix = frame[columns].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=np.float32)
     return matrix.T
-
-
-# ---------------------------------------------------------------------------
-# Food/bev share split (recursive, mirroring forecast.forecast)
-# ---------------------------------------------------------------------------
 
 
 def _split_future(
@@ -258,9 +207,8 @@ def _split_future(
     net_medians: list[float],
     config: Config,
 ) -> list[float | None]:
-    """Apply the share model to each future date's net median, writing ``food_share``
-    (and net) back before the next day's share lags are computed, exactly as the
-    reference's recursive forward pass does for the twin's own net forecast."""
+
+
     future_dates = frame.loc[frame["date"] > cutoff, "date"].sort_values()
     working = frame.copy()
     shares: list[float | None] = []
@@ -285,11 +233,6 @@ def _split_future(
         working.loc[mask, "bev_revenue"] = net * (1 - share) if share is not None else np.nan
         shares.append(share)
     return shares
-
-
-# ---------------------------------------------------------------------------
-# Response assembly
-# ---------------------------------------------------------------------------
 
 
 def _build_day(
@@ -387,8 +330,8 @@ def _build_diagnostics(models, importance: pd.DataFrame, bt: pd.DataFrame, summa
 
 
 def _beats_baseline(metrics: dict) -> bool | None:
-    """Whether the twin beats the seasonal-naive baseline, preferring CV accuracy
-    when it was computable and falling back to the holdout otherwise."""
+
+
     if "cv_net_xgboost" in metrics and "cv_net_baseline" in metrics:
         model_key, baseline_key = "cv_net_xgboost", "cv_net_baseline"
     elif "holdout_net_xgboost" in metrics and "holdout_net_baseline" in metrics:

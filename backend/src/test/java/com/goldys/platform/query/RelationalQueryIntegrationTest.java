@@ -24,11 +24,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * The relational query backend, driven end-to-end through one generic interface: ten distinct
- * business questions are all expressed as the same {@link QueryPlan}, plus negative tests for
- * invalid fields, denied permissions, injection, fanout, ambiguity, limits and discovery.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class RelationalQueryIntegrationTest {
@@ -52,15 +47,12 @@ class RelationalQueryIntegrationTest {
   @BeforeEach
   void seed() {
     jdbc.update("truncate table canonical_invoice_line, canonical_invoice, resolved_daily_sales");
-    // resolved daily sales
     sale("2026-10-01", "1000.00", "900.00", "100.00", "CTB");
     sale("2026-10-02", "1100.00", "990.00", "110.00", "CTB");
     sale("2026-10-03", "1200.00", "1080.00", "120.00", "LIGHTSPEED");
-    // invoices
     invoice(INV_1, "INV-1", "Supplier A", SUP_A, "2026-10-01", "100.00");
     invoice(INV_2, "INV-2", "Supplier A", SUP_A, "2026-10-05", "200.00");
     invoice(INV_3, "INV-3", "Supplier B", SUP_B, "2026-11-15", "50.00");
-    // invoice lines (join key = invoice logical id)
     line(INV_1, "INV-1", "2026-10-01", "STK-1", "beer", "100.00");
     line(INV_2, "INV-2", "2026-10-05", "STK-2", "wine", "200.00");
     line(INV_3, "INV-3", "2026-11-15", "STK-1", "beer", "50.00");
@@ -169,8 +161,6 @@ class RelationalQueryIntegrationTest {
         .hasMessageNotContaining("PRIVATE-NOTE");
   }
 
-  // ---- the ten business questions, all through the one generic interface ----
-
   @Test
   void groupedSupplierExpenditure() throws Exception {
     QueryResult r =
@@ -191,7 +181,7 @@ class RelationalQueryIntegrationTest {
                 + "\"select\":[{\"field\":\"invoice.invoice_date\"},{\"field\":\"line_total\",\"aggregate\":\"SUM\"}],"
                 + "\"groupBy\":[{\"field\":\"invoice.invoice_date\",\"grain\":\"MONTH\"}],"
                 + "\"orderBy\":[{\"field\":\"invoice.invoice_date\"}],\"limit\":100}");
-    assertThat(r.rows()).hasSize(2); // Oct + Nov
+    assertThat(r.rows()).hasSize(2);
   }
 
   @Test
@@ -272,7 +262,7 @@ class RelationalQueryIntegrationTest {
                 + "\"select\":[{\"field\":\"stock_code\"},{\"field\":\"line_total\",\"aggregate\":\"SUM\"}],"
                 + "\"groupBy\":[{\"field\":\"stock_code\"}],"
                 + "\"orderBy\":[{\"field\":\"line_total\",\"direction\":\"DESC\"}],\"limit\":10}");
-    assertThat(r.rows().get(0).get(0)).isEqualTo("STK-2"); // 200 > 150
+    assertThat(r.rows().get(0).get(0)).isEqualTo("STK-2");
   }
 
   @Test
@@ -285,8 +275,6 @@ class RelationalQueryIntegrationTest {
                 + "\"orderBy\":[{\"field\":\"invoice.invoice_number\"}],\"limit\":100}");
     assertThat(r.rows()).hasSize(3);
   }
-
-  // ---- negative tests ----
 
   @Test
   void unknownFieldIsRejected() {
@@ -336,7 +324,6 @@ class RelationalQueryIntegrationTest {
 
   @Test
   void joinFanoutIsRejected() {
-    // SUM of a header measure across the 1:N join without distinct would double-count.
     assertThatThrownBy(
             () ->
                 run(
@@ -380,8 +367,6 @@ class RelationalQueryIntegrationTest {
         .isInstanceOf(AccessDeniedException.class);
   }
 
-  // ---- helpers ----
-
   private QueryPlan planOrThrow(String json) {
     try {
       return mapper.readValue(json, QueryPlan.class);
@@ -390,7 +375,6 @@ class RelationalQueryIntegrationTest {
     }
   }
 
-  /** The numeric value in the second column for the row whose first column equals {@code key}. */
   private Object row(QueryResult r, String key) {
     for (List<Object> row : r.rows()) {
       if (key.equals(String.valueOf(row.get(0)))) {

@@ -15,11 +15,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * Authorized read facade for the owner's data explorer. Every method is gated on the {@code
- * connectors} READ permission before delegating to the {@link DataExplorerQuery} port, so the REST
- * controller never touches the explorer's read seam directly.
- */
 @Service
 public class DataExplorerService {
   private static final ResourceKey RESOURCE = new ResourceKey("connectors");

@@ -1,4 +1,4 @@
-/** Which existing screen each resolved domain jumps to, with the screen's display name. */
+
 export const RESOLVED_SCREENS: Record<string, { href: string; label: string }> = {
   resolved_daily_sales: { href: "/sales", label: "Sales" },
   resolved_product_sales: { href: "/sales", label: "Sales" },

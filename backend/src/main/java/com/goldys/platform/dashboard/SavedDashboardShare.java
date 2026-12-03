@@ -7,7 +7,6 @@ import jakarta.persistence.Table;
 import java.util.Objects;
 import java.util.UUID;
 
-/** A role (department × seniority) granted view access to a {@code SHARED} dashboard. */
 @Entity
 @Table(name = "saved_dashboard_share")
 public class SavedDashboardShare {

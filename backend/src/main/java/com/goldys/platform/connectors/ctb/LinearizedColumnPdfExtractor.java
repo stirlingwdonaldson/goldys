@@ -7,13 +7,6 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Shared shape for deterministic templates that parse a "linearized" invoice table: a block of
- * column headers (one per extracted line) followed by a fixed number of lines per line item.
- * Subclasses supply the header pattern + column count and map each row's cells to a line. A
- * non-matching header returns an empty invoice so the hybrid extractor falls through to the next
- * template or the LLM (spec §6).
- */
 abstract class LinearizedColumnPdfExtractor implements DeterministicPdfExtractor {
 
   private static final Pattern INVOICE_NUMBER =
@@ -40,14 +33,13 @@ abstract class LinearizedColumnPdfExtractor implements DeterministicPdfExtractor
       String[] cells = Arrays.copyOfRange(rows, i, i + columnsPerRow);
       PdfExtractedLine line = mapRow(cells);
       if (line == null) {
-        break; // a non-matching row ends the table
+        break;
       }
       lines.add(line);
     }
     return new PdfExtractedInvoice(invoiceNumber, lines);
   }
 
-  /** Maps one row's cells to a line, or returns {@code null} to stop (a non-matching row). */
   protected abstract PdfExtractedLine mapRow(String[] cells);
 
   protected static BigDecimal number(String s) {

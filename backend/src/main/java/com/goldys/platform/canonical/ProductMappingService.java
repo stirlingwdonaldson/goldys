@@ -8,11 +8,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records the source-product → business-product mapping as a reviewable, bitemporal fact. A mapping
- * is superseded when it changes (a re-classification, or a human accepting/rejecting an automatic
- * suggestion), so alias history is retained rather than overwritten.
- */
 @Service
 class ProductMappingService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -59,7 +54,6 @@ class ProductMappingService {
             input.reviewStatus()));
   }
 
-  /** Source refreshes preserve existing mappings, including accepted/rejected review decisions. */
   @Transactional
   Optional<UUID> currentProduct(String source, String ref) {
     return repository.lockCurrentSourceFact(source, ref).map(ProductMapping::productId);

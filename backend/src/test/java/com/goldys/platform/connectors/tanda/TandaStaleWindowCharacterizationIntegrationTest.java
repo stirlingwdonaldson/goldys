@@ -26,9 +26,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Protective publication regressions over real-shaped observations and synthetic request controls.
- */
 @SpringBootTest(
     properties = {
       "app.scheduling.ctb.enabled=false",
@@ -245,8 +242,6 @@ class TandaStaleWindowCharacterizationIntegrationTest {
                 "select count(*) from canonical_labour_entry where source_record_ref=? and superseded_at is not null",
                 original.sourceRecordRef()))
         .isEqualTo(1);
-    // The old date's resolved cost is reconstructed from remaining current facts, not retained
-    // stale totals.
     assertThat(
             count(
                 "select count(*) from canonical_labour_entry where labour_date=? and department=? and superseded_at is null",
@@ -324,7 +319,6 @@ class TandaStaleWindowCharacterizationIntegrationTest {
           r.put("department_id", otherTeam);
           r.put("updated_at", r.path("updated_at").asLong() + 100);
         });
-    // Out-of-window rosters/other shifts are irrelevant to this one-day publication.
     held(capture(second, TO.plusDays(1), TO.plusDays(1)), "collide across dates");
     assertThat(currentCost(original.sourceRecordRef())).isEqualByComparingTo(original.actualCost());
   }
@@ -460,7 +454,6 @@ class TandaStaleWindowCharacterizationIntegrationTest {
   @Test
   void projectionFailureRollsBackFactsMembershipAndPublicationButKeepsPages() throws Exception {
     UUID capture = capture(fixture(), FROM, TO);
-    // Disposable database only: force the synchronous projector to fail after canonical insertion.
     jdbc.execute(
         "alter table resolved_labour_day add constraint isolated_projection_failure check (scheduled_hours < 0)");
     try {
@@ -556,9 +549,6 @@ class TandaStaleWindowCharacterizationIntegrationTest {
         }
   }
 
-  /**
-   * Request/page controls are synthetic; the mapped observations retain the real schema fixture.
-   */
   private UUID capture(ArrayNode datasets, LocalDate from, LocalDate to) throws Exception {
     UUID capture = publication.begin(from, to, to, ZONE);
     UUID run = UUID.randomUUID();

@@ -11,9 +11,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
-/**
- * A disposable display projection, never model context or an independently persisted transcript.
- */
 final class WorkspaceHistory {
   record Message(
       String id,

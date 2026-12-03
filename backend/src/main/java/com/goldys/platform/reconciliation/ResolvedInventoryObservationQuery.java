@@ -8,7 +8,6 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-/** Read-only adapter over a non-aggregating, current-version SQL projection. */
 @Service
 public class ResolvedInventoryObservationQuery implements InventoryObservationQuery {
   private final JdbcTemplate jdbc;

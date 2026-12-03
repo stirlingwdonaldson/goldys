@@ -13,19 +13,14 @@ import { NeedsDecisionBand } from "./needs-decision-band";
 const PREVIEW = 4;
 
 interface AttentionPanelProps {
-  /** Queue items already filtered to the person's focus; null while loading or unavailable. */
+
   items: WorkItem[] | null;
   loading: boolean;
-  /** Fallback when the queue can't be read: the dashboard summary's open-conflict count. */
+
   openConflicts: number;
   notices?: string[];
 }
 
-/**
- * Home's first block: the few things that most need this person, with a way into the
- * full queue. When the queue can't be read it falls back to the original decision band,
- * so Home never loses its one live signal.
- */
 export function AttentionPanel({ items, loading, openConflicts, notices = [] }: AttentionPanelProps) {
   if (loading) return <Skeleton className="h-40 rounded-xl" />;
   if (!items || items.length === 0) return (

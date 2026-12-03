@@ -11,7 +11,6 @@ import io.micrometer.core.instrument.Timer;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** The single entry point for tool calls: route, authorize, execute. */
 @Component
 public class ToolDispatcher {
   private final ToolRegistry registry;
@@ -34,11 +33,9 @@ public class ToolDispatcher {
     ReportingTool tool =
         registry.find(id).orElseThrow(() -> new IllegalArgumentException("Unknown tool: " + id));
     permissions.require(role, tool.resource(), PermissionAction.READ);
-    // Per-metric data gate: authorize every metric this tool will read, before execution.
     List<MetricQuery> queries = List.copyOf(tool.toMetricQueries(input));
     java.util.Set<com.goldys.platform.semantic.catalog.MetricId> operands =
         new java.util.HashSet<>(tool.referencedMetrics(input));
-    // Authorize metadata and the exact immutable query list passed to execution.
     queries.stream().map(MetricQuery::metric).forEach(operands::add);
     for (var metric : operands) {
       for (String resource : catalog.requiredPermissions(metric)) {

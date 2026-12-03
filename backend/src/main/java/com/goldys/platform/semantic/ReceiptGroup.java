@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Observed receipt-number grouping, not a transaction-level receipt or completeness guarantee. */
 public record ReceiptGroup(
     String receiptNumber,
     String association,

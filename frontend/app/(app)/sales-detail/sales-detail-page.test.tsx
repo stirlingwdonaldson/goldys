@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import SalesDetailPage from "./page";
 
-// The real tabs fetch through the Api context; this page test only covers the shell.
 vi.mock("@/components/sales-detail/payments-tab", () => ({
   PaymentsTab: () => <div data-testid="payments-tab" />,
 }));
@@ -15,8 +14,6 @@ vi.mock("@/components/sales-detail/sale-items-tab", () => ({
   SaleItemsTab: () => <div data-testid="sale-items-tab" />,
 }));
 
-// The lineage and sale-summary views fetch through the Api context;
-// this page test only covers the shell, so they stand in as inert leaves.
 vi.mock("@/components/sales-detail/lineage-graph-view", () => ({
   LineageGraphView: () => <div data-testid="lineage-graph" />,
 }));
@@ -50,7 +47,7 @@ describe("SalesDetailPage", () => {
 
   it("switches the visible tab when another tab is selected", () => {
     render(<SalesDetailPage />);
-    // Radix Tabs activate on mouse-down, not click.
+
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Deleted orders" }), { button: 0 });
     expect(screen.getByTestId("deleted-orders-tab")).toBeInTheDocument();
     expect(screen.queryByTestId("payments-tab")).not.toBeInTheDocument();

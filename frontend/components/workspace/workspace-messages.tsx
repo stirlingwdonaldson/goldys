@@ -15,7 +15,6 @@ import { ProviderLabel } from "@/components/conversations/provider-label";
 
 type WorkspaceMessage = WorkspaceJob["messages"][number];
 
-/** A queued follow-up starts another exchange; never fold its answer into the previous one. */
 function exchanges(messages: WorkspaceMessage[]) {
   const groups: WorkspaceMessage[][] = [[]];
   for (const message of messages) {
@@ -77,7 +76,6 @@ function ReportingResult({ message, compact = false }: { message: WorkspaceMessa
   </div>;
 }
 
-/** Full qualifications are retained inside the exchange’s separate Data notes disclosure. */
 function ReportingQualifications({ message }: { message: WorkspaceMessage }) {
   const result = message.reporting;
   if (!result) return null;

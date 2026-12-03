@@ -35,7 +35,7 @@ class CtbScheduledPullTest {
         .runConnector(eq("CTB"), any(Consumer.class));
     CtbScheduledPull pull = new CtbScheduledPull(ingestion, CRON, ZONE);
 
-    pull.pullCtb(); // must not throw — a connector failure is already ledgered by the runner
+    pull.pullCtb();
   }
 
   @Test
@@ -44,7 +44,6 @@ class CtbScheduledPullTest {
     assertThat(CtbScheduledPull.isFailure(IngestionStatus.PARTIAL)).isTrue();
     assertThat(CtbScheduledPull.isFailure(IngestionStatus.SUCCESS)).isFalse();
     assertThat(CtbScheduledPull.isFailure(IngestionStatus.NO_NEW_DATA)).isFalse();
-    // Skipped because a manual run was already in flight.
     assertThat(CtbScheduledPull.isFailure(null)).isFalse();
   }
 

@@ -60,7 +60,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
         },
       ]);
     }
-    // The previous-invoice lookup (supplier's newest invoice before this one).
+
     if (src.includes("page.items")) {
       return ok({
         ...headers[1],
@@ -137,9 +137,9 @@ describe("InvoicesPage", () => {
 
     expect(within(sheet).getByText("Invoice line only on the PDF")).toBeInTheDocument();
     expect(within(sheet).getByLabelText("Flagged line")).toBeInTheDocument();
-    // 10.00 → 12.50 against the previous invoice.
+
     expect(within(sheet).getByText(/25%/)).toBeInTheDocument();
-    // "BEEF MINCE" repeats the product name, so only CB-1 is shown as a code.
+
     expect(within(sheet).getByText("CB-1")).toBeInTheDocument();
     expect(within(sheet).queryByText("BEEF MINCE")).not.toBeInTheDocument();
   });

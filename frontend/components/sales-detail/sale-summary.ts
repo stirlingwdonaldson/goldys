@@ -1,31 +1,22 @@
 import type { DeletedSaleRow, PaymentRow, SaleItemRow } from "@/lib/api/types";
 import { formatCurrency, formatPercent, toNumber } from "@/lib/format";
 
-/**
- * A single sale read as a receipt with a verdict: what was rung up, how it was paid,
- * and whether the two agree. Built from the same three lists the old relationship graph
- * used (tenders, line items, the deleted order); this is a pure function so the
- * judgements can be unit-tested without rendering.
- */
-
-/** The headline verdict for the sale, most severe first. */
 export type SaleVerdict =
-  /** A deleted order exists for this sale number: it was voided at the POS. */
+
   | "voided"
-  /** Tenders and line items both present and within a cent of each other. */
+
   | "balanced"
-  /** Tenders and line items both present but they differ by more than a cent. */
+
   | "mismatch"
-  /** Line items but no tenders on record. */
+
   | "unpaid"
-  /** Tenders but no line items on record. */
+
   | "no-items"
-  /** More tenders or lines than one page fetch; totals would understate the sale. */
+
   | "partial";
 
 export type CheckTone = "success" | "conflict" | "missing" | "failed" | "info";
 
-/** One plain-language observation about the sale, shown as a checklist row. */
 export interface SaleCheck {
   id: string;
   tone: CheckTone;
@@ -52,17 +43,17 @@ export interface SummaryTender {
 
 export interface SaleSummary {
   verdict: SaleVerdict;
-  /** One sentence a manager can read instead of the tables. */
+
   headline: string;
-  /** Who/where/when, deduplicated across the three sources; only the values present. */
+
   context: { label: string; value: string }[];
   itemsTotal: number | null;
   paidTotal: number | null;
   tipTotal: number;
   surchargeTotal: number;
-  /** Items total minus line costs; null unless every line carries a cost. */
+
   grossProfit: number | null;
-  /** Gross profit as a share of the items total. */
+
   margin: number | null;
   lines: SummaryLine[];
   tenders: SummaryTender[];
@@ -70,18 +61,12 @@ export interface SaleSummary {
   checks: SaleCheck[];
 }
 
-/**
- * Lightspeed reports money to the cent but per-line tax rounding can leave a cent of
- * drift between the line totals and the tendered amount. This is display arithmetic for
- * the verdict only, not a reconciliation rule (those live in the backend rule tables).
- */
 const CENT = 0.01 + 1e-9;
 
 function sum(values: (number | null)[]): number {
   return values.reduce<number>((acc, v) => acc + (v ?? 0), 0);
 }
 
-/** Use the reported line total; the source sold-price measure is not consistently per unit. */
 function lineTotal(item: SaleItemRow): number | null {
   const amount = toNumber(item.amount);
   if (amount != null) return amount;
@@ -97,7 +82,6 @@ function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** "Tyro and Cash", "Tyro, Visa and Cash". */
 function joinNames(names: string[]): string {
   if (names.length <= 1) return names.join("");
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
@@ -110,7 +94,7 @@ export function summariseSale(
   truncatedPayments = 0,
   truncatedItems = 0,
 ): SaleSummary {
-  // Biggest lines first: the receipt reads as "where the money went".
+
   const lines: SummaryLine[] = items
     .map((it) => ({
       key: it.receiptLineId,
@@ -133,13 +117,12 @@ export function summariseSale(
 
   const hasItems = lines.length > 0 || truncatedItems > 0;
   const hasPayments = tenders.length > 0 || truncatedPayments > 0;
-  // A truncated list means the sums would understate the sale, so they are withheld.
+
   const itemsTotal = lines.length > 0 && truncatedItems === 0 ? sum(lines.map((l) => l.total)) : null;
   const paidTotal = tenders.length > 0 && truncatedPayments === 0 ? sum(tenders.map((t) => t.amount)) : null;
   const tipTotal = sum(tenders.map((t) => t.tip));
   const surchargeTotal = sum(tenders.map((t) => t.surcharge));
 
-  // POS cost is source evidence, not a recipe-backed profit calculation.
   const grossProfit = null;
   const margin = null;
 

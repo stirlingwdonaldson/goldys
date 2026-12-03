@@ -16,12 +16,6 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 
-/**
- * {@link InvoiceLineMetricsQuery} over canonical invoice lines. The enrichment fields (UOM, pack
- * size, unit quantity, WET) are single-source CTB PDF data with no cross-source conflict, so they
- * are aggregated straight from canonical enrichment rather than a resolved projection — the same
- * read the inventory projector already performs.
- */
 @Service
 public class InvoiceLineMetricsServiceImpl implements InvoiceLineMetricsQuery {
 
@@ -38,7 +32,7 @@ public class InvoiceLineMetricsServiceImpl implements InvoiceLineMetricsQuery {
 
   @Override
   public List<UomUnitCost> unitCostByUom(LocalDate from, LocalDate to) {
-    Map<String, BigDecimal[]> byUom = new LinkedHashMap<>(); // [lineTotal, effective quantity]
+    Map<String, BigDecimal[]> byUom = new LinkedHashMap<>();
     Map<String, java.util.Set<String>> items = new LinkedHashMap<>();
     for (EnrichedInvoiceLine line : inRange(from, to)) {
       BigDecimal[] acc =
@@ -68,13 +62,6 @@ public class InvoiceLineMetricsServiceImpl implements InvoiceLineMetricsQuery {
     return out;
   }
 
-  /**
-   * Quantity in base units, so the blended unit cost is per the UOM's base unit: the CSV's coarse
-   * {@code quantity} times the PDF's {@code unitQuantity} (the per-pack count) when it was
-   * enriched, otherwise the coarse quantity alone. This is a best-effort blend — the CSV's coarse
-   * quantity (which remains unknown when unparseable) means a few lines contribute an imprecise
-   * denominator, so the figure is an approximation, not an exact cost-per-unit.
-   */
   private static BigDecimal effectiveQuantity(EnrichedInvoiceLine line) {
     if (line.quantity() == null || line.uom() == null) {
       return null;
@@ -97,7 +84,6 @@ public class InvoiceLineMetricsServiceImpl implements InvoiceLineMetricsQuery {
         .toList();
   }
 
-  /** Blended cost per base unit; null when there is no quantity to divide by. */
   private static BigDecimal unitCost(BigDecimal lineTotal, BigDecimal quantity) {
     if (quantity == null || quantity.signum() == 0) {
       return null;

@@ -35,8 +35,6 @@ describe("useAskGoldys", () => {
       { role: "assistant", content: "Sales were $27,650.66." },
     ]);
 
-    // Server-authoritative: streamChat receives (threadId, message, handlers) — never the
-    // assistant text or a history array.
     expect(streamChat).toHaveBeenCalledTimes(1);
     const [threadId, message, handlers] = vi.mocked(streamChat).mock.calls[0];
     expect(threadId).toMatch(UUID_RE);
@@ -126,7 +124,6 @@ it("retains the typed HTTP failure and submitted question", async () => {
   expect(result.current.messages).toEqual([{ role: "user", content: "Sales last week?" }]);
 });
 
-
 it("keeps earlier answer payloads while a follow-up streams and fails", async () => {
   const answer = { widgets: [], trace: [], asOf: "2026-11-12T00:00:00Z", notices: ["Gross includes GST."] };
   vi.mocked(streamChat).mockImplementationOnce(async (_id, _question, handlers) => {
@@ -152,7 +149,6 @@ it("prevents duplicate sends before React renders the pending state", async () =
   expect(result.current.turns).toHaveLength(1);
   unmount();
 });
-
 
 it("clears the pending state when a conversation is cancelled externally", async () => {
   vi.mocked(streamChat).mockImplementationOnce((_id, _message, handlers) => new Promise((resolve) => {

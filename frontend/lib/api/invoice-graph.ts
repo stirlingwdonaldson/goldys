@@ -1,7 +1,6 @@
 import { fetchApi } from "./client";
 import type { InvoiceGraphNode, LineGraphNode, SupplierGraphNode } from "./types";
 
-/** Ranked supplier spend for the invoice graph (`GET /api/inventory/graph/suppliers`). */
 export async function getInvoiceGraphSuppliers(
   from: string,
   to: string,
@@ -11,7 +10,6 @@ options?: { signal?: AbortSignal }): Promise<SupplierGraphNode[]> {
   );
 }
 
-/** One supplier's invoices, newest first (`GET /api/inventory/graph/suppliers/{name}/invoices`). */
 export async function getInvoiceGraphInvoices(
   supplier: string,
   from: string,
@@ -22,7 +20,6 @@ options?: { signal?: AbortSignal }): Promise<InvoiceGraphNode[]> {
   );
 }
 
-/** One invoice's line items, largest first (`GET /api/inventory/graph/invoices/{number}/lines`). */
 export async function getInvoiceGraphLines(
   invoiceNumber: string,
 options?: { signal?: AbortSignal }): Promise<LineGraphNode[]> {

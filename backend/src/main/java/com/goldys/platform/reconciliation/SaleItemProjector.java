@@ -16,11 +16,6 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Maintains the sale-item read model ({@code resolved_sale_item_day}) from canonical sale items.
- * Single-source (Lightspeed), so rows are tagged {@code single}. Aggregates quantity and amount by
- * day × category.
- */
 @Service
 public class SaleItemProjector {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -34,7 +29,6 @@ public class SaleItemProjector {
     this.resolved = resolved;
   }
 
-  /** Rebuild the whole read model from canonical. */
   @Transactional
   public void recomputeAll() {
     resolved.deleteAllInBatch();
@@ -45,7 +39,6 @@ public class SaleItemProjector {
     project(dates);
   }
 
-  /** Recompute just the given dates. */
   @Transactional
   public void recompute(LocalDate... dates) {
     project(Set.of(dates));

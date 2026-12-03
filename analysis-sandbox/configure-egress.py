@@ -1,8 +1,3 @@
-"""Analysis VM only: restrict trusted worker UID 65532 to Spring, DeepSeek and DNS.
-
-Run during deployment after reviewing DNS answers. No script sandbox gets networking.
-Other UIDs and host ingress/routing are unchanged.
-"""
 import ipaddress
 import os
 from urllib.parse import urlsplit
@@ -21,8 +16,8 @@ def spring_destination(origin):
         raise ValueError('Spring must be a fixed HTTPS origin without credentials or path')
     port = url.port or 443
     addresses = {item[4][0] for item in socket.getaddrinfo(url.hostname, port, type=socket.SOCK_STREAM)}
-    # Only the dedicated preview/production TLS tunnels may target loopback.
-    # Any other HTTPS origin must resolve publicly, never to an arbitrary LAN host.
+
+
     local_bridge = url.hostname == 'localhost' and port in (18443, 18444)
     if not addresses or not all(ipaddress.ip_address(value).is_loopback if local_bridge
                                 else ipaddress.ip_address(value).is_global for value in addresses):

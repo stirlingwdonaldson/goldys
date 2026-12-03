@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded aggregate SELECT capture. No payload export, source request or data repair."""
+
 import importlib.util
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ SPEC = importlib.util.spec_from_file_location('historical_audit', ROOT / 'ops/au
 AUDIT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(AUDIT)
 
-# Candidate dates are observed canonical metadata, not an approved inventory cutoff.
+
 QUERIES = {
     'session': "select now() captured_at,current_setting('transaction_read_only') read_only,current_setting('default_transaction_read_only') default_read_only,current_setting('transaction_isolation') isolation",
     'boundaries': """select s.stocktake_id,s.stocktake_date,s.total_stock_value::text,

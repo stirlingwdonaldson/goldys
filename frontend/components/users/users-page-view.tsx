@@ -44,7 +44,6 @@ interface UsersPageViewProps {
   reload: () => void;
 }
 
-/** The one owner role. Kept as copy because the backend stores the role as ALL × OWNER. */
 function RoleBadge() {
   return <Badge variant="secondary">Owner</Badge>;
 }

@@ -15,10 +15,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Proves product reporting derives from the resolved projection, so multiple source observations of
- * the same business fact never double-count.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class ResolvedProductSalesProjectionIntegrationTest {
@@ -123,12 +119,10 @@ class ResolvedProductSalesProjectionIntegrationTest {
     ingest.record(input("CTB", SEP_14, "garlic aioli", "127", "322.46"));
     projector.recompute("garlic aioli", SEP_14);
 
-    // No rule yet: unresolved.
     assertThat(
             resolved.findByTradingDateAndProductNameKey(SEP_14, "garlic aioli").get().hasConflict())
         .isTrue();
 
-    // Add a priority rule and recompute: now resolved to CTB.
     jdbc.update(
         "insert into resolution_rule (id, entity_type, field_key, strategy, source_priority, actor_email, recorded_at) "
             + "values (?, 'product_sales', 'garlic aioli', 'priority', ?::jsonb, 'a@b.com', now())",

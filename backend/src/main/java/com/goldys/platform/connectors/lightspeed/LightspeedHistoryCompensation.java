@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** One exact committed batch, fully atomic; changed versions and legacy unreceipted writes hold. */
 @Service
 public class LightspeedHistoryCompensation {
   static final String POLICY = "lightspeed-history-compensation-v1";
@@ -134,8 +133,6 @@ public class LightspeedHistoryCompensation {
           || !Objects.equals(raw.sourceRecordRef(), resultRef(id))
           || !Objects.equals(intentRaw.sourceRecordRef(), "history-compensation-intent:" + id))
         throw new IllegalArgumentException("Compensation receipt binding failed");
-      // Equality includes the closed original and the digest of every historical version, so an
-      // intervening correction/withdrawal cannot turn absence into an idempotent success.
       if (!actual.equals(completion.outcomes())) held = proof.batch().changes().size();
       completed = raw.id();
     } else {

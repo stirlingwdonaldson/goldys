@@ -8,10 +8,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
-/**
- * The metric catalogue: every supported metric's {@link MetricDefinition}, keyed by {@link
- * MetricId}.
- */
 @Component
 public class MetricCatalog {
   private static final Set<TimeGrain> DAY_WEEK_MONTH =
@@ -50,7 +46,6 @@ public class MetricCatalog {
           MetricId.PRODUCT_SALES_AMOUNT,
               Set.of(MetricId.PRODUCT_SALES_QUANTITY, MetricId.PRODUCT_TOP_SELLERS));
 
-  /** Ordered arithmetic operands shared by evaluation, trust and permission traversal. */
   private static final Map<MetricId, DerivedFormula> FORMULAS =
       Map.ofEntries(
           Map.entry(
@@ -106,7 +101,6 @@ public class MetricCatalog {
                   MetricId.LABOUR_SCHEDULED_HOURS,
                   MetricId.LABOUR_ACTUAL_HOURS)));
 
-  // Bespoke reads retain their explicit lineage, including the withdrawn food-cost metric.
   private static final Map<MetricId, Set<MetricId>> SPECIAL_CONSTITUENTS =
       Map.of(
           MetricId.LABOUR_FOH_PERCENT, Set.of(MetricId.LABOUR_COST, MetricId.SALES_GROSS),
@@ -491,7 +485,6 @@ public class MetricCatalog {
     return byId.keySet();
   }
 
-  /** Validates a plan before any executor reads data; shared by single and composed queries. */
   public void validateQuery(MetricQuery query) {
     MetricDefinition definition = definition(query.metric());
     if (!definition.allowedGrains().contains(query.grain())) {
@@ -504,12 +497,10 @@ public class MetricCatalog {
     }
   }
 
-  /** The metrics a result's provenance points to, so the model can chain a "why" question. */
   public Set<MetricId> related(MetricId id) {
     return RELATED.getOrDefault(id, Set.of());
   }
 
-  /** The base operands a derived metric is computed from; empty for base metrics. */
   public Set<MetricId> constituents(MetricId id) {
     DerivedFormula formula = formula(id);
     return formula == null
@@ -521,7 +512,6 @@ public class MetricCatalog {
     return FORMULAS.get(id);
   }
 
-  /** All permission resources contributing to a metric, including transitive operands. */
   public Set<String> requiredPermissions(MetricId id) {
     Set<String> resources = new java.util.LinkedHashSet<>();
     collectPermissions(id, resources, new java.util.HashSet<>());

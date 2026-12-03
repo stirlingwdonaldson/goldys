@@ -6,8 +6,6 @@ import type { SalesTrendPoint } from "@/lib/api";
 const navigation = vi.hoisted(() => ({ query: "" }));
 beforeEach(() => { navigation.query = ""; });
 
-// Two sources share a date; summing them would double-count to $20,000.
-// The resolved trend must instead show the reconciled $12,000 (audit F01).
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...await importOriginal<typeof import("@tanstack/react-query")>(),
   useQuery: ({ queryFn: fetcher }: { queryFn: (context: unknown) => Promise<unknown> }) => {
@@ -35,8 +33,6 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
   },
 }));
 
-// Surface the resolved points as text so the test can assert the reconciled value
-// flows through and the per-source sum does not.
 vi.mock("@/components/dashboard/sales-trend", () => ({
   SalesTrend: ({ points }: { points: SalesTrendPoint[] }) => (
     <div data-testid="sales-trend">{points.map((p) => `resolved:${p.total}`).join(" ")}</div>

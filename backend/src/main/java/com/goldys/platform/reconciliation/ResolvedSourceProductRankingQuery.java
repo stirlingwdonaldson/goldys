@@ -28,7 +28,6 @@ public class ResolvedSourceProductRankingQuery implements SourceProductRankingQu
   }
 
   private Result read(Selection selection, int limit, long offset, boolean allGroups) {
-    // Only fixed source SQL fragments are selected; names remain bound literal substrings.
     String population =
         selection.source() == Source.LIGHTSPEED
             ? """

@@ -68,10 +68,6 @@ class InventoryObservationIntegrationTest {
     assertThat(query.observations(date.plusDays(1), date.plusDays(1), "ALL", 0, 50)).isEmpty();
   }
 
-  /**
-   * CTB's wastage {@code cost} is per stock unit, so a waste row reports it as {@code unitCost} and
-   * its {@code sourceValue} is quantity x cost (the per-line value CTB itself displays).
-   */
   @Test
   void wasteRowReportsUnitCostAndLineValue() {
     waste.record(

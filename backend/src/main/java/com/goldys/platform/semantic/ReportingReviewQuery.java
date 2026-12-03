@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Bounded owner review over resolved observations; exposure is never a certified loss. */
 public interface ReportingReviewQuery {
   enum Domain {
     SALES,

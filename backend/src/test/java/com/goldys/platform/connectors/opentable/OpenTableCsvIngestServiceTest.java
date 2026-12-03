@@ -40,8 +40,6 @@ class OpenTableCsvIngestServiceTest {
             eq("opentable-csv-drop"));
     assertThat(bytes.getValue()).isEqualTo(csv);
 
-    // The thin drop path is raw-only: the service has no parser or canonical dependency, so the
-    // only interaction is the byte-faithful raw push — it can never downgrade a rich reservation.
     verifyNoMoreInteractions(ingestion);
   }
 

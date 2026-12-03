@@ -9,10 +9,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical deleted-order facts, locking the current source fact so concurrent corrections
- * cannot leave two current versions. The sale number is the natural key.
- */
 @Service
 class CanonicalDeletedSaleService {
   private static final Clock CLOCK = Clock.systemUTC();

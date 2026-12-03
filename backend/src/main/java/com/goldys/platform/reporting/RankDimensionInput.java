@@ -5,7 +5,6 @@ import com.goldys.platform.semantic.catalog.MetricId;
 import java.time.LocalDate;
 import java.util.Objects;
 
-/** Input for {@link ToolId#RANK_DIMENSION}: rank a dimension's groups by a metric. */
 public record RankDimensionInput(
     MetricId metric, Dimension dimension, LocalDate startDate, LocalDate endDate, int limit)
     implements ToolInput {

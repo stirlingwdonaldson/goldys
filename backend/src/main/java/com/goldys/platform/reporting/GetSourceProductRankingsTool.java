@@ -8,7 +8,6 @@ import com.goldys.platform.widget.TableWidgetSpec;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
-/** Both source permissions bind even when one source is selected; no new grants are implied. */
 @Component
 public class GetSourceProductRankingsTool implements ReportingTool {
   private final SourceProductRankingQuery query;

@@ -116,7 +116,6 @@ class LlmInvoicePdfExtractorTest {
     PdfExtractedInvoice out = extractor(null).extract("text");
 
     assertThat(out.lines()).isEmpty();
-    // No model is not a failure: environments without an AI key must not fill the flag list.
     assertThat(out.extractionError()).isNull();
   }
 
@@ -145,7 +144,6 @@ class LlmInvoicePdfExtractorTest {
 
     assertThat(out.invoiceNumber()).isEqualTo("INV-9");
     assertThat(out.lines()).isEmpty();
-    // Parseable JSON that omits lines is "no lines", not an LLM failure.
     assertThat(out.extractionError()).isNull();
   }
 

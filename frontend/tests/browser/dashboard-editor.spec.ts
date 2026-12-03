@@ -56,7 +56,7 @@ for (const width of [1440,390]) test(`dashboard composition, retry, reload and k
   await page.getByRole("menuitem",{name:"Duplicate block"}).click();
   await page.getByRole("button",{name:"Block 4 actions"}).click();
   await page.getByRole("menuitem",{name:"Move up"}).click();
-  // Undo must preserve edits made after deletion.
+
   await page.getByRole("button",{name:"Block 2 actions"}).click();
   await page.getByRole("menuitem",{name:"Delete block"}).click();
   await page.getByLabel("Heading 1",{exact:true}).fill("Trading and source coverage");

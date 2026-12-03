@@ -20,26 +20,8 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * Manual CSV-drop pipeline for CTB supplier invoices: persist the dropped CSV byte-faithfully, then
- * canonicalize the invoice header and each line item. Line items come from the CSV itself (the
- * export carries both header and line columns), so invoice purchase amounts are available without
- * the PDF path.
- *
- * <p>Line identity is content-based, not ordinal: each line's source reference is derived from its
- * content (stock code, description, quantity, unit cost, line total), so a re-ordered export keeps
- * line identities stable and a re-ingested export is idempotent. Missing lines are retained by
- * default because export completeness is unconfirmed. Unambiguous corrections/additions are
- * accepted when their amount change reconciles with the header change. Only explicitly confirmed
- * complete snapshots supersede absent CSV lines.
- */
 @Service
 public class CtInvoiceCsvIngestService {
-  /**
-   * Ex-tax reconciliation tolerance (2 cents). Must stay in step with the recovery tolerance in
-   * {@link InvoiceGapRecoveryService}: convergence reuses the same "does the CSV line sum reconcile
-   * with the header" test, so a drift between the two would converge on a different signal.
-   */
   private static final BigDecimal TOLERANCE = new BigDecimal("0.02");
 
   @org.springframework.beans.factory.annotation.Value(
@@ -78,7 +60,6 @@ public class CtInvoiceCsvIngestService {
     ingest(csv, null);
   }
 
-  /** The delivery reference retains the SFTP filename for retry and recovery. */
   public void ingest(byte[] csv, String deliveryRef) {
     UUID rawId =
         deliveryRef == null
@@ -104,8 +85,6 @@ public class CtInvoiceCsvIngestService {
     try {
       ParseResult result = parser.parse(csv);
       invoices = result.invoices();
-      // Surface additive schema drift (unknown source columns) as a first-class flag, never a
-      // silent discard; the bytes remain byte-faithful in the raw ledger.
       if (!result.unknownColumns().isEmpty()) {
         flags.flag(
             InvoiceIngestFlagType.SCHEMA_DRIFT,
@@ -136,7 +115,6 @@ public class CtInvoiceCsvIngestService {
           identity = recordHeaderAndLines(invoice, rawId);
         } catch (InvoiceRevisionWithheldException
             | com.goldys.platform.canonical.InvoiceIdentityWithheldException e) {
-          // recordCsv rolls back this invoice; unrelated invoices in the export can still commit.
           withheld++;
           ingestion.recordQualification(
               rawId,
@@ -171,7 +149,6 @@ public class CtInvoiceCsvIngestService {
           convergePdfLinesAfterCsvIngest(identity.logicalEntityId(), invoice.invoiceNumber());
       }
       if (withheld > 0) {
-        // Keep the SFTP file available for review/retry instead of marking a partial import done.
         throw new ConnectorFetchException(
             "INVOICE_REVISION_WITHHELD",
             withheld
@@ -197,7 +174,6 @@ public class CtInvoiceCsvIngestService {
         completeInvoiceSnapshots);
   }
 
-  /** Records the supplier-scoped stock item a line references (a purchased ingredient). */
   private void recordStockItem(
       InvoiceIdentity identity, String stockCode, String productNameKey, UUID rawId) {
     if (stockCode == null || stockCode.isBlank()) {
@@ -214,36 +190,10 @@ public class CtInvoiceCsvIngestService {
             rawId));
   }
 
-  /**
-   * A content signature for one line over its canonical fields, so identity is independent of line
-   * order. Uses the same values {@code sameFact} compares; for identical CSV content the signature
-   * is identical, making re-ingest idempotent.
-   */
   private static String firstPdfFilename(CtInvoice invoice) {
     return invoice.pdfFilenames().isEmpty() ? null : invoice.pdfFilenames().getFirst();
   }
 
-  /**
-   * Convergence: once the CSV is (re)ingested, the PDF-derived lines gap recovery recorded for the
-   * invoice are pruned so they stop over-counting COGS. The check runs after the header and lines
-   * are recorded, so the new CSV lines are visible to the queries in the same ingest call.
-   *
-   * <p>Two outcomes, decided by the CSV's remaining shortfall ({@code header − CSV-only line
-   * total}):
-   *
-   * <ul>
-   *   <li>The CSV now covers the header within tolerance → supersede <em>all</em> current
-   *       PDF-origin lines (the complete case).
-   *   <li>The CSV is only partly fixed → keep PDF lines in a deterministic order up to the
-   *       remaining shortfall and supersede the excess, flagging {@code INVOICE_EXPORT_INCOMPLETE}
-   *       with a partial-catch-up detail. Without this, the still-stale PDF gap lines would keep
-   *       their full amount and the invoice total would over-state COGS.
-   * </ul>
-   *
-   * A missing header short-circuits (nothing to reconcile against). The CSV-only line total is
-   * used, not the all-lines total: the PDF gap lines are still current at this point, and summing
-   * them too would both mask a still-short CSV and wrongly keep stale PDF lines.
-   */
   private void convergePdfLinesAfterCsvIngest(UUID invoiceId, String invoiceNumber) {
     BigDecimal header = invoiceQuery.amountExTaxForInvoiceId(invoiceId).orElse(null);
     if (header == null) {
@@ -269,10 +219,6 @@ public class CtInvoiceCsvIngestService {
     }
   }
 
-  /**
-   * Surfaces PDF anomalies the CSV reveals: no PDF filename at all (missing-pdf), or more than one
-   * distinct filename for one invoice (ambiguous-pdf) — never a silent drop.
-   */
   private void flagPdfAnomalies(CtInvoice invoice) {
     if (invoice.pdfFilenames().isEmpty()) {
       flags.flag(

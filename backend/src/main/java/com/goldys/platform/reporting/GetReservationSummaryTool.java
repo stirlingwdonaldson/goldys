@@ -12,11 +12,6 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/**
- * Resolved reservation summary for a date, emitted as a table widget over the catalogue-metric
- * subset (bookings, attended, covers, no-shows). The non-metric columns (cancelled, walk-ins) and
- * the derived ratios are deferred — see the dashboards design spec §18.
- */
 @Component
 public class GetReservationSummaryTool extends MetricReportingTool {
 

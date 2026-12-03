@@ -4,7 +4,7 @@ import { Lock } from "lucide-react";
 import { IconTile } from "@/components/ui/icon-tile";
 
 interface PermissionDeniedProps {
-  /** What is restricted, e.g. "wage and labour-cost data". */
+
   subject?: string;
   message?: string;
 }

@@ -10,9 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/**
- * Registry tests for the three Lightspeed resolved domains: payments, deleted sales, sale items.
- */
 class DataExplorerRegistryTest {
 
   @Test

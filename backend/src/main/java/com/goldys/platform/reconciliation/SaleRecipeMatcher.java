@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Explicit links win; only an unassigned item can fall back to a unique exact recipe name. */
 final class SaleRecipeMatcher {
   record Link(String description, int recipeId, Boolean active) {}
 

@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Owner-only account administration. Every call is authorized in the application service. */
 @RestController
 @RequestMapping("/api/users")
 public class UserManagementController {

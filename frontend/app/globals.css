@@ -2,22 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
- * Goldy's visual direction (docs/design/ui-direction.md). Variable names and the
- * HSL-triplet format stay shadcn's, so every shadcn component restyles from
- * these values without per-component edits. Light mode only during Phase 1.
- */
 @layer base {
   :root {
-    --background: 0 0% 100%; /* the raised inset panel */
+    --background: 0 0% 100%;
     --foreground: 240 6% 10%;
     --card: 0 0% 100%;
     --card-foreground: 240 6% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 6% 10%;
-    --primary: 240 6% 10%; /* ink: buttons, active nav */
+    --primary: 240 6% 10%;
     --primary-foreground: 0 0% 100%;
-    --brand: 45 90% 60%; /* Goldy's gold: the one main action per screen */
+    --brand: 45 90% 60%;
     --brand-foreground: 240 6% 10%;
     --secondary: 60 6% 93%;
     --secondary-foreground: 240 6% 10%;
@@ -25,7 +20,7 @@
     --muted-foreground: 240 4% 35%;
     --accent: 60 6% 93%;
     --accent-foreground: 240 6% 10%;
-    --destructive: 0 73% 42%; /* genuine system failures only, never conflicts */
+    --destructive: 0 73% 42%;
     --destructive-foreground: 0 0% 100%;
     --destructive-soft: 0 82% 96%;
     --border: 50 9% 89%;
@@ -33,25 +28,21 @@
     --ring: 35 78% 30%;
     --radius: 0.75rem;
 
-    /* Charts follow the status convention: green is good/healthy, red is bad/failed.
-       Never ink-black series. Further series fall back to source hues. */
     --chart-1: 142 60% 36%;
     --chart-2: 0 73% 50%;
     --chart-3: 252 56% 57%;
     --chart-4: 175 77% 26%;
     --chart-5: 224 64% 50%;
 
-    /* Semantic status. Tinted "soft" backgrounds pair with the solid hue as text. */
     --status-success: 142 72% 29%;
     --status-success-soft: 141 45% 93%;
-    --status-conflict: 21 90% 40%; /* expected, resolvable disagreement; orange so it never reads as the gold brand */
+    --status-conflict: 21 90% 40%;
     --status-conflict-soft: 24 85% 94%;
     --status-missing: 219 19% 40%;
     --status-missing-soft: 218 32% 95%;
     --status-info: 224 64% 45%;
     --status-info-soft: 223 70% 95%;
 
-    /* Source identity. Used for source tiles and chart series only, never to encode state. */
     --source-lightspeed: 252 56% 57%;
     --source-lightspeed-soft: 254 76% 96%;
     --source-ctb: 175 77% 26%;
@@ -61,7 +52,7 @@
     --source-deputy: 224 64% 50%;
     --source-deputy-soft: 222 76% 95%;
 
-    --sidebar-background: 60 9% 95%; /* the canvas behind the inset panel */
+    --sidebar-background: 60 9% 95%;
     --sidebar-foreground: 240 4% 35%;
     --sidebar-primary: 240 6% 10%;
     --sidebar-primary-foreground: 0 0% 100%;
@@ -87,14 +78,11 @@
   }
 }
 
-/* Dendrogram nodes are SVG <g> elements with tabindex; give keyboard focus a visible ring
- * (Tailwind's ring utilities don't render on SVG groups, so this is hand-written). */
 .dendro-node:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
 
-/* Tables keep values on one line; their containers provide horizontal scrolling. */
 @layer base {
   th,
   td {

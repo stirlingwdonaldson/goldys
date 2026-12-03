@@ -12,12 +12,6 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * One version of a source's review fact. Fact fields are immutable; a correction closes this row
- * and inserts a successor sharing the same logical identity (the review id). The source-system
- * Guest ID is denormalized into {@link #guestId} as a {@code nameUUIDFromBytes("guest:" + id)} UUID
- * so the review links to the {@link CanonicalGuest} populated this slice.
- */
 @Entity
 @Table(name = "canonical_review")
 class CanonicalReview extends BitemporalEntity {

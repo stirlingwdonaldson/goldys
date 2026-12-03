@@ -5,7 +5,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useApi } from "@/lib/demo-mode";
 import type { CreateForecastInput, ForecastRun } from "@/lib/api/types";
 
-/** Owns the selected run and rejects replies from superseded status checks. */
 export function useForecastRun() {
   const api = useApi();
   const queryClient = useQueryClient();

@@ -24,7 +24,7 @@ describe("findNav", () => {
     expect(NAV_GROUPS.find(group => group.items.some(item => item.href === "/recipes"))?.comingSoon).not.toBe(true);
   });
   it("does not prefix-match a different page", () => {
-    // "/dashboards" must not resolve to Home ("/dashboard").
+
     expect(findNav("/dashboards")?.item.title).toBe("Custom dashboards");
   });
   it("returns null for unknown paths", () => {

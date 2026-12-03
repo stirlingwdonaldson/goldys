@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
-/** Refreshes stocktake headers and their dated count lines inside the existing CTB source lock. */
 @Component
 public class CtbStocktakeRefresh {
   private static final int PAGE_SIZE = 200;
@@ -84,8 +83,6 @@ public class CtbStocktakeRefresh {
       received += parsed.size();
       for (var line : parsed) {
         var existing = lines.putIfAbsent(line.value().lineId(), line);
-        // CTB totals count occurrences, including exact copies across or within pages.
-        // Compare original entry text, including fields absent from the canonical model.
         if (existing != null && !existing.sourceText().equals(line.sourceText()))
           throw new ConnectorFetchException(
               "CONNECTOR_SCHEMA_MISMATCH",

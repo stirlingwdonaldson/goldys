@@ -11,10 +11,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * Lightspeed "all-deleted-orders" webhook pipeline: persist the Looker envelope byte-faithfully,
- * then parse the embedded CSV and record one canonical deleted sale per row.
- */
 @Service
 public class LightspeedDeletedSaleIngestService {
 

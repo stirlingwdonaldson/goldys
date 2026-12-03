@@ -8,8 +8,7 @@ import { IncompleteNoticesProvider } from "@/lib/incomplete-notices";
 import { DemoModeProvider } from "@/lib/demo-mode";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  // shadcn's sidebar persists its collapsed state in this cookie; reading it here
-  // renders the right width on first paint instead of flashing open.
+
   const sidebarOpen = (await cookies()).get("sidebar_state")?.value !== "false";
   return (
     <CurrentUserProvider>

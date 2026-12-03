@@ -15,7 +15,6 @@ function statusBadge(status: ReconciliationException["status"]) {
   );
 }
 
-/** The dashboard's short list of open conflicts, each deep-linking into its drill-in. */
 export function OpenConflicts({
   sales,
   products,

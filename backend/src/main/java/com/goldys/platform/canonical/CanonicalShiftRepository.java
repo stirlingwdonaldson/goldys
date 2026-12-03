@@ -7,10 +7,6 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
-/**
- * Persistence for canonical shifts, mirroring the sale-item current/as-of pattern on the shared
- * bitemporal base. No matching tolerances are encoded here.
- */
 interface CanonicalShiftRepository extends BitemporalRepository<CanonicalShift> {
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query(

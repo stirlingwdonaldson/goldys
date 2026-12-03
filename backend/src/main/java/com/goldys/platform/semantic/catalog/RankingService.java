@@ -11,11 +11,6 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 
-/**
- * Ranks the groups of a dimension by a metric, for the (metric, dimension) pairs that have a
- * grouped read. Ranked-list results are the composable "rank groups" primitive; {@code
- * get_top_products} and {@code rank_dimension} are thin adapters over this.
- */
 @Component
 public class RankingService {
   private final ProductMetricsQuery products;

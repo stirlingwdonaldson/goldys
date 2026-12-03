@@ -8,7 +8,6 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
 
-/** PDFBox-backed {@link DocumentTextExtractor} for invoice PDFs. */
 @Component
 public class PdfBoxTextExtractor implements DocumentTextExtractor {
 

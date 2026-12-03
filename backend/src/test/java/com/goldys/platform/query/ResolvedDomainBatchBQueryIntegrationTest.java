@@ -35,13 +35,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Batch B query coverage: the four resolved domain projections registered in {@link
- * DatasetRegistry} (reservations, recipes, recipe ingredients, inventory) exercised through the
- * generic relational query engine, with each aggregate cross-checked against independent SQL over
- * the resolved projection. No cross-domain joins exist for these datasets, so nothing here can
- * multiply amounts.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class ResolvedDomainBatchBQueryIntegrationTest {
@@ -68,14 +61,11 @@ class ResolvedDomainBatchBQueryIntegrationTest {
         "truncate table resolved_reservation_day, resolved_recipe, resolved_recipe_ingredient, resolved_inventory_day");
   }
 
-  // ---- discovery + authorization ----
-
   @Test
   void datasetsAreDiscoverableByOwnerOnlyAndAddNoRelationships() {
     List<String> ids = queries.datasets(OWNER).stream().map(DatasetDescriptor::id).toList();
     assertThat(ids).containsAll(DATASETS);
     assertThat(queries.datasets(STAFF)).isEmpty();
-    // No new join paths; the single invoice -> invoice_line relationship remains.
     assertThat(queries.relationships(OWNER)).hasSize(1);
   }
 
@@ -106,8 +96,6 @@ class ResolvedDomainBatchBQueryIntegrationTest {
     assertThat(queries.fields(OWNER, "resolved_inventory_day").stream().map(FieldDescriptor::name))
         .contains("trading_date", "purchases", "wastage", "stock_on_hand");
   }
-
-  // ---- independent-SQL cross-checks ----
 
   @Test
   void reservationGroupedCountsMatchIndependentSql() {
@@ -144,7 +132,6 @@ class ResolvedDomainBatchBQueryIntegrationTest {
   @Test
   void recipeCostAndUnresolvedNullsMatchIndependentSql() {
     recipe(1, "Steak", new BigDecimal("12.50"), new BigDecimal("28.00"), "ACTIVE", "MENU");
-    // Recipe 2 is present but its cost has not resolved: null measures, not zero.
     recipe(2, "Salad", null, null, "ACTIVE", "MENU");
 
     QueryResult total =
@@ -160,7 +147,6 @@ class ResolvedDomainBatchBQueryIntegrationTest {
                 0));
     List<Map<String, Object>> reference =
         jdbc.queryForList("SELECT SUM(cost_per_portion) AS cpp FROM resolved_recipe");
-    // SUM skips the unresolved NULL, so the total is 12.50, not 12.50 + 0.
     assertThat((BigDecimal) total.rows().get(0).get(0))
         .isEqualByComparingTo((BigDecimal) reference.get(0).get("cpp"));
   }
@@ -219,8 +205,6 @@ class ResolvedDomainBatchBQueryIntegrationTest {
         .isEqualByComparingTo((BigDecimal) reference.get(0).get("p"));
   }
 
-  // ---- null / missing-data semantics ----
-
   @Test
   void missingMeasureIsNullNotZero() {
     inventory("2026-10-01", new BigDecimal("500.00"), null, null);
@@ -238,7 +222,6 @@ class ResolvedDomainBatchBQueryIntegrationTest {
                 0));
 
     assertThat(generic.rows()).hasSize(1);
-    // wastage has no source data: it must surface as NULL, never coerced to 0.
     assertThat(generic.rows().get(0).get(1)).isNull();
   }
 
@@ -264,8 +247,6 @@ class ResolvedDomainBatchBQueryIntegrationTest {
     assertThat(generic.rows()).hasSize(1);
     assertThat(generic.rows().get(0).get(0)).isEqualTo(2);
   }
-
-  // ---- filtering, sorting, pagination ----
 
   @Test
   void filteringByDimensionReturnsOnlyMatchingRows() {
@@ -312,12 +293,9 @@ class ResolvedDomainBatchBQueryIntegrationTest {
                 1));
 
     assertThat(page.rows()).hasSize(1);
-    // Second-highest cost per portion is "Salad" (3.00), after "Steak" (12.50).
     assertThat(page.rows().get(0).get(0)).isEqualTo("Salad");
     assertThat((BigDecimal) page.rows().get(0).get(1)).isEqualByComparingTo("3.0000");
   }
-
-  // ---- negative guards ----
 
   @Test
   void groupingByMeasureIsRejected() {
@@ -372,9 +350,6 @@ class ResolvedDomainBatchBQueryIntegrationTest {
     }
   }
 
-  // ---- helpers ----
-
-  /** A representative dimension that exists on every dataset, so authorization is reached. */
   private static String dimensionField(String dataset) {
     return switch (dataset) {
       case "resolved_reservation_day", "resolved_inventory_day" -> "trading_date";

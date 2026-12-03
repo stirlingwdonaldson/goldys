@@ -9,7 +9,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Private exploratory bytes inherit the entire thread's conservative policy stamp. */
 @Service
 public class WorkspaceFiles {
   public record FileInfo(
@@ -52,8 +51,6 @@ public class WorkspaceFiles {
     jobs.read(owner, job);
     permissions.require(
         authorization.role(owner), new ResourceKey("workspace.private-files"), action);
-    // Unknown file content may include pay and account/person information. A file
-    // grant never bypasses the existing sensitive-resource checks.
     permissions.require(
         authorization.role(owner), new ResourceKey("labour.wages"), PermissionAction.READ);
     permissions.require(authorization.role(owner), new ResourceKey("users"), PermissionAction.READ);
@@ -156,8 +153,6 @@ public class WorkspaceFiles {
           "Use PDF, PNG/JPEG, DOCX, XLSX, CSV/TSV or text with a simple filename");
     if (bytes == null || bytes.length == 0 || bytes.length > 25 * 1024 * 1024)
       throw new IllegalArgumentException("Files must contain 1 byte to 25 MB");
-    // Serialize global storage admission. This pilot keeps bytes and manifests in
-    // one PostgreSQL transaction, so restore cannot split their generations.
     jdbc.execute("select pg_advisory_xact_lock(7142121)");
     expire();
     Long count =

@@ -14,11 +14,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Exercises supplier-scoped invoice identity and content-based line identity through the full CSV
- * ingest path. Two suppliers may issue the same invoice number, reordered lines keep their
- * identity, a removed line is superseded (not left stale), and a duplicated delivery is idempotent.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class SupplierInvoiceIdentityIntegrationTest {
@@ -73,9 +68,9 @@ class SupplierInvoiceIdentityIntegrationTest {
       assertThatThrownBy(() -> csvIngest.ingest(bytes, ref))
           .isInstanceOf(ConnectorFetchException.class);
     }
-    assertThat(currentLineCount()).isEqualTo(4); // one untouched legacy line + three wine lines
+    assertThat(currentLineCount()).isEqualTo(4);
     assertThat(totalLineVersions()).isEqualTo(4);
-    assertThat(count("canonical_invoice")).isEqualTo(2); // held header/supplier rolled back
+    assertThat(count("canonical_invoice")).isEqualTo(2);
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from canonical_supplier where name='Juice Supplier'",
@@ -126,7 +121,6 @@ class SupplierInvoiceIdentityIntegrationTest {
 
     assertThat(count("canonical_invoice")).isEqualTo(2);
     assertThat(count("canonical_supplier")).isEqualTo(2);
-    // Two distinct suppliers, two distinct invoice logical ids — never merged on the shared number.
     assertThat(
             jdbc.queryForList(
                 "select logical_entity_id from canonical_invoice where superseded_at is null",
@@ -147,7 +141,6 @@ class SupplierInvoiceIdentityIntegrationTest {
             row("INV-200", "Supplier", "SUP", "2026-10-01", "STK-2", "Item B", "1", "20.00"),
             row("INV-200", "Supplier", "SUP", "2026-10-01", "STK-1", "Item A", "1", "10.00")));
 
-    // Same logical ids, no version churn from reordering.
     assertThat(currentLineIds()).containsExactlyInAnyOrderElementsOf(before);
     assertThat(totalLineVersions()).isEqualTo(2);
   }
@@ -163,7 +156,7 @@ class SupplierInvoiceIdentityIntegrationTest {
         csv(row("INV-300", "Supplier", "SUP", "2026-10-01", "STK-1", "Item A", "1", "10.00")));
 
     assertThat(currentLineCount()).isEqualTo(2);
-    assertThat(totalLineVersions()).isEqualTo(2); // A current + B superseded
+    assertThat(totalLineVersions()).isEqualTo(2);
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from canonical_invoice_line where superseded_at is not null",
@@ -182,7 +175,7 @@ class SupplierInvoiceIdentityIntegrationTest {
     csvIngest.ingest(csv);
 
     assertThat(currentLineCount()).isEqualTo(2);
-    assertThat(totalLineVersions()).isEqualTo(2); // no duplicate versions
+    assertThat(totalLineVersions()).isEqualTo(2);
     assertThat(count("canonical_invoice")).isEqualTo(1);
   }
 
@@ -202,9 +195,7 @@ class SupplierInvoiceIdentityIntegrationTest {
                 "1",
                 "10.00")));
 
-    // One supplier entity (same code), whose name was superseded rather than a new supplier
-    // created.
-    assertThat(count("canonical_supplier")).isEqualTo(2); // two versions
+    assertThat(count("canonical_supplier")).isEqualTo(2);
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from canonical_supplier where superseded_at is null",
@@ -217,7 +208,6 @@ class SupplierInvoiceIdentityIntegrationTest {
     csvIngest.ingest(
         csv(row("INV-600", "Supplier", "SUP", "2026-10-01", "STK-1", "Item A", "1", "10.00")));
 
-    // One supplier-scoped stock item per (supplier, stock code), with the supplier link populated.
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from stock_item where superseded_at is null", Integer.class))

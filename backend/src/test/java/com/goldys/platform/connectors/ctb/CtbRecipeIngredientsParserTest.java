@@ -47,7 +47,6 @@ class CtbRecipeIngredientsParserTest {
 
   @Test
   void parentRecipeIdComesFromTheArgumentNotThePayload() {
-    // A sub-recipe line's `recipeId` is the sub-recipe, but the payload belongs to the parent.
     String json =
         """
         {"data":[{"recipeDetailId":201,"recipeId":900,"recipeName":"Aioli","stockId":7,

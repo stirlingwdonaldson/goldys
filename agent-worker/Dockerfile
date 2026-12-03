@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Registry index verified 16 November 2026. Dependency scripts stay disabled in every stage.
+
 FROM oven/bun:1.4.2@sha256:9114c058aeae42162ee16dd5084b95fe9473970bb6bcb5b232ab1630f0546895 AS build
 WORKDIR /worker
 COPY package.json bun.lock ./
@@ -19,15 +19,15 @@ WORKDIR /worker
 COPY --from=dependencies /worker/node_modules ./node_modules
 COPY --from=build /worker/dist ./dist
 USER 65532:65532
-# A supervisor supplies only the documented configuration; Bun must not load ambient dotenv files.
+
 ENTRYPOINT ["bun", "--no-env-file", "/worker/dist/main.js"]
 
-# Exercise the SDK on the exact runtime base and production dependency tree as well.
+
 FROM runtime AS runtime-check
 COPY --from=build /worker/src ./src
 COPY --from=build /worker/test ./test
 RUN ["bun", "--no-env-file", "test"]
 
-# Force the runtime contract checks into the build graph without shipping their sources.
+
 FROM runtime AS final
 COPY --from=runtime-check /worker/dist ./dist

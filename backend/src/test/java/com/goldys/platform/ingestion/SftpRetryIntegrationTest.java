@@ -49,7 +49,6 @@ class SftpRetryIntegrationTest {
                 "select source_record_ref from raw_record where id=?", String.class, raw))
         .isEqualTo(ref);
     UUID recovery = capture(ref, bytes);
-    // Capturing bytes again is not proof of recovery.
     assertThat(ingestion.outstandingSftpRuns())
         .anySatisfy(r -> assertThat(r.failure().message()).isEqualTo("Identity requires review"));
     ingestion.recordStage(

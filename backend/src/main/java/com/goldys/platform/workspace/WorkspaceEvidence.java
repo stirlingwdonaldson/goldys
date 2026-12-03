@@ -13,7 +13,6 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-/** Binds reporting labels to actual responses; never asserts lineage for prose or compaction. */
 @Service
 public class WorkspaceEvidence {
   private final JdbcTemplate jdbc;
@@ -31,7 +30,6 @@ public class WorkspaceEvidence {
         committed.put(entry.path("id").asText(), entry);
     }
     for (JsonNode entry : next.path("entries")) {
-      // Unchanged historical entries can retain unknown provenance. They never gain a label.
       if (entry.equals(committed.get(entry.path("id").asText()))) continue;
       JsonNode message = entry.path("message");
       if (!"toolResult".equals(message.path("role").asText())) continue;
@@ -61,8 +59,6 @@ public class WorkspaceEvidence {
             message.path("toolName").asText());
     if (expected.isEmpty() || !MessageDigest.isEqual(expected.getFirst(), digest(details)))
       throw new IllegalArgumentException("Unbound reporting evidence");
-    // Pi exposes content to the model and details to the browser. Both must describe the same
-    // server response; binding only details would leave model-visible text unauthenticated.
     JsonNode content = message.path("content");
     if (!content.isArray()
         || content.size() != 1
@@ -92,7 +88,6 @@ public class WorkspaceEvidence {
     }
   }
 
-  // JSON object order and decimal scale change across HTTP/JSONB/JS round trips.
   private static JsonNode normalize(JsonNode value) {
     if (value.isObject()) {
       ObjectNode result = JsonNodeFactory.instance.objectNode();

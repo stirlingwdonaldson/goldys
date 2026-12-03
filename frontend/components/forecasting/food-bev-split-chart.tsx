@@ -20,10 +20,6 @@ import {
 import { formatNumber } from "@/lib/format";
 import type { ForecastDayRow } from "@/lib/api/types";
 
-/**
- * The food/beverage split of the forecast, stacked so each day's bar height is the total net
- * revenue. A `null` food or bev segment simply doesn't draw for that day (never shown as zero).
- */
 export function FoodBevSplitChart({ rows }: { rows: ForecastDayRow[] }) {
   if (rows.length === 0) {
     return (

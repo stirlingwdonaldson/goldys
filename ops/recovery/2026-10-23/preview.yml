@@ -1,5 +1,3 @@
-# Review only. Applying this override starts the preview runner; it does not insert sale lines.
-# Use with the existing release safety override so legacy whole-ledger replays stay disabled.
 services:
   backend:
     environment:

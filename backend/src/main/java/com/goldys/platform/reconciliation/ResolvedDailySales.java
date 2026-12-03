@@ -8,10 +8,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
-/**
- * One trading date's resolved daily-sales value. Disposable projection; {@code totalSales} is null
- * while the date is unresolved.
- */
 @Entity
 @Table(name = "resolved_daily_sales")
 class ResolvedDailySales {

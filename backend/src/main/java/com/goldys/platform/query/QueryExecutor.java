@@ -6,11 +6,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Executes compiled parameterised SQL on a read-only transaction with a statement timeout. Values
- * are bind parameters and the transaction is read-only, so the query path cannot mutate data.
- * Returns positional rows in the compiled select order.
- */
 @Component
 public class QueryExecutor {
   private final JdbcTemplate jdbc;

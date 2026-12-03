@@ -11,7 +11,6 @@ import java.util.Set;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
-/** Base executor for the sales metrics, over the resolved daily-sales projection. */
 @Component
 public class SalesMetricExecutor implements MetricExecutor {
   private final SalesMetricsQuery sales;
@@ -52,8 +51,6 @@ public class SalesMetricExecutor implements MetricExecutor {
                 query.range(),
                 query.grain(),
                 definition.sourceDomain(),
-                // TODO(provenance): plumb max(resolved_at) from the *MetricsQuery read, not
-                // Instant.EPOCH
                 null,
                 bucket.missingDays(),
                 definition.version())

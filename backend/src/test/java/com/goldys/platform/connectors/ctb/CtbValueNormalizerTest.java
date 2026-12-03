@@ -6,12 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
-/** The shared CTB value normalizer must treat every encoding CTB emits as one consistent null. */
 class CtbValueNormalizerTest {
 
   @Test
   void parsesMicrosoftAjaxEpochDate() {
-    // Observed: statementDate "/Date(1777471200000)/" pairs with statementDateString "30/04/2026".
     assertEquals(LocalDate.of(2026, 4, 30), CtbValueNormalizer.parseDate("/Date(1777471200000)/"));
   }
 
@@ -36,7 +34,6 @@ class CtbValueNormalizerTest {
 
   @Test
   void parsesEpochMillis() {
-    // 1777471200000 ms == the /Date(...) value above, decoded directly.
     assertEquals(LocalDate.of(2026, 4, 30), CtbValueNormalizer.parseEpochMillis(1777471200000L));
   }
 

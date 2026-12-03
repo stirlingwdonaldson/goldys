@@ -14,10 +14,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * Full Lightspeed per-product webhook pipeline: persist the Looker envelope byte-faithfully, then
- * parse the embedded CSV and canonicalize per-product rows.
- */
 @Service
 public class LightspeedProductIngestService {
 
@@ -47,11 +43,6 @@ public class LightspeedProductIngestService {
             StandardCharsets.UTF_8.name(),
             "lightspeed-products");
 
-    // The "Sales By" report has no per-row date; attribute to the day the report arrived.
-    // Deliberately NOT the venue date (VenueClock): the report carries no date of its own, and if
-    // Lightspeed delivers it early morning for the previous trading day, UTC arrival happens to be
-    // the right day while the venue date would be one day late. Revisit this attribution rule once
-    // the report's real delivery schedule is known — audit F11.
     LocalDate tradingDate = LocalDate.now();
     List<LightspeedProductSale> rows =
         processing.parse(rawId, () -> parser.parse(LightspeedEnvelope.csv(body), tradingDate));
