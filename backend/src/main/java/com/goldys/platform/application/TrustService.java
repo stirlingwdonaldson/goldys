@@ -133,7 +133,7 @@ public class TrustService implements TrustQuery {
             .map(r -> new SourceValue(r.sourceSystem(), valueFor(metric, r), r.recordedAt()))
             .toList();
     List<UUID> rawRecordIds = dailySales.rawRecordIdsForDate(date);
-    BigDecimal resolvedValue = resolvedValueFor(metric, state, rows);
+    BigDecimal resolvedValue = resolution.resolvedSalesValue(metric, date);
     TrustSummary trust = trustFor(metric, new TimeRange(date, date, Calendar.CALENDAR));
     return new Provenance(
         metric, date, resolvedValue, trust, sources, resolutionDetail(date, state), rawRecordIds);
@@ -155,27 +155,6 @@ public class TrustService implements TrustQuery {
       default ->
           throw new IllegalArgumentException("drill-down not yet available for " + metric.value());
     };
-  }
-
-  private static BigDecimal resolvedValueFor(
-      MetricId metric, ResolutionState state, List<DailySalesView> rows) {
-    if (state == null) {
-      return null;
-    }
-    if ("override".equals(state.resolutionType())
-        || "rule".equals(state.resolutionType())
-        || "single".equals(state.resolutionType())) {
-      String authoritative = state.authoritativeSource();
-      return rows.stream()
-          .filter(r -> r.sourceSystem().equals(authoritative))
-          .findFirst()
-          .map(r -> valueFor(metric, r))
-          .orElse(null);
-    }
-    if ("agreed".equals(state.resolutionType())) {
-      return rows.stream().findFirst().map(r -> valueFor(metric, r)).orElse(null);
-    }
-    return null;
   }
 
   private ResolutionDetail resolutionDetail(LocalDate date, ResolutionState state) {

@@ -32,6 +32,23 @@ public class ResolutionStateServiceImpl implements ResolutionStateQuery {
   }
 
   @Override
+  public java.math.BigDecimal resolvedSalesValue(MetricId metric, LocalDate date) {
+    return dailySales
+        .findById(date)
+        .map(
+            row ->
+                switch (metric) {
+                  case SALES_GROSS -> row.totalSales();
+                  case SALES_NET -> row.netSales();
+                  case SALES_GST -> row.gst();
+                  default ->
+                      throw new IllegalArgumentException(
+                          "Not a daily-sales metric: " + metric.value());
+                })
+        .orElse(null);
+  }
+
+  @Override
   public List<ResolutionState> states(MetricId metric, LocalDate from, LocalDate to) {
     return switch (metric) {
       case SALES_GROSS, SALES_NET, SALES_GST ->

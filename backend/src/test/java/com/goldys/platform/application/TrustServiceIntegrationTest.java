@@ -77,6 +77,26 @@ class TrustServiceIntegrationTest {
   }
 
   @Test
+  void provenanceUsesPersistedAmountAndKeepsNewerSourceEvidenceSeparate() {
+    LocalDate date = LocalDate.of(2026, 2, 11);
+    record(LIGHTSPEED, date, "100.00");
+    record(CTB, date, "100.01");
+    var projected =
+        jdbc.queryForObject(
+            "select total_sales from resolved_daily_sales where trading_date=?",
+            BigDecimal.class,
+            date);
+    assertThat(trust.provenanceFor(METRIC, date).resolvedValue()).isEqualByComparingTo(projected);
+    // Simulate projection lag without changing immutable source observations.
+    jdbc.update("update resolved_daily_sales set total_sales=99.00 where trading_date=?", date);
+    var provenance = trust.provenanceFor(METRIC, date);
+    assertThat(provenance.resolvedValue()).isEqualByComparingTo("99.00");
+    assertThat(valueOf(provenance, CTB)).isEqualByComparingTo("100.01");
+    jdbc.update("delete from resolved_daily_sales where trading_date=?", date);
+    assertThat(trust.provenanceFor(METRIC, date).resolvedValue()).isNull();
+  }
+
+  @Test
   void singleSourceDerivesSingleSourceTrustAndResolvedValue() {
     LocalDate date = LocalDate.of(2026, 2, 2);
     UUID light = record(LIGHTSPEED, date, "100.00");

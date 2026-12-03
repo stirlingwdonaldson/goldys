@@ -42,6 +42,26 @@ class ResolutionStateQueryTest {
   }
 
   @Test
+  void provenanceValuesComeFromThePersistedDailyProjectionIncludingMissing() {
+    when(dailySales.findById(FROM))
+        .thenReturn(
+            java.util.Optional.of(
+                new ResolvedDailySales(
+                    FROM,
+                    new BigDecimal("110"),
+                    new BigDecimal("100"),
+                    new BigDecimal("10"),
+                    "agreed",
+                    "agreed",
+                    false,
+                    Instant.EPOCH)));
+    assertThat(query.resolvedSalesValue(MetricId.SALES_GROSS, FROM)).isEqualByComparingTo("110");
+    assertThat(query.resolvedSalesValue(MetricId.SALES_NET, FROM)).isEqualByComparingTo("100");
+    assertThat(query.resolvedSalesValue(MetricId.SALES_GST, FROM)).isEqualByComparingTo("10");
+    assertThat(query.resolvedSalesValue(MetricId.SALES_GROSS, TO)).isNull();
+  }
+
+  @Test
   void paymentMetricsMapResolvedPaymentRows() {
     Instant resolvedAt = Instant.parse("2026-09-13T10:15:30Z");
     when(payments.findByTradingDateBetweenOrderByTradingDateAscPaymentTypeNameAsc(FROM, TO))
