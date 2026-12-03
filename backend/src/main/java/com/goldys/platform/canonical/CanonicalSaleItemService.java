@@ -68,6 +68,10 @@ class CanonicalSaleItemService {
       if (existing.sameFact(input)) {
         return existing;
       }
+      // A date correction invalidates the old bucket as well as the incoming one.
+      if (!existing.tradingDate().equals(input.tradingDate())) {
+        publisher.publishEvent(new SaleItemRecorded(existing.tradingDate()));
+      }
       existing.supersede(recordedAt);
       repository.saveAndFlush(existing);
       return repository.save(
