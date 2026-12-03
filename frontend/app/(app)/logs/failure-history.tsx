@@ -7,6 +7,7 @@ import type { ConnectorFailureEvidence } from "@/lib/api/types";
 import { DataTable } from "@/components/data-table/data-table";
 import { QueryRegion } from "@/components/states/query-region";
 import { Button } from "@/components/ui/button";
+import { FailureScopeDetails } from "@/components/connectors/failure-scope-details";
 import { SourceLabel } from "@/components/sources/source-tile";
 
 export function FailureHistory() {
@@ -34,7 +35,7 @@ export function FailureHistory() {
           { accessorKey: "status", header: "Attempt result" },
           { accessorKey: "failureType", header: "Failure type" },
           { accessorKey: "failureCount", header: "Recorded failures" },
-          { accessorKey: "scope", header: "Affected scope", cell: () => "Unverified" },
+          { accessorKey: "scope", header: "Affected scope", cell: ({ row }) => <FailureScopeDetails scopes={row.original.failureScopes} total={row.original.failureScopeCount} runId={row.original.runId} /> },
           { accessorKey: "runId", header: "Run reference", cell: ({ row }) => <span className="break-all font-mono text-xs">{row.original.runId}</span> },
         ]} />
       <div className="flex items-center gap-3"><Button variant="outline" disabled={!page || query.isFetching} onClick={() => navigate(page - 1)}>Newer failures</Button><span className="text-sm text-muted-foreground">Page {page + 1}</span><Button variant="outline" disabled={!query.data?.hasMore || query.isFetching || page >= 100_000} onClick={() => navigate(page + 1)}>Older failures</Button></div>

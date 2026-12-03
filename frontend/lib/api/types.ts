@@ -69,6 +69,12 @@ export interface ActivityPoint {
   failed: number;
 }
 
+export interface ConnectorFailureScope {
+  scope: string;
+  failureType: string;
+  retainedRawIds: string[];
+}
+
 export interface ConnectorFailureEvidence {
   runId: string;
   source: string;
@@ -80,6 +86,8 @@ export interface ConnectorFailureEvidence {
   failureAt: string;
   failureCount: number;
   scope: "UNKNOWN";
+  failureScopes: ConnectorFailureScope[];
+  failureScopeCount: number;
 }
 
 export interface ConnectorStatus {

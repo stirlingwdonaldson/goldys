@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -26,6 +27,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
     })
 @Import(PostgresContainerConfiguration.class)
 class ProjectionRebuildSerializationIntegrationTest {
+  @Autowired
+  org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor schedules;
+
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalPaymentIngest ingestion;
   @Autowired PaymentProjector projector;
@@ -33,7 +37,12 @@ class ProjectionRebuildSerializationIntegrationTest {
   @Autowired DatedProjectionQueue queue;
   @MockitoSpyBean CanonicalPaymentQuery canonical;
 
-  @Test
+  @BeforeEach
+  void isolateRetries() {
+    ProjectionSchedulerIsolation.cancelRetries(schedules);
+  }
+
+  @RepeatedTest(5)
   void pausedFullRebuildCannotOverwriteNewerPublishedAndAcknowledgedFacts() throws Exception {
     jdbc.execute("TRUNCATE canonical_payment,resolved_payment_day,dated_projection_state");
     LocalDate date = LocalDate.of(2026, 10, 26);

@@ -22,6 +22,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 class CtbRevenueCaptureIntegrationTest {
   @Autowired JdbcTemplate jdbc;
   @Autowired CtbRevenueCapturePublisher publisher;
+  @Autowired com.goldys.platform.connectors.ctb.CtbRevenueCaptureRecovery recoveryEvidence;
   @Autowired com.goldys.platform.connectors.ctb.CtbRevenueParser parser;
   @Autowired com.goldys.platform.reconciliation.DailySalesProjector projector;
   @MockitoSpyBean CanonicalDailySalesService daily;
@@ -68,9 +69,156 @@ class CtbRevenueCaptureIntegrationTest {
     assertThat(jdbc.queryForObject("select status from ctb_revenue_capture", String.class))
         .isEqualTo("HELD");
     reset(daily);
-    publisher.publish(capture);
+    UUID id = jdbc.queryForObject("select id from ctb_revenue_capture", UUID.class);
+    var retained = publisher.preview(id);
+    assertThat(retained.retryable()).isTrue();
+    assertThatThrownBy(() -> publisher.recover(id, "0".repeat(64), UUID.randomUUID(), capture))
+        .isInstanceOf(IllegalArgumentException.class);
+    UUID actor = UUID.randomUUID();
+    var recovered =
+        publisher.recover(id, retained.manifestSha256(), actor, recoveryEvidence.load(id));
+    assertThat(recovered.status()).isEqualTo("PUBLISHED");
+    assertThat(recovered.retryable()).isFalse();
+    assertThat(recovered.rawIds()).isEqualTo(retained.rawIds());
+    assertThat(
+            jdbc.queryForObject(
+                "select actor_id from ctb_revenue_recovery_attempt where capture_id=?",
+                UUID.class,
+                id))
+        .isEqualTo(actor);
+    assertThat(
+            jdbc.queryForObject(
+                "select outcome from ctb_revenue_recovery_attempt where capture_id=?",
+                String.class,
+                id))
+        .isEqualTo("PUBLISHED");
+    assertThat(
+            publisher
+                .recover(id, retained.manifestSha256(), actor, recoveryEvidence.load(id))
+                .status())
+        .isEqualTo("PUBLISHED");
     assertThat(count("canonical_daily_sales")).isEqualTo(2);
     assertThat(count("ctb_revenue_capture")).isEqualTo(1);
+  }
+
+  @Test
+  void interruptionAfterDurableRecoveryRequestLeavesAuditableRetry() {
+    var capture = capture(1, 2);
+    doThrow(new IllegalStateException("publication failed")).when(daily).record(any());
+    assertThatThrownBy(() -> publisher.publish(capture)).isInstanceOf(IllegalStateException.class);
+    reset(daily);
+    UUID id = jdbc.queryForObject("select id from ctb_revenue_capture", UUID.class);
+    var retained = publisher.preview(id);
+    doThrow(new AssertionError("simulated interruption after durable request"))
+        .when(daily)
+        .record(any());
+    assertThatThrownBy(
+            () ->
+                publisher.recover(
+                    id, retained.manifestSha256(), UUID.randomUUID(), recoveryEvidence.load(id)))
+        .isInstanceOf(AssertionError.class);
+    assertThat(
+            jdbc.queryForObject(
+                "select outcome from ctb_revenue_recovery_attempt where capture_id=?",
+                String.class,
+                id))
+        .isEqualTo("REQUESTED");
+    assertThat(count("canonical_daily_sales")).isZero();
+    reset(daily);
+    assertThat(
+            publisher
+                .recover(
+                    id, retained.manifestSha256(), UUID.randomUUID(), recoveryEvidence.load(id))
+                .status())
+        .isEqualTo("PUBLISHED");
+    assertThat(count("canonical_daily_sales")).isEqualTo(2);
+  }
+
+  @Test
+  void retainedRecoveryPreservesMoreThanFourDecimalPlaces() {
+    var capture = capture(1, 2, 4);
+    doThrow(new IllegalStateException("publication failed")).when(daily).record(any());
+    assertThatThrownBy(() -> publisher.publish(capture)).isInstanceOf(IllegalStateException.class);
+    reset(daily);
+    UUID id = jdbc.queryForObject("select id from ctb_revenue_capture", UUID.class);
+    var preview = publisher.preview(id);
+    assertThat(
+            publisher
+                .recover(id, preview.manifestSha256(), UUID.randomUUID(), recoveryEvidence.load(id))
+                .status())
+        .isEqualTo("PUBLISHED");
+    assertThat(
+            jdbc.queryForList(
+                "select total_sales from canonical_daily_sales order by trading_date",
+                BigDecimal.class))
+        .allSatisfy(value -> assertThat(value).isEqualByComparingTo("10.1235"));
+    assertThat(
+            jdbc.queryForList(
+                "select total_sales from ctb_revenue_capture_row where capture_id=? order by row_ordinal",
+                BigDecimal.class,
+                id))
+        .allSatisfy(value -> assertThat(value).isEqualByComparingTo("10.123456"));
+    assertThat(
+            publisher
+                .recover(id, preview.manifestSha256(), UUID.randomUUID(), recoveryEvidence.load(id))
+                .status())
+        .isEqualTo("PUBLISHED");
+    assertThat(count("canonical_daily_sales")).isEqualTo(2);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "5,2,4 MB",
+    "6,1601,32 MB",
+    "8,2,byte length mismatch"
+  })
+  void recoveryRejectsOversizedMetadataBeforePayloadLoad(int variant, int rows, String bound) {
+    var capture = capture(1, rows, variant);
+    doThrow(new IllegalStateException("publication failed")).when(daily).record(any());
+    assertThatThrownBy(() -> publisher.publish(capture)).isInstanceOf(IllegalStateException.class);
+    UUID id = jdbc.queryForObject("select id from ctb_revenue_capture", UUID.class);
+    assertThatThrownBy(() -> recoveryEvidence.load(id))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining(bound);
+    assertThat(count("canonical_daily_sales")).isZero();
+  }
+
+  @Test
+  void recoveryRejectsNonContiguousRetainedPageOrdinals() {
+    var capture = capture(1, 201);
+    publisher.publish(capture);
+    UUID id = jdbc.queryForObject("select id from ctb_revenue_capture", UUID.class);
+    jdbc.update("delete from ctb_revenue_capture_row where capture_id=? and page_ordinal=1", id);
+    jdbc.update(
+        "update ctb_revenue_capture_page set page_ordinal=2 where capture_id=? and page_ordinal=1",
+        id);
+    assertThatThrownBy(() -> recoveryEvidence.load(id))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("not contiguous");
+  }
+
+  @Test
+  void changedDurableRowsCannotPublishUnderOriginalManifest() {
+    var capture = capture(1, 2);
+    doThrow(new IllegalStateException("publication failed")).when(daily).record(any());
+    assertThatThrownBy(() -> publisher.publish(capture)).isInstanceOf(IllegalStateException.class);
+    reset(daily);
+    UUID id = jdbc.queryForObject("select id from ctb_revenue_capture", UUID.class);
+    var retained = publisher.preview(id);
+    jdbc.update("update ctb_revenue_capture_row set total_sales=1234 where capture_id=?", id);
+    assertThatThrownBy(
+            () ->
+                publisher.recover(
+                    id, retained.manifestSha256(), UUID.randomUUID(), recoveryEvidence.load(id)))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("Retained rows differ");
+    assertThat(count("canonical_daily_sales")).isZero();
+    assertThat(
+            jdbc.queryForObject(
+                "select outcome from ctb_revenue_recovery_attempt where capture_id=?",
+                String.class,
+                id))
+        .isEqualTo("FAILED");
   }
 
   @Test
@@ -85,6 +233,23 @@ class CtbRevenueCaptureIntegrationTest {
     assertThatThrownBy(() -> publisher.publish(altered)).hasMessageContaining("manifest differs");
     var overlap = capture(3, 2);
     assertThatThrownBy(() -> publisher.publish(overlap)).hasMessageContaining("capture");
+    for (var heldCapture : List.of(older, overlap)) {
+      UUID heldId =
+          jdbc.queryForObject(
+              "select id from ctb_revenue_capture where first_raw_id=?",
+              UUID.class,
+              heldCapture.pages().getFirst().rawId());
+      var held = publisher.preview(heldId);
+      assertThat(held.retryable()).isFalse();
+      assertThatThrownBy(
+              () ->
+                  publisher.recover(
+                      heldId,
+                      held.manifestSha256(),
+                      UUID.randomUUID(),
+                      recoveryEvidence.load(heldId)))
+          .isInstanceOf(IllegalArgumentException.class);
+    }
     assertThat(count("canonical_daily_sales")).isEqualTo(2);
   }
 
@@ -215,6 +380,15 @@ class CtbRevenueCaptureIntegrationTest {
     return jdbc.queryForObject("select count(*) from " + table, Integer.class);
   }
 
+  private static String sha256(byte[] bytes) {
+    try {
+      return java.util.HexFormat.of()
+          .formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+    } catch (java.security.NoSuchAlgorithmException failure) {
+      throw new AssertionError(failure);
+    }
+  }
+
   private CtbRevenueCapture capture(int hour, int rows) {
     return capture(hour, rows, 0);
   }
@@ -243,6 +417,7 @@ class CtbRevenueCaptureIntegrationTest {
                   .toEpochSecond();
           node.put("revenueDate", 621355968000000000L + epoch * 10000000L);
           node.put("totalSales", variant == 3 ? 20 : 10);
+          if (variant == 4) node.put("totalSales", new BigDecimal("10.123456"));
           node.put("GSTTotal", variant == 3 ? 2 : 1);
           node.put("kitchenRevenueTotal", variant == 3 ? 18 : 9);
           data.add(row);
@@ -250,6 +425,11 @@ class CtbRevenueCaptureIntegrationTest {
         ((com.fasterxml.jackson.databind.node.ObjectNode) original).set("data", data);
         ((com.fasterxml.jackson.databind.node.ObjectNode) original).put("totalCount", rows);
         bytes = mapper.writeValueAsBytes(original);
+        if (variant == 6) {
+          int originalLength = bytes.length;
+          bytes = java.util.Arrays.copyOf(bytes, 4_000_000);
+          java.util.Arrays.fill(bytes, originalLength, bytes.length, (byte) ' ');
+        }
       } catch (java.io.IOException failure) {
         throw new AssertionError(failure);
       }
@@ -258,8 +438,8 @@ class CtbRevenueCaptureIntegrationTest {
           raw,
           run,
           bytes,
-          "0".repeat(64),
-          bytes.length,
+          sha256(bytes),
+          variant == 5 ? 4_000_001 : variant == 6 ? 4_000_000 : variant == 8 ? 1 : bytes.length,
           OffsetDateTime.parse("2026-08-26T00:00:00Z").plusHours(hour).plusSeconds(start));
       var values =
           parser.parse(bytes).stream()

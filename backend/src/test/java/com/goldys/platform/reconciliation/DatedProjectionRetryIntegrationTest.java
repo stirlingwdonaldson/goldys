@@ -26,6 +26,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Import(PostgresContainerConfiguration.class)
 class DatedProjectionRetryIntegrationTest {
   private static final LocalDate DATE = LocalDate.of(2026, 10, 26);
+
+  @Autowired
+  org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor schedules;
+
   @Autowired DatedProjectionQueue queue;
   @Autowired DatedProjectionPublisher publication;
   @Autowired DatedProjectionWorker worker;
@@ -35,6 +39,7 @@ class DatedProjectionRetryIntegrationTest {
 
   @BeforeEach
   void clean() {
+    ProjectionSchedulerIsolation.cancelRetries(schedules);
     jdbc.execute("TRUNCATE dated_projection_state");
     jdbc.execute(
         "CREATE TABLE IF NOT EXISTS projection_retry_probe(id integer PRIMARY KEY,value integer NOT NULL)");
@@ -122,7 +127,7 @@ class DatedProjectionRetryIntegrationTest {
     assertThat(probe()).isEqualTo(2);
   }
 
-  @Test
+  @RepeatedTest(5)
   void concurrentWorkersSerializeTheSameDateAndConcurrentRequestRemainsPending() throws Exception {
     var kind = DatedProjectionQueue.Kind.RESERVATIONS;
     request(kind, DATE);
@@ -170,7 +175,7 @@ class DatedProjectionRetryIntegrationTest {
         .containsExactly(new DatedProjectionQueue.Pending(kind, DATE, 2));
   }
 
-  @Test
+  @RepeatedTest(5)
   void canonicalRowLockThenEnqueueDoesNotDeadlockWorkerPlainCanonicalRead() throws Exception {
     var kind = DatedProjectionQueue.Kind.SALE_ITEMS;
     request(kind, DATE);
@@ -249,7 +254,7 @@ class DatedProjectionRetryIntegrationTest {
     assertThat(queue.health(kind, null, null).failed()).isEqualTo(5);
   }
 
-  @Test
+  @RepeatedTest(5)
   void oppositeMovedDateTransactionsEnqueueInSortedOrderWithoutDeadlock() throws Exception {
     var kind = DatedProjectionQueue.Kind.RESERVATIONS;
     request(kind, DATE);

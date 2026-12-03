@@ -97,25 +97,25 @@ public class CtbDetailBackfillConnector implements SourceConnector {
   }
 
   static ConnectorFetchException aggregate(Map<String, ConnectorFetchException> failures) {
-    if (failures.size() == 1) {
-      return failures.values().iterator().next();
-    }
-    String firstType = failures.values().iterator().next().failureType();
-    StringBuilder detail = new StringBuilder("CTB detail backfill failed:");
-    for (Map.Entry<String, ConnectorFetchException> entry : failures.entrySet()) {
-      detail
-          .append("\n- ")
-          .append(entry.getKey())
-          .append(": ")
-          .append(entry.getValue().failureType())
-          .append(": ")
-          .append(entry.getValue().getMessage());
-    }
+    var first = failures.values().iterator().next();
+    var scopes =
+        failures.entrySet().stream()
+            .flatMap(
+                entry ->
+                    entry.getValue().failureScopes().isEmpty()
+                        ? java.util.stream.Stream.of(
+                            new com.goldys.platform.ingestion.port.ConnectorFailureScope(
+                                entry.getKey(),
+                                entry.getValue().failureType(),
+                                entry.getValue().retainedRawIds()))
+                        : entry.getValue().failureScopes().stream())
+            .toList();
     return new ConnectorFetchException(
-        firstType,
-        detail.toString(),
+        first.failureType(),
+        "CTB datasets failed: " + scopes,
         null,
-        failures.values().stream().flatMap(f -> f.retainedRawIds().stream()).distinct().toList());
+        failures.values().stream().flatMap(f -> f.retainedRawIds().stream()).distinct().toList(),
+        scopes);
   }
 
   private List<Integer> stocktakeIds(IngestionSink sink) {
@@ -192,7 +192,9 @@ public class CtbDetailBackfillConnector implements SourceConnector {
   private static ConnectorFetchException truncated(java.util.UUID raw) {
     return new ConnectorFetchException(
         "CONNECTOR_TRUNCATED",
-        "CTB backfill page population changed or is incomplete; raw record " + raw);
+        "CTB backfill page population changed or is incomplete; raw record " + raw,
+        null,
+        List.of(raw));
   }
 
   private static JsonNode rows(byte[] bytes, java.util.UUID raw) {
@@ -203,7 +205,10 @@ public class CtbDetailBackfillConnector implements SourceConnector {
       return data;
     } catch (IOException | RuntimeException failure) {
       throw new ConnectorFetchException(
-          "CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB backfill data; raw record " + raw);
+          "CONNECTOR_SCHEMA_MISMATCH",
+          "Invalid CTB backfill data; raw record " + raw,
+          null,
+          List.of(raw));
     }
   }
 
@@ -213,7 +218,10 @@ public class CtbDetailBackfillConnector implements SourceConnector {
       JsonNode id = row.get(field);
       if (id == null || !id.isIntegralNumber() || !id.canConvertToInt() || id.intValue() <= 0)
         throw new ConnectorFetchException(
-            "CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB backfill identity; raw record " + raw);
+            "CONNECTOR_SCHEMA_MISMATCH",
+            "Invalid CTB backfill identity; raw record " + raw,
+            null,
+            List.of(raw));
       ids.add(id.intValue());
     }
     if (new java.util.HashSet<>(ids).size() != ids.size()) throw truncated(raw);

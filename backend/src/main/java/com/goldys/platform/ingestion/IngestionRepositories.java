@@ -147,6 +147,19 @@ interface RawRecordRepository
   @Query(
       value =
           """
+      select id from raw_record where id=:id and source_system='CTB' and fetch_method='API'
+        and fetcher_identity=:fetcher and content_type like 'application/json%'
+        and (cast(:parentRef as text) is null or source_record_ref=:parentRef)
+        and payload_byte_length between 0 and 4000000
+        and octet_length(payload_bytes)=payload_byte_length
+      """,
+      nativeQuery = true)
+  Optional<UUID> boundedCtbInventoryPageId(
+      @Param("id") UUID id, @Param("fetcher") String fetcher, @Param("parentRef") String parentRef);
+
+  @Query(
+      value =
+          """
       select rr.payload_sha256 as payloadSha256, rr.fetched_at as fetchedAt, r.status as status
       from raw_record rr join ingestion_run r on r.id=rr.ingestion_run_id
       where rr.source_system='CTB' and rr.source_record_ref=:ref

@@ -28,6 +28,21 @@ class IngestionFailure {
   @Column(name = "stack_trace", updatable = false)
   private String stackTrace;
 
+  @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+  @Column(name = "failure_scopes", columnDefinition = "jsonb", updatable = false)
+  private java.util.List<com.goldys.platform.ingestion.port.ConnectorFailureScope> failureScopes =
+      java.util.List.of();
+
+  IngestionFailure withScopes(
+      java.util.List<com.goldys.platform.ingestion.port.ConnectorFailureScope> scopes) {
+    this.failureScopes = java.util.List.copyOf(scopes);
+    return this;
+  }
+
+  java.util.List<com.goldys.platform.ingestion.port.ConnectorFailureScope> failureScopes() {
+    return failureScopes == null ? java.util.List.of() : failureScopes;
+  }
+
   @Column(name = "occurred_at", nullable = false, updatable = false)
   private Instant occurredAt;
 

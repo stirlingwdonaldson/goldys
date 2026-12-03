@@ -27,7 +27,9 @@ public class PaymentProjectionListener {
     return worker.snapshot(DatedProjectionQueue.Kind.PAYMENTS);
   }
 
-  @Scheduled(fixedDelay = 2000)
+  @Scheduled(
+      fixedDelay = 2000,
+      initialDelayString = "${app.projection.dated-retry-initial-delay:0}")
   public void flushPendingDates() {
     worker.flush(DatedProjectionQueue.Kind.PAYMENTS, projector::recompute);
   }

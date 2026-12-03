@@ -20,9 +20,51 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class CtbAggregatedEvidenceIntegrationTest {
   @Autowired ConnectorRunner runner;
   @Autowired JdbcTemplate jdbc;
+  @Autowired IngestionService ingestion;
+
+  @org.junit.jupiter.api.Test
+  void actualMultiDateConnectorPersistsBothScopesAndDistinctClassifications() throws Exception {
+    var complete = new CompletableFuture<IngestionStatus>();
+    UUID run =
+        runner.run(CtbAggregateTestBridge.multiDateConnector(), "2026-09-03", complete::complete);
+    assertThat(complete.get(30, TimeUnit.SECONDS)).isEqualTo(IngestionStatus.PARTIAL);
+    var failure =
+        jdbc.queryForMap(
+            "select detail,stack_trace from ingestion_failure where ingestion_run_id=?", run);
+    assertThat((String) failure.get("detail"))
+        .contains(
+            "sale-items:2026-09-01",
+            "CONNECTOR_SCHEMA_MISMATCH",
+            "sale-items:2026-09-02",
+            "CONNECTOR_RATE_LIMITED")
+        .doesNotContain("PRIVATE_SOURCE_MARKER", "SECRET");
+    assertThat((String) failure.get("stack_trace"))
+        .doesNotContain("PRIVATE_SOURCE_MARKER", "SECRET");
+    UUID raw =
+        jdbc.queryForObject(
+            "select id from raw_record where ingestion_run_id=? and fetcher_identity='ctb-revenue' and source_record_ref='sale-items:2026-09-01'",
+            UUID.class,
+            run);
+    assertThat((String) failure.get("detail")).contains(raw.toString());
+    var history = ingestion.retainedFailureEvidence("CTB", null, 0);
+    var evidence =
+        history.items().stream().filter(item -> item.runId().equals(run)).findFirst().orElseThrow();
+    assertThat(evidence.failureScopes())
+        .anySatisfy(
+            scope -> {
+              assertThat(scope.scope()).isEqualTo("sale-items:2026-09-01");
+              assertThat(scope.failureType()).isEqualTo("CONNECTOR_SCHEMA_MISMATCH");
+              assertThat(scope.retainedRawIds()).contains(raw);
+            })
+        .anySatisfy(
+            scope -> {
+              assertThat(scope.scope()).isEqualTo("sale-items:2026-09-02");
+              assertThat(scope.failureType()).isEqualTo("SOURCE_RATE_LIMITED");
+            });
+  }
 
   @ParameterizedTest
-  @CsvSource({"false,1", "false,2", "true,1", "true,2"})
+  @CsvSource({"false,1", "false,2", "true,1", "true,2", "false,101"})
   void aggregateRetainsEveryTypedRawReferenceWithoutSourceMessages(boolean detail, int count)
       throws Exception {
     byte[] bytes = "PRIVATE_SOURCE_MARKER token=SECRET".getBytes(StandardCharsets.UTF_8);
@@ -51,14 +93,20 @@ class CtbAggregatedEvidenceIntegrationTest {
                           null));
               rawIds.add(raw);
               failures.put(
-                  "dataset-" + i,
+                  "sale-items:" + java.time.LocalDate.of(2026, 9, 1).plusDays(i),
                   new ConnectorFetchException(
-                      "CONNECTOR_SCHEMA_MISMATCH",
+                      i == 0 ? "CONNECTOR_SCHEMA_MISMATCH" : "CONNECTOR_TRUNCATED",
                       new String(bytes, StandardCharsets.UTF_8),
                       null,
                       List.of(raw)));
             }
-            throw CtbAggregateTestBridge.aggregate(detail, failures);
+            var aggregated = CtbAggregateTestBridge.aggregate(detail, failures);
+            if (detail) assertThat(aggregated).hasNoCause();
+            var outer =
+                CtbAggregateTestBridge.aggregate(
+                    detail, java.util.Map.of("daily-sales", aggregated));
+            assertThat(outer.failureScopes()).isEqualTo(aggregated.failureScopes());
+            throw outer;
           }
         };
     var complete = new CompletableFuture<IngestionStatus>();
@@ -74,6 +122,28 @@ class CtbAggregatedEvidenceIntegrationTest {
         .doesNotContain("PRIVATE_SOURCE_MARKER", "SECRET");
     assertThat((String) failure.get("stack_trace"))
         .doesNotContain("PRIVATE_SOURCE_MARKER", "SECRET");
+    assertThat((String) failure.get("detail"))
+        .contains("sale-items:2026-09-01", "CONNECTOR_SCHEMA_MISMATCH");
+    if (count == 2)
+      assertThat((String) failure.get("detail"))
+          .contains("sale-items:2026-09-02", "CONNECTOR_TRUNCATED");
+    var retained =
+        ingestion.retainedFailureEvidence("CTB", connector.connectorName(), 0).items().stream()
+            .filter(item -> item.runId().equals(run))
+            .findFirst()
+            .orElseThrow();
+    assertThat(retained.failureScopes()).hasSize(Math.min(100, count));
+    assertThat(retained.failureScopeCount()).isEqualTo(count);
+    assertThat(retained.failureScopes().getFirst().failureType())
+        .isEqualTo("CONNECTOR_SCHEMA_MISMATCH");
+    if (count > 1)
+      assertThat(retained.failureScopes().get(1).failureType()).isEqualTo("SOURCE_REPORT_WITHHELD");
+    assertThat(
+            jdbc.queryForObject(
+                "select jsonb_array_length(failure_scopes) from ingestion_failure where ingestion_run_id=?",
+                Integer.class,
+                run))
+        .isEqualTo(count);
     for (UUID raw : rawIds)
       assertThat(
               jdbc.queryForObject(

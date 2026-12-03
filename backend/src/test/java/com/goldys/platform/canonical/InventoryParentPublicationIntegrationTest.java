@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.goldys.platform.connectors.ctb.CtbInventoryParentRecovery;
 import com.goldys.platform.connectors.ctb.CtbStocktakeParser;
 import com.goldys.platform.connectors.ctb.CtbWastageParser;
 import com.goldys.platform.support.PostgresContainerConfiguration;
@@ -27,15 +28,18 @@ class InventoryParentPublicationIntegrationTest {
   private static final ObjectMapper JSON = new ObjectMapper();
   @Autowired JdbcTemplate jdbc;
   @Autowired InventoryParentPublication publication;
+  @Autowired CtbInventoryParentRecovery recovery;
+  @Autowired com.goldys.platform.ingestion.RawLedgerQuery recoveryLedger;
   @Autowired CtbStocktakeParser stockParser;
   @Autowired CtbWastageParser wasteParser;
+  @MockitoSpyBean com.goldys.platform.ingestion.IngestionService recoveryIngestion;
   @MockitoSpyBean CanonicalStocktakeService headers;
   @MockitoSpyBean CanonicalStockCountService counts;
   @MockitoSpyBean CanonicalWastageService wasteWrites;
 
   @BeforeEach
   void clean() {
-    reset(headers, counts, wasteWrites);
+    reset(headers, counts, wasteWrites, recoveryIngestion);
     jdbc.execute(
         "truncate inventory_parent_capture,canonical_stock_count,canonical_stocktake,canonical_wastage cascade");
   }
@@ -271,6 +275,193 @@ class InventoryParentPublicationIntegrationTest {
     assertThat(total("canonical_stocktake")).isZero();
   }
 
+  @Test
+  void supportedStockRecoveryReconstructsRetainedCaptureAndAuditsExactApproval() throws Exception {
+    byte[] bytes;
+    try (var input =
+        new GZIPInputStream(
+            getClass()
+                .getResourceAsStream("/fixtures/ctb/live-stocktake-40-lines-2026-11-03.json.gz"))) {
+      bytes = input.readAllBytes();
+    }
+    var source = (ArrayNode) JSON.readTree(bytes).path("data");
+    var capture = stock(40, 1, source, 0);
+    doThrow(new IllegalStateException("injected publication interruption"))
+        .when(counts)
+        .recordAll(anyList());
+    assertThatThrownBy(
+            () -> publication.stocktake(capture.header(), capture.lines(), capture.pages()))
+        .isInstanceOf(IllegalStateException.class);
+    reset(counts);
+    var request = recoveryRequest();
+    var preview = recovery.preview(request);
+    assertThat(preview.retryable()).isTrue();
+    assertThat(preview.members()).isEqualTo(443);
+    assertThatThrownBy(() -> recovery.apply(request, "0".repeat(64), UUID.randomUUID()))
+        .hasMessageContaining("preview changed");
+    UUID actor = UUID.randomUUID();
+    var result = recovery.apply(request, preview.sha256(), actor);
+    assertThat(result.status()).isEqualTo("PUBLISHED");
+    assertThat(total("canonical_stock_count")).isEqualTo(443);
+    assertThat(total("canonical_stocktake")).isEqualTo(1);
+    String audit =
+        new String(
+            jdbc.queryForObject(
+                "select payload_bytes from raw_record where id=?",
+                byte[].class,
+                result.recoveryPlanRawId()),
+            java.nio.charset.StandardCharsets.UTF_8);
+    assertThat(audit)
+        .contains(actor.toString(), request.captureId().toString(), request.manifestSha256());
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_stage s join raw_record r on r.ingestion_run_id=s.ingestion_run_id where r.id=? and stage='CANONICALIZED' and outcome='SUCCESS'",
+                Integer.class,
+                result.recoveryPlanRawId()))
+        .isEqualTo(1);
+    assertThat(recovery.preview(request).retryable()).isFalse();
+    assertThat(recovery.apply(request, preview.sha256(), actor).status()).isEqualTo("PUBLISHED");
+    assertThat(total("canonical_stock_count")).isEqualTo(443);
+  }
+
+  @Test
+  void supportedWasteRecoveryRetriesFailureButPreservesMembershipHold() throws Exception {
+    var capture = waste(149, 1, 3, 0);
+    doThrow(new IllegalStateException("injected publication interruption"))
+        .when(wasteWrites)
+        .recordAll(anyList());
+    assertThatThrownBy(() -> publication.wastage(149, capture.lines(), capture.pages()))
+        .isInstanceOf(IllegalStateException.class);
+    reset(wasteWrites);
+    var request = recoveryRequest();
+    var preview = recovery.preview(request);
+    assertThat(recovery.apply(request, preview.sha256(), UUID.randomUUID()).status())
+        .isEqualTo("PUBLISHED");
+    var missing = waste(149, 3, 2, 0);
+    assertThatThrownBy(() -> publication.wastage(149, missing.lines(), missing.pages()))
+        .hasMessageContaining("capture held");
+    var held =
+        jdbc.queryForObject(
+            "select id from inventory_parent_capture where status='HELD'", UUID.class);
+    var hash =
+        jdbc.queryForObject(
+            "select manifest_sha256 from inventory_parent_capture where id=?", String.class, held);
+    var heldRequest = new CtbInventoryParentRecovery.Request(held, hash);
+    var heldPreview = recovery.preview(heldRequest);
+    assertThat(heldPreview.retryable()).isFalse();
+    assertThatThrownBy(() -> recovery.apply(heldRequest, heldPreview.sha256(), UUID.randomUUID()))
+        .hasMessageContaining("held");
+    assertThat(total("canonical_wastage")).isEqualTo(3);
+  }
+
+  @Test
+  void reconstructedCaptureCannotAcceptChangedRetainedManifest() throws Exception {
+    var capture = stock(38, 1, 3, 0);
+    doThrow(new IllegalStateException("injected publication interruption"))
+        .when(counts)
+        .recordAll(anyList());
+    assertThatThrownBy(
+            () -> publication.stocktake(capture.header(), capture.lines(), capture.pages()))
+        .isInstanceOf(IllegalStateException.class);
+    reset(counts);
+    var request = recoveryRequest();
+    assertThatThrownBy(
+            () ->
+                recovery.preview(
+                    new CtbInventoryParentRecovery.Request(request.captureId(), "0".repeat(64))))
+        .hasMessageContaining("manifest does not match");
+    jdbc.update(
+        "update inventory_parent_capture set manifest_sha256=? where id=?",
+        "0".repeat(64),
+        request.captureId());
+    assertThatThrownBy(
+            () ->
+                recovery.preview(
+                    new CtbInventoryParentRecovery.Request(request.captureId(), "0".repeat(64))))
+        .hasMessageContaining("Reconstructed inventory manifest differs");
+    assertThat(total("canonical_stock_count")).isZero();
+  }
+
+  @Test
+  void newerPublishedCaptureAfterPreviewStillHoldsOldRecoveryAndAuditsFailure() throws Exception {
+    var old = stock(38, 1, 3, 0);
+    doThrow(new IllegalStateException("injected publication interruption"))
+        .when(counts)
+        .recordAll(anyList());
+    assertThatThrownBy(() -> publication.stocktake(old.header(), old.lines(), old.pages()))
+        .isInstanceOf(IllegalStateException.class);
+    reset(counts);
+    var request = recoveryRequest();
+    var preview = recovery.preview(request);
+    var newer = stock(38, 3, 3, 1);
+    publication.stocktake(newer.header(), newer.lines(), newer.pages());
+    long failuresBefore =
+        jdbc.queryForObject(
+            "select count(*) from ingestion_stage where dataset='ctb-inventory-parent-recovery-plan' and stage='CANONICALIZED' and outcome='FAILED'",
+            Long.class);
+    assertThatThrownBy(() -> recovery.apply(request, preview.sha256(), UUID.randomUUID()))
+        .hasMessageContaining("capture held");
+    assertThat(
+            jdbc.queryForObject(
+                "select raw_record_id from canonical_stocktake where superseded_at is null",
+                UUID.class))
+        .isEqualTo(newer.header().rawRecordId());
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_stage where dataset='ctb-inventory-parent-recovery-plan' and stage='CANONICALIZED' and outcome='FAILED'",
+                Long.class))
+        .isEqualTo(failuresBefore + 1);
+    assertThat(recovery.preview(request).retryable()).isFalse();
+  }
+
+  @Test
+  void exactOperatorRetryAfterPublicationBeforeStageAcknowledgementDoesNotRewriteFacts()
+      throws Exception {
+    var capture = stock(38, 1, 3, 0);
+    doThrow(new IllegalStateException("injected publication interruption"))
+        .when(counts)
+        .recordAll(anyList());
+    assertThatThrownBy(
+            () -> publication.stocktake(capture.header(), capture.lines(), capture.pages()))
+        .isInstanceOf(IllegalStateException.class);
+    reset(counts);
+    var request = recoveryRequest();
+    var preview = recovery.preview(request);
+    doThrow(new IllegalStateException("injected success acknowledgement interruption"))
+        .when(recoveryIngestion)
+        .recordProcessingStage(
+            any(),
+            eq(com.goldys.platform.ingestion.IngestionStageKind.CANONICALIZED),
+            eq(com.goldys.platform.ingestion.IngestionStageOutcome.SUCCESS));
+    assertThatThrownBy(() -> recovery.apply(request, preview.sha256(), UUID.randomUUID()))
+        .hasMessageContaining("acknowledgement interruption");
+    assertThat(total("canonical_stock_count")).isEqualTo(3);
+    assertThat(jdbc.queryForObject("select status from inventory_parent_capture", String.class))
+        .isEqualTo("PUBLISHED");
+    reset(recoveryIngestion);
+    assertThat(recovery.apply(request, preview.sha256(), UUID.randomUUID()).status())
+        .isEqualTo("PUBLISHED");
+    assertThat(total("canonical_stock_count")).isEqualTo(3);
+    assertThat(total("canonical_stocktake")).isEqualTo(1);
+  }
+
+  @Test
+  void oversizedRetainedInventoryPageIsRejectedByMetadataPreflight() throws Exception {
+    UUID id = raw(run(1), 1, 1, "ctb-stocktake-detail", "stocktake:38", new byte[4_000_001]);
+    assertThatThrownBy(
+            () -> recoveryLedger.ctbInventoryPage(id, "ctb-stocktake-detail", "stocktake:38"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("size mismatch");
+    assertThat(total("canonical_stock_count")).isZero();
+  }
+
+  private CtbInventoryParentRecovery.Request recoveryRequest() {
+    return jdbc.queryForObject(
+        "select id,manifest_sha256 from inventory_parent_capture",
+        (row, n) ->
+            new CtbInventoryParentRecovery.Request(row.getObject(1, UUID.class), row.getString(2)));
+  }
+
   private long total(String table) {
     return jdbc.queryForObject("select count(*) from " + table, Long.class);
   }
@@ -319,7 +510,10 @@ class InventoryParentPublicationIntegrationTest {
         }
         data.add(line);
       }
-      byte[] bytes = JSON.writeValueAsBytes(JSON.createObjectNode().set("data", data));
+      var envelope = JSON.createObjectNode();
+      envelope.put("totalCount", source.size());
+      envelope.set("data", data);
+      byte[] bytes = JSON.writeValueAsBytes(envelope);
       UUID raw = raw(run, hour, 2 + start, "ctb-stocktake-detail", "stocktake:" + parent, bytes);
       pages.add(raw);
       lines.addAll(stockParser.parseStocktakeLines(bytes, raw, parent, input.stocktakeDate()));
@@ -349,6 +543,7 @@ class InventoryParentPublicationIntegrationTest {
                 variant == 3 ? "-1.23445" : variant == 4 ? "-1.2345" : "-1.2346"));
       }
     }
+    root.put("totalCount", data.size());
     byte[] bytes = JSON.writeValueAsBytes(root);
     UUID raw = raw(run, hour, 1, "ctb-wastage-detail", "wastage:" + parent, bytes);
     return new WasteCapture(wasteParser.parse(bytes, raw), List.of(raw));

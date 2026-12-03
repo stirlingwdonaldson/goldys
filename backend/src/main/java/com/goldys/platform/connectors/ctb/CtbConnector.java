@@ -158,30 +158,25 @@ public class CtbConnector implements SourceConnector {
   }
 
   static ConnectorFetchException aggregate(Map<String, ConnectorFetchException> failures) {
-    if (failures.size() == 1) {
-      var failure = failures.entrySet().iterator().next();
-      return new ConnectorFetchException(
-          failure.getValue().failureType(),
-          "CTB dataset " + failure.getKey() + ": " + failure.getValue().getMessage(),
-          failure.getValue(),
-          failure.getValue().retainedRawIds());
-    }
-    String firstType = failures.values().iterator().next().failureType();
-    StringBuilder detail = new StringBuilder("CTB datasets failed:");
-    for (Map.Entry<String, ConnectorFetchException> entry : failures.entrySet()) {
-      detail
-          .append("\n- ")
-          .append(entry.getKey())
-          .append(": ")
-          .append(entry.getValue().failureType())
-          .append(": ")
-          .append(entry.getValue().getMessage());
-    }
+    var first = failures.values().iterator().next();
+    var scopes =
+        failures.entrySet().stream()
+            .flatMap(
+                entry ->
+                    entry.getValue().failureScopes().isEmpty()
+                        ? java.util.stream.Stream.of(
+                            new com.goldys.platform.ingestion.port.ConnectorFailureScope(
+                                entry.getKey(),
+                                entry.getValue().failureType(),
+                                entry.getValue().retainedRawIds()))
+                        : entry.getValue().failureScopes().stream())
+            .toList();
     return new ConnectorFetchException(
-        firstType,
-        detail.toString(),
-        null,
-        failures.values().stream().flatMap(f -> f.retainedRawIds().stream()).distinct().toList());
+        first.failureType(),
+        "CTB datasets failed: " + scopes,
+        failures.size() == 1 ? first : null,
+        failures.values().stream().flatMap(f -> f.retainedRawIds().stream()).distinct().toList(),
+        scopes);
   }
 
   private void pullRevenue(String watermark, IngestionSink sink) {

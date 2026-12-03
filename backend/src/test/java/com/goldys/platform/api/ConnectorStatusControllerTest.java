@@ -55,7 +55,9 @@ class ConnectorStatusControllerTest {
             "CONNECTOR_SCHEMA_MISMATCH",
             java.time.Instant.EPOCH,
             2,
-            "UNKNOWN");
+            "UNKNOWN",
+            java.util.List.of(),
+            0);
     when(connectors.retainedFailureEvidence(ownerRole(), "CTB", "ctb-revenue", 0))
         .thenReturn(
             new com.goldys.platform.ingestion.RetainedFailureEvidence.Page(List.of(item), true));

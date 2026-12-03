@@ -352,7 +352,7 @@ class CtbConnectorTest {
         .isEqualTo("CONNECTOR_TRUNCATED");
   }
 
-  private static CtbConnector connector(
+  static CtbConnector connector(
       CtbClient client, CtbRevenueParser revenueParser, CtbSaleItemParser saleItemParser) {
     return connector(
         client,
@@ -869,7 +869,7 @@ class CtbConnectorTest {
     return parser;
   }
 
-  private static CtbClient emptyClient() {
+  static CtbClient emptyClient() {
     CtbClient client = mock(CtbClient.class);
     CtbClient.CtbPage empty = new CtbClient.CtbPage("{\"data\":[]}", 0);
     when(client.searchRevenues(anyInt(), anyInt())).thenReturn(empty);

@@ -422,7 +422,24 @@ public class IngestionService {
                         IngestionDiagnostics.historicalType(row.getFailureType()),
                         row.getFailureAt(),
                         row.getFailureCount(),
-                        "UNKNOWN"))
+                        "UNKNOWN",
+                        failureRepository
+                            .findByIngestionRunIdOrderByOccurredAtAsc(row.getRunId())
+                            .stream()
+                            .flatMap(f -> f.failureScopes().stream())
+                            .limit(100)
+                            .map(
+                                scope ->
+                                    new com.goldys.platform.ingestion.port.ConnectorFailureScope(
+                                        scope.scope(),
+                                        IngestionDiagnostics.historicalType(scope.failureType()),
+                                        scope.retainedRawIds()))
+                            .toList(),
+                        failureRepository
+                            .findByIngestionRunIdOrderByOccurredAtAsc(row.getRunId())
+                            .stream()
+                            .mapToLong(f -> f.failureScopes().size())
+                            .sum()))
             .toList();
     return new RetainedFailureEvidence.Page(items, rows.size() > 25);
   }

@@ -1321,7 +1321,7 @@ export const demoApi: Api = {
 
   async listConnectorFailures(page, options) {
     await delay(300, options?.signal);
-    return { items: page ? [] : [{ runId: "demo-retained-failure", source: "CTB", connectorName: "ctb-api", status: "PARTIAL" as const, startedAt: "2026-10-20T17:00:00Z", completedAt: "2026-10-20T17:01:00Z", failureType: "CONNECTOR_FETCH_FAILED", failureAt: "2026-10-20T17:01:00Z", failureCount: 1, scope: "UNKNOWN" as const }], hasMore: false };
+    return { items: page ? [] : [{ runId: "demo-retained-failure", source: "CTB", connectorName: "ctb-api", status: "PARTIAL" as const, startedAt: "2026-10-20T17:00:00Z", completedAt: "2026-10-20T17:01:00Z", failureType: "CONNECTOR_FETCH_FAILED", failureAt: "2026-10-20T17:01:00Z", failureCount: 1, scope: "UNKNOWN" as const, failureScopeCount: 1, failureScopes: [{ scope: "sale-items:2026-10-21", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: ["00000000-0000-0000-0000-000000000001"] }] }], hasMore: false };
   },
 
   async listConnectorStatuses(options?: { signal?: AbortSignal }): Promise<ConnectorStatus[]> {

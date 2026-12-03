@@ -87,6 +87,35 @@ public class RawLedgerQuery {
         record.id(), record.payloadSha256(), bytes, record.sourceRecordRef());
   }
 
+  public RawPayload ctbInventoryPage(UUID id, String fetcher, String parentRef) {
+    if (!java.util.Set.of("ctb-stocktakes", "ctb-stocktake-detail", "ctb-wastage-detail")
+        .contains(fetcher))
+      throw new IllegalArgumentException("Unsupported inventory evidence kind");
+    rawRecords
+        .boundedCtbInventoryPageId(id, fetcher, parentRef)
+        .orElseThrow(
+            () ->
+                new IllegalArgumentException(
+                    "Inventory evidence source, kind, parent or size mismatch"));
+    var record =
+        rawRecords
+            .findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown retained inventory page"));
+    if (!record.sourceSystem().equals("CTB")
+        || record.fetchMethod() != FetchMethod.API
+        || !record.fetcherIdentity().equals(fetcher)
+        || !record.contentType().startsWith("application/json")
+        || (parentRef != null && !parentRef.equals(record.sourceRecordRef()))
+        || record.payloadByteLength() > 4_000_000)
+      throw new IllegalArgumentException(
+          "Inventory evidence source, kind, parent or size mismatch");
+    byte[] bytes = record.payloadBytes();
+    if (bytes.length != record.payloadByteLength()
+        || !RawPayloadService.sha256Hex(bytes).equals(record.payloadSha256()))
+      throw new IllegalArgumentException("Inventory evidence byte integrity failed");
+    return new RawPayload(record.id(), bytes);
+  }
+
   public TandaPage tandaPage(UUID id) {
     var record =
         rawRecords

@@ -14,7 +14,9 @@ public record RetainedFailureEvidence(
     String failureType,
     Instant failureAt,
     long failureCount,
-    String scope) {
+    String scope,
+    List<com.goldys.platform.ingestion.port.ConnectorFailureScope> failureScopes,
+    long failureScopeCount) {
   public record Page(List<RetainedFailureEvidence> items, boolean hasMore) {
     public Page {
       items = List.copyOf(items);

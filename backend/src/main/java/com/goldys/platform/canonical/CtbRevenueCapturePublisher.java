@@ -12,7 +12,7 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
-class CtbRevenueCapturePublisher {
+public class CtbRevenueCapturePublisher {
   private final JdbcTemplate jdbc;
   private final CanonicalDailySalesService daily;
   private final DailySalesWriteLock lock;
@@ -51,21 +51,170 @@ class CtbRevenueCapturePublisher {
     }
   }
 
-  private UUID retain(CtbRevenueCapture capture) {
-    lock.acquire();
-    UUID first = capture.pages().getFirst().rawId();
-    String manifest;
+  public RecoveryPreview preview(UUID id) {
+    return transactions.execute(
+        status -> {
+          var row =
+              jdbc.queryForMap(
+                  "select manifest_sha256,status,qualification from ctb_revenue_capture where id=?",
+                  id);
+          var pages =
+              jdbc.queryForList(
+                  "select raw_record_id from ctb_revenue_capture_page where capture_id=? order by page_ordinal",
+                  UUID.class,
+                  id);
+          if (pages.isEmpty() || pages.size() > 250)
+            throw new IllegalArgumentException("Expected 1–250 retained revenue pages");
+          String state = (String) row.get("status");
+          boolean retryable =
+              state.equals("CAPTURED")
+                  || (state.equals("HELD")
+                      && "Publication failed; retained evidence requires review"
+                          .equals(row.get("qualification")));
+          return new RecoveryPreview(
+              id, (String) row.get("manifest_sha256"), state, pages, retryable);
+        });
+  }
+
+  public record RecoveryPreview(
+      UUID captureId,
+      String manifestSha256,
+      String status,
+      java.util.List<UUID> rawIds,
+      boolean retryable) {}
+
+  public RecoveryPreview recover(UUID id, String manifest, UUID actor, CtbRevenueCapture evidence) {
+    if (actor == null || manifest == null || !manifest.matches("[a-f0-9]{64}"))
+      throw new IllegalArgumentException("Actor and exact manifest SHA-256 are required");
+    if (!fingerprint(evidence).equals(manifest))
+      throw new IllegalArgumentException("Retained raw manifest differs");
+    UUID attempt = UUID.randomUUID();
+    transactions.executeWithoutResult(
+        status -> {
+          var preview = preview(id);
+          if (!preview.manifestSha256().equals(manifest)
+              || (!preview.retryable() && !preview.status().equals("PUBLISHED")))
+            throw new IllegalArgumentException("Capture is not retryable or manifest differs");
+          jdbc.update(
+              "insert into ctb_revenue_recovery_attempt values (?,?,?,?,?,'REQUESTED')",
+              attempt,
+              id,
+              actor,
+              OffsetDateTime.now(java.time.ZoneOffset.UTC),
+              manifest);
+        });
+    try {
+      String outcome =
+          transactions.execute(
+              status -> {
+                lock.acquire();
+                var current =
+                    jdbc.queryForMap(
+                        "select manifest_sha256,status,qualification from ctb_revenue_capture where id=? for update",
+                        id);
+                if (!manifest.equals(current.get("manifest_sha256")))
+                  throw new IllegalArgumentException("Capture manifest differs");
+                if (!fingerprint(normalized(evidence))
+                    .equals(fingerprint(normalized(loadCapture(id)))))
+                  throw new IllegalArgumentException("Retained rows differ from raw manifest");
+                String state = (String) current.get("status");
+                if (state.equals("HELD")
+                    && "Publication failed; retained evidence requires review"
+                        .equals(current.get("qualification"))) {
+                  jdbc.update(
+                      "update ctb_revenue_capture set status='CAPTURED',qualification=null where id=?",
+                      id);
+                } else if (!state.equals("CAPTURED") && !state.equals("PUBLISHED")) {
+                  throw new IllegalArgumentException("Capture is no longer retryable");
+                }
+                return publish(id);
+              });
+      finishRecovery(attempt, outcome);
+      return preview(id);
+    } catch (RuntimeException failure) {
+      finishRecovery(attempt, "FAILED");
+      throw failure;
+    }
+  }
+
+  private void finishRecovery(UUID attempt, String outcome) {
+    transactions.executeWithoutResult(
+        status ->
+            jdbc.update(
+                "update ctb_revenue_recovery_attempt set outcome=? where id=? and outcome='REQUESTED'",
+                outcome,
+                attempt));
+  }
+
+  private static String fingerprint(CtbRevenueCapture capture) {
     try {
       byte[] bytes =
           new com.fasterxml.jackson.databind.ObjectMapper()
               .findAndRegisterModules()
               .writeValueAsBytes(capture);
-      manifest =
-          java.util.HexFormat.of()
-              .formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+      return java.util.HexFormat.of()
+          .formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
     } catch (java.io.IOException | java.security.NoSuchAlgorithmException failure) {
       throw new IllegalArgumentException("Cannot fingerprint revenue manifest", failure);
     }
+  }
+
+  private CtbRevenueCapture loadCapture(UUID id) {
+    var since =
+        jdbc.queryForObject(
+            "select since_date from ctb_revenue_capture where id=?", java.time.LocalDate.class, id);
+    var pages =
+        jdbc.query(
+            "select page_ordinal,raw_record_id from ctb_revenue_capture_page where capture_id=? order by page_ordinal",
+            (rs, n) ->
+                new java.util.AbstractMap.SimpleEntry<>(rs.getInt(1), rs.getObject(2, UUID.class)),
+            id);
+    return new CtbRevenueCapture(
+        pages.stream()
+            .map(
+                page ->
+                    new CtbRevenueCapture.Page(
+                        page.getValue(),
+                        jdbc.query(
+                            "select revenue_id,trading_date,total_sales,gst_total,net_total from ctb_revenue_capture_row where capture_id=? and page_ordinal=? order by row_ordinal",
+                            (rs, n) ->
+                                new CtbRevenueCapture.Row(
+                                    rs.getLong(1),
+                                    rs.getObject(2, java.time.LocalDate.class),
+                                    rs.getBigDecimal(3),
+                                    rs.getBigDecimal(4),
+                                    rs.getBigDecimal(5)),
+                            id,
+                            page.getKey())))
+            .toList(),
+        since);
+  }
+
+  private static CtbRevenueCapture normalized(CtbRevenueCapture capture) {
+    return new CtbRevenueCapture(
+        capture.pages().stream()
+            .map(
+                page ->
+                    new CtbRevenueCapture.Page(
+                        page.rawId(),
+                        page.rows().stream()
+                            .map(
+                                row ->
+                                    new CtbRevenueCapture.Row(
+                                        row.revenueId(),
+                                        row.date(),
+                                        row.total().stripTrailingZeros(),
+                                        row.gst().stripTrailingZeros(),
+                                        row.net().stripTrailingZeros()))
+                            .toList()))
+            .toList(),
+        capture.since());
+  }
+
+  private UUID retain(CtbRevenueCapture capture) {
+    lock.acquire();
+    UUID first = capture.pages().getFirst().rawId();
+    String manifest = fingerprint(capture);
     var existing =
         jdbc.query(
             "select id from ctb_revenue_capture where first_raw_id=? and since_date is not distinct from ?",

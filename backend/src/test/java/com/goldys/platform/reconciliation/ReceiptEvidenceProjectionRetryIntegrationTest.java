@@ -23,9 +23,16 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-@SpringBootTest(properties = "app.projection.receipt-retry-initial-delay=3600000")
+@SpringBootTest(
+    properties = {
+      "app.projection.receipt-retry-initial-delay=3600000",
+      "app.projection.dated-retry-initial-delay=3600000"
+    })
 @Import(PostgresContainerConfiguration.class)
 class ReceiptEvidenceProjectionRetryIntegrationTest {
+  @Autowired
+  org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor schedules;
+
   @MockitoSpyBean JdbcTemplate jdbc;
   @Autowired LightspeedReceiptEvidenceIngestService ingestion;
   @Autowired ReceiptEvidenceProjectionQueue queue;
@@ -35,6 +42,7 @@ class ReceiptEvidenceProjectionRetryIntegrationTest {
 
   @BeforeEach
   void clean() {
+    ProjectionSchedulerIsolation.cancelRetries(schedules);
     reset(projector, jdbc);
     jdbc.update(
         "UPDATE receipt_evidence_projection_state SET requested_generation=0, published_generation=0, last_published_at=null, first_pending_at=null, last_attempt_at=null, attempt_count=0, last_failure_type=null, last_failure_generation=null");
@@ -135,6 +143,51 @@ class ReceiptEvidenceProjectionRetryIntegrationTest {
     assertThat(
             jdbc.queryForObject(
                 "SELECT count(*) FROM resolved_receipt_mapping WHERE receipt_line_id='atomic-retry-line'",
+                Long.class))
+        .isEqualTo(1);
+  }
+
+  @Test
+  void committedRefreshSurvivesAcknowledgementFailureAndPendingWorkRetriesSafely() {
+    doThrow(new IllegalStateException("hold initial refresh")).when(projector).recomputeAll();
+    var date = LocalDate.of(2026, 10, 30);
+    ingestion.ingest(
+        ("Sales Data Receipt Line ID,Saleline Payments Sale Number,Site Numeric ID,Sales Data Sale Closed Date\nack-retry-line,ack-retry-receipt,96181,2026-10-30\n")
+            .getBytes(StandardCharsets.UTF_8),
+        new ReceiptImportScope(96181, "Goldy's Tavern", date, date),
+        true);
+    reset(projector);
+    doAnswer(
+            call -> {
+              String sql = call.getArgument(0);
+              if (sql.contains("SET published_generation = greatest")) {
+                throw new org.springframework.dao.DataAccessResourceFailureException(
+                    "injected acknowledgement failure");
+              }
+              return call.callRealMethod();
+            })
+        .when(jdbc)
+        .update(
+            org.mockito.ArgumentMatchers.anyString(),
+            org.mockito.ArgumentMatchers.any(Object[].class));
+    org.assertj.core.api.Assertions.assertThatThrownBy(queue::flush)
+        .isInstanceOf(org.springframework.dao.DataAccessResourceFailureException.class);
+    assertThat(generation("requested_generation")).isEqualTo(1);
+    assertThat(generation("published_generation")).isZero();
+    assertThat(queue.snapshot().pending()).isEqualTo(1);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM resolved_receipt_mapping WHERE receipt_line_id='ack-retry-line'",
+                Long.class))
+        .isEqualTo(1);
+    reset(jdbc);
+    queue.flush();
+    assertThat(queue.snapshot().pending()).isZero();
+    assertThat(queue.snapshot().failed()).isZero();
+    assertThat(generation("published_generation")).isEqualTo(1);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM resolved_receipt_mapping WHERE receipt_line_id='ack-retry-line'",
                 Long.class))
         .isEqualTo(1);
   }

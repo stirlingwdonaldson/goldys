@@ -48,6 +48,15 @@ class CtbRevenueParserTest {
   }
 
   @Test
+  void boundedRecoveryRejectsRowsBeforeMappingTheirFields() {
+    byte[] bytes = "{\"data\":[{},{}]}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> PARSER.parse(bytes, 1))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("row limit")
+        .hasNoCause();
+  }
+
+  @Test
   void explicitEmptyDataIsValid() {
     assertThat(PARSER.parse("{\"data\":[]}".getBytes(java.nio.charset.StandardCharsets.UTF_8)))
         .isEmpty();
