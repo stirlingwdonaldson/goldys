@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedAllSalesIngestServiceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:45:39.028Z" hostname="ai" time="0.005">
+  <properties/>
+  <testcase name="missingTaxPreservesGrossButCannotFabricateExclusiveRevenue()" classname="com.goldys.platform.connectors.lightspeed.LightspeedAllSalesIngestServiceTest" time="0.002"/>
+  <testcase name="persistsRawAndAggregatesPerSaleDate()" classname="com.goldys.platform.connectors.lightspeed.LightspeedAllSalesIngestServiceTest" time="0.001"/>
+  <testcase name="malformedAttachmentRecordsAProcessingFailureAfterRawReceipt()" classname="com.goldys.platform.connectors.lightspeed.LightspeedAllSalesIngestServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ApplicationJvmCrashRecoveryIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:00:17.410Z" hostname="ai" time="40.484">
+  <properties/>
+  <testcase name="abruptApplicationDeathRetainsCommittedHistoryAndRestartDrainsPendingWork()" classname="com.goldys.platform.reconciliation.ApplicationJvmCrashRecoveryIntegrationTest" time="40.465"/>
+  <system-out><![CDATA[18:00:17.489 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+18:00:17.492 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+18:00:17.501 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.0
+18:00:17.677 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+18:00:18.022 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+18:00:18.024 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+18:00:18.056 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.8.1
+  API Version: 1.56
+  Operating System: Ubuntu 26.04.1 LTS
+  Total Memory: 23447 MB
+18:00:18.241 [Test worker] INFO tc.testcontainers/ryuk:0.11.0 -- Creating container for image: testcontainers/ryuk:0.11.0
+18:00:18.247 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.11.0, configFile: /home/stiring/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/stiring/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+18:00:18.619 [Test worker] INFO tc.testcontainers/ryuk:0.11.0 -- Container testcontainers/ryuk:0.11.0 is starting: a35a006c2f77ff3799a4946a713bce8e72a4b6e39449c84ffa0b98f8497c3e27
+18:00:19.078 [Test worker] INFO tc.testcontainers/ryuk:0.11.0 -- Container testcontainers/ryuk:0.11.0 started in PT0.836561616S
+18:00:19.087 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+18:00:19.088 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+18:00:19.088 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+18:00:19.089 [Test worker] INFO tc.postgres:16-alpine -- Creating container for image: postgres:16-alpine
+18:00:19.200 [Test worker] INFO tc.postgres:16-alpine -- Container postgres:16-alpine is starting: da2c883ede05abec811ed4e00274fa0ed23b17e62aa3c5e76915970b52b567ce
+18:00:21.629 [Test worker] INFO tc.postgres:16-alpine -- Container postgres:16-alpine started in PT2.539727309S
+18:00:21.631 [Test worker] INFO tc.postgres:16-alpine -- Container is started (JDBC URL: jdbc:postgresql://localhost:35431/goldys?loggerLevel=OFF)
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+isolated_application_crash_database_settings={server_version=16.15, fsync=on, synchronous_commit=on, full_page_writes=on}
+isolated_application_jvm_sigkill=true;database_restarted=false;committed_raw=2;canonical_versions=2;pending_retained=true;restart_drained=true;owner_value=120;staff_denied=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

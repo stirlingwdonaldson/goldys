@@ -1,0 +1,17 @@
+$ playwright test weekly-report-issuance.spec.ts
+[WebServer] $ next start --hostname "127.0.0.1" --port "3197"
+[WebServer] (node:3413344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer]  ⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+[WebServer] (node:3413344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:3413376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/weekly-report-issuance.spec.ts:6:7 › retain and correct report at 1280px (10.2s)
+  ✓  2 tests/browser/weekly-report-issuance.spec.ts:6:7 › retain and correct report at 390px (10.3s)
+  ✓  3 tests/browser/weekly-report-issuance.spec.ts:46:5 › revoked retained access hides figures and download (959ms)
+
+  3 passed (26.7s)

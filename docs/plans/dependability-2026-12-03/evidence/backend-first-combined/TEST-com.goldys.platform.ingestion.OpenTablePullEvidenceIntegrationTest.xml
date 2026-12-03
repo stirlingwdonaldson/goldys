@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" tests="9" skipped="0" failures="7" errors="0" timestamp="2026-12-03T07:12:04.316Z" hostname="ai" time="4.306">
+  <properties/>
+  <testcase name="[1] mode=403" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.039">
+    <failure message="java.lang.AssertionError: &#10;Expecting any element of:&#10;  [&quot;Source authentication failed; check connector credentials/configuration without sharing their values&quot;]&#10;to satisfy the given assertions requirements but none did:&#10;&#10;&quot;Source authentication failed; check connector credentials/configuration without sharing their values&quot;&#10;error: java.lang.AssertionError: &#10;Expecting actual:&#10;  &quot;Source authentication failed; check connector credentials/configuration without sharing their values&quot;&#10;to contain:&#10;  &quot;11114709-043a-476f-97bb-9de90e393fd3&quot; &#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)&#10;&#9;...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting any element of:
+  [&quot;Source authentication failed; check connector credentials/configuration without sharing their values&quot;]
+to satisfy the given assertions requirements but none did:
+
+&quot;Source authentication failed; check connector credentials/configuration without sharing their values&quot;
+error: java.lang.AssertionError: 
+Expecting actual:
+  &quot;Source authentication failed; check connector credentials/configuration without sharing their values&quot;
+to contain:
+  &quot;11114709-043a-476f-97bb-9de90e393fd3&quot; 
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="[2] mode=429" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.082">
+    <failure message="java.lang.AssertionError: &#10;Expecting any element of:&#10;  [&quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;]&#10;to satisfy the given assertions requirements but none did:&#10;&#10;&quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;&#10;error: java.lang.AssertionError: &#10;Expecting actual:&#10;  &quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;&#10;to contain:&#10;  &quot;f6bc923e-ef8a-4350-a0aa-a1981bd65113&quot; &#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)&#10;&#9;...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting any element of:
+  [&quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;]
+to satisfy the given assertions requirements but none did:
+
+&quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;
+error: java.lang.AssertionError: 
+Expecting actual:
+  &quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;
+to contain:
+  &quot;f6bc923e-ef8a-4350-a0aa-a1981bd65113&quot; 
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="[3] mode=503" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.088">
+    <failure message="java.lang.AssertionError: &#10;Expecting any element of:&#10;  [&quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;]&#10;to satisfy the given assertions requirements but none did:&#10;&#10;&quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;&#10;error: java.lang.AssertionError: &#10;Expecting actual:&#10;  &quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;&#10;to contain:&#10;  &quot;215c3421-b7a5-49c0-a8d2-6afc9d9ce249&quot; &#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)&#10;&#9;...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting any element of:
+  [&quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;]
+to satisfy the given assertions requirements but none did:
+
+&quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;
+error: java.lang.AssertionError: 
+Expecting actual:
+  &quot;Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying&quot;
+to contain:
+  &quot;215c3421-b7a5-49c0-a8d2-6afc9d9ce249&quot; 
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="[4] mode=html" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.033">
+    <failure message="java.lang.AssertionError: &#10;Expecting any element of:&#10;  [&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;]&#10;to satisfy the given assertions requirements but none did:&#10;&#10;&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;&#10;error: java.lang.AssertionError: &#10;Expecting actual:&#10;  &quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;&#10;to contain:&#10;  &quot;59d54727-9a56-466e-9882-5d3f9dbefc46&quot; &#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)&#10;&#9;...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting any element of:
+  [&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;]
+to satisfy the given assertions requirements but none did:
+
+&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;
+error: java.lang.AssertionError: 
+Expecting actual:
+  &quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;
+to contain:
+  &quot;59d54727-9a56-466e-9882-5d3f9dbefc46&quot; 
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="[5] mode=malformed" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.041">
+    <failure message="java.lang.AssertionError: &#10;Expecting any element of:&#10;  [&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;]&#10;to satisfy the given assertions requirements but none did:&#10;&#10;&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;&#10;error: java.lang.AssertionError: &#10;Expecting actual:&#10;  &quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;&#10;to contain:&#10;  &quot;219fbb71-92a8-477d-802b-037a4eec5de5&quot; &#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)&#10;&#9;...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting any element of:
+  [&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;]
+to satisfy the given assertions requirements but none did:
+
+&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;
+error: java.lang.AssertionError: 
+Expecting actual:
+  &quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;
+to contain:
+  &quot;219fbb71-92a8-477d-802b-037a4eec5de5&quot; 
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="[6] mode=reviews" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.165">
+    <failure message="java.lang.AssertionError: &#10;Expecting any element of:&#10;  [&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;]&#10;to satisfy the given assertions requirements but none did:&#10;&#10;&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;&#10;error: java.lang.AssertionError: &#10;Expecting actual:&#10;  &quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;&#10;to contain:&#10;  &quot;fc119ed1-f1da-4f36-947c-b5f06be9e554&quot; &#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)&#10;&#9;...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting any element of:
+  [&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;]
+to satisfy the given assertions requirements but none did:
+
+&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;
+error: java.lang.AssertionError: 
+Expecting actual:
+  &quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;
+to contain:
+  &quot;fc119ed1-f1da-4f36-947c-b5f06be9e554&quot; 
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="[7] mode=items" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.159">
+    <failure message="java.lang.AssertionError: &#10;Expecting any element of:&#10;  [&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;]&#10;to satisfy the given assertions requirements but none did:&#10;&#10;&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;&#10;error: java.lang.AssertionError: &#10;Expecting actual:&#10;  &quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;&#10;to contain:&#10;  &quot;6aa4840a-69be-450e-9b74-e4cd892c53e4&quot; &#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)&#10;&#9;at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)&#10;&#9;...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)" type="java.lang.AssertionError">java.lang.AssertionError: 
+Expecting any element of:
+  [&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;]
+to satisfy the given assertions requirements but none did:
+
+&quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;
+error: java.lang.AssertionError: 
+Expecting actual:
+  &quot;Source schema rejected; inspect authorized retained evidence before retrying&quot;
+to contain:
+  &quot;6aa4840a-69be-450e-9b74-e4cd892c53e4&quot; 
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.lambda$durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers$2(OpenTablePullEvidenceIntegrationTest.java:199)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	...(139 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest.durableFailuresPointToEveryRejectedExchangeWithoutSourceMarkers(OpenTablePullEvidenceIntegrationTest.java:199)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <testcase name="repeatMetadataOnlyResponsesRemainByteFaithfulInEachRun()" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="0.312"/>
+  <testcase name="saturatedParentsHaveDurableRawSpecificQualificationsEvenWhenChildrenComplete()" classname="com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest" time="3.377"/>
+  <system-out><![CDATA[2026-12-03T18:12:04.317+11:00  INFO 3441265 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest]: OpenTablePullEvidenceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:12:04.320+11:00  INFO 3441265 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest
+2026-12-03T18:12:04.334+11:00  WARN 3441265 --- [goldys-platform] [         task-4] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_AUTH_FAILED
+2026-12-03T18:12:04.426+11:00  WARN 3441265 --- [goldys-platform] [         task-5] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_RATE_LIMITED
+2026-12-03T18:12:04.507+11:00  WARN 3441265 --- [goldys-platform] [         task-6] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_RATE_LIMITED
+2026-12-03T18:12:04.545+11:00  WARN 3441265 --- [goldys-platform] [         task-7] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:12:04.580+11:00  WARN 3441265 --- [goldys-platform] [         task-8] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reservations failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:12:04.755+11:00  WARN 3441265 --- [goldys-platform] [         task-9] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset reviews failed: CONNECTOR_SCHEMA_MISMATCH
+2026-12-03T18:12:04.917+11:00  WARN 3441265 --- [goldys-platform] [         task-2] c.g.p.c.opentable.OpenTableApiConnector  : OpenTable dataset menu-items failed: CONNECTOR_SCHEMA_MISMATCH
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

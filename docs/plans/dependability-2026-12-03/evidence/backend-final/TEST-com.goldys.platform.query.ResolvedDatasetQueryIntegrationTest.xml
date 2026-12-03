@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:49:08.353Z" hostname="ai" time="0.323">
+  <properties/>
+  <testcase name="staffIsDeniedForEachDataset()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.033"/>
+  <testcase name="sortingAndPaginationRespectOrderLimitAndOffset()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.02"/>
+  <testcase name="unknownFieldIsRejectedForEachDataset()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.019"/>
+  <testcase name="groupingByMeasureIsRejected()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.021"/>
+  <testcase name="datasetsAreDiscoverableByOwnerOnlyAndAddNoRelationships()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.031"/>
+  <testcase name="filteringByDimensionReturnsOnlyMatchingRows()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.021"/>
+  <testcase name="productSalesGroupedTotalsMatchIndependentSql()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.019"/>
+  <testcase name="paymentDayGroupedTotalsMatchIndependentSql()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.019"/>
+  <testcase name="unresolvedProductSalesAreSkippedInAggregationAndFindableByNullFilter()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.021"/>
+  <testcase name="aggregationSupportsCountAndAverage()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.021"/>
+  <testcase name="saleItemDayGroupedTotalsMatchIndependentSql()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.019"/>
+  <testcase name="fieldDiscoveryExposesGrainWithoutTransactionIdentity()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.033"/>
+  <testcase name="deletedSaleDayTotalsMatchIndependentSql()" classname="com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest" time="0.032"/>
+  <system-out><![CDATA[2026-12-03T18:49:08.355+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest]: ResolvedDatasetQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:49:08.360+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.query.ResolvedDatasetQueryIntegrationTest
+2026-12-03T18:49:08.412+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_sale_item_day columns=2 rows=1 datasets=[resolved_sale_item_day]
+2026-12-03T18:49:08.504+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_product_sales columns=2 rows=2 datasets=[resolved_product_sales]
+2026-12-03T18:49:08.524+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_product_sales columns=3 rows=2 datasets=[resolved_product_sales]
+2026-12-03T18:49:08.544+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_payment_day columns=4 rows=2 datasets=[resolved_payment_day]
+2026-12-03T18:49:08.562+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_product_sales columns=1 rows=1 datasets=[resolved_product_sales]
+2026-12-03T18:49:08.567+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_product_sales columns=1 rows=1 datasets=[resolved_product_sales]
+2026-12-03T18:49:08.584+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_product_sales columns=1 rows=1 datasets=[resolved_product_sales]
+2026-12-03T18:49:08.588+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_product_sales columns=1 rows=1 datasets=[resolved_product_sales]
+2026-12-03T18:49:08.607+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_sale_item_day columns=3 rows=2 datasets=[resolved_sale_item_day]
+2026-12-03T18:49:08.668+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_deleted_sale_day columns=3 rows=1 datasets=[resolved_deleted_sale_day]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

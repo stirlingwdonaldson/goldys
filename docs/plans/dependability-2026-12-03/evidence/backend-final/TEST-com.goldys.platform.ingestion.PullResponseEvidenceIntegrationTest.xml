@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.PullResponseEvidenceIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:36.419Z" hostname="ai" time="0.116">
+  <properties/>
+  <testcase name="[1] kind=malformed" classname="com.goldys.platform.ingestion.PullResponseEvidenceIntegrationTest" time="0.049"/>
+  <testcase name="[2] kind=envelope" classname="com.goldys.platform.ingestion.PullResponseEvidenceIntegrationTest" time="0.026"/>
+  <testcase name="[3] kind=encoding" classname="com.goldys.platform.ingestion.PullResponseEvidenceIntegrationTest" time="0.027"/>
+  <system-out><![CDATA[2026-12-03T18:48:36.421+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.PullResponseEvidenceIntegrationTest]: PullResponseEvidenceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:48:36.426+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.PullResponseEvidenceIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

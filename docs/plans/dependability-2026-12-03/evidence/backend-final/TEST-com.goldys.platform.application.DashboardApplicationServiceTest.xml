@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.DashboardApplicationServiceTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:50.584Z" hostname="ai" time="0.67">
+  <properties/>
+  <testcase name="deniedDashboardReadsDoNotReachSemanticQueries()" classname="com.goldys.platform.application.DashboardApplicationServiceTest" time="0.005"/>
+  <testcase name="topSellersMapsSemanticToResponse()" classname="com.goldys.platform.application.DashboardApplicationServiceTest" time="0.002"/>
+  <testcase name="bootstrapComposesCoversTodayAndFoodCost()" classname="com.goldys.platform.application.DashboardApplicationServiceTest" time="0.005"/>
+  <testcase name="explicitRangesIncludingTodayKeepTheirMissingDateQualifications()" classname="com.goldys.platform.application.DashboardApplicationServiceTest" time="0.002"/>
+  <testcase name="summaryAuthorizesThenComposes()" classname="com.goldys.platform.application.DashboardApplicationServiceTest" time="0.001"/>
+  <testcase name="salesTrendMapsMetricToResponse()" classname="com.goldys.platform.application.DashboardApplicationServiceTest" time="0.001"/>
+  <testcase name="readDeniedThrows()" classname="com.goldys.platform.application.DashboardApplicationServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

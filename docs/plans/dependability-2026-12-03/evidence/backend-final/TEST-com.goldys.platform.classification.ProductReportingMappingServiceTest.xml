@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.ProductReportingMappingServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:08.968Z" hostname="ai" time="0.202">
+  <properties/>
+  <testcase name="source_scoped_approval_rejects_an_unobserved_native_identity()" classname="com.goldys.platform.classification.ProductReportingMappingServiceTest" time="0.003"/>
+  <testcase name="preview_permission_denial_precedes_any_identity_or_impact_read()" classname="com.goldys.platform.classification.ProductReportingMappingServiceTest" time="0.002"/>
+  <testcase name="merchandise_beside_beverage_stock_is_never_beverage_sales()" classname="com.goldys.platform.classification.ProductReportingMappingServiceTest" time="0.002"/>
+  <testcase name="permission_denial_precedes_candidate_or_database_access()" classname="com.goldys.platform.classification.ProductReportingMappingServiceTest" time="0.001"/>
+  <testcase name="ambiguous_name_cannot_be_approved_as_a_reporting_alias()" classname="com.goldys.platform.classification.ProductReportingMappingServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

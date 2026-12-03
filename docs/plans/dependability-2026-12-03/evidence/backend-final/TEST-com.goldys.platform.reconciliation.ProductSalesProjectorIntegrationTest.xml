@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ProductSalesProjectorIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:50:57.483Z" hostname="ai" time="0.328">
+  <properties/>
+  <testcase name="agreeingPairProducesNoException()" classname="com.goldys.platform.reconciliation.ProductSalesProjectorIntegrationTest" time="0.048"/>
+  <testcase name="recomputeAllIsIdempotent()" classname="com.goldys.platform.reconciliation.ProductSalesProjectorIntegrationTest" time="0.07"/>
+  <testcase name="detectedAtSurvivesRecomputeWhileOpen()" classname="com.goldys.platform.reconciliation.ProductSalesProjectorIntegrationTest" time="0.071"/>
+  <testcase name="sameProductOnTwoDatesProducesTwoExceptions()" classname="com.goldys.platform.reconciliation.ProductSalesProjectorIntegrationTest" time="0.079"/>
+  <testcase name="conflictingPairProducesAnException()" classname="com.goldys.platform.reconciliation.ProductSalesProjectorIntegrationTest" time="0.053"/>
+  <system-out><![CDATA[2026-12-03T18:50:57.484+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.ProductSalesProjectorIntegrationTest]: ProductSalesProjectorIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:50:57.488+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.ProductSalesProjectorIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

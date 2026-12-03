@@ -1,0 +1,135 @@
+Compiled from "SecurityMockMvcRequestPostProcessors.java"
+public final class org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors$CsrfRequestPostProcessor implements org.springframework.test.web.servlet.request.RequestPostProcessor {
+  private static final byte[] INVALID_TOKEN_BYTES;
+
+  private static final java.lang.String INVALID_TOKEN_VALUE;
+
+  private boolean asHeader;
+
+  private boolean useInvalidToken;
+
+  private org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors$CsrfRequestPostProcessor();
+    Code:
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+
+  public org.springframework.mock.web.MockHttpServletRequest postProcessRequest(org.springframework.mock.web.MockHttpServletRequest);
+    Code:
+         0: aload_1
+         1: invokestatic  #7                  // Method org/springframework/security/test/web/support/WebTestUtils.getCsrfTokenRepository:(Ljakarta/servlet/http/HttpServletRequest;)Lorg/springframework/security/web/csrf/CsrfTokenRepository;
+         4: astore_2
+         5: aload_1
+         6: invokestatic  #13                 // Method org/springframework/security/test/web/support/WebTestUtils.getCsrfTokenRequestHandler:(Ljakarta/servlet/http/HttpServletRequest;)Lorg/springframework/security/web/csrf/CsrfTokenRequestHandler;
+         9: astore_3
+        10: aload_2
+        11: instanceof    #17                 // class org/springframework/security/test/web/servlet/request/SecurityMockMvcRequestPostProcessors$CsrfRequestPostProcessor$TestCsrfTokenRepository
+        14: ifne          37
+        17: new           #17                 // class org/springframework/security/test/web/servlet/request/SecurityMockMvcRequestPostProcessors$CsrfRequestPostProcessor$TestCsrfTokenRepository
+        20: dup
+        21: new           #19                 // class org/springframework/security/web/csrf/HttpSessionCsrfTokenRepository
+        24: dup
+        25: invokespecial #21                 // Method org/springframework/security/web/csrf/HttpSessionCsrfTokenRepository."<init>":()V
+        28: invokespecial #22                 // Method org/springframework/security/test/web/servlet/request/SecurityMockMvcRequestPostProcessors$CsrfRequestPostProcessor$TestCsrfTokenRepository."<init>":(Lorg/springframework/security/web/csrf/CsrfTokenRepository;)V
+        31: astore_2
+        32: aload_1
+        33: aload_2
+        34: invokestatic  #25                 // Method org/springframework/security/test/web/support/WebTestUtils.setCsrfTokenRepository:(Ljakarta/servlet/http/HttpServletRequest;Lorg/springframework/security/web/csrf/CsrfTokenRepository;)V
+        37: aload_1
+        38: invokestatic  #29                 // Method org/springframework/security/test/web/servlet/request/SecurityMockMvcRequestPostProcessors$CsrfRequestPostProcessor$TestCsrfTokenRepository.enable:(Ljakarta/servlet/http/HttpServletRequest;)V
+        41: new           #33                 // class org/springframework/mock/web/MockHttpServletResponse
+        44: dup
+        45: invokespecial #35                 // Method org/springframework/mock/web/MockHttpServletResponse."<init>":()V
+        48: astore        4
+        50: aload_2
+        51: aload_1
+        52: aload         4
+        54: invokeinterface #36,  3           // InterfaceMethod org/springframework/security/web/csrf/CsrfTokenRepository.loadDeferredToken:(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;)Lorg/springframework/security/web/csrf/DeferredCsrfToken;
+        59: astore        5
+        61: aload_3
+        62: aload_1
+        63: aload         4
+        65: aload         5
+        67: invokeinterface #42,  4           // InterfaceMethod org/springframework/security/web/csrf/CsrfTokenRequestHandler.handle:(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;Ljava/util/function/Supplier;)V
+        72: aload_1
+        73: ldc           #48                 // class org/springframework/security/web/csrf/CsrfToken
+        75: invokevirtual #50                 // Method java/lang/Class.getName:()Ljava/lang/String;
+        78: invokevirtual #56                 // Method org/springframework/mock/web/MockHttpServletRequest.getAttribute:(Ljava/lang/String;)Ljava/lang/Object;
+        81: checkcast     #48                 // class org/springframework/security/web/csrf/CsrfToken
+        84: astore        6
+        86: aload_0
+        87: getfield      #62                 // Field useInvalidToken:Z
+        90: ifeq          99
+        93: getstatic     #68                 // Field INVALID_TOKEN_VALUE:Ljava/lang/String;
+        96: goto          106
+        99: aload         6
+       101: invokeinterface #72,  1           // InterfaceMethod org/springframework/security/web/csrf/CsrfToken.getToken:()Ljava/lang/String;
+       106: astore        7
+       108: aload_0
+       109: getfield      #75                 // Field asHeader:Z
+       112: ifeq          131
+       115: aload_1
+       116: aload         6
+       118: invokeinterface #78,  1           // InterfaceMethod org/springframework/security/web/csrf/CsrfToken.getHeaderName:()Ljava/lang/String;
+       123: aload         7
+       125: invokevirtual #81                 // Method org/springframework/mock/web/MockHttpServletRequest.addHeader:(Ljava/lang/String;Ljava/lang/Object;)V
+       128: goto          144
+       131: aload_1
+       132: aload         6
+       134: invokeinterface #85,  1           // InterfaceMethod org/springframework/security/web/csrf/CsrfToken.getParameterName:()Ljava/lang/String;
+       139: aload         7
+       141: invokevirtual #88                 // Method org/springframework/mock/web/MockHttpServletRequest.setParameter:(Ljava/lang/String;Ljava/lang/String;)V
+       144: aload_1
+       145: areturn
+
+  public org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors$CsrfRequestPostProcessor asHeader();
+    Code:
+         0: aload_0
+         1: iconst_1
+         2: putfield      #75                 // Field asHeader:Z
+         5: aload_0
+         6: areturn
+
+  public org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors$CsrfRequestPostProcessor useInvalidToken();
+    Code:
+         0: aload_0
+         1: iconst_1
+         2: putfield      #62                 // Field useInvalidToken:Z
+         5: aload_0
+         6: areturn
+
+  static {};
+    Code:
+         0: bipush        6
+         2: newarray       byte
+         4: dup
+         5: iconst_0
+         6: iconst_1
+         7: bastore
+         8: dup
+         9: iconst_1
+        10: iconst_1
+        11: bastore
+        12: dup
+        13: iconst_2
+        14: iconst_1
+        15: bastore
+        16: dup
+        17: iconst_3
+        18: bipush        96
+        20: bastore
+        21: dup
+        22: iconst_4
+        23: bipush        99
+        25: bastore
+        26: dup
+        27: iconst_5
+        28: bipush        98
+        30: bastore
+        31: putstatic     #92                 // Field INVALID_TOKEN_BYTES:[B
+        34: invokestatic  #96                 // Method java/util/Base64.getEncoder:()Ljava/util/Base64$Encoder;
+        37: getstatic     #92                 // Field INVALID_TOKEN_BYTES:[B
+        40: invokevirtual #102                // Method java/util/Base64$Encoder.encodeToString:([B)Ljava/lang/String;
+        43: putstatic     #68                 // Field INVALID_TOKEN_VALUE:Ljava/lang/String;
+        46: return
+}

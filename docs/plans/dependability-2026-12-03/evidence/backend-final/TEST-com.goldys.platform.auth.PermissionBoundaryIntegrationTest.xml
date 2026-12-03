@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.auth.PermissionBoundaryIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:28.798Z" hostname="ai" time="0.07">
+  <properties/>
+  <testcase name="recipeIngredientsIsSeededForOwnerAndDeniedForManager()" classname="com.goldys.platform.auth.PermissionBoundaryIntegrationTest" time="0.008"/>
+  <testcase name="recipeCostIsSeededForOwnerAndDeniedForManager()" classname="com.goldys.platform.auth.PermissionBoundaryIntegrationTest" time="0.007"/>
+  <testcase name="ownerCanReadAllNewDomainResources()" classname="com.goldys.platform.auth.PermissionBoundaryIntegrationTest" time="0.012"/>
+  <testcase name="askGoldysPermissionsAreSeededForOwner()" classname="com.goldys.platform.auth.PermissionBoundaryIntegrationTest" time="0.013"/>
+  <testcase name="openTableSessionIsOwnerOnly()" classname="com.goldys.platform.auth.PermissionBoundaryIntegrationTest" time="0.01"/>
+  <testcase name="managerWithOnlyHoursIsDeniedCostAndWages()" classname="com.goldys.platform.auth.PermissionBoundaryIntegrationTest" time="0.01"/>
+  <system-out><![CDATA[2026-12-03T18:43:28.799+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.auth.PermissionBoundaryIntegrationTest]: PermissionBoundaryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:43:28.804+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.auth.PermissionBoundaryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

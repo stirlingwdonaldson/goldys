@@ -291,3 +291,34 @@ bootstrap or history replay. See [setup and validation](../connectors/tanda.md) 
 [local implementation handoff](../plans/incomplete-data-2026-12-02/implementation-handoff.md)
 for verification, limitations and rollout gates. This describes local repository
 capability, not a deployed V128 or accepted payroll population.
+
+## Dependability candidate (3 December 2026)
+
+The isolated [programme candidate](../plans/dependability-2026-12-03/README.md) adds
+V131–V136. This describes implementation, not deployed schema or operational acceptance.
+CTB revenue capture manifests retain contributor/page evidence and publish accepted
+changes atomically. Inventory parent receipts bind complete validated stock/waste
+pages; missing/moved members and ambiguous local capture ordering hold publication.
+The older individual-page inventory replay described above is now withheld before
+scanning. Source absence never becomes withdrawal authority through these receipts.
+
+Receipt evidence has a durable requested/published generation. Payments, sale items,
+deleted sales and reservations use durable per-date generations. Canonical transactions
+request work; projection publication and acknowledgement are atomic. Full and dated
+recomputation share domain advisory locks to prevent a rebuild overwriting a newer
+acknowledged result. Dependent semantic and bounded relational reads check readiness
+inside coherent snapshots and return `RECOMPUTATION_PENDING` while work is unfinished.
+This readiness proves publication completion only, not source population completeness.
+
+Weekly report preparation freezes the authorized response, qualifications, required
+operand resources and exact workbook with a digest. Owner-only issuance links that
+snapshot; corrections require a reason and preserve the original. Retrieval and
+history recheck current issuance and operand permissions. Tables reject update/delete/
+truncate of retained instances. This is manual issuance, without automated delivery.
+
+Retained failed/partial runs remain visible across unrelated later successes. Safe
+history excludes arbitrary historic exception messages and classifications. Queue
+metrics and an optional existing-monitor probe support investigation; live notification
+routing and responder acknowledgement require separate acceptance. See
+[projection recovery](../operations/projection-recovery.md) and
+[inventory publication](../operations/inventory-parent-publication.md).

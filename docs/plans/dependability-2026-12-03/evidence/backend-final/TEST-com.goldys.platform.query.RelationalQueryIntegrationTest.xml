@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.query.RelationalQueryIntegrationTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:48.785Z" hostname="ai" time="2.825">
+  <properties/>
+  <testcase name="dateFilteredSalesTrend()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.04"/>
+  <testcase name="unknownRelationshipIsRejected()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.031"/>
+  <testcase name="queryLimitIsEnforced()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.03"/>
+  <testcase name="groupedSupplierExpenditure()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.029"/>
+  <testcase name="upgradesFromCurrentMainWithoutOutOfOrderMigrations()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="2.067"/>
+  <testcase name="sqlInjectionIsRejected()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.038"/>
+  <testcase name="unknownFieldIsRejected()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.026"/>
+  <testcase name="deniedPermissionIsRejected()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.033"/>
+  <testcase name="averageInvoiceValue()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.027"/>
+  <testcase name="parentCountAndAverageAcrossFanoutAreExplicitlyRejected()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.027"/>
+  <testcase name="joinFanoutIsRejected()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.027"/>
+  <testcase name="missingDataReturnsEmptyNotError()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.03"/>
+  <testcase name="dailyResolvedRevenueTotals()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.029"/>
+  <testcase name="rankedPurchasingResults()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.03"/>
+  <testcase name="unauthorizedDiscoveryIsHidden()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.037"/>
+  <testcase name="invoiceSpendByMonth()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.028"/>
+  <testcase name="resultColumnsKeepDifferentAggregatesAndCountUnitsDistinct()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.028"/>
+  <testcase name="invoiceLineDetailFiltering()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.028"/>
+  <testcase name="joinedSupplierInvoiceLineQuery()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.033"/>
+  <testcase name="invoiceCountBySupplier()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.031"/>
+  <testcase name="analyticalConnectionCannotReadRawOrWriteResolvedFacts()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.031"/>
+  <testcase name="unauthorizedFieldDiscoveryIsDenied()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.024"/>
+  <testcase name="purchasesByStockCode()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.028"/>
+  <testcase name="reviewEqualInvoiceAmountsRemainSeparateBusinessFacts()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.03"/>
+  <testcase name="deniedSavedQueryDoesNotExposeInvalidPrivateFilterValues()" classname="com.goldys.platform.query.RelationalQueryIntegrationTest" time="0.025"/>
+  <system-out><![CDATA[2026-12-03T18:48:48.787+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.query.RelationalQueryIntegrationTest]: RelationalQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:48:48.813+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.query.RelationalQueryIntegrationTest
+2026-12-03T18:48:48.851+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_daily_sales columns=2 rows=2 datasets=[resolved_daily_sales]
+2026-12-03T18:48:48.945+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice columns=2 rows=2 datasets=[invoice, invoice_line]
+2026-12-03T18:48:48.980+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:35529/goldys?loggerLevel=OFF (PostgreSQL 16.15)
+2026-12-03T18:48:49.002+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.database.base.Schema   : Creating schema "foundation_upgrade" ...
+2026-12-03T18:48:49.004+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "foundation_upgrade"."flyway_schema_history" ...
+2026-12-03T18:48:49.024+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "foundation_upgrade": null
+2026-12-03T18:48:49.027+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "1 - baseline schema"
+2026-12-03T18:48:49.064+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "2 - ingestion ledger"
+2026-12-03T18:48:49.092+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "3 - staff profiles"
+2026-12-03T18:48:49.113+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "4 - canonical provenance"
+2026-12-03T18:48:49.142+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "5 - daily sales reconciliation"
+2026-12-03T18:48:49.168+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "6 - seed admin permissions"
+2026-12-03T18:48:49.179+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "7 - user accounts"
+2026-12-03T18:48:49.196+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "8 - drop staff profile and override actor email"
+2026-12-03T18:48:49.209+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "9 - product sales"
+2026-12-03T18:48:49.221+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "10 - product sales override"
+2026-12-03T18:48:49.237+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "11 - reservations"
+2026-12-03T18:48:49.257+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "12 - resolution rule"
+2026-12-03T18:48:49.269+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "13 - seed conversational permission"
+2026-12-03T18:48:49.276+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "14 - ingestion failure stack trace"
+2026-12-03T18:48:49.284+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "15 - daily sales read model"
+2026-12-03T18:48:49.297+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "16 - product sales exception key"
+2026-12-03T18:48:49.307+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "17 - resolved product sales"
+2026-12-03T18:48:49.317+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "18 - saved dashboards"
+2026-12-03T18:48:49.332+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "19 - ingestion run started at index"
+2026-12-03T18:48:49.339+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "20 - reservation read model"
+2026-12-03T18:48:49.353+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "21 - labour"
+2026-12-03T18:48:49.374+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "22 - inventory"
+2026-12-03T18:48:49.421+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "23 - seed domain permissions"
+2026-12-03T18:48:49.428+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "24 - daily sales net gst"
+2026-12-03T18:48:49.434+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "25 - dashboard documents v2"
+2026-12-03T18:48:49.455+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "26 - seed ask goldys permissions"
+2026-12-03T18:48:49.464+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "27 - conversation threads"
+2026-12-03T18:48:49.483+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "28 - invoice metadata columns"
+2026-12-03T18:48:49.491+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "29 - invoice line enrichment"
+2026-12-03T18:48:49.499+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "30 - invoice ingest flag"
+2026-12-03T18:48:49.512+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "31 - invoice pdf filename"
+2026-12-03T18:48:49.520+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "32 - ingestion stage"
+2026-12-03T18:48:49.537+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "33 - payments"
+2026-12-03T18:48:49.554+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "34 - deleted sales"
+2026-12-03T18:48:49.576+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "35 - sale item line details"
+2026-12-03T18:48:49.591+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "36 - payment read model"
+2026-12-03T18:48:49.606+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "37 - deleted sale read model"
+2026-12-03T18:48:49.624+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "38 - sale item read model"
+2026-12-03T18:48:49.637+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "39 - seed payment sale item permissions"
+2026-12-03T18:48:49.645+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "40 - sale number indexes"
+2026-12-03T18:48:49.657+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "41 - sale item fractional quantity"
+2026-12-03T18:48:49.673+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "42 - invoice ingest flag resolved at"
+2026-12-03T18:48:49.681+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "43 - invoice line origin"
+2026-12-03T18:48:49.689+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "44 - forecast run"
+2026-12-03T18:48:49.703+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "45 - seed forecasting permissions"
+2026-12-03T18:48:49.709+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "46 - raw record source record ref"
+2026-12-03T18:48:49.716+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "47 - recipe composition"
+2026-12-03T18:48:49.742+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "48 - seed recipe permissions"
+2026-12-03T18:48:49.750+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "49 - recipe ingredients"
+2026-12-03T18:48:49.770+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "50 - seed recipe ingredients permission"
+2026-12-03T18:48:49.778+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "51 - llm extraction cache"
+2026-12-03T18:48:49.790+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "52 - seed opentable session permission"
+2026-12-03T18:48:49.797+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "53 - sale item deleted sale time"
+2026-12-03T18:48:49.820+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "54 - reservation detail"
+2026-12-03T18:48:49.856+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "55 - canonical guest"
+2026-12-03T18:48:49.873+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "56 - recipe cost price provenance"
+2026-12-03T18:48:49.882+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "57 - invoice pdf link"
+2026-12-03T18:48:49.893+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "58 - raw record dataset ref index"
+2026-12-03T18:48:49.903+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "59 - lightspeed product catalog"
+2026-12-03T18:48:49.924+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "60 - product is modifier not null"
+2026-12-03T18:48:49.933+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "61 - product categorisation"
+2026-12-03T18:48:49.967+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "62 - seed product categorisation permissions"
+2026-12-03T18:48:49.972+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "63 - product category assignment nullable"
+2026-12-03T18:48:49.978+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "64 - classification cluster node order"
+2026-12-03T18:48:49.983+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "65 - invoice note"
+2026-12-03T18:48:49.990+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "66 - invoice line tax fields"
+2026-12-03T18:48:49.995+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "67 - category suggestion"
+2026-12-03T18:48:50.005+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "68 - stock wastage canonical"
+2026-12-03T18:48:50.027+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "69 - canonical review"
+2026-12-03T18:48:50.042+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "70 - review classification"
+2026-12-03T18:48:50.054+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "71 - seed reviews permission"
+2026-12-03T18:48:50.059+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "72 - drop review guest fk"
+2026-12-03T18:48:50.066+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "73 - drop raw record parsed payload"
+2026-12-03T18:48:50.072+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "81 - reservation booked covers"
+2026-12-03T18:48:50.077+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "82 - forecast run diagnostics"
+2026-12-03T18:48:50.082+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 75 migrations to schema "foundation_upgrade", now at version v82 (execution time 00:00.587s)
+2026-12-03T18:48:50.091+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:35529/goldys?loggerLevel=OFF (PostgreSQL 16.15)
+2026-12-03T18:48:50.111+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 130 migrations (execution time 00:00.017s)
+2026-12-03T18:48:50.116+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "foundation_upgrade": 82
+2026-12-03T18:48:50.117+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "83 - preserve unknown quantity and cost"
+2026-12-03T18:48:50.126+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "84 - approved reporting read grants"
+2026-12-03T18:48:50.135+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "85 - forecast input snapshot"
+2026-12-03T18:48:50.144+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "86 - supplier invoice identity"
+2026-12-03T18:48:50.165+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "87 - product identity"
+2026-12-03T18:48:50.204+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "88 - query readonly role"
+2026-12-03T18:48:50.215+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "89 - saved queries"
+2026-12-03T18:48:50.238+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "90 - query readonly role resolved ext"
+2026-12-03T18:48:50.248+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "91 - query readonly role resolved batch b"
+2026-12-03T18:48:50.255+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "92 - source product sale fact measures"
+2026-12-03T18:48:50.261+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "93 - source product sale observations"
+2026-12-03T18:48:50.273+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "94 - query role membership"
+2026-12-03T18:48:50.275+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: role "goldys" has already been granted membership in role "goldys_ro" by role "goldys"
+2026-12-03T18:48:50.278+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "95 - qualified invoice pdf links"
+2026-12-03T18:48:50.285+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "96 - qualified product sales"
+2026-12-03T18:48:50.299+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "97 - inventory observations"
+2026-12-03T18:48:50.309+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "98 - inventory observation receipts"
+2026-12-03T18:48:50.329+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "99 - waste observation line value"
+2026-12-03T18:48:50.342+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "100 - recipe ingredient qualifications"
+2026-12-03T18:48:50.357+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "101 - complete recipe snapshots"
+2026-12-03T18:48:50.419+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "102 - recipe sections and evidence"
+2026-12-03T18:48:50.461+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "103 - sale line costing evidence"
+2026-12-03T18:48:50.472+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "104 - separate receipt evidence"
+2026-12-03T18:48:50.526+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "105 - user management"
+2026-12-03T18:48:50.535+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "106 - sale closed ten minute time"
+2026-12-03T18:48:50.547+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "107 - weekly report targets and waste reasons"
+2026-12-03T18:48:50.578+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "108 - classification review and reporting dimensions"
+2026-12-03T18:48:50.597+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "109 - reporting sales basis"
+2026-12-03T18:48:50.610+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "110 - source scoped reporting sales"
+2026-12-03T18:48:50.625+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "111 - reporting review observations"
+2026-12-03T18:48:50.641+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "112 - reporting source costs"
+2026-12-03T18:48:50.651+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "113 - forecast runtime warnings"
+2026-12-03T18:48:50.658+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "114 - pi workspace jobs"
+2026-12-03T18:48:50.683+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "115 - workspace follow ups"
+2026-12-03T18:48:50.697+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "116 - workspace policy revisions"
+2026-12-03T18:48:50.716+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "117 - workspace request identity"
+2026-12-03T18:48:50.722+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "118 - workspace reporting evidence"
+2026-12-03T18:48:50.733+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "119 - workspace reporting response binding"
+2026-12-03T18:48:50.738+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "120 - legacy conversation policy stamp"
+2026-12-03T18:48:50.743+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "121 - workspace private files"
+2026-12-03T18:48:50.756+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "122 - workspace terminal outcomes"
+2026-12-03T18:48:50.762+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "123 - workspace request reservations"
+2026-12-03T18:48:50.772+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "124 - conversation archive recovery"
+2026-12-03T18:48:50.777+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "125 - labour independent observations"
+2026-12-03T18:48:50.797+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "126 - venue settings and answer provenance"
+2026-12-03T18:48:50.810+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "127 - validated product ranking basis"
+2026-12-03T18:48:50.818+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "128 - tanda publication guard"
+2026-12-03T18:48:50.848+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "129 - ingestion stage append only"
+2026-12-03T18:48:50.854+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "130 - daily sales agreement tolerance"
+2026-12-03T18:48:50.860+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "131 - ctb revenue captures"
+2026-12-03T18:48:50.886+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "132 - receipt evidence projection retry"
+2026-12-03T18:48:50.898+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "133 - retained weekly reports"
+2026-12-03T18:48:50.930+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "134 - dated projection retry"
+2026-12-03T18:48:50.940+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "135 - ingestion failure run evidence index"
+2026-12-03T18:48:50.947+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "foundation_upgrade" to version "136 - inventory parent publications"
+2026-12-03T18:48:50.968+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 54 migrations to schema "foundation_upgrade", now at version v136 (execution time 00:00.555s)
+2026-12-03T18:48:50.992+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 130 migrations (execution time 00:00.017s)
+2026-12-03T18:48:51.136+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice columns=1 rows=1 datasets=[invoice]
+2026-12-03T18:48:51.222+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_daily_sales columns=2 rows=0 datasets=[resolved_daily_sales]
+2026-12-03T18:48:51.250+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_daily_sales columns=2 rows=3 datasets=[resolved_daily_sales]
+2026-12-03T18:48:51.281+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice_line columns=2 rows=2 datasets=[invoice_line]
+2026-12-03T18:48:51.347+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice columns=2 rows=2 datasets=[invoice, invoice_line]
+2026-12-03T18:48:51.374+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice columns=2 rows=1 datasets=[invoice]
+2026-12-03T18:48:51.403+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice_line columns=2 rows=2 datasets=[invoice_line]
+2026-12-03T18:48:51.433+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice columns=4 rows=3 datasets=[invoice, invoice_line]
+2026-12-03T18:48:51.468+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice columns=2 rows=2 datasets=[invoice]
+2026-12-03T18:48:51.552+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice_line columns=2 rows=2 datasets=[invoice_line]
+2026-12-03T18:48:51.582+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice columns=1 rows=1 datasets=[invoice]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

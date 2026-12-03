@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.InvoiceDocumentServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:53.582Z" hostname="ai" time="0.464">
+  <properties/>
+  <testcase name="unavailableBytesAreNotAnEmptyPdf()" classname="com.goldys.platform.application.InvoiceDocumentServiceTest" time="0.004"/>
+  <testcase name="legacyNumberDoesNotChooseBetweenMultipleDocuments()" classname="com.goldys.platform.application.InvoiceDocumentServiceTest" time="0.003"/>
+  <testcase name="costOnlyGrantCannotReadOrListRawDocuments()" classname="com.goldys.platform.application.InvoiceDocumentServiceTest" time="0.003"/>
+  <testcase name="invoicePermissionIsRequiredBeforeSourceLookup()" classname="com.goldys.platform.application.InvoiceDocumentServiceTest" time="0.001"/>
+  <testcase name="pairsFilenameWithTheSelectedScopedBytes()" classname="com.goldys.platform.application.InvoiceDocumentServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

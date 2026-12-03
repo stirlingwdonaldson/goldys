@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.IngestionDiagnosticsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:28.918Z" hostname="ai" time="0.006">
+  <properties/>
+  <testcase name="historicalDisplayUsesOnlyRecognizedLabelsWithoutRestrictingLiveCodes()" classname="com.goldys.platform.ingestion.IngestionDiagnosticsTest" time="0.0"/>
+  <testcase name="[1] type=SFTP_LIST_FAILED" classname="com.goldys.platform.ingestion.IngestionDiagnosticsTest" time="0.001"/>
+  <testcase name="[2] type=SFTP_DOWNLOAD_FAILED" classname="com.goldys.platform.ingestion.IngestionDiagnosticsTest" time="0.0"/>
+  <testcase name="[3] type=SFTP_RETRY_CHECK_FAILED" classname="com.goldys.platform.ingestion.IngestionDiagnosticsTest" time="0.0"/>
+  <testcase name="[4] type=SFTP_PROCESSING_FAILED" classname="com.goldys.platform.ingestion.IngestionDiagnosticsTest" time="0.0"/>
+  <testcase name="[5] type=SFTP_PROCESSING_INCOMPLETE" classname="com.goldys.platform.ingestion.IngestionDiagnosticsTest" time="0.0"/>
+  <testcase name="[6] type=SFTP_MARK_PROCESSED_FAILED" classname="com.goldys.platform.ingestion.IngestionDiagnosticsTest" time="0.001"/>
+  <testcase name="[7] type=FUTURE_CONNECTOR_42_FAILED" classname="com.goldys.platform.ingestion.IngestionDiagnosticsTest" time="0.0"/>
+  <testcase name="unknownLabelsAndArbitraryMessagesNeverEnterDiagnostics()" classname="com.goldys.platform.ingestion.IngestionDiagnosticsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

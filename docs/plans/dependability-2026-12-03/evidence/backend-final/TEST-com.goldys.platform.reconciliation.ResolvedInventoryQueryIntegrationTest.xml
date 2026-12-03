@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ResolvedInventoryQueryIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:38.813Z" hostname="ai" time="0.03">
+  <properties/>
+  <testcase name="purchasesSumsAcrossDays()" classname="com.goldys.platform.reconciliation.ResolvedInventoryQueryIntegrationTest" time="0.013"/>
+  <testcase name="wastageIsNullWhenNoData()" classname="com.goldys.platform.reconciliation.ResolvedInventoryQueryIntegrationTest" time="0.011"/>
+  <system-out><![CDATA[2026-12-03T18:51:38.814+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.ResolvedInventoryQueryIntegrationTest]: ResolvedInventoryQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:51:38.818+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.ResolvedInventoryQueryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

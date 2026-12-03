@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbRecipeRefreshTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:26:15.044Z" hostname="ai" time="0.282">
+  <properties/>
+  <testcase name="replayNeverCombinesDifferentCapturesOrInflatesObservationTime()" classname="com.goldys.platform.connectors.ctb.CtbRecipeRefreshTest" time="0.273"/>
+  <testcase name="partialRecipeCaptureIsStoredButDoesNotReplacePreviousCompleteState()" classname="com.goldys.platform.connectors.ctb.CtbRecipeRefreshTest" time="0.009"/>
+  <system-out><![CDATA[2026-12-03T18:26:15.307+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbRecipeReplay     : Incomplete raw recipe capture skipped
+2026-12-03T18:26:15.307+11:00  WARN 3464973 --- [goldys-platform] [    Test worker] c.g.p.connectors.ctb.CtbRecipeReplay     : Incomplete raw recipe capture skipped
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

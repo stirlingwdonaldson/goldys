@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:45:36.952Z" hostname="ai" time="2.072">
+  <properties/>
+  <testcase name="twoSuppliersSharingAnInvoiceNumberAreDistinct()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.083"/>
+  <testcase name="reviewOtherSupplierPdfLinesAreNotSuperseded()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.107"/>
+  <testcase name="identicalRepeatedLinesRetainOccurrenceIdentitiesAcrossReplay()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.072"/>
+  <testcase name="legacyTransitionAfterParentBackfillRetainsEnrichmentAndParentIdentity()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.097"/>
+  <testcase name="aPlaceholderIsHeldEvenBeforeItCollidesWithLegacyData()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.04"/>
+  <testcase name="unreconciledPartialDeliveryIsWithheldAtomicallyAndRawEvidenceRetained()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.076"/>
+  <testcase name="duplicatedDeliveryIsIdempotent()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.093"/>
+  <testcase name="reviewLegacyLineIsNotDuplicatedByFirstScopedReplay()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.092"/>
+  <testcase name="reconciledRevisionsFinishTheSftpDeliveryAndPreserveHistory()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.439"/>
+  <testcase name="supplierRenamePreservesIdentity()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.078"/>
+  <testcase name="numericFormattingDoesNotChangeLineIdentityOrCreateRevision()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.072"/>
+  <testcase name="invoiceLinesRecordSupplierScopedStockItems()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.06"/>
+  <testcase name="reorderedLinesKeepTheirIdentity()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.09"/>
+  <testcase name="unreconciledRevisionDoesNotBlockOtherInvoices()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.224"/>
+  <testcase name="[1] number=Unknown" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.144"/>
+  <testcase name="[2] number=CLASH" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.133"/>
+  <testcase name="partialDeliveryKeepsAbsentLines()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.078"/>
+  <testcase name="unchangedScopedCsvRetainsIndependentEnrichmentWithoutVersionChurn()" classname="com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest" time="0.074"/>
+  <system-out><![CDATA[2026-12-03T18:45:36.955+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest]: SupplierInvoiceIdentityIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:45:36.959+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.ctb.SupplierInvoiceIdentityIntegrationTest
+2026-12-03T18:45:37.999+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP drop processed revision.csv
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

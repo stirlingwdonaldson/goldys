@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbClientRetryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:19.485Z" hostname="ai" time="4.07">
+  <properties/>
+  <testcase name="[1] recover=false" classname="com.goldys.platform.connectors.ctb.CtbClientRetryTest" time="3.028"/>
+  <testcase name="[2] recover=true" classname="com.goldys.platform.connectors.ctb.CtbClientRetryTest" time="1.019"/>
+  <testcase name="[1] status=403" classname="com.goldys.platform.connectors.ctb.CtbClientRetryTest" time="0.011"/>
+  <testcase name="[2] status=503" classname="com.goldys.platform.connectors.ctb.CtbClientRetryTest" time="0.007"/>
+  <system-out><![CDATA[2026-12-03T18:44:19.499+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.platform.connectors.ctb.CtbClient    : Retrying temporary CTB request failure: /Sale/SearchSaleItemsByDateRange (attempt 1)
+2026-12-03T18:44:20.506+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.platform.connectors.ctb.CtbClient    : Retrying temporary CTB request failure: /Sale/SearchSaleItemsByDateRange (attempt 2)
+2026-12-03T18:44:22.524+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.g.platform.connectors.ctb.CtbClient    : Retrying temporary CTB request failure: /Sale/SearchSaleItemsByDateRange (attempt 1)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

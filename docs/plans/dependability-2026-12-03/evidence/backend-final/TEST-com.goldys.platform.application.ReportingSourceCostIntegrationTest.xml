@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.ReportingSourceCostIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:11.596Z" hostname="ai" time="0.067">
+  <properties/>
+  <testcase name="sourceCostRequiresMatchingSelectedSourceAndScopeAndPreservesRefundSigns()" classname="com.goldys.platform.application.ReportingSourceCostIntegrationTest" time="0.057"/>
+  <system-out><![CDATA[2026-12-03T18:43:11.598+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.application.ReportingSourceCostIntegrationTest]: ReportingSourceCostIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:43:11.605+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.application.ReportingSourceCostIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

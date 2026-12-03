@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.query.SavedQueryIntegrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:49:09.032Z" hostname="ai" time="0.139">
+  <properties/>
+  <testcase name="updateCreatesNewRevisionAndRestoreRollsBack()" classname="com.goldys.platform.query.SavedQueryIntegrationTest" time="0.045"/>
+  <testcase name="otherUsersQueryIsDenied()" classname="com.goldys.platform.query.SavedQueryIntegrationTest" time="0.024"/>
+  <testcase name="createAndRunRoundTrip()" classname="com.goldys.platform.query.SavedQueryIntegrationTest" time="0.038"/>
+  <testcase name="runReauthorizesOperands()" classname="com.goldys.platform.query.SavedQueryIntegrationTest" time="0.024"/>
+  <system-out><![CDATA[2026-12-03T18:49:09.033+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.query.SavedQueryIntegrationTest]: SavedQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:49:09.037+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.query.SavedQueryIntegrationTest
+2026-12-03T18:49:09.143+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=resolved_daily_sales columns=2 rows=1 datasets=[resolved_daily_sales]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.SaleRecipeMatcherTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:50.305Z" hostname="ai" time="0.001">
+  <properties/>
+  <testcase name="resolvesExactSpecialAndLinkedGlassWithoutConfusingRegularSteak()" classname="com.goldys.platform.reconciliation.SaleRecipeMatcherTest" time="0.001"/>
+  <testcase name="refusesAmbiguityInactiveLinksAndMissingExplicitRecipes()" classname="com.goldys.platform.reconciliation.SaleRecipeMatcherTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

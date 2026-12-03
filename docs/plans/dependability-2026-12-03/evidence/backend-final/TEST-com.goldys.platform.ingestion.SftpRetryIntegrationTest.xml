@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.SftpRetryIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:48.457Z" hostname="ai" time="0.118">
+  <properties/>
+  <testcase name="aMetadataQualificationCannotHideALaterProcessingFailure()" classname="com.goldys.platform.ingestion.SftpRetryIntegrationTest" time="0.024"/>
+  <testcase name="rawCaptureIsNotProcessingSuccessAndInterruptedDeliveriesAreRecoverable()" classname="com.goldys.platform.ingestion.SftpRetryIntegrationTest" time="0.02"/>
+  <testcase name="cooldownUsesRetainedBytesAndASeparateSuccessCannotHideAnOutstandingFile()" classname="com.goldys.platform.ingestion.SftpRetryIntegrationTest" time="0.067"/>
+  <system-out><![CDATA[2026-12-03T18:48:48.458+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.SftpRetryIntegrationTest]: SftpRetryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:48:48.462+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.SftpRetryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

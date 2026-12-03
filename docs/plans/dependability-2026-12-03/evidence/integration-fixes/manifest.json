@@ -1,0 +1,162 @@
+[
+  {
+    "name": "com.goldys.platform.api.WeeklyReportIssuanceApiTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:02.570Z",
+    "hostname": "ai",
+    "time": "10.173"
+  },
+  {
+    "name": "com.goldys.platform.application.WeeklyReportWorkbookTest",
+    "tests": "6",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:25:32.871Z",
+    "hostname": "ai",
+    "time": "0.898"
+  },
+  {
+    "name": "com.goldys.platform.architecture.ArchitectureBoundariesTest",
+    "tests": "49",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:25:28.102Z",
+    "hostname": "ai",
+    "time": "4.727"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbConnectorTest",
+    "tests": "40",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:12.747Z",
+    "hostname": "ai",
+    "time": "2.296"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbRecipeRefreshTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:15.044Z",
+    "hostname": "ai",
+    "time": "0.282"
+  },
+  {
+    "name": "com.goldys.platform.connectors.ctb.CtbStocktakeRefreshTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:15.326Z",
+    "hostname": "ai",
+    "time": "0.173"
+  },
+  {
+    "name": "com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:15.500Z",
+    "hostname": "ai",
+    "time": "8.799"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaConnectorAcceptanceIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:25:33.775Z",
+    "hostname": "ai",
+    "time": "28.791"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaIngestionPathIntegrationTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:24.301Z",
+    "hostname": "ai",
+    "time": "9.062"
+  },
+  {
+    "name": "com.goldys.platform.connectors.tanda.TandaPublicationDisabledPathIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:33.917Z",
+    "hostname": "ai",
+    "time": "8.022"
+  },
+  {
+    "name": "com.goldys.platform.conversational.eval.ConversationalEvalTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:42.400Z",
+    "hostname": "ai",
+    "time": "1.409"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:43.810Z",
+    "hostname": "ai",
+    "time": "0.206"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionDiagnosticsTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:44.017Z",
+    "hostname": "ai",
+    "time": "0.006"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.IngestionFailureStackTraceTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:44.024Z",
+    "hostname": "ai",
+    "time": "0.542"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.OpenTablePullEvidenceIntegrationTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:44.568Z",
+    "hostname": "ai",
+    "time": "5.484"
+  },
+  {
+    "name": "com.goldys.platform.ingestion.PullResponseEvidenceIntegrationTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-03T07:26:50.052Z",
+    "hostname": "ai",
+    "time": "0.257"
+  }
+]

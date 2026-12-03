@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.config.CorrelationIdFilterTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:18.568Z" hostname="ai" time="0.001">
+  <properties/>
+  <testcase name="generatesAnIdWhenNoneIsSupplied()" classname="com.goldys.platform.config.CorrelationIdFilterTest" time="0.0"/>
+  <testcase name="keepsAPlainCallerSuppliedId()" classname="com.goldys.platform.config.CorrelationIdFilterTest" time="0.0"/>
+  <testcase name="replacesAnUnsafeIdRatherThanEchoingIt()" classname="com.goldys.platform.config.CorrelationIdFilterTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.ConnectorApplicationServiceTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:50.017Z" hostname="ai" time="0.565">
+  <properties/>
+  <testcase name="deniedFailureEvidenceNeverReachesTheLedger()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.002"/>
+  <testcase name="uploadOpenTableReservationsCsvDelegates()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="uploadAuthorizesThenDelegates()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="runSftpPullDelegatesWhenEnabled()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.202"/>
+  <testcase name="mapsFailureDetailAndFailureCount()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.003"/>
+  <testcase name="successfulRevenueRunCannotHideHeldInvoiceDelivery()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.01"/>
+  <testcase name="uploadOpenTableMenuItemsCsvDelegates()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="matchingConnectorNamesFromDifferentSourcesBothRemainVisible()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="preservesDistinctConnectorNamesWhenSourceHasARun()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="uploadLightspeedProductsCsvDelegates()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="mergesKnownSourcesWithLatestRunAndFlagsRunnable()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="connectorsListsNewSources()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="runAuthorizesThenDelegates()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="retainedFailureEvidenceUsesExistingConnectorReadPermission()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="runSftpPullThrowsWhenDisabled()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="uploadOpenTableReviewsCsvDelegates()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <testcase name="readDeniedThrows()" classname="com.goldys.platform.application.ConnectorApplicationServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

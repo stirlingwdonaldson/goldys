@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.TrustServiceProvenanceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:21.076Z" hostname="ai" time="0.011">
+  <properties/>
+  <testcase name="overrideResolutionCarriesReasonAndActor()" classname="com.goldys.platform.application.TrustServiceProvenanceTest" time="0.009"/>
+  <testcase name="ruleResolutionCarriesStrategyAndActor()" classname="com.goldys.platform.application.TrustServiceProvenanceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

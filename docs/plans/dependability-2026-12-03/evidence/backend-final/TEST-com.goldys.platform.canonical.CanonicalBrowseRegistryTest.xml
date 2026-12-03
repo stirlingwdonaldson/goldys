@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalBrowseRegistryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:30.666Z" hostname="ai" time="2.396">
+  <properties/>
+  <testcase name="saleItemColumnsMapsLineDetailFacts()" classname="com.goldys.platform.canonical.CanonicalBrowseRegistryTest" time="0.001"/>
+  <testcase name="entitiesListsPaymentsAndDeletedSalesAndUnplacesSaleItem()" classname="com.goldys.platform.canonical.CanonicalBrowseRegistryTest" time="2.392"/>
+  <testcase name="deletedSaleColumnsMapsFacts()" classname="com.goldys.platform.canonical.CanonicalBrowseRegistryTest" time="0.0"/>
+  <testcase name="listRowsServesPaymentAndDeletedSale()" classname="com.goldys.platform.canonical.CanonicalBrowseRegistryTest" time="0.002"/>
+  <testcase name="paymentColumnsMapsFacts()" classname="com.goldys.platform.canonical.CanonicalBrowseRegistryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

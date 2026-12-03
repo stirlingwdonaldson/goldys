@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.IngestionLedgerSchemaTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:30.044Z" hostname="ai" time="0.02">
+  <properties/>
+  <testcase name="rawRecordPreservesBytesAndRejectsMutation()" classname="com.goldys.platform.ingestion.IngestionLedgerSchemaTest" time="0.012"/>
+  <system-out><![CDATA[2026-12-03T18:48:30.046+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.IngestionLedgerSchemaTest]: IngestionLedgerSchemaTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:48:30.051+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.IngestionLedgerSchemaTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

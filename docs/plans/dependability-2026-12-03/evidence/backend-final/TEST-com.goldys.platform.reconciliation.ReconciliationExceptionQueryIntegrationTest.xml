@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ReconciliationExceptionQueryIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:37.246Z" hostname="ai" time="0.141">
+  <properties/>
+  <testcase name="listDailyReturnsEmptyWhenThereAreNoExceptions()" classname="com.goldys.platform.reconciliation.ReconciliationExceptionQueryIntegrationTest" time="0.02"/>
+  <testcase name="listDailyJoinsPerSourceCanonicalValues()" classname="com.goldys.platform.reconciliation.ReconciliationExceptionQueryIntegrationTest" time="0.045"/>
+  <testcase name="listDailyReturnsNewestFirst()" classname="com.goldys.platform.reconciliation.ReconciliationExceptionQueryIntegrationTest" time="0.069"/>
+  <system-out><![CDATA[2026-12-03T18:51:37.247+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.reconciliation.ReconciliationExceptionQueryIntegrationTest]: ReconciliationExceptionQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:51:37.250+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.reconciliation.ReconciliationExceptionQueryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

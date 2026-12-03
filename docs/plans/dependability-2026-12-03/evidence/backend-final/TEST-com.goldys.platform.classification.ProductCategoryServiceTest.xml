@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.ProductCategoryServiceTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:07.371Z" hostname="ai" time="0.015">
+  <properties/>
+  <testcase name="applySuggestionsRequiresWritePermission()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.002"/>
+  <testcase name="updateSuggestionRenamesAndRegroups()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.001"/>
+  <testcase name="regroupClearsGroup()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.001"/>
+  <testcase name="applySuggestionsSkipsDuplicateDraftNames()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.002"/>
+  <testcase name="createPersistsCategory()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.001"/>
+  <testcase name="addSuggestionAppendsAndReturnsView()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.0"/>
+  <testcase name="clearOverrideResetsToUnassigned()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.0"/>
+  <testcase name="moveMarksManualAndAssigned()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.001"/>
+  <testcase name="requiresWritePermission()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.001"/>
+  <testcase name="applySuggestionsCreatesCategoriesAndClearsDraft()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.001"/>
+  <testcase name="deleteUnassignsItsProductsAndDeletesTheCategory()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.001"/>
+  <testcase name="updateSuggestionClearsGroupWithEmptyString()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.001"/>
+  <testcase name="renameRejectsDuplicateName()" classname="com.goldys.platform.classification.ProductCategoryServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.auth.AuthenticationIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:26.563Z" hostname="ai" time="1.1">
+  <properties/>
+  <testcase name="loginThenLogoutWithCsrfCookie()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.216"/>
+  <testcase name="signedOutApiRequestsReturnJsonInsteadOfRedirectingToTheBackend()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.055"/>
+  <testcase name="inactiveAccountCannotLogin()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.129"/>
+  <testcase name="meReportsTheForcedPasswordChangeFlag()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.241"/>
+  <testcase name="freshStaffIsExplicitlyDeniedOnReconciliation()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.239"/>
+  <testcase name="loginAndMeAreCaseInsensitiveAndPersistTheSession()" classname="com.goldys.platform.auth.AuthenticationIntegrationTest" time="0.21"/>
+  <system-out><![CDATA[2026-12-03T18:43:26.564+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.auth.AuthenticationIntegrationTest]: AuthenticationIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:43:26.569+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.auth.AuthenticationIntegrationTest
+2026-12-03T18:43:26.774+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (82ms)
+2026-12-03T18:43:26.783+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/logout -> 204 (8ms)
+2026-12-03T18:43:26.832+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/me -> 401 (3ms)
+2026-12-03T18:43:26.836+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/workspace/jobs -> 401 (2ms)
+2026-12-03T18:43:26.968+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 401 (3ms)
+2026-12-03T18:43:27.204+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (93ms)
+2026-12-03T18:43:27.209+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/me -> 200 (4ms)
+2026-12-03T18:43:27.442+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (88ms)
+2026-12-03T18:43:27.448+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reconciliation/exceptions -> 403 (5ms)
+2026-12-03T18:43:27.655+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (77ms)
+2026-12-03T18:43:27.658+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/me -> 200 (1ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

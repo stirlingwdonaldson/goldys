@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.semantic.catalog.MetricExecutionLimitsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:54.837Z" hostname="ai" time="0.003">
+  <properties/>
+  <testcase name="supportsWeeklyAnnualAndExistingTenYearHistoryBoundary()" classname="com.goldys.platform.semantic.catalog.MetricExecutionLimitsTest" time="0.001"/>
+  <testcase name="productGroupCalendarsCannotAmplifyBoundedInputIntoHugeOutput()" classname="com.goldys.platform.semantic.catalog.MetricExecutionLimitsTest" time="0.001"/>
+  <testcase name="batchReservesSummaryAndDerivedWorkBeforeExecution()" classname="com.goldys.platform.semantic.catalog.MetricExecutionLimitsTest" time="0.0"/>
+  <testcase name="rejectsHugeRangesBeforeExecutorOrTrustReadsIncludingTotal()" classname="com.goldys.platform.semantic.catalog.MetricExecutionLimitsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

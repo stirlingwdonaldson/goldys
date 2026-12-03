@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-03T07:09:50.423Z" hostname="ai" time="0.21">
+  <properties/>
+  <testcase name="missingLateAmountCannotPartiallyPublishTheEarlierValidRow()" classname="com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest" time="0.035"/>
+  <testcase name="ambiguousPaymentModeRowsRetainRawFailureAndCannotReplaceExistingFacts()" classname="com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest" time="0.051"/>
+  <testcase name="historicalReplayAndRetryPreserveCorrectionAndVersionHistory()" classname="com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest" time="0.054"/>
+  <testcase name="realGroupedSplitTendersRemainIdempotentAndReachResolvedTotals()" classname="com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest" time="0.061">
+    <failure message="com.goldys.platform.semantic.ProjectionPendingException: The payments data is still being updated. Retry after projection publication completes." type="com.goldys.platform.semantic.ProjectionPendingException">com.goldys.platform.semantic.ProjectionPendingException: The payments data is still being updated. Retry after projection publication completes.
+	at com.goldys.platform.reconciliation.ProjectionReadinessQueryImpl.requirePublished(ProjectionReadinessQueryImpl.java:44)
+	at com.goldys.platform.reconciliation.ResolvedPaymentQuery.dailyMix(ResolvedPaymentQuery.java:27)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:728)
+	at com.goldys.platform.reconciliation.ResolvedPaymentQuery$$SpringCGLIB$$0.dailyMix(&lt;generated&gt;)
+	at com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest.realGroupedSplitTendersRemainIdempotentAndReachResolvedTotals(LightspeedPaymentValidationIntegrationTest.java:49)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+</failure>
+  </testcase>
+  <system-out><![CDATA[2026-12-03T18:09:50.425+11:00  INFO 3441265 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest]: LightspeedPaymentValidationIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:09:50.429+11:00  INFO 3441265 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.connectors.lightspeed.LightspeedPaymentValidationIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

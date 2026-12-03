@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.SftpIngestionIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:47.503Z" hostname="ai" time="0.953">
+  <properties/>
+  <testcase name="pullsCsvFromSftpAndCanonicalizes()" classname="com.goldys.platform.ingestion.SftpIngestionIntegrationTest" time="0.861"/>
+  <testcase name="listFailureProducesFailedPollWithoutSourceContents()" classname="com.goldys.platform.ingestion.SftpIngestionIntegrationTest" time="0.014"/>
+  <testcase name="mixedDownloadFailureAndSuccessProducePartialPollAndRetainFacts()" classname="com.goldys.platform.ingestion.SftpIngestionIntegrationTest" time="0.067"/>
+  <system-out><![CDATA[2026-12-03T18:48:47.504+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.SftpIngestionIntegrationTest]: SftpIngestionIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:48:47.510+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.SftpIngestionIntegrationTest
+2026-12-03T18:48:47.701+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] o.a.s.c.i.DefaultIoServiceFactoryFactory : No detected/configured IoServiceFactoryFactory; using Nio2ServiceFactoryFactory
+2026-12-03T18:48:47.718+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] org.apache.sshd.server.SshServer         : start() listen on auto-allocated port=37619
+2026-12-03T18:48:47.815+11:00  INFO 3486145 --- [goldys-platform] [)-nio2-thread-2] o.a.s.s.k.SimpleGeneratorHostKeyProvider : generateKeyPair(EC) generating host key=nistp521
+2026-12-03T18:48:47.935+11:00  WARN 3486145 --- [goldys-platform] []-nio2-thread-5] o.a.s.c.k.AcceptAllServerKeyVerifier     : Server at localhost/127.0.0.1:37619 presented unverified EC key: SHA256:5HKR78gbaBb+Y4BZ30Vt6gZgcBlCYRAqcDYH6yOQe+k
+2026-12-03T18:48:47.971+11:00  WARN 3486145 --- [goldys-platform] [)-nio2-thread-5] a.s.s.a.p.AcceptAllPasswordAuthenticator : authenticate(testuser[ServerSessionImpl[null@/127.0.0.1:41692]]: accepted without checking
+2026-12-03T18:48:47.975+11:00  INFO 3486145 --- [goldys-platform] [)-nio2-thread-5] o.a.s.server.session.ServerSessionImpl   : Session testuser@/127.0.0.1:41692 authenticated
+2026-12-03T18:48:48.202+11:00  WARN 3486145 --- [goldys-platform] []-nio2-thread-3] o.a.s.c.k.AcceptAllServerKeyVerifier     : Server at localhost/127.0.0.1:37619 presented unverified EC key: SHA256:5HKR78gbaBb+Y4BZ30Vt6gZgcBlCYRAqcDYH6yOQe+k
+2026-12-03T18:48:48.206+11:00  WARN 3486145 --- [goldys-platform] [)-nio2-thread-8] a.s.s.a.p.AcceptAllPasswordAuthenticator : authenticate(testuser[ServerSessionImpl[null@/127.0.0.1:41708]]: accepted without checking
+2026-12-03T18:48:48.207+11:00  INFO 3486145 --- [goldys-platform] [)-nio2-thread-8] o.a.s.server.session.ServerSessionImpl   : Session testuser@/127.0.0.1:41708 authenticated
+2026-12-03T18:48:48.219+11:00  WARN 3486145 --- [goldys-platform] [)-nio2-thread-4] o.a.s.server.session.ServerSessionImpl   : exceptionCaught(ServerSessionImpl[testuser@/127.0.0.1:41708])[state=Opened] IOException: Connection reset by peer
+2026-12-03T18:48:48.271+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP drop processed inv.csv
+2026-12-03T18:48:48.345+11:00  WARN 3486145 --- [goldys-platform] []-nio2-thread-7] o.a.s.c.k.AcceptAllServerKeyVerifier     : Server at localhost/127.0.0.1:37619 presented unverified EC key: SHA256:5HKR78gbaBb+Y4BZ30Vt6gZgcBlCYRAqcDYH6yOQe+k
+2026-12-03T18:48:48.350+11:00  WARN 3486145 --- [goldys-platform] [)-nio2-thread-3] a.s.s.a.p.AcceptAllPasswordAuthenticator : authenticate(testuser[ServerSessionImpl[null@/127.0.0.1:41724]]: accepted without checking
+2026-12-03T18:48:48.351+11:00  INFO 3486145 --- [goldys-platform] [)-nio2-thread-3] o.a.s.server.session.ServerSessionImpl   : Session testuser@/127.0.0.1:41724 authenticated
+2026-12-03T18:48:48.364+11:00  WARN 3486145 --- [goldys-platform] [)-nio2-thread-3] o.a.s.server.session.ServerSessionImpl   : exceptionCaught(ServerSessionImpl[testuser@/127.0.0.1:41724])[state=Opened] IOException: Broken pipe
+2026-12-03T18:48:48.383+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP poll 92e3ec9b-9c9d-44e2-a1ff-ff83278c8741 failed: SFTP_LIST_FAILED
+2026-12-03T18:48:48.396+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP poll 5ea18827-6550-45f3-ab92-48f8124170d4 failed: SFTP_DOWNLOAD_FAILED
+2026-12-03T18:48:48.427+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP drop processed good.csv
+2026-12-03T18:48:48.432+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP poll 3620b42b-00c6-4b33-be5f-25c1aff41762 failed: SFTP_DOWNLOAD_FAILED
+2026-12-03T18:48:48.450+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP drop processed good.csv
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

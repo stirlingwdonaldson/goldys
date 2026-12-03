@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:52.097Z" hostname="ai" time="0.264">
+  <properties/>
+  <testcase name="preservesQualificationsFromBothPeriods()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.001"/>
+  <testcase name="dayOnlyStockComparisonKeepsChartsWithoutInventingPeriodTotals()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.247"/>
+  <testcase name="rejectsBudgetAndForecastWithoutQuerying()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.001"/>
+  <testcase name="oversizedReferenceIsRejectedBeforeAnyCurrentRead()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.001"/>
+  <testcase name="longerRangesRetainDateAxisRatherThanCollapsingRepeatedWeekdays()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.001"/>
+  <testcase name="compareRendersTwoSeriesAndDelta()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.002"/>
+  <testcase name="rejectsWrongInputType()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.001"/>
+  <testcase name="omitsDeltaWhenCurrentHasNoResolvedData()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.001"/>
+  <testcase name="omitsDeltaWhenReferenceIsZero()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.001"/>
+  <testcase name="exposesStableIdentity()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.003"/>
+  <testcase name="toMetricQueriesIncludesBothExecutedRanges()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.001"/>
+  <testcase name="validatesInput()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.001"/>
+  <testcase name="deltaUsesSemanticPeriodTotalsRatherThanAddingDailyRatios()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.001"/>
+  <testcase name="alignsMondayToFridayWithDistinctSeriesAndMissingDayGaps()" classname="com.goldys.platform.reporting.CompareMetricPeriodsToolTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

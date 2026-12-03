@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtbInvoicePdfReenrichRunnerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:33.105Z" hostname="ai" time="0.481">
+  <properties/>
+  <testcase name="aSingleUnreadablePdfDoesNotAbortThePass()" classname="com.goldys.platform.connectors.ctb.CtbInvoicePdfReenrichRunnerTest" time="0.01"/>
+  <testcase name="retiresAnnotationFlagsAndFlagsAgainstAnUnknownInvoice()" classname="com.goldys.platform.connectors.ctb.CtbInvoicePdfReenrichRunnerTest" time="0.003"/>
+  <testcase name="boundedReplayValidatesAllDocumentsBeforeApplyingAny()" classname="com.goldys.platform.connectors.ctb.CtbInvoicePdfReenrichRunnerTest" time="0.003"/>
+  <testcase name="retiresOnlyTheFlagsTheMatcherNowResolves()" classname="com.goldys.platform.connectors.ctb.CtbInvoicePdfReenrichRunnerTest" time="0.001"/>
+  <testcase name="boundedReplayDeduplicatesSelectedPdfsAndDoesNotRetireUnrelatedFlags()" classname="com.goldys.platform.connectors.ctb.CtbInvoicePdfReenrichRunnerTest" time="0.002"/>
+  <testcase name="reEnrichesEveryStoredPdf()" classname="com.goldys.platform.connectors.ctb.CtbInvoicePdfReenrichRunnerTest" time="0.004"/>
+  <system-out><![CDATA[2026-12-03T18:44:33.570+11:00  WARN 3486145 --- [goldys-platform] [ool-16-thread-1] c.g.p.c.ctb.CtbInvoicePdfReenrichRunner  : CTB invoice PDF replay failed for raw record b606129d-c08a-456d-b5b9-aa9729114617
+
+java.lang.RuntimeException: unparseable
+	at com.goldys.platform.connectors.ctb.InvoicePdfEnrichmentService.enrich(InvoicePdfEnrichmentService.java:55) ~[main/:na]
+	at com.goldys.platform.connectors.ctb.CtbInvoicePdfReenrichRunner.lambda$reEnrichStoredPdfs$0(CtbInvoicePdfReenrichRunner.java:86) ~[main/:na]
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1825) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+
+2026-12-03T18:44:33.571+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbInvoicePdfReenrichRunner  : CTB invoice PDF replay re-enriched 0 of 2 stored PDFs (2 failed, 7 ms, ~7 ms/PDF)
+2026-12-03T18:44:33.571+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbInvoicePdfReenrichRunner  : CTB invoice PDF replay resolved 0 flagged lines: 0 now matched, 0 annotations, 0 against an invoice number the CTB export does not know, 0 duplicate
+2026-12-03T18:44:33.574+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbInvoicePdfReenrichRunner  : CTB invoice PDF replay re-enriched 0 of 0 stored PDFs (0 failed, 0 ms, ~0 ms/PDF)
+2026-12-03T18:44:33.575+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbInvoicePdfReenrichRunner  : CTB invoice PDF replay resolved 3 flagged lines: 0 now matched, 2 annotations, 1 against an invoice number the CTB export does not know, 0 duplicate
+2026-12-03T18:44:33.579+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbInvoicePdfReenrichRunner  : CTB invoice PDF replay re-enriched 0 of 0 stored PDFs (0 failed, 0 ms, ~0 ms/PDF)
+2026-12-03T18:44:33.580+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbInvoicePdfReenrichRunner  : CTB invoice PDF replay resolved 1 flagged lines: 1 now matched, 0 annotations, 0 against an invoice number the CTB export does not know, 0 duplicate
+2026-12-03T18:44:33.582+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbInvoicePdfReenrichRunner  : CTB invoice PDF replay re-enriched 1 of 1 stored PDFs (0 failed, 1 ms, ~1 ms/PDF)
+2026-12-03T18:44:33.586+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbInvoicePdfReenrichRunner  : CTB invoice PDF replay re-enriched 0 of 2 stored PDFs (2 failed, 2 ms, ~2 ms/PDF)
+2026-12-03T18:44:33.586+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.c.ctb.CtbInvoicePdfReenrichRunner  : CTB invoice PDF replay resolved 0 flagged lines: 0 now matched, 0 annotations, 0 against an invoice number the CTB export does not know, 0 duplicate
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

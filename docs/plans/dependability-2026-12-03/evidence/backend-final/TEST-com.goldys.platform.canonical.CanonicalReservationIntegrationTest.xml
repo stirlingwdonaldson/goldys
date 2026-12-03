@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalReservationIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:35.869Z" hostname="ai" time="0.498">
+  <properties/>
+  <testcase name="persistsRichReservationFields()" classname="com.goldys.platform.canonical.CanonicalReservationIntegrationTest" time="0.046"/>
+  <testcase name="rescheduledBookingInvalidatesBothFormerAndReplacementDates()" classname="com.goldys.platform.canonical.CanonicalReservationIntegrationTest" time="0.332"/>
+  <testcase name="unchangedReuploadIsNoOpAndChangeSupersedes()" classname="com.goldys.platform.canonical.CanonicalReservationIntegrationTest" time="0.042"/>
+  <testcase name="unchangedRetryDoesNotAppendAVersion()" classname="com.goldys.platform.canonical.CanonicalReservationIntegrationTest" time="0.02"/>
+  <testcase name="differentSourcesKeepSeparateCurrentRows()" classname="com.goldys.platform.canonical.CanonicalReservationIntegrationTest" time="0.025"/>
+  <testcase name="changedFactSupersedesThePriorVersion()" classname="com.goldys.platform.canonical.CanonicalReservationIntegrationTest" time="0.025"/>
+  <system-out><![CDATA[2026-12-03T18:43:35.871+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.CanonicalReservationIntegrationTest]: CanonicalReservationIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:43:35.874+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.CanonicalReservationIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

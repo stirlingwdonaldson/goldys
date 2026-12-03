@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.conversational.ThreadControllerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:05.501Z" hostname="ai" time="0.006">
+  <properties/>
+  <testcase name="listRequiresReadAndReturnsThreadsScopedToUser()" classname="com.goldys.platform.conversational.ThreadControllerTest" time="0.001"/>
+  <testcase name="getRequiresReadAndReturnsViewScopedToUser()" classname="com.goldys.platform.conversational.ThreadControllerTest" time="0.0"/>
+  <testcase name="cannotReadAnotherUsersThread()" classname="com.goldys.platform.conversational.ThreadControllerTest" time="0.001"/>
+  <testcase name="renameRequiresWriteAndReturnsUpdatedView()" classname="com.goldys.platform.conversational.ThreadControllerTest" time="0.001"/>
+  <testcase name="deleteRequiresWrite()" classname="com.goldys.platform.conversational.ThreadControllerTest" time="0.001"/>
+  <testcase name="deniesListWhenNotPermitted()" classname="com.goldys.platform.conversational.ThreadControllerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

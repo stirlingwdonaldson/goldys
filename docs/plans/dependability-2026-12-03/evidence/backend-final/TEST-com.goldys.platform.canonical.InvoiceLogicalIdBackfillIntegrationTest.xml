@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.InvoiceLogicalIdBackfillIntegrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:01.453Z" hostname="ai" time="0.159">
+  <properties/>
+  <testcase name="backfillReKeysLegacyLineAndPreservesBitemporalHistory()" classname="com.goldys.platform.canonical.InvoiceLogicalIdBackfillIntegrationTest" time="0.032"/>
+  <testcase name="backfillIsIdempotent()" classname="com.goldys.platform.canonical.InvoiceLogicalIdBackfillIntegrationTest" time="0.028"/>
+  <testcase name="joinReturnsSupplierSpendAfterBackfill()" classname="com.goldys.platform.canonical.InvoiceLogicalIdBackfillIntegrationTest" time="0.051"/>
+  <testcase name="orphanAndAmbiguousLinesStayExplicitlyUnresolved()" classname="com.goldys.platform.canonical.InvoiceLogicalIdBackfillIntegrationTest" time="0.041"/>
+  <system-out><![CDATA[2026-12-03T18:44:01.454+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.InvoiceLogicalIdBackfillIntegrationTest]: InvoiceLogicalIdBackfillIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:44:01.458+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.InvoiceLogicalIdBackfillIntegrationTest
+2026-12-03T18:44:01.562+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.g.p.query.RelationalQueryService       : relational query dataset=invoice columns=2 rows=2 datasets=[invoice, invoice_line]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

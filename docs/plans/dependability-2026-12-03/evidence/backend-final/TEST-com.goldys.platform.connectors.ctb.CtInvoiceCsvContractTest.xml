@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:18.720Z" hostname="ai" time="0.121">
+  <properties/>
+  <testcase name="blankInvoiceNumberFails()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.003"/>
+  <testcase name="validInputParsesAndConforms()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.091"/>
+  <testcase name="wrongNumericTypeFails()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.003"/>
+  <testcase name="outputConformsToPinnedContract()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.009"/>
+  <testcase name="duplicateDeliveryIsIdempotent()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.003"/>
+  <testcase name="changedSourceSchemaFails()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.003"/>
+  <testcase name="headerOnlyDeliveryIsEmptyNotFailure()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.001"/>
+  <testcase name="missingRequiredColumnFails()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.001"/>
+  <testcase name="wrongDateTypeFails()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.002"/>
+  <testcase name="unknownStaysNullAndZeroStaysZero()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.002"/>
+  <testcase name="unknownColumnSurfacesAsDrift()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvContractTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

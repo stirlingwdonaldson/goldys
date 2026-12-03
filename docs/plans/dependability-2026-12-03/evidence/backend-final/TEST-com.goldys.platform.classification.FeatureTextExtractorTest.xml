@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.FeatureTextExtractorTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:04.566Z" hostname="ai" time="0.506">
+  <properties/>
+  <testcase name="retains_conflicting_observations_and_holds_multiple_source_identities()" classname="com.goldys.platform.classification.FeatureTextExtractorTest" time="0.506"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

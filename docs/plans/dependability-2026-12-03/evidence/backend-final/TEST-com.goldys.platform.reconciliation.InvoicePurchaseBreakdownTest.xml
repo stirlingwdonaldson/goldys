@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.InvoicePurchaseBreakdownTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:50:25.582Z" hostname="ai" time="0.007">
+  <properties/>
+  <testcase name="mixedHeaderAvailabilityDoesNotChangePurchaseTaxBasis()" classname="com.goldys.platform.reconciliation.InvoicePurchaseBreakdownTest" time="0.0"/>
+  <testcase name="boundsDetailsWithoutTruncatingTotalsOrApplicability()" classname="com.goldys.platform.reconciliation.InvoicePurchaseBreakdownTest" time="0.001"/>
+  <testcase name="sameNamedSuppliersRemainSeparateAndSignedLinesCountOnce()" classname="com.goldys.platform.reconciliation.InvoicePurchaseBreakdownTest" time="0.003"/>
+  <testcase name="orphanLinesStayUnresolvedDespiteMatchingDisplayNumber()" classname="com.goldys.platform.reconciliation.InvoicePurchaseBreakdownTest" time="0.0"/>
+  <testcase name="unverifiedCoverageDoesNotAssertMissingPurchasesButMissingParentsStillDo()" classname="com.goldys.platform.reconciliation.InvoicePurchaseBreakdownTest" time="0.001"/>
+  <testcase name="applicabilityNeverComesFromNamesAndRecordedAmountsArePreserved()" classname="com.goldys.platform.reconciliation.InvoicePurchaseBreakdownTest" time="0.001"/>
+  <testcase name="headerOnlyAndKnownZeroRemainDifferentStates()" classname="com.goldys.platform.reconciliation.InvoicePurchaseBreakdownTest" time="0.0"/>
+  <testcase name="missingLineAmountRemainsIncompleteAlongsideKnownPurchases()" classname="com.goldys.platform.reconciliation.InvoicePurchaseBreakdownTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

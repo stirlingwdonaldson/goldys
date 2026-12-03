@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:33.736Z" hostname="ai" time="0.393">
+  <properties/>
+  <testcase name="[1] missing=supplier_logical_id" classname="com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest" time="0.088"/>
+  <testcase name="[2] missing=supplier_source_ref" classname="com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest" time="0.044"/>
+  <testcase name="[3] missing=both" classname="com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest" time="0.052"/>
+  <testcase name="[1] column=supplier_logical_id" classname="com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest" time="0.032"/>
+  <testcase name="[2] column=supplier_source_ref" classname="com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest" time="0.028"/>
+  <testcase name="persistsStockCodeAndUom()" classname="com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest" time="0.038"/>
+  <testcase name="unchangedInvoiceRetryDoesNotAppendAVersion()" classname="com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest" time="0.025"/>
+  <testcase name="nameFallbackObservationDoesNotCompleteMissingSupplierLinks()" classname="com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest" time="0.036"/>
+  <testcase name="changedLineSupersedesThePriorVersion()" classname="com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest" time="0.036"/>
+  <system-out><![CDATA[2026-12-03T18:43:33.738+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest]: CanonicalInvoiceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:43:33.742+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.CanonicalInvoiceIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

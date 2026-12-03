@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.CtbSftpPullTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:25.645Z" hostname="ai" time="0.014">
+  <properties/>
+  <testcase name="automaticCooldownDoesNotArchiveAndManualRetryBypassesIt()" classname="com.goldys.platform.ingestion.CtbSftpPullTest" time="0.003"/>
+  <testcase name="retryLookupFailureIsDurableAndDoesNotArchiveTheDelivery()" classname="com.goldys.platform.ingestion.CtbSftpPullTest" time="0.002"/>
+  <testcase name="unsuccessfulPdfEnrichmentRemainsInTheDropAndMarksTheRunPartial()" classname="com.goldys.platform.ingestion.CtbSftpPullTest" time="0.001"/>
+  <testcase name="failedDownloadAndArchiveDoNotBlockIndependentFilesAndAreDurable()" classname="com.goldys.platform.ingestion.CtbSftpPullTest" time="0.002"/>
+  <testcase name="partiallyProcessedCsvRemainsAvailableAndDoesNotBlockOtherFiles()" classname="com.goldys.platform.ingestion.CtbSftpPullTest" time="0.002"/>
+  <testcase name="canonicalizesCsvsAndEnrichesPdfs()" classname="com.goldys.platform.ingestion.CtbSftpPullTest" time="0.001"/>
+  <testcase name="listFailureIsDurableAndPollClosesWithoutLeakingTransportDetails()" classname="com.goldys.platform.ingestion.CtbSftpPullTest" time="0.002"/>
+  <system-out><![CDATA[2026-12-03T18:48:25.648+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP drop processed held.csv
+2026-12-03T18:48:25.650+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP poll dce56c58-76c6-4af0-94b7-8ef43e5cd367 failed: SFTP_RETRY_CHECK_FAILED
+2026-12-03T18:48:25.652+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP poll null failed: SFTP_PROCESSING_INCOMPLETE
+2026-12-03T18:48:25.654+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP poll 9d229182-8611-4223-bc32-577f01da75f8 failed: SFTP_DOWNLOAD_FAILED
+2026-12-03T18:48:25.654+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP drop processed archive.csv
+2026-12-03T18:48:25.654+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP poll 9d229182-8611-4223-bc32-577f01da75f8 failed: SFTP_MARK_PROCESSED_FAILED
+2026-12-03T18:48:25.654+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP drop processed good.csv
+2026-12-03T18:48:25.656+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP poll null failed: SFTP_PROCESSING_FAILED
+2026-12-03T18:48:25.656+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP drop processed next.csv
+2026-12-03T18:48:25.657+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP drop processed inv.csv
+2026-12-03T18:48:25.658+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP drop processed bruno.pdf
+2026-12-03T18:48:25.659+11:00  WARN 3486145 --- [goldys-platform] [    Test worker] c.goldys.platform.ingestion.CtbSftpPull  : SFTP poll 0a03f965-ea90-4819-bafc-6effe0479ec7 failed: SFTP_LIST_FAILED
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

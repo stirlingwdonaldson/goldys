@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reporting.GetSalesByPeriodToolTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:51:52.606Z" hostname="ai" time="0.007">
+  <properties/>
+  <testcase name="emitsResolvedPointsAndNoticesUnresolvedDates()" classname="com.goldys.platform.reporting.GetSalesByPeriodToolTest" time="0.001"/>
+  <testcase name="rejectsEndDateBeforeStartDate()" classname="com.goldys.platform.reporting.GetSalesByPeriodToolTest" time="0.0"/>
+  <testcase name="rejectsANonSalesMetric()" classname="com.goldys.platform.reporting.GetSalesByPeriodToolTest" time="0.001"/>
+  <testcase name="realCalendarCoverageSurvivesToolAndWidgetRendering()" classname="com.goldys.platform.reporting.GetSalesByPeriodToolTest" time="0.001"/>
+  <testcase name="dottedMetricIdSurvivesJsonRoundTrip()" classname="com.goldys.platform.reporting.GetSalesByPeriodToolTest" time="0.002"/>
+  <testcase name="rejectsAWrongInputType()" classname="com.goldys.platform.reporting.GetSalesByPeriodToolTest" time="0.0"/>
+  <testcase name="treatsMissingDataAsUnresolved()" classname="com.goldys.platform.reporting.GetSalesByPeriodToolTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

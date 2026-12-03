@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:19.465Z" hostname="ai" time="0.019">
+  <properties/>
+  <testcase name="rejectsAMissingColumn()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.002"/>
+  <testcase name="skipsBlankLineRows()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.002"/>
+  <testcase name="leavesPdfFilenamesEmptyWhenTheColumnIsBlank()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.001"/>
+  <testcase name="duplicateNumbersRemainSeparateAcrossKnownIssuers()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.001"/>
+  <testcase name="absentContextIsUnknownRatherThanZeroAndPrecisionIsUnchanged()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.001"/>
+  <testcase name="collectsDistinctPdfFilenamesPerInvoice()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.001"/>
+  <testcase name="oneIssuerNumberAcrossOutletsRequiresIdentityReview()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.001"/>
+  <testcase name="groupsLinesByInvoiceNumber()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.002"/>
+  <testcase name="parsesHeaderAndLines()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.002"/>
+  <testcase name="parsesCtbDayMonthYearDates()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.001"/>
+  <testcase name="retainsObservedInvoiceSemanticsWithoutManufacturingBalancedAmounts()" classname="com.goldys.platform.connectors.ctb.CtInvoiceCsvParserTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

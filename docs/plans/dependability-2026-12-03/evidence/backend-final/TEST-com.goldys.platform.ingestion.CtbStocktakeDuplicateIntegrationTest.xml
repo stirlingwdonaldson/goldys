@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.CtbStocktakeDuplicateIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:25.660Z" hostname="ai" time="0.131">
+  <properties/>
+  <testcase name="[1] conflicting=false" classname="com.goldys.platform.ingestion.CtbStocktakeDuplicateIntegrationTest" time="0.094"/>
+  <testcase name="[2] conflicting=true" classname="com.goldys.platform.ingestion.CtbStocktakeDuplicateIntegrationTest" time="0.029"/>
+  <system-out><![CDATA[2026-12-03T18:48:25.661+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.CtbStocktakeDuplicateIntegrationTest]: CtbStocktakeDuplicateIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:48:25.665+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.CtbStocktakeDuplicateIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

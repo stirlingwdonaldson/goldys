@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.OpenTableSessionApplicationServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:54.696Z" hostname="ai" time="0.004">
+  <properties/>
+  <testcase name="boundsTextLength()" classname="com.goldys.platform.application.OpenTableSessionApplicationServiceTest" time="0.001"/>
+  <testcase name="toStringNeverIncludesTypedText()" classname="com.goldys.platform.application.OpenTableSessionApplicationServiceTest" time="0.0"/>
+  <testcase name="allowsListedKeysOnly()" classname="com.goldys.platform.application.OpenTableSessionApplicationServiceTest" time="0.001"/>
+  <testcase name="rejectsUnknownTypesAndMissingCoordinates()" classname="com.goldys.platform.application.OpenTableSessionApplicationServiceTest" time="0.001"/>
+  <testcase name="translatesMouseAndClampsCoordinates()" classname="com.goldys.platform.application.OpenTableSessionApplicationServiceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

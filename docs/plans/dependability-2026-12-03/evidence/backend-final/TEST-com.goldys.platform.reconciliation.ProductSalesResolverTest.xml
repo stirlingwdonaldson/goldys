@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.reconciliation.ProductSalesResolverTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:50:57.812Z" hostname="ai" time="0.003">
+  <properties/>
+  <testcase name="classifiesSingleAgreedAndConflict()" classname="com.goldys.platform.reconciliation.ProductSalesResolverTest" time="0.0"/>
+  <testcase name="singleSourceResolvesToThatSource()" classname="com.goldys.platform.reconciliation.ProductSalesResolverTest" time="0.001"/>
+  <testcase name="sourceOverrideCannotPickTheFirstOfTwoDifferentProductsWithTheSameName()" classname="com.goldys.platform.reconciliation.ProductSalesResolverTest" time="0.0"/>
+  <testcase name="agreeingSourcesResolveToOneValueNotTheirSum()" classname="com.goldys.platform.reconciliation.ProductSalesResolverTest" time="0.0"/>
+  <testcase name="emptySourcesAreNotResolved()" classname="com.goldys.platform.reconciliation.ProductSalesResolverTest" time="0.0"/>
+  <testcase name="overrideSelectsOneSource()" classname="com.goldys.platform.reconciliation.ProductSalesResolverTest" time="0.001"/>
+  <testcase name="conflictWithNoRuleIsUnresolved()" classname="com.goldys.platform.reconciliation.ProductSalesResolverTest" time="0.0"/>
+  <testcase name="priorityRuleSelectsOneSource()" classname="com.goldys.platform.reconciliation.ProductSalesResolverTest" time="0.001"/>
+  <testcase name="agreementToleratesOneCentAmountRoundingButNotQuantityDrift()" classname="com.goldys.platform.reconciliation.ProductSalesResolverTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

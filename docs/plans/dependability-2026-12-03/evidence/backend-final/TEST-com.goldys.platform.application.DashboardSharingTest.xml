@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.DashboardSharingTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:42:52.391Z" hostname="ai" time="0.026">
+  <properties/>
+  <testcase name="sharedReadAccessDoesNotAdvertiseEditingOrPermitWrites()" classname="com.goldys.platform.application.DashboardSharingTest" time="0.009"/>
+  <testcase name="privateDashboardIsCreatorOnly()" classname="com.goldys.platform.application.DashboardSharingTest" time="0.005"/>
+  <testcase name="sharedRoleCanViewDashboard()" classname="com.goldys.platform.application.DashboardSharingTest" time="0.005"/>
+  <testcase name="sharingAndRevisionsRequireVisibility()" classname="com.goldys.platform.application.DashboardSharingTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

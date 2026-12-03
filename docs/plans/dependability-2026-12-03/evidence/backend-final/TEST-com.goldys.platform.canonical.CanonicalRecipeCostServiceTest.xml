@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.CanonicalRecipeCostServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:35.484Z" hostname="ai" time="0.193">
+  <properties/>
+  <testcase name="recordsNewFactAndPublishesEvent()" classname="com.goldys.platform.canonical.CanonicalRecipeCostServiceTest" time="0.188"/>
+  <testcase name="sameFactIsANoop()" classname="com.goldys.platform.canonical.CanonicalRecipeCostServiceTest" time="0.001"/>
+  <testcase name="recordAllPublishesOneEvent()" classname="com.goldys.platform.canonical.CanonicalRecipeCostServiceTest" time="0.001"/>
+  <testcase name="logicalIdIsDeterministic()" classname="com.goldys.platform.canonical.CanonicalRecipeCostServiceTest" time="0.0"/>
+  <testcase name="supersedesOnChangedCost()" classname="com.goldys.platform.canonical.CanonicalRecipeCostServiceTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

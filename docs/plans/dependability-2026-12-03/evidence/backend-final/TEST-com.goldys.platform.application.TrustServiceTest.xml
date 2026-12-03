@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.application.TrustServiceTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:43:21.088Z" hostname="ai" time="0.031">
+  <properties/>
+  <testcase name="conflictIsConflicted()" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="ruleIsResolvedByRule()" classname="com.goldys.platform.application.TrustServiceTest" time="0.0"/>
+  <testcase name="overrideIsManuallyOverridden()" classname="com.goldys.platform.application.TrustServiceTest" time="0.0"/>
+  <testcase name="singleSourceIsSingleSource()" classname="com.goldys.platform.application.TrustServiceTest" time="0.0"/>
+  <testcase name="anyFailedDomainSourceIsSourceFailure()" classname="com.goldys.platform.application.TrustServiceTest" time="0.0"/>
+  <testcase name="partialConnectorIsSourceFailure()" classname="com.goldys.platform.application.TrustServiceTest" time="0.0"/>
+  <testcase name="dimensionedRowsDoNotMaskMissingDates()" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="allDatesAgreedIsVerified()" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="emptyIsNotReceived()" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="lastIngestionOlderThanThresholdIsStale()" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="dimensionedRowsOnSameDateUseLeastTrusted()" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="[1] salesSource=LIGHTSPEED, coversSource=LIGHTSPEED, expected=LIGHTSPEED" classname="com.goldys.platform.application.TrustServiceTest" time="0.002"/>
+  <testcase name="[2] salesSource=LIGHTSPEED, coversSource=CTB, expected=null" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="[3] salesSource=LIGHTSPEED, coversSource=null, expected=null" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="[4] salesSource=null, coversSource=CTB, expected=null" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="failedConnectorIsSourceFailure()" classname="com.goldys.platform.application.TrustServiceTest" time="0.0"/>
+  <testcase name="agreedResolutionDerivesFreshnessFromDomainSources()" classname="com.goldys.platform.application.TrustServiceTest" time="0.0"/>
+  <testcase name="freshnessUsesFreshestDomainSource()" classname="com.goldys.platform.application.TrustServiceTest" time="0.0"/>
+  <testcase name="derivedMetricAggregatesConstituentTrustWithoutResolutionState()" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="mixedResolvedAndMissingDatesIsIncomplete()" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="[1] first=LIGHTSPEED, second=LIGHTSPEED, expected=LIGHTSPEED" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="[2] first=LIGHTSPEED, second=CTB, expected=null" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="[3] first=LIGHTSPEED, second=null, expected=null" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="[4] first=null, second=CTB, expected=null" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <testcase name="[5] first=null, second=null, expected=null" classname="com.goldys.platform.application.TrustServiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

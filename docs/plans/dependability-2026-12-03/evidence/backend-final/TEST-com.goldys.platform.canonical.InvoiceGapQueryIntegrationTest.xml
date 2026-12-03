@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.canonical.InvoiceGapQueryIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:01.357Z" hostname="ai" time="0.089">
+  <properties/>
+  <testcase name="returnsHeaderExTaxAndCsvLineSumPerInvoice()" classname="com.goldys.platform.canonical.InvoiceGapQueryIntegrationTest" time="0.058"/>
+  <testcase name="lineSumIsZeroForAnInvoiceWithNoLines()" classname="com.goldys.platform.canonical.InvoiceGapQueryIntegrationTest" time="0.024"/>
+  <system-out><![CDATA[2026-12-03T18:44:01.358+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.canonical.InvoiceGapQueryIntegrationTest]: InvoiceGapQueryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:44:01.362+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.canonical.InvoiceGapQueryIntegrationTest
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

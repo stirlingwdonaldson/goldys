@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.ingestion.ConnectorRunnerTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:48:14.999Z" hostname="ai" time="0.473">
+  <properties/>
+  <testcase name="tandaMappingGateKeepsRawEvidenceAndPartialRun()" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.048"/>
+  <testcase name="tandaMissingCredentialCreatesDurableFailedRun()" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.04"/>
+  <testcase name="runClosedWhileFetchingRecordsNoSpuriousUnexpectedFailure()" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.026"/>
+  <testcase name="[1] kind=date" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.043"/>
+  <testcase name="[2] kind=integer" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.037"/>
+  <testcase name="[3] kind=json" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.039"/>
+  <testcase name="connectorThatDeliversEverythingCompletesAsSuccess()" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.039"/>
+  <testcase name="unexpectedFailureIsRecordedWithoutLeakingItsMessage()" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.039"/>
+  <testcase name="connectorWithNothingNewCompletesAsNoNewData()" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.04"/>
+  <testcase name="payloadAcceptedBeforeConnectorFailureRemainsPersisted()" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.045"/>
+  <testcase name="fetchedPayloadCopiesItsBytes()" classname="com.goldys.platform.ingestion.ConnectorRunnerTest" time="0.008"/>
+  <system-out><![CDATA[2026-12-03T18:48:15.000+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.ingestion.ConnectorRunnerTest]: ConnectorRunnerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:48:15.056+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.ingestion.ConnectorRunnerTest
+2026-12-03T18:48:15.169+11:00  WARN 3486145 --- [goldys-platform] [         task-4] c.g.platform.ingestion.ConnectorRunner   : Run f8ff1c7c-3088-44b1-a41d-2e5a3c1a2bf8 was closed while fetching from CTB
+2026-12-03T18:48:15.345+11:00  WARN 3486145 --- [goldys-platform] [         task-9] c.g.platform.ingestion.ConnectorRunner   : Connector failure run=bb754d5b-03ee-4bc9-abe3-3af905b0110b source=LIGHTSPEED type=UNEXPECTED
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

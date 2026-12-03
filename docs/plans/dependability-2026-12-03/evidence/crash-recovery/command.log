@@ -1,0 +1,17 @@
+Reusing configuration cache.
+> Task :spotlessInternalRegisterDependencies UP-TO-DATE
+> Task :processTestResources UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :spotlessJava
+> Task :spotlessJavaApply
+> Task :spotlessApply
+> Task :compileTestJava
+> Task :testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :test
+
+BUILD SUCCESSFUL in 38s
+8 actionable tasks: 4 executed, 4 up-to-date
+Configuration cache entry reused.

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.goldys.platform.classification.ReviewPermissionBoundaryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-03T07:44:18.052Z" hostname="ai" time="0.457">
+  <properties/>
+  <testcase name="userWithoutReviewsGrantIsDenied()" classname="com.goldys.platform.classification.ReviewPermissionBoundaryTest" time="0.228"/>
+  <testcase name="ownerReadsOverview()" classname="com.goldys.platform.classification.ReviewPermissionBoundaryTest" time="0.218"/>
+  <system-out><![CDATA[2026-12-03T18:44:18.053+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.goldys.platform.classification.ReviewPermissionBoundaryTest]: ReviewPermissionBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T18:44:18.061+11:00  INFO 3486145 --- [goldys-platform] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.goldys.platform.PlatformApplication for test class com.goldys.platform.classification.ReviewPermissionBoundaryTest
+2026-12-03T18:44:18.278+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (87ms)
+2026-12-03T18:44:18.286+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reviews/overview -> 403 (6ms)
+2026-12-03T18:44:18.493+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : POST /api/auth/login -> 200 (75ms)
+2026-12-03T18:44:18.505+11:00 DEBUG 3486145 --- [goldys-platform] [    Test worker] c.g.platform.config.RequestTimingFilter  : GET /api/reviews/overview -> 200 (10ms)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
