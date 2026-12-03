@@ -25,10 +25,59 @@ class DeletedSaleListIntegrationTest {
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalDeletedSaleIngest ingest;
   @Autowired CanonicalDeletedSaleQuery query;
+  @Autowired com.goldys.platform.reconciliation.DeletedSaleProjectionListener listener;
+  @Autowired com.goldys.platform.reconciliation.DeletedSaleProjector projector;
 
   @BeforeEach
   void clean() {
     jdbc.update("truncate table canonical_deleted_sale");
+  }
+
+  @Test
+  void dateCorrectionRemovesFormerDateAndMatchesFullRebuild() {
+    listener.flushPendingDates();
+    jdbc.update("truncate table resolved_deleted_sale_day");
+    ingest.record(deletedSale(DAY_1, "MOVED-SALE", "80.00"));
+    listener.flushPendingDates();
+    org.awaitility.Awaitility.await()
+        .atMost(java.time.Duration.ofSeconds(10))
+        .untilAsserted(
+            () ->
+                assertThat(
+                        jdbc.queryForObject(
+                            "select count(*) from resolved_deleted_sale_day where trading_date=?",
+                            Integer.class,
+                            DAY_1))
+                    .isEqualTo(1));
+    ingest.record(deletedSale(DAY_2, "MOVED-SALE", "100.00"));
+    org.awaitility.Awaitility.await()
+        .atMost(java.time.Duration.ofSeconds(10))
+        .untilAsserted(
+            () -> {
+              listener.flushPendingDates();
+              assertThat(
+                      jdbc.queryForObject(
+                          "select count(*) from resolved_deleted_sale_day where trading_date=?",
+                          Integer.class,
+                          DAY_1))
+                  .isZero();
+              assertThat(
+                      jdbc.queryForObject(
+                          "select total_inc_tax from resolved_deleted_sale_day where trading_date=?",
+                          BigDecimal.class,
+                          DAY_2))
+                  .isEqualByComparingTo("100");
+            });
+    String projection =
+        "select trading_date, deleted_count, total_inc_tax, total_tax, resolution_type, authoritative_source, has_conflict from resolved_deleted_sale_day order by trading_date";
+    var incremental = jdbc.queryForList(projection);
+    projector.recomputeAll();
+    assertThat(jdbc.queryForList(projection)).isEqualTo(incremental);
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from canonical_deleted_sale where sale_number='MOVED-SALE' and superseded_at is null",
+                Integer.class))
+        .isEqualTo(1);
   }
 
   @Test
