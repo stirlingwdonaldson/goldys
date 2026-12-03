@@ -288,6 +288,78 @@ class SavedDashboardApplicationServiceTest {
   }
 
   @Test
+  void rejectsStockSummariesAndRendersLegacyDocumentsExplicitlyUnavailable() {
+    for (String type : List.of("stat", "table")) {
+      assertThatThrownBy(
+              () ->
+                  service.create(
+                      OWNER, "a@b.com", input("Stock", type, MetricId.INVENTORY_STOCK_ON_HAND)))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("no supported TOTAL");
+      SavedDashboard saved =
+          SavedDashboard.create(
+              "Stock",
+              null,
+              "grid",
+              List.of(
+                  new SavedWidget(
+                      "stock",
+                      type,
+                      List.of(
+                          new MetricQuery(
+                              MetricId.INVENTORY_STOCK_ON_HAND,
+                              new TimeRange(SEP_13, SEP_13.plusDays(1), Calendar.CALENDAR),
+                              TimeGrain.DAY,
+                              Set.of(),
+                              null)),
+                      new WidgetLayout(6, 2))),
+              DashboardFilters.empty(),
+              Visibility.PRIVATE,
+              "a@b.com",
+              java.time.Instant.EPOCH);
+      when(repo.findById(saved.id())).thenReturn(java.util.Optional.of(saved));
+      var result = service.render(OWNER, "a@b.com", saved.id()).getFirst();
+      assertThat(result.widget()).isNull();
+      assertThat(result.notices())
+          .anyMatch(n -> n.contains("Summary unavailable") && n.contains("no supported TOTAL"));
+    }
+    org.mockito.Mockito.verifyNoInteractions(metricQueryService);
+  }
+
+  @Test
+  void legacyOversizedDashboardIsUnavailableBeforeAnyMetricRead() {
+    SavedDashboard saved =
+        SavedDashboard.create(
+            "Sales",
+            null,
+            "grid",
+            List.of(
+                new SavedWidget(
+                    "sales",
+                    "time-series",
+                    List.of(
+                        new MetricQuery(
+                            MetricId.SALES_GROSS,
+                            new TimeRange(
+                                LocalDate.of(1, 1, 1),
+                                LocalDate.of(9999, 12, 31),
+                                Calendar.CALENDAR),
+                            TimeGrain.DAY,
+                            Set.of(),
+                            null)),
+                    new WidgetLayout(6, 2))),
+            DashboardFilters.empty(),
+            Visibility.PRIVATE,
+            "a@b.com",
+            java.time.Instant.EPOCH);
+    when(repo.findById(saved.id())).thenReturn(java.util.Optional.of(saved));
+    var result = service.render(OWNER, "a@b.com", saved.id()).getFirst();
+    assertThat(result.widget()).isNull();
+    assertThat(result.notices()).anyMatch(n -> n.contains("Dashboard unavailable"));
+    org.mockito.Mockito.verifyNoInteractions(metricQueryService);
+  }
+
+  @Test
   void summaryWidgetRequestsPeriodRatioAndPreservesQualifications() {
     SavedDashboard saved =
         SavedDashboard.create(

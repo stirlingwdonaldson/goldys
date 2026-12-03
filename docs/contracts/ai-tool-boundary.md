@@ -187,3 +187,11 @@ The explicit full-ranking export request reads all matching groups in one repeat
 snapshot, includes its generation time/qualifications, and fails above 20,000 groups rather than
 truncating. The CSV records that fresh snapshot, including all pages and formula-safe source
 text. It may differ from an earlier on-screen page if ingestion has advanced.
+
+
+Catalogue metric plans share the [execution limits](../metrics/catalog.md#execution-and-summary-limits):
+3,661 inclusive days per read, at most six prepared reads per tool plan (including
+comparison summaries), and bounded calendar/output reservations. Product input is
+SQL-limited and overflow rejects the answer without partial totals. Saved dashboards
+and catalogue exports retain the same policy. Closing-stock stat/table summaries are
+unsupported until a period aggregation policy is approved; daily charts remain available.

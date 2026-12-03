@@ -44,6 +44,32 @@ public record ClassifiedSalesTotals(
                 .filter(s -> s.nature().equals("FOOD") || s.nature().equals("BEVERAGE"))
                 .toList(),
             s -> s.net() == null ? null : s.net().abs());
+    return fromAggregates(
+        nature(sales, "FOOD"),
+        nature(sales, "BEVERAGE"),
+        nature(sales, "OTHER"),
+        nature(sales, "UNKNOWN"),
+        sum(sales, Sale::net),
+        sum(sales, Sale::gross),
+        eligible,
+        classified,
+        sales.size(),
+        missingTax,
+        unresolved);
+  }
+
+  public static ClassifiedSalesTotals fromAggregates(
+      BigDecimal knownFood,
+      BigDecimal knownBeverage,
+      BigDecimal other,
+      BigDecimal unknown,
+      BigDecimal net,
+      BigDecimal gross,
+      BigDecimal eligible,
+      BigDecimal classified,
+      long lines,
+      long missingTax,
+      long unresolved) {
     BigDecimal coverage = ratio(classified == null ? BigDecimal.ZERO : classified, eligible);
     boolean usable =
         missingTax == 0
@@ -53,16 +79,16 @@ public record ClassifiedSalesTotals(
             && (eligible.signum() == 0
                 || coverage != null && coverage.compareTo(new BigDecimal("0.95")) >= 0);
     return new ClassifiedSalesTotals(
-        usable ? nature(sales, "FOOD") : null,
-        usable ? nature(sales, "BEVERAGE") : null,
-        nature(sales, "OTHER"),
-        nature(sales, "UNKNOWN"),
-        sum(sales, Sale::net),
-        sum(sales, Sale::gross),
+        usable ? knownFood : null,
+        usable ? knownBeverage : null,
+        other,
+        unknown,
+        net,
+        gross,
         coverage,
-        nature(sales, "FOOD"),
-        nature(sales, "BEVERAGE"),
-        sales.size(),
+        knownFood,
+        knownBeverage,
+        lines,
         missingTax,
         unresolved);
   }

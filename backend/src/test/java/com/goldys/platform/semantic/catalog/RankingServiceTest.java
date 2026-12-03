@@ -27,6 +27,25 @@ class RankingServiceTest {
   private final RankingService service = new RankingService(products, labour);
 
   @Test
+  void rejectsOversizedRangeAndOutputBeforeSemanticReads() {
+    assertThatThrownBy(
+            () ->
+                service.rank(
+                    MetricId.LABOUR_COST,
+                    Dimension.DEPARTMENT,
+                    new TimeRange(
+                        LocalDate.of(1, 1, 1), LocalDate.of(9999, 1, 1), Calendar.CALENDAR),
+                    5))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("3661");
+    assertThatThrownBy(
+            () -> service.rank(MetricId.PRODUCT_SALES_AMOUNT, Dimension.PRODUCT, RANGE, 101))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("100");
+    org.mockito.Mockito.verifyNoInteractions(products, labour);
+  }
+
+  @Test
   void rejectsAnUnsupportedMetricDimensionPair() {
     assertThatThrownBy(
             () ->

@@ -55,6 +55,23 @@ class CompareMetricPeriodsToolTest {
   }
 
   @Test
+  void oversizedReferenceIsRejectedBeforeAnyCurrentRead() {
+    MetricQueryService metrics = mock(MetricQueryService.class);
+    LocalDate from = LocalDate.of(2016, 1, 1);
+    var in =
+        new CompareMetricPeriodsInput(
+            MetricId.SALES_GROSS,
+            from,
+            from.plusDays(3660),
+            Comparison.ROLLING_12_WEEKS,
+            TimeGrain.DAY);
+    assertThatThrownBy(() -> tool(metrics).execute(in, OWNER))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("3661");
+    verifyNoInteractions(metrics);
+  }
+
+  @Test
   void compareRendersTwoSeriesAndDelta() {
     MetricQueryService metrics = mock(MetricQueryService.class);
     when(metrics.query(any()))

@@ -37,6 +37,7 @@ public class WidgetRenderer {
 
   public WidgetSpec render(String widgetId, String renderType, List<MetricResult> results) {
     if (results.isEmpty()) throw new IllegalArgumentException("widget has no queries");
+    results.forEach(result -> catalog.validatePresentation(result.metric(), renderType));
     if (results.size() == 1) return single(widgetId, renderType, results.get(0));
     return composite(widgetId, renderType, results);
   }

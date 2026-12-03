@@ -29,6 +29,7 @@ import com.goldys.platform.semantic.TrustSummary;
 import com.goldys.platform.semantic.catalog.Comparison;
 import com.goldys.platform.semantic.catalog.Dimension;
 import com.goldys.platform.semantic.catalog.MetricCatalog;
+import com.goldys.platform.semantic.catalog.MetricExecutionLimits;
 import com.goldys.platform.semantic.catalog.MetricQuery;
 import com.goldys.platform.semantic.catalog.MetricQueryService;
 import com.goldys.platform.semantic.catalog.MetricResult;
@@ -254,6 +255,25 @@ public class SavedDashboardApplicationService {
 
   public List<RenderedWidget> render(UserRole role, String email, UUID id) {
     SavedDashboard d = requireVisible(role, email, id);
+    try {
+      MetricExecutionLimits.validateWork(
+          d.widgets().stream()
+              .flatMap(w -> w.queries().stream())
+              .map(q -> merge(q, d.filters(), catalog))
+              .toList());
+    } catch (IllegalArgumentException unsupported) {
+      return d.widgets().stream()
+          .filter(w -> !w.isText())
+          .map(
+              w ->
+                  new RenderedWidget(
+                      w.id(),
+                      null,
+                      null,
+                      null,
+                      List.of("Dashboard unavailable: " + unsupported.getMessage())))
+          .toList();
+    }
     return d.widgets().stream()
         .filter(w -> !w.isText())
         .map(w -> renderWidget(role, w, d.filters()))
@@ -285,6 +305,8 @@ public class SavedDashboardApplicationService {
         for (String resource : catalog.requiredPermissions(merged.metric())) {
           permissions.require(role, new ResourceKey(resource), PermissionAction.READ);
         }
+        catalog.validateQuery(merged);
+        catalog.validatePresentation(merged.metric(), w.renderType());
         if (merged.comparison() != null) {
           return new RenderedWidget(
               w.id(),
@@ -297,6 +319,9 @@ public class SavedDashboardApplicationService {
         results.add(metricQueryService.query(merged));
       } catch (AccessDeniedException e) {
         return new RenderedWidget(w.id(), null, perm, null, List.of("Not permitted: " + perm));
+      } catch (IllegalArgumentException unavailable) {
+        return new RenderedWidget(
+            w.id(), null, null, null, List.of("Widget unavailable: " + unavailable.getMessage()));
       }
     }
     WidgetSpec spec = renderer.render(w.id(), w.renderType(), results);
@@ -474,6 +499,16 @@ public class SavedDashboardApplicationService {
     if (!restoring && input.filters() != null && input.filters().comparison() != null) {
       throw new IllegalArgumentException("Dashboard period comparisons are not supported yet.");
     }
+    MetricExecutionLimits.validateWork(
+        input.widgets().stream()
+            .flatMap(w -> w.queries().stream())
+            .map(
+                q ->
+                    merge(
+                        q,
+                        input.filters() == null ? DashboardFilters.empty() : input.filters(),
+                        catalog))
+            .toList());
     Set<String> ids = new java.util.HashSet<>();
     for (SavedWidget w : input.widgets()) {
       if (!ids.add(w.id())) throw new IllegalArgumentException("Block ids must be unique.");

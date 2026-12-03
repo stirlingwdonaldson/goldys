@@ -4,6 +4,7 @@ import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.semantic.catalog.Calendar;
 import com.goldys.platform.semantic.catalog.MetricCatalog;
+import com.goldys.platform.semantic.catalog.MetricExecutionLimits;
 import com.goldys.platform.semantic.catalog.MetricId;
 import com.goldys.platform.semantic.catalog.MetricPoint;
 import com.goldys.platform.semantic.catalog.MetricProvenance;
@@ -92,6 +93,7 @@ public class RunMetricAnalysisTool implements ReportingTool {
   @Override
   public ToolResult execute(ToolInput input, UserRole role) {
     List<MetricQuery> plan = toMetricQueries(input);
+    MetricExecutionLimits.validateBatch(plan);
     ChartOptions chart = ((RunMetricAnalysisInput) input).chart();
     if (chart != null) charts.validatePlan(plan, chart);
     for (MetricQuery query : plan) {

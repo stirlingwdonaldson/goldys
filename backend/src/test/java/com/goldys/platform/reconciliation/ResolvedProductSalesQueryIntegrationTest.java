@@ -183,6 +183,7 @@ class ResolvedProductSalesQueryIntegrationTest {
     var rendered = savedDashboards.render(owner, "owner@test.local", saved.id()).getFirst();
     assertThat(direct.items())
         .extracting(DashboardApplicationService.TopSeller::amount)
+        .usingElementComparator(BigDecimal::compareTo)
         .containsExactly(new BigDecimal("380.88"), new BigDecimal("150.00"));
     assertThat(catalogue.items())
         .extracting(MetricRankedItem::primary)

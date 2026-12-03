@@ -48,6 +48,7 @@ public class CompareMetricPeriodsTool extends MetricReportingTool {
   public String description() {
     return "Compare a metric between a current date range and a reference period (previous day/week, "
         + "same period last year, rolling windows), returning both series and the percentage delta. "
+        + "Each current/reference range must fit 3661 inclusive days, including expanded rolling windows. "
         + "For an inline line graph comparing weekdays across two weeks, use grain DAY, "
         + "comparison PREVIOUS_WEEK and the newer week's startDate/endDate (Monday to Friday "
         + "for Mon–Fri). This returns two date-labelled lines on a shared weekday axis. "

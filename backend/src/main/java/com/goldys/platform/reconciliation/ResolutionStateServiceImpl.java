@@ -74,18 +74,20 @@ public class ResolutionStateServiceImpl implements ResolutionStateQuery {
                           r.authoritativeSource(),
                           r.resolvedAt()))
               .toList();
-      case PRODUCT_SALES_AMOUNT, PRODUCT_SALES_QUANTITY, SALES_FOOD, SALES_BEV ->
-          productSales
-              .findByTradingDateBetweenOrderByTradingDateAscProductNameKeyAsc(from, to)
-              .stream()
-              .map(
-                  r ->
-                      new ResolutionState(
-                          r.tradingDate(),
-                          r.resolutionType(),
-                          r.authoritativeSource(),
-                          r.resolvedAt()))
-              .toList();
+      case PRODUCT_SALES_AMOUNT, PRODUCT_SALES_QUANTITY, SALES_FOOD, SALES_BEV -> {
+        com.goldys.platform.semantic.catalog.MetricExecutionLimits.validateRange(
+            new com.goldys.platform.semantic.catalog.TimeRange(
+                from, to, com.goldys.platform.semantic.catalog.Calendar.CALENDAR));
+        yield productSales.dailyStates(from, to).stream()
+            .map(
+                r ->
+                    new ResolutionState(
+                        r.getTradingDate(),
+                        r.getResolutionType(),
+                        r.getSource(),
+                        r.getResolvedAt()))
+            .toList();
+      }
       case RESERVATIONS_BOOKINGS,
           RESERVATIONS_EXPECTED_BOOKINGS,
           RESERVATIONS_ATTENDED,
