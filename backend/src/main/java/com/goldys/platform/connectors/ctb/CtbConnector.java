@@ -184,6 +184,8 @@ public class CtbConnector implements SourceConnector {
     int start = 0;
     int pages = 0;
     int total = -1;
+    int received = 0;
+    UUID lastRaw = null;
     Map<LocalDate, Totals> byDate = new LinkedHashMap<>();
     Map<LocalDate, UUID> rawByDate = new LinkedHashMap<>();
 
@@ -198,6 +200,14 @@ public class CtbConnector implements SourceConnector {
         throw new ConnectorFetchException(
             "CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB revenue evidence; raw record " + rawId);
       }
+      int advertised = page.totalCount();
+      if (advertised < 0
+          || (total >= 0 && advertised != total)
+          || revenues.size() != Math.min(PAGE_SIZE, advertised - received))
+        throw incompleteRevenue(rawId);
+      total = advertised;
+      received += revenues.size();
+      lastRaw = rawId;
       for (CtbRevenue revenue : revenues) {
         if (since != null && revenue.revenueDate().isBefore(since)) {
           continue;
@@ -206,15 +216,14 @@ public class CtbConnector implements SourceConnector {
         rawByDate.putIfAbsent(revenue.revenueDate(), rawId);
       }
 
-      total = page.totalCount();
       pages++;
-      if (start + PAGE_SIZE >= total) {
+      if (received == total) {
         break;
       }
       start += PAGE_SIZE;
     }
 
-    throwIfTruncated("daily-sales", pages, start, total);
+    if (received != total) throw incompleteRevenue(lastRaw);
 
     for (Map.Entry<LocalDate, Totals> entry : byDate.entrySet()) {
       Totals t = entry.getValue();
@@ -222,6 +231,12 @@ public class CtbConnector implements SourceConnector {
           new DailySalesInput(
               "CTB", entry.getKey(), t.total, t.gst, t.net, rawByDate.get(entry.getKey())));
     }
+  }
+
+  private static ConnectorFetchException incompleteRevenue(UUID raw) {
+    return new ConnectorFetchException(
+        "CONNECTOR_TRUNCATED",
+        "CTB revenue population changed or is incomplete; raw record " + raw);
   }
 
   private void pullSaleItems(

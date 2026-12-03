@@ -54,6 +54,13 @@ arrays with zero advertised population and complete multi-page delivery remain v
 `Revenue/SearchRevenues` requires array `data` and a nonnegative integral `totalCount`
 within Java integer bounds. Missing/wrong-type data cannot become successful emptiness.
 The revenue parser accepts an explicit empty array and rejects malformed or absent data.
+The revenue pull checks stable totals and exact expected delivered rows on every page,
+before applying its watermark filter. Its parser emits one output for every data-array
+entry or fails the page; no source rows are silently skipped. No daily totals publish
+until the complete advertised population is received. Empty arrays with positive totals,
+short/overfull pages, changing totals and cap exhaustion fail with `CONNECTOR_TRUNCATED`
+and the exact retained page UUID. Independent datasets still continue; only explicit
+zero-population emptiness is successful.
 
 ## Evidence and verification limits
 
