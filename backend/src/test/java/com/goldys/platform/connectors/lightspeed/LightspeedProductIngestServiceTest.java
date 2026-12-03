@@ -1,93 +1,70 @@
 package com.goldys.platform.connectors.lightspeed;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
-import com.goldys.platform.canonical.CanonicalProductSalesIngest;
+import com.goldys.platform.ingestion.FetchMethod;
 import com.goldys.platform.ingestion.IngestionService;
 import com.goldys.platform.ingestion.IngestionStageKind;
 import com.goldys.platform.ingestion.IngestionStageOutcome;
-import java.math.BigDecimal;
+import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
-import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class LightspeedProductIngestServiceTest {
-
   @Mock IngestionService ingestion;
-  @Mock CanonicalProductSalesIngest canonical;
-  @Mock LightspeedProductCsvParser parser;
 
-  private LightspeedProductIngestService service() {
-    return new LightspeedProductIngestService(ingestion, canonical, parser);
-  }
-
-  private static byte[] body() {
-    return "{\"attachment\":{\"data\":\"csv\"}}".getBytes(StandardCharsets.UTF_8);
-  }
-
-  @Test
-  void recordsParsedAndCanonicalizedStagesOnSuccess() {
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "not-json",
+        "",
+        "{\"attachment\":{\"data\":\"\"}}",
+        "{\"date\":\"2026-10-04\",\"from\":\"2026-10-04\",\"to\":\"2026-10-04\",\"site\":\"claimed\",\"attachment\":{\"data\":\"csv\"}}"
+      })
+  void retainsRawBeforeRecordingFailedParseAndNeverClaimsCanonicalPublication(String input) {
+    byte[] bytes = input.getBytes(StandardCharsets.UTF_8);
+    UUID raw = UUID.randomUUID();
     when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(UUID.randomUUID());
-    when(parser.parse(any(), any()))
-        .thenReturn(
-            List.of(
-                new LightspeedProductSale(
-                    LocalDate.now(), "Beer", BigDecimal.ONE, new BigDecimal("100"))));
-
-    service().ingest(body());
-
-    verify(ingestion)
+        .thenReturn(raw);
+    assertThatThrownBy(() -> new LightspeedProductIngestService(ingestion).ingest(bytes))
+        .isInstanceOf(ConnectorFetchException.class)
+        .hasFieldOrPropertyWithValue("failureType", "UNVERIFIED_PRODUCT_REPORT_SCOPE");
+    var order = inOrder(ingestion);
+    order
+        .verify(ingestion)
+        .ingestPushForProcessing(
+            "LIGHTSPEED",
+            "lightspeed-products",
+            FetchMethod.FILE_EXPORT,
+            "application/json",
+            bytes,
+            "UTF-8",
+            "lightspeed-products");
+    order
+        .verify(ingestion)
         .recordProcessingStage(
-            any(), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.SUCCESS));
-    verify(ingestion)
-        .recordProcessingStage(
-            any(), eq(IngestionStageKind.CANONICALIZED), eq(IngestionStageOutcome.SUCCESS));
-  }
-
-  @Test
-  void recordsEmptyParseWithoutFabricatingCanonicalRows() {
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(UUID.randomUUID());
-    when(parser.parse(any(), any())).thenReturn(List.of());
-
-    service().ingest(body());
-
-    verify(ingestion)
-        .recordProcessingStage(
-            any(), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.EMPTY));
-    verify(ingestion)
-        .recordProcessingStage(
-            any(), eq(IngestionStageKind.CANONICALIZED), eq(IngestionStageOutcome.EMPTY));
-    verify(canonical, never()).record(any());
-  }
-
-  @Test
-  void recordsParseFailure() {
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(UUID.randomUUID());
-    when(parser.parse(any(), any())).thenThrow(new RuntimeException("boom"));
-
-    assertThatThrownBy(() -> service().ingest(body())).isInstanceOf(RuntimeException.class);
-
-    verify(ingestion)
-        .recordProcessingStage(
-            any(),
+            eq(raw),
             eq(IngestionStageKind.PARSED),
             eq(IngestionStageOutcome.FAILED),
-            org.mockito.ArgumentMatchers.any());
-    verify(ingestion, never())
-        .recordProcessingStage(any(), eq(IngestionStageKind.CANONICALIZED), any());
+            any(ConnectorFetchException.class));
+    verifyNoMoreInteractions(ingestion);
+  }
+
+  @Test
+  void rawPersistenceFailureCannotProduceFalseProcessingEvidence() {
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenThrow(new IllegalStateException("Raw store unavailable"));
+    assertThatThrownBy(() -> new LightspeedProductIngestService(ingestion).ingest(new byte[] {1}))
+        .hasMessage("Raw store unavailable");
+    verify(ingestion, never()).recordProcessingStage(any(), any(), any(), any());
   }
 }

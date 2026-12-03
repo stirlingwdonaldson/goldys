@@ -89,7 +89,7 @@ class ConversationalEvalTest {
   void clean() {
     jdbc.update(
         "truncate table resolved_reservation_day, canonical_reservation, reservation_override, "
-            + "canonical_daily_sales, daily_sales_override, resolution_rule, "
+            + "ctb_revenue_publication, canonical_daily_sales, daily_sales_override, resolution_rule, "
             + "resolved_daily_sales, reconciliation_exception");
     agent = new ScriptedAgent(dispatcher);
     schema = new WidgetSchemaValidator(mapper);

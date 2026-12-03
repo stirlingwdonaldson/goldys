@@ -7,16 +7,14 @@ import static org.mockito.Mockito.*;
 import com.goldys.platform.canonical.*;
 import com.goldys.platform.ingestion.port.*;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class CtbStocktakeRefreshTest {
   private final CtbClient client = mock(CtbClient.class);
-  private final CanonicalStocktakeIngest headers = mock(CanonicalStocktakeIngest.class);
   private final CanonicalStockCountIngest counts = mock(CanonicalStockCountIngest.class);
   private final CtbStocktakeRefresh refresh =
-      new CtbStocktakeRefresh(new CtbStocktakeParser(), headers, counts);
+      new CtbStocktakeRefresh(new CtbStocktakeParser(), counts);
 
   @Test
   void realHeaderAndLinesAreStoredRawBeforeCanonicalization() throws Exception {
@@ -27,19 +25,18 @@ class CtbStocktakeRefreshTest {
     IngestionSink sink = mock(IngestionSink.class);
     when(sink.accept(any())).thenAnswer(i -> UUID.randomUUID());
     refresh.fetch(client, sink);
-    var ordered = inOrder(sink, headers, counts);
+    var ordered = inOrder(sink, counts);
     ordered.verify(sink).accept(argThat(p -> p.fetcherIdentity().equals("ctb-stocktakes")));
-    ordered
-        .verify(headers)
-        .record(argThat(h -> h.stocktakeDate().equals(LocalDate.parse("2026-10-12"))));
     ordered.verify(sink).accept(argThat(p -> "stocktake:38".equals(p.sourceRecordRef())));
     ordered
         .verify(counts)
-        .recordAll(
+        .publishStocktake(
+            any(),
             argThat(
                 lines ->
                     lines.size() == 3
-                        && lines.stream().anyMatch(l -> l.quantityOnHand().signum() > 0)));
+                        && lines.stream().anyMatch(l -> l.quantityOnHand().signum() > 0)),
+            anyList());
   }
 
   @Test
@@ -80,11 +77,13 @@ class CtbStocktakeRefreshTest {
     refresh.fetch(client, sink);
     verify(sink, times(3)).accept(any());
     verify(counts)
-        .recordAll(
+        .publishStocktake(
+            any(),
             argThat(
                 lines ->
                     lines.size() == 200
-                        && lines.stream().allMatch(l -> l.rawRecordId().equals(firstPage))));
+                        && lines.stream().allMatch(l -> l.rawRecordId().equals(firstPage))),
+            anyList());
   }
 
   @Test
@@ -93,12 +92,14 @@ class CtbStocktakeRefreshTest {
     stubDetail("{\"data\":[" + row + "," + row + "]}", 2);
     refresh.fetch(client, p -> UUID.randomUUID());
     verify(counts)
-        .recordAll(
+        .publishStocktake(
+            any(),
             argThat(
                 lines ->
                     lines.size() == 1
                         && lines.getFirst().lineValue().compareTo(new java.math.BigDecimal("12.50"))
-                            == 0));
+                            == 0),
+            anyList());
   }
 
   @org.junit.jupiter.params.ParameterizedTest

@@ -10,15 +10,10 @@ public class CtbStocktakeRefresh {
   private static final int PAGE_SIZE = 200;
   private static final int MAX_PAGES = 250;
   private final CtbStocktakeParser parser;
-  private final CanonicalStocktakeIngest headers;
   private final CanonicalStockCountIngest counts;
 
-  public CtbStocktakeRefresh(
-      CtbStocktakeParser parser,
-      CanonicalStocktakeIngest headers,
-      CanonicalStockCountIngest counts) {
+  public CtbStocktakeRefresh(CtbStocktakeParser parser, CanonicalStockCountIngest counts) {
     this.parser = parser;
-    this.headers = headers;
     this.counts = counts;
   }
 
@@ -44,13 +39,15 @@ public class CtbStocktakeRefresh {
           "CONNECTOR_TRUNCATED", "Stocktake header population is incomplete");
     List<ConnectorFetchException> failures = new ArrayList<>();
     for (var header : stocktakes.values()) {
-      headers.record(header);
       try {
         detail(client, sink, header);
       } catch (ConnectorFetchException e) {
         failures.add(
             new ConnectorFetchException(
-                e.failureType(), "stocktake:" + header.stocktakeId() + ": " + e.getMessage(), e));
+                e.failureType(),
+                "stocktake:" + header.stocktakeId() + ": " + e.getMessage(),
+                e,
+                e.retainedRawIds()));
       }
     }
     if (!failures.isEmpty())
@@ -59,17 +56,20 @@ public class CtbStocktakeRefresh {
           failures.stream()
               .map(ConnectorFetchException::getMessage)
               .collect(java.util.stream.Collectors.joining("; ")),
-          failures.getFirst());
+          failures.getFirst(),
+          failures.stream().flatMap(f -> f.retainedRawIds().stream()).distinct().toList());
   }
 
   private void detail(CtbClient client, IngestionSink sink, StocktakeInput header) {
     Map<Integer, CtbStocktakeParser.CountLine> lines = new LinkedHashMap<>();
+    List<UUID> captured = new ArrayList<>();
     int received = 0;
     int total = -1;
     for (int pageIndex = 0; pageIndex < MAX_PAGES; pageIndex++) {
       int start = pageIndex * PAGE_SIZE;
       var page = client.getStocktakeDetail(header.stocktakeId(), start, PAGE_SIZE);
       UUID raw = write(sink, page, "ctb-stocktake-detail", "stocktake:" + header.stocktakeId());
+      captured.add(raw);
       var parsed =
           parser.parseStocktakeLineOccurrences(
               page.bytes(), raw, header.stocktakeId(), header.stocktakeDate());
@@ -88,7 +88,10 @@ public class CtbStocktakeRefresh {
     if (received != total)
       throw new ConnectorFetchException(
           "CONNECTOR_TRUNCATED", "Stocktake detail population is incomplete");
-    counts.recordAll(lines.values().stream().map(CtbStocktakeParser.CountLine::value).toList());
+    counts.publishStocktake(
+        header,
+        lines.values().stream().map(CtbStocktakeParser.CountLine::value).toList(),
+        captured);
   }
 
   private static void checkPage(CtbClient.CtbPage page, int total, int start, int size) {

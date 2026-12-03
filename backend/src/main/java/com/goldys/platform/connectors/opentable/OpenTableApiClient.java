@@ -113,7 +113,7 @@ public class OpenTableApiClient {
   private static ConnectorFetchException rejectedFailure(
       String type, String message, java.util.List<java.util.UUID> ids) {
     return new ConnectorFetchException(
-        type, message + (ids.isEmpty() ? "" : "; raw records " + ids));
+        type, message + (ids.isEmpty() ? "" : "; raw records " + ids), null, ids);
   }
 
   private static ConnectorFetchException browserFailed(CdpException e) {

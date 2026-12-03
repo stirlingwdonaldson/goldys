@@ -68,15 +68,24 @@ public class CtbRecipeRefresh {
 
   public void fetch(CtbClient client, IngestionSink sink) {
     List<String> failures = new ArrayList<>();
+    List<UUID> retainedRawIds = new ArrayList<>();
     try {
       catalog(client, sink);
     } catch (ConnectorFetchException e) {
       failures.add("catalog:" + e.failureType());
+      retainedRawIds.addAll(e.retainedRawIds());
     }
     Captured list = capture(client::getRecipeList, "ctb-recipes", "recipe-refresh-list", sink);
     recordSection(0, "LIST", list, "/RecipeBook/GetAllRecipes");
     if (sections != null)
-      optional(client, 0, "EQUIPMENT_OPTIONS", client::getRecipeEquipmentOptions, sink, failures);
+      optional(
+          client,
+          0,
+          "EQUIPMENT_OPTIONS",
+          client::getRecipeEquipmentOptions,
+          sink,
+          failures,
+          retainedRawIds);
     Set<Integer> ids = new LinkedHashSet<>();
     for (var row : CtbRecipeDefinitionParser.array(list.bytes()))
       ids.add(CtbRecipeDefinitionParser.requiredInt(row, "recipeId"));
@@ -88,14 +97,25 @@ public class CtbRecipeRefresh {
         recipe(client, id, sink);
       } catch (ConnectorFetchException e) {
         failures.add("recipe:" + id + ":" + e.failureType());
+        retainedRawIds.addAll(e.retainedRawIds());
       }
       if (sections != null)
         for (String section : SECTIONS)
-          optional(client, id, section, () -> client.getRecipeSection(id, section), sink, failures);
+          optional(
+              client,
+              id,
+              section,
+              () -> client.getRecipeSection(id, section),
+              sink,
+              failures,
+              retainedRawIds);
     }
     if (!failures.isEmpty())
       throw new ConnectorFetchException(
-          "CONNECTOR_FETCH_FAILED", "Recipe refresh incomplete: " + String.join(", ", failures));
+          "CONNECTOR_FETCH_FAILED",
+          "Recipe refresh incomplete: " + String.join(", ", failures),
+          null,
+          retainedRawIds.stream().distinct().toList());
   }
 
   private void recipe(CtbClient client, int id, IngestionSink sink) {
@@ -113,7 +133,8 @@ public class CtbRecipeRefresh {
           h,
           "/RecipeBook/GetRecipeByRecipeId",
           "Complete composition rejected: " + e.getMessage());
-      throw e;
+      throw new ConnectorFetchException(
+          e.failureType(), "Recipe composition rejected", e, List.of(h.id(), s.id(), u.id()));
     }
     ingest.record(definition, h.id(), s.id(), u.id());
     recordSection(id, "HEADER", h, "/RecipeBook/GetRecipeByRecipeId");
@@ -171,7 +192,8 @@ public class CtbRecipeRefresh {
       String section,
       Supplier<CtbClient.RecipeResponse> request,
       IngestionSink sink,
-      List<String> failures) {
+      List<String> failures,
+      List<UUID> retainedRawIds) {
     Captured page = null;
     try {
       page =
@@ -185,6 +207,8 @@ public class CtbRecipeRefresh {
     } catch (ConnectorFetchException e) {
       if (page != null) failure(id, section, page, sectionEndpoint(section), e.getMessage());
       failures.add("recipe:" + id + ":" + section + ":" + e.failureType());
+      retainedRawIds.addAll(e.retainedRawIds());
+      if (page != null) retainedRawIds.add(page.id());
     }
   }
 
@@ -204,7 +228,10 @@ public class CtbRecipeRefresh {
   private void checkStatus(Captured page) {
     if (page.status() < 200 || page.status() >= 300)
       throw new ConnectorFetchException(
-          "CONNECTOR_FETCH_FAILED", "Recipe request returned HTTP " + page.status());
+          "CONNECTOR_FETCH_FAILED",
+          "Recipe request returned HTTP " + page.status(),
+          null,
+          List.of(page.id()));
   }
 
   private Captured capture(

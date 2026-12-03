@@ -42,7 +42,7 @@ class DailySalesTriggerIntegrationTest {
   void clean() {
     jdbc.update("truncate table resolved_daily_sales");
     jdbc.update("truncate table reconciliation_exception");
-    jdbc.update("truncate table canonical_daily_sales");
+    jdbc.update("truncate table canonical_daily_sales cascade");
     jdbc.update("truncate table daily_sales_override");
     jdbc.update("truncate table resolution_rule");
   }

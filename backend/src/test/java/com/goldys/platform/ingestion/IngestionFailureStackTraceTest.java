@@ -26,13 +26,48 @@ class IngestionFailureStackTraceTest {
   }
 
   @Test
-  void recordsTheFullStackTrace() {
+  void recordsFramesWithoutMessagesOrCauses() {
     UUID runId = runs.start("CTB", "ctb-revenue", null, Instant.now());
-    String trace = "java.lang.RuntimeException: boom\n\tat com.example.Foo.bar(Foo.java:1)\n";
-    runs.recordFailure(runId, "UNEXPECTED", "RuntimeException", trace, Instant.now());
+    var failure =
+        new RuntimeException("arbitrary-private-payload", new RuntimeException("token=SECRET"));
+    runs.recordException(runId, "UNEXPECTED", failure, Instant.now());
 
     IngestionFailure saved = failures.findByIngestionRunIdOrderByOccurredAtAsc(runId).get(0);
 
-    assertThat(saved.stackTrace()).isEqualTo(trace);
+    assertThat(saved.stackTrace())
+        .contains("IngestionFailureStackTraceTest")
+        .doesNotContain("arbitrary-private-payload", "SECRET", "Caused by:");
+  }
+
+  @Test
+  void preservesTypedEvidenceWithoutReadingExceptionMessages() {
+    UUID runId = runs.start("CTB", "ctb-revenue", null, Instant.now());
+    UUID rawId = UUID.randomUUID();
+    var failure =
+        new com.goldys.platform.ingestion.port.ConnectorFetchException(
+            "CONNECTOR_SCHEMA_MISMATCH",
+            "PRIVATE_SOURCE_MARKER token=SECRET",
+            null,
+            java.util.List.of(rawId));
+    runs.recordException(runId, failure.failureType(), failure, Instant.now());
+    var saved = failures.findByIngestionRunIdOrderByOccurredAtAsc(runId).getFirst();
+    assertThat(saved.detail())
+        .contains(rawId.toString(), "inspect authorized retained evidence")
+        .doesNotContain("PRIVATE_SOURCE_MARKER", "SECRET");
+  }
+
+  @Test
+  void directStringCaptureCannotPersistFreeTextOrSerializedExceptions() {
+    UUID runId = runs.start("CTB", "ctb-revenue", null, Instant.now());
+    runs.recordFailure(
+        runId,
+        "AUTH_FAILED",
+        "arbitrary private payload",
+        "RuntimeException: token=SECRET\nCaused by: private payload",
+        Instant.now());
+    var saved = failures.findByIngestionRunIdOrderByOccurredAtAsc(runId).getFirst();
+    assertThat(saved.detail()).isEqualTo(IngestionDiagnostics.detail("AUTH_FAILED"));
+    assertThat(saved.stackTrace()).isNull();
+    runs.complete(runId, null, Instant.now());
   }
 }

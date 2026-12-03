@@ -48,7 +48,29 @@ class IngestionRunService {
     IngestionRun run = require(ingestionRunId);
     failures.save(
         IngestionFailure.record(
-            ingestionRunId, run.sourceSystem(), failureType, detail, stackTrace, occurredAt));
+            ingestionRunId,
+            run.sourceSystem(),
+            IngestionDiagnostics.type(failureType),
+            IngestionDiagnostics.detail(failureType),
+            null,
+            occurredAt));
+  }
+
+  @Transactional
+  void recordException(UUID runId, String type, Throwable failure, Instant at) {
+    IngestionRun run = require(runId);
+    failures.save(
+        IngestionFailure.record(
+            runId,
+            run.sourceSystem(),
+            IngestionDiagnostics.type(type),
+            IngestionDiagnostics.detail(type)
+                + (failure instanceof ConnectorFetchException fetch
+                        && !fetch.retainedRawIds().isEmpty()
+                    ? "; retained raw records " + fetch.retainedRawIds()
+                    : ""),
+            IngestionDiagnostics.frames(failure),
+            at));
   }
 
   private void recordProcessingFailure(

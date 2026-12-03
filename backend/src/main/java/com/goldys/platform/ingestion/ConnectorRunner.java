@@ -5,8 +5,6 @@ import com.goldys.platform.ingestion.port.IngestionSink;
 import com.goldys.platform.ingestion.port.SourceConnector;
 import com.goldys.platform.metrics.OperationalMetrics;
 import io.micrometer.core.instrument.Timer;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.time.Clock;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -75,16 +73,18 @@ class ConnectorRunner {
       connector.fetch(watermark, sink);
     } catch (ConnectorFetchException e) {
       metrics.connectorFailure(connector.sourceSystem());
-      runs.recordFailure(runId, e.failureType(), e.getMessage(), stackTraceOf(e), CLOCK.instant());
+      runs.recordException(runId, e.failureType(), e, CLOCK.instant());
       IngestionFailureReporter.reportClassified(
           runId, connector.sourceSystem(), e.failureType(), e.getMessage(), e);
     } catch (RunAlreadyCompletedException e) {
       log.warn("Run {} was closed while fetching from {}", runId, connector.sourceSystem());
     } catch (RuntimeException e) {
-      log.warn("Connector {} failed unexpectedly", connector.sourceSystem(), e);
+      log.warn(
+          "Connector failure run={} source={} type=UNEXPECTED",
+          runId,
+          IngestionDiagnostics.source(connector.sourceSystem()));
       metrics.connectorFailure(connector.sourceSystem());
-      runs.recordFailure(
-          runId, "UNEXPECTED", e.getClass().getName(), stackTraceOf(e), CLOCK.instant());
+      runs.recordException(runId, "UNEXPECTED", e, CLOCK.instant());
       IngestionFailureReporter.reportUnexpected(runId, connector.sourceSystem(), e);
     } finally {
       metrics.stopConnector(sample, connector.sourceSystem());
@@ -95,14 +95,11 @@ class ConnectorRunner {
       try {
         onComplete.accept(status);
       } catch (RuntimeException e) {
-        log.warn("Run-completion callback failed for {}", connector.sourceSystem(), e);
+        log.warn(
+            "Run-completion callback failed run={} source={}",
+            runId,
+            IngestionDiagnostics.source(connector.sourceSystem()));
       }
     }
-  }
-
-  private static String stackTraceOf(Throwable t) {
-    StringWriter sw = new StringWriter();
-    t.printStackTrace(new PrintWriter(sw));
-    return sw.toString();
   }
 }

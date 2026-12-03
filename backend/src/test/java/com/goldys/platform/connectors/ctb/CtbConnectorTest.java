@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeast;
@@ -34,6 +35,38 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 class CtbConnectorTest {
+  @Test
+  void datasetFailureLogsNeverIncludeParserPayloadOrNestedExceptionMessages() {
+    var client = emptyClient();
+    when(client.searchRevenues(anyInt(), anyInt()))
+        .thenThrow(
+            new ConnectorFetchException(
+                "CONNECTOR_SCHEMA_MISMATCH",
+                "PRIVATE_MARKER arbitrary text",
+                new IllegalArgumentException("token=PRIVATE_MARKER")));
+    var logger =
+        (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(CtbConnector.class);
+    var logs =
+        new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+    logs.start();
+    logger.addAppender(logs);
+    try {
+      assertThatThrownBy(
+              () ->
+                  connector(client, emptyRevenueParser(), emptySaleItemParser())
+                      .fetch(null, payload -> UUID.randomUUID()))
+          .isInstanceOf(ConnectorFetchException.class);
+      assertThat(logs.list).isNotEmpty();
+      for (var event : logs.list) {
+        assertThat(event.getFormattedMessage()).doesNotContain("PRIVATE_MARKER", "arbitrary text");
+        assertThat(event.getThrowableProxy()).isNull();
+      }
+    } finally {
+      logger.detachAppender(logs);
+      logs.stop();
+    }
+  }
+
   @Test
   void capturesBothRealPagesAndRecoversCodedProductsDespiteFreeModifier() throws Exception {
     var client = emptyClient();
@@ -370,7 +403,6 @@ class CtbConnectorTest {
         VenueClock.system(ZoneId.of("Australia/Melbourne")),
         new CtbStocktakeRefresh(
             new CtbStocktakeParser(),
-            mock(com.goldys.platform.canonical.CanonicalStocktakeIngest.class),
             mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)));
   }
 
@@ -392,7 +424,6 @@ class CtbConnectorTest {
         VenueClock.system(ZoneId.of("Australia/Melbourne")),
         new CtbStocktakeRefresh(
             new CtbStocktakeParser(),
-            mock(com.goldys.platform.canonical.CanonicalStocktakeIngest.class),
             mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)));
   }
 
@@ -438,7 +469,7 @@ class CtbConnectorTest {
 
     @SuppressWarnings("unchecked")
     ArgumentCaptor<List<WastageInput>> captor = ArgumentCaptor.forClass((Class) List.class);
-    verify(ingest, times(3)).recordAll(captor.capture());
+    verify(ingest, times(3)).publishParent(anyInt(), captor.capture(), anyList());
     List<UUID> detailRawIds = new ArrayList<>();
     for (int i = 0; i < written.size(); i++) {
       if (written.get(i).fetcherIdentity().equals("ctb-wastage-detail")) {
@@ -487,7 +518,8 @@ class CtbConnectorTest {
     wastageConnector(client, ingest).fetch(null, payload -> UUID.randomUUID());
     verify(client).getWastageRecordDetail(9, 400, 200);
     verify(ingest)
-        .recordAll(
+        .publishParent(
+            anyInt(),
             org.mockito.ArgumentMatchers.argThat(
                 rows ->
                     rows.size() == 450
@@ -496,7 +528,8 @@ class CtbConnectorTest {
                                 row ->
                                     row.reason().equals("Spoilage")
                                         && row.cost() == null
-                                        && row.rawRecordId() != null)));
+                                        && row.rawRecordId() != null)),
+            anyList());
   }
 
   @org.junit.jupiter.params.ParameterizedTest
@@ -542,7 +575,7 @@ class CtbConnectorTest {
                         }))
         .isInstanceOf(ConnectorFetchException.class);
     assertThat(raw).filteredOn(p -> p.fetcherIdentity().equals("ctb-wastage-detail")).hasSize(2);
-    verify(ingest, never()).recordAll(any());
+    verify(ingest, never()).publishParent(anyInt(), any(), anyList());
   }
 
   @org.junit.jupiter.params.ParameterizedTest
@@ -602,7 +635,7 @@ class CtbConnectorTest {
         .isEqualTo("CONNECTOR_SCHEMA_MISMATCH");
 
     assertThat(refs).contains("wastage:2", "wastage:1");
-    verify(ingest, times(1)).recordAll(any());
+    verify(ingest, times(1)).publishParent(anyInt(), any(), anyList());
   }
 
   @Test
@@ -667,11 +700,12 @@ class CtbConnectorTest {
                           return raw;
                         }))
         .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_TRUNCATED")
+        .hasFieldOrPropertyWithValue("retainedRawIds", List.of(raw))
         .hasMessageContaining(raw.toString())
         .satisfies(
             failure ->
                 assertThat(failure.getCause()).hasMessageContaining(raw.toString()).hasNoCause());
-    verify(canonical, never()).record(any());
+    verify(canonical, never()).publishCtbRevenue(any());
     assertThat(captured).anyMatch(payload -> payload.fetcherIdentity().equals("ctb-stocks"));
     assertThat(
             captured.stream()
@@ -684,6 +718,20 @@ class CtbConnectorTest {
             mode.equals("cap") ? 250 : mode.equals("short") || mode.equals("changed") ? 2 : 1);
   }
 
+  @Test
+  void malformedRevenueRetainsTypedEvidenceWithoutPublishing() {
+    var client = emptyClient();
+    when(client.searchRevenues(anyInt(), anyInt()))
+        .thenReturn(new CtbClient.CtbPage("{PRIVATE_SOURCE_MARKER", 1));
+    var canonical = mock(CanonicalDailySalesIngest.class);
+    var raw = UUID.randomUUID();
+    assertThatThrownBy(() -> revenueConnector(client, canonical).fetch(null, payload -> raw))
+        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_SCHEMA_MISMATCH")
+        .hasFieldOrPropertyWithValue("retainedRawIds", List.of(raw))
+        .hasMessageNotContaining("PRIVATE_SOURCE_MARKER");
+    verify(canonical, never()).publishCtbRevenue(any());
+  }
+
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.ValueSource(ints = {0, 1, 201})
   void completeRevenuePopulationPublishesOnlyAfterAllPages(int total) {
@@ -693,19 +741,19 @@ class CtbConnectorTest {
         .thenAnswer(
             call -> {
               int start = call.getArgument(0);
-              verify(canonical, never()).record(any());
+              verify(canonical, never()).publishCtbRevenue(any());
               return revenuePage(start + 1, Math.min(200, total - start), total);
             });
     revenueConnector(client, canonical).fetch(null, payload -> UUID.randomUUID());
-    if (total == 0) {
-      verify(canonical, never()).record(any());
-    } else {
-      var result = ArgumentCaptor.forClass(com.goldys.platform.canonical.DailySalesInput.class);
-      verify(canonical).record(result.capture());
-      assertThat(result.getValue().totalSales()).isEqualByComparingTo(Integer.toString(total * 10));
-      assertThat(result.getValue().netTotal()).isEqualByComparingTo(Integer.toString(total * 9));
-      assertThat(result.getValue().gstTotal()).isEqualByComparingTo(Integer.toString(total));
-    }
+    var result = ArgumentCaptor.forClass(com.goldys.platform.canonical.CtbRevenueCapture.class);
+    verify(canonical).publishCtbRevenue(result.capture());
+    var rows = result.getValue().pages().stream().flatMap(p -> p.rows().stream()).toList();
+    assertThat(rows).hasSize(total);
+    assertThat(
+            rows.stream()
+                .map(com.goldys.platform.canonical.CtbRevenueCapture.Row::total)
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add))
+        .isEqualByComparingTo(Integer.toString(total * 10));
     verify(client, times(total > 200 ? 2 : 1)).searchRevenues(anyInt(), anyInt());
   }
 
@@ -720,7 +768,10 @@ class CtbConnectorTest {
             });
     var canonical = mock(CanonicalDailySalesIngest.class);
     revenueConnector(client, canonical).fetch("2026-08-25", payload -> UUID.randomUUID());
-    verify(canonical, never()).record(any());
+    var capture = ArgumentCaptor.forClass(com.goldys.platform.canonical.CtbRevenueCapture.class);
+    verify(canonical).publishCtbRevenue(capture.capture());
+    assertThat(capture.getValue().since()).isEqualTo(java.time.LocalDate.parse("2026-08-25"));
+    assertThat(capture.getValue().pages()).hasSize(2);
     verify(client, times(2)).searchRevenues(anyInt(), anyInt());
   }
 
@@ -762,7 +813,7 @@ class CtbConnectorTest {
                   .hasMessageContaining(revenueRaws.getLast().toString())
                   .hasNoCause();
             });
-    verify(canonical, never()).record(any());
+    verify(canonical, never()).publishCtbRevenue(any());
     assertThat(captured).anyMatch(payload -> payload.fetcherIdentity().equals("ctb-stocks"));
   }
 
@@ -803,7 +854,6 @@ class CtbConnectorTest {
         VenueClock.system(ZoneId.of("Australia/Melbourne")),
         new CtbStocktakeRefresh(
             new CtbStocktakeParser(),
-            mock(com.goldys.platform.canonical.CanonicalStocktakeIngest.class),
             mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)));
   }
 

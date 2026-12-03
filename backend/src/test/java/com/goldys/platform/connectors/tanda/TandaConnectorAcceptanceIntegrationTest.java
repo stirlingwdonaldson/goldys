@@ -162,6 +162,7 @@ class TandaConnectorAcceptanceIntegrationTest {
 
   @BeforeEach
   void seedLegacyState() {
+    jdbc.execute("truncate table ingestion_run, ingestion_failure, raw_record cascade");
     jdbc.execute(
         "truncate table tanda_labour_capture_member, tanda_labour_capture_page, tanda_labour_capture, canonical_labour_entry, resolved_labour_day, labour_override");
     jdbc.update("delete from user_account where email=?", EMAIL);
@@ -237,9 +238,20 @@ class TandaConnectorAcceptanceIntegrationTest {
     JsonNode status = tandaStatus(owner);
     assertThat(status.path("status").asText()).isEqualTo("partial");
     assertThat(status.path("failureCount").asInt()).isEqualTo(1);
-    assertThat(status.path("failure").path("type").asText()).isEqualTo("TANDA_PUBLICATION_HELD");
+    assertThat(status.path("failure").path("type").asText())
+        .isEqualTo("UNRESOLVED_INGESTION_FAILURE");
     assertThat(status.path("failure").path("message").asText())
-        .contains("Legacy facts have no source revision ordering", "published facts preserved");
+        .contains("retained unresolved run(s)", "Latest attempt status: PARTIAL", run.toString());
+    assertThat(
+            jdbc.queryForObject(
+                "select detail from ingestion_failure where ingestion_run_id=?", String.class, run))
+        .isEqualTo("Prior facts preserved; review retained capture before publication");
+    assertThat(
+            jdbc.queryForObject(
+                "select failure_type from ingestion_failure where ingestion_run_id=?",
+                String.class,
+                run))
+        .isEqualTo("TANDA_PUBLICATION_HELD");
   }
 
   @Test
@@ -266,11 +278,22 @@ class TandaConnectorAcceptanceIntegrationTest {
         .isZero();
     assertPreserved(canonical, resolved);
     JsonNode status = tandaStatus(owner);
-    assertThat(status.path("status").asText()).isEqualTo("failed");
+    assertThat(status.path("status").asText()).isEqualTo("partial");
     assertThat(status.path("failureCount").asInt()).isEqualTo(1);
-    assertThat(status.path("failure").path("type").asText()).isEqualTo("TANDA_TOKEN_REJECTED");
+    assertThat(status.path("failure").path("type").asText())
+        .isEqualTo("UNRESOLVED_INGESTION_FAILURE");
     assertThat(status.path("failure").path("message").asText())
-        .contains("HTTP 401", "Check token access");
+        .contains("retained unresolved run(s)", "Latest attempt status: FAILED", run.toString());
+    assertThat(
+            jdbc.queryForObject(
+                "select failure_type from ingestion_failure where ingestion_run_id=?",
+                String.class,
+                run))
+        .isEqualTo("TANDA_TOKEN_REJECTED");
+    assertThat(
+            jdbc.queryForObject(
+                "select detail from ingestion_failure where ingestion_run_id=?", String.class, run))
+        .contains("Source authentication failed", "check connector credentials/configuration");
   }
 
   private List<Map<String, Object>> canonicalSnapshot() {

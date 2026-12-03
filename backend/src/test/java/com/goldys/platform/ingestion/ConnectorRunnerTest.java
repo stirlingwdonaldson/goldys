@@ -124,10 +124,10 @@ class ConnectorRunnerTest {
           .satisfies(
               failure -> {
                 assertThat(failure.detail())
-                    .contains(retained.id().toString())
+                    .contains("retained evidence")
                     .doesNotContain("PRIVATE_SOURCE_MARKER");
                 assertThat(failure.stackTrace())
-                    .contains(retained.id().toString())
+                    .contains("CtbStocktakeParser")
                     .doesNotContain("PRIVATE_SOURCE_MARKER", "Caused by:");
               });
       for (var event : logs.list) {
@@ -207,20 +207,46 @@ class ConnectorRunnerTest {
     SourceConnector connector =
         fixture(
             sink -> {
-              throw new IllegalStateException("token=super-secret-value");
+              var failure =
+                  new IllegalStateException(
+                      "token=super-secret-value", new RuntimeException("nested-private-payload"));
+              failure.addSuppressed(new RuntimeException("suppressed-private-payload"));
+              throw failure;
             });
 
-    UUID runId = runner.run(connector, null);
+    var logger =
+        (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(ConnectorRunner.class);
+    var logs =
+        new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+    logs.start();
+    logger.addAppender(logs);
+    try {
+      UUID runId = runner.run(connector, null);
 
-    assertThat(awaitTerminal(runId)).isEqualTo(IngestionStatus.FAILED);
-    assertThat(failures.findByIngestionRunIdOrderByOccurredAtAsc(runId))
-        .singleElement()
-        .satisfies(
-            failure -> {
-              assertThat(failure.failureType()).isEqualTo("UNEXPECTED");
-              assertThat(failure.detail()).contains("IllegalStateException");
-              assertThat(failure.detail()).doesNotContain("super-secret-value");
-            });
+      assertThat(awaitTerminal(runId)).isEqualTo(IngestionStatus.FAILED);
+      assertThat(failures.findByIngestionRunIdOrderByOccurredAtAsc(runId))
+          .singleElement()
+          .satisfies(
+              failure -> {
+                assertThat(failure.failureType()).isEqualTo("UNEXPECTED");
+                assertThat(failure.detail()).contains("message-free stack frames");
+                assertThat(failure.stackTrace())
+                    .doesNotContain(
+                        "super-secret-value",
+                        "nested-private-payload",
+                        "suppressed-private-payload");
+                assertThat(failure.detail()).doesNotContain("super-secret-value");
+              });
+      for (var event : logs.list) {
+        assertThat(event.getFormattedMessage())
+            .doesNotContain(
+                "super-secret-value", "nested-private-payload", "suppressed-private-payload");
+        assertThat(event.getThrowableProxy()).isNull();
+      }
+    } finally {
+      logger.detachAppender(logs);
+      logs.stop();
+    }
   }
 
   @Test

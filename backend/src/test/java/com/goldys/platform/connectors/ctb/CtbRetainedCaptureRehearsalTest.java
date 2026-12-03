@@ -62,9 +62,10 @@ class CtbRetainedCaptureRehearsalTest {
       assertThat(page).isEqualTo(3);
       assertThat(occurrences).isEqualTo(expected);
       assertThat(unique).hasSize(expected);
-      new CtbStocktakeRefresh(parser, headers, counts).fetch(client, payload -> UUID.randomUUID());
+      new CtbStocktakeRefresh(parser, counts).fetch(client, payload -> UUID.randomUUID());
       verify(counts)
-          .recordAll(
+          .publishStocktake(
+              any(),
               argThat(
                   rows ->
                       rows.size() == expected
@@ -72,7 +73,8 @@ class CtbRetainedCaptureRehearsalTest {
                               .allMatch(
                                   row ->
                                       row.stocktakeId() == parent
-                                          && row.countedDate().equals(date))));
+                                          && row.countedDate().equals(date))),
+              anyList());
       System.out.println(
           "Retained stocktake "
               + parent

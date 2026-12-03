@@ -60,6 +60,61 @@ class ConnectorApplicationServiceTest {
           sftpPull);
 
   @Test
+  void matchingConnectorNamesFromDifferentSourcesBothRemainVisible() {
+    when(ingestion.connectorHealthRuns())
+        .thenReturn(
+            List.of(
+                new IngestionRunSummary(
+                    "CTB",
+                    "shared-connector",
+                    "PARTIAL",
+                    Instant.EPOCH,
+                    "1 failure(s) recorded",
+                    new FailureDetail(
+                        "UNRESOLVED_INGESTION_FAILURE", "Retained failure", Instant.EPOCH, null)),
+                new IngestionRunSummary(
+                    "LIGHTSPEED", "shared-connector", "SUCCESS", Instant.EPOCH, null, null)));
+    var shared =
+        service.connectors(OWNER).stream()
+            .filter(c -> c.connectorName().equals("shared-connector"))
+            .toList();
+    assertThat(shared)
+        .hasSize(2)
+        .anySatisfy(
+            c -> {
+              assertThat(c.source()).isEqualTo("CTB");
+              assertThat(c.status()).isEqualTo("partial");
+            })
+        .anySatisfy(
+            c -> {
+              assertThat(c.source()).isEqualTo("LIGHTSPEED");
+              assertThat(c.status()).isEqualTo("success");
+            });
+  }
+
+  @Test
+  void retainedFailureEvidenceUsesExistingConnectorReadPermission() {
+    var page = new com.goldys.platform.ingestion.RetainedFailureEvidence.Page(List.of(), false);
+    when(ingestion.retainedFailureEvidence("CTB", "ctb-revenue", 0)).thenReturn(page);
+    assertThat(service.retainedFailureEvidence(OWNER, "CTB", "ctb-revenue", 0)).isSameAs(page);
+    verify(permissions)
+        .require(
+            OWNER,
+            new com.goldys.platform.auth.ResourceKey("connectors"),
+            com.goldys.platform.auth.PermissionAction.READ);
+  }
+
+  @Test
+  void deniedFailureEvidenceNeverReachesTheLedger() {
+    doThrow(AccessDeniedException.forResource("connectors"))
+        .when(permissions)
+        .require(any(), any(), any());
+    assertThatThrownBy(() -> service.retainedFailureEvidence(OWNER, null, null, 0))
+        .isInstanceOf(AccessDeniedException.class);
+    org.mockito.Mockito.verifyNoInteractions(ingestion);
+  }
+
+  @Test
   void successfulRevenueRunCannotHideHeldInvoiceDelivery() {
     when(ingestion.connectorHealthRuns())
         .thenReturn(

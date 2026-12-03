@@ -143,7 +143,9 @@ public class OpenTableApiConnector implements SourceConnector {
                 + "+ reservations for one day ("
                 + start
                 + "); raw record "
-                + rawId);
+                + rawId,
+            null,
+            java.util.List.of(rawId));
       }
 
       LocalDate mid = start.plusDays(ChronoUnit.DAYS.between(start, end) / 2);
@@ -195,13 +197,17 @@ public class OpenTableApiConnector implements SourceConnector {
       if (data == null || !data.isArray() || total < 0) {
         throw new ConnectorFetchException(
             "CONNECTOR_SCHEMA_MISMATCH",
-            "OpenTable reviews response is missing data or totalCount; raw record " + rawId);
+            "OpenTable reviews response is missing data or totalCount; raw record " + rawId,
+            null,
+            java.util.List.of(rawId));
       }
       if (data.isEmpty()) {
         if (fetched < total)
           throw new ConnectorFetchException(
               "CONNECTOR_INCOMPLETE",
-              "OpenTable reviews ended before advertised totalCount; raw record " + rawId);
+              "OpenTable reviews ended before advertised totalCount; raw record " + rawId,
+              null,
+              java.util.List.of(rawId));
         return;
       }
       for (ReviewInput review : parse(rawId, () -> reviewParser.parse(body, rawId))) {
@@ -217,7 +223,9 @@ public class OpenTableApiConnector implements SourceConnector {
     }
     throw new ConnectorFetchException(
         "CONNECTOR_SCHEMA_MISMATCH",
-        "OpenTable reviews exceeded " + MAX_REVIEW_PAGES + " pages; last raw record " + lastRawId);
+        "OpenTable reviews exceeded " + MAX_REVIEW_PAGES + " pages; last raw record " + lastRawId,
+        null,
+        java.util.List.of(lastRawId));
   }
 
   private String reviewsBody(LocalDate from, LocalDate to, int page) {
@@ -260,7 +268,9 @@ public class OpenTableApiConnector implements SourceConnector {
       if (items == null || !items.isArray()) {
         throw new ConnectorFetchException(
             "CONNECTOR_SCHEMA_MISMATCH",
-            "OpenTable menu items response has no data.items; raw record " + rawId);
+            "OpenTable menu items response has no data.items; raw record " + rawId,
+            null,
+            java.util.List.of(rawId));
       }
       if (items.size() < MENU_PAGE_SIZE) {
         return;
@@ -268,7 +278,9 @@ public class OpenTableApiConnector implements SourceConnector {
     }
     throw new ConnectorFetchException(
         "CONNECTOR_SCHEMA_MISMATCH",
-        "OpenTable menu items exceeded " + MAX_MENU_PAGES + " pages; last raw record " + lastRawId);
+        "OpenTable menu items exceeded " + MAX_MENU_PAGES + " pages; last raw record " + lastRawId,
+        null,
+        java.util.List.of(lastRawId));
   }
 
   private void pullMenus(IngestionSink sink) {
@@ -305,7 +317,10 @@ public class OpenTableApiConnector implements SourceConnector {
     } catch (ConnectorFetchException e) {
 
       throw new ConnectorFetchException(
-          e.failureType(), "OpenTable payload validation failed; raw record " + rawId);
+          e.failureType(),
+          "OpenTable payload validation failed; raw record " + rawId,
+          null,
+          java.util.List.of(rawId));
     }
   }
 
@@ -352,6 +367,10 @@ public class OpenTableApiConnector implements SourceConnector {
                 .append(e.failureType())
                 .append(": ")
                 .append(e.getMessage()));
-    return new ConnectorFetchException(firstType, detail.toString());
+    return new ConnectorFetchException(
+        firstType,
+        detail.toString(),
+        null,
+        failures.values().stream().flatMap(f -> f.retainedRawIds().stream()).distinct().toList());
   }
 }

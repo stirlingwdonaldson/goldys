@@ -1,0 +1,42 @@
+# Inventory parent publication and replay limits
+
+CTB stocktake detail is captured and validated in full before its header or counts
+are published. One transaction publishes the header, its present native members and
+parent receipt. Wastage uses the same bounded parent receipt and atomic present-line
+publication. Raw bytes are retained before interpretation and survive publication failure.
+
+A missing prior current member or changed observation date holds the whole parent.
+This includes partial omissions and empty captures after known members. No omission
+retires a fact or creates zero. A first empty capture records delivery evidence and
+creates no count/waste facts. Native signed stock line IDs, including recipe IDs,
+remain unchanged; wastage retains its existing positive line identity contract.
+
+Parent receipts link every detail page and the stocktake header raw record. Retained
+run start and page fetch times establish a local capture interval only. Older or
+overlapping accepted intervals are held; existing inventory receipts newer than an
+incoming start also hold it, conservatively including historical equal-value receipts.
+These checks do not establish upstream revision ordering, source completeness,
+physical stock completion, replacement/deletion semantics or accounting correctness.
+
+`inventory_parent_capture` retains the published or held outcome. Failed writes roll
+back header and members together; the same complete manifest can retry a transient
+publication failure after ordering and membership checks. Repeating a published
+manifest does not manufacture versions or overwrite a later correction. Other hold
+reasons require evidence review. The source run/failure remains visible through
+connector health and retained failure history; a later unrelated success is not closure.
+
+The opt-in `app.stock-wastage-canonicalize=true` individual-page replay is now withheld
+before scanning or writing. Enabling it fails explicitly with
+`INVENTORY_REPLAY_WITHHELD`; keep it disabled for ordinary application startup.
+Historical recovery must first reconstruct reviewed complete parent/page groups with
+their original header and dates. No historical repair or source withdrawal is authorized
+by the live publication path. Stocktake 41's independent header/detail discrepancy
+and previously retained obsolete membership still require source controls and a
+separately reviewed recovery. Stock observations are not continuous balances or actual COGS.
+
+Canonical inventory numeric equality uses the existing PostgreSQL `numeric(14,4)`
+storage equivalence, including its half-away-from-zero ties. This prevents distinct
+recaptures of the same high-precision source values from manufacturing versions after
+DB storage rounds them. Parser inputs, raw bytes and parent manifest precision are
+unchanged; a change at the stored fourth decimal still produces a new version. This
+is not an accounting materiality threshold or a source rounding/aggregation policy.

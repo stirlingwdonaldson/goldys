@@ -80,7 +80,7 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     try {
       attempt.run();
     } catch (ConnectorFetchException e) {
-      log.warn("CTB detail backfill {} failed: {}: {}", key, e.failureType(), e.getMessage());
+      log.warn("CTB detail backfill {} failed; inspect the ingestion run diagnostics", key);
       failures.put(key, e);
     }
   }
@@ -90,13 +90,13 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     try {
       return ids.get();
     } catch (ConnectorFetchException e) {
-      log.warn("CTB detail backfill {} failed: {}: {}", key, e.failureType(), e.getMessage());
+      log.warn("CTB detail backfill {} failed; inspect the ingestion run diagnostics", key);
       failures.put(key, e);
       return List.of();
     }
   }
 
-  private static ConnectorFetchException aggregate(Map<String, ConnectorFetchException> failures) {
+  static ConnectorFetchException aggregate(Map<String, ConnectorFetchException> failures) {
     if (failures.size() == 1) {
       return failures.values().iterator().next();
     }
@@ -111,7 +111,11 @@ public class CtbDetailBackfillConnector implements SourceConnector {
           .append(": ")
           .append(entry.getValue().getMessage());
     }
-    return new ConnectorFetchException(firstType, detail.toString());
+    return new ConnectorFetchException(
+        firstType,
+        detail.toString(),
+        null,
+        failures.values().stream().flatMap(f -> f.retainedRawIds().stream()).distinct().toList());
   }
 
   private List<Integer> stocktakeIds(IngestionSink sink) {

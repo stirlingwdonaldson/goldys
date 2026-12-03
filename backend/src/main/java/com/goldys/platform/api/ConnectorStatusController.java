@@ -36,6 +36,15 @@ public class ConnectorStatusController {
     return connectors.connectors(currentUser.roleOf(user));
   }
 
+  @GetMapping("/connectors/failures")
+  com.goldys.platform.ingestion.RetainedFailureEvidence.Page failures(
+      @RequestParam(required = false) String source,
+      @RequestParam(required = false) String connector,
+      @RequestParam(defaultValue = "0") int page,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return connectors.retainedFailureEvidence(currentUser.roleOf(user), source, connector, page);
+  }
+
   @PostMapping("/connectors/{source}/run")
   ConnectorApplicationService.ConnectorStatus run(
       @PathVariable String source, @AuthenticationPrincipal AccountUserDetails user) {

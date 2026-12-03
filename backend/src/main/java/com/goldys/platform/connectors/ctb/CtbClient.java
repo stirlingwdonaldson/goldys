@@ -513,7 +513,7 @@ public class CtbClient {
         totalCount();
       } catch (ConnectorFetchException e) {
         throw new ConnectorFetchException(
-            e.failureType(), e.getMessage() + "; raw record " + rawId);
+            e.failureType(), "CTB response validation failed", null, java.util.List.of(rawId));
       }
       return rawId;
     }
