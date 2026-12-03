@@ -1,5 +1,7 @@
 # Pipeline integrity repair — 3 December 2026
 
+Publication follow-up: the owner subsequently authorized push, PR, merge and redeployment. PR #313 rebases this change onto `c3d2dcf4`; the [independent rebase review](rebase-review.md) verifies identical executable behavior across the original changed Java/TS/SQL files. Main’s comment ratchet passes without increasing its baseline. The local-only statements and hashes below describe the original completed implementation handoff, before that authorization. Rebased full checks and remote CI are required before merge; deployment evidence is recorded separately with the release.
+
 Local work on `codex/pipeline-integrity`, based on `1307122d`. Final read-only remote preflight observed main advance to `c3d2dcf4` (comment audit #312); this branch was not rebased or merged onto that later commit. Checks below apply to this task branch, not their combined result. No push, merge, deployment, production access or external source access. Implementation and independent review use GPT-6.1 Sol agents in isolated checkouts. Root integrates only reviewed revisions.
 
 ## Finding dispositions
