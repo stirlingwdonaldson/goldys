@@ -142,7 +142,6 @@ class IngestionRunService {
     return status;
   }
 
-  /** Acquisition-only SFTP poll; file processing retains its own raw-backed runs. */
   @Transactional
   IngestionStatus completePoll(UUID id, Instant at) {
     IngestionRun run = require(id);
@@ -158,11 +157,6 @@ class IngestionRunService {
     return status;
   }
 
-  /**
-   * Closes any run left {@code RUNNING} by a previous shutdown. The fetch now runs on a background
-   * thread, so a crash mid-fetch would otherwise leave a run that no one will ever complete; this
-   * marks each such run interrupted on the next boot. Returns how many runs were recovered.
-   */
   @Transactional
   int recoverDanglingRuns(Instant now) {
     var dangling = runs.findIdsByStatus(IngestionStatus.RUNNING);

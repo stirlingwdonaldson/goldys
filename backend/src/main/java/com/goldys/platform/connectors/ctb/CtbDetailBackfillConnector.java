@@ -227,7 +227,6 @@ public class CtbDetailBackfillConnector implements SourceConnector {
     }
   }
 
-  /** Small inter-request delay so the ~810-request one-off pass stays polite to CTB. */
   private static void politeDelay() {
     try {
       Thread.sleep(INTER_REQUEST_DELAY_MS);

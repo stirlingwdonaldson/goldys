@@ -57,7 +57,7 @@ public class CtbSftpPull {
         }
       }
     } catch (RuntimeException e) {
-      // list() itself failed (e.g. unreachable host); surface it without killing the task thread.
+
       recordPollFailure(pollId, "SFTP_LIST_FAILED");
     } finally {
       ingestion.completeSftpPoll(pollId);
@@ -116,8 +116,7 @@ public class CtbSftpPull {
       failureType = "SFTP_MARK_PROCESSED_FAILED";
       drop.markProcessed(file.path());
     } catch (RuntimeException e) {
-      // Keep pulling the rest; a single bad file must not stop the poll. If markProcessed failed
-      // after a successful ingest, the file stays and is re-processed next tick (idempotent).
+
       recordPollFailure(pollId, failureType);
     }
   }

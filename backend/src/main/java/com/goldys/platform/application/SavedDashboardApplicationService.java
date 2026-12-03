@@ -207,8 +207,7 @@ public class SavedDashboardApplicationService {
     for (ShareSnapshot s : snapshot.shares()) {
       shares.save(SavedDashboardShare.create(id, s.department(), s.seniority()));
     }
-    // Historical documents remain restorable, including unsupported comparison configurations.
-    // Rendering explains those configurations instead of silently returning current-only figures.
+
     return applyUpdate(requireEditable(role, email, id), email, input, true);
   }
 

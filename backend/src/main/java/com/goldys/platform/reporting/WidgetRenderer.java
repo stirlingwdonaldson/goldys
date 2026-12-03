@@ -41,7 +41,6 @@ public class WidgetRenderer {
     return composite(widgetId, renderType, results);
   }
 
-  /** Roles come from the comparison tool's explicit current/reference query pair only. */
   public WidgetSpec renderPeriodComparison(String id, String type, List<MetricResult> results) {
     if (results.size() != 2) throw new IllegalArgumentException("comparison requires two results");
     WidgetSpec widget = render(id, type, results);

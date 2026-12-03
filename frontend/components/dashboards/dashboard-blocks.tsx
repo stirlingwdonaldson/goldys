@@ -42,7 +42,7 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, patch, move
         const text = isTextBlock(w);
         return <li key={w.id} style={{"--block-span": text ? 12 : w.layout.w} as React.CSSProperties} className="group relative min-w-0 md:[grid-column:span_var(--block-span)]">
           {editing ? <div className="mb-1 flex items-center gap-1 text-muted-foreground">
-            {/* Opening the configure Sheet must not compete with a menu's modal focus trap. */}
+            {                                                                                  }
             <DropdownMenu modal={false}><DropdownMenuTrigger asChild><Button size="icon" variant="ghost" className="h-8 w-8" data-block-actions aria-label={`Block ${index + 1} actions`}><GripVertical className="size-4" /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="start">
                 {!text ? <DropdownMenuItem onSelect={() => configure(w.id)}><Settings2 className="mr-2 size-4" />Configure widget</DropdownMenuItem> : null}

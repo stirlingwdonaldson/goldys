@@ -68,7 +68,7 @@ class LightspeedSaleItemRecoveryIntegrationTest {
     assertThat(preview.inserted()).isZero();
     assertThat(count("canonical_sale_item")).isEqualTo(versionsBefore);
     assertThat(count("ingestion_stage")).isEqualTo(stagesBefore);
-    // An interruption after inspecting the historical A cannot regress current B.
+
     service.backfill(new RawLedgerQuery.RawPayload(old, ledger.payloadBytes(old)));
     assertThat(count("canonical_sale_item")).isEqualTo(versionsBefore);
     var result = runner(old, false, 2).recover();

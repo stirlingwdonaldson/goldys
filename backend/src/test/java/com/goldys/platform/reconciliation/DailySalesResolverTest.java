@@ -194,7 +194,7 @@ class DailySalesResolverTest {
 
   @Test
   void toleranceUsesFullRangeAndConfiguredThresholdWithoutChangingOtherConflictRules() {
-    // Comparing every row to the middle would incorrectly classify this 0.02 range as 0.01.
+
     var sources = List.of(st("A", "100.00"), st("B", "99.99"), st("C", "100.01"));
     assertThat(classify(sources)).isEqualTo("conflict");
     assertThat(classify(sources.reversed())).isEqualTo("conflict");
@@ -202,8 +202,7 @@ class DailySalesResolverTest {
         DailySalesResolver.resolve(
                 sources, Optional.empty(), Optional.of(priority(new BigDecimal("0.01"), "B")))
             .orElseThrow();
-    assertThat(strict.appliedTolerance())
-        .isNull(); // Existing explicit conflict rule, no tolerance claim.
+    assertThat(strict.appliedTolerance()).isNull();
     var relaxed =
         DailySalesResolver.resolve(
                 sources, Optional.empty(), Optional.of(priority(new BigDecimal("0.02"), "B")))

@@ -79,7 +79,7 @@ class CtbRawCaptureTest {
     logger.addAppender(logs);
     try {
       CtbClient client = new CtbClient("http://127.0.0.1:" + server.getAddress().getPort());
-      var page = client.getAllRecipes(); // Acquisition must not discard invalid bytes.
+      var page = client.getAllRecipes();
       var captured = new ArrayList<FetchedPayload>();
       UUID rawId = UUID.randomUUID();
       assertThatThrownBy(

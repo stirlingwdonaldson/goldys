@@ -51,8 +51,7 @@ class CompareMetricPeriodAggregationTest {
                 Comparison.PREVIOUS_WEEK,
                 grain),
             new UserRole(new DepartmentCode("ALL"), new SeniorityCode("OWNER")));
-    // Current: (100 + 900)/(10 + 90) = 10. Reference: (100 + 100)/(1 + 99) = 2.
-    // Summing daily ratios instead would compare 20 with 101.0101.
+
     assertThat(result.notices()).contains("vs PREVIOUS_WEEK: 400.0%");
     assertThat(result.provenance()).hasSize(4);
   }

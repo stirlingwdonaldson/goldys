@@ -1,4 +1,4 @@
--- Stage observations are evidence. Retry outcomes append new rows rather than replacing history.
+
 CREATE FUNCTION reject_ingestion_stage_mutation() RETURNS trigger AS $$
 BEGIN
     RAISE EXCEPTION 'ingestion_stage is append-only';

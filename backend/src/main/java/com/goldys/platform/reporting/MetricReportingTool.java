@@ -44,7 +44,6 @@ public abstract class MetricReportingTool implements ReportingTool {
     return renderer.render(id, renderType(results), results);
   }
 
-  /** Summary reads retain notices and provenance but need not become chart series. */
   protected List<MetricResult> presentationResults(List<MetricResult> results) {
     return results;
   }

@@ -96,7 +96,7 @@ class TrustServiceIntegrationTest {
             BigDecimal.class,
             date);
     assertThat(trust.provenanceFor(METRIC, date).resolvedValue()).isEqualByComparingTo(projected);
-    // Simulate projection lag without changing immutable source observations.
+
     jdbc.update("update resolved_daily_sales set total_sales=99.00 where trading_date=?", date);
     var provenance = trust.provenanceFor(METRIC, date);
     assertThat(provenance.resolvedValue()).isEqualByComparingTo("99.00");

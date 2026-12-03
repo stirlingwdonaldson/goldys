@@ -24,19 +24,6 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Pulls reservations, reviews and menu items from GuestCenter's JSON endpoints through the browser
- * an owner signed in to (see {@code OpenTableSessionService}). Every response is handed to the sink
- * byte-for-byte before parsing; reservations and reviews are then canonicalized, while menu items
- * stay raw-only until their domain exists.
- *
- * <p>The watermark carries the sync mode: {@code FULL} pulls all history from {@code backfillFrom};
- * anything else is incremental (recent and upcoming reservations, last 120 days of reviews).
- *
- * <p>Every received response is retained before parsing, including byte-identical repeat
- * observations. Canonical ingest performs its own fact-level no-op detection; raw evidence is never
- * deduplicated by semantic content or request metadata.
- */
 public class OpenTableApiConnector implements SourceConnector {
   public static final String FULL = "FULL";
 
@@ -158,7 +145,7 @@ public class OpenTableApiConnector implements SourceConnector {
                 + "); raw record "
                 + rawId);
       }
-      // Retain the saturated response as evidence; only complete child windows publish facts.
+
       LocalDate mid = start.plusDays(ChronoUnit.DAYS.between(start, end) / 2);
       pullReservationWindow(start, mid, sink);
       pullReservationWindow(mid.plusDays(1), end, sink);
@@ -296,8 +283,6 @@ public class OpenTableApiConnector implements SourceConnector {
     parse(rawId, () -> readTree(body, "menus"));
   }
 
-  // ---- shared ---------------------------------------------------------------------------------
-
   private java.util.function.Function<BrowserResponse, UUID> rejected(
       IngestionSink sink, String fetcher, String ref) {
     return response -> {
@@ -318,7 +303,7 @@ public class OpenTableApiConnector implements SourceConnector {
     try {
       return parser.get();
     } catch (ConnectorFetchException e) {
-      // Parser messages can include source values. Keep operator diagnostics fixed and raw-linked.
+
       throw new ConnectorFetchException(
           e.failureType(), "OpenTable payload validation failed; raw record " + rawId);
     }

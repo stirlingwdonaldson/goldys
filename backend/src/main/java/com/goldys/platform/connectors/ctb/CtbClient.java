@@ -284,7 +284,6 @@ public class CtbClient {
         post("/MeasurementConversion/GetAllMeasurementConversions", ""));
   }
 
-  /** Retain the HTTP exchange without validation. Consumers persist it before accessing data. */
   private CtbPage page(String action, Response response) {
     return new CtbPage(action, response);
   }
@@ -313,7 +312,6 @@ public class CtbClient {
     return total;
   }
 
-  /** Safe response metadata only; source contents remain in the restricted raw ledger. */
   static String nonJsonDetail(String action, int status, String contentType, String body) {
     int length = body == null ? 0 : body.length();
     return "Non-JSON CTB response from "
@@ -434,8 +432,7 @@ public class CtbClient {
 
   private static JsonNode parse(String action, Response response) {
     try {
-      // CTB capture/parser contracts are UTF-8. Decode strictly so malformed sequences and
-      // auto-detected UTF-16/32 cannot be silently accepted then reinterpreted downstream.
+
       String decoded =
           StandardCharsets.UTF_8
               .newDecoder()
@@ -463,7 +460,6 @@ public class CtbClient {
     }
   }
 
-  /** Unvalidated HTTP data exchange. Persist before reading JSON or the advertised total. */
   public static final class CtbPage {
     private final String action;
     private final Response response;

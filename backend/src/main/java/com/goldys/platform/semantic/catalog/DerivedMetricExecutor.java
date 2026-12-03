@@ -102,12 +102,6 @@ public class DerivedMetricExecutor implements MetricExecutor {
     };
   }
 
-  /**
-   * Per-day value map for a base metric, obtained by querying its base executor at DAY grain. A day
-   * with no resolved value stays present with a {@code null} value so downstream {@link
-   * GrainAggregator} can flag it {@code UNRESOLVED} rather than silently zeroing the gap. Built
-   * with an explicit loop because {@code Collectors.toMap} rejects null values.
-   */
   private Map<LocalDate, BigDecimal> daySeries(
       MetricQuery query, MetricId operand, List<String> notices) {
     MetricQuery sub = new MetricQuery(operand, query.range(), TimeGrain.DAY, Set.of(), null);

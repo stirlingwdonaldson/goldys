@@ -43,7 +43,7 @@ final class DailySalesResolver {
       return Optional.of(result("single", s.sourceSystem(), s));
     }
     if ("tolerated".equals(status)) {
-      // A tolerance is not authority: only a configured priority may choose retained evidence.
+
       return rule.filter(r -> "priority".equals(r.strategy()))
           .flatMap(r -> RuleEvaluator.resolve(r, toMetrics(sources)))
           .flatMap(
@@ -99,7 +99,7 @@ final class DailySalesResolver {
 
   private static boolean withinRange(List<BigDecimal> values, BigDecimal tolerance) {
     long known = values.stream().filter(java.util.Objects::nonNull).count();
-    if (known == 0) return true; // All sources retain unknown; no zero is invented.
+    if (known == 0) return true;
     if (known != values.size()) return false;
     BigDecimal minimum = values.stream().min(BigDecimal::compareTo).orElseThrow();
     BigDecimal maximum = values.stream().max(BigDecimal::compareTo).orElseThrow();

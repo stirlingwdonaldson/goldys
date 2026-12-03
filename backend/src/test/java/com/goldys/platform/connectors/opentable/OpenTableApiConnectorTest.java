@@ -50,7 +50,6 @@ class OpenTableApiConnectorTest {
   private final CanonicalGuestIngest guestIngest = mock(CanonicalGuestIngest.class);
   private final List<FetchedPayload> stored = new ArrayList<>();
 
-  /** A minimal raw ledger: latest payload per (fetcherIdentity, sourceRecordRef). */
   private final Map<UUID, FetchedPayload> ledger = new java.util.LinkedHashMap<>();
 
   private final Map<UUID, String> qualifications = new java.util.LinkedHashMap<>();
@@ -155,7 +154,7 @@ class OpenTableApiConnectorTest {
 
   @Test
   void fullWindowIsRetainedAndSplitBeforeCanonicalization() {
-    // Any window longer than 3 days comes back at the page limit; shorter ones fit.
+
     browser.router =
         path -> {
           Matcher m = WINDOW.matcher(path);
@@ -228,7 +227,7 @@ class OpenTableApiConnectorTest {
     assertThat(qualifications)
         .isNotEmpty()
         .allSatisfy((id, type) -> assertThat(type).isEqualTo("CONNECTOR_TRUNCATED"));
-    // The other datasets still ran.
+
     assertThat(storedAs("opentable-menu-items")).hasSize(1);
   }
 
@@ -407,7 +406,7 @@ class OpenTableApiConnectorTest {
     assertThat(storedAs("opentable-reservations")).hasSize(windows * 2);
     assertThat(storedAs("opentable-menu-items")).hasSize(2);
     assertThat(storedAs("opentable-menus")).hasSize(2);
-    // Canonicalization still runs for every window (a no-op downstream when nothing changed).
+
     verify(canonical, times(windows * 2)).record(any());
   }
 

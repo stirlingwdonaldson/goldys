@@ -6,10 +6,6 @@ import io.micrometer.core.instrument.binder.MeterBinder;
 import java.util.function.Supplier;
 import org.springframework.stereotype.Component;
 
-/**
- * Observes deferred work independently of acquisition run status. Counts are local to this process
- * and cover only these four asynchronous date queues; zero does not certify freshness.
- */
 @Component
 public class ProjectionQueueMetrics implements MeterBinder {
   private final SaleItemProjectionListener sales;

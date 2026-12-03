@@ -70,8 +70,7 @@ public class OpenTableApiClient {
         throw rejectedFailure(
             "CONNECTOR_BROWSER_FAILED", "OpenTable browser sidecar unavailable", rejectedIds);
       }
-      // Preserve rejected HTTP exchanges too, including each received retry response. A status
-      // of zero has no HTTP response body and is only a transport failure.
+
       if (response.status() != 0 && (response.status() != 200 || !response.isJson())) {
         java.util.UUID rawId = rejected.apply(response);
         if (rawId != null) rejectedIds.add(rawId);
