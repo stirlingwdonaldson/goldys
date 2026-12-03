@@ -7,13 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Opens, annotates, and closes ingestion runs.
- *
- * <p>The terminal state is derived from recorded evidence — persisted payloads and recorded
- * failures — rather than guessed from an empty result, so "the connector broke" and "the source had
- * nothing new" stay distinguishable.
- */
 @Service
 class IngestionRunService {
   private final IngestionRunRepository runs;
@@ -32,12 +25,6 @@ class IngestionRunService {
     this.rawRecords = rawRecords;
   }
 
-  /**
-   * {@code REQUIRES_NEW} so the {@code RUNNING} row commits immediately, independent of any
-   * enclosing transaction (in particular {@link IngestionService#runConnector}'s advisory-lock
-   * transaction): a concurrent caller that later acquires the lock must be able to see this row and
-   * skip, and the asynchronous fetch must never run before its run row is committed.
-   */
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   UUID start(String sourceSystem, String connectorName, String inputWatermark, Instant startedAt) {
     return runs.save(IngestionRun.start(sourceSystem, connectorName, inputWatermark, startedAt))
@@ -51,12 +38,6 @@ class IngestionRunService {
     runs.save(run);
   }
 
-  /**
-   * Records a failure in its own transaction so it survives whatever happens to the rest of the
-   * run. {@code detail} is operator-facing text and must never contain payload contents,
-   * credentials, or tokens; {@code stackTrace} is exempt from that rule (see {@link
-   * IngestionFailure}).
-   */
   @Transactional
   void recordFailure(
       UUID ingestionRunId,
@@ -85,7 +66,6 @@ class IngestionRunService {
     runs.save(run);
   }
 
-  /** Failed stage evidence commits together even if the canonical transaction rolls back. */
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   void recordFailedStage(
       UUID rawId, IngestionStageKind stage, Instant at, boolean completePush, Throwable failure) {
@@ -93,8 +73,6 @@ class IngestionRunService {
         rawRecords
             .findById(rawId)
             .orElseThrow(() -> new IllegalArgumentException("Unknown raw record " + rawId));
-    // Acquire the run lock before child inserts can acquire FK key-share locks. Concurrent
-    // failed stages must not both insert first and then deadlock while upgrading the parent lock.
     require(record.ingestionRunId());
     stages.save(
         IngestionStage.create(
@@ -112,7 +90,6 @@ class IngestionRunService {
   private static String processingDetail(IngestionStageKind stage, Throwable failure) {
     String prefix = "Processing failed at " + stage.name();
     if (failure == null) return prefix;
-    // Older parsers interpolate source values in messages. Only fixed reason text is safe here.
     if (failure instanceof ConnectorFetchException classified) {
       return prefix
           + ": "
@@ -132,7 +109,6 @@ class IngestionRunService {
         + ": PROCESSING_EXCEPTION; review server diagnostics and retained evidence before retrying";
   }
 
-  /** A source qualification remains visible even when canonicalization succeeds. */
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   void recordQualification(UUID runId, String type, String detail, Instant at) {
     IngestionRun run = require(runId);
@@ -141,12 +117,9 @@ class IngestionRunService {
     runs.save(run);
   }
 
-  /** Closes the run and returns the terminal status it was given. */
   @Transactional
   IngestionStatus complete(UUID ingestionRunId, String outputWatermark, Instant completedAt) {
     IngestionRun run = require(ingestionRunId);
-    // Idempotent: startup recovery can close a run while its asynchronous fetch is still finishing
-    // on another instance. The second close must not throw or re-derive the terminal status.
     if (run.status() != IngestionStatus.RUNNING) {
       return run.status();
     }
@@ -169,14 +142,8 @@ class IngestionRunService {
     return status;
   }
 
-  /**
-   * Closes any run left {@code RUNNING} by a previous shutdown. The fetch now runs on a background
-   * thread, so a crash mid-fetch would otherwise leave a run that no one will ever complete; this
-   * marks each such run interrupted on the next boot. Returns how many runs were recovered.
-   */
   @Transactional
   int recoverDanglingRuns(Instant now) {
-    // Select IDs so locking/rechecking cannot reuse a stale managed RUNNING snapshot.
     var dangling = runs.findIdsByStatus(IngestionStatus.RUNNING);
     int recovered = 0;
     for (UUID id : dangling) {

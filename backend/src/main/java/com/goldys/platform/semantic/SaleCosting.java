@@ -4,10 +4,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * Current recipe observations, not historical actual COGS. Ratios identify the configured tax-basis
- * assumption.
- */
 public record SaleCosting(
     List<Line> lines,
     boolean complete,

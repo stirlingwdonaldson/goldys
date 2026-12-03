@@ -104,7 +104,6 @@ class ForecastingApplicationServiceTest {
         .require(role(), new ResourceKey("reservations.metrics"), PermissionAction.READ);
     verify(forecasts).submit("sales.gross", List.of("reservations.covers"), SEP_01, 7, EMAIL);
 
-    // A denied metric permission throws before the forecast is ever submitted.
     doThrow(AccessDeniedException.forResource("reservations.metrics"))
         .when(permissions)
         .require(role(), new ResourceKey("reservations.metrics"), PermissionAction.READ);
@@ -152,8 +151,6 @@ class ForecastingApplicationServiceTest {
 
     ForecastComparisonDto comparison = service().comparison(role(), run.id());
 
-    // Hand-computed: 10-10 (pred 100, actual 200) and 10-11 (pred 110, actual 100).
-    // MAE = (100 + 10) / 2 = 55; MAPE = (0.5 + 0.1) / 2 = 0.3.
     assertThat(comparison.runId()).isEqualTo(run.id());
     assertThat(comparison.mae()).isCloseTo(55.0, offset(1e-9));
     assertThat(comparison.mape()).isCloseTo(0.3, offset(1e-9));
@@ -163,7 +160,6 @@ class ForecastingApplicationServiceTest {
     assertThat(comparison.points().get(0).predictedMedian()).isEqualByComparingTo("100");
     assertThat(comparison.points().get(0).actual()).isEqualByComparingTo("200");
     assertThat(comparison.points().get(1).actual()).isEqualByComparingTo("100");
-    // Today and future dates carry no resolved value yet.
     assertThat(comparison.points().get(2).actual()).isNull();
     assertThat(comparison.points().get(3).actual()).isNull();
   }
@@ -179,7 +175,6 @@ class ForecastingApplicationServiceTest {
     assertThat(comparison.mae()).isNull();
     assertThat(comparison.points()).hasSize(2);
     assertThat(comparison.points()).allSatisfy(p -> assertThat(p.actual()).isNull());
-    // No actuals range is ever built for an all-future forecast.
     verify(queries, never()).query(any());
   }
 
@@ -249,7 +244,6 @@ class ForecastingApplicationServiceTest {
 
   @Test
   void getMapsNullDiagnosticsToNull() {
-    // succeededRun() marks the run with the 3-arg markSucceeded, which leaves diagnostics null.
     ForecastRun run = succeededRun();
     when(runs.findById(run.id())).thenReturn(Optional.of(run));
 

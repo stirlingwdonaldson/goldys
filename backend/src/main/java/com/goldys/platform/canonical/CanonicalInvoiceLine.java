@@ -9,16 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of an invoice line-item fact. Fact fields are immutable; a correction closes this row
- * and inserts a successor sharing the same logical identity.
- *
- * <p>{@code invoiceDate} is denormalized onto the line so invoice purchases can be bucketed by date
- * from lines alone (a line ingested before its invoice metadata still carries its date). {@code
- * invoiceNumber} links the line to its {@link CanonicalInvoice} for audit/matching. The {@code
- * stockCode} / {@code uom} / {@code unitQuantity} / {@code packSize} / {@code wetAmount} fields are
- * PDF enrichment (nullable; CSV stays authoritative for quantity/unitCost/lineTotal).
- */
 @Entity
 @Table(name = "canonical_invoice_line")
 class CanonicalInvoiceLine extends BitemporalEntity {
@@ -61,29 +51,18 @@ class CanonicalInvoiceLine extends BitemporalEntity {
   @Column(name = "wet_amount", updatable = false, precision = 14, scale = 4)
   private BigDecimal wetAmount;
 
-  /**
-   * The line's tax-inclusive total, parsed from the PDF (nullable — the CSV does not supply it).
-   */
   @Column(name = "line_total_inc_tax", updatable = false, precision = 14, scale = 4)
   private BigDecimal lineTotalIncTax;
 
-  /** The line's GST amount, parsed from the PDF (nullable). */
   @Column(name = "line_gst_amount", updatable = false, precision = 14, scale = 4)
   private BigDecimal lineGstAmount;
 
-  /**
-   * The tax percentage applied to the line ({@code 10.0} = 10%), parsed from the PDF (nullable).
-   */
   @Column(name = "line_tax_rate", updatable = false, precision = 14, scale = 4)
   private BigDecimal lineTaxRate;
 
-  /** Whether the line is priced GST-inclusive, parsed from the PDF (null = not stated). */
   @Column(name = "inc_gst", updatable = false)
   private Boolean incGst;
 
-  /**
-   * {@code "CSV"} for export-sourced lines, {@code "PDF"} for PDF-derived; null = legacy CSV row.
-   */
   @Column(name = "origin", updatable = false, length = 16)
   private String origin;
 
@@ -187,14 +166,6 @@ class CanonicalInvoiceLine extends BitemporalEntity {
         origin);
   }
 
-  /**
-   * A successor version of this line identical in every fact but with the parent invoice reference
-   * resolved to {@code invoiceLogicalId}. Used by the one-off legacy re-key backfill: the original
-   * row (which predates the parent-reference column) is closed and this row becomes current. Fact
-   * and identity fields are copied verbatim, so COGS and provenance are unchanged — only the
-   * structural parentage is added. Known valid time is retained; {@code recordedAt} takes {@code
-   * at}.
-   */
   CanonicalInvoiceLine reparented(UUID invoiceLogicalId, Instant at) {
     return new CanonicalInvoiceLine(
         logicalEntityId(),
@@ -223,7 +194,6 @@ class CanonicalInvoiceLine extends BitemporalEntity {
         origin);
   }
 
-  /** Only source CSV fields participate; retain independent PDF enrichment on a key transition. */
   boolean sameCsvContent(InvoiceLineInput input) {
     return Objects.equals(productNameKey, input.productNameKey())
         && Objects.equals(stockCode, input.stockCode())
@@ -232,7 +202,6 @@ class CanonicalInvoiceLine extends BitemporalEntity {
         && sameAmount(lineTotal, input.lineTotal());
   }
 
-  /** A revised CSV occurrence keeps its identity; old PDF monetary evidence cannot price it. */
   CanonicalInvoiceLine rekeyed(InvoiceLineInput input, Instant at) {
     return new CanonicalInvoiceLine(
         logicalEntityId(),

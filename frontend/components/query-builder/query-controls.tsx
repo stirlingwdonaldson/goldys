@@ -45,7 +45,6 @@ const OPS: Record<QueryFilterOp, string> = {
   IS_NULL: "Is empty",
 };
 
-/** Repeated query controls share a visible label and associated help text. */
 export function QuerySelect({
   label,
   description,
@@ -176,7 +175,6 @@ export function FieldSelector({
   );
 }
 
-/** Preserve saved OR/NOT trees rather than silently flattening their meaning. */
 export function simplePredicates(
   filter: QueryFilterNode | null | undefined,
 ): QueryPredicate[] | null {

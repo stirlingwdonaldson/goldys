@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a non-financial candidate control manifest from captured aggregates only."""
+
 import hashlib
 import json
 from datetime import date

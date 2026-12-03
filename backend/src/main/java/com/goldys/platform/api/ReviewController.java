@@ -20,10 +20,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Reviews analytics. Delivery-only — every call is authorized through the application service and
- * reads only the resolved projection.
- */
 @RestController
 @RequestMapping("/api/reviews")
 public class ReviewController {

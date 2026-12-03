@@ -5,9 +5,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Item evidence and explicit mappings; quantities/costs are source observations, not verified loss.
- */
 public interface ClassifiedWastageQuery {
   record Line(
       String sourceSystem,

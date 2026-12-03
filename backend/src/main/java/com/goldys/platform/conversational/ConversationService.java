@@ -24,16 +24,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Orchestration-agnostic persistence + context manager for Ask Goldy's conversations. It is the
- * bridge between the controller and {@link ChatClientAssistantService}: it loads/creates a thread,
- * appends the user message, builds the model context (running summary + recent turns), persists the
- * assistant message and tool trace, and owns thread CRUD.
- *
- * <p>Server-authoritative: the only client input is the new user message; history is always rebuilt
- * from the store, never trusted from the client. Every method is scoped to the authenticated {@code
- * userId} and throws {@link AccessDeniedException} for another user's thread.
- */
 @Service
 public class ConversationService {
 
@@ -60,17 +50,6 @@ public class ConversationService {
     this.authorization = authorization;
   }
 
-  /**
-   * Loads the thread (or creates one when {@code threadId} is {@code null}), appends the user
-   * message, and returns the resolved thread id together with the model-ready message list: the
-   * running summary (if any) followed by the most recent turns ending in the new user message.
-   * Compacts older turns into {@link ConversationThread#summary()} when the thread exceeds {@link
-   * #KEEP_RECENT} turns or {@link #SUMMARIZE_THRESHOLD_TOKENS} tokens; messages are never deleted
-   * from the store.
-   *
-   * <p>The resolved {@code threadId} is returned so the caller can later persist the assistant
-   * message against the same (possibly newly-created) thread via {@link #complete}.
-   */
   @Transactional
   public PreparedTurn contextFor(UUID userId, UUID threadId, String message) {
     Objects.requireNonNull(userId, "userId");
@@ -89,11 +68,8 @@ public class ConversationService {
         requirePolicy(thread, policy);
         prior = messages.findByThreadIdOrderByCreatedAtAsc(threadId);
       } else if (threads.existsById(threadId)) {
-        // The id exists but belongs to another user: deny rather than hijack or leak it.
         throw AccessDeniedException.forResource("conversation.thread");
       } else {
-        // A client-minted id that does not exist yet: adopt it as the new thread's id so the
-        // client's first turn and subsequent turns resolve to the same thread.
         thread = createThread(userId, message, now, threadId, policy);
       }
     }
@@ -109,7 +85,6 @@ public class ConversationService {
     return new PreparedTurn(thread.id(), buildContext(thread, history));
   }
 
-  /** Persists the assistant message and its tool trace, bumping the thread's timestamps. */
   @Transactional
   public void complete(
       UUID userId, UUID threadId, String assistantText, List<AnswerPayload.TraceEntry> trace) {
@@ -134,7 +109,6 @@ public class ConversationService {
     threads.save(thread);
   }
 
-  /** Lists the user's threads, newest first, with a preview of the last message. */
   @Transactional
   public List<ThreadSummary> list(UUID userId) {
     String policy = authorization.require(userId, RESOURCE, PermissionAction.READ);
@@ -152,7 +126,6 @@ public class ConversationService {
         .toList();
   }
 
-  /** Loads a thread with its full message history for the owning user. */
   @Transactional
   public ThreadView get(UUID userId, UUID threadId) {
     ConversationThread thread = requireThread(userId, threadId);
@@ -162,7 +135,6 @@ public class ConversationService {
         thread.id(), thread.title(), messages.findByThreadIdOrderByCreatedAtAsc(threadId));
   }
 
-  /** Renames a thread owned by the user. */
   @Transactional
   public void rename(UUID userId, UUID threadId, String title) {
     Objects.requireNonNull(title, "title");
@@ -172,7 +144,6 @@ public class ConversationService {
     threads.save(thread);
   }
 
-  /** Deletes a thread (and its messages, cascaded) owned by the user. */
   @Transactional
   public void delete(UUID userId, UUID threadId) {
     authorization.require(userId, RESOURCE, PermissionAction.WRITE);
@@ -180,10 +151,6 @@ public class ConversationService {
     threads.deleteById(threadId);
   }
 
-  /**
-   * Fence every legacy stream event as well as persistence; already delivered bytes cannot be
-   * recalled.
-   */
   @Transactional
   public void authorizeOutput(UUID userId, UUID threadId) {
     requirePolicy(
@@ -211,14 +178,10 @@ public class ConversationService {
     boolean overCount = history.size() > KEEP_RECENT;
     boolean overTokens = estimateTokens(history) > SUMMARIZE_THRESHOLD_TOKENS;
     if (overCount || (overTokens && history.size() > 1)) {
-      // Keep the most recent KEEP_RECENT turns, but always fold at least the oldest message.
       int keep = Math.min(KEEP_RECENT, history.size() - 1);
       int compactFrom = history.size() - keep;
       List<ConversationMessage> older = history.subList(0, compactFrom);
       String newSummary = summarize(summary, older);
-      // Only drop the folded turns from the returned context once a new summary actually captures
-      // them; otherwise send the full history so nothing is silently lost. Stored messages are
-      // never deleted either way.
       if (newSummary != null && !newSummary.isBlank()) {
         summary = newSummary;
         thread.setSummary(summary);
@@ -237,7 +200,6 @@ public class ConversationService {
     return result;
   }
 
-  /** Rough token estimate: ~4 characters per token. */
   private static int estimateTokens(List<ConversationMessage> history) {
     long chars = 0;
     for (ConversationMessage m : history) {
@@ -246,11 +208,6 @@ public class ConversationService {
     return (int) Math.ceil(chars / 4.0);
   }
 
-  /**
-   * Folds {@code older} into the prior summary via a temperature-0 call to the model. Returns the
-   * new summary, or {@code null} when none can be produced (model absent, or a blank result), so
-   * callers can avoid silently dropping the folded turns.
-   */
   private String summarize(String existingSummary, List<ConversationMessage> older) {
     ChatModel chatModel = model.getIfAvailable();
     if (chatModel == null) {
@@ -321,7 +278,6 @@ public class ConversationService {
     return cleaned.length() <= MAX_TITLE_LENGTH ? cleaned : cleaned.substring(0, MAX_TITLE_LENGTH);
   }
 
-  /** A compact row for the thread list. */
   public record ThreadSummary(
       UUID id, String title, Instant updatedAt, String lastPreview, String provider, String model) {
     public ThreadSummary(UUID id, String title, Instant updatedAt, String lastPreview) {
@@ -329,17 +285,12 @@ public class ConversationService {
     }
   }
 
-  /** A thread and its full message history, for the owning user. */
   public record ThreadView(UUID id, String title, List<ConversationMessage> messages) {
     public ThreadView {
       messages = messages == null ? List.of() : List.copyOf(messages);
     }
   }
 
-  /**
-   * The result of {@link #contextFor}: the resolved {@code threadId} (created when the caller
-   * passed {@code null}) plus the model-ready message list.
-   */
   public record PreparedTurn(UUID threadId, List<Message> messages) {
     public PreparedTurn {
       Objects.requireNonNull(threadId, "threadId");

@@ -13,10 +13,6 @@ import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only query facade for canonical payments, so modules outside this package never touch the
- * package-private entity or repository directly.
- */
 @Service
 public class CanonicalPaymentQuery {
   @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
@@ -29,21 +25,14 @@ public class CanonicalPaymentQuery {
     this.repository = repository;
   }
 
-  /** All current payments, mapped to views. */
   public List<PaymentView> currentPayments() {
     return repository.findAllCurrent().stream().map(this::toView).toList();
   }
 
-  /** Current payments whose trading date falls in {@code dates}. */
   public List<PaymentView> currentPaymentsForDates(Collection<LocalDate> dates) {
     return repository.findCurrentByTradingDateIn(dates).stream().map(this::toView).toList();
   }
 
-  /**
-   * Sum of current payment amounts per trading date over an inclusive range, with a representative
-   * raw-record id for provenance. Used to derive daily-sales totals for a window the Lightspeed
-   * daily report did not cover (e.g. Q1 2026).
-   */
   public List<PaymentDailyTotal> dailyTotals(LocalDate from, LocalDate to) {
     Map<LocalDate, MutableDailyTotal> byDate = new LinkedHashMap<>();
     for (CanonicalPayment p : repository.findCurrentByTradingDateBetween(from, to)) {
@@ -57,7 +46,6 @@ public class CanonicalPaymentQuery {
         .toList();
   }
 
-  /** A trading date's summed payment amount plus a representative raw record for provenance. */
   public record PaymentDailyTotal(
       LocalDate tradingDate, BigDecimal totalAmount, UUID rawRecordId) {}
 
@@ -76,10 +64,6 @@ public class CanonicalPaymentQuery {
     }
   }
 
-  /**
-   * Paged, filterable listing of current payment tenders over the inclusive date range. Null
-   * filters match anything; rows come back newest first.
-   */
   public DataPage<PaymentRow> page(
       String paymentType, String saleNumber, LocalDate from, LocalDate to, int page, int size) {
     int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);

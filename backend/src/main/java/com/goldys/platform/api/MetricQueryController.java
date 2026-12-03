@@ -16,16 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Generic catalogue-driven metric query over the semantic layer.
- *
- * <p>This is the flexible REST counterpart to the fixed reporting tools and the saved-dashboard
- * render path: it accepts the same bounded {@link MetricQuery} shape (metric + range + grain +
- * dimensions + comparison) and returns the raw {@link MetricResult}. The query is validated against
- * the catalogue by {@link MetricQueryService} (no freeform column/SQL/filter surface), and the
- * metric's own {@code requiredPermission} gates the read — the same per-metric authorization the
- * saved-dashboard render path applies.
- */
 @RestController
 @RequestMapping("/api/metrics")
 public class MetricQueryController {

@@ -5,7 +5,6 @@ import com.goldys.platform.semantic.catalog.Dimension;
 import com.goldys.platform.semantic.catalog.TimeRange;
 import java.util.Set;
 
-/** Dashboard-level reusable filters merged into each widget's query at render. */
 public record DashboardFilters(
     TimeRange dateRange, Comparison comparison, Set<Dimension> dimensions) {
   public DashboardFilters {

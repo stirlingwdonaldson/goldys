@@ -6,22 +6,12 @@ import java.util.regex.Pattern;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * Deterministic parser for the beverage-invoice layout (e.g. Sealane): the linearized QTY / CODE /
- * DESCRIPTION / UNIT PRICE table where the QTY cell is the coarse {@code "4 CTN / 48 EACH"} form.
- * Splits that cell into pack size (4), unit of measure (CTN) and per-pack unit quantity (48) — the
- * same mapping the CSV side applies (spec §6.1). Returns an empty invoice on any other layout so
- * the hybrid extractor falls through (spec §6).
- */
 @Component
 @Order(3)
 public class BeverageCaseInvoicePdfExtractor extends LinearizedColumnPdfExtractor {
 
   private static final Pattern HEADER = Pattern.compile("QTY\\s+CODE\\s+DESCRIPTION\\s+UNIT PRICE");
 
-  /**
-   * Matches "4 CTN / 48 EACH": group(1)=pack size, group(2)=outer unit, group(3)=per-pack count.
-   */
   private static final Pattern CASE_QUANTITY =
       Pattern.compile("(\\d+(?:\\.\\d+)?)\\s+(\\S+)\\s*/\\s*(\\d+(?:\\.\\d+)?)\\s+(\\S+)");
 

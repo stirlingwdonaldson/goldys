@@ -1,10 +1,6 @@
 # syntax=docker/dockerfile:1
-# A plain, headed Chromium for the OpenTable assisted sign-in. An owner signs in to GuestCenter
-# through a live view relayed by the backend; the backend then drives this browser over the
-# DevTools protocol. Deliberately no stealth patches or fingerprint spoofing: a human signs in.
-#
-# Reachable only on the internal `opentable-cdp` network (see docker-compose*.yml). DevTools is
-# full control of this browser and its OpenTable session, so never publish its port.
+
+
 FROM debian:bookworm-slim
 
 RUN apt-get update \

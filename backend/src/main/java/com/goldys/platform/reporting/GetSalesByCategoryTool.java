@@ -14,12 +14,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Resolved sales grouped by the pub's internal product category for Ask Goldy's. Reads {@link
- * ProductCategoryMetricsQuery} directly (category sales are a resolved projection, not a
- * time-series catalogue metric), so {@code toMetricQueries} is empty and the widget is not
- * re-runnable from a saved dashboard.
- */
 @Component
 public class GetSalesByCategoryTool implements ReportingTool {
   private final ProductCategoryMetricsQuery metrics;
@@ -71,7 +65,6 @@ public class GetSalesByCategoryTool implements ReportingTool {
             .map(
                 r -> {
                   Map<String, Object> row = new LinkedHashMap<>();
-                  // A flat category has no parent group; keep the column present with a null value.
                   row.put("group", r.group());
                   row.put("category", r.category());
                   row.put("quantity", r.quantity());

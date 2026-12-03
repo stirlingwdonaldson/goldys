@@ -3,10 +3,6 @@ package com.goldys.platform.canonical;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only query facade for canonical Lightspeed products, so modules outside this package never
- * touch the package-private entity or repository directly.
- */
 @Service
 public class CanonicalProductQuery {
   private final CanonicalProductRepository repository;
@@ -15,7 +11,6 @@ public class CanonicalProductQuery {
     this.repository = repository;
   }
 
-  /** All current products, mapped to views. */
   public List<ProductView> currentProducts() {
     return repository.findAllCurrent().stream().map(this::toView).toList();
   }

@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
-/** A live, authorized snapshot; the same response supplies the screen and CSV. */
 public record ActualObservationReport(
     String definitionId,
     String definitionVersion,

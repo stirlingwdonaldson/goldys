@@ -15,23 +15,15 @@ import java.util.Locale;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
-/**
- * Authorizes and translates the OpenTable assisted sign-in for the delivery layer. The live view is
- * a window into the venue's OpenTable account, so it has its own resource rather than riding on
- * {@code connectors}: READ to watch, WRITE to start, type into, or end it.
- */
 @Service
 public class OpenTableSessionApplicationService {
   private static final ResourceKey RESOURCE = new ResourceKey("connectors.opentable.session");
 
-  /** Session state as the frontend sees it. */
   public record SessionState(
       String state, String mode, String runStatus, String detail, Instant at) {}
 
-  /** A live-view frame as the frontend sees it. */
   public record Frame(String jpegBase64, int width, int height) {}
 
-  /** Receives session updates; implemented by the SSE stream. */
   public interface Listener {
     void onState(SessionState state);
 
@@ -40,12 +32,6 @@ public class OpenTableSessionApplicationService {
     void onClosed();
   }
 
-  /**
-   * One input event from the live view. {@code type} picks the variant: {@code mouse} uses {@code
-   * action}/{@code x}/{@code y}/{@code button}/{@code clickCount}; {@code wheel} uses {@code
-   * x}/{@code y}/{@code deltaX}/{@code deltaY}; {@code key} uses {@code action}/{@code key}/{@code
-   * modifiers}; {@code text} uses {@code text}.
-   */
   public record Input(
       String type,
       String action,
@@ -60,7 +46,7 @@ public class OpenTableSessionApplicationService {
       String text) {
     @Override
     public String toString() {
-      return "Input[" + type + "]"; // Never render typed text (it may be a password).
+      return "Input[" + type + "]";
     }
   }
 
@@ -73,7 +59,6 @@ public class OpenTableSessionApplicationService {
     this.permissions = permissions;
   }
 
-  /** False when the assisted connector is disabled ({@code opentable.api-enabled}). */
   public boolean isAvailable() {
     return sessions.getIfAvailable() != null;
   }
@@ -90,7 +75,6 @@ public class OpenTableSessionApplicationService {
     return toState(session().start(parsed));
   }
 
-  /** Returns false if the event was dropped because the session isn't waiting for sign-in. */
   public boolean input(UserRole role, Input input) {
     permissions.require(role, RESOURCE, PermissionAction.WRITE);
     return session().input(toEvent(input));
@@ -101,7 +85,6 @@ public class OpenTableSessionApplicationService {
     session().end(signOut);
   }
 
-  /** Subscribes {@code listener}; the returned handle detaches it. */
   public Runnable watch(UserRole role, Listener listener) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     OpenTableSessionService session = session();
@@ -138,9 +121,6 @@ public class OpenTableSessionApplicationService {
     return new SessionState(s.state().name(), s.mode().name(), s.runStatus(), s.detail(), s.at());
   }
 
-  /**
-   * Throws IllegalArgumentException (HTTP 400) for anything malformed or outside the allow-list.
-   */
   static InputEvent toEvent(Input in) {
     if (in == null || in.type() == null) {
       throw new IllegalArgumentException("Input type is required");

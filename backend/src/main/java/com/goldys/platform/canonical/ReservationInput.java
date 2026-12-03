@@ -5,14 +5,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * A normalized reservation fact from one source, to be recorded as a canonical version.
- *
- * <p>The first nine components are the original thin-CSV shape; the remaining components are the
- * rich GuestCenter export fields (all nullable). Construction goes through {@link #builder()} for
- * the full shape, or the 9-arg convenience constructor that defaults every rich field to {@code
- * null} so the thin ingest path and existing call sites compile unchanged.
- */
 public record ReservationInput(
     String sourceSystem,
     String reservationId,
@@ -115,9 +107,6 @@ public record ReservationInput(
     String reservationTags,
     String guestTags) {
 
-  /**
-   * Convenience constructor preserving the original 9-arg signature; rich fields default to null.
-   */
   public ReservationInput(
       String sourceSystem,
       String reservationId,
@@ -235,7 +224,6 @@ public record ReservationInput(
     return new Builder();
   }
 
-  /** Fluent builder for a fully-populated reservation fact. */
   public static final class Builder {
     private String sourceSystem;
     private String reservationId;

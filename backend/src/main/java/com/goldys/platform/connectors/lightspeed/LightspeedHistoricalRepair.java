@@ -30,7 +30,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Explicit five-file repair; preview never persists evidence or canonical facts. */
 @Service
 public class LightspeedHistoricalRepair {
   static final String SAUCE_ID = "27919361920005";

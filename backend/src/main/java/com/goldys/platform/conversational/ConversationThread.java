@@ -8,11 +8,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * A persisted Ask Goldy's conversation thread: the user-owned grouping that messages belong to. The
- * title and summary are derived surface metadata; {@link #lastMessageAt()} is the ordering hook for
- * "most recently active" listing.
- */
 @Entity
 @Table(name = "conversation_thread")
 public class ConversationThread {
@@ -63,7 +58,6 @@ public class ConversationThread {
     return create(userAccountId, title, summary, now, UUID.randomUUID());
   }
 
-  /** Creates a thread with an explicitly supplied id (e.g. a client-minted UUID). */
   public static ConversationThread create(
       UUID userAccountId, String title, String summary, Instant now, UUID id) {
     return new ConversationThread(id, userAccountId, title, summary, now, now, null);
@@ -89,7 +83,6 @@ public class ConversationThread {
     return policyStamp;
   }
 
-  /** Only new threads may capture current policy; old unknown context cannot be relabelled. */
   void initializePolicy(String stamp) {
     if (policyStamp != null) throw new IllegalStateException("Conversation policy already set");
     policyStamp = Objects.requireNonNull(stamp, "stamp");
@@ -107,17 +100,14 @@ public class ConversationThread {
     return lastMessageAt;
   }
 
-  /** Renames this thread; used by the owner via the conversation service. */
   public void rename(String title) {
     this.title = Objects.requireNonNull(title, "title");
   }
 
-  /** Replaces the running summary produced by compaction. Never deletes stored messages. */
   public void setSummary(String summary) {
     this.summary = summary;
   }
 
-  /** Bumps {@link #updatedAt()} and {@link #lastMessageAt()} to {@code now}. */
   public void touch(Instant now) {
     this.updatedAt = Objects.requireNonNull(now, "now");
     this.lastMessageAt = now;

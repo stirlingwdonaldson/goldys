@@ -21,11 +21,11 @@ import { PageHeader } from "@/components/layout/page-header";
 
 export default function DashboardPage() {
   const queryApi = useApi();
-  // One bootstrap request replaces the previous five independent fetches.
+
   const { data, isPending: loading, error, refetch: reload } = useQuery({ queryKey: ["getDashboardBootstrap"], queryFn: ({ signal }) => queryApi.getDashboardBootstrap({ signal }) });
   const { user } = useCurrentUser();
   const wageRange = data?.topSellers.coverage;
-  // Wage permissions/failures must not prevent the sales dashboard from rendering.
+
   const labour = useQuery({
     queryKey: ["getLabourSummary", wageRange?.from, wageRange?.to],
     queryFn: ({ signal }) => queryApi.getLabourSummary(wageRange!.from, wageRange!.to, { signal }),
@@ -93,7 +93,6 @@ export default function DashboardPage() {
       </section>
 
       <TopSellers items={data.topSellers.items} notices={data.topSellers.notices} coverage={data.topSellers.coverage} />
-
 
     </div>
   );

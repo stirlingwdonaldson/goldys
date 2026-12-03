@@ -11,15 +11,15 @@ export interface NativeSnapshot {
   leafId: string | null;
 }
 
-/** Spring owns durable bytes; Pi alone interprets the native conversation tree. */
+
 export function snapshot(manager: SessionManager): NativeSnapshot {
   const header = manager.getHeader();
   if (!header) throw new Error('Pi session has no header');
-  // Detach cumulative event objects before an asynchronous persistence call.
+
   return structuredClone({ piVersion: PI_VERSION, entries: [header, ...manager.getEntries()], leafId: manager.getLeafId() });
 }
 
-/** Only accept snapshots retrieved through the authorized Spring job protocol. */
+
 export function restore(cwd: string, saved: NativeSnapshot): SessionManager {
   if (saved.piVersion !== PI_VERSION || saved.entries[0]?.type !== 'session') {
     throw new Error('Unsupported Pi snapshot');
@@ -89,7 +89,7 @@ export async function openSession(options: SessionOptions): Promise<AgentSession
   return session;
 }
 
-/** Admission must be fenced in Spring before this call; abort alone leaves queued work. */
+
 export async function stopSession(session: AgentSession): Promise<void> {
   session.clearQueue();
   await session.abort();

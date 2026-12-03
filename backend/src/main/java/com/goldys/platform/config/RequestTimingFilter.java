@@ -12,16 +12,11 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Logs the duration of every API request so slow endpoints surface in the logs instead of staying
- * anecdotal. At DEBUG it records every {@code /api/**} call; at WARN it flags the slow ones.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class RequestTimingFilter extends OncePerRequestFilter {
   private static final Logger log = LoggerFactory.getLogger(RequestTimingFilter.class);
 
-  /** Requests taking at least this long are logged at WARN so they are easy to spot. */
   private static final long WARN_THRESHOLD_MS = 1000;
 
   @Override

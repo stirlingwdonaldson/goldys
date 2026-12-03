@@ -5,16 +5,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * A single reservation row parsed from the rich 156-column GuestCenter export.
- *
- * <p>One field per {@link com.goldys.platform.canonical.ReservationInput} field, except {@code
- * sourceSystem} and {@code rawRecordId} (both are supplied by the ingest service, not parsed from
- * the CSV). {@code reservationId} is the raw {@code Reservation ID} string, {@code status} is the
- * normalized status, and every money/count/date field is already coerced (blank → {@code null}).
- * Because the record is large it is constructed through {@link #builder()}, never a positional
- * constructor.
- */
 public record OpenTableReservationDetail(
     String reservationId,
     Instant reservationAt,
@@ -119,7 +109,6 @@ public record OpenTableReservationDetail(
     return new Builder();
   }
 
-  /** Fluent builder for a parsed reservation detail row. */
   public static final class Builder {
     private String reservationId;
     private Instant reservationAt;

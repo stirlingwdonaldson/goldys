@@ -1,4 +1,3 @@
-# CPU tests use a fake TimesFM predictor; never install/download torch or TimesFM weights.
 fastapi
 pydantic
 numpy

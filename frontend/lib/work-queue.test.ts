@@ -40,7 +40,7 @@ describe("buildWorkQueue", () => {
     });
     expect(items.map((i) => i.category)).toEqual(["decision", "source", "invoice"]);
     expect(items[0].href).toBe("/reconciliation?record=2026-10-07");
-    // Healthy sources produce nothing.
+
     expect(items.filter((i) => i.category === "source")).toHaveLength(1);
   });
 
@@ -93,7 +93,6 @@ describe("defaultFocus", () => {
     expect(defaultFocus(null)).toBe("venue");
   });
 });
-
 
 it("does not claim coverage notes skipped records, while retaining genuine holds", () => {
   const items = buildWorkQueue({ ...empty, connectors: [

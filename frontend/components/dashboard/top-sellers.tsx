@@ -8,7 +8,6 @@ import type { RankedListWidget } from "@/components/widgets/types";
 import type { TopSeller, MetricCoverage } from "@/lib/api";
 import { formatCurrency, formatNumber } from "@/lib/format";
 
-/** Ranked best-sellers, rendered through the shared widget runtime. */
 export function TopSellers({ items, notices, coverage }: {
   items: TopSeller[];
   notices?: string[];

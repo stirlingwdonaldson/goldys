@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 
-/** Orchestration coverage: classify-on-ingest, latest-wins upsert, and the backfill runner. */
 class ReviewClassificationServiceTest {
 
   private static final Instant NOW = Instant.parse("2026-10-14T00:00:00Z");
@@ -314,7 +313,6 @@ class ReviewClassificationServiceTest {
         List.of(), null);
   }
 
-  /** A fake classifier that records each request and delegates to a swappable handler. */
   private static final class FakeClassifier implements ReviewClassifier {
     private final List<ReviewClassificationRequest> requests = new ArrayList<>();
     private Function<ReviewClassificationRequest, ReviewClassification> handler;

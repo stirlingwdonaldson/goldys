@@ -9,11 +9,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * One-off backfill: re-parse already-stored Lightspeed raw payloads into canonical rows, so data
- * ingested before the parser fix is recovered. Runs only when {@code app.lightspeed-backfill=true}
- * and before the projection seeder, so the reconciliation projector sees the backfilled rows.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(name = "app.lightspeed-backfill", havingValue = "true")

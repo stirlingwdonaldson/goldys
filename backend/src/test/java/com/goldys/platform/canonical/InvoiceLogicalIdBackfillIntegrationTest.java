@@ -26,13 +26,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * The legacy {@code invoice_logical_id} re-key backfill: proves that current lines ingested before
- * the parent-reference column existed are closed and re-inserted with their parent invoice id, that
- * orphans and ambiguous invoice numbers stay explicitly unresolved, that re-running is idempotent,
- * and that the {@code invoice → invoice_line} join then resolves correct supplier spend through the
- * generic query engine.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class InvoiceLogicalIdBackfillIntegrationTest {
@@ -57,7 +50,6 @@ class InvoiceLogicalIdBackfillIntegrationTest {
     int migrated = lineIngest.backfillInvoiceLogicalId();
 
     assertThat(migrated).isEqualTo(1);
-    // The legacy version is closed; a successor carries the parent id and identical facts.
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from canonical_invoice_line where source_record_ref = ? and superseded_at is null",
@@ -76,7 +68,6 @@ class InvoiceLogicalIdBackfillIntegrationTest {
                 Integer.class,
                 lineRef))
         .isEqualTo(1);
-    // Fact and identity are unchanged — only the parent reference was added.
     assertThat(
             jdbc.queryForObject(
                 "select line_total from canonical_invoice_line where source_record_ref = ? and superseded_at is null",
@@ -101,8 +92,6 @@ class InvoiceLogicalIdBackfillIntegrationTest {
     UUID invoiceB = invoice("Supplier B", "INV-2", "2026-10-02");
     String inv1Line = legacyLine("INV-1", "2026-10-01", "beer", "STK-1", "100.00");
     String inv2Line = legacyLine("INV-2", "2026-10-02", "wine", "STK-2", "50.00");
-    // A line with no current header (orphan), and two distinct invoices sharing one number
-    // (ambiguous) — neither may be guessed.
     String orphan = legacyLine("ORPHAN", "2026-10-03", "bread", "STK-9", "5.00");
     invoice("Supplier C", "DUP", "2026-10-04");
     invoice("Supplier D", "DUP", "2026-10-05");
@@ -110,7 +99,6 @@ class InvoiceLogicalIdBackfillIntegrationTest {
 
     int migrated = lineIngest.backfillInvoiceLogicalId();
 
-    // Only the two unambiguous lines (INV-1, INV-2) are re-keyed.
     assertThat(migrated).isEqualTo(2);
     assertThat(
             jdbc.queryForObject(
@@ -144,7 +132,6 @@ class InvoiceLogicalIdBackfillIntegrationTest {
     legacyLine("INV-1", "2026-10-01", "beer", "STK-1", "100.00");
 
     assertThat(lineIngest.backfillInvoiceLogicalId()).isEqualTo(1);
-    // A second run finds no current line with a null parent id.
     assertThat(lineIngest.backfillInvoiceLogicalId()).isZero();
   }
 
@@ -190,9 +177,6 @@ class InvoiceLogicalIdBackfillIntegrationTest {
         .isEqualByComparingTo((BigDecimal) reference.get(1).get("spend"));
   }
 
-  // ---- helpers ----
-
-  /** Inserts a current invoice header and returns its stable logical id. */
   private UUID invoice(String supplier, String number, String date) {
     UUID logicalId = UUID.randomUUID();
     UUID raw = rawRecord();
@@ -203,8 +187,6 @@ class InvoiceLogicalIdBackfillIntegrationTest {
             + "values (?, ?, 'CTB', ?, ?, ?, ?, ?, ?, ?, ?, ?, now(), now())",
         UUID.randomUUID(),
         logicalId,
-        // Supplier-scoped source identity, matching the post-V74 key: two suppliers may share an
-        // invoice number, so the source record ref disambiguates them.
         supplier + "::" + number,
         raw,
         supplier,
@@ -217,7 +199,6 @@ class InvoiceLogicalIdBackfillIntegrationTest {
     return logicalId;
   }
 
-  /** Inserts a legacy line whose parent reference (and origin) are null, as pre-V74 rows are. */
   private String legacyLine(
       String number, String date, String product, String stockCode, String total) {
     String lineRef = number + ":line:" + stockCode + ":" + product;

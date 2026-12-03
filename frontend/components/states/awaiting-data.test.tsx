@@ -15,7 +15,7 @@ describe("AwaitingData", () => {
     expect(screen.getByText("Sales")).toBeInTheDocument();
     expect(screen.queryByText("Net sales today and this week vs. last week.")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sales: incomplete/ })).toBeVisible();
-    // Never renders a numeric/currency value that would imply operational data.
+
     expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
     expect(screen.queryByText(/\d/)).not.toBeInTheDocument();
   });

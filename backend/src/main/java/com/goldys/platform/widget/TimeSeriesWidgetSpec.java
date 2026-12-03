@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Objects;
 
-/** A line/area chart of one or more series over a category/time axis. */
 public record TimeSeriesWidgetSpec(
     String id,
     String title,

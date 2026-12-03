@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/** Resolved daily gross sales for a date range, emitted as a time-series widget. */
 @Component
 public class GetSalesByPeriodTool extends MetricReportingTool {
 

@@ -27,7 +27,6 @@ class OpenTableSessionServiceTest {
   private ScheduledExecutorService scheduler;
   private OpenTableSessionService session;
 
-  /** A clock the test advances by hand. */
   private static final class MutableClock extends Clock {
     Instant now = Instant.parse("2026-10-13T00:00:00Z");
 
@@ -47,7 +46,6 @@ class OpenTableSessionServiceTest {
     }
   }
 
-  /** Records what a live-view subscriber receives. */
   private static final class RecordingViewer implements OpenTableSessionService.Viewer {
     final List<Snapshot> states = new java.util.concurrent.CopyOnWriteArrayList<>();
     final List<ScreencastFrame> frames = new ArrayList<>();
@@ -81,7 +79,7 @@ class OpenTableSessionServiceTest {
             },
             scheduler,
             clock,
-            Duration.ofHours(1), // The test drives pollOnce() itself.
+            Duration.ofHours(1),
             Duration.ofMinutes(10));
   }
 
@@ -106,8 +104,6 @@ class OpenTableSessionServiceTest {
 
   @Test
   void liveViewRecoversWhenTheScreencastRacesTheNavigation() {
-    // The sidecar rejects Page.startScreencast while the login navigation is still committing
-    // ("Not attached to an active page"); the poll must re-arm the live view.
     browser.failScreencasts = 1;
     RecordingViewer viewer = new RecordingViewer();
     session.attach(viewer);
@@ -138,7 +134,6 @@ class OpenTableSessionServiceTest {
 
     runCompletion.accept("SUCCESS");
     assertThat(session.snapshot().state()).isEqualTo(State.DONE);
-    // Left on about:blank so GuestCenter's scripts stop keeping the login alive.
     assertThat(browser.parks).isEqualTo(1);
   }
 

@@ -12,13 +12,6 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 
-/**
- * The allowlisted catalogue of datasets and relationships the relational query layer may read.
- *
- * <p>This is the read-direction enforcement point: only resolved projections and single-source
- * canonical facts are registered. The raw ledger and multi-source canonical tables (which have
- * resolved projections) are deliberately absent, so the query path cannot bypass reconciliation.
- */
 @Component
 public class DatasetRegistry {
 
@@ -769,8 +762,6 @@ public class DatasetRegistry {
                 f("tax_amount", "tax_amount", FieldType.DECIMAL, "AUD", true, FieldKind.MEASURE),
                 f("unit_price", "unit_price", FieldType.DECIMAL, "AUD", true, FieldKind.MEASURE))));
 
-    // invoice -> invoice_line on the supplier-scoped identity (Phase 2), never the ambiguous
-    // invoice_number. 1:N: summing an invoice-header measure across this join would double-count.
     relationships.put(
         "invoice_lines",
         new RelationshipDescriptor(
@@ -808,7 +799,6 @@ public class DatasetRegistry {
     return new FieldDescriptor(name, column, type, unit, nullable, kind, null);
   }
 
-  /** Physical row identities used only to break ties, never accepted from clients. */
   List<String> identityColumns(String dataset) {
     return switch (dataset) {
       case "resolved_daily_sales", "resolved_deleted_sale_day", "resolved_inventory_day" ->

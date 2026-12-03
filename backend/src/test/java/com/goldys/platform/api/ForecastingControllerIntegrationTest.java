@@ -132,7 +132,6 @@ class ForecastingControllerIntegrationTest {
             + "values (gen_random_uuid(), 'ALL', 'STAFF', 'reconciliation.sales', true, true)");
     Login staff = login("staff@example.com", "password123");
 
-    // The target is readable but the covariate (reservations.covers) is not: an explicit 403.
     mvc.perform(
             post("/api/forecasting/runs")
                 .session(staff.session())
@@ -146,7 +145,6 @@ class ForecastingControllerIntegrationTest {
         .andExpect(jsonPath("$.code").value("NOT_PERMITTED"));
   }
 
-  /** Creates an ALL/OWNER account (the seeded role with {@code forecasting} + metric grants). */
   private Login loginOwner() throws Exception {
     testAccounts.createOwner("owner@example.com", "Owner", "password123");
     return login("owner@example.com", "password123");
@@ -189,7 +187,6 @@ class ForecastingControllerIntegrationTest {
 
   private record Login(MockHttpSession session, Cookie xsrf) {}
 
-  /** Discards the async dispatch so a submitted run stays {@code QUEUED} for the test. */
   @TestConfiguration(proxyBeanMethods = false)
   static class NoopExecutor {
     @Bean(name = "applicationTaskExecutor")

@@ -13,7 +13,7 @@ const args = process.argv.slice(2);
 if (args.length > 1 || (args[0] && !["--check", "--login"].includes(args[0]))) {
   throw new Error("Usage: bun .sandcastle/main.mts [--check|--login]");
 }
-// The trial uses a dedicated subscription login; never copies the host login.
+
 mkdirSync(authHome, { recursive: true, mode: 0o700 });
 const loginEnv: NodeJS.ProcessEnv = { ...process.env, CODEX_HOME: authHome };
 delete loginEnv.CODEX_API_KEY;
@@ -26,21 +26,20 @@ if (args[0] === "--login") {
   process.exit(login.status ?? 1);
 }
 
-// Upstream auto-loads this file. Refuse it so the subscription-only trial
-// cannot accidentally inherit an API key or a GitHub write token.
+
 if (existsSync(join(config, ".env"))) {
   throw new Error("Remove .sandcastle/.env from this subscription-only trial; use the dedicated login.");
 }
 const codexPath = Bun.which("codex");
 if (!codexPath) throw new Error("Install the Codex CLI on PATH first.");
 const codexBin = dirname(realpathSync(codexPath));
-// Native providers derive PATH from the host; include the resolved binary path.
+
 process.env.PATH = `${codexBin}:${process.env.PATH ?? ""}`;
 const sandbox = bwrap({
   env: { CODEX_HOME: authHome },
   mounts: [
     { hostPath: authHome, sandboxPath: authHome },
-    // Standalone Codex installs under ~/.codex, which native sandboxing hides.
+
     { hostPath: codexBin, sandboxPath: codexBin, readonly: true },
   ],
 });
@@ -71,7 +70,7 @@ let prompt = readFileSync(join(config, "prompt.md"), "utf8");
 const issue = process.env.SANDCASTLE_ISSUE;
 if (issue) {
   if (!/^[1-9][0-9]*$/.test(issue)) throw new Error("SANDCASTLE_ISSUE must be a positive issue number.");
-  // Fetch on the host: the sandbox receives issue text, never the GitHub login.
+
   const result = spawnSync("gh", ["issue", "view", issue, "--repo", "stirlingwdonaldson/goldys", "--json", "number,title,body,url"], {
     cwd, encoding: "utf8", stdio: "pipe",
   });
@@ -84,8 +83,8 @@ const agent = {
   ...provider,
   buildPrintCommand(options: Parameters<typeof provider.buildPrintCommand>[0]) {
     const result = provider.buildPrintCommand(options);
-    // shortcut: Sandcastle 0.14.0 uses a removed exec flag; drop this adapter
-    // when upstream emits approval_policy for Codex 0.162.1 or later.
+
+
     assert(result.command.includes(" -a on-request "), "Upstream approval arguments changed; review the adapter.");
     return { ...result, command: result.command.replace(" -a on-request ", ` -c 'approval_policy="on-request"' `) };
   },

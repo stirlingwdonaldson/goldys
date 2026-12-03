@@ -31,7 +31,6 @@ function draft(): DashboardDraft {
   };
 }
 
-/** A stub Api that is only expected to have saveDashboard exercised. */
 function stubApi(overrides: Partial<Api> = {}): Api {
   return { saveDashboard: vi.fn(async () => savedDocument()), ...overrides } as unknown as Api;
 }
@@ -100,7 +99,7 @@ describe("AnswerBlock", () => {
     render(
       <AnswerBlock summary="" answer={null} error={new ApiError("NOT_PERMITTED", "You don't have access to that data.")} api={stubApi()} />,
     );
-    // PermissionDenied renders both a heading and the message; assert the unique message text.
+
     expect(screen.getByText(/that data/i)).toBeInTheDocument();
   });
 
@@ -115,12 +114,10 @@ describe("AnswerBlock", () => {
     };
     render(<AnswerBlock summary="" answer={answer} error={null} api={stubApi({ saveDashboard })} />);
 
-    // The preview is rendered with a compact textual widget summary.
     expect(screen.getByText("Weekly sales")).toBeInTheDocument();
     expect(screen.getByText("Gross sales by day")).toBeInTheDocument();
     expect(screen.getByText(/time-series · 1 metric/i)).toBeInTheDocument();
 
-    // No auto-save on render.
     expect(saveDashboard).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: /save dashboard/i }));
@@ -154,7 +151,7 @@ describe("AnswerBlock", () => {
     fireEvent.click(screen.getByRole("button", { name: /save dashboard/i }));
 
     expect(await screen.findByText(/network failure/i)).toBeInTheDocument();
-    // The button is re-enabled for a retry.
+
     expect(screen.getByRole("button", { name: /save dashboard/i })).toBeEnabled();
     expect(saveDashboard).toHaveBeenCalledTimes(1);
   });
@@ -284,7 +281,6 @@ describe("AnswerBlock", () => {
     };
     render(<AnswerBlock summary="" answer={answer} error={null} api={stubApi()} />);
 
-    // The worst trust (CONFLICTED + stale) wins, not the verified metric.
     const notes = screen.getByRole("button", { name: /query notes/i });
     expect(notes).toHaveAttribute("aria-expanded", "false");
     expect(notes).toHaveClass("text-status-conflict");

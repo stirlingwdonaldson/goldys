@@ -12,11 +12,6 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * One message in a conversation thread: the {@code role} ({@code user}/{@code assistant}), the text
- * {@code content}, and — for assistant messages — the optional {@code tool_trace} captured from the
- * answer's {@link AnswerPayload.TraceEntry} provenance list.
- */
 @Entity
 @Table(name = "conversation_message")
 public class ConversationMessage {

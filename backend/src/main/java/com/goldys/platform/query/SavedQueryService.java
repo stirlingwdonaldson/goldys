@@ -16,11 +16,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * CRUD and re-run for saved query definitions. A saved query stores a versioned {@link QueryPlan};
- * running one re-parses, re-validates and re-authorizes the plan, so a permission change that
- * removed the caller's access invalidates the result rather than leaking it.
- */
 @Service
 public class SavedQueryService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -101,17 +96,11 @@ public class SavedQueryService {
     return update(email, id, query.title(), fromJson(snapshot.planJson()));
   }
 
-  /** Re-parses, re-validates and re-authorizes the stored plan, then runs it read-only. */
   public QueryResult run(UserRole role, String email, UUID id) {
     SavedQuery query = requireOwned(email, id);
     return queries.run(role, fromJson(query.planJson()));
   }
 
-  /**
-   * Runs a saved query by id for a dashboard viewer, without an ownership check — the plan's
-   * operands are still re-authorized for the caller, so a shared dashboard cannot leak data the
-   * viewer may not read.
-   */
   public QueryResult runForViewer(UserRole role, UUID id) {
     SavedQuery query =
         repository
@@ -120,7 +109,6 @@ public class SavedQueryService {
     return queries.run(role, fromJson(query.planJson()));
   }
 
-  /** The saved query's title, for a widget header ("" when unknown). */
   public String titleById(UUID id) {
     return repository.findById(id).map(SavedQuery::title).orElse("");
   }

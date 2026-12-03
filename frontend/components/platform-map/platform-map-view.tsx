@@ -20,10 +20,6 @@ export const PLATFORM_KINDS: { kind: NetworkKind; label: string }[] = [
   { kind: "permission", label: "Permissions" },
 ];
 
-/**
- * Colour groups. "Health" is the default: only problems get colour and everything healthy stays
- * grey, so a failing source and its blast radius stand out. "Kind" tells node types apart.
- */
 export const PLATFORM_GROUP_SETS: NetworkGroupSet[] = [
   {
     id: "health",
@@ -48,20 +44,15 @@ export const PLATFORM_GROUP_SETS: NetworkGroupSet[] = [
 ];
 
 interface PlatformMapViewProps {
-  /** e.g. `metric:sales.gross`, from the URL or the provenance sheet. */
+
   initialFocusId?: string;
-  /** Open as the focused node's local graph rather than the whole map. */
+
   initialLocal?: boolean;
   height?: number;
-  /** Collapse the settings card to its icon (e.g. inside the provenance sheet). */
+
   compact?: boolean;
 }
 
-/**
- * The platform dependency map: sources → domains → metrics → derived metrics → dashboards, with each
- * node coloured by the health of the sources upstream of it. Focusing a failing node says what it
- * affects.
- */
 export function PlatformMapView({ initialFocusId, initialLocal, height, compact }: PlatformMapViewProps) {
   const queryApi = useApi();
   const result = useQuery({ queryKey: ["getPlatformMap"], queryFn: ({ signal }) => queryApi.getPlatformMap({ signal }) });

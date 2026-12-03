@@ -1,2 +1,1 @@
-# Preserve source CSV bytes, including CRLF record separators.
 *.csv -text whitespace=cr-at-eol

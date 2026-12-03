@@ -18,11 +18,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
-/**
- * Permission boundary for the reviews analytics screen: an {@code ALL × OWNER} account (seeded
- * {@code reviews} in V67) reads the overview, while a fresh account with no grant is explicitly
- * denied (403) rather than served an empty overview.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(PostgresContainerConfiguration.class)
@@ -42,7 +37,6 @@ class ReviewPermissionBoundaryTest {
     testAccounts.createOwner("owner@example.com", "Owner", "password123");
     MockHttpSession session = login("owner@example.com", "password123");
 
-    // A freshly migrated database has no reviews, so an all-zero overview is a valid 200.
     mvc.perform(
             get("/api/reviews/overview")
                 .param("from", "2026-10-01")

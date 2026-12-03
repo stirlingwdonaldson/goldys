@@ -26,17 +26,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-/**
- * The OpenTable assisted sign-in: start a sync, watch and drive the sidecar browser while signing
- * in, end it. Delivery-only; authorization is in {@link OpenTableSessionApplicationService}.
- *
- * <p>Request bodies on {@code /input} carry what the owner types (including their OpenTable
- * password); nothing here logs them.
- */
 @RestController
 @RequestMapping("/api/connectors/opentable/session")
 public class OpenTableSessionController {
-  /** Keeps idle SSE connections open through proxies while the owner reads the login page. */
   private static final long HEARTBEAT_SECONDS = 15;
 
   private final OpenTableSessionApplicationService sessions;
@@ -94,7 +86,7 @@ public class OpenTableSessionController {
   @GetMapping(path = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   SseEmitter stream(@AuthenticationPrincipal AccountUserDetails user) {
     UserRole role = role(user);
-    SseEmitter emitter = new SseEmitter(0L); // No idle timeout; the session ends it.
+    SseEmitter emitter = new SseEmitter(0L);
     AtomicReference<Runnable> detach = new AtomicReference<>(() -> {});
     AtomicReference<ScheduledFuture<?>> heartbeat = new AtomicReference<>();
     Runnable cleanup =
@@ -146,10 +138,8 @@ public class OpenTableSessionController {
     return currentUser.roleOf(user);
   }
 
-  /** A failed send means the viewer went away; completing triggers cleanup (detach). */
   private static void send(SseEmitter emitter, String name, Object data) {
     try {
-      // Frames are sent concurrently from the CDP thread and state from the session scheduler.
       synchronized (emitter) {
         emitter.send(SseEmitter.event().name(name).data(data, MediaType.APPLICATION_JSON));
       }

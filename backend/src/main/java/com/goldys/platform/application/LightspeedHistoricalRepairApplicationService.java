@@ -8,7 +8,6 @@ import com.goldys.platform.connectors.lightspeed.LightspeedHistoricalRepair;
 import com.goldys.platform.connectors.lightspeed.LightspeedHistoryRecovery;
 import org.springframework.stereotype.Service;
 
-/** Uses the existing connector-maintenance grant; no startup or scheduled execution. */
 @Service
 public class LightspeedHistoricalRepairApplicationService {
   private static final ResourceKey RESOURCE = new ResourceKey("connectors");

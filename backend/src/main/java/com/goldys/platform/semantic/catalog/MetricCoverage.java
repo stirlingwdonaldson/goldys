@@ -3,9 +3,6 @@ package com.goldys.platform.semantic.catalog;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Coverage of the requested calendar grid; receipt presence does not prove trading completeness.
- */
 public record MetricCoverage(
     LocalDate from,
     LocalDate to,
@@ -28,7 +25,6 @@ public record MetricCoverage(
     absentDates = List.copyOf(absentDates);
   }
 
-  /** Calendar dates with an unavailable amount, preserving the legacy provenance meaning. */
   public List<LocalDate> missingDates() {
     return java.util.stream.Stream.concat(unresolvedDates.stream(), absentDates.stream())
         .sorted()
@@ -36,7 +32,6 @@ public record MetricCoverage(
   }
 
   public List<String> notices() {
-    // Unknown source completeness belongs in provenance, not a warning on every successful query.
     if (unresolvedDates.isEmpty() && absentDates.isEmpty()) return List.of();
     String detail =
         observedDates.size()

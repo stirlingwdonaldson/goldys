@@ -1,4 +1,3 @@
-"""Offline deployment contract checks; no services, real environment or keys are used."""
 import importlib.util
 import json
 import os
@@ -33,7 +32,7 @@ class DeploymentTest(unittest.TestCase):
 
 
     def test_compose_uses_same_activation_for_frontend_and_existing_backend(self):
-        # Empty env-file plus an explicit synthetic environment: never load .env.prod.
+
         env = {'PATH': os.environ['PATH'], 'POSTGRES_PASSWORD': 'synthetic-only',
                'SFTP_PASSWORD': 'synthetic-only', 'SENTRY_AUTH_TOKEN': '',
                'APP_WORKSPACE_ENABLED': 'true', 'APP_WORKSPACE_WORKER_TOKEN': 'synthetic-worker-token'}

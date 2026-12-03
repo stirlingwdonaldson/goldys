@@ -40,7 +40,6 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Real application ingestion/status seams; only vendor transport uses synthetic responses. */
 class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
   @Test
   void freshPopulationPublishesAndAuthenticatedStatusReportsSuccess() throws Exception {
@@ -66,7 +65,6 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
   @Test
   void legacyV127FactsHoldFreshCapturePreserveFactsAndSurfacePartialStatus() throws Exception {
     assertThat(runCapture()).isEqualTo("SUCCESS");
-    // Model the exact V128 upgrade consequence: existing V127 facts have no source ordering.
     jdbc.update(
         "update canonical_labour_entry set source_updated_at=null, native_team_id=null,"
             + " team_updated_at=null");
@@ -142,8 +140,6 @@ abstract class TandaIngestionPathSupport {
     TandaClient client = mock(TandaClient.class);
     when(client.get(anyString(), anyString()))
         .thenAnswer(invocation -> response(invocation.getArgument(0)));
-    // The production connector remains the registered SourceConnector. Inject only its transport,
-    // synthetic token path and fixed calendar; runner, sink, proof and publication remain real.
     ReflectionTestUtils.setField(connector, "client", client);
     ReflectionTestUtils.setField(connector, "tokenFile", token.toString());
     ReflectionTestUtils.setField(connector, "historyDays", 1);

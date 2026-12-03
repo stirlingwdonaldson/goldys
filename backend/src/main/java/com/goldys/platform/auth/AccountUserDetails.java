@@ -6,7 +6,6 @@ import java.util.UUID;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-/** The request principal: the account fields plus the Spring {@link UserDetails} contract. */
 public record AccountUserDetails(
     UUID id,
     String email,
@@ -18,7 +17,6 @@ public record AccountUserDetails(
     boolean mustChangePassword)
     implements UserDetails {
 
-  /** Convenience for call sites that do not care about the forced-change flag. */
   public AccountUserDetails(
       UUID id,
       String email,

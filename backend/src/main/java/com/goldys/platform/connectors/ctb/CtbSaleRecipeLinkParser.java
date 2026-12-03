@@ -9,10 +9,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses CTB's {@code searchDistinctSaleItemsForLinking} envelope (sale item → recipe links) into
- * canonical link inputs. String fields are sanitised of control characters.
- */
 @Component
 public class CtbSaleRecipeLinkParser {
   private static final ObjectMapper MAPPER = new ObjectMapper();

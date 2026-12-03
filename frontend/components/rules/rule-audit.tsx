@@ -2,7 +2,6 @@ import { Badge } from "@/components/ui/badge";
 import { entityLabel, fieldLabel } from "@/lib/rule-logic";
 import type { RuleAuditEntry } from "@/lib/api";
 
-/** The rule change history (who / what / when). */
 export function RuleAudit({ entries }: { entries: RuleAuditEntry[] }) {
   if (entries.length === 0) {
     return <p className="text-sm text-muted-foreground">No changes yet.</p>;

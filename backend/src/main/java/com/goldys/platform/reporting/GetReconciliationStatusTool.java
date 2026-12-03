@@ -25,11 +25,6 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Reports reconciliation status — open-conflict counts, unresolved periods per domain, and
- * per-source connector freshness — as a table. The result is <em>about the data</em>, never metric
- * values, so {@link #toMetricQueries(ToolInput)} is empty and no per-metric gate applies.
- */
 @Component
 public class GetReconciliationStatusTool implements ReportingTool {
   private final MetricQueryService metrics;
@@ -85,11 +80,9 @@ public class GetReconciliationStatusTool implements ReportingTool {
     }
     List<Map<String, Object>> rows = new ArrayList<>();
 
-    // Open-conflict counts, per domain that exposes them.
     rows.add(statusRow("Sales", sales.openConflicts() + " open conflicts"));
     rows.add(statusRow("Product", product.openConflicts() + " open conflicts"));
 
-    // Unresolved periods, per domain, counted from each representative metric's missingPeriods.
     LocalDate today = venueClock.today();
     TimeRange range = new TimeRange(today.minusDays(28), today, Calendar.CALENDAR);
     rows.add(statusRow("Sales", unresolvedDays(MetricId.SALES_GROSS, range) + " unresolved days"));
@@ -105,7 +98,6 @@ public class GetReconciliationStatusTool implements ReportingTool {
         statusRow(
             "Product", unresolvedDays(MetricId.PRODUCT_SALES_AMOUNT, range) + " unresolved days"));
 
-    // Per-source connector freshness.
     for (ConnectorHealth c : connectors.health()) {
       rows.add(
           statusRow(

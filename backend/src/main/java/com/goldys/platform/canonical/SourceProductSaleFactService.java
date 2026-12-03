@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Records source-native product-day measures, closing the prior version on change. */
 @Service
 class SourceProductSaleFactService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -28,7 +27,6 @@ class SourceProductSaleFactService {
     recordAt(input, CLOCK.instant());
   }
 
-  /** Batch record for replay: one transaction, each input deduped/superseded on its source ref. */
   @Transactional
   void recordAll(List<SourceProductSaleFactInput> inputs) {
     for (SourceProductSaleFactInput input : inputs) {
@@ -70,7 +68,6 @@ class SourceProductSaleFactService {
           product.getValue().stream()
               .map(SourceProductSaleFactInput::sourceRecordRef)
               .collect(Collectors.toSet());
-      // Row numbers can move between reports; close the old representation, never add both.
       for (var old : current) if (!refs.contains(old.sourceRecordRef())) old.supersede(now);
       repository.flush();
       for (var input : product.getValue()) recordAt(input, now);
@@ -81,7 +78,6 @@ class SourceProductSaleFactService {
   void recordAt(SourceProductSaleFactInput input, Instant recordedAt) {
     String sourceRef = input.sourceRecordRef();
     if (input.sourceSystem().equals("CTB")) repository.lockReportDay(input.tradingDate());
-    // Legacy page replay cannot reintroduce the representation replaced by a complete report.
     if (input.sourceSystem().equals("CTB")
         && !sourceRef.startsWith("ctb-row:")
         && repository
@@ -101,8 +97,6 @@ class SourceProductSaleFactService {
         && !current.get().siteNumber().equals(input.siteNumber()))
       throw new IllegalArgumentException(
           "Site-scoped source observation collision requires review");
-    // A receipt is registered even when its values equal the current fact. Otherwise replaying
-    // an identical intermediate receipt after a correction would manufacture an old revision.
     if (repository.registerObservation(input.sourceSystem(), sourceRef, input.rawRecordId()) == 0
         || repository.hasLaterObservation(input.sourceSystem(), sourceRef, input.rawRecordId()))
       return;

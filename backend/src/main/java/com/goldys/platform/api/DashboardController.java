@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Dashboard summary and widgets. Delivery-only: delegates to the dashboard application service. */
 @RestController
 @RequestMapping("/api/dashboard")
 public class DashboardController {
@@ -30,7 +29,6 @@ public class DashboardController {
     return dashboard.summary(currentUser.roleOf(user));
   }
 
-  /** The dashboard's whole initial render, in one request. */
   @GetMapping("/bootstrap")
   DashboardApplicationService.Bootstrap bootstrap(
       @AuthenticationPrincipal AccountUserDetails user) {

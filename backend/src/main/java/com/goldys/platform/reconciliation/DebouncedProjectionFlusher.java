@@ -8,14 +8,6 @@ import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Debounced collector of dates to recompute, shared by the projection listeners.
- *
- * <p>Each date is removed from the set <em>before</em> its recompute and re-added only if the
- * recompute throws, so a single failing date never drops the other pending dates (the earlier
- * clear-then-recompute order lost the whole remainder on the first throw). The failure is logged
- * and the date is retried on the next flush.
- */
 final class DebouncedProjectionFlusher {
   private static final Logger log = LoggerFactory.getLogger(DebouncedProjectionFlusher.class);
 

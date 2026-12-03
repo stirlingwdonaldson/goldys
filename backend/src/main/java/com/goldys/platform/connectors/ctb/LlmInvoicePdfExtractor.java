@@ -22,31 +22,11 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
-/**
- * LLM-backed {@link InvoicePdfExtractor}: schema-prompts a {@link ChatModel} to reduce invoice PDF
- * text to the {@link PdfExtractedInvoice}/{@link PdfExtractedLine} JSON contract, then parses it
- * with Jackson. Used as the fallback for supplier layouts the deterministic templates do not
- * recognize.
- *
- * <p>The model is injected as an {@link ObjectProvider} because it is absent when {@code
- * spring.ai.model.chat=none} (the default). With no model available the extractor returns an empty
- * invoice (no error); a model that throws, or whose output cannot be parsed as the JSON contract,
- * is returned with a non-null {@link PdfExtractedInvoice#extractionError()} so the caller flags it
- * as {@link InvoiceIngestFlagType#LLM_EXTRACTION_FAILED} rather than mistaking a failure for a
- * genuine "no lines". The JSON contract is fixed and the temperature is forced to 0 so the fallback
- * is as deterministic as a probabilistic model can be.
- */
 @Component
 public class LlmInvoicePdfExtractor implements InvoicePdfExtractor {
 
   private static final Logger log = LoggerFactory.getLogger(LlmInvoicePdfExtractor.class);
 
-  /**
-   * The schema the model is forced to emit. The JSON keys match {@link PdfExtractedInvoice} and
-   * {@link PdfExtractedLine} record component names so Jackson deserializes them directly. The
-   * prompt insists on null (never a guess) for absent fields: a hallucinated UOM or WET would
-   * silently corrupt unit-cost / liquor-tax accounting, so absence is the safe default.
-   */
   private static final String SCHEMA_PROMPT =
       "You extract line items from an Australian supplier invoice (PDF text). "
           + "Return ONLY a single JSON object matching this exact schema, no prose, no markdown:\n"
@@ -76,11 +56,6 @@ public class LlmInvoicePdfExtractor implements InvoicePdfExtractor {
           + "not stated.\n"
           + "Never invent a value. When a field is not present in the text, emit null for it.";
 
-  /**
-   * Bump this whenever the LLM extraction schema changes (new/changed JSON-contract fields), so a
-   * re-enrich replay re-extracts already-cached PDFs with the new schema instead of serving stale
-   * extractions that predate it. Part of the cache key.
-   */
   private static final String SCHEMA_VERSION = "v2";
 
   private static final Clock CLOCK = Clock.systemUTC();
@@ -102,21 +77,14 @@ public class LlmInvoicePdfExtractor implements InvoicePdfExtractor {
   public PdfExtractedInvoice extract(String text) {
     ChatModel model = chatModel.getIfAvailable();
     if (model == null) {
-      // No model configured: not a failure — the deterministic templates already ran and the LLM
-      // fallback is simply unavailable. Return an empty invoice with no error so the caller treats
-      // it as "no lines parsed" (PDF_UNPARSEABLE), not as an LLM failure, and environments without
-      // an AI key don't fill the flag list.
       return new PdfExtractedInvoice(null, List.of());
     }
-    // The cache key is the text hash salted with the schema version, so a schema change (e.g. the
-    // tax-treatment fields) invalidates old entries and forces re-extraction on replay.
     String cacheKey = sha256Hex(SCHEMA_VERSION + "\n" + text);
     Optional<PdfExtractedInvoice> cached = cache.findById(cacheKey).flatMap(this::readCached);
     if (cached.isPresent()) {
       return cached.get();
     }
     PdfExtractedInvoice result = callLlm(model, text);
-    // Cache only successful extractions: a transient model failure must be retried, not locked in.
     if (result.extractionError() == null) {
       cache.save(LlmExtractionCache.create(cacheKey, toJson(result), Instant.now(CLOCK)));
     }
@@ -155,7 +123,6 @@ public class LlmInvoicePdfExtractor implements InvoicePdfExtractor {
     try {
       return mapper.writeValueAsString(invoice);
     } catch (Exception e) {
-      // Should not happen for this record; surface it rather than silently skip caching.
       throw new IllegalStateException("Could not serialize LLM extraction", e);
     }
   }
@@ -175,7 +142,6 @@ public class LlmInvoicePdfExtractor implements InvoicePdfExtractor {
       return new PdfExtractedInvoice(null, List.of(), "LLM returned no output text");
     }
     String json = content;
-    // Tolerate a model that wraps the JSON in a ```json … ``` fence or prepends a stray sentence.
     int open = content.indexOf('{');
     int close = content.lastIndexOf('}');
     if (open >= 0 && close > open) {
@@ -183,8 +149,6 @@ public class LlmInvoicePdfExtractor implements InvoicePdfExtractor {
     }
     try {
       PdfExtractedInvoice invoice = mapper.readValue(json, PdfExtractedInvoice.class);
-      // A schema-shaped object that omits `lines` (or emits `"lines": null`) deserializes to a
-      // null list — treat it as unparseable rather than NPE-ing in the caller.
       if (invoice == null || invoice.lines() == null) {
         return new PdfExtractedInvoice(invoice == null ? null : invoice.invoiceNumber(), List.of());
       }

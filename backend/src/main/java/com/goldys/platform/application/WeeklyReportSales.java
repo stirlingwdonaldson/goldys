@@ -7,11 +7,9 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Function;
 
-/** Keeps the product allocation and the independently resolved headline accountable. */
 final class WeeklyReportSales {
   private WeeklyReportSales() {}
 
-  /** Calculates complete sales rows without requiring the report's placeholder rows or layout. */
   static WeeklyReportCalculation.Rows calculate(
       List<LocalDate> dates, List<Sale> sales, Map<LocalDate, BigDecimal> headlineNetSales) {
     List<ClassifiedSalesTotals> daily =

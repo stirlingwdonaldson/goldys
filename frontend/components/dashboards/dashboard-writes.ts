@@ -1,11 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { Api, DashboardDocument, SaveDashboardInput } from "@/lib/api/types";
 
-/** A successful dashboard write updates every cached view, regardless of its initiating screen. */
 export function dashboardWrites(api: Pick<Api, "saveDashboard" | "updateDashboard" | "restoreDashboardRevision" | "createDashboardFromTemplate" | "toggleDashboardPin" | "deleteDashboard">, cache: QueryClient) {
   async function cancelReads(id: string) {
-    // Invalidation alone reuses a pending initial request when no data is cached yet.
-    // Cancel all affected reads so a pre-write response cannot become the refreshed result.
+
     await Promise.all([
       ["listDashboards"], ["getDashboard", id], ["renderDashboard", id], ["listDashboardRevisions", id],
     ].map(queryKey => cache.cancelQueries({ queryKey })));
@@ -16,7 +14,7 @@ export function dashboardWrites(api: Pick<Api, "saveDashboard" | "updateDashboar
     cache.setQueryData(["getDashboard", document.id], document);
     void cache.invalidateQueries({ queryKey: ["listDashboards"] });
     void cache.invalidateQueries({ queryKey: ["renderDashboard", document.id] });
-    // Revision history is loaded on demand, so mark even disabled queries stale.
+
     void cache.invalidateQueries({ queryKey: ["listDashboardRevisions", document.id] });
     return document;
   }

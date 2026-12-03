@@ -15,14 +15,13 @@ import type { NetworkCanvasProps } from "./network-canvas";
 import type { NetworkNode } from "./types";
 import { VisualTween } from "./tween";
 
-/** How long a hover/focus highlight takes to fade in or out. */
 const HIGHLIGHT_FADE_MS = 180;
 
 interface NodeAttributes {
   x: number;
   y: number;
   label: string;
-  /** Size before the viewer's node-size setting; the reducer scales it. */
+
   baseSize: number;
   size: number;
   color: string;
@@ -36,7 +35,6 @@ interface EdgeAttributes {
 }
 type NetworkGraphModel = Graph<NodeAttributes, EdgeAttributes>;
 
-/** Design tokens, resolved once (WebGL can't read `var(...)`, or parse hsl()). */
 function readTokens() {
   const style = getComputedStyle(document.documentElement);
   const token = (name: string) => {
@@ -53,10 +51,6 @@ function readTokens() {
 }
 type Tokens = ReturnType<typeof readTokens>;
 
-/**
- * Draws a node's label centred below it, Obsidian style. Used for hover too, so hovering adds no
- * box or outline: the hovered node's label is simply forced on.
- */
 function drawLabelBelow(
   context: CanvasRenderingContext2D,
   data: { x: number; y: number; size: number; label?: string | null },
@@ -70,7 +64,6 @@ function drawLabelBelow(
   context.fillText(data.label, data.x, data.y + data.size + 3);
 }
 
-/** Iterations to settle a fresh layout. ForceAtlas2 is deterministic from fixed starting points. */
 const SETTLE_ITERATIONS = 400;
 
 function buildGraph(props: NetworkCanvasProps, forces: ForceSettings): { model: NetworkGraphModel; cached: boolean } {
@@ -107,22 +100,15 @@ function savePositions(model: NetworkGraphModel, props: NetworkCanvasProps) {
   writePositions(props.graphKey, props.graph, positions);
 }
 
-/**
- * The Sigma.js (WebGL) renderer behind {@link NetworkCanvas}. Sigma does the drawing that made the
- * hand-rolled canvas look rough: anti-aliased nodes and edges, a label grid that drops colliding
- * labels instead of overprinting them, hover labels in a box, smooth camera moves. ForceAtlas2 lays
- * the graph out.
- */
 export default function SigmaGraph(props: NetworkCanvasProps) {
   const [tokens, setTokens] = useState<Tokens | null>(null);
   useEffect(() => setTokens(readTokens()), []);
 
-  // Forces are read when a graph is first laid out; later changes re-run the layout in place.
   const forcesRef = useRef(props.forces);
   forcesRef.current = props.forces;
   const { model } = useMemo(
     () => buildGraph(props, forcesRef.current),
-    // Rebuild only for a new graph, not on every prop change.
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [props.graph, props.graphKey],
   );
@@ -165,22 +151,19 @@ function Controller(props: NetworkCanvasProps & { model: NetworkGraphModel; toke
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [wheelZoom, setWheelZoom] = useState(false);
   const dragging = useRef<string | null>(null);
-  // One tween per graph: node and edge ids from an old graph mean nothing in a new one.
+
   const tween = useMemo(() => {
     void model;
     return new VisualTween(HIGHLIGHT_FADE_MS);
   }, [model]);
 
   const active = hoverId ?? focusId ?? null;
-  // Full strength for the active node and anything directly linked to it; everything further away
-  // fades. With nothing active, search matches (if any) stay full strength.
+
   const lit = useMemo(() => {
     if (active && model.hasNode(active)) return new Set([active, ...model.neighbors(active)]);
     return emphasisIds && emphasisIds.size > 0 ? emphasisIds : null;
   }, [active, model, emphasisIds]);
 
-  // Colour, size and highlight are reducers over the graph, so display changes never rebuild it.
-  // Faint and faded colours are opaque mixes toward the card background (see mixColour).
   useEffect(() => {
     const bg = tokens.background;
     const grey = mixColour(tokens.muted, bg, 0.35);
@@ -191,8 +174,7 @@ function Controller(props: NetworkCanvasProps & { model: NetworkGraphModel; toke
     setSettings({
       labelRenderedSizeThreshold: labelThreshold(display.textFade),
       enableCameraZooming: wheelZoom,
-      // Each reducer works out the element's target look, then the tween eases colour and size
-      // toward it, so highlights fade in and out instead of snapping (HIGHLIGHT_FADE_MS).
+
       nodeReducer: (id, a) => {
         const colour = colourFor(a.node);
         const fill = colour ? toRgba(colour) : grey;
@@ -219,8 +201,7 @@ function Controller(props: NetworkCanvasProps & { model: NetworkGraphModel; toke
         return { ...look, ...tween.resolve(`e:${id}`, look, performance.now()) };
       },
     });
-    // setSettings refreshes with the new targets (Sigma may defer that to its next frame), so
-    // refresh every frame for at least one fade, and for as long as anything is still moving.
+
     const settleBy = performance.now() + HIGHLIGHT_FADE_MS;
     let frame = requestAnimationFrame(function tick() {
       sigma.refresh();
@@ -238,7 +219,7 @@ function Controller(props: NetworkCanvasProps & { model: NetworkGraphModel; toke
         setWheelZoom(true);
         onFocus?.(undefined);
       },
-      // Drag a node, Obsidian style: it follows the pointer and stays where it's dropped.
+
       downNode: ({ node }) => {
         dragging.current = node;
         setWheelZoom(true);
@@ -264,7 +245,6 @@ function Controller(props: NetworkCanvasProps & { model: NetworkGraphModel; toke
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [registerEvents, sigma, model, onFocus, focusId]);
 
-  // Re-run the layout in place, a few iterations a frame, so the graph visibly settles.
   const runLayout = useRef<(frames: number) => void>(() => {});
   runLayout.current = (frames: number) => {
     let frame = 0;
@@ -291,13 +271,12 @@ function Controller(props: NetworkCanvasProps & { model: NetworkGraphModel; toke
     runLayout.current(60);
   }, [forcesKey]);
 
-  // "Animate": scatter on an even spiral and let ForceAtlas2 pull it back together.
   useEffect(() => {
     if (animateTick === 0) return;
     const count = model.order;
     let i = 0;
     model.forEachNode((id) => {
-      const angle = i * 2.399963; // golden angle
+      const angle = i * 2.399963;
       const radius = 30 * Math.sqrt((i + 0.5) / count) * Math.sqrt(count);
       model.mergeNodeAttributes(id, { x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
       i += 1;

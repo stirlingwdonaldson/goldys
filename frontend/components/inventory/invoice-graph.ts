@@ -28,7 +28,6 @@ function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** Top-N, but never a rollup of one: a single leftover is promoted to a normal node. */
 function split<T>(items: T[], n: number): { shown: T[]; rest: T[] } {
   if (items.length <= n + 1) {
     return { shown: items, rest: [] };

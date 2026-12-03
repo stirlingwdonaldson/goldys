@@ -149,8 +149,7 @@ function demoAssessments(rows: WeeklyReportRow[], partial: boolean): Record<stri
     outcome: row.status === "UNAVAILABLE" ? "UNAVAILABLE" : weeklyTargetIds.includes(row.id) ? "TARGET" : "SOURCE_QUALIFIED",
     reason: null,
   } as WeeklyReportAssessment]));
-  // Only these fixed demo sales scenarios respond to target edits. Source support is
-  // fixture data; production evidence rules and the general assessor are not duplicated.
+
   for (const prefix of ["sales", "food", "beverage"]) {
     const difference = rows.find(row => row.id === `${prefix}_difference`)!;
     const sales: WeeklyReportAssessment = difference.total === null

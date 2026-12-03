@@ -108,7 +108,6 @@ class LightspeedSaleItemCsvParserTest {
     assertThat(first.totalTax()).isEqualByComparingTo("2.00");
     assertThat(first.registerName()).isEqualTo("Goldy's Main Bar");
 
-    // Nullable fields are preserved or nulled correctly.
     LightspeedSaleItem third = items.get(2);
     assertThat(third.sku()).isNull();
     assertThat(third.costIncTax()).isNull();

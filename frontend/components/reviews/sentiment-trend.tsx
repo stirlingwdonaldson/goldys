@@ -14,33 +14,20 @@ import { Badge } from "@/components/ui/badge";
 import { AXIS_TICK, CHART_TOOLTIP_PROPS, formatXTick } from "@/components/widgets/chart-style";
 import type { SentimentBucket } from "@/lib/api";
 
-/**
- * Sentiment colours: green for positive (chart-1), teal for neutral (chart-4),
- * red for negative (chart-2) — the same "good first, red kept for bad" convention
- * as `widgets/chart-style.ts`.
- */
 const SENTIMENT_COLORS = {
   positive: "hsl(var(--chart-1))",
   neutral: "hsl(var(--chart-4))",
   negative: "hsl(var(--chart-2))",
 };
 
-/** The direction of the negative-sentiment share between the two most recent buckets. */
 type NegativeTrend = "down" | "up" | "steady" | "insufficient";
 
-/** Negative share (0..1) of a bucket, or null when the bucket has no reviews to divide by. */
 function negativeShare(bucket: SentimentBucket): number | null {
   const total = bucket.positive + bucket.neutral + bucket.negative;
   if (total === 0) return null;
   return bucket.negative / total;
 }
 
-/**
- * Compares the most recent bucket's negative share against the previous bucket's (spec §7.2). A
- * falling negative share is "down" (improving); a rising share is "up" (declining). Fewer than two
- * buckets — or a bucket with no reviews — yields "insufficient" so we never claim a trend from
- * nothing.
- */
 export function negativeTrendSignal(buckets: SentimentBucket[]): NegativeTrend {
   if (buckets.length < 2) return "insufficient";
   const previous = negativeShare(buckets[buckets.length - 2]);
@@ -71,7 +58,6 @@ function NegativeTrendIndicator({ signal }: { signal: NegativeTrend }) {
   );
 }
 
-/** Weekly positive/neutral/negative counts, stacked so the bar height is the week's volume. */
 export function SentimentTrend({ buckets }: { buckets: SentimentBucket[] }) {
   if (buckets.length === 0) {
     return (

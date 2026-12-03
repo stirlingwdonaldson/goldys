@@ -13,13 +13,8 @@ import { EmptyState } from "@/components/states/empty-state";
 import { AXIS_TICK, CHART_TOOLTIP_PROPS } from "@/components/widgets/chart-style";
 import type { ForecastImportanceRow } from "@/lib/api/types";
 
-/** A gain-based importance row with both members present (null rows are dropped). */
 type PlottableImportance = ForecastImportanceRow & { feature: string; importance: number };
 
-/**
- * Horizontal feature-importance bars, ordered as the model reports them. Rows whose feature or
- * importance is `null` are dropped rather than drawn as a zero-width bar.
- */
 export function FeatureImportanceChart({ rows }: { rows: ForecastImportanceRow[] }) {
   const data: PlottableImportance[] = rows.filter(
     (r): r is PlottableImportance => r.feature != null && r.importance != null,
@@ -32,7 +27,7 @@ export function FeatureImportanceChart({ rows }: { rows: ForecastImportanceRow[]
       />
     );
   }
-  // Grow with the feature count so long models don't squash the bars.
+
   const height = Math.max(220, data.length * 22);
   return (
     <>

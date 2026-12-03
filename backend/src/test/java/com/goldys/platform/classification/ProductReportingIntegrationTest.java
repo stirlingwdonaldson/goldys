@@ -47,7 +47,6 @@ class ProductReportingIntegrationTest {
   @Test
   void wastage_keeps_item_evidence_and_effective_mapping_history_without_name_joins() {
     UUID raw = raw();
-    // Exact real sample measures, synthetic line identity: no production record is modified.
     ingest.record(
         new WastageInput(
             "CTB",
@@ -71,7 +70,6 @@ class ProductReportingIntegrationTest {
     assertThat(line.quantity()).isEqualByComparingTo("0.0179");
     assertThat(line.reason()).isNull();
     assertThat(line.rawRecordId()).isEqualTo(raw);
-    // A same-name sale classification is deliberately irrelevant to inventory identity.
     mapping("PRODUCT_NAME", "RESOLVED", "braised beef cheek", date, "BEVERAGE", "KEGS");
     mapping("CTB_RECIPE", "CTB", "440", date.plusDays(1), "FOOD", "MEAT");
     assertThat(query.lines(date, date, 0, 100).getFirst().salesNature()).isEqualTo("UNKNOWN");
@@ -661,7 +659,6 @@ class ProductReportingIntegrationTest {
                 .getFirst()
                 .unclassifiedSales())
         .isEqualByComparingTo("9.24");
-    // Explicit owner confirmation supplies the one business fact absent from source identity links.
     mapping("CTB_PRODUCT", "CTB", "site:0:code:8:22510826", day, "FOOD", "UNKNOWN");
     var after =
         reviewService.queue(

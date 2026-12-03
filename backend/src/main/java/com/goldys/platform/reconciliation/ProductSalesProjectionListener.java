@@ -4,7 +4,6 @@ import com.goldys.platform.canonical.ProductSalesRecorded;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-/** Projects a product/day's exception whenever a canonical product-sales fact is recorded. */
 @Component
 public class ProductSalesProjectionListener {
   private final ProductSalesProjector projector;

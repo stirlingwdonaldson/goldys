@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** {@link DeletedSaleMetricsQuery} backed by the resolved deleted-sale projection. */
 @Service
 public class ResolvedDeletedSaleQuery implements DeletedSaleMetricsQuery {
   private final ResolvedDeletedSaleDayRepository repository;

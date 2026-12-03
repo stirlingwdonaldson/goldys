@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
-/** The exact checked model inputs, their definitions and qualifications at original issue time. */
 public record ForecastInputSnapshot(
     ForecastModelRequest request,
     Map<String, MetricProvenance> provenance,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only release checks. Emits aggregate JSON; nonzero means stop, never auto-repair."""
+
 import argparse
 import csv
 from datetime import datetime, timezone
@@ -33,7 +33,7 @@ def run_sql(container, sql):
 
 
 def checksum(path):
-    # Flyway SQL checksum: UTF-8 lines without BOM or line terminators, signed CRC32.
+
     value = zlib.crc32("".join(path.read_text(encoding="utf-8-sig").splitlines()).encode())
     return value if value < 2**31 else value - 2**32
 
@@ -95,7 +95,7 @@ SELECT 'analytical_role' AS section,json_build_object('present',EXISTS(SELECT FR
         blockers.append("goldys_ro can read raw_record; review grants before rollout")
     if args.expected_version == 98 and not role["member"]:
         blockers.append("audit/app principal lacks goldys_ro membership")
-    # Stop before impact queries if the schema/history is unexpected.
+
     impact = {}
     if not blockers:
         sql = (HERE / "impact.sql").read_text()

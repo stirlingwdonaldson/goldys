@@ -7,9 +7,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * A saved, versioned query definition. The plan is stored as JSON and re-validated on every run.
- */
 @Entity
 @Table(name = "saved_query")
 class SavedQuery {

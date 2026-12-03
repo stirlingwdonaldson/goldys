@@ -7,7 +7,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** One revision snapshot of a saved query's plan. */
 @Entity
 @Table(name = "saved_query_revision")
 class SavedQueryRevision {

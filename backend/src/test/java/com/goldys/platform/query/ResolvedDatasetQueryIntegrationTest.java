@@ -35,13 +35,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Batch A query coverage: the four resolved day/category projections registered in {@link
- * DatasetRegistry} are exercised end-to-end through the generic relational query engine — field
- * discovery, filtering, grouping, aggregation, sorting, pagination, invalid-field rejection and
- * permission enforcement — with each aggregate cross-checked against independent SQL over the
- * resolved projection.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class ResolvedDatasetQueryIntegrationTest {
@@ -68,14 +61,11 @@ class ResolvedDatasetQueryIntegrationTest {
         "truncate table resolved_product_sales, resolved_payment_day, resolved_deleted_sale_day, resolved_sale_item_day");
   }
 
-  // ---- discovery + authorization ----
-
   @Test
   void datasetsAreDiscoverableByOwnerOnlyAndAddNoRelationships() {
     List<String> ids = queries.datasets(OWNER).stream().map(DatasetDescriptor::id).toList();
     assertThat(ids).containsAll(DATASETS);
     assertThat(queries.datasets(STAFF)).isEmpty();
-    // No new join paths were invented for aggregate projections; the single invoice join remains.
     assertThat(queries.relationships(OWNER)).hasSize(1);
   }
 
@@ -83,15 +73,11 @@ class ResolvedDatasetQueryIntegrationTest {
   void fieldDiscoveryExposesGrainWithoutTransactionIdentity() {
     assertThat(queries.fields(OWNER, "resolved_product_sales").stream().map(FieldDescriptor::name))
         .contains("trading_date", "product_name_key", "quantity_sold", "amount");
-    // An aggregate day/category projection exposes no per-transaction identity, so a day/category
-    // row can never be mistaken for an individual sale item or payment.
     assertThat(queries.fields(OWNER, "resolved_sale_item_day").stream().map(FieldDescriptor::name))
         .doesNotContain("sale_number", "id", "receipt_line_id");
     assertThat(queries.fields(OWNER, "resolved_payment_day").stream().map(FieldDescriptor::name))
         .doesNotContain("sale_number", "id");
   }
-
-  // ---- independent-SQL cross-checks over the resolved projections ----
 
   @Test
   void productSalesGroupedTotalsMatchIndependentSql() {
@@ -156,7 +142,6 @@ class ResolvedDatasetQueryIntegrationTest {
         .isEqualByComparingTo((BigDecimal) reference.get(0).get("amt"));
     assertThat((BigDecimal) generic.rows().get(0).get(2))
         .isEqualByComparingTo((BigDecimal) reference.get(0).get("tip"));
-    // SUM over a bigint count column returns numeric; compare numerically.
     assertThat((BigDecimal) generic.rows().get(0).get(3))
         .isEqualByComparingTo((BigDecimal) reference.get(0).get("cnt"));
   }
@@ -223,8 +208,6 @@ class ResolvedDatasetQueryIntegrationTest {
     assertThat((BigDecimal) generic.rows().get(1).get(1))
         .isEqualByComparingTo((BigDecimal) reference.get(1).get("qty"));
   }
-
-  // ---- filtering, sorting, pagination, aggregation ----
 
   @Test
   void filteringByDimensionReturnsOnlyMatchingRows() {
@@ -314,7 +297,6 @@ class ResolvedDatasetQueryIntegrationTest {
   @Test
   void unresolvedProductSalesAreSkippedInAggregationAndFindableByNullFilter() {
     productSale("2026-10-01", "beer", "10", "80.00", "CTB");
-    // An unresolved source fact: quantity_sold / amount are NULL, never zero.
     unresolvedProductSale("2026-10-02", "wine");
 
     QueryResult total =
@@ -330,7 +312,6 @@ class ResolvedDatasetQueryIntegrationTest {
                 0));
     List<Map<String, Object>> reference =
         jdbc.queryForList("SELECT SUM(amount) AS a FROM resolved_product_sales");
-    // SUM skips the unresolved NULL measure, matching independent SQL (80.00, not 80.00 + 0).
     assertThat((BigDecimal) total.rows().get(0).get(0))
         .isEqualByComparingTo((BigDecimal) reference.get(0).get("a"));
 
@@ -349,8 +330,6 @@ class ResolvedDatasetQueryIntegrationTest {
     assertThat(unresolved.rows()).hasSize(1);
     assertThat(unresolved.rows().get(0).get(0)).isEqualTo("wine");
   }
-
-  // ---- negative guards ----
 
   @Test
   void groupingByMeasureIsRejected() {
@@ -410,8 +389,6 @@ class ResolvedDatasetQueryIntegrationTest {
           .isInstanceOf(AccessDeniedException.class);
     }
   }
-
-  // ---- helpers ----
 
   private QueryPlan plan(
       String dataset,

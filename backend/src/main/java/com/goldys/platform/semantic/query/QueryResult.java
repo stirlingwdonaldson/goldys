@@ -3,10 +3,6 @@ package com.goldys.platform.semantic.query;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * A query result: schema metadata (columns), positional rows, pagination, and the semantics under
- * which the rows were produced (current-fact, grain, read mode, datasets, as-of).
- */
 public record QueryResult(
     List<ResultColumn> columns,
     List<List<Object>> rows,

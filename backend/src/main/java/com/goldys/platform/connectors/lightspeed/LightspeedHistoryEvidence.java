@@ -10,9 +10,6 @@ import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * Versioned operation receipts: committed versions, never raw-id guesses, authorize compensation.
- */
 @Service
 class LightspeedHistoryEvidence {
   static final String BATCH = "lightspeed-history-recovery-batch";

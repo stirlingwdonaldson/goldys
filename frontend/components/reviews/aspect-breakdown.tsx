@@ -4,18 +4,12 @@ import { EmptyState } from "@/components/states/empty-state";
 import { humanizeKey } from "@/lib/format";
 import type { AspectSentimentSummary } from "@/lib/api";
 
-/** Matches the sentiment colours in `sentiment-trend.tsx`. */
 const SENTIMENT_COLORS = {
   positive: "hsl(var(--chart-1))",
   neutral: "hsl(var(--chart-4))",
   negative: "hsl(var(--chart-2))",
 };
 
-/**
- * Aspect frequency × sentiment: one row per theme, a stacked bar showing how the
- * mentions split by sentiment, and the exact counts alongside so the numbers are
- * readable without hovering.
- */
 export function AspectBreakdown({ aspects }: { aspects: AspectSentimentSummary[] }) {
   if (aspects.length === 0) {
     return (

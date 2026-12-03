@@ -1,6 +1,5 @@
 package com.goldys.platform.semantic.query;
 
-/** Machine-readable error codes for the relational query path. */
 public enum QueryErrorCode {
   UNKNOWN_VERSION,
   UNKNOWN_DATASET,

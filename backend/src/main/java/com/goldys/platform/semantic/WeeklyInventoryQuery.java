@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Aggregates over source-qualified resolved observations, without inventing stock balances. */
 public interface WeeklyInventoryQuery {
   record Waste(
       LocalDate date,

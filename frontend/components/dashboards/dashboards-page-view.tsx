@@ -21,7 +21,6 @@ import { DashboardEditor } from "@/components/dashboards/dashboard-editor";
 import type { Api, SavedDashboardSummary } from "@/lib/api/types";
 import { PageHeader } from "@/components/layout/page-header";
 
-/** Pinned dashboards first, then most recently updated. */
 function sortDashboards(list: SavedDashboardSummary[]): SavedDashboardSummary[] {
   return [...list].sort((a, b) => {
     const aPinned = a.pinned === true;
@@ -31,11 +30,6 @@ function sortDashboards(list: SavedDashboardSummary[]): SavedDashboardSummary[] 
   });
 }
 
-/**
- * The dashboards library: pinned-first cards with a pin toggle, a "New from template" flow, and
- * the editor once a dashboard is opened. Takes an explicit `api` so tests can inject a stub; the
- * page passes the demo/live singleton.
- */
 export function DashboardsPageView({ api }: { api: Api }) {
   const queryClient = useQueryClient();
   const writes = dashboardWrites(api, queryClient);

@@ -1,4 +1,3 @@
-"""Fixed artifact validation in a fresh sandbox, never in the trusted supervisor."""
 import csv
 from pathlib import Path
 import re

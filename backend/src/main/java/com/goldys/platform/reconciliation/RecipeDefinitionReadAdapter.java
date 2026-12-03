@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.util.*;
 import org.springframework.stereotype.Service;
 
-/** Adapts complete resolved observations to the established list/ingredient contracts. */
 @Service
 class RecipeDefinitionReadAdapter {
   @org.springframework.beans.factory.annotation.Value("${ctb.recipes.max-age:PT36H}")

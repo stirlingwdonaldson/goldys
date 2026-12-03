@@ -8,22 +8,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/**
- * Selects the current canonical invoice line a parsed PDF line refers to.
- *
- * <p>The CTB export and its PDFs disagree on how the same line is keyed: CTB writes a synthetic
- * {@code PDF_<hex>} stock code when it has no real code, codes appear with variant suffixes ({@code
- * HAMB008} vs {@code HAMB008A1c}) or with the description embedded in the code column, and
- * descriptions carry trailing noise ({@code ... SET PRICE ... 4 KG PRICE}, {@code ... ORDER BY
- * BOX}) or a different token order. Exact matches on the raw code then the raw description — what
- * the enrichment used to do — therefore reported lines that are present in the CSV as PDF-only.
- *
- * <p>This selector tries progressively looser keys, all scoped to one invoice (the caller fetches
- * the invoice's current lines), and refuses to guess: if more than one candidate wins a tier it
- * returns {@link Result#AMBIGUOUS} — unless a single one of the tied candidates agrees with the PDF
- * line on quantity (then on amount), which is enough to break the tie without guessing. That keeps
- * "one CSV line, one PDF line" honest in both directions.
- */
 public final class InvoiceLineMatcher {
 
   private InvoiceLineMatcher() {}
@@ -34,19 +18,14 @@ public final class InvoiceLineMatcher {
     AMBIGUOUS
   }
 
-  /** A current canonical line, reduced to the fields matching keys on. */
   public record Candidate(
       String stockCode, String productNameKey, BigDecimal quantity, BigDecimal amount) {
 
-    /** Convenience constructor for callers that do not disambiguate on quantity/amount. */
     public Candidate(String stockCode, String productNameKey) {
       this(stockCode, productNameKey, null, null);
     }
   }
 
-  /**
-   * The selection outcome: {@code index} is the winning candidate index (only meaningful on MATCH).
-   */
   public record Selection(Result result, int index) {
     static Selection noMatch() {
       return new Selection(Result.NO_MATCH, -1);
@@ -61,10 +40,6 @@ public final class InvoiceLineMatcher {
     }
   }
 
-  /**
-   * Packaging/qualifier words that may differ between a CSV description and the same line on its
-   * PDF without implying a different product.
-   */
   private static final Set<String> NOISE =
       Set.of(
           "x", "and", "of", "for", "the", "with", "new", "order", "by", "set", "price", "ex",
@@ -74,10 +49,6 @@ public final class InvoiceLineMatcher {
           "bottles", "can", "cans", "tin", "tins", "unit", "units", "case", "cases", "tray",
           "trays", "bag", "bags", "bunch", "bunches");
 
-  /**
-   * CTB's placeholder stock code for a line it has no real code for, e.g. {@code
-   * PDF_13ACDAD38B042B}.
-   */
   private static final Pattern SYNTHETIC_CODE = Pattern.compile("PDF[0-9A-F]{6,}");
 
   private static final int MIN_CODE_VARIANT_LENGTH = 4;
@@ -148,11 +119,6 @@ public final class InvoiceLineMatcher {
         && (candidateCode.startsWith(pdfCode) || pdfCode.startsWith(candidateCode));
   }
 
-  /**
-   * The single candidate a predicate selects, {@link Selection#ambiguous()} for several, else null.
-   * When several candidates tie on a key, a unique agreement on quantity (then amount) breaks the
-   * tie; otherwise it stays ambiguous rather than guessing.
-   */
   private static Selection unique(
       List<Candidate> candidates,
       java.util.function.Predicate<Candidate> p,
@@ -174,11 +140,6 @@ public final class InvoiceLineMatcher {
     return resolved != null ? Selection.match(resolved) : Selection.ambiguous();
   }
 
-  /**
-   * True when one token set contains the other. A single-token overlap is only accepted when the
-   * extra tokens are all packaging noise, so {@code "tomatoes"} never absorbs {@code "cherry
-   * tomatoes"} but {@code "corn"} still matches {@code "corn x box"}.
-   */
   private static boolean contains(Set<String> a, Set<String> b) {
     if (a.isEmpty() || b.isEmpty()) {
       return false;
@@ -196,11 +157,6 @@ public final class InvoiceLineMatcher {
     return NOISE.containsAll(extra);
   }
 
-  /**
-   * The candidate sharing the most significant tokens with the PDF line, when at least {@value
-   * #MIN_SHARED_SIGNIFICANT_TOKENS} tokens overlap and it is the unique best (a tie is ambiguous,
-   * unless quantity/amount breaks it).
-   */
   private static Selection bestTokenOverlap(
       Set<String> pdfSignificant,
       List<Candidate> candidates,
@@ -235,10 +191,6 @@ public final class InvoiceLineMatcher {
     return resolved != null ? Selection.match(resolved) : Selection.ambiguous();
   }
 
-  /**
-   * Among tied candidates, the unique one agreeing with the PDF line on quantity, else on amount;
-   * null when neither field can single one out (no agreement, or more than one agrees).
-   */
   private static Integer disambiguate(
       List<Integer> indices,
       List<Candidate> candidates,
@@ -251,7 +203,6 @@ public final class InvoiceLineMatcher {
     return agreeOnAmount(indices, candidates, pdfAmount);
   }
 
-  /** The unique tied candidate whose quantity equals {@code pdfQuantity}, else null. */
   private static Integer agreeOnQuantity(
       List<Integer> indices, List<Candidate> candidates, BigDecimal pdfQuantity) {
     if (pdfQuantity == null) {
@@ -269,7 +220,6 @@ public final class InvoiceLineMatcher {
     return found;
   }
 
-  /** The unique tied candidate whose amount equals {@code pdfAmount}, else null. */
   private static Integer agreeOnAmount(
       List<Integer> indices, List<Candidate> candidates, BigDecimal pdfAmount) {
     if (pdfAmount == null) {
@@ -317,7 +267,6 @@ public final class InvoiceLineMatcher {
     return out;
   }
 
-  /** Upper-cased alphanumerics, or null for blank input or a CTB {@code PDF_<hex>} placeholder. */
   private static String normalizeCode(String code) {
     if (code == null) {
       return null;

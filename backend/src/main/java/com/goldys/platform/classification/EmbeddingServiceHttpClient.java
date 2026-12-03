@@ -13,18 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/**
- * JDK {@link HttpClient} adapter for the self-hosted embedding + clustering service.
- *
- * <p>The service is data-agnostic: {@code POST {baseUrl}/embed} takes {@code {texts:[…]}} and
- * returns {@code {vectors:[[…]]}}, and {@code POST {baseUrl}/cluster} takes {@code {vectors:[[…]]}}
- * and returns {@code {nodes:[…], labels:[…], projection:[…]}}. The bodies are assembled explicitly
- * (rather than serialising the records directly) so the wire keys stay {@code texts} and {@code
- * vectors}.
- *
- * <p>Failures — non-2xx, IO, or an unparseable body — surface as {@link EmbeddingException} with an
- * operator-facing message that never carries the request payload or credentials.
- */
 @Component
 public class EmbeddingServiceHttpClient implements EmbeddingClient {
 
@@ -37,9 +25,6 @@ public class EmbeddingServiceHttpClient implements EmbeddingClient {
   public EmbeddingServiceHttpClient(EmbeddingProperties properties, ObjectMapper mapper) {
     this.baseUrl = properties.baseUrl();
     this.mapper = mapper;
-    // Pin HTTP/1.1 for the same reason as ForecastModelHttpClient: the default builder sends
-    // HTTP/2 cleartext upgrade headers that the FastAPI/uvicorn service behind this port does not
-    // accept.
     this.http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
   }
 
@@ -85,8 +70,6 @@ public class EmbeddingServiceHttpClient implements EmbeddingClient {
     List<ClusterNode> nodes = new ArrayList<>(nodesJson.size());
     for (JsonNode node : nodesJson) {
       int id = node.get("id").asInt();
-      // The root's parentId is JSON null, and internal nodes carry a null productIndex; both map
-      // to the boxed-null components of ClusterNode.
       Integer parentId = isNull(node.get("parentId")) ? null : node.get("parentId").asInt();
       boolean isLeaf = node.get("isLeaf").asBoolean();
       Integer productIndex =

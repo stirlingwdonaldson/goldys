@@ -56,7 +56,6 @@ class WeeklyReportCogsTest {
     assertThat(rows.get("total_theoretical_cogs").total()).isEqualByComparingTo("245");
     assertThat(rows.get("total_theoretical_cogs_percent").total())
         .isEqualByComparingTo("0.23333333");
-    // Complete weekly observations do not establish year-to-date cost coverage.
     for (String prefix : List.of("food", "beverage")) {
       var ytd = rows.get(prefix + "_cogs_ytd_percent");
       assertThat(ytd.days()).hasSize(7).containsOnlyNulls();

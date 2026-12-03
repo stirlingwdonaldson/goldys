@@ -7,11 +7,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * {@link ResolutionStateQuery} backed by the resolved read projections. Routes a {@link MetricId}
- * to the domain's resolved read model and projects each row to a {@link ResolutionState}. Derived
- * metrics have no direct resolved projection and therefore no resolution state of their own.
- */
 @Service
 public class ResolutionStateServiceImpl implements ResolutionStateQuery {
   private final ResolvedDailySalesRepository dailySales;

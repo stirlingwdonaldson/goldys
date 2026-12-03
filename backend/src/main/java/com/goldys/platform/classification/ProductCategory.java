@@ -8,11 +8,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * A curated product category: one label per row with an optional {@code group} parent, so the
- * taxonomy can be viewed flat (one level) or grouped (two levels). Staff-authored operational
- * state, not a bitemporal canonical fact.
- */
 @Entity
 @Table(name = "product_category")
 class ProductCategory {
@@ -55,13 +50,11 @@ class ProductCategory {
     return new ProductCategory(name, groupName, displayOrder, description);
   }
 
-  /** Renames this category. The caller is responsible for enforcing global name uniqueness. */
   public void rename(String newName) {
     this.name = Objects.requireNonNull(newName, "newName");
     this.updatedAt = Instant.now();
   }
 
-  /** Sets (or, with {@code null}, clears) the parent group of this category. */
   public void regroup(String newGroupName) {
     this.groupName = newGroupName;
     this.updatedAt = Instant.now();

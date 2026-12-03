@@ -8,14 +8,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * One version of a source's daily sales total.
- *
- * <p>Fact fields ({@code totalSales}, {@code gstTotal}, {@code netTotal}) are immutable; a
- * correction closes this row and inserts a successor sharing the same logical identity. The logical
- * identity is derived deterministically from the trading date, so two sources describing the same
- * day share it — this is the date-keyed matching.
- */
 @Entity
 @Table(name = "canonical_daily_sales")
 class CanonicalDailySales extends BitemporalEntity {

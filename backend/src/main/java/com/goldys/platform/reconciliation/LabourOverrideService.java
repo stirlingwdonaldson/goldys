@@ -12,7 +12,6 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Records permission-gated, append-only manual overrides for a date/department's actual hours. */
 @Service
 public class LabourOverrideService {
   private static final ResourceKey RESOURCE = new ResourceKey("labour.hours");
@@ -55,7 +54,6 @@ public class LabourOverrideService {
     return saved;
   }
 
-  /** The current overridden actual hours for a date/department, if any override is active. */
   public Optional<BigDecimal> currentActualHours(LocalDate date, String department) {
     return repository.findCurrent(date, department).map(LabourOverride::overriddenActualHours);
   }

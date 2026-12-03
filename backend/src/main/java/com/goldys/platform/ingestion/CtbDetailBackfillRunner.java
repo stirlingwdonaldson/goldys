@@ -14,16 +14,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * One-off trigger for the CTB detail backfill: runs {@code CtbDetailBackfillConnector} on startup,
- * enabled per deploy with {@code app.ctb-detail-backfill=true} (off by default). Unset the flag
- * after the run — re-running appends duplicate raw records (the ledger is append-only).
- *
- * <p>Lives in {@code ingestion} (not {@code connectors.ctb}) so it can call the package-private
- * {@link ConnectorRunner}. The connector is constructed here rather than registered as a Spring
- * bean because {@code IngestionService} keys its connector map by {@code sourceSystem}, and a
- * second {@code CTB} bean would collide with the scheduled {@code CtbConnector}.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(name = "app.ctb-detail-backfill", havingValue = "true")
@@ -33,8 +23,6 @@ public class CtbDetailBackfillRunner implements ApplicationRunner {
   private final ConnectorRunner connectorRunner;
   private final Supplier<CtbDetailBackfillConnector> connectorFactory;
 
-  // @Autowired: this class has two constructors (the package-private one is a test seam), so Spring
-  // needs the annotation to know which one to use for bean creation.
   @Autowired
   public CtbDetailBackfillRunner(
       ConnectorRunner connectorRunner,

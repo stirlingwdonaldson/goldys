@@ -11,7 +11,6 @@ import java.util.Set;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
-/** Base executor for payment metrics, over the resolved payment projection. */
 @Component
 public class PaymentMetricExecutor implements MetricExecutor {
   private final PaymentMetricsQuery payments;

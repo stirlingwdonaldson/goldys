@@ -26,27 +26,13 @@ import org.springframework.core.task.TaskExecutor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-/**
- * Orchestrates the categorisation pipeline end to end: builds each product's feature text, embeds
- * and clusters them into a dendrogram, and assigns each product to a category via the classifier.
- *
- * <p>The three entry points mirror {@code ForecastService}: {@link #runClustering()} ({@code
- * CLUSTER}), {@link #runAssignment()} ({@code ASSIGN}) and {@link #runFull()} ({@code FULL}) each
- * persist a {@code RUNNING} run and dispatch the work to the application task executor, so a slow
- * model call never blocks the submission.
- */
 @Service
 public class ProductClassificationService {
 
-  /** The cap on {@link #listRuns()}; a single venue never needs more than the recent few. */
   static final int RUN_LIST_LIMIT = 25;
 
-  /** How many product feature texts a single cluster contributes to the naming prompt. */
   private static final int NAMING_SAMPLE_LIMIT = 15;
 
-  /**
-   * Concurrent hosted-classifier calls during assignment; the per-product call is the bottleneck.
-   */
   private static final int CLASSIFY_PARALLELISM = 16;
 
   private static final String INTERRUPTED_MESSAGE = "service restarted before completion";
@@ -103,7 +89,6 @@ public class ProductClassificationService {
         Clock.systemUTC());
   }
 
-  /** Test-friendly constructor: an explicit executor and clock, no qualifier. */
   ProductClassificationService(
       FeatureTextExtractor featureTexts,
       ProductCategoryRepository categories,
@@ -137,17 +122,14 @@ public class ProductClassificationService {
     this.clock = clock;
   }
 
-  /** Submits a clustering-only run. */
   public void runClustering() {
     submit(ClassificationRunKind.CLUSTER);
   }
 
-  /** Submits an assignment-only run. */
   public void runAssignment() {
     submit(ClassificationRunKind.ASSIGN);
   }
 
-  /** Submits a full run: clustering followed by assignment in one {@code FULL} run. */
   public void runFull() {
     submit(ClassificationRunKind.FULL);
   }
@@ -159,7 +141,6 @@ public class ProductClassificationService {
     executor.execute(() -> execute(runId));
   }
 
-  /** Runs a queued run and advances it to {@code SUCCEEDED} or {@code FAILED}. */
   public void execute(UUID runId) {
     ClassificationRun run =
         runs.findById(runId)
@@ -203,7 +184,7 @@ public class ProductClassificationService {
         productCount = clustering.products().size();
       } else if (run.kind() == ClassificationRunKind.ASSIGN) {
         productCount = assign(run, candidates, options, context);
-      } else { // FULL
+      } else {
         Clustering clustering = cluster(run, candidates);
         nameSuggestions(run, clustering, context);
         productCount = clustering.products().size();
@@ -239,12 +220,6 @@ public class ProductClassificationService {
         state);
   }
 
-  /**
-   * Rejects a run whose services are not enabled, so a run against an un-deployed or un-warmed
-   * sidecar fails fast with an operator-facing message recorded in {@code error_message} rather
-   * than timing out deep in the HTTP clients. {@code CLUSTER}/{@code FULL} need the self-hosted
-   * embedding service; {@code ASSIGN}/{@code FULL} need the hosted Jev classifier.
-   */
   private void requireEnabled(ClassificationRunKind kind) {
     if ((kind == ClassificationRunKind.CLUSTER || kind == ClassificationRunKind.FULL)
         && !embeddingProperties.enabled()) {
@@ -260,7 +235,6 @@ public class ProductClassificationService {
     }
   }
 
-  /** The recent runs, newest first, capped at {@link #RUN_LIST_LIMIT}. */
   public List<ClassificationRunView> listRuns() {
     return runs.findRecentMetadata(PageRequest.of(0, RUN_LIST_LIMIT)).stream()
         .map(
@@ -276,11 +250,6 @@ public class ProductClassificationService {
         .toList();
   }
 
-  /**
-   * Flips any run stranded in {@code RUNNING} by a previous shutdown to {@code FAILED}, mirroring
-   * {@code ForecastService.failInterruptedRuns}. An uncaught {@link Error} (e.g. an {@code
-   * OutOfMemoryError}) in {@link #execute} would otherwise leave a run running forever.
-   */
   @PostConstruct
   void failInterruptedRuns() {
     for (ClassificationRun run : runs.findByStatus(ClassificationRunStatus.RUNNING)) {
@@ -289,11 +258,6 @@ public class ProductClassificationService {
     }
   }
 
-  /**
-   * Embeds and clusters the current feature texts, persisting the dendrogram nodes and the 2-D
-   * projection. Returns the products, their feature texts and the flat-cut label per product, so
-   * the naming step can summarise the same clusters without re-reading the DB.
-   */
   private Clustering cluster(
       ClassificationRun run, Map<String, FeatureTextExtractor.Candidate> candidates) {
     Map<String, String> texts = new LinkedHashMap<>();
@@ -331,11 +295,6 @@ public class ProductClassificationService {
     return new Clustering(products, texts, result.labels());
   }
 
-  /**
-   * Best-effort naming: after clustering, asks the {@link ClusterNamer} for a draft taxonomy and
-   * persists it to {@code category_suggestion}. A missing/disabled namer, or one that throws,
-   * leaves the draft empty and never fails the run.
-   */
   private void nameSuggestions(ClassificationRun run, Clustering clustering, String context) {
     if (!namingProperties.enabled()) {
       return;
@@ -364,7 +323,6 @@ public class ProductClassificationService {
     }
   }
 
-  /** Groups products by flat-cut label and emits one capped summary per cluster, label order. */
   private List<ClusterSummary> summarize(Clustering clustering) {
     Map<Integer, List<String>> byLabel = new TreeMap<>();
     for (int i = 0; i < clustering.products().size(); i++) {
@@ -388,13 +346,9 @@ public class ProductClassificationService {
     return result;
   }
 
-  /**
-   * The in-memory clustering output the naming step needs: products, their texts, flat-cut labels.
-   */
   private record Clustering(
       List<String> products, Map<String, String> texts, List<Integer> flatLabels) {}
 
-  /** A run saves proposals only. Approval uses the existing permission-gated manual move. */
   private int assign(
       ClassificationRun run,
       Map<String, FeatureTextExtractor.Candidate> candidates,
@@ -451,7 +405,6 @@ public class ProductClassificationService {
     }
   }
 
-  /** Classifies the products concurrently with a bounded pool, preserving input order. */
   private List<ProductClassification> classifyInParallel(
       List<String> products,
       Map<String, String> texts,
@@ -493,9 +446,6 @@ public class ProductClassificationService {
   }
 
   private String failureMessage(RuntimeException e) {
-    // EmbeddingException/JevException messages are already operator-facing (no payload,
-    // credentials,
-    // or tokens). Anything else gets a class-only label.
     if (e instanceof EmbeddingException || e instanceof JevException) {
       return e.getMessage();
     }

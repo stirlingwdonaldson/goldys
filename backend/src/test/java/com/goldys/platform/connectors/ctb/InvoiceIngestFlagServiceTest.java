@@ -44,7 +44,6 @@ class InvoiceIngestFlagServiceTest {
         .flag(
             InvoiceIngestFlagType.PDF_ONLY_LINE, "INV-1", "a.pdf", "STK-1", "Fuel Levy (GST INC)");
 
-    // The identity key is the stable description, not the volatile stock code.
     verify(repository)
         .existsEquivalent(
             InvoiceIngestFlagType.PDF_ONLY_LINE, "INV-1", "a.pdf", "Fuel Levy (GST INC)");
@@ -80,8 +79,8 @@ class InvoiceIngestFlagServiceTest {
     int retired = new InvoiceIngestFlagService(repository).retireDuplicatePdfOnlyLineFlags();
 
     assertThat(retired).isEqualTo(1);
-    verify(repository).save(older); // the older duplicate is retired
-    verify(repository, never()).save(newer); // the most recent is kept
-    verify(repository, never()).save(distinct); // the distinct line is untouched
+    verify(repository).save(older);
+    verify(repository, never()).save(newer);
+    verify(repository, never()).save(distinct);
   }
 }

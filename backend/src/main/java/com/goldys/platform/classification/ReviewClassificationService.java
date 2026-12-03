@@ -16,26 +16,12 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Orchestrates review classification: on each canonicalized review, build the feature text,
- * classify it via the {@link ReviewClassifier}, and upsert the single {@code review_classification}
- * row (latest-wins). A {@code backfill()} pass classifies any history missing a row under a {@code
- * review_classification_run} (kind {@code BACKFILL}).
- *
- * <p>Classification is gated on {@code classification.jev.enabled}: when disabled, no classifier is
- * called and no row is persisted (privacy — the hosted service is never contacted). Classification
- * is read-only: a classifier failure on the on-ingest path is swallowed so one bad review never
- * fails the ingestion run; the backfill pass instead surfaces a failure on its own run record so
- * operators can see the backfill did not complete.
- */
 @Service
 public class ReviewClassificationService {
 
-  /** The aspect taxonomy the classifier may detect sentiment for (Review Focus #1). */
   static final List<String> DEFAULT_ASPECTS =
       List.of("food", "service", "ambience", "value", "noise", "wait_time");
 
-  /** The run kind recorded for a {@link #backfill()} pass. */
   static final String BACKFILL_KIND = "BACKFILL";
 
   private static final Logger log = LoggerFactory.getLogger(ReviewClassificationService.class);
@@ -69,7 +55,6 @@ public class ReviewClassificationService {
         Clock.systemUTC());
   }
 
-  /** Test-friendly constructor with an explicit clock, so tests control classifiedAt/startedAt. */
   ReviewClassificationService(
       ReviewFeatureTextExtractor featureTexts,
       ReviewClassifier classifier,
@@ -89,13 +74,6 @@ public class ReviewClassificationService {
     this.clock = clock;
   }
 
-  /**
-   * Classifies one review and upserts its {@code review_classification} row. Classification is
-   * skipped — with no classifier call and no persistence — when Jev is disabled or the review has
-   * no text (comment, private note and tags all blank). Otherwise only a {@link ReviewClassifier}
-   * failure is swallowed (and logged) — one bad review or a Jev hiccup must not fail the ingestion
-   * run — while a feature-text or persistence failure propagates so it is not silently lost.
-   */
   public void classify(
       String reviewId,
       String source,
@@ -123,9 +101,6 @@ public class ReviewClassificationService {
     persist(reviewId, classification);
   }
 
-  /**
-   * The classify-on-ingest bridge: classification reads canonical in the allowed leaf direction.
-   */
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
   public void onReviewRecorded(ReviewRecorded event) {
     classify(
@@ -137,12 +112,6 @@ public class ReviewClassificationService {
         event.tags());
   }
 
-  /**
-   * Classifies every current review missing a {@code review_classification} row, under a {@code
-   * BACKFILL} run that advances {@code RUNNING} → {@code SUCCEEDED} (with the review count) or
-   * {@code FAILED} (with an error message). Synchronous: {@link ReviewClassificationBackfillRunner}
-   * submits it to the application task executor so startup is never blocked.
-   */
   public void backfill() {
     ReviewClassificationRun run = ReviewClassificationRun.create(BACKFILL_KIND, clock.instant());
     runs.save(run);
@@ -173,12 +142,6 @@ public class ReviewClassificationService {
     runs.save(run);
   }
 
-  /**
-   * Rejects a backfill run when Jev is disabled, mirroring the product classifier's {@code
-   * requireEnabled}: a run against an un-deployed or un-warmed sidecar fails fast with an
-   * operator-facing message recorded in {@code error_message} rather than timing out deep in the
-   * HTTP client.
-   */
   private void requireEnabled() {
     if (!jevProperties.enabled()) {
       throw new JevException(
@@ -187,7 +150,6 @@ public class ReviewClassificationService {
     }
   }
 
-  /** Builds feature text, classifies, and upserts — without swallowing a classifier failure. */
   private void classifyUnchecked(
       String reviewId,
       String source,
@@ -201,13 +163,6 @@ public class ReviewClassificationService {
     persist(reviewId, classification);
   }
 
-  /**
-   * Upserts the single {@code review_classification} row, skipping a null (unclassified) result.
-   *
-   * <p>Persisted in an independently committed transaction ({@code REQUIRES_NEW}): the {@code
-   * AFTER_COMMIT} listener still runs with the writer's transaction synchronization bound, so a
-   * plain repository {@code save()} would join the already-committed transaction and be lost.
-   */
   private void persist(String reviewId, ReviewClassification classification) {
     if (classification == null) {
       return;
@@ -218,9 +173,6 @@ public class ReviewClassificationService {
                 ReviewClassificationEntity.create(reviewId, classification, clock.instant())));
   }
 
-  /**
-   * True when a review has no classifier-readable text: comment, private note and tags all blank.
-   */
   private static boolean isTextless(String comment, String privateNote, List<String> tags) {
     if (notBlank(comment) || notBlank(privateNote)) {
       return false;
@@ -246,8 +198,6 @@ public class ReviewClassificationService {
   }
 
   private String failureMessage(RuntimeException e) {
-    // JevException messages are already operator-facing (no payload, credentials, or tokens).
-    // Anything else gets a class-only label.
     if (e instanceof JevException) {
       return e.getMessage();
     }

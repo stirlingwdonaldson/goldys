@@ -4,11 +4,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import org.springframework.stereotype.Service;
 
-/** Centralizes period-comparison semantics: derive the reference range for a comparison. */
 @Service
 public class ComparisonService {
 
-  /** The reference range for {@code query.comparison()}, or null when there is no comparison. */
   public TimeRange referenceRange(MetricQuery query) {
     if (query.comparison() == null) {
       return null;

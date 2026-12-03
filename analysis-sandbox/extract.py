@@ -1,4 +1,3 @@
-"""Fixed bounded extraction, executed only inside the offline analysis sandbox."""
 import csv
 import io
 import json
@@ -133,7 +132,7 @@ def main():
         except Exception:
             results.append({'name': path.name, 'status': 'FAILED',
                             'notice': 'Extraction failed or a format/resource safety limit was reached. Convert to a simpler supported file.'})
-    # Keep the entire structured response valid within the broker's stdout limit.
+
     def shorten(value):
         if isinstance(value, dict):
             if isinstance(value.get('preview'), str) and value['preview']:

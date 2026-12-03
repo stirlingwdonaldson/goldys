@@ -9,7 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/** An append-only manual override: which source is authoritative for a product/day. */
 @Entity
 @Table(name = "product_sales_override")
 class ProductSalesOverride {

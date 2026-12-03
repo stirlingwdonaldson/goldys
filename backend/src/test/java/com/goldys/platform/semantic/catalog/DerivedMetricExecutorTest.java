@@ -162,7 +162,6 @@ class DerivedMetricExecutorTest {
                     SEP_13.plusDays(1), 80, 0, 0, 10, 3, 5, 0, null, null, null)));
     var result = (TimeSeriesResult) executor().evaluate(query);
     assertThat(result.series().get(0).points().get(0).value()).isEqualByComparingTo("0.0500");
-    // Same numerator, different denominator: the existing operational rate stays distinct.
     var operational =
         (TimeSeriesResult)
             executor()
@@ -627,7 +626,6 @@ class DerivedMetricExecutorTest {
       gross.add(new DailySalesMetric(d, new BigDecimal("1000.00"), null, null, "agreed", false));
     }
     when(sales.dailySales(monday, sunday)).thenReturn(gross);
-    // Covers resolve on Monday only: a naive sum would divide 7000 by 100.
     when(reservations.dailySummaries(monday, sunday))
         .thenReturn(List.of(summary(monday, 100, 90, 100, 10)));
 
@@ -672,7 +670,7 @@ class DerivedMetricExecutorTest {
                         null));
 
     MetricPoint p = ts.series().get(0).points().get(0);
-    assertThat(p.value()).isEqualByComparingTo("10.0000"); // 7000 / 700
+    assertThat(p.value()).isEqualByComparingTo("10.0000");
     assertThat(ts.notices()).isEmpty();
   }
 

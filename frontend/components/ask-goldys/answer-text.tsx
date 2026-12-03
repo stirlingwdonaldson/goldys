@@ -14,7 +14,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 const parser = unified().use(remarkParse).use(remarkGfm);
 const plugins = [remarkGfm];
 
-/** Preserve the workspace citation policy: no remote media or arbitrary navigation. */
 function citationUrl(value: string) {
   try {
     const url = new URL(value);
@@ -42,7 +41,6 @@ export function AnswerMarkdown({ text }: { text: string }) {
   </div>;
 }
 
-/** The full original response is retained; the preview never reparses a cut Markdown fragment. */
 export function AnswerText({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   const preview = useMemo(() => {

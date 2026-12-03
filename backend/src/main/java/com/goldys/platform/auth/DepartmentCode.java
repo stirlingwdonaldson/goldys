@@ -3,13 +3,6 @@ package com.goldys.platform.auth;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/**
- * A validated department code such as {@code FOH} or {@code BOH}.
- *
- * <p>Values are normalized (trimmed, uppercased) and constrained to the upper-case code alphabet so
- * permission rows and profile rows can never disagree on spelling. Adding a department is data,
- * never a code change.
- */
 public record DepartmentCode(String value) {
   private static final Pattern PATTERN = Pattern.compile("[A-Z][A-Z0-9_-]{0,99}");
 

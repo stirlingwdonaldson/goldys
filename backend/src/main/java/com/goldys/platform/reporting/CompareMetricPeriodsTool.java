@@ -18,11 +18,6 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/**
- * Compares a metric over the requested range against a reference period derived by {@link
- * ComparisonService} (previous week, same period last year, ...), rendering both series and a
- * delta.
- */
 @Component
 public class CompareMetricPeriodsTool extends MetricReportingTool {
   private final ComparisonService comparisons;
@@ -121,7 +116,6 @@ public class CompareMetricPeriodsTool extends MetricReportingTool {
     return in;
   }
 
-  /** Sums the non-null points of an ungrouped time-series; null when it holds no values. */
   private static BigDecimal totalOf(TimeSeriesResult ts) {
     BigDecimal total = BigDecimal.ZERO;
     boolean any = false;

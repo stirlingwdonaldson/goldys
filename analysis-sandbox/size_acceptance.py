@@ -1,4 +1,3 @@
-"""Exercise the advertised total input/output limit using only synthetic bytes."""
 import base64
 import json
 import socket
@@ -15,7 +14,7 @@ print('PASS 100 MiB total staged input (four 25 MiB files)', flush=True)
 del inputs, payload
 code = "from pathlib import Path\nfor i in range(4):\n with open(f'/output/result-{i}.csv','wb') as f:\n  for _ in range(25): f.write(b'x' * 1048576)"
 with submit(code, seconds=30) as connection:
-    # Incremental receive into a temporary file avoids quadratic test-client allocation.
+
     import tempfile
     with tempfile.TemporaryFile() as stream:
         while chunk := connection.recv(65536): stream.write(chunk)

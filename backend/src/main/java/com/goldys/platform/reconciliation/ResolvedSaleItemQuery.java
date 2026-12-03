@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** {@link SaleItemMetricsQuery} backed by the resolved sale-item projection. */
 @Service
 public class ResolvedSaleItemQuery implements SaleItemMetricsQuery {
   private final ResolvedSaleItemDayRepository repository;

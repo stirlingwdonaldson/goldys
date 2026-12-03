@@ -45,7 +45,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.data.domain.PageRequest;
 
-/** Orchestration coverage: embed → cluster → persist, and classify → assign (or review). */
 class ProductClassificationServiceTest {
 
   private static final Instant NOW = Instant.parse("2026-10-13T00:00:00Z");
@@ -72,8 +71,6 @@ class ProductClassificationServiceTest {
   private final List<ClassificationProjection> savedProjections = new ArrayList<>();
   private final List<CategorySuggestion> suggestionStore = new ArrayList<>();
 
-  // A no-op executor: submit persists RUNNING and returns before the async execute runs, so the
-  // RUNNING state is observable. The tests call execute(...) directly, synchronously.
   private final TaskExecutor executor = task -> {};
 
   private final FeatureTextExtractor extractor =
@@ -220,7 +217,6 @@ class ProductClassificationServiceTest {
     assertThat(internal).allSatisfy(n -> assertThat(n.mergeHeight()).isNotNull());
     assertThat(internal).allSatisfy(n -> assertThat(n.size()).isNotNull());
 
-    // The node's integer id (merge order / leaf position) is preserved for deterministic render.
     assertThat(savedClusters)
         .extracting(ClassificationCluster::nodeOrder)
         .containsExactlyInAnyOrder(0, 1, 2, 3, 4);
@@ -454,8 +450,6 @@ class ProductClassificationServiceTest {
     when(categories.findAllByOrderByGroupNameAscDisplayOrderAscNameAsc())
         .thenReturn(List.of(category));
 
-    // The classification work itself takes time: the classifier advances the clock while it runs,
-    // so finished_at must be read *after* the work, not at the top of execute().
     MutableClock clock = new MutableClock(NOW);
     ProductClassifier classifier =
         req -> {
@@ -709,7 +703,6 @@ class ProductClassificationServiceTest {
     }
   }
 
-  /** A clock whose instant can be moved forward mid-test, to simulate the passage of wall time. */
   private static final class MutableClock extends Clock {
     private Instant now;
 
@@ -737,7 +730,6 @@ class ProductClassificationServiceTest {
     }
   }
 
-  /** A fake classifier that records each request it sees and delegates to a handler. */
   private static final class FakeClassifier implements ProductClassifier {
     private final List<ProductClassificationRequest> requests = new CopyOnWriteArrayList<>();
     private final Function<ProductClassificationRequest, ProductClassification> handler;
@@ -757,7 +749,6 @@ class ProductClassificationServiceTest {
     }
   }
 
-  /** A fake embedding client returning one trivial vector per text and a fixed cluster result. */
   private static final class FakeEmbeddingClient implements EmbeddingClient {
     @Override
     public List<float[]> embed(List<String> texts) {
@@ -770,8 +761,6 @@ class ProductClassificationServiceTest {
 
     @Override
     public ClusterResult cluster(List<float[]> vectors) {
-      // Three leaves ("beef burger", "kids fish", "lemonade" in candidate order) merged into two
-      // internal nodes; labels are ignored for v1.
       return new ClusterResult(
           List.of(
               new ClusterNode(0, 4, true, 0, 0.0, 1),

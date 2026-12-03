@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Source-qualified observation. No conversion, valuation or inference of a current balance. */
 public record InventoryObservation(
     String kind,
     String sourceSystem,

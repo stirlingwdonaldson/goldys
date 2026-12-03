@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { ApiError } from "@/lib/api/errors";
 
-
 const base = {
   schemaVersion: z.literal(2), id: z.string(), title: z.string(), description: z.string().nullable().optional(),
   query: z.object({ tool: z.string(), input: z.record(z.string(), z.unknown()) }).nullable().optional(),
@@ -43,13 +42,11 @@ export const widgetSchema = z.discriminatedUnion("type", [
 
 export type WidgetSpec = z.infer<typeof widgetSchema>;
 
-/** Single-widget callers can render an explicit invalid-widget state. */
 export function parseWidgetSpec(value: unknown): WidgetSpec | null {
   const result = widgetSchema.safeParse(value);
   return result.success ? result.data : null;
 }
 
-/** Reject the complete response rather than silently omitting business data. */
 export function parseWidgetSpecs(value: unknown): WidgetSpec[] {
   const result = z.array(widgetSchema).safeParse(value);
   if (!result.success) throw new ApiError("INVALID_WIDGET", "The response contains an invalid widget.", undefined, undefined, {

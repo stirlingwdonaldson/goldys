@@ -7,11 +7,6 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Loads a source dataset contract from a checked-in JSON document on the classpath. Contracts are
- * versioned in git, so a contract the code depends on is always reproducible from the same commit
- * as the code.
- */
 public class ContractLoader {
   private final ObjectMapper mapper;
 

@@ -7,10 +7,6 @@ import com.goldys.platform.canonical.InvoiceExportReconciler.Outcome;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
-/**
- * Behaviour of the CTB invoice-export completeness classifier: decide whether the CSV export
- * omitted lines by comparing the summed CSV/PDF lines against the invoice header total.
- */
 class InvoiceExportReconcilerTest {
 
   private static final BigDecimal e = new BigDecimal("0.02");

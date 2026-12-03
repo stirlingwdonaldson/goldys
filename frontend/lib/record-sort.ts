@@ -15,7 +15,7 @@ export function readSort(params: URLSearchParams, fields: readonly string[], fal
 }
 export function tableSorting(sort: RecordSort): SortingState { return sort.field ? [{ id: sort.field, desc: sort.direction === "desc" }] : []; }
 export function sortQuery(sort?: RecordSort): string { return sort?.field ? `&${new URLSearchParams({ sort: sort.field, direction: sort.direction })}` : ""; }
-/** Demo ordering mirrors numeric/date/text semantics; nulls always last and stable identity breaks ties. */
+
 export function sortRecords<T>(rows: T[], sort: RecordSort | undefined, value: (row: T, field: string) => unknown, identity: (row: T) => string): T[] {
   if (!sort?.field) return rows;
   const compare = (a: unknown, b: unknown): number => {

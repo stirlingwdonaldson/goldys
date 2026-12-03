@@ -20,8 +20,7 @@ TasksMax=32
 LimitNOFILE=256
 UMask=0077
 NoNewPrivileges=true
-# Mounts must be visible to the Docker daemon. Do not use PrivateTmp or
-# ProtectSystem (which creates a separate mount namespace) here.
+
 
 [Install]
 WantedBy=multi-user.target

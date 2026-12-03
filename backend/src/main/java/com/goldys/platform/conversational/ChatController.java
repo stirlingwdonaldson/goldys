@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-/** Streams "Ask Goldy's" answers as SSE, server-authoritative and Owner-only. */
 @RestController
 @RequestMapping("/api/conversational")
 public class ChatController {
@@ -56,12 +55,11 @@ public class ChatController {
           "Ask Goldy's is not configured (set OPENAI_API_KEY and SPRING_AI_MODEL_CHAT=openai).");
     }
 
-    // Server-authoritative: load/create the thread and its history, never trusting the client.
     ConversationService.PreparedTurn turn =
         conversations.contextFor(user.id(), request.threadId(), request.message());
     List<Message> context = turn.messages();
 
-    SseEmitter emitter = new SseEmitter(0L); // no idle timeout
+    SseEmitter emitter = new SseEmitter(0L);
     StringBuilder assistantText = new StringBuilder();
     service.stream(context, role)
         .doOnNext(event -> conversations.authorizeOutput(user.id(), turn.threadId()))
@@ -78,11 +76,6 @@ public class ChatController {
     return emitter;
   }
 
-  /**
-   * Accumulates the streamed {@code text} deltas and, on the terminal {@code Answer}, persists the
-   * assistant message + tool trace via {@link ConversationService#complete} before forwarding the
-   * event to the client.
-   */
   private void handle(
       SseEmitter emitter,
       ConversationEvent event,

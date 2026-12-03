@@ -14,11 +14,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
-/**
- * Manual CSV-drop pipeline for the Lightspeed product catalog: persist the dropped CSV
- * byte-faithfully, parse it, record each product as a canonical fact, close products absent from
- * the latest snapshot, then re-resolve the sale-item→recipe links to products.
- */
 @Service
 public class LightspeedProductCatalogIngestService {
   private final IngestionService ingestion;

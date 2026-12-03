@@ -52,13 +52,6 @@ import {
 } from "lucide-react";
 import type { ColumnGraph, FlowTone } from "@/components/flow/types";
 
-/**
- * The Flow lab: concept diagrams for where node graphs earn their place in Goldy's
- * (dependencies, conditional processes, lineage). Every figure here is illustrative
- * design data, not venue data; the live graphs (Data health pipeline, provenance,
- * invoice graph) are linked from the diagrams they prototype.
- */
-
 export type DiagramMode = "Explore" | "Configure" | "Inspect";
 export type DiagramAudience = "Owner & GM" | "Venue manager" | "Kitchen manager" | "Front of house" | "Developer";
 
@@ -69,7 +62,7 @@ export interface ConceptNode {
   tone: FlowTone;
   subtitle?: string;
   detail?: string;
-  /** What the inspector says about this node: what it is and why it matters. */
+
   note?: string;
   emphasis?: boolean;
 }
@@ -84,14 +77,14 @@ export interface ConceptEdge {
 export interface ConceptDiagram {
   id: string;
   title: string;
-  /** The question a manager would open this to answer. */
+
   question: string;
   audience: DiagramAudience[];
   mode: DiagramMode;
   summary: string;
   columns: ConceptNode[][];
   edges: ConceptEdge[];
-  /** Where a working version of this idea already exists in the app. */
+
   live?: { href: string; label: string };
 }
 
@@ -111,7 +104,6 @@ function e(source: string, target: string, label?: string, tone?: FlowTone): Con
   return { source, target, label, tone };
 }
 
-/** Connect every source to every target (fan-out / fan-in between two stages). */
 function all(sources: string[], targets: string[], tone?: FlowTone): ConceptEdge[] {
   return sources.flatMap((s) => targets.map((t) => e(s, t, undefined, tone)));
 }
@@ -552,7 +544,6 @@ export function findDiagram(id: string | null): ConceptDiagram {
   return DIAGRAMS.find((d) => d.id === id) ?? DIAGRAMS[0];
 }
 
-/** Lays a concept diagram into the shared column graph. Every node drills into the inspector. */
 export function toColumnGraph(d: ConceptDiagram): ColumnGraph {
   return {
     columns: d.columns.map((col) =>
@@ -573,7 +564,6 @@ export function toColumnGraph(d: ConceptDiagram): ColumnGraph {
   };
 }
 
-/** A node plus what it connects to, for the inspector panel. */
 export function describeNode(d: ConceptDiagram, id: string) {
   const nodes = d.columns.flat();
   const node = nodes.find((x) => x.id === id);

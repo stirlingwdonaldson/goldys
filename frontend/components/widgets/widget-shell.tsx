@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 
-/** The shared card chrome for every widget: title + optional description + body. */
 export function WidgetShell({
   title,
   description,

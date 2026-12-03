@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** Parses CTB's {@code Sale/SearchSaleItemsByDateRange} envelope into per-product rows. */
 @Component
 public class CtbSaleItemParser {
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -69,12 +68,6 @@ public class CtbSaleItemParser {
     }
   }
 
-  /**
-   * True when a stored payload is a sale-items envelope (its {@code data} rows carry {@code
-   * stockCode}/{@code stockDescription}) rather than a revenue envelope. Used by replay to tell
-   * product-sales evidence from unrelated CTB revenue pages, which share the {@code ctb-revenue}
-   * fetcher identity.
-   */
   public boolean isSaleItemEnvelope(byte[] json) {
     JsonNode root;
     try {

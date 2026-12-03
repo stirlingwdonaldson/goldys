@@ -7,7 +7,6 @@ import com.goldys.platform.application.OpenTableSessionApplicationService.Input;
 import com.goldys.platform.connectors.opentable.session.InputEvent;
 import org.junit.jupiter.api.Test;
 
-/** The input translation is the trust boundary for what reaches the sidecar browser. */
 class OpenTableSessionApplicationServiceTest {
 
   private static Input mouse(String action, Double x, Double y) {

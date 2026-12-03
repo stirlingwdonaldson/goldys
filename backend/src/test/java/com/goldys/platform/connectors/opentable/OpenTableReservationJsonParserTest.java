@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Synthetic fixtures shaped like GuestCenter's reservations/gold response. No real guest data. */
 class OpenTableReservationJsonParserTest {
   private final OpenTableReservationJsonParser parser =
       new OpenTableReservationJsonParser(new ObjectMapper(), ZoneId.of("Australia/Melbourne"));
@@ -42,7 +41,6 @@ class OpenTableReservationJsonParserTest {
     ReservationInput r = inputs.getFirst();
     assertThat(r.sourceSystem()).isEqualTo("OPENTABLE");
     assertThat(r.reservationId()).isEqualTo("abc123");
-    // 18:30 in Melbourne during AEDT (UTC+11).
     assertThat(r.reservationAt()).isEqualTo(Instant.parse("2026-10-11T07:30:00Z"));
     assertThat(r.partySize()).isEqualTo(4);
     assertThat(r.status()).isEqualTo("COMPLETED");
@@ -65,7 +63,6 @@ class OpenTableReservationJsonParserTest {
   void walkInsThatWereSeatedBecomeWalkIn() {
     assertThat(OpenTableReservationJsonParser.status("seated", "walkin")).isEqualTo("WALK_IN");
     assertThat(OpenTableReservationJsonParser.status("finished", "walkin")).isEqualTo("WALK_IN");
-    // A cancelled walk-in is still a cancellation.
     assertThat(OpenTableReservationJsonParser.status("cancelled", "walkin")).isEqualTo("CANCELLED");
   }
 
@@ -120,8 +117,6 @@ class OpenTableReservationJsonParserTest {
 
   @Test
   void mapsRichFieldsFromTheRealReservationShape() {
-    // A scrubbed reservation shaped like the live reservations/gold response (money in cents,
-    // guest-lifetime rollups under the diner… prefix, gratuity/tax instead of tip/vat).
     String rich =
         """
         {"reservationId":"r1","visitDate":"2026-09-01T17:00:00","partySize":10,
@@ -163,34 +158,26 @@ class OpenTableReservationJsonParserTest {
     assertThat(r.status()).isEqualTo("COMPLETED");
     assertThat(r.tableName()).isEqualTo("BG10,BG9");
     assertThat(r.tableType()).isEqualTo("Outdoor");
-    // guest contact is masked/left null by privacy choice
     assertThat(r.guestEmail()).isNull();
     assertThat(r.guestPhone()).isNull();
     assertThat(r.guestFirstName()).isEqualTo("Test");
-    // renaming: Wait staff ← server
     assertThat(r.waitStaff()).isEqualTo("tim");
-    // diner… prefix guest-lifetime rollups
     assertThat(r.completedVisits()).isEqualTo(3);
     assertThat(r.noShowCount()).isEqualTo(1);
     assertThat(r.upcomingVisits()).isEqualTo(2);
     assertThat(r.firstVisitDate()).isEqualTo(LocalDate.parse("2024-01-05"));
-    // money is in cents: dinerLifetimeSpend 250000 → 2500.00
     assertThat(r.lifetimeSpend()).isEqualByComparingTo("2500.00");
     assertThat(r.lifetimePerCoverSpend()).isEqualByComparingTo("12.50");
-    // gratuity/tax renames
     assertThat(r.posTip()).isEqualByComparingTo("50.00");
     assertThat(r.totalTips()).isEqualByComparingTo("50.00");
     assertThat(r.totalVat()).isEqualByComparingTo("80.00");
     assertThat(r.totalIncome()).isEqualByComparingTo("920.00");
     assertThat(r.posSubtotal()).isEqualByComparingTo("840.00");
     assertThat(r.posPaid()).isEqualByComparingTo("970.00");
-    // currency uppercased
     assertThat(r.currency()).isEqualTo("AUD");
-    // visit lifecycle
     assertThat(r.seatedAt()).isNotNull();
     assertThat(r.finishedAt()).isNotNull();
     assertThat(r.totalActualDurationMinutes()).isEqualTo(95);
-    // operational / source / notes
     assertThat(r.diningAreaAssigned()).isEqualTo("Garden");
     assertThat(r.onlineChannel()).isEqualTo("website");
     assertThat(r.restrefSource()).isEqualTo("restaurant website");

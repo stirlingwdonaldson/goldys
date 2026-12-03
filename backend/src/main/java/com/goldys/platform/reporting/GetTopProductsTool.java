@@ -16,10 +16,6 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Returns the top products ranked by sales amount over a date range, delegating to {@link
- * RankingService} and rendering a ranked-list widget.
- */
 @Component
 public class GetTopProductsTool implements ReportingTool {
   private final RankingService ranking;

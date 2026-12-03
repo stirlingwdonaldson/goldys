@@ -13,12 +13,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * End-to-end coverage of the canonical review write path against real PostgreSQL 16: supersession
- * of a corrected fact, and the guest link populated from a source {@code Guest ID}. Loading the
- * Spring context applies {@code V65} via Flyway and validates the entity against it ({@code
- * ddl-auto: validate}); a failure in either fails every test here.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class CanonicalReviewIntegrationTest {

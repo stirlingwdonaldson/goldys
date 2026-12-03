@@ -17,7 +17,6 @@ import { formatCurrency, formatNumber, formatDateTime } from "@/lib/format";
 
 type Row = SourceProductRanking["items"][number];
 
-/** Owner/manager history review: source population and basis stay visible beside every result. */
 export function ProductRankingExplorer() {
   const api = useApi();
   const { demo } = useDemoMode();

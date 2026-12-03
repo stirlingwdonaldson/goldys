@@ -6,7 +6,6 @@ import com.goldys.platform.widget.WidgetSpec;
 import java.util.List;
 import java.util.Objects;
 
-/** A tool's result: a widget spec, notices, provenance, and the metric's related metrics. */
 public record ToolResult(
     WidgetSpec widget,
     List<String> notices,

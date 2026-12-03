@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
-/** {@link ReservationMetricsQuery} backed by the resolved reservation projection. */
 @Service
 public class ResolvedReservationQuery implements ReservationMetricsQuery {
   private static final int SCALE = 4;
@@ -64,7 +63,6 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
 
   @Override
   public List<ServicePeriodCovers> coversByServicePeriod(LocalDate from, LocalDate to) {
-    // Order periods chronologically (LUNCH before DINNER), not lexically (DINNER < LUNCH).
     return rows(from, to).stream()
         .sorted(
             Comparator.comparing(ResolvedReservationDay::tradingDate)

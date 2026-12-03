@@ -1,4 +1,3 @@
-"""Run on the analysis VM as goldys-worker. No providers or application data."""
 import base64
 import json
 import socket

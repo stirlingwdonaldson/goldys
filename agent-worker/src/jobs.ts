@@ -19,7 +19,7 @@ export interface JobHost {
   publish(claim: Claim, revision: number, state: NativeSnapshot, completed: boolean): Promise<void>;
 }
 
-/** One claim, one native session. Failure escapes to supervision; never replay a claim. */
+
 export async function runClaim(claim: Claim, host: JobHost, session: AgentSession, chargeBound: ModelChargeBound, signal?: AbortSignal, budget = new InvestigationBudget()): Promise<void> {
   const lifecycle = new AbortController();
   try {
@@ -47,7 +47,7 @@ export async function runClaim(claim: Claim, host: JobHost, session: AgentSessio
     lifecycle.abort(error);
     void stopSession(session);
   };
-  // Serial persistence retains native tree ordering; no separately writable transcript.
+
   const persist = (completed: boolean) => {
     const state = snapshot(session.sessionManager);
     publications = publications.then(async () => {
@@ -62,8 +62,8 @@ export async function runClaim(claim: Claim, host: JobHost, session: AgentSessio
     heartbeatRequest = host.heartbeat(claim).catch(stop).finally(() => { heartbeatRequest = null; });
   };
   const unsubscribe = session.subscribe(event => {
-    // Pi 1.5.2 emits message_end before appending it to SessionManager. Defer one
-    // microtask so the snapshot includes the completed message, not the prior tree.
+
+
     if (event.type === 'message_end') queueMicrotask(() => persist(false));
   });
   let timer = setInterval(() => { void heartbeat(); }, 5000);
@@ -84,8 +84,8 @@ export async function runClaim(claim: Claim, host: JobHost, session: AgentSessio
       clearInterval(timer);
       await heartbeatRequest;
       if (failure) throw failure;
-      // Spring atomically completes or takes a durable command. Pi owns every turn in
-      // this same native session; pending commands are not a second transcript.
+
+
       const next = await host.settle(claim, revision, snapshot(session.sessionManager));
       revision++;
       if (failure) throw failure;
@@ -114,7 +114,7 @@ class WorkspaceRequestError extends Error {
   constructor(readonly status: number) { super(`Workspace request rejected (${status})`); }
 }
 
-/** Fixed private Spring origin; model input can never choose a URL or authorization header. */
+
 export class SpringJobs implements JobHost {
   constructor(private readonly origin: string, private readonly token: string) {
     const url = new URL(origin);

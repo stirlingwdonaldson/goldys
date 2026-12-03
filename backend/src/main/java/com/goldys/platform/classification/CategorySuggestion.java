@@ -8,12 +8,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One LLM-drafted taxonomy suggestion awaiting staff review. The draft lives entirely in this table
- * (there is no status column): applying promotes its rows to {@code product_category} and clears
- * them. {@code run_id} is nullable so a staff-added suggestion (a category the model missed) needs
- * no run.
- */
 @Entity
 @Table(name = "category_suggestion")
 class CategorySuggestion {

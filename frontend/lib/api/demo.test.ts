@@ -239,7 +239,6 @@ describe("demoApi forecasting", () => {
       expect(p.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
 
-    // The run-flow poll loop must see SUCCEEDED straight away, not a queued run.
     const reloaded = await demoApi.getForecastRun(run.id);
     expect(reloaded.status).toBe("SUCCEEDED");
     expect(reloaded.series).not.toBeNull();
@@ -286,7 +285,7 @@ describe("demoApi forecasting", () => {
     expect(comparison.runId).toBe("fc-2");
     expect(comparison.mape).not.toBeNull();
     expect(comparison.mae).not.toBeNull();
-    expect(comparison.mape!).toBeLessThan(10); // percent, matching the live score()
+    expect(comparison.mape!).toBeLessThan(10);
     expect(comparison.points.length).toBeGreaterThan(0);
     for (const p of comparison.points) {
       expect(p.predictedMedian).toBeTypeOf("number");
@@ -342,7 +341,6 @@ describe("demoApi product categorisation", () => {
     await demoApi.runClassification("FULL");
     const runs = await demoApi.listClassificationRuns();
 
-    // Most recent first: the just-submitted run is at the head, completed by the poll.
     expect(runs[0].kind).toBe("FULL");
     expect(runs[0].status).toBe("SUCCEEDED");
     expect(runs[0].productCount).not.toBeNull();
@@ -441,7 +439,6 @@ describe("demoApi OpenTable assisted sign-in", () => {
       expect((await started).state).toBe("LOGIN_REQUIRED");
       expect(frames).toContain(1280);
 
-      // Typing before Enter doesn't sign in; Enter simulates completing the login.
       const typed = demoApi.sendOpenTableInput({ type: "text", text: "a" });
       await vi.advanceTimersByTimeAsync(20);
       await typed;

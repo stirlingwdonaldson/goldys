@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** {@link LabourMetricsQuery} backed by the resolved labour projection. */
 @Service
 public class ResolvedLabourQuery implements LabourMetricsQuery {
   private final ResolvedLabourDayRepository repository;
@@ -38,7 +37,7 @@ public class ResolvedLabourQuery implements LabourMetricsQuery {
     if (days.isEmpty()) return null;
     for (ResolvedLabourDay r : days) {
       if (r.actualCost() == null) {
-        return null; // any unknown day cost makes the period total unknown
+        return null;
       }
       total = total.add(r.actualCost());
     }

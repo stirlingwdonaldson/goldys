@@ -10,14 +10,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical daily sales totals, locking the current source fact so concurrent corrections
- * cannot leave two current versions.
- *
- * <p>The logical identity is a deterministic UUID of the trading date, so the date-keyed matching
- * between sources is implicit: both Lightspeed's and CTB's rows for a day share the same logical id
- * without a separate matching step.
- */
 @Service
 class CanonicalDailySalesService {
   private static final Clock CLOCK = Clock.systemUTC();

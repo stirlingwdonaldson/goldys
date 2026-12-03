@@ -18,7 +18,7 @@ const ToggleGroup = React.forwardRef<
   React.ElementRef<typeof ToggleGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Root> &
     VariantProps<typeof toggleVariants> & {
-      /** Goldy's: join items into one segmented control (shared borders, outer corners only). */
+
       attached?: boolean
     }
 >(({ className, variant, size, attached = false, children, ...props }, ref) => (

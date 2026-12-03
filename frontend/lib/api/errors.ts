@@ -1,8 +1,5 @@
-/**
- * Known backend error codes plus client-side synthesized ones. The backend may
- * return additional codes in future slices, so `ApiError.code` stays a plain
- * `string`; this union is documentation, not a closed set.
- */
+
+
 export type ApiErrorCode =
   | "NOT_PERMITTED"
   | "VALIDATION_FAILED"
@@ -25,7 +22,6 @@ export type ApiErrorCode =
 
 export type ApiErrorKind = "network" | "http" | "protocol" | "integrity" | "unexpected";
 
-/** Diagnostics deliberately contain no response values or body snippets. */
 export interface ApiDiagnostic {
   path: readonly (string | number)[];
   code: string;
@@ -38,7 +34,6 @@ export interface ApiErrorDetails {
   diagnostics?: readonly ApiDiagnostic[];
 }
 
-/** Code-first failure with available HTTP metadata; network failures have no status. */
 export class ApiError extends Error {
   readonly code: string;
   readonly correlationId?: string;
@@ -59,12 +54,10 @@ export class ApiError extends Error {
   }
 }
 
-/** True when the error is an {@link ApiError} with the given code. */
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
-/** Name-based recognition also works for cancellation from another browser realm. */
 export function isAbortError(error: unknown): boolean {
   return typeof error === "object" && error !== null && "name" in error && error.name === "AbortError";
 }

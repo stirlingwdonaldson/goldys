@@ -15,14 +15,8 @@ import { CATEGORY_LABEL, filterByFocus, type WorkCategory } from "@/lib/work-que
 
 type CategoryFilter = WorkCategory | "all";
 
-/** The work list opens on 25 items, unlike the 10 most tables default to. */
 const PAGE_SIZE = 25;
 
-/**
- * One queue for everything that needs a person: figures sources disagree on, failing
- * data feeds, invoice mismatches and rule changes that didn't apply. Each row links to
- * the page where it's resolved, so this page never duplicates those workflows.
- */
 export default function MyWorkPage() {
   const { data, isPending: loading, error, refetch: reload } = useWorkQueue();
   const [focus, setFocus] = useFocus();
@@ -36,7 +30,6 @@ export default function MyWorkPage() {
     return c;
   }, [inFocus]);
 
-  // One flat, urgency-ordered list, paginated (the queue is already sorted urgent-first).
   const { pageRows, pagination } = useClientPagination(visible, `${focus}-${category}`, PAGE_SIZE);
 
   if (loading) return <LoadingState rows={4} />;

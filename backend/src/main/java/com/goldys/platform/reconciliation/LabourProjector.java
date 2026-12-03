@@ -14,15 +14,6 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Maintains the labour read model ({@code resolved_labour_day}) from canonical labour facts and
- * manual overrides.
- *
- * <p>Labour is single-source (Tanda, with retained legacy observations), so there is no
- * multi-source conflict; the projector sums hours/cost per day × department and applies any manual
- * override. Cost is null-propagating: if any entry in a day/department has an unknown cost, the
- * day's cost is unknown.
- */
 @Service
 public class LabourProjector {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -47,7 +38,6 @@ public class LabourProjector {
     while (true) {
       List<LocalDate> dates = labour.currentDatesAfter(after);
       if (dates.isEmpty()) return;
-      // The fact budget belongs to one day, not the venue's lifetime history.
       for (LocalDate date : dates) project(Set.of(date));
       after = dates.getLast();
     }

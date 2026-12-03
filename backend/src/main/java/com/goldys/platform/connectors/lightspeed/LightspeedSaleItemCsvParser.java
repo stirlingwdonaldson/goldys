@@ -16,14 +16,6 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses the CSV that Lightspeed Insights embeds in its "sales-details" scheduled-report webhook.
- *
- * <p>Columns are located by header display name, never by position: the {@code query.fields} order
- * in the Looker envelope does not match the CSV column order, and the report must be delivered
- * without the {@code product_salelines.product_id} field (that join silently drops ~92% of rows). A
- * missing required column fails loudly.
- */
 @Component
 public class LightspeedSaleItemCsvParser {
 
@@ -41,7 +33,7 @@ public class LightspeedSaleItemCsvParser {
     for (int i = 1; i < records.size(); i++) {
       CSVRecord r = records.get(i);
       if (text(r, columns, "Sales Data Receipt Line ID") == null) {
-        continue; // trailing/blank row
+        continue;
       }
       out.add(
           new LightspeedSaleItem(
@@ -78,7 +70,6 @@ public class LightspeedSaleItemCsvParser {
     return out;
   }
 
-  /** Payment joins can multiply measures even when every receipt-line ID is unique. */
   void requireReceiptLineGrain(byte[] csv) {
     try (var in = new InputStreamReader(new ByteArrayInputStream(csv), StandardCharsets.UTF_8);
         var records = CSVFormat.DEFAULT.parse(in)) {
@@ -98,13 +89,11 @@ public class LightspeedSaleItemCsvParser {
     }
   }
 
-  /** Source-local bucket, not an exact timestamp or a UTC instant. */
   private static java.time.LocalTime saleClosedTenMinuteTime(
       CSVRecord row, Map<String, Integer> columns) {
     String value = text(row, columns, "Sales Data Sale Closed Minute 10");
     if (value == null) return null;
     try {
-      // Historic exports use HHmm; current scheduled exports use HH:mm.
       java.time.LocalTime time =
           value.contains(":")
               ? java.time.LocalTime.parse(value)

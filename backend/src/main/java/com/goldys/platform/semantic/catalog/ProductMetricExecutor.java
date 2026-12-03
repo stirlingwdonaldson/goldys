@@ -13,7 +13,6 @@ import java.util.Set;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
-/** Base executor for product-sales metrics, over the resolved product-sales projection. */
 @Component
 public class ProductMetricExecutor implements MetricExecutor {
   private final ProductMetricsQuery product;
@@ -41,7 +40,6 @@ public class ProductMetricExecutor implements MetricExecutor {
     List<ProductSalesMetric> rows = product.productSales(query.range().from(), query.range().to());
     Map<LocalDate, BigDecimal> byDay = daily(rows, pick);
     List<MetricSeries> series = new ArrayList<>();
-    // Diagnose the dataset before sparse product groups affect aggregate availability.
     List<String> notices =
         new ArrayList<>(
             GrainAggregator.sum(byDay, query.range().from(), query.range().to(), query.grain())
@@ -59,8 +57,6 @@ public class ProductMetricExecutor implements MetricExecutor {
             GrainAggregator.sum(values, query.range().from(), query.range().to(), query.grain());
         series.add(new MetricSeries(group.getKey(), bucket.points()));
         sparseProducts |= !bucket.coverage().absentDates().isEmpty();
-        // A missing product observation must not look complete because another product was
-        // observed.
         for (LocalDate missing : bucket.missingDays()) {
           if (byDay.containsKey(missing)) byDay.put(missing, null);
         }

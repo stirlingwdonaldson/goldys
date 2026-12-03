@@ -6,7 +6,6 @@ interface RecomputeBannerProps {
   onRetry?: () => void;
 }
 
-/** The recompute-state banner: a manager must not read a partially-recomputed view. */
 export function RecomputeBanner({ status }: RecomputeBannerProps) {
   if (status.state === "recomputing") {
     return (

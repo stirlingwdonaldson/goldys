@@ -53,7 +53,6 @@ class OpenTableReviewJsonParserTest {
 
     ReviewInput google = reviews.get(1);
     assertThat(google.overallRating()).isEqualTo(5);
-    // Google review carries no sub-ratings (0.0): all normalise to null, not 0.
     assertThat(google.foodRating()).isNull();
     assertThat(google.serviceRating()).isNull();
     assertThat(google.ambienceRating()).isNull();
@@ -62,7 +61,6 @@ class OpenTableReviewJsonParserTest {
     assertThat(google.guestId()).isNull();
     assertThat(google.keywords()).containsExactly("parma");
 
-    // Absent sub-ratings (null) also map to null.
     ReviewInput facebook = reviews.get(2);
     assertThat(facebook.source()).isEqualTo("Facebook");
     assertThat(facebook.overallRating()).isEqualTo(4);

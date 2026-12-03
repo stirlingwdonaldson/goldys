@@ -22,11 +22,6 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
-/**
- * The reconciliation screen's read model and manual-override actions. Read use cases are authorized
- * here; override writes delegate authorization to the override services, which enforce WRITE at the
- * mutation boundary. Per-source values are provenance inspection, not business metrics.
- */
 @Service
 public class ReconciliationApplicationService {
   private static final ResourceKey RESOURCE = new ResourceKey("reconciliation.sales");
@@ -144,11 +139,6 @@ public class ReconciliationApplicationService {
     return new OverrideResult(true, product, "product");
   }
 
-  /**
-   * The reconciliation screen's combined, read-only audit history: every rule change (created /
-   * updated / deleted) plus every manual override (set / removed), newest first, paged. Authorized
-   * on the domain read resource like the other reconciliation reads.
-   */
   public DataPage<AuditEntry> audit(UserRole role, int page, int size) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     List<AuditEntry> out = new ArrayList<>();
@@ -174,7 +164,6 @@ public class ReconciliationApplicationService {
     return page(out, page, size);
   }
 
-  /** In-memory paging over an already-ordered list, with the same size cap as the other lists. */
   private static <T> DataPage<T> page(List<T> all, int page, int size) {
     int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
     int safePage = Math.max(page, 0);
@@ -256,14 +245,13 @@ public class ReconciliationApplicationService {
 
   public record OverrideResult(boolean ok, String recordId, String field) {}
 
-  /** One entry in the combined rule + override audit history (see {@link #audit}). */
   public record AuditEntry(
-      String kind, // "rule" | "override"
-      String change, // rule: created/updated/deleted; override: set/removed
+      String kind,
+      String change,
       String entityType,
       String fieldKey,
-      String source, // override authoritative source, else null
-      String reason, // override reason, else null
+      String source,
+      String reason,
       String by,
       Instant at) {}
 }

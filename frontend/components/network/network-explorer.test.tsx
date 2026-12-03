@@ -4,7 +4,6 @@ import { NetworkExplorer } from "./network-explorer";
 import { NetworkList } from "./network-list";
 import type { NetworkGraph, NetworkGroupSet, NetworkKind } from "./types";
 
-// The canvas needs a real 2D context; the list beside it carries the same data.
 vi.mock("./network-canvas", () => ({
   NetworkCanvas: ({ graph }: { graph: NetworkGraph }) => (
     <div data-testid="canvas">{graph.nodes.length} nodes</div>
@@ -96,7 +95,7 @@ describe("NetworkExplorer", () => {
     const labels = within(connected)
       .getAllByRole("button")
       .map((b) => b.textContent);
-    // Weights: permission 1, covers 0.9, daily sales 0.4.
+
     expect(labels).toEqual(["reconciliation.sales", "Coversstrong", "Daily salesweak"]);
   });
 

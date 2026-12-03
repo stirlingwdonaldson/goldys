@@ -2,15 +2,6 @@ import { toNumber } from "@/lib/format";
 import type { SaleItemMix } from "@/lib/api/types";
 import type { BarChartWidget, SeriesPoint } from "@/components/widgets/types";
 
-/**
- * Turns the resolved sale-item mix into a stacked bar chart: one series per distinct
- * category, x = trading date, y = amount. Points keep the API's order and series keep
- * first-seen order, so the chart is stable across re-renders. The category names are
- * the venue's own labels; nothing here renames them.
- *
- * Chart values are read only from the resolved `getSaleItemMix`, never recomputed from
- * the (canonical) sale-items list.
- */
 export function buildSaleItemMixWidget(mix: SaleItemMix[]): BarChartWidget {
   const order: string[] = [];
   const pointsByCategory = new Map<string, SeriesPoint[]>();

@@ -45,7 +45,6 @@ class OpenTableMenuItemsCsvIngestServiceTest {
             eq("opentable-menu-items"));
     assertThat(bytes.getValue()).isEqualTo(csv);
 
-    // Validation only: a malformed header is rejected loudly rather than silently ingested.
     assertThatThrownBy(() -> service.ingest(badHeader()))
         .isInstanceOfSatisfying(
             ConnectorFetchException.class,

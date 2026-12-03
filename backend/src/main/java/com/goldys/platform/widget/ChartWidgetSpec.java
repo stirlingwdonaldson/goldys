@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Objects;
 
-/** A server-computed chart; options select reviewed renderers, never executable UI. */
 public record ChartWidgetSpec(
     String id,
     String title,

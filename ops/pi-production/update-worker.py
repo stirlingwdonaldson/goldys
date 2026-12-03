@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update an already installed, drained, stopped worker. Never starts services."""
+
 import argparse
 import fcntl
 import hashlib
@@ -48,7 +48,7 @@ def verify_release(release):
 
 
 def configuration(text, image):
-    # Never source a shell file or print it. Preserve every setting except the exact image key.
+
     if len(re.findall(r'^GOLDYS_WORKER_IMAGE=.*$', text, re.M)) != 1:
         raise ValueError('Expected one existing image setting')
     origins = re.findall(r'^GOLDYS_SPRING_ORIGIN=(.*)$', text, re.M)
@@ -68,7 +68,7 @@ def require_stopped():
                                capture_output=True, check=True, timeout=10).stdout.strip()
         if state not in (b'inactive', b'failed'):
             raise ValueError('Both workers must be stopped')
-    # Check actual containers too: failed/stopped units alone do not prove termination.
+
     running = subprocess.check_output(['docker', 'ps', '--format={{.Names}}'], timeout=10).decode().splitlines()
     if set(running) & {'goldys-pi-worker-preview', 'goldys-pi-worker-production'}:
         raise ValueError('A Pi container is still running')
@@ -97,8 +97,8 @@ def update(release):
     run('docker', 'image', 'inspect', image)
     files = {'configure-egress.py': RUNTIME, 'check-worker.py': RUNTIME,
              'goldys-pi-production.service': UNITS}
-    # Pre-monitoring bundles lack health()/--drained; retain the installed compatible
-    # preflight so a worker rollback does not break monitoring or the next update.
+
+
     if 'monitor.py' not in entries:
         files.pop('check-worker.py')
     files.update({name: UNITS if name.endswith(('.service', '.timer')) else RUNTIME
@@ -109,7 +109,7 @@ def update(release):
     for name, destination in files.items():
         if (destination / name).exists():
             shutil.copy2(destination / name, backup / name)
-    # Token, CA, origin and model credentials are never overwritten by an image update.
+
     for name, destination in files.items():
         atomic_copy(release / name, destination / name, 0o644)
     with tempfile.TemporaryDirectory() as temp:

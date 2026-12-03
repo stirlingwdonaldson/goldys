@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 
-/** Private service protocol, never a browser capability or general Pi RPC endpoint. */
 @RestController
 @RequestMapping("/api/workspace-worker")
 @ConditionalOnProperty(name = "app.workspace.enabled", havingValue = "true")
@@ -44,7 +43,6 @@ public class WorkspaceWorkerController {
     }
   }
 
-  /** Readiness check authenticates the worker without claiming or changing any job. */
   @GetMapping("/ready")
   java.util.Map<String, String> ready(
       @RequestHeader(value = "X-Workspace-Token", required = false) String token) {

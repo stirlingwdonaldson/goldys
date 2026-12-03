@@ -9,7 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/** One version of a source's per-product daily sales total. */
 @Entity
 @Table(name = "canonical_product_sales")
 class CanonicalProductSales extends BitemporalEntity {

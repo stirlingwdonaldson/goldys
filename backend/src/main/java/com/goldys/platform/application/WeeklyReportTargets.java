@@ -9,9 +9,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Effective-week settings, independent of operational source facts. Edits retain an audit trail.
- */
 @Service
 public class WeeklyReportTargets {
   private final JdbcTemplate jdbc;

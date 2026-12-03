@@ -17,7 +17,7 @@ describe("weekly report presentation", () => {
     view.rerender(<TargetComparison week={full} />);
     expect(salesAssessment().getByText("Below target")).toBeVisible();
     expect(salesAssessment().getByText("-$23,000.00")).toBeVisible();
-    // A known zero difference is supported, and meets the inclusive boundary.
+
     row(full, "net_sales").total = row(full, "sales_target").total;
     row(full, "sales_difference").total = 0;
     full.assessments.net_sales = { outcome: "MEETS_TARGET", reason: null };

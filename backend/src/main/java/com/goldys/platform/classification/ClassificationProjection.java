@@ -8,10 +8,6 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * A disposable 2-D coordinate for the embedding-space scatter, one row per product per run. The
- * coordinates are a PCA projection of the embeddings produced for {@code run_id}.
- */
 @Entity
 @Table(name = "classification_projection")
 @IdClass(ClassificationProjection.Id.class)

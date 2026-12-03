@@ -63,7 +63,7 @@ describe("groupConnectors", () => {
 
     expect(groups.map((g) => g.source)).toEqual(["LIGHTSPEED", "OPENTABLE", "CTB"]);
     expect(groups.find((g) => g.source === "LIGHTSPEED")!.connectors).toHaveLength(2);
-    // The deprecated thin drop is dropped, leaving the three rich exports.
+
     expect(groups.find((g) => g.source === "OPENTABLE")!.connectors).toHaveLength(3);
   });
 
@@ -91,7 +91,6 @@ describe("groupConnectors", () => {
     expect(ctb.runnable).toBe(true);
   });
 });
-
 
 describe("coverage note presentation", () => {
   const note = connector({ source: "LIGHTSPEED", connectorName: "mapping", status: "partial", failureCount: 1,

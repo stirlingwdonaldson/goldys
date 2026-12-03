@@ -9,7 +9,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** Immutable, reviewed original hashes and separately approved financial version preconditions. */
 @Component
 public class LightspeedHistoryManifest {
   public static final int MAX_BYTES = 25_000_000;

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-/** Local explanation, reachable by pointer, keyboard and touch. Material status stays outside. */
 export function InformationHint({ label, children }: { label: string; children: ReactNode }) {
   const titleId = useId();
   const trigger = useRef<HTMLButtonElement>(null);

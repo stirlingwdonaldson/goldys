@@ -1,4 +1,3 @@
-"""Isolated release-gate regressions; no Docker/production access."""
 import importlib.util
 from pathlib import Path
 import tempfile

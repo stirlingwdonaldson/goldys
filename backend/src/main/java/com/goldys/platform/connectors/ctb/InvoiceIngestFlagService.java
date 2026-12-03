@@ -12,13 +12,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records invoice-ingestion flags append-only. Recording is idempotent on the flag's identity (type
- * + invoice number + PDF filename + detail/description), so a re-pull of the same drop does not
- * pile up duplicate rows while every distinct anomaly remains a queryable record. The stock code is
- * deliberately <em>not</em> part of the identity: the PDF extractor produces an unstable code
- * across runs, so keying on it re-flagged the same line repeatedly.
- */
 @Service
 public class InvoiceIngestFlagService {
 
@@ -45,14 +38,6 @@ public class InvoiceIngestFlagService {
             type, invoiceNumber, pdfFilename, stockCode, detail, Instant.now(CLOCK)));
   }
 
-  /**
-   * Retires duplicate open {@code PDF_ONLY_LINE} flags left by the pre-fix stock-code identity —
-   * the same line flagged more than once under different stock codes. Keeps the most recent flag
-   * per (invoice number, PDF filename, detail) group and resolves the rest. Idempotent: a second
-   * run finds no open duplicates.
-   *
-   * @return how many duplicate flags were retired
-   */
   @Transactional
   int retireDuplicatePdfOnlyLineFlags() {
     List<InvoiceIngestFlag> open =
@@ -80,21 +65,18 @@ public class InvoiceIngestFlagService {
     return retired;
   }
 
-  /** Every recorded flag, most recent first, as a read-only semantic view (including resolved). */
   public List<InvoiceIngestFlagView> listFlags() {
     return repository.findAllByOrderByOccurredAtDesc().stream()
         .map(InvoiceIngestFlagService::toView)
         .toList();
   }
 
-  /** Open (unresolved) flags, most recent first — what the work queue should show. */
   public List<InvoiceIngestFlagView> listOpenFlags() {
     return repository.findByResolvedAtIsNullOrderByOccurredAtDesc().stream()
         .map(InvoiceIngestFlagService::toView)
         .toList();
   }
 
-  /** The open {@code PDF_ONLY_LINE} flags, reduced to the keys a replay needs to re-test them. */
   public List<OpenFlag> openPdfOnlyLineFlags() {
     return repository
         .findByFlagTypeAndResolvedAtIsNull(InvoiceIngestFlagType.PDF_ONLY_LINE)
@@ -108,10 +90,8 @@ public class InvoiceIngestFlagService {
         InvoiceIngestFlagType.INVOICE_AMOUNT_BASIS_UNVERIFIED, invoiceNumber);
   }
 
-  /** Clear extraction failures only after a known document has been successfully processed. */
   @Transactional
   public void resolveExtractionFailures(String invoiceNumber, String pdfFilename) {
-    // A number or filename alone cannot prove that the failed document was retried.
     if (invoiceNumber == null || pdfFilename == null) {
       return;
     }
@@ -128,7 +108,6 @@ public class InvoiceIngestFlagService {
     }
   }
 
-  /** Retires a flag once a better matcher/replay resolves it. Idempotent. */
   @Transactional
   public void resolve(UUID id) {
     repository
@@ -150,9 +129,7 @@ public class InvoiceIngestFlagService {
         f.occurredAt());
   }
 
-  /** The identity of an open flag, for the reconciliation pass. */
   public record OpenFlag(UUID id, String invoiceNumber, String stockCode, String detail) {}
 
-  /** The content-stable identity of a flagged line, used to detect duplicates. */
   private record LineKey(String invoiceNumber, String pdfFilename, String detail) {}
 }

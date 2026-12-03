@@ -15,11 +15,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * {@link ProductCategoryMetricsQuery} backed by resolved product sales joined to the curated
- * category assignment in memory (pub scale). {@code ProductSalesMetric.productName} is already the
- * normalized {@code product_name_key} (Ruling B), so the join is direct.
- */
 @Service
 public class ResolvedProductCategoryQuery implements ProductCategoryMetricsQuery {
 
@@ -42,7 +37,6 @@ public class ResolvedProductCategoryQuery implements ProductCategoryMetricsQuery
 
   @Override
   public List<CategorySales> salesByCategory(LocalDate from, LocalDate to) {
-    // Sum quantity/amount per normalized product name across the range.
     Map<String, MutableTotal> byProduct = new LinkedHashMap<>();
     for (ProductSalesMetric metric : productMetrics.productSales(from, to)) {
       MutableTotal total =
@@ -53,8 +47,6 @@ public class ResolvedProductCategoryQuery implements ProductCategoryMetricsQuery
 
     Classification classification = resolveClassification();
 
-    // Roll each product up into its leaf category; unassigned products (or products whose category
-    // was deleted) share the single "Uncategorised" bucket with a null group.
     Map<CategoryKey, MutableTotal> byCategory = new LinkedHashMap<>();
     for (Map.Entry<String, MutableTotal> entry : byProduct.entrySet()) {
       ProductCategory leaf = classification.leafFor(entry.getKey());
@@ -83,7 +75,6 @@ public class ResolvedProductCategoryQuery implements ProductCategoryMetricsQuery
     return reportingSales.dailyFoodBev(from, to);
   }
 
-  /** Builds the approved browsing assignment lookup once for category sales totals. */
   private Classification resolveClassification() {
     Map<String, ProductCategoryAssignment> assignmentByProduct = new HashMap<>();
     for (ProductCategoryAssignment assignment : assignments.findAll()) {
@@ -98,7 +89,6 @@ public class ResolvedProductCategoryQuery implements ProductCategoryMetricsQuery
     return new Classification(assignmentByProduct, categoryById);
   }
 
-  /** Adds compatible known values. Once an input is unknown, the category total remains unknown. */
   private static BigDecimal nullSafeAdd(BigDecimal current, BigDecimal add) {
     if (current == null) {
       return null;
@@ -106,12 +96,10 @@ public class ResolvedProductCategoryQuery implements ProductCategoryMetricsQuery
     return add == null ? null : current.add(add);
   }
 
-  /** The resolved product → category/group mapping for one query. */
   private record Classification(
       Map<String, ProductCategoryAssignment> assignmentByProduct,
       Map<UUID, ProductCategory> categoryById) {
 
-    /** The leaf category of a product, or null when unassigned or its category was deleted. */
     ProductCategory leafFor(String productName) {
       ProductCategoryAssignment assignment = assignmentByProduct.get(productName);
       return assignment == null
@@ -122,7 +110,6 @@ public class ResolvedProductCategoryQuery implements ProductCategoryMetricsQuery
     }
   }
 
-  /** Composite grouping key for a leaf category within its (nullable) group. */
   private record CategoryKey(String group, String category) {}
 
   private static final class MutableTotal {

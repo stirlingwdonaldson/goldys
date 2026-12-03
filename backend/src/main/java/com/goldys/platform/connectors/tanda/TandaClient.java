@@ -8,9 +8,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
-/**
- * Fixed-origin, GET-only transport. Never retain source error bodies or credential-bearing causes.
- */
 class TandaClient {
   private final HttpClient client;
 
@@ -28,7 +25,6 @@ class TandaClient {
 
   byte[] get(String path, String token) {
     try {
-      // Leave headroom below Tanda's shared 200 requests/minute allowance.
       Thread.sleep(400);
       var request =
           HttpRequest.newBuilder(URI.create("https://my.tanda.co/api/v2/" + path))

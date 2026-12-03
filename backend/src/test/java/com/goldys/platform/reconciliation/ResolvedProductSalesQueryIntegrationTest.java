@@ -93,7 +93,6 @@ class ResolvedProductSalesQueryIntegrationTest {
     var top = query.topSellers(SEP_13, SEP_14, 10);
     assertThat(top).hasSize(2);
 
-    // garlic aioli: resolved SEP_13 row sums; the unresolved SEP_14 row is flagged, not summed.
     assertThat(top.get(0).productName()).isEqualTo("garlic aioli");
     assertThat(top.get(0).amount()).isEqualByComparingTo("380.88");
     assertThat(top.get(0).hasConflict()).isTrue();
@@ -136,7 +135,6 @@ class ResolvedProductSalesQueryIntegrationTest {
 
   @Test
   void knownDateIsObservedWithoutInventingAbsentProductRows() {
-    // Remove only the unavailable product: chips alone represents a date, not every product.
     jdbc.update(
         "delete from resolved_product_sales where trading_date = ? and product_name_key = ?",
         SEP_14,

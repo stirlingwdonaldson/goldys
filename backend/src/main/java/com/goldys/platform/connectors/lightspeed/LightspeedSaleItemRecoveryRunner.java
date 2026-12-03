@@ -19,7 +19,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Explicit, insert-only recovery of one reviewed raw report. Preview is the default. */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(name = "app.lightspeed-sale-items-recovery.enabled", havingValue = "true")
@@ -99,7 +98,7 @@ public class LightspeedSaleItemRecoveryRunner implements ApplicationRunner {
     int keys = unique.size();
     var current = canonical.currentSourceRefs("LIGHTSPEED", unique.keySet());
     int heldMissing = (int) conflicts.stream().filter(key -> !current.contains(key)).count();
-    conflicts.forEach(unique::remove); // Ambiguous source facts remain in raw for review.
+    conflicts.forEach(unique::remove);
     int missing = (int) unique.keySet().stream().filter(key -> !current.contains(key)).count();
     if (dryRun)
       return new Result(rows.size(), keys, missing, 0, missing, conflicts.size(), heldMissing);

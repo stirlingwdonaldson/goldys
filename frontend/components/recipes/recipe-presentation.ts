@@ -6,7 +6,6 @@ export function recipeCoverage(recipe: RecipeCosting): string {
   return "Legacy only";
 }
 
-/** Pair each selection with its own source row, even when names repeat. */
 export function selectedRecipeLabels(section: RecipeSection): string[] {
   const rows = new Map<string, { name?: string; selected?: boolean }>();
   for (const field of section.fields) {

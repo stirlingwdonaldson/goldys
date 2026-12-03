@@ -32,8 +32,6 @@ class StartupProjectionSeederIntegrationTest {
 
   @Test
   void seedsWhenProjectionIsEmpty() {
-    // Seed canonical directly via SQL so the projection-listener does not run and pre-populate the
-    // projection — the point is to exercise the seeder's own recomputeAll().
     seedCanonical("CTB", LocalDate.of(2026, 9, 13), "100.00");
 
     seeder.run(mockApplicationArguments());
@@ -59,11 +57,9 @@ class StartupProjectionSeederIntegrationTest {
 
     seeder.run(mockApplicationArguments());
 
-    // Disposable rows without a current canonical fact must not survive a deployment rebuild.
     assertThat(repository.count()).isZero();
   }
 
-  // canonical_daily_sales.raw_record_id is a NOT NULL FK to raw_record(id) — insert real rows.
   private void seedCanonical(String source, LocalDate date, String total) {
     UUID runId = UUID.randomUUID();
     UUID recordId = UUID.randomUUID();

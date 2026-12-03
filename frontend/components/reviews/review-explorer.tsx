@@ -15,7 +15,6 @@ const SENTIMENT_VARIANT: Record<string, "success" | "neutral" | "failed"> = {
   NEGATIVE: "failed",
 };
 
-/** "NEGATIVE" → "Negative" (the enum is uppercase; the badge reads like a word). */
 export function sentimentLabel(sentiment: string): string {
   const lower = sentiment.toLowerCase();
   return lower.charAt(0).toUpperCase() + lower.slice(1);
@@ -28,7 +27,6 @@ function SentimentBadge({ sentiment }: { sentiment: string | null }) {
   );
 }
 
-/** One nullable star sub-rating, rendered as a dash when absent. */
 function SubRating({ label, value }: { label: string; value: number | null }) {
   return (
     <div>
@@ -38,7 +36,6 @@ function SubRating({ label, value }: { label: string; value: number | null }) {
   );
 }
 
-/** Full review content stays visible while browsing. */
 function ReviewDetail({ review }: { review: ReviewView }) {
   return (
     <article
@@ -102,7 +99,6 @@ function ReviewDetail({ review }: { review: ReviewView }) {
   );
 }
 
-/** Paginated full reviews, scoped by the page's shared filters. */
 export function ReviewExplorer({ reviews }: { reviews: ReviewView[] }) {
   const [sort, setSort] = useState("newest");
   const sortedReviews = useMemo(

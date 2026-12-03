@@ -12,11 +12,6 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/**
- * The code-based template catalogue (mirrors {@link
- * com.goldys.platform.semantic.catalog.MetricCatalog}). Every template is built from {@link
- * MetricId}s, so a template cannot reference a nonexistent metric and is valid by construction.
- */
 @Component
 public class DashboardTemplateCatalog {
 

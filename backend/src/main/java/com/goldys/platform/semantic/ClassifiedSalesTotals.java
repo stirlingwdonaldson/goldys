@@ -6,7 +6,6 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.function.Function;
 
-/** One shared sales allocation and coverage policy for catalogue metrics and weekly reports. */
 public record ClassifiedSalesTotals(
     BigDecimal food,
     BigDecimal beverage,

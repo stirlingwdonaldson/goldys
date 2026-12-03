@@ -9,7 +9,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Records canonical per-product daily totals; idempotent, with source identity where supplied. */
 @Service
 class CanonicalProductSalesService {
   private static final Clock CLOCK = Clock.systemUTC();

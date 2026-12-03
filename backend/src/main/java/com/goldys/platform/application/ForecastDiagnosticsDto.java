@@ -7,16 +7,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The public shape of a forecast run's diagnostic payload, mirroring the forecasting runtime's
- * camelCase wire object field-for-field. The payload is persisted as a raw JSONB string (see {@code
- * ForecastRun#diagnostics()}); this record is the parsed, typed view served to the REST API.
- *
- * <p>Every field beyond {@code modelVersion} is nullable: the XGBoost twin may be absent, a metric
- * block may be {@code null} when that model could not be trained, and numeric features may be
- * missing. Consumers should treat a missing block (e.g. {@link #holdoutFood()} == {@code null}) as
- * "no estimate", never a failed run.
- */
 public record ForecastDiagnosticsDto(
     String modelVersion,
     Integer trainedRows,
@@ -38,11 +28,6 @@ public record ForecastDiagnosticsDto(
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
-  /**
-   * Parses a persisted diagnostics JSON string into a typed DTO, or returns {@code null} when the
-   * payload is absent, blank, or not valid JSON. A malformed payload must never fail the run read,
-   * so any parse error degrades to {@code null} rather than throwing.
-   */
   public static ForecastDiagnosticsDto fromJson(String json) {
     if (json == null || json.isBlank()) {
       return null;
@@ -75,13 +60,10 @@ public record ForecastDiagnosticsDto(
     }
   }
 
-  /** Holdout/CV accuracy for one model: mean-absolute-error, RMSE, MAPE, and the sample size. */
   public record AccuracyMetric(BigDecimal mae, BigDecimal rmse, BigDecimal mape, Integer n) {}
 
-  /** One feature's gain-based importance in the net model. */
   public record Importance(String feature, BigDecimal importance) {}
 
-  /** The walk-forward backtest: per-day rows, weekday error summary, residuals, and worst days. */
   public record Backtest(
       List<BacktestRow> rows,
       List<WeekdayError> byWeekday,
@@ -89,7 +71,6 @@ public record ForecastDiagnosticsDto(
       BigDecimal residualStd,
       List<BacktestRow> worstDays) {}
 
-  /** One backtest day: actual vs predicted net, the error, and the food/bev split. */
   public record BacktestRow(
       LocalDate date,
       String day,
@@ -103,7 +84,6 @@ public record ForecastDiagnosticsDto(
       BigDecimal predictedBev,
       BigDecimal baselineNet) {}
 
-  /** One weekday's aggregated backtest error. */
   public record WeekdayError(
       String day,
       Integer n,

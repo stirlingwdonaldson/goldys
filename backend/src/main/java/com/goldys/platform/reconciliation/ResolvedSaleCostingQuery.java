@@ -12,10 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * SQL views expose current source versions; recipe observations are selected by the existing
- * resolver.
- */
 @Service
 public class ResolvedSaleCostingQuery implements SaleCostingQuery {
   private static final int MAX_LINES = 10000;
@@ -68,7 +64,6 @@ public class ResolvedSaleCostingQuery implements SaleCostingQuery {
             from,
             to,
             MAX_LINES + 1);
-    // Line recipe estimates remain useful, but receipt-number equality is not transaction identity.
     var group = groups.group(saleNumber, from, to);
     return new SaleCosting(
         lines.stream().limit(MAX_LINES).toList(),

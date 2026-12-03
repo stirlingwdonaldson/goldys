@@ -49,7 +49,6 @@ class OpenTableReviewsCanonicalizationRunnerTest {
             "RT-140126-6acd84c718ae480001d1f4cf",
             "RT-140126-6acb76fff799b70001c54866");
 
-    // Only the OpenTable review carries a Guest ID, so ensure is called exactly once.
     verify(guestIngest).ensure("68f9d1af3720e3c69efd313c", "Mackenzie", pageId);
   }
 

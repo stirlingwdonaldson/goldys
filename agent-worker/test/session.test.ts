@@ -216,7 +216,7 @@ describe('released Pi compatibility', () => {
       }, session, { provider: faux.getModel().provider, model: faux.getModel().id, requestAud: 0.1, maxOutputTokens: 1024 });
       const outcome = running.catch(error => error as Error);
       tick();
-      // Let the rejected periodic heartbeat abort the lifecycle before releasing admission.
+
       await new Promise(resolve => setTimeout(resolve, 0));
       release();
       expect((await outcome as Error).message).toBe('Lease authorization lost');

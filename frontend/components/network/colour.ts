@@ -1,8 +1,5 @@
-/**
- * Sigma's WebGL programs parse hex and rgb()/rgba() colours but not hsl(), and the design tokens
- * are HSL triplets. Converts `hsl(h s% l%)` (optionally `/ a`) to `rgba(...)`, applying `alpha` on
- * top; anything else passes through untouched.
- */
+
+
 export function toRgba(colour: string, alpha = 1): string {
   const match = /^hsla?\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*(?:\/\s*([\d.]+))?\s*\)$/.exec(colour.trim());
   if (!match) return colour;
@@ -31,11 +28,6 @@ export function toRgba(colour: string, alpha = 1): string {
   return `rgba(${byte(r)}, ${byte(g)}, ${byte(b)}, ${Number(a.toFixed(3))})`;
 }
 
-/**
- * `colour` blended toward `background` by `amount` (0 = colour, 1 = background), returned opaque.
- * Faint lines and faded nodes use this instead of transparency: WebGL anti-aliasing all but erases
- * thin, low-alpha strokes, while an opaque pale colour renders the same everywhere.
- */
 export function mixColour(colour: string, background: string, amount: number): string {
   const parse = (value: string) => /rgba?\((\d+), (\d+), (\d+)/.exec(toRgba(value));
   const a = parse(colour);

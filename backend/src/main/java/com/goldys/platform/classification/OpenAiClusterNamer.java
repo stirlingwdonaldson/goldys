@@ -16,16 +16,6 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
-/**
- * LLM-backed {@link ClusterNamer}: prompts the Spring AI {@link ChatModel} (the same OpenAI model
- * wired for Ask Goldy's) to draft a category name, group and merge/split hint per flat-cut cluster,
- * then parses the JSON array back.
- *
- * <p>The model is injected as an {@link ObjectProvider} because it is absent when {@code
- * spring.ai.model.chat=none}. With no model the namer returns an empty list (no error); a model
- * that throws, or whose output cannot be parsed as the JSON contract, also yields an empty list —
- * naming is best-effort and never fails the run. The temperature is forced to 0 for determinism.
- */
 @Component
 public class OpenAiClusterNamer implements ClusterNamer {
 
@@ -103,7 +93,6 @@ public class OpenAiClusterNamer implements ClusterNamer {
     if (content == null || content.isBlank()) {
       return List.of();
     }
-    // Tolerate a model that wraps the JSON in a ```json … ``` fence or prepends a stray sentence.
     String json = content;
     int open = content.indexOf('[');
     int close = content.lastIndexOf(']');

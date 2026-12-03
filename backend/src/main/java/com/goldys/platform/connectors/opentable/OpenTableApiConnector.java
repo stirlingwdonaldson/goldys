@@ -29,28 +29,11 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Pulls reservations, reviews and menu items from GuestCenter's JSON endpoints through the browser
- * an owner signed in to (see {@code OpenTableSessionService}). Every response is handed to the sink
- * byte-for-byte before parsing; reservations and reviews are then canonicalized, while menu items
- * stay raw-only until their domain exists.
- *
- * <p>The watermark carries the sync mode: {@code FULL} pulls all history from {@code backfillFrom};
- * anything else is incremental (recent and upcoming reservations, last 120 days of reviews).
- *
- * <p><b>Unchanged responses are not re-stored.</b> A response whose content matches the latest
- * stored payload for the same dataset window ({@code fetcherIdentity} + {@code sourceRecordRef}) is
- * skipped, apart from its top-level request metadata ({@code meta-data} / {@code meta}: request ids
- * and timestamps that differ on every call). The earlier payload remains the evidence for that
- * content, so the ledger stays append-only and complete while repeat syncs stop duplicating it.
- * Reservation windows are still canonicalized against the stored record (a no-op when nothing
- * changed), so a run that died between storing and canonicalizing is completed by the next one.
- */
 public class OpenTableApiConnector implements SourceConnector {
   public static final String FULL = "FULL";
 
   static final int RESERVATION_LIMIT = 1000;
-  static final int REVIEW_PAGE_SIZE = 25; // Fixed by the endpoint.
+  static final int REVIEW_PAGE_SIZE = 25;
   static final int MENU_PAGE_SIZE = 100;
   private static final int MAX_REVIEW_PAGES = 400;
   private static final int MAX_MENU_PAGES = 100;
@@ -58,10 +41,6 @@ public class OpenTableApiConnector implements SourceConnector {
   private static final int INCREMENTAL_REVIEW_DAYS = 120;
   private static final int FUTURE_MONTHS = 18;
 
-  /**
-   * Top-level keys that change on every request without the data changing: {@code meta-data}
-   * (reservations: {@code ot-requestid}, {@code last_modified}) and {@code meta} (reviews, items).
-   */
   private static final List<String> VOLATILE_KEYS = List.of("meta-data", "meta");
 
   private static final Logger log = LoggerFactory.getLogger(OpenTableApiConnector.class);
@@ -123,8 +102,6 @@ public class OpenTableApiConnector implements SourceConnector {
     boolean full = FULL.equalsIgnoreCase(watermark);
     LocalDate today = venueClock.today();
 
-    // Datasets are independent: one failing must not drop the others, and the run must still end
-    // PARTIAL/FAILED rather than look complete (same contract as CtbConnector).
     Map<String, ConnectorFetchException> failures = new LinkedHashMap<>();
     pull("reservations", failures, () -> pullReservations(full, today, sink));
     pull("reviews", failures, () -> pullReviews(full, today, sink));
@@ -135,14 +112,7 @@ public class OpenTableApiConnector implements SourceConnector {
     }
   }
 
-  // ---- reservations ---------------------------------------------------------------------------
-
   private void pullReservations(boolean full, LocalDate today, IngestionSink sink) {
-    // Half-month windows: the busiest month seen held ~1,250 reservations, so a half month fits in
-    // one 1000-row page. Paging with offsets is deliberately avoided: GuestCenter sorts by visit
-    // time only, and offset pages over tied times skipped rows during discovery. Both ends snap to
-    // half-month boundaries so a window keeps the same sourceRecordRef from one sync to the next,
-    // which is what lets an unchanged window be recognised and skipped.
     LocalDate from = halfMonthStart(full ? backfillFrom : today.minusDays(INCREMENTAL_PAST_DAYS));
     LocalDate to = halfMonthEnd(today.plusMonths(FUTURE_MONTHS));
     LocalDate start = from;
@@ -163,7 +133,6 @@ public class OpenTableApiConnector implements SourceConnector {
         : date.withDayOfMonth(date.lengthOfMonth());
   }
 
-  /** Stores one window, or splits it in half if it came back at the page limit. */
   private void pullReservationWindow(LocalDate start, LocalDate end, IngestionSink sink) {
     BrowserResponse response = client.get(reservationsPath(start, end));
     byte[] body = response.body();
@@ -177,7 +146,6 @@ public class OpenTableApiConnector implements SourceConnector {
                 + start
                 + ")");
       }
-      // A full page may be truncated, so it is not stored: the two halves replace it.
       LocalDate mid = start.plusDays(ChronoUnit.DAYS.between(start, end) / 2);
       pullReservationWindow(start, mid, sink);
       pullReservationWindow(mid.plusDays(1), end, sink);
@@ -203,8 +171,6 @@ public class OpenTableApiConnector implements SourceConnector {
         + "&stateCategories=booked%2Cseated%2Cfinished%2CnoShow%2Ccancelled"
         + "&isVisitDate=true";
   }
-
-  // ---- reviews --------------------------------------------------------------------------------
 
   private void pullReviews(boolean full, LocalDate today, IngestionSink sink) {
     LocalDate from = full ? LocalDate.of(2000, 1, 1) : today.minusDays(INCREMENTAL_REVIEW_DAYS);
@@ -244,11 +210,6 @@ public class OpenTableApiConnector implements SourceConnector {
         "CONNECTOR_SCHEMA_MISMATCH", "OpenTable reviews exceeded " + MAX_REVIEW_PAGES + " pages");
   }
 
-  /**
-   * Every filter set to "all", with hidden reviews included ({@code restaurantVisibility}) and
-   * "Updated" status selected ({@code showUpdatedByDiner}). An empty {@code sources} means all,
-   * including Facebook, which the filter UI doesn't list.
-   */
   private String reviewsBody(LocalDate from, LocalDate to, int page) {
     ObjectNode body = json.createObjectNode();
     body.put("startDate", from.atStartOfDay(venueClock.zone()).toInstant().toString());
@@ -269,9 +230,6 @@ public class OpenTableApiConnector implements SourceConnector {
     return body.toString();
   }
 
-  // ---- menu -----------------------------------------------------------------------------------
-
-  /** No {@code sources} filter: the page's default ({@code Opentable}) hides experience add-ons. */
   private void pullMenuItems(IngestionSink sink) {
     for (int page = 1; page <= MAX_MENU_PAGES; page++) {
       BrowserResponse response =
@@ -305,16 +263,10 @@ public class OpenTableApiConnector implements SourceConnector {
                 + restaurantId
                 + "/menus");
     byte[] body = response.body();
-    readTree(body, "menus"); // Validate before storing: the run should fail loudly on HTML.
+    readTree(body, "menus");
     store(body, "opentable-menus", "menus", sink);
   }
 
-  // ---- shared ---------------------------------------------------------------------------------
-
-  /**
-   * Hands the response to the sink unless its content matches the latest stored payload for the
-   * same dataset window, in which case that payload's id is returned instead (see class docs).
-   */
   private UUID store(byte[] body, String fetcherIdentity, String ref, IngestionSink sink) {
     Optional<StoredPayloads.Stored> previous = stored.latest(fetcherIdentity, ref);
     if (previous.isPresent() && sameContent(body, previous.get())) {
@@ -324,7 +276,6 @@ public class OpenTableApiConnector implements SourceConnector {
     return sink.accept(payload(body, fetcherIdentity, ref));
   }
 
-  /** Exact-hash check first (cheap); otherwise compare with request metadata stripped. */
   private boolean sameContent(byte[] body, StoredPayloads.Stored previous) {
     if (sha256Hex(body).equals(previous.sha256())) {
       return true;
@@ -337,11 +288,6 @@ public class OpenTableApiConnector implements SourceConnector {
     return current != null && current.equals(contentDigest(previousBytes));
   }
 
-  /**
-   * SHA-256 of the response with its top-level request metadata removed. Field order is kept as the
-   * source sent it, which GuestCenter keeps stable. Null when the body isn't a JSON object, so an
-   * unparseable payload is never treated as a duplicate.
-   */
   private String contentDigest(byte[] body) {
     try {
       JsonNode root = json.readTree(body);
@@ -392,7 +338,6 @@ public class OpenTableApiConnector implements SourceConnector {
     }
   }
 
-  /** As {@code CtbConnector.aggregate}: one failure verbatim, several summarised. */
   private static ConnectorFetchException aggregate(Map<String, ConnectorFetchException> failures) {
     if (failures.size() == 1) {
       return failures.values().iterator().next();

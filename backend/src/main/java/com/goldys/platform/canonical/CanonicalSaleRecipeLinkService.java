@@ -11,10 +11,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical sale-item→recipe links, locking the current source fact so concurrent
- * corrections cannot leave two current versions.
- */
 @Service
 class CanonicalSaleRecipeLinkService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -35,10 +31,6 @@ class CanonicalSaleRecipeLinkService {
     return saved;
   }
 
-  /**
-   * Record a batch of facts in one transaction, publishing a single event so the projector rebuilds
-   * once instead of once per fact.
-   */
   @Transactional
   void recordAll(List<SaleRecipeLinkInput> inputs) {
     for (SaleRecipeLinkInput input : inputs) {
@@ -56,9 +48,6 @@ class CanonicalSaleRecipeLinkService {
     Optional<CanonicalSaleRecipeLink> current =
         repository.lockCurrentSaleRecipeLink(ref, input.sourceSystem());
 
-    // The resolved Lightspeed product id is a derived enrichment, not a CTB source fact. A CTB
-    // re-pull passes null, so a successor must carry the existing row's id forward unless the
-    // input explicitly sets one — otherwise the periodic re-pull would wipe the resolved id.
     Integer carriedProductId = input.lightspeedProductId();
     if (current.isPresent()) {
       CanonicalSaleRecipeLink existing = current.get();
@@ -90,12 +79,6 @@ class CanonicalSaleRecipeLinkService {
             carriedProductId));
   }
 
-  /**
-   * Set (or clear) the resolved Lightspeed product id on a link. The id is a derived enrichment set
-   * by the matcher, not a CTB source fact, so this supersedes only the id while copying every CTB
-   * fact field and the logical identity/raw provenance from the current row. Idempotent: a call
-   * with the id already in place, or a missing current row, is a no-op.
-   */
   @Transactional
   void setProductId(int saleItemRecipeId, Integer productId) {
     Optional<CanonicalSaleRecipeLink> current =

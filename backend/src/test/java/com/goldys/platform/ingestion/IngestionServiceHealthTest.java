@@ -88,7 +88,6 @@ class IngestionServiceHealthTest {
                     "CTB", "ctb-invoice-pdf", IngestionStatus.SUCCESS, T0, T0.plusSeconds(60)),
                 completed("CTB", "ctb-invoices", IngestionStatus.FAILED, T0, T0.plusSeconds(60))));
 
-    // Excluding the three PDF writes leaves 1 clean of 2 data-delivery runs -> 50%.
     assertThat(service.health().completenessPercent()).isEqualTo(50);
   }
 
@@ -107,8 +106,6 @@ class IngestionServiceHealthTest {
   private static IngestionService service(List<IngestionRun> runs) {
     IngestionRunRepository repository = mock(IngestionRunRepository.class);
 
-    // Derive the aggregates the real repository now computes in SQL, excluding the raw-only PDF
-    // enrichment connector that completeness must ignore.
     Map<IngestionStatus, Long> counts =
         runs.stream()
             .filter(r -> !"ctb-invoice-pdf".equals(r.connectorName()))

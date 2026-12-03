@@ -8,7 +8,6 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
 
-/** Missing reasons stay in the total; coverage describes recorded observations only. */
 final class WeeklyReportInventory {
   private WeeklyReportInventory() {}
 
@@ -69,7 +68,6 @@ final class WeeklyReportInventory {
     return normalized.replace(" ", "").equals("knockoff") ? "knock off" : normalized;
   }
 
-  /** Calculates wastage without report placeholders or previously assembled sales rows. */
   static WeeklyReportCalculation.Rows calculate(
       List<LocalDate> dates,
       List<Waste> observations,
@@ -83,7 +81,6 @@ final class WeeklyReportInventory {
             .toList();
     List<WeeklyReport.Row> rows = new ArrayList<>();
     Set<String> supported = new HashSet<>();
-    // Recorded operands, not ratio cells: a known zero-sales date has no daily percentage.
     if (dates.size() == 7
         && daily.stream().allMatch(d -> d.value() != null && d.lines() == d.valuedLines())
         && dates.stream()
@@ -222,8 +219,6 @@ final class WeeklyReportInventory {
                   || salesTotal.signum() <= 0
               ? null
               : ratio(total, salesTotal);
-      // A known subtotal can be displayed even when an absent date or unknown category
-      // prevents a verdict. No observations must never become zero wastage.
       if (dates.size() == 7
           && rate != null
           && daily.stream().noneMatch(List::isEmpty)

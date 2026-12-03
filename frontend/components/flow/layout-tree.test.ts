@@ -28,9 +28,9 @@ describe("layoutTree", () => {
     const cocktails = nodes.find((n) => n.id === "Cocktails")!;
 
     expect(edges.some((e) => e.source === "Drinks" && e.target === "Cocktails")).toBe(true);
-    // Child sits below the parent in the default top-down layout.
+
     expect(cocktails.position.y).toBeGreaterThan(drinks.position.y);
-    // A single child is centred under its parent.
+
     expect(cocktails.position.x).toBe(drinks.position.x);
     expect(drinks.data.hasOutput).toBe(true);
     expect(cocktails.data.hasInput).toBe(true);

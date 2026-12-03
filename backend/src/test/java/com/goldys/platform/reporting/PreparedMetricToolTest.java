@@ -38,7 +38,6 @@ class PreparedMetricToolTest {
             TimeGrain.DAY,
             Set.of(),
             null);
-    // A second planning call would fail: execution must consume the authorized plan.
     doReturn(List.of(planned))
         .doThrow(new AssertionError("planned twice"))
         .when(tool)

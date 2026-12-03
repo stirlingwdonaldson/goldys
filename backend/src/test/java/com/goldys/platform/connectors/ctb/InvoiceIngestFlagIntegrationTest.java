@@ -49,7 +49,6 @@ class InvoiceIngestFlagIntegrationTest {
                     && !"PDF_ONLY_LINE".equals(f.flagType()));
     assertThat(flags.listFlags()).hasSize(6);
 
-    // A later identical failure must become visible again, with the old resolution retained.
     flags.flag(InvoiceIngestFlagType.LLM_EXTRACTION_FAILED, "INV-1", "a.pdf", null, "expired key");
     flags.flag(InvoiceIngestFlagType.LLM_EXTRACTION_FAILED, "INV-1", "a.pdf", null, "expired key");
     assertThat(flags.listOpenFlags()).hasSize(5);
@@ -89,8 +88,6 @@ class InvoiceIngestFlagIntegrationTest {
 
   @Test
   void treatsNullAndNonNullDetailAsDistinct() {
-    // Two flags identical except detail: null vs non-null are distinct identities (the explicit
-    // IS NULL handling in the dedup query must not collapse them).
     flags.flag(InvoiceIngestFlagType.PDF_ONLY_LINE, "INV-2", null, "CODE", null);
     flags.flag(InvoiceIngestFlagType.PDF_ONLY_LINE, "INV-2", null, "CODE", "desc");
 
@@ -106,7 +103,7 @@ class InvoiceIngestFlagIntegrationTest {
     flags.resolve(jdbc.queryForObject("select id from invoice_ingest_flag", java.util.UUID.class));
 
     assertThat(flags.listOpenFlags()).isEmpty();
-    assertThat(flags.listFlags()).hasSize(1); // retained as history
+    assertThat(flags.listFlags()).hasSize(1);
   }
 
   @Test
@@ -117,7 +114,6 @@ class InvoiceIngestFlagIntegrationTest {
         "a.pdf",
         null,
         "csv short by 60.00");
-    // A re-pull of the same drop must not pile up a duplicate row.
     flags.flag(
         InvoiceIngestFlagType.INVOICE_EXPORT_INCOMPLETE,
         "INV-1",

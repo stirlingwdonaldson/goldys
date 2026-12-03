@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-/** Connector run status and run/upload actions. Delivery-only. */
 @RestController
 @RequestMapping("/api")
 public class ConnectorStatusController {
@@ -43,7 +42,6 @@ public class ConnectorStatusController {
     return connectors.run(currentUser.roleOf(user), source);
   }
 
-  /** Triggers the CTB SFTP drop pull on demand. */
   @PostMapping("/connectors/{source}/sftp/run")
   ResponseEntity<Void> runSftp(
       @PathVariable String source, @AuthenticationPrincipal AccountUserDetails user) {
@@ -51,7 +49,6 @@ public class ConnectorStatusController {
     return ResponseEntity.noContent().build();
   }
 
-  /** Uploads a manually-exported GuestCenter reservations CSV for the OpenTable source. */
   @PostMapping(
       value = "/connectors/opentable/upload",
       consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -62,7 +59,6 @@ public class ConnectorStatusController {
     return ResponseEntity.noContent().build();
   }
 
-  /** Uploads the rich GuestCenter reservations export for the OpenTable source. */
   @PostMapping(
       value = "/connectors/opentable-reservations/upload",
       consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -73,7 +69,6 @@ public class ConnectorStatusController {
     return ResponseEntity.noContent().build();
   }
 
-  /** Uploads the GuestCenter reviews export for the OpenTable source. */
   @PostMapping(
       value = "/connectors/opentable-reviews/upload",
       consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -84,7 +79,6 @@ public class ConnectorStatusController {
     return ResponseEntity.noContent().build();
   }
 
-  /** Uploads the GuestCenter menu export for the OpenTable source. */
   @PostMapping(
       value = "/connectors/opentable-menu-items/upload",
       consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -95,7 +89,6 @@ public class ConnectorStatusController {
     return ResponseEntity.noContent().build();
   }
 
-  /** Uploads the Lightspeed product-catalog CSV drop. */
   @PostMapping(
       value = "/connectors/lightspeed-products/upload",
       consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -10,18 +10,6 @@ import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Scrubs webhook secrets out of Sentry events before they leave the platform.
- *
- * <p>The ingest webhooks accept their shared token as a {@code ?token=} query parameter (some
- * sources, e.g. Looker, can only call a URL and cannot set a custom header). Sentry's Spring
- * integration records the request URL and query string on the request context of errors and
- * transactions, and on HTTP span attributes and breadcrumbs, so a misconfigured or rejected webhook
- * call would otherwise write its secret into ops-sentry. The three callbacks registered here strip
- * the {@code token} parameter (and the {@code X-Webhook-Token} header) from every error,
- * transaction and breadcrumb before capture. With no DSN configured the callbacks are simply never
- * invoked.
- */
 @Configuration
 public class WebhookTokenRedactionConfig {
 
@@ -80,7 +68,6 @@ public class WebhookTokenRedactionConfig {
     }
   }
 
-  /** Scrubs any {@code String} value in a span-data or breadcrumb-data map that may carry a URL. */
   private static void scrubStringMap(Map<String, Object> data) {
     if (data == null) {
       return;
@@ -88,7 +75,6 @@ public class WebhookTokenRedactionConfig {
     data.replaceAll((key, value) -> value instanceof String s ? scrubToken(s) : value);
   }
 
-  /** Removes {@code token=...} from a full URL (scheme + path + query) or a bare query string. */
   static String scrubToken(String value) {
     if (value == null || value.isEmpty()) {
       return value;
@@ -102,12 +88,10 @@ public class WebhookTokenRedactionConfig {
     return stripped.isEmpty() ? base : base + "?" + stripped;
   }
 
-  /** Removes {@code token=...} from a full URL (scheme + path + query). */
   static String stripTokenFromUrl(String url) {
     return scrubToken(url);
   }
 
-  /** Removes a {@code param=...} pair from a bare {@code a=1&b=2} query string. */
   static String stripQueryParam(String query, String param) {
     if (query == null || query.isEmpty()) {
       return query;

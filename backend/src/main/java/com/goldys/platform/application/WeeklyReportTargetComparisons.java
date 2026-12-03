@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 
-/** Effective weekly comparisons, independent of report rows and their assembly order. */
 final class WeeklyReportTargetComparisons {
   private WeeklyReportTargetComparisons() {}
 
@@ -29,7 +28,6 @@ final class WeeklyReportTargetComparisons {
     List<Comparison> comparisons = new ArrayList<>();
     for (String prefix : List.of("sales", "food", "beverage")) {
       var target = byId.get(prefix.equals("sales") ? "sales_target" : prefix + "_target");
-      // Match reported actuals: classified weekly sales are known subtotals of usable dates.
       var actual =
           prefix.equals("sales")
               ? headlineWeeklyNetSales

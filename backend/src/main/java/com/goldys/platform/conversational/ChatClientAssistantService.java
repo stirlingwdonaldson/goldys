@@ -21,10 +21,8 @@ import org.springframework.ai.tool.ToolCallback;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-/** The {@link AssistantService} backed by a Spring AI {@link ChatClient} + tool callbacks. */
 public class ChatClientAssistantService implements AssistantService {
 
-  // Keep legacy tools registered for compatibility, but give the planner one numeric path.
   private static final Set<ToolId> SUPERSEDED_TOOLS =
       Set.of(
           ToolId.GET_SALES_BY_PERIOD,
@@ -89,7 +87,6 @@ public class ChatClientAssistantService implements AssistantService {
                 + ". Use this for relative dates. Preserve explicit dates supplied by the user."));
     datedContext.addAll(context);
 
-    // Hold the text until completion so an unexecuted promise is not published as an answer.
     return generate(datedContext, toolCallbacks, accumulator)
         .collectList()
         .flatMapMany(
@@ -107,8 +104,6 @@ public class ChatClientAssistantService implements AssistantService {
                       "Your last response promised a lookup or asked permission to query, but made no tool call. Complete the request now "
                           + "using the available tools and the user's exact scope. If required scope is missing, "
                           + "ask one clarification; if unsupported, state the limitation. Do not just promise work."));
-              // The first attempt made zero calls, so this retains the existing eight-tool-round
-              // bound.
               return generate(repairContext, toolCallbacks, accumulator)
                   .collectList()
                   .flatMapMany(
@@ -188,8 +183,6 @@ public class ChatClientAssistantService implements AssistantService {
   }
 
   private static boolean needsCompletionRecovery(String text) {
-    // shortcut: recognizes English lookup promises; use structured completion states for
-    // multilingual chat.
     if (text.matches(
         "(?is).*\\b(?:should I|would you like me to) (?:query|fetch|retrieve) (?:that|it|this)\\b.*")) {
       return true;

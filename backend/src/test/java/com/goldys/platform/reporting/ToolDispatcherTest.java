@@ -157,8 +157,7 @@ class ToolDispatcherTest {
   void authorizesEachMetricBeforeExecution() {
     ReportingTool t = mock(ReportingTool.class);
     when(t.id()).thenReturn(ToolId.GET_SALES_BY_PERIOD);
-    when(t.resource())
-        .thenReturn(new ResourceKey("conversational.chat")); // capability (general tool)
+    when(t.resource()).thenReturn(new ResourceKey("conversational.chat"));
     when(t.toMetricQueries(any()))
         .thenReturn(
             List.of(
@@ -180,10 +179,8 @@ class ToolDispatcherTest {
 
     dispatcher.dispatch(ToolId.GET_SALES_BY_PERIOD, mock(ToolInput.class), OWNER);
 
-    // capability gate ...
     verify(permissions)
         .require(OWNER, new ResourceKey("conversational.chat"), PermissionAction.READ);
-    // ... and the per-metric gate (sales.gross -> reconciliation.sales), both before execution.
     verify(permissions)
         .require(OWNER, new ResourceKey("reconciliation.sales"), PermissionAction.READ);
   }

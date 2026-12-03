@@ -14,11 +14,6 @@ import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * The Sales screen's read model: a per-source reconciliation listing plus the resolved latest
- * total. The per-source list is provenance (not a business metric); the business metric is the
- * resolved total, sourced from {@link SalesMetricsQuery}.
- */
 @Service
 public class SalesReportingService {
   private static final ResourceKey RESOURCE = new ResourceKey("reconciliation.sales");
@@ -37,11 +32,6 @@ public class SalesReportingService {
     this.permissions = permissions;
   }
 
-  /**
-   * Per-source daily-sales rows (newest first), for the Sales screen's reconciliation view. With no
-   * bounds this is every trading date ever ingested; pass {@code from}/{@code to} to scope it and
-   * {@code page}/{@code size} to page it.
-   */
   public DataPage<DailySalesRow> dailySales(
       UserRole role, LocalDate from, LocalDate to, int page, int size) {
     return dailySales(
@@ -108,9 +98,6 @@ public class SalesReportingService {
     return comparator.thenComparing(DailySalesRow::date).thenComparing(DailySalesRow::source);
   }
 
-  /**
-   * The latest trading date's resolved total, or nulls when there is no data or it is unresolved.
-   */
   public LatestSales latestTradingDay(UserRole role) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     return salesMetrics

@@ -148,16 +148,12 @@ class PlatformMapServiceTest {
     when(health.health())
         .thenReturn(
             List.of(
-                // CTB: one connector fine, one partial → failing overall.
                 new ConnectorHealth("CTB", "ctb-revenue", NOW.minusSeconds(60), "SUCCESS"),
                 new ConnectorHealth("CTB", "ctb-invoices", NOW.minusSeconds(60), "PARTIAL"),
-                // Lightspeed feeds daily sales (2h threshold): 3h old → stale.
                 new ConnectorHealth(
                     "LIGHTSPEED", "lightspeed", NOW.minusSeconds(3 * 3600), "SUCCESS"),
-                // OpenTable: 3h old but its domain has the 1-day default → fine.
                 new ConnectorHealth(
                     "OPENTABLE", "opentable", NOW.minusSeconds(3 * 3600), "SUCCESS")));
-    // Tanda has never run.
 
     Map<String, NetworkNodeDto> nodes = byId(service().map(role(), EMAIL));
 

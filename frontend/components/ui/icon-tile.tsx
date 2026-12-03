@@ -3,10 +3,6 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-/**
- * A tinted square behind an icon. Carries a little colour into otherwise neutral
- * cards (docs/design/ui-direction.md). Tones reuse the status tokens.
- */
 const iconTileVariants = cva(
   "inline-flex shrink-0 items-center justify-center [&_svg]:shrink-0",
   {

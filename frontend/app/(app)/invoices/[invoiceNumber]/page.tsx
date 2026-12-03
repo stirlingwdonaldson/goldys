@@ -14,11 +14,6 @@ import {
   useInvoiceData,
 } from "@/components/invoices/invoice-detail";
 
-/**
- * One invoice on its own page: summary, flags and lines on the left, the PDF alongside on wide
- * screens so lines can be checked against the supplier's document. Reached from the list's
- * slide-over ("Expand") or a copied link.
- */
 export default function InvoicePage() { return <Suspense fallback={<LoadingState rows={4} />}><InvoiceContent /></Suspense>; }
 
 function InvoiceContent() {
@@ -30,7 +25,6 @@ function InvoiceContent() {
   const copyLink = useCopyInvoiceLink(invoiceNumber);
   const data = useInvoiceData(invoiceNumber);
   const invoice = data.detail.data;
-
 
   return (
     <div className="flex flex-col gap-6">

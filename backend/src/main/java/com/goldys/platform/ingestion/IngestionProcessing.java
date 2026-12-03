@@ -6,11 +6,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Records ordinary push-processing outcomes after raw persistence. Does not open a transaction:
- * canonical writers retain their transaction ownership and successfully written rows survive a
- * later row's failure. Historical replay policies remain explicit at their callers.
- */
 public final class IngestionProcessing {
   private final IngestionService ingestion;
   private final boolean processingPush;

@@ -1,0 +1,2066 @@
+[
+  {
+    "path": ".env.example",
+    "id": "8dbc9a7f69b2c21cc5ac1c095c10e7d839b4f9139e5d8045369144a5980e961b",
+    "text": "# TANDA_TOKEN_FILE=/run/secrets/tanda-token\n# TANDA_HISTORY_DAYS=30\n# TANDA_PUBLICATION_ENABLED=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "7eb0638578ee81ba31f777d37e3037373e7c1202dec37d93ac2f5fa458b5d85e",
+    "text": "# OPENTABLE_DROP_TOKEN=\n# OPENTABLE_TIMEZONE=Australia/Sydney",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "3d9aff9af7ea7eb3fe770f8245fff82ae0e735a49e69ccc68119963808138dae",
+    "text": "# OPENTABLE_API_ENABLED=true\n# APP_OPENTABLE_REVIEWS_CANONICALIZE=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "0353d5e216fa6a827682fd07bd20cd02d2973c507590f9494259b94f1d229f8e",
+    "text": "# CTB_EMAIL=\n# CTB_PASSWORD=\n# CTB_BASE_URL=https://web.cookingthebooks.com.au\n# CTB_RECIPES_ENABLED=true\n# CTB_RECIPES_DELAY_MILLIS=250\n# CTB_RECIPES_MAX_RECIPES=5000\n# CTB_RECIPES_MAX_FOLDERS=1000\n# CTB_RECIPES_REPLAY=true\n# CTB_RECIPES_MAX_AGE=PT36H\n# CTB_RECIPES_COST_TOLERANCE=0.01\n# CTB_DROP_TOKEN=",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "6ac6793d4a847775fd1fcfac46e31a8048bf19755cbe2e78bee0685061bc443c",
+    "text": "# SFTP_USER=ctb\n# SFTP_PASSWORD=\n# SFTP_PORT=2222\n# CTB_SFTP_ENABLED=true\n# APP_CTB_INVOICE_REENRICH=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "cd6a984ad9ab1f148d6efb5275e876a8799bbf7f8f24a0ea84114eecc38aef6c",
+    "text": "# APP_CTB_DETAIL_BACKFILL=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "3ed1ad9ce4323fe4256bd905352133fd40e38aa951411496cc7c562fdb70c2e4",
+    "text": "# APP_RECIPE_COST_CANONICALIZE=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "4a95f6f3e154a1ed7999d6157549cd44cfa400c16287fbdedc6f10ba71415eec",
+    "text": "# APP_STOCK_WASTAGE_CANONICALIZE=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "1d699070e31f775c636e4dc45f2fe9b1e3480f06e1410cf529aecce6ef0f9099",
+    "text": "# APP_CTB_INVOICE_GAP_RECOVERY=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "66106072a6c6d3ae1240bab4beb7099099d45bdfa3814012253d17d18ffc1121",
+    "text": "# APP_LIGHTSPEED_SALE_ITEMS_REPLAY=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "c3ea9eb52a1b37f4f380de4cd8fbe117a2fa448761d0a1efe5de676026c984f7",
+    "text": "# APP_LIGHTSPEED_PAYMENTS_REPLAY=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "838431174c8c5adce08fc2888135c8d0edb8302a059bdca31713ce51906a4250",
+    "text": "# APP_LIGHTSPEED_DAILY_SALES_DERIVATION=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "fbc1f2179ff8bf89fce8f2215a2a59c9a854c4127b83a22a722f4ded40aad61f",
+    "text": "# MARKETMAN_EMAIL=\n# MARKETMAN_PASSWORD=\n# MARKETMAN_COOKIE=\n# MARKETMAN_BASE_URL=https://buyer.marketman.com\n# MARKETMAN_API_KEY=\n# MARKETMAN_API_PASSWORD=",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "697133d2e93ed2bc441ef61a2efd2a7d9bed5849ee179d679c4c4a80fee53dc8",
+    "text": "# LIGHTSPEED_EMAIL=\n# LIGHTSPEED_PASSWORD=\n# LIGHTSPEED_CLIENT_ID=\n# LIGHTSPEED_CLIENT_SECRET=",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "aff2dd879c2d2bf10ac2488b2714da66d3f9fef4403e21527786f48ad15fce1e",
+    "text": "# OPENAI_API_KEY=\n# OPENAI_BASE_URL=\n# OPENAI_MODEL=\n# SPRING_AI_MODEL_CHAT=",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "7d818a9fb6c905753f65c749d35467e2c745c05dfedc8c28946e259c65786d0c",
+    "text": "# FORECASTING_TIMESFM_ENABLED=true\n# TIMESFM_PREWARM=true\n# TIMESFM_MODEL=google/timesfm-3.0-pytorch   # default\n# TIMESFM_DEVICE=cpu                          # this host has no GPU",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "cae335f3eaeac0dc171453f71f454aa991c2845338e4ce1f2849c14cbf7ed724",
+    "text": "# CLASSIFICATION_EMBEDDING_ENABLED=true\n# CLASSIFY_PREWARM=true\n# CLASSIFICATION_JEV_ENABLED=\n# CLASSIFICATION_JEV_API_KEY=\n# CLASSIFICATION_JEV_BASE_URL=https://api.typesafe.ai   # default\n# CLASSIFICATION_NAMING_ENABLED=true",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "13878bf672f8e711a589d95d75a4c0b60cfcee37bc6aafd3d8fabc3ed5ab72b3",
+    "text": "# SENTRY_BACKEND_DSN=\n# SENTRY_FRONTEND_DSN=\n# SENTRY_ENVIRONMENT=production\n# SENTRY_FEEDBACK=false\n# SENTRY_URL=http://192.168.4.41:9000\n# SENTRY_ORG=\n# SENTRY_AUTH_TOKEN=\n# SENTRY_TUNNEL_TARGET=http://192.168.4.41:9000",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": ".env.example",
+    "id": "7d0aae7ebd8e867fede88132a51e5fde6065533312aa4210208c7dcb8d4bedf9",
+    "text": "# COMPOSE_PROFILES=pi\n# PI_BRIDGE_TLS_DIR=/etc/goldys-pi/tls",
+    "reason": "Optional configuration assignment examples"
+  },
+  {
+    "path": "agent-worker/Dockerfile",
+    "id": "7d40ad03c873a96992746c598bec2cde10265f4c848aab7cd40a59c164ba7f99",
+    "text": "# syntax=docker/dockerfile:1",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "backend/Dockerfile",
+    "id": "7d40ad03c873a96992746c598bec2cde10265f4c848aab7cd40a59c164ba7f99",
+    "text": "# syntax=docker/dockerfile:1",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "3af71adb278ad4af33c144b78fa1ae708da03b773d98324ae991a7daedb53ca2",
+    "text": "#!/bin/sh",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "50358e991df97704831b6905aa65944a3859e7e35d3c359d1cf99a543f630693",
+    "text": "#\n# Copyright © 2015 the original authors.\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#      https://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\n# SPDX-License-Identifier: Apache-2.0\n#",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5682dc700d135c1815f40e0e1df684c857ab125eb57c42c5a77814c4d16227a7",
+    "text": "##############################################################################\n#\n#   Gradle start up script for POSIX generated by Gradle.\n#\n#   Important for running:\n#\n#   (1) You need a POSIX-compliant shell to run this script. If your /bin/sh is\n#       noncompliant, but you have some other compliant shell such as ksh or\n#       bash, then to run this script, type that shell name before the whole\n#       command line, like:\n#\n#           ksh Gradle\n#\n#       Busybox and similar reduced shells will NOT work, because this script\n#       requires all of these POSIX shell features:\n#         * functions;\n#         * expansions «$var», «${var}», «${var:-default}», «${var+SET}»,\n#           «${var#prefix}», «${var%suffix}», and «$( cmd )»;\n#         * compound commands having a testable exit status, especially «case»;\n#         * various built-in commands including «command», «set», and «ulimit».\n#\n#   Important for patching:\n#\n#   (2) This script targets any POSIX shell, so it avoids extensions provided\n#       by Bash, Ksh, etc; in particular arrays are avoided.\n#\n#       The \"traditional\" practice of packing multiple parameters into a\n#       space-separated string is a well documented source of bugs and security\n#       problems, so this is (mostly) avoided, by progressively accumulating\n#       options in \"$@\", and eventually passing that to Java.\n#\n#       Where the inherited environment variables (DEFAULT_JVM_OPTS, JAVA_OPTS,\n#       and GRADLE_OPTS) rely on word-splitting, this is performed explicitly;\n#       see the in-line comments for details.\n#\n#       There are tweaks for specific operating systems such as AIX, CygWin,\n#       Darwin, MinGW, and NonStop.\n#\n#   (3) This script is generated from the Groovy template\n#       https://github.com/gradle/gradle/blob/3d91ce3b8caaf77ad09f381f43615b715b53f72c/platforms/jvm/plugins-application/src/main/resources/org/gradle/api/internal/plugins/unixStartScript.txt\n#       within the Gradle project.\n#\n#       You can find Gradle at https://github.com/gradle/gradle/.\n#\n##############################################################################",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "4be5efa700bea2ca4216e502a8e8793e1b4ced7409fe0ac179c96da69dfb39de",
+    "text": "# Attempt to set APP_HOME",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "b0afe1dcc18336aa10a553bd58ea5383f00e502b8764284b8e3870d51891d708",
+    "text": "# Resolve links: $0 may be a link",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "bc78fe5ca8e8229854794be23a0700208fcd77483ae1a476f8d05f71bc1eb681",
+    "text": "# Need this for daisy-chained symlinks.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "b9536ace8aa5500af9f6780f76c786c772da86995b844e0f51b8d1ef39f4b289",
+    "text": "# leaves a trailing /; empty if no leading path",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "97c499e9810273b2b4f09d5a3ff2131bf86dbd0ad7d4cb8b3b9c7a60cd5e88da",
+    "text": "# This is normally unused\n# shellcheck disable=SC2034",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5549e9b8a606b447774f34cf0195adc2fa557b3c586c404cf309c255849f9487",
+    "text": "# Discard cd standard output in case $CDPATH is set (https://github.com/gradle/gradle/issues/25036)",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "94770c1a1470ffc2c07a097778dfdcfd8ea502011562af8ff499bdedd20fa9d8",
+    "text": "# Use the maximum available, or set MAX_FD != -1 to use that value.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "061a3f59ad65e5b9f33475a91ad1826b110631cf10b156c06383ae9fa87b9b37",
+    "text": "# OS specific support (must be 'true' or 'false').",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "b3e1d25657ad405159243ec0f7cdc3f27e0f55dc8171d0eac72a3b991898aa6a",
+    "text": "# Determine the Java command to use to start the JVM.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "d44de3b414d66585063d346c29669874ea897c4629161d4aff53e6bd28bef52e",
+    "text": "# IBM's JDK on AIX uses strange locations for the executables",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "6026453767472b9bbe1d61c57aae9f8a903e265633fe6dac423453eff848822e",
+    "text": "# Increase the maximum file descriptors if we can.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "b06a6df28e734c1e6f01697c7dd405913b7d1a7784bf625122cb0888fea287e8",
+    "text": "# In POSIX sh, ulimit -H is undefined. That's why the result is checked to see if it worked.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "305d3cc0eb30a7936273b695ca0999f51e9540762d87cba7cba82164c4c5f473",
+    "text": "# shellcheck disable=SC2039,SC3045",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "7829dacf0971c6bbe803c951be5ba0b2d98a345a9b4ec2f3b2b5153b44c48bb5",
+    "text": "# In POSIX sh, ulimit -n is undefined. That's why the result is checked to see if it worked.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "305d3cc0eb30a7936273b695ca0999f51e9540762d87cba7cba82164c4c5f473",
+    "text": "# shellcheck disable=SC2039,SC3045",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "3f02d44dcb7c643c01daae0aa567a2cfd213e05fd7dac4cba57f5abe2f9c44ef",
+    "text": "# Collect all arguments for the java command, stacking in reverse order:\n#   * args from the command line\n#   * the main class name\n#   * -classpath\n#   * -D...appname settings\n#   * --module-path (only if needed)\n#   * DEFAULT_JVM_OPTS, JAVA_OPTS, and GRADLE_OPTS environment variables.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "4c2df0614463c023fc52706d8eaa912d76660d19c21cfb1f301780d35dfb9324",
+    "text": "# For Cygwin or MSYS, switch paths to Windows format before running java",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "24a780960e37f4a206fe841fefdb7ed3a8540c2acd905cd4247012acbde815c0",
+    "text": "# Now convert the arguments - kludge to limit ourselves to /bin/sh",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "49c36dabc19f782265863fd64631c94e83806fbe92509342ef1d1f9a8fa03b54",
+    "text": "# don't mess with options #(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "94bffd750dc15f7e8a8aee5b3914b4eff1bd9b9e23efa8b8d61d4bf717aa863f",
+    "text": "# looks like a POSIX filepath",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "5e0cfdbc9470d94cc40666be1550b8cd93d7ba5a1eeef91a38b5cb3d7d9a6035",
+    "text": "#(",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "23e941c7511a4fa20b3f7c51064e8edb6131b6404796b6cd8baa5ca585bfb716",
+    "text": "# Roll the args list around exactly as many times as the number of",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "e8ce9d3ea3b3412ca4b56e275a81b1d31f920e6c9686c558a70d2156e4073e55",
+    "text": "# args, so each arg winds up back in the position where it started, but",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "a6541ea4ec6d77b59f321a1b5a914faf6130cab2cbe5872c4f0d15d946c7dd90",
+    "text": "# possibly modified.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "334359b90efed75da5f0ada1d5e6b256f4a6bd0aee7eb39c0f90182a021ffc8b",
+    "text": "#",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "64b7c4997678d89915ed49052b65364c6bb85cfd0d6326791f09137fce2a5260",
+    "text": "# NB: a `for` loop captures its iteration list before it begins, so",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "6a8bf23eed264015adbbefff3bd68e2684b6d5d9fcc5923b2f18c22dfc9d6c19",
+    "text": "# changing the positional parameters here affects neither the number of",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "0ba341a210a45d2ff870b13687ae83874698e2770afdb2210bb304c03152c08f",
+    "text": "# iterations, nor the values presented in `arg`.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "6053b9974151b6e3278caf48eae255157e83f11b3a78e896dbc5f8998f6b4eba",
+    "text": "# remove old arg",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "0145de6dd174c7e974211c78c799161447d768359dd47edb54a5fc203ebf9fbc",
+    "text": "# push replacement arg",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "f23387d39698295f78eb747e9521a0f725a2cc9e469d64966c2e5820a644722c",
+    "text": "# Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "6607502388aa489ef035b3c96871c875c43ac62748808ef40112e3edb8ef9756",
+    "text": "# Collect all arguments for the java command:\n#   * DEFAULT_JVM_OPTS, JAVA_OPTS, and optsEnvironmentVar are not allowed to contain shell fragments,\n#     and any embedded shellness will be escaped.\n#   * For example: A user cannot expect ${Hostname} to be expanded, as it is an environment variable and will be\n#     treated as '${Hostname}' itself on the command line.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "ed53c2a1d28e686423439cb5ebda42907501700035a1582607f02c7498a9afc4",
+    "text": "# Stop when \"xargs\" is not available.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew",
+    "id": "f796e394209e528bd7f11462575e7001d69a42fa36118d2bdf280d20224df8d7",
+    "text": "# Use \"xargs\" to parse quoted args.\n#\n# With -n1 it outputs one arg per line, with the quotes and backslashes removed.\n#\n# In Bash we could simply go:\n#\n#   readarray ARGS < <( xargs -n1 <<<\"$var\" ) &&\n#   set -- \"${ARGS[@]}\" \"$@\"\n#\n# but POSIX shell has neither arrays nor command substitution, so instead we\n# post-process each arg (as a line of input to sed) to backslash-escape any\n# character that might be a shell metacharacter, then use eval to reverse\n# that process (while maintaining the separation between arguments), and wrap\n# the whole thing up as a single \"set\" statement.\n#\n# This will of course break if any of these variables contains a newline or\n# an unmatched quote.\n#",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "8fbd42ad079a6ceeaf6cecc9f333f41f53335eba32cafff07f5c9555680fdce4",
+    "text": "rem",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "3e899c6ace8915318e44b985c2156d65774b0f89442f1e5e9f8196c818d4e41d",
+    "text": "rem Copyright 2015 the original author or authors.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "8fbd42ad079a6ceeaf6cecc9f333f41f53335eba32cafff07f5c9555680fdce4",
+    "text": "rem",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "fb5a3dbe05e7c7a73cab45f3244c9c5c4d6f7428caa746cb6f08c2db6071ec05",
+    "text": "rem Licensed under the Apache License, Version 2.0 (the \"License\");",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "ae2c0015637812a191d8e1c827441bc4b04a2647bfd7290c7fd67fa23ddac496",
+    "text": "rem you may not use this file except in compliance with the License.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "f2b4647b10a64ba42eb2e56ab4948b8cfdc445c5fa8752dced4146ee00caefaa",
+    "text": "rem You may obtain a copy of the License at",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "8fbd42ad079a6ceeaf6cecc9f333f41f53335eba32cafff07f5c9555680fdce4",
+    "text": "rem",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "1ac841d8c2e8fddb03ec8b57c3f2ac07c27706ed4ba37aa34a6eabfb1af57f7f",
+    "text": "rem      https://www.apache.org/licenses/LICENSE-2.0",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "8fbd42ad079a6ceeaf6cecc9f333f41f53335eba32cafff07f5c9555680fdce4",
+    "text": "rem",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "4cef31c9fdb71c2e995dcd8070b343289a837c1ac89dc2c7517e293bcbfada6b",
+    "text": "rem Unless required by applicable law or agreed to in writing, software",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "080bdaef2d49135e0afbace94f3555f1fe40e7c1f012feb286474d1aa94d9d8c",
+    "text": "rem distributed under the License is distributed on an \"AS IS\" BASIS,",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "612fbcb7167595958b23c6597ae45ad4c4b5f2b863ccaaa70a99b4d438a2f245",
+    "text": "rem WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "0500f2abbdda1d416e9562669a1470e8505f04b15dee50afdf38c07d905c9ab3",
+    "text": "rem See the License for the specific language governing permissions and",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "f2bec01225bab0f7f4cb2327f47fee8baf9a8c4eb52279c90528d697497d0302",
+    "text": "rem limitations under the License.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "8fbd42ad079a6ceeaf6cecc9f333f41f53335eba32cafff07f5c9555680fdce4",
+    "text": "rem",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "4a14a00b5852933d00dd02b88222e887d7a99f1b22aa1e4b067207df39172fa7",
+    "text": "rem SPDX-License-Identifier: Apache-2.0",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "8fbd42ad079a6ceeaf6cecc9f333f41f53335eba32cafff07f5c9555680fdce4",
+    "text": "rem",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "f0523ad56766a3bb29c14634fe18c2dc559653547dca843ca2880f52d808381f",
+    "text": "rem ##########################################################################",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "8fbd42ad079a6ceeaf6cecc9f333f41f53335eba32cafff07f5c9555680fdce4",
+    "text": "rem",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "d39f738462da7796591d6522a3c6d19610eeba380a505768d749b645790c87c7",
+    "text": "rem  Gradle startup script for Windows",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "8fbd42ad079a6ceeaf6cecc9f333f41f53335eba32cafff07f5c9555680fdce4",
+    "text": "rem",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "f0523ad56766a3bb29c14634fe18c2dc559653547dca843ca2880f52d808381f",
+    "text": "rem ##########################################################################",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "6a1d61fc39349b1b59d725b72f15ffb7eae036f2e6abe73e0ed2e6d54da0b1b1",
+    "text": "rem Set local scope for the variables, and ensure extensions are enabled",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "a24294a871047a06e54f76d6ec7bf9fd3f83a159a017ebd2f845dadc2871f22d",
+    "text": "rem This is normally unused",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "e898dc18c670cbbb2dab616c1fac3ce81c3c9cad0c4fec3ff83694cb355afc89",
+    "text": "rem Resolve any \".\" and \"..\" in APP_HOME to make it shorter.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "e0226beb9a1afcd6475255236096621f50faa4827e96b0793e84b4a29d69e16f",
+    "text": "rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "3e27d784c58277326a25eb41c321ae4156f218a889f047b3231e220940930097",
+    "text": "rem Find java.exe",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "fbae39b65aaa7dac4aa49a6a46918c1f6703a2cb431f0bfd369b81f1243e8168",
+    "text": "rem Setup the command line",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "a6a24d6fd28baa1400eba55f579fa5c4e63ab761139e5a2720b5512e7dba99f4",
+    "text": "rem Execute Gradle",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "c9afe1f20fa646658231133a087016c7b43893aa4f92ef896f13cba57d00122b",
+    "text": "rem endlocal doesn't take effect until after the line is parsed and variables are expanded",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "8af2094a36a88966bb523196e06b5c703352e70496ef4dd2b3e78a4396af8bb8",
+    "text": "rem which allows us to clear the local environment before executing the java command",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/gradlew.bat",
+    "id": "259e97de8dd1576e5e742f324c5dc261f4854135d925d629ecee8f143c11fe8d",
+    "text": "rem Use \"%COMSPEC%\" /c exit to allow operators to work properly in scripts",
+    "reason": "Generated upstream wrapper, including licence and portability documentation"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V100__recipe_ingredient_qualifications.sql",
+    "id": "69be6753d89b578ce527236d17228aaa2d1f3e11a5021d48d5b6d783669895d1",
+    "text": "-- Rebuild the disposable projection: source detail ids can repeat within one recipe.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V101__complete_recipe_snapshots.sql",
+    "id": "5de9b4ac2cb1f9c6bc48813b9391efd3a6909858718549b539f99527f4b8a919",
+    "text": "-- Complete recipe observations own their direct lines: a removed line is absent from the next\n-- snapshot, while old snapshots and raw evidence remain immutable. V99 is used by the wastage PR.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V103__sale_line_costing_evidence.sql",
+    "id": "78a9fcde9bd290924850d6c7e7463d3eb813c087131c7a83fb967352af337ca2",
+    "text": "-- Current-version views avoid a second copy of millions of lines and stale recipe joins.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V104__separate_receipt_evidence.sql",
+    "id": "010f62a06b76a42f77021d5b287d76765a07319d410fd1f16b42947d0afb1bf2",
+    "text": "-- Observation batches preserve every source claim. Omission is never a deletion or a correction.\n-- Indexed disposable projections avoid expanding observation batches for every receipt lookup.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V104__separate_receipt_evidence.sql",
+    "id": "3b1187a2a1f79fe6bfbecdd4569d530807ffde245bb5c8a522a64c45e16c87d6",
+    "text": "-- Keep the original view columns in order; add scoped mapping and presentation fields.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V105__user_management.sql",
+    "id": "6f6089a0d3ff53b9b88df5ae876c6a77c620aaa5650398f0d0ce2afdabfc237f",
+    "text": "-- One role for now: every active account is an owner. The existing account rows were\n-- created by the old public sign-up at ALL x STAFF, so promote them all (including\n-- inactive rows, so reactivating one cannot leave an account with no access).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V106__sale_closed_ten_minute_time.sql",
+    "id": "a347417af6963a143c4c8979fb809c4e93559ea9bbbd0bcb87604b8e82434797",
+    "text": "-- Source-local ten-minute bucket; never imply exact event time. Older observations remain unknown.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V107__weekly_report_targets_and_waste_reasons.sql",
+    "id": "0774520124bc52f235e77618637cba7d48073a733fc9e99a25592184aeb491a0",
+    "text": "-- Editable, effective-week settings; changes append revisions.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V107__weekly_report_targets_and_waste_reasons.sql",
+    "id": "8f51d36e3414dddd69edaf214a593d0cd528661f683618bfb39c4ff6248dfc73",
+    "text": "-- Sales: dedicated dated planning sheet D/F/H; percentage limits: latest dated tab.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V107__weekly_report_targets_and_waste_reasons.sql",
+    "id": "55847bc34e5c4e155a69727ede4de16c9241909c34dbfbff87288baac0ab33f1",
+    "text": "-- Latest populated COGS target cells in the workbook's weekly summary, without importing actuals.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V108__classification_review_and_reporting_dimensions.sql",
+    "id": "300f6ef82a0de7394f0ed7ff524e442dc0ee0866900cd296cbfa90bfe3e93469",
+    "text": "-- Additive review state only: no historical assignment, hierarchy or source fact is changed.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V108__classification_review_and_reporting_dimensions.sql",
+    "id": "25ea36e0b8ce01406aa5db8032fee967a3e699a9b604befc73168d0d18b58cf6",
+    "text": "-- Independent, effective-dated reporting decisions. Revisions append; UNKNOWN withdraws a mapping.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V108__classification_review_and_reporting_dimensions.sql",
+    "id": "98638123c650b6d9f6ab4581a1ffc3a95fcd4a3a2a5de3434d9f1289ba2c437c",
+    "text": "-- Non-aggregating projection. Never join recipe or stock identities by normalized name.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V109__reporting_sales_basis.sql",
+    "id": "ae3b9b854bb5d653d3e8dc18dadfce4feed2044c01f99d8d91d005223d4965f1",
+    "text": "-- A tax observation belongs to the selected product/day source, never to a similar name\n-- from another source. Legacy or mismatched evidence remains explicitly unavailable.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V110__source_scoped_reporting_sales.sql",
+    "id": "2167f910e23fd88651cca7debac0578911143d46bb41c9b2b543d509a51f345b",
+    "text": "-- Review exact native CTB site/code identities without equating legacy and current sites.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V110__source_scoped_reporting_sales.sql",
+    "id": "40c0801be4ecdd9d8fbb095d15f43c7a02417fdca0e3bd9aa09fc9e25331f17e",
+    "text": "-- A partial/mixed source policy (including UNKNOWN withdrawal) holds the entire resolved alias.\n-- A tax observation belongs to the selected product/day source, never to a similar name\n-- from another source. Legacy or mismatched evidence remains explicitly unavailable.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V111__reporting_review_observations.sql",
+    "id": "f98b0e69859585bc4d23b7801622795f8a24e957e8178b477a2124e3a382edde",
+    "text": "-- Keep financial review reads on projections; evidence never substitutes another selected source.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V111__reporting_review_observations.sql",
+    "id": "4229d5da42d1df0d375c7963a6f7af13745610d89aeca6ce4a6243133dd8f766",
+    "text": "-- Native amounts qualify only after the complete selected alias passed the existing basis check.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V112__reporting_source_costs.sql",
+    "id": "7169525399c799c9c71d20b13194c24cd1796ba047507aee8bbb9344ae29895b",
+    "text": "-- Source-reported sale costs, never today's recipe cost or invoice purchases.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V112__reporting_source_costs.sql",
+    "id": "c090db061b7fc73b61f41c7d38bca7825bcd0fb5e9b1422db480443ece934b70",
+    "text": "-- One cent permits rounding of the retained four-decimal source measures, not identity matching.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V113__forecast_runtime_warnings.sql",
+    "id": "0abebbbe8e5588b865f8268a46413fabdec96f93a85d8cc234359906c0fc3812",
+    "text": "-- NULL on historical runs means runtime warnings were not retained, not a clean outcome.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V114__pi_workspace_jobs.sql",
+    "id": "60b207b478260b417e5436220c59515f12ba71cc57162add42b007fff8b70d1d",
+    "text": "-- Pi-native snapshots are the sole workspace conversation state. Legacy threads stay separate.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V114__pi_workspace_jobs.sql",
+    "id": "03b38a2cb308e90452064c8854676cfecd7dadeb2998e7f21ad41107e03ebf45",
+    "text": "-- Conservative reservations remain charged for the day, including interrupted attempts.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V115__workspace_follow_ups.sql",
+    "id": "2f8cdc009bd53b890a79eccfed47b0f93c1bedff59127b62dc3adc17d7f33e9e",
+    "text": "-- Pending commands are durable; Pi remains the only conversation/context engine.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V116__workspace_policy_revisions.sql",
+    "id": "48b351282f5ffe0a056f5c70536300a04af1371a9c112d7c78f6e065765c8295",
+    "text": "-- Keep revisions after grant deletion so restored grants cannot revive old context.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V117__workspace_request_identity.sql",
+    "id": "3a32cc82e87d862431371c1d09aece217e7b609be04889f2139ca059a2f3d684",
+    "text": "-- Preserve admission identity across edits without a second copy of user text.\n-- Existing edited requests have unknown original text; retries fail closed for those IDs.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V118__workspace_reporting_evidence.sql",
+    "id": "882111b98d0dc8b274c0de554a615aeb22ec58bd38848bec05c94890c43e5451",
+    "text": "-- Evidence is captured by Spring before data leaves the governed reporting boundary.\n-- It does not replace the conservative policy stamp or assert complete context provenance.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V119__workspace_reporting_response_binding.sql",
+    "id": "ee55094a86d4651dbaf9de173422ccf26c4ab6c40069d1a3a7eaf01729b8354f",
+    "text": "-- Old evidence cannot be retroactively bound to a response. NULL remains unknown.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V120__legacy_conversation_policy_stamp.sql",
+    "id": "5bf787233da309c0a36848513a0a7f81fd9fbe6dfe3a25fc6b2f7cf15364ae06",
+    "text": "-- Unknown historical provenance must never be asserted from today's grants.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V121__workspace_private_files.sql",
+    "id": "03c233e195ecbdf013a1d197d9daf6e2c107e4403d6c2de9d373daa7bb82eae4",
+    "text": "-- Private exploratory bytes are not source ingestion or authoritative business records.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V123__workspace_request_reservations.sql",
+    "id": "6576ef5aca574ae00922d938fc3a86bb9a6f07912b2159c1f5891576e3021936",
+    "text": "-- Request upper bounds, not invented provider invoices. Unknown calls retain their bound.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V125__labour_independent_observations.sql",
+    "id": "aad16d215cbd00b3dd79954eae469987acfc8a36c548329509bc5d9662bff743",
+    "text": "-- A roster and a worked shift are distinct observations. Missing hours remain unknown.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V127__validated_product_ranking_basis.sql",
+    "id": "5e6407637329b1c109db5834373c489766fe62d6f200dba8ae4c536a7a8877ea",
+    "text": "-- Ranking tax evidence is source-qualified and validated before alias aggregation.\n-- Do not loosen classification/cost gates or change their existing reporting views.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V128__tanda_publication_guard.sql",
+    "id": "85f0b8d48225c7995c4ff43fe13e338fd277650f024d78a898c0bb21733cd74e",
+    "text": "-- Legacy facts remain unordered: never fabricate a source revision from capture time.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V128__tanda_publication_guard.sql",
+    "id": "a6e7295a4f403f0d167a185490d925c5c8b93b3f55df91db93d74d08c85cb489",
+    "text": "-- Membership is the exact published observation set; no absence/deletion authority is inferred.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V128__tanda_publication_guard.sql",
+    "id": "9eca87d32dcd56371d311fa7fd87a407148c785ae9b3cad13c58d9cdfb401742",
+    "text": "-- Date projection reads are bounded by their affected dates, including moved-from dates.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V12__resolution_rule.sql",
+    "id": "cb63a3a1b536c2f80002fbfb3536bb2a9a7b03c9f24ce3a72c9d44a6febc8365",
+    "text": "-- Standing resolution rules, append-only and superseded like the override tables.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V13__seed_conversational_permission.sql",
+    "id": "c646e12ecc60f79be0cc727fe553a857f79d9459f55e47eff10ca0a46eefacd5",
+    "text": "-- Seed the Conversational BI feature gate: only the owner (ALL x OWNER) may use\n-- \"Ask Goldy's\". Tool-level data access stays gated by the existing\n-- reconciliation.sales permission, enforced again inside every tool call.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V14__ingestion_failure_stack_trace.sql",
+    "id": "50925694c99f093a4e7d74ff36c7e89bf2ddad0015180cc2c6d76faa231f0803",
+    "text": "-- Capture the full stack trace of each failure so operators can diagnose a run\n-- beyond the short operator-facing detail. Nullable: not every failure carries one.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V15__daily_sales_read_model.sql",
+    "id": "9196e0905dcabbc0ec9797de55d6e0b36af62a5c42748450b17dd4a6ed2fe2bd",
+    "text": "-- Daily-sales read model: disposable resolved-value and exception projections.\n-- Reconstructed from canonical_daily_sales + daily_sales_override + resolution_rule by\n-- DailySalesProjector. Never a source of truth; safe to truncate and replay.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V16__product_sales_exception_key.sql",
+    "id": "7f0e33a01635ea26cb2de000938d133fe0f6360799bd26a40a5e5ec3d4a7ea49",
+    "text": "-- A product (entity_key = product name) can conflict on multiple trading dates, so the exception\n-- key must include trading_date. Daily-sales rows already satisfy it (entity_key == the date).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V17__resolved_product_sales.sql",
+    "id": "0e3e59200e7ea6dea89edee8d56e61fd0fb12dda7d6b80bc2f31021638eca991",
+    "text": "-- Product-sales read model: disposable resolved-value projection.\n-- Reconstructed from canonical_product_sales + product_sales_override + resolution_rule by\n-- ProductSalesProjector. Never a source of truth; safe to truncate and replay.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V18__saved_dashboards.sql",
+    "id": "fd4bb01fff1dc78a53ed9716eb428c39751669de1966f9665b027e1f2165a975",
+    "text": "-- Saved dashboards: declarative dashboard documents. Widgets store query configuration\n-- (tool + bounded input) as JSONB, never generated code or embedded snapshot data.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V18__saved_dashboards.sql",
+    "id": "5cb621718344d8962ae07eb9de056f764e7f7e402c96072928317e8f34b62188",
+    "text": "-- Gate the saved-dashboards feature: the owner (ALL x OWNER) may read and write dashboards.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V19__ingestion_run_started_at_index.sql",
+    "id": "045e17ae2da64b9d70557ad535c9e874d845d9506ffefec79cdba420ff7bf4ca",
+    "text": "-- The connector-run activity window (IngestionService.activity) filters on\n-- started_at >= X alone. The existing (source_system, started_at DESC) index cannot\n-- serve a started_at-only range predicate (its leading column is source_system), so\n-- that query would sequential-scan the ledger. This index makes it an index range scan.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V1__baseline_schema.sql",
+    "id": "6330106b2162623da3badb29979e6de2caafc9d5fa34cf204ad945b1e18bb00d",
+    "text": "-- V1 baseline - the scaffold schema (PRD Requirements 1-3).\n--\n-- This DDL was generated from Hibernate's own schema export (ddl-auto=create\n-- against PostgreSQL 16), so that switching application.yml to 'validate' is an\n-- exact match rather than a guess, and then hand-edited in two places:\n--\n--   1. Enum CHECK constraints were dropped. Hibernate generates a CHECK\n--      constraint for every @Enumerated(STRING) column, but `validate` does not\n--      check constraints, so a hand-maintained CHECK would silently drift from\n--      the Java enum and only fail at INSERT time - the first time someone adds\n--      a Department or Seniority value, which auth/Department.java explicitly\n--      promises is a no-migration change. The enums are the source of truth.\n--   2. A uniqueness guarantee was added to `permission`, which Hibernate does\n--      not infer from the entity. Duplicate grants for the same\n--      (department, seniority, resource) triple would make the permission model\n--      ambiguous to reason about, which is the one thing it must not be.\n--\n-- Timestamps are `timestamp with time zone` because Hibernate maps Instant to\n-- TIMESTAMP_UTC. All bitemporal columns are therefore stored in UTC.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V1__baseline_schema.sql",
+    "id": "e478826c164360366ef49bfe5ec814b118a0044cb72a3d77e10a787c8bbe954c",
+    "text": "-- Layer 1: the append-only raw event log (Requirement 1).\n--\n-- Immutability is currently a convention enforced by application code (every\n-- column but `id` is mapped updatable = false, and there is no update/delete\n-- path in the repositories) rather than by the database. If that needs to be a\n-- hard guarantee, it belongs in its own migration as a rule/trigger - not\n-- folded into the baseline, because it changes how tests and any future\n-- deletion request must behave.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V1__baseline_schema.sql",
+    "id": "a3638bd3e5e8caf9829c3a5c09752e234f004752cbd22a52a08c1799b239a8a2",
+    "text": "-- The append-only log's natural access path: \"latest record per source\", which\n-- is how a connector establishes its watermark between runs.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V1__baseline_schema.sql",
+    "id": "86cffe8b1241c8b946620d717795aaaba02006e1bb9e883f3c0d5f80a090424a",
+    "text": "-- First-class ingestion failures (Requirement 6), deliberately a separate table\n-- from raw_record so a failure is never mistaken for \"no new data\".",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V1__baseline_schema.sql",
+    "id": "04708333f693e6ff5a34164de88ffef8978a27a3664a1da4b7b29a7aaabe7072",
+    "text": "-- Backs IngestionFailureRepository.findBySourceSystemOrderByOccurredAtDesc.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V1__baseline_schema.sql",
+    "id": "7d7f5c4238c7ed4b9636834865450f90200e208c332ab7af3abd1ded06aca77d",
+    "text": "-- The role model (Requirement 3): one row per (department, seniority, resource)\n-- grant. Table-driven on purpose - \"Owner sees more\" is expressed as rows, not\n-- as an ordinal comparison in code, and adding a department or seniority value\n-- only ever adds rows.\n--\n-- Ships empty. Populating it is blocked on the PRD's field-to-role mapping open\n-- question; do not seed it with guessed grants.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V1__baseline_schema.sql",
+    "id": "c83c80f6c15dd77f34a4174861232391b51418c419d513cdd6a01e1400e16bd4",
+    "text": "-- Layer 2: bitemporal canonical entities (Requirement 2). Both canonical tables\n-- carry the same two independent time axes:\n--\n--   valid_from / valid_to        - valid time: when the fact was true\n--   recorded_at / superseded_at  - system time: when we recorded / replaced it\n--\n-- A correction closes the old row (superseded_at) and inserts a new one; rows\n-- are never updated in place. That is what makes \"as of a past system time\"\n-- queries and rule recomputation possible.\n--\n-- Field lists are placeholders pending the entity-matching design session (PRD\n-- Requirement 7). Expect the first real migration after that session to add the\n-- matching keys and a provenance link back to the raw_record that produced each\n-- row.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V1__baseline_schema.sql",
+    "id": "a607ce47a99b8676681bc951b353db15043089ac57c63889d697c524a271886e",
+    "text": "-- Every canonical read is \"the current version of X\" (superseded_at IS NULL) or\n-- \"X as of time T\". A partial index keeps the common current-row lookup cheap\n-- without indexing the history that accumulates behind it.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V20__reservation_read_model.sql",
+    "id": "281c54ed41be81f251e53d64b12f1a6cdd3156ceb958af1efaf84794253086a8",
+    "text": "-- Reservation read model: disposable resolved daily aggregates + manual overrides.\n-- Reconstructed from canonical_reservation by ReservationProjector. Never a source of truth.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V21__labour.sql",
+    "id": "e732c6453b925b853db5328fd654514280d470fd456ff02495c22b005096b658",
+    "text": "-- Labour canonical entity + resolved daily read model + manual overrides.\n-- Canonical field list is domain-driven and provisional (Deputy payload unconfirmed).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V22__inventory.sql",
+    "id": "72f26852cf352dec560b9bdc4a57e92f197dc97b1a17575f814282b88ee8b6b4",
+    "text": "-- Inventory canonical entities (observations only) + resolved daily read model + manual overrides.\n-- Invoices: CSV supplies metadata, PDFs (text-extracted) supply line items. Stock/wastage are\n-- modelled but have no ingestion source yet.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V23__seed_domain_permissions.sql",
+    "id": "4ffa67304cf725cf174433d7f383d49940f854a762f0377f3504ac28f1ba3d26",
+    "text": "-- Seed owner access to the new domain resources, matching the V6/V13 convention (ALL x OWNER).\n-- BOH/FOH granular grants stay deferred to the stakeholder field-to-role matrix.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V24__daily_sales_net_gst.sql",
+    "id": "213537b0959ef9a2327b4bd8cc5245983d2d43e6fbb81d4f6f935c5ef6428b25",
+    "text": "-- Carry net and GST through reconciliation so sales.net / sales.gst are resolved metrics.\n-- Nullable like total_sales: null while the date is unresolved.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V25__dashboard_documents_v2.sql",
+    "id": "ed04c54a2bbd4e769ebef98b70396bbfd3c6f5c499f01ad74529040bd2ea870a",
+    "text": "-- Dashboards v2: filters, visibility, pinning, revision history, role sharing.\n-- Widgets move from {id, tool, input} to {id, renderType, queries[], layout}. Pre-launch:\n-- no production dashboards exist, so the known tools are mapped and any other widget is dropped.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V25__dashboard_documents_v2.sql",
+    "id": "352a8122b3f413ac4e4cce9d91275b36c63c95944d7cbef7a9361e0841a4655c",
+    "text": "-- Map the four known tools to MetricQuery[]; drop anything else (pre-launch test data).\n-- jsonb_agg(...) FILTER (WHERE ...) drops the NULL rows (unknown tools) cleanly, so a dashboard\n-- whose widgets are all unknown becomes '[]' rather than '[null]'.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V26__seed_ask_goldys_permissions.sql",
+    "id": "a00c92bc1cc4f1be7b945cdb863ed6d754e6660293063b07482dc671ed4ab9f2",
+    "text": "-- Seed owner access to the new Ask Goldy's surfaces, matching the V6/V13/V23\n-- convention (ALL x OWNER). reconciliation.status gates the reconciliation status\n-- view; conversational.threads gates the persisted conversation thread store.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V27__conversation_threads.sql",
+    "id": "54f1ddd489239d0e54690e2bd8060256d5fb775449a91df7d8fad0daac128698",
+    "text": "-- Ask Goldy's conversation persistence: a thread groups a conversation under its owner;\n-- messages carry the role, content and the tool trace (provenance) of the assistant's answer.\n-- The tool_trace JSONB holds List<AnswerPayload.TraceEntry>. Messages cascade with their thread.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V28__invoice_metadata_columns.sql",
+    "id": "150d362129283eecb1d82caf19c858d81669ecc617c17f18db0caec4460613c9",
+    "text": "-- Add the remaining columns of CTB's Custom Invoice Export to canonical_invoice.\n-- The CSV supplies both the supplier's invoice number and CTB's internal purchase number,\n-- the supplier account number, a tax code, and a full tax/freight breakdown. `total_amount`\n-- (V22) is the inc-tax total payable; the ex-tax subtotal is `amount_ex_tax`.\n-- All new columns are nullable: the canonical_invoice table ships empty, so no backfill is\n-- required, and a future ingestion path (the invoice PDF) only supplies line items.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V29__invoice_line_enrichment.sql",
+    "id": "101e685fa701cd4700b2c592bbba495d727dea4098da37f8f90488883b5d697f",
+    "text": "-- PDF-enrichment columns (spec §4). All nullable: only a minority of PDFs carry these.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V2__ingestion_ledger.sql",
+    "id": "896105da6306403c7a597cfec7d8848283d0bb6d72e153904d6064ff1a0cfc5a",
+    "text": "-- The cleared Phase 1 rebuild has no retained V1 ingestion rows or running V1\n-- application instances. Exact source bytes become the authoritative evidence;\n-- JSONB remains available only as an optional derived representation.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V30__invoice_ingest_flag.sql",
+    "id": "7922070cc8bd7de15bd7a0bc58792b44132a38ff0ba0c5d376ab71e9a2c255a8",
+    "text": "-- Invoice-ingestion flags: first-class, append-only observability for anomalies in the CSV↔PDF\n-- enrichment path (spec §8). A missing/ambiguous/unparseable PDF, or a PDF-only line, is a\n-- queryable record rather than a silent gap. Rows are never updated or deleted; the writer skips\n-- inserting an equivalent row so a re-pull does not pile up duplicates.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V30__invoice_ingest_flag.sql",
+    "id": "fe5126df20a30f793cd060e57e2a7d600a058113c8f37faa23030f11e7e25434",
+    "text": "-- Backs \"what still needs attention\" grouped by invoice and by flag type (recent-first).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V31__invoice_pdf_filename.sql",
+    "id": "b579906a41c585d57a9d1dd52412c989824e07793214c89313cf8dbf226352ff",
+    "text": "-- Persist the CSV's PDF filename on the invoice so the PDF↔CSV join can use the filename as the\n-- authoritative key (spec §7), falling back to the PDF's own text invoice number only when the\n-- filename does not resolve. Nullable: an invoice with no PDF (or a PDF-less CSV row) has none.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V32__ingestion_stage.sql",
+    "id": "77cb731133403f980f542cc72d75f603653566b463a0747e64edc9ccc9a4a69a",
+    "text": "-- Post-raw ingestion stage facts: each dataset's observed outcome at each pipeline stage\n-- (parsed, canonicalized, enriched), recorded append-only so a push that stored raw bytes but then\n-- failed to parse or canonicalize stays visible (audit F06). Rows are never updated or deleted.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V33__payments.sql",
+    "id": "71f2fa0f2ed796b063cafd9ea72a73e5fac509db5a751915193108d294788c05",
+    "text": "-- Lightspeed payments canonical entity (single-source, no reconciliation).\n-- One row per payment tender; a sale can be split across several tenders.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V34__deleted_sales.sql",
+    "id": "c8b7eb6c98c50dab39de05fd4cff1687eb2e3917958899a070bbfc5c483929c4",
+    "text": "-- Lightspeed deleted-orders canonical entity (single-source, no reconciliation).\n-- One row per deleted order; sale_number is the unique natural key.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V35__sale_item_line_details.sql",
+    "id": "76321bca2b1182720e51cc4adbcccad27345260f9cd4c5e690bda2a16035cab5",
+    "text": "-- Extend the canonical sale-item scaffold with the Lightspeed line-item detail.\n-- The table was previously a 3-field placeholder (item_name, quantity_sold, amount)\n-- with no ingestion path; it now holds the real receipt-line facts.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V36__payment_read_model.sql",
+    "id": "e86a5c14c4e24f66f4a581cae8942849022ffb3a28f3bea9a16c699b207e75df",
+    "text": "-- Payments read model: disposable resolved daily-by-type aggregates.\n-- Reconstructed from canonical_payment by PaymentProjector. Never a source of truth.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V37__deleted_sale_read_model.sql",
+    "id": "b7f435241e3c8d442cf9fa8ecfa066814f245dd5b225783c5e1d5d214bfe1ab7",
+    "text": "-- Deleted-sales read model: disposable resolved daily aggregates.\n-- Reconstructed from canonical_deleted_sale by DeletedSaleProjector. Never a source of truth.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V38__sale_item_read_model.sql",
+    "id": "04e2d6720cfa511c67982ad7d4515bc031a9a9f9547da581486fa7a2504fb7fa",
+    "text": "-- Sale-item read model: disposable resolved daily-by-category aggregates.\n-- Reconstructed from canonical_sale_item by SaleItemProjector. Never a source of truth.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V39__seed_payment_sale_item_permissions.sql",
+    "id": "ac34bd604204b5041e34000f7a05159b0bb7615cb33638e62c295fb1d9cb616b",
+    "text": "-- Seed owner access to the Lightspeed payments / deleted-sales / sale-item resources.\n-- Follows the V6/V13/V23 convention (ALL x OWNER); BOH/FOH grants stay deferred.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V3__staff_profiles.sql",
+    "id": "192a6601fa18457b126e47ceb00c22809ced7fc131af6d238d8252c9084fbc77",
+    "text": "-- Local staff profile keyed by OIDC issuer + subject. Department and seniority are\n-- application-enforced codes; the concrete field-to-role matrix remains a stakeholder input and\n-- this table ships empty, exactly like the V1 permission table.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V40__sale_number_indexes.sql",
+    "id": "e05e2edd4f35b91604b355d439f4ed63c3f2cfb418e62c13bb253c70c7a332df",
+    "text": "-- The sale-number drill-down on the sale-items and payments list endpoints filters\n-- both large tables by sale_number alone (within a trading-date range). A partial index\n-- on the current rows only keeps them small and makes those lookups index range scans.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V41__sale_item_fractional_quantity.sql",
+    "id": "8980bb5cc4f3f714186d9e7db40ce093d1a16ba823a2ca5ffe1aa8e246864ae3",
+    "text": "-- quantity_sold is fractional in the real Lightspeed data (weighed items, e.g.\n-- 0.5), not an integer count. Widen to a fixed-precision decimal.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V42__invoice_ingest_flag_resolved_at.sql",
+    "id": "e59d6116daa2b9aa9172ba81a6c1bd9cdfaf981fad6758fe4a09b8ed77e0b171",
+    "text": "-- Invoice-ingestion flags become resolvable. A replay with a better PDF matcher can retire a flag\n-- whose line now matches, without deleting the append-only anomaly record: the row stays as history\n-- and merely leaves the open list. Nullable because production already holds unresolved flags.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V42__invoice_ingest_flag_resolved_at.sql",
+    "id": "8a436a0314a8df2dd41f3ef1d578fa6bd3b9aff4d81ea72d7977a2a05fe8c827",
+    "text": "-- The read API and the reconciliation pass only ever look at open flags, so index just those.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V43__invoice_line_origin.sql",
+    "id": "41a341ba63fd416b432817a02d7c28ab3cdee1243c282c1a46795fa6ed43bc0c",
+    "text": "-- Whether this invoice line came from the CSV export (\"CSV\") or was derived from the PDF\n-- (\"PDF\"). Nullable: null marks a legacy row ingested before this column existed, which is\n-- always CSV-sourced. No default so existing populated rows stay distinguishable.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V44__forecast_run.sql",
+    "id": "5f64b0529b4024c6b097cee9ed8dc45e14037df38a2ebe185ba2a6cebfba5761",
+    "text": "-- Persisted asynchronous TimesFM forecast runs: one row per submitted forecast. The request\n-- (target, past-only covariates, history window, horizon) is fixed at creation; the quantile\n-- series, model version and timing are filled in when the run succeeds. The series is JSONB on\n-- the row because compare-to-actuals always loads the whole series anyway.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V44__forecast_run.sql",
+    "id": "9939468f09bce950f81bea32918cf829c4e06f23dc51539212d2b65868954009",
+    "text": "-- caller email, matching saved_dashboard.created_by",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V44__forecast_run.sql",
+    "id": "cd3b23eb37335e443991df20e7f61a442bae6776e5498c1b759828be0850c1b0",
+    "text": "-- MetricId, e.g. 'sales.gross'",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V44__forecast_run.sql",
+    "id": "81352b5e669cf235622eaaf7cfcfee6e9bb48785b31e54b3288db590d6254914",
+    "text": "-- null in v1",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V44__forecast_run.sql",
+    "id": "ab6e1384263ec1856ace3f5aee5714005ebb943d0986a2b94756fe8612ec9000",
+    "text": "-- list of covariate MetricIds, e.g. [\"reservations.covers\"]",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V44__forecast_run.sql",
+    "id": "dcb138b6a96498999a492e7e82465451d651edcf157c5b551c82a0993d6bb265",
+    "text": "-- QUEUED | RUNNING | SUCCEEDED | FAILED",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V44__forecast_run.sql",
+    "id": "b46eeeffee83152e5427280d039cc8aa7851dfed0bcd4b2a6aa978b9ed99a6d8",
+    "text": "-- e.g. 'timesfm-3.0'",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V44__forecast_run.sql",
+    "id": "9a6904f1c22469d8a71bbd2b7517053ab85b91a2c83fb5b5b2cf5fe99323d839",
+    "text": "-- [{ \"date\": \"…\", \"quantiles\": { \"0.1\": … } }], set on SUCCEEDED",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V45__seed_forecasting_permissions.sql",
+    "id": "5fdbc50ad34bb7948d19e39a21ce4d110f2039716f3ee38c46a7669554afe39e",
+    "text": "-- Seed owner access to the forecasting feature, following the V6/V13/V23/V26/V39 convention\n-- (ALL x OWNER). BOH/FOH grants stay deferred until the field-to-role mapping is decided.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V46__raw_record_source_record_ref.sql",
+    "id": "156ef8a9abd402a948b114dd14b8f0981ffd91c7d10686c39e1bb2ab51413995",
+    "text": "-- V46 - store an optional source-record reference on raw records.\n--\n-- The CTB detail backfill writes one raw record per parent id (a stocktake, wastage record or\n-- recipe), but the detail response does not echo its parent id, so the link must be captured\n-- out-of-band. This nullable column lets a connector record that reference at insert time without\n-- disturbing the byte-faithful payload or the append-only trigger.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V47__recipe_composition.sql",
+    "id": "07248c3e3dd8c2cd161015c396c72bdda5750294c755449b5e43997a49f48e22",
+    "text": "-- Recipe composition (Slice D): canonical recipe cost + sale↔recipe link (single-source CTB),\n-- and the resolved per-recipe read model. CTB is the single authority for the theoretical cost;\n-- Lightspeed menu price and actual cost are joined in the projector and stored on resolved_recipe.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V48__seed_recipe_permissions.sql",
+    "id": "aa3841d60a1836ff0c75545d5e70c5e0eec37713e76e315b1a1d33ea73f78c8a",
+    "text": "-- Seed owner access to the recipe costing resource, matching the V6/V13/V23 convention\n-- (ALL x OWNER). BOH/FOH granular grants stay deferred to the stakeholder field-to-role matrix.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V49__recipe_ingredients.sql",
+    "id": "57ed8cc4a7cf60c9d423f5e0ad95f4252921ccfa90aae3652944b4eb87ddb6a5",
+    "text": "-- Recipe ingredients (the deferred \"recipes.ingredients\" slice of the food-cost goal):\n-- canonical recipe ingredient lines (single-source CTB) and the disposable resolved read model.\n-- CTB is the single authority for per-recipe ingredient composition.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V49__recipe_ingredients.sql",
+    "id": "537ebb7aa49933131723797f7b2342b9abeddcc25a91bdc600e9755ec8b1fed6",
+    "text": "-- One bitemporal row per ingredient line. `parent_recipe_id` is the recipe the payload was\n-- fetched for (derived from the raw record's `source_record_ref = \"recipe:{id}\"`); `line_recipe_id`\n-- is the recipe the line itself belongs to (the parent itself for main lines, a sub-recipe for\n-- `is_sub_recipe = true` lines). `recipe_detail_id` is CTB's line id — OWNER-scoped, not globally\n-- unique, and NOT unique even per recipe (recipe 617 repeats a line verbatim), so the current-fact\n-- uniqueness lives on `(source_system, source_record_ref)`, never on the line id.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V49__recipe_ingredients.sql",
+    "id": "acd7d3638f0182eeb02e53f1722997ddfa4df23bf78dadebf0d888ebde8f6422",
+    "text": "-- Disposable resolved read model, rebuilt from canonical on every projection pass. Because\n-- `line_recipe_id` and `stock_id` are nullable (a line can have no stock reference — sentinel or\n-- broken link), a natural composite key would be impossible in PostgreSQL, so the row identity is a\n-- surrogate id. Lookups are on `parent_recipe_id`; the projection is never queried by id.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V4__canonical_provenance.sql",
+    "id": "50596bb6089150a0ff0a64ad435505d947a90d7d3ca4abb11b1fb5b5519fb09d",
+    "text": "-- The cleared rebuild has no canonical rows, so the additive provenance columns can be NOT NULL\n-- without a backfill. Each canonical version gains a stable logical identity, its source fact\n-- reference, and the raw record that produced it. The partial unique index makes \"one current\n-- version per source fact\" a database guarantee, not just an application convention.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V4__canonical_provenance.sql",
+    "id": "091f615ae9edd70dc9f4232373e3d938cc6ef05495e2eae3008c8dd226838a4a",
+    "text": "-- The V1 current-row indexes indexed valid_from; they are superseded by the source-fact indexes.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V50__seed_recipe_ingredients_permission.sql",
+    "id": "d3371b4b297f5598a78220a457c7f1b49b2a1e3cb12c364dcf7b469df2add754",
+    "text": "-- Seed owner access to the recipe ingredients resource, matching the V48 recipe convention\n-- (ALL x OWNER). BOH/FOH granular grants stay deferred to the stakeholder field-to-role matrix.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V51__llm_extraction_cache.sql",
+    "id": "3880a98a81175bbd57de5c28229f2bdfbbf38c14f854c0c191974728869ae371",
+    "text": "-- V51 - cache LLM invoice extraction keyed by the SHA-256 of the input text. A re-run of the PDF\n-- replay reuses the same extracted lines instead of re-calling the non-deterministic model, so the\n-- re-enrich is idempotent and its flag set stops churning between runs.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V52__seed_opentable_session_permission.sql",
+    "id": "2ff505219d7ae1c3762593b9ca015cbd031d009400e690e5ee7b1880f6134719",
+    "text": "-- Seed owner access to the OpenTable assisted sign-in (live view of the sidecar browser). It is a\n-- window into the venue's OpenTable account, so it is its own resource rather than part of\n-- 'connectors'. ALL x OWNER only; BOH/FOH grants stay deferred to the field-to-role matrix.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V53__sale_item_deleted_sale_time.sql",
+    "id": "75a83265b5315448e0a339770d1d862bde73dfa8c15f21a99410c40a3f1fb200",
+    "text": "-- Add time-of-day to canonical sale items and deleted sales, parsed from the Lightspeed\n-- Insights \"Minute 10\" report dimensions (an HHMM integer in venue-local time, e.g. 2150 = 21:50).\n--\n-- Nullable: rows delivered by reports that predate the minute fields, or that carry a blank\n-- value, stay null. There is no second-level precision in the source; \"Minute 10\" is the finest\n-- granularity available (10-minute buckets).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V54__reservation_detail.sql",
+    "id": "51aca72605595900b001e4a761ecd398325f1a196a3fb37ef6e89dfb0332b8c1",
+    "text": "-- Extend canonical_reservation with the rich OpenTable GuestCenter reservation export.\n-- Every new column is nullable (the thin 8-column path keeps working) and immutable\n-- (updatable = false on the entity); a correction supersedes the whole row, so none of\n-- these columns are ever edited in place. Guest ID has no FK this slice: canonical_guest\n-- arrives in a later migration.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V54__reservation_detail.sql",
+    "id": "4020bbaf636d08b913950e9822a01a1741e94c0d5efff1c20b235c81f47c96df",
+    "text": "-- Visit lifecycle",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V54__reservation_detail.sql",
+    "id": "9fa58c48a5e64479a5025d39d1749056d4a12daa288e86d9d325ae37172ec19c",
+    "text": "-- Operational",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V54__reservation_detail.sql",
+    "id": "09f366cfcc87cd277d952d674ebfa068cc16339ce7a7af02bf01c5e3a8ab3272",
+    "text": "-- Source/marketing",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V54__reservation_detail.sql",
+    "id": "eaa7367231c61265d94eafb2d43573453330af85d3694e41baa7eca7a1d88676",
+    "text": "-- Guest",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V54__reservation_detail.sql",
+    "id": "d78608c2760f46cefe5bca5bb7eed463fede44ddcef959f5055521eb5d6f069f",
+    "text": "-- Experience/prepayment",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V54__reservation_detail.sql",
+    "id": "eca35f8077f5584f1c9fe2f674acc3ede2267fcefe4033386a2726aadcb3d4a8",
+    "text": "-- Payment/revenue",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V54__reservation_detail.sql",
+    "id": "f810236a8f2773e37e4f35e5e79ebad88727133561710445e4ffbc773b88076d",
+    "text": "-- Notes/tags",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V55__canonical_guest.sql",
+    "id": "479582567d31da77d13c017a33396e1f2bb4eddef575325282fb07323bef136c",
+    "text": "-- Bitemporal canonical guest, mirroring canonical_reservation's bitemporal base.\n-- Schema-only this slice: the reservation export carries no Guest ID, so no guest row is\n-- written yet (populated from the reviews export in slice 2). Every fact column is\n-- immutable (updatable = false on the entity); a correction supersedes the whole row.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V56__recipe_cost_price_provenance.sql",
+    "id": "8eaa5303484a122073b3272d0ada405b8c695354af13ec712dca1dab8b71b761",
+    "text": "-- Recipe costing provenance: menu state, price source, and a last-sold fallback on the\n-- disposable resolved read model. No canonical change; rebuilt by the projector.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V57__invoice_pdf_link.sql",
+    "id": "d33163e278492bb617ab8e52c91a077da9e73cc9d49e9f893ffe20c7b1a8d23c",
+    "text": "-- V51 - record which raw record is the PDF for a canonical invoice, so the owner can open the\n-- original document. A plain idempotent evidence table (like invoice_ingest_flag), not bitemporal:\n-- a provenance pointer must not force a supersession of the invoice fact, and the raw ledger is\n-- append-only so the link cannot be stored on the PDF raw record itself.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V58__raw_record_dataset_ref_index.sql",
+    "id": "262f8ac9ab56747ca893a85d1d7861f27ea8d46d255c5518c47136a4470e2f5f",
+    "text": "-- Lookup of the latest stored payload for one dataset window, used by the OpenTable connector to\n-- skip storing a response byte-identical to the last one for the same (source, dataset, window).\n-- Index only: the raw ledger stays append-only and nothing here reads or rewrites payloads.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V59__lightspeed_product_catalog.sql",
+    "id": "76328bc80e49b3128a9600ab591d06bae84091f02e0438f8f7736493a0c7846f",
+    "text": "-- Lightspeed menu source: canonical product facts from the Lightspeed product/menu\n-- export, plus a name-alias table for matching Lightspeed product names to canonical\n-- recipe/sale names. `canonical_sale_recipe_link.lightspeed_product_id` records the\n-- resolved Lightspeed product on a sale↔recipe link so the projector can join menu\n-- price to theoretical cost without re-parsing the raw payload.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V5__daily_sales_reconciliation.sql",
+    "id": "2ec32ab935af4aa22423ddb3dbc9abcbe19fda1550f98c5f520ed96f124439b7",
+    "text": "-- Daily sales (per-source daily totals) and manual overrides for the reconciliation slice.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V61__product_categorisation.sql",
+    "id": "ac098c5652f9e9ae2cd5098590cc292d7ee4ababee8f8e70410c0a25c6f05371",
+    "text": "-- Product categorisation: the curated category tree, the product->category assignments, and the\n-- machine-learning clustering runs that propose assignments for review. These are operational\n-- tables, not bitemporal canonical facts: a user's curation is authoritative, so there is no\n-- valid_from/valid_to/superseded_at/recorded_at or logical_entity_id here.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V62__seed_product_categorisation_permissions.sql",
+    "id": "0161ffdcd5d468f4dc4c4c54db8650519fc943b9e2edc50728e73a688e21af77",
+    "text": "-- Seed owner access to the internal product categorisation (browse/curate/report), matching\n-- the V6/V13/V23 convention (ALL x OWNER). BOH/FOH granular grants stay deferred.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V63__product_category_assignment_nullable.sql",
+    "id": "90850154cc19e07949aa005183488d982b08a141e52cea66bbc440df3319ef3a",
+    "text": "-- Ruling E: the assignment model's UNASSIGNED status carries no category and no source, so\n-- product_category_id and source must be nullable (V53 declared both NOT NULL by mistake).\n-- status stays NOT NULL: every assignment row has a lifecycle state.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V64__classification_cluster_node_order.sql",
+    "id": "9598c2a1f9582d7e1f94c80414dacc41cc4a150f1541c5665ba9db9d9f8451a6",
+    "text": "-- Preserve the clustering dendrogram's node order: the Python service reports each node with an\n-- integer id that encodes merge order (and, for leaves, left-to-right position). Storing it lets\n-- Task 8 render the dendrogram deterministically instead of ordering by a random UUID.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V65__invoice_note.sql",
+    "id": "ed6b2132342a2bb84a387319dae304729cd66462688a198ac938927f697b46dc",
+    "text": "-- Record invoice-level annotations (delivery notes) parsed from a supplier PDF that are not\n-- costable purchase lines, e.g. \"(2 BOXES)\" or \"COMMENT\". A plain idempotent evidence table (like\n-- invoice_ingest_flag and invoice_pdf_link), not bitemporal: recording a note must not force a\n-- supersession of the invoice fact. Keyed by invoice number, so each invoice carries at most one\n-- concatenated note.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V66__invoice_line_tax_fields.sql",
+    "id": "0c21a1210decffbb131caa7e1eaeb54a9b4bd26257f7e3a51d51964cda03a719",
+    "text": "-- Line-level tax treatment parsed from the supplier PDF and retained on the canonical line, so the\n-- pipeline no longer drops the tax information a PDF prints (tax-inclusive total, GST amount, tax\n-- rate, GST-inclusive flag). Nullable: a CSV-only line (or a PDF that does not print tax detail)\n-- leaves them null, and the CSV stays authoritative for line_total (ex-tax). line_tax_rate is a\n-- percentage (10.0 = 10%).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V67__category_suggestion.sql",
+    "id": "a76f078b18acb52e1aab501399835c533c09a76b90817c13592f80a077ef9e5f",
+    "text": "-- Auto category naming: the LLM-drafted taxonomy suggestions that staff review and apply.\n-- A draft keyed to the run that produced it (run_id nullable so staff-added suggestions need no\n-- run). Like the other classification_* tables, this is curated/resolved state, not a bitemporal\n-- canonical fact: no valid_from/valid_to/superseded_at/recorded_at here.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V68__stock_wastage_canonical.sql",
+    "id": "464a865166ab415d56689be1f836e136d9d0bfa7fc684827a793905e9582fdb9",
+    "text": "-- Stock & wastage canonicalisation: stocktake header entity + enrich the stock-count and\n-- wastage line entities (previously modelled in V22 with no ingestion source). Single-source CTB.\n-- The two ALTERs target empty tables (0 rows), so adding NOT NULL columns is safe.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V69__canonical_review.sql",
+    "id": "a0ca6273ceaf1a0a470940d50c2274c815411714d29291e01aa453fb0c8a42cd",
+    "text": "-- Bitemporal canonical review, mirroring canonical_guest's bitemporal base. Logical identity =\n-- UUID.nameUUIDFromBytes(\"review:\" + reviewId); source identity = (source_system = OPENTABLE,\n-- source_record_ref = Review ID). Every fact column is immutable (updatable = false on the\n-- entity); a correction closes this row and inserts a successor sharing the same logical identity.\n-- guest_id links the review to the canonical_guest populated this slice (nullable: some reviews\n-- carry no Guest ID).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V6__seed_admin_permissions.sql",
+    "id": "e3d8e5080e229d15e841918aeef2daaa8cd725e1934d30f5634d7cc317c2b207",
+    "text": "-- Seed a single administrator role with full access, so the slice is usable end-to-end while\n-- the concrete field-to-role matrix is still being decided. More granular (department, seniority)\n-- grants are added as rows later; nothing is inferred from seniority order.\n--\n-- The admin role is the \"ALL departments / OWNER seniority\" pair. The staff profile that carries\n-- this role is seeded separately (see the deployment docs) because it needs the real OIDC\n-- issuer + subject of the administrator, which are environment values, not schema.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V70__review_classification.sql",
+    "id": "b74acabc122484d82cdc7bae8dc16e05ac184299c8d7454bb9052a49de178cec",
+    "text": "-- Review classification: read-only ML output keyed by logical review identity (the Review ID\n-- string), mirroring how product_category_assignment is keyed by product_name_key. Derived state,\n-- not bitemporal: re-classification upserts the single row for a review (latest-wins), so there is\n-- no valid_from/valid_to/superseded_at/recorded_at or logical_entity_id here.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V70__review_classification.sql",
+    "id": "3bf4d041d7e4676115dda2e28b15761f308927168e8a52adca6a704e37ffdf48",
+    "text": "-- Observability for the backfill runner only (on-ingest classification is accounted for by the\n-- existing ingestion-run stage). Mirrors classification_run.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V71__seed_reviews_permission.sql",
+    "id": "bdb707ea343b635866a5bbd541e94742030f9ab77d3ab2ad5ae1040381063153",
+    "text": "-- Seed owner access to the reviews analytics domain, matching the V6/V13/V23 convention\n-- (ALL x OWNER). BOH/FOH granular grants stay deferred.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V72__drop_review_guest_fk.sql",
+    "id": "9ae1f0c1b22af7ee37b85a8fac3ef20183d7676cccf3bcb8e6b8f2f2d1e26ac1",
+    "text": "-- Correct the canonical_review.guest_id link. V69 declared `guest_id uuid REFERENCES\n-- canonical_guest(id)`, but the entity stores the guest's logical identity there —\n-- `UUID.nameUUIDFromBytes(\"guest:\" + Guest ID)`, the same value canonical_guest.logical_entity_id\n-- holds — so a review links to its guest without a matching step. A row's `id` is a random per-row\n-- UUID (BitemporalEntity), and the logical identity is shared across superseded versions, so the FK\n-- can never be satisfied and rejected every review carrying a Guest ID. Drop it: guest_id remains a\n-- denormalized logical-id link backed by ix_review_guest_id, matching canonical_reservation.guest_id\n-- (no FK) and the natural-key links used elsewhere (e.g. canonical_sale_recipe_link.recipe_id).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V73__drop_raw_record_parsed_payload.sql",
+    "id": "458a04a18122940c783a033b85f56fea63d5d5b01a3e25d92d48af3209b4a512",
+    "text": "-- V73 - drop the vestigial parsed_payload column from raw_record.\n--\n-- V2 demoted the original `payload` jsonb column to `parsed_payload` as an\n-- \"optional derived representation\" once exact bytes became the authoritative\n-- evidence, but nothing ever mapped or wrote it: the RawRecord entity has no\n-- field for it, no application code references it, and every production row is\n-- null (audited 2026-10). Dropping it removes a dead column that read like an\n-- unfinished feature. Exact bytes (payload_bytes + payload_sha256 +\n-- payload_byte_length) remain the authoritative evidence and are untouched.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V7__user_accounts.sql",
+    "id": "492a34befc16d576c818a0a7fd0e9961cfe227b4f508ef364b24f52f874c3ee1",
+    "text": "-- Email-keyed account carrying the password hash and the (department, seniority) pair\n-- permission decisions use. The OIDC-keyed staff_profile is dropped in V8, once the code\n-- that reads it has been re-keyed (the swap is atomic).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V82__forecast_run_diagnostics.sql",
+    "id": "ec0c848da16115cb3f9bc46fb622d1e7d17a8a8b8daa91ca1540c27b98de1479",
+    "text": "-- The XGBoost twin's diagnostic payload (accuracy vs baseline, feature importance, backtest),\n-- captured verbatim from the forecast service and stored as a whole JSONB document alongside the\n-- run's series. Present only on SUCCEEDED runs; null otherwise.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V83__preserve_unknown_quantity_and_cost.sql",
+    "id": "599b698970724652c124355cabb24f9cc6bdfa0cfea3c37c02511297d97d8489",
+    "text": "-- Unknown is not a numeric zero. Existing observations are retained unchanged;\n-- correcting historically coerced values requires a separately approved evidence replay.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V83__preserve_unknown_quantity_and_cost.sql",
+    "id": "b2d0ad0d405123d23f340e92019c619df861b9071eac2ca5a2ee706f8d3b5821",
+    "text": "-- Preserve a known inclusive observation when exclusive/tax evidence is incomplete.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V84__approved_reporting_read_grants.sql",
+    "id": "9c318a500970e99ac7a3c2d9e3246c614d41beaa94702a2440c57a505aacaef2",
+    "text": "-- Owner decisions recorded in docs/data-handling-drift-plan.md (15 October 2026):\n-- managers may read aggregate sales, bookings and wages-only totals; all app users\n-- may view forecasting and its bounded aggregate support. No raw or individual pay grants.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V85__forecast_input_snapshot.sql",
+    "id": "bbcac0e47fba657783fd419bc729a51c95ae5a0cc4a372057cff08ecc54f323c",
+    "text": "-- Freeze the exact input checked at submission; legacy runs keep unknown evidence.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V86__supplier_invoice_identity.sql",
+    "id": "e711abed4a23ec047dd4502068460b766f98ee875d6b914abf02f00214ee5611",
+    "text": "-- V74 - Source-scoped supplier identity and invoice/invoice-line relationship repair.\n--\n-- Phase 2 slice 1. Adds the identity anchors the invoice facts reference, without\n-- rewriting any existing fact. All changes are additive:\n--   * canonical_supplier: a bitemporal supplier master keyed on (source_system,\n--     source_record_ref), where source_record_ref is the source's own supplier\n--     code (CTB \"SupplierCode\") — so two suppliers that happen to share a name\n--     stay distinct entities, and a supplier rename versions the name, not the\n--     identity.\n--   * canonical_invoice.supplier_logical_id / supplier_source_ref: the invoice's\n--     supplier identity. The invoice's own source_record_ref becomes supplier\n--     scoped (\"<supplierKey>::<invoiceNumber>\") going forward, so an invoice\n--     number is no longer treated as globally unique.\n--   * canonical_invoice_line.invoice_logical_id: the stable parent invoice\n--     identity (the invoice's logical_entity_id). A line is a child of an\n--     invoice entity, not of a particular invoice version.\n--\n-- No raw_record mutation, no permission seeds (supplier data is read through the\n-- existing invoice/inventory surfaces). Columns are nullable because production\n-- has real rows that predate this migration and will be backfilled separately.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V87__product_identity.sql",
+    "id": "c41e23adef1fb653a27980fa8c8a3281abd18e9e8105cb1f169bc0ad80745f00",
+    "text": "-- V75 - Source-scoped product identity, business-product hub, and stock-item relationships.\n--\n-- Phase 2 slice 2. Adds the identity anchors for products, without rewriting any existing fact:\n--   * source_product: a source-scoped product identity (Lightspeed product id, CTB stock code).\n--     Identity is the source's own code, never the name, so a rename versions the name and two\n--     products that share a name stay distinct.\n--   * product: the internal business-product hub (stable id + display name). Source products map\n--     onto it; the hub survives source renames and re-keying.\n--   * product_mapping: the bitemporal, reviewable mapping source_product -> product. Confidence\n--     records whether the link came from a source code, a name match, or a manual decision, so a\n--     name match is a suggestion to review, never an assertion of identity.\n--   * stock_item: a supplier-scoped purchasable item (supplier + stock code), linked to its source\n--     product. Distinct from a sold product: a purchased ingredient is not a sold menu item.\n--   * canonical_product_sales gains nullable source-native columns (stock code, source cost, food\n--     cost, discount, tax, unit price) that CTB supplies and Lightspeed does not, so they stay on\n--     the source observation and never enter the universal resolved projection.\n--\n-- No raw_record mutation, no permission seeds, no changes to resolved tables. New columns are\n-- nullable because production has real rows predating this migration.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V87__product_identity.sql",
+    "id": "461ba32ed3fb1e052ba0ba18c71e6c68b2b2b67a4d64b730d1620c6dbcb5cc4c",
+    "text": "-- Source-native CTB product-day measures (source cost, food cost, discount, tax, unit price) that\n-- have no universal canonical home and are dropped from the universal product-sales fact. Keyed by\n-- (source, stock code, trading date); never projected into a resolved view.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V88__query_readonly_role.sql",
+    "id": "209165f708bec3aba85cc0d1299ed5e4188c93114ddf471eb48a889e835d47ff",
+    "text": "-- V76 - Read-only analytical role for the relational query backend.\n--\n-- A dedicated least-privilege role that can only SELECT the approved analytical read models. It\n-- cannot see the raw ledger or any canonical table that has a resolved projection, so even a\n-- miscompiled query cannot bypass reconciliation. The application connects read-only (a separate\n-- deployment concern); this role is the database-side enforcement of that boundary.\n--\n-- Additive and idempotent: creates the role only if absent, then grants SELECT on the three\n-- registered datasets. No data change, no permission seeds.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V89__saved_queries.sql",
+    "id": "7b4bd7c5806a00c0e8c6ac9ee449e75c26013f2b09bb8bf8a012a37b77340c7b",
+    "text": "-- V77 - Saved query definitions (versioned) for the relational query backend.\n--\n-- A saved query stores a versioned QueryPlan (JSON), owned by the account that created it. The\n-- plan is re-validated and re-authorized on every run, so a later permission change invalidates\n-- the result rather than leaking it. Revisions snapshot the plan on each save, mirroring\n-- saved_dashboard_revision.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V8__drop_staff_profile_and_override_actor_email.sql",
+    "id": "eab8a4862ea12ee104b3fd8c797daad142c4079910efef768b9c9e57829a67d2",
+    "text": "-- The OIDC-keyed staff_profile is superseded by user_account (V7). Dropping it here keeps the\n-- swap atomic: the code that read it is re-keyed in this same task.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V8__drop_staff_profile_and_override_actor_email.sql",
+    "id": "e6d4c807e911bfb649e2a48e7cbe0ac0fd8043b34c8f7e373120c25c8bd79eb1",
+    "text": "-- The override actor identity was OIDC issuer+subject; with email+password auth it is the email.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V90__query_readonly_role_resolved_ext.sql",
+    "id": "1042d4c07f94d0536fed9f8d4440187e1cbb8428d7dfeed920b5cf05a1a57991",
+    "text": "-- V78 - Extend the read-only analytical role to the newly registered resolved projections.\n--\n-- V76 created goldys_ro and granted SELECT on the three datasets registered at that time.\n-- The relational query backend (DatasetRegistry) has since registered four further resolved\n-- projections: resolved_product_sales, resolved_payment_day, resolved_deleted_sale_day and\n-- resolved_sale_item_day. This migration keeps the database-side allowlist in step with the\n-- catalogue so that, if the application is ever wired to connect as goldys_ro, a query over\n-- these projections still resolves — and no other table becomes readable.\n--\n-- Additive and idempotent: GRANT is idempotent, and the role is guaranteed to exist by V76\n-- (recreated here defensively for the same reason V76 guards its own CREATE ROLE).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V91__query_readonly_role_resolved_batch_b.sql",
+    "id": "2c80361a8169a69c935e7b9319e1fe991fde54ac92a550497d192929eb708d48",
+    "text": "-- V79 - Extend the read-only analytical role to the Batch B resolved projections.\n--\n-- V76/V78 created goldys_ro and granted SELECT on the resolved projections registered at those\n-- points. This migration extends the same database-side allowlist to the four further resolved\n-- projections registered for dataset coverage (Batch B): resolved_reservation_day,\n-- resolved_recipe, resolved_recipe_ingredient and resolved_inventory_day. Keeps the DB allowlist\n-- in step with the DatasetRegistry so a query over these projections resolves under a future\n-- goldys_ro connection, and nothing else becomes readable.\n--\n-- Additive and idempotent: GRANT is idempotent, and the role is guaranteed to exist by V76\n-- (recreated defensively for the same reason V76/V78 guard their own CREATE ROLE).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V92__source_product_sale_fact_measures.sql",
+    "id": "7a553a1ec0e471ba603b3c3d21a8dab6e7b68a7320f047b33bedb57f41b2e8df",
+    "text": "-- V80 - Extend source_product_sale_fact with the remaining CTB source-native measures.\n--\n-- V75 created source_product_sale_fact for the source cost/tax/discount/unit-price measures CTB\n-- supplies per product-day. The retained ctb-revenue raw records also carry foodCost, profit and\n-- uniqueGroupId (verified in the production payload-shapes evidence), which were dropped. food_cost\n-- and profit are source-estimated (CTB recipe costing), distinct from purchasing COGS\n-- (canonical_invoice_line) and from cost_per_unit/total_food_cost. unique_group_id preserves the\n-- source's grouping namespace so distinct rows that share a stock code and day remain distinct.\n--\n-- Additive and nullable (production may hold rows predating this migration). No raw-ledger or\n-- resolved-table change.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V92__source_product_sale_fact_measures.sql",
+    "id": "70e90240ca65d76d437919b621f23ffd49a5eb3a44c87ef68955441d72120b64",
+    "text": "-- Keep the database-side read allowlist in step with the DatasetRegistry: source_product_sale_fact\n-- is registered as a single-source canonical-direct dataset (like canonical_invoice_line), so\n-- goldys_ro gains SELECT on it and nothing else. Idempotent and defensive (role guaranteed by V76).",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V93__source_product_sale_observations.sql",
+    "id": "701bd7dfa612089f7d42297819c9ce1b8cbddc7fb255679965dc3e46e811ffa7",
+    "text": "-- Processing receipts make retained source replay idempotent without rewriting raw evidence.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V94__query_role_membership.sql",
+    "id": "12025a9f647c2e203e79a6cbb03e1545c2ce4925abd0c8091a072995878d00bc",
+    "text": "-- The analytical executor explicitly SET LOCAL ROLE inside its own read-only transaction.\n-- Flyway uses the application datasource here; deployments using a separate migration principal\n-- must grant this membership to the application principal before enabling this query path.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V95__qualified_invoice_pdf_links.sql",
+    "id": "91015ebc66fa81ba05313c5cac7b3ba56117a61aeed5310bb15c6773f37c6ed4",
+    "text": "-- Preserve historical evidence; no number-only assignment or raw-ledger mutation.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V96__qualified_product_sales.sql",
+    "id": "cdc7d0618b6f3ea40bf79ff66b3c1ef3f583769f774378594e123a725b8be256",
+    "text": "-- Preserve legacy facts; only new source-qualified inputs use the new identity.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V97__inventory_observations.sql",
+    "id": "74ba484389eed1b06ca81ced4eb69f488307171e780bcba3c6f70e4b3ae97d5f",
+    "text": "-- Disposable, non-aggregating read projection: dated source observations, not inventory balances.\n-- A view keeps corrections and moved dates consistent without another event/rebuild mechanism.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V98__inventory_observation_receipts.sql",
+    "id": "f630b36e3a6289f40084356a86c54709109a24cea98c8726065c70646352aba9",
+    "text": "-- Derived count dates retain the immutable header version that supplied the date.\n-- Legacy header provenance is unknown; no historical header association is guessed.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V98__inventory_observation_receipts.sql",
+    "id": "eb19399cb87dbd199a4e43ae9551e809f5ccf6330ea6ba744aef20dcf9e0753c",
+    "text": "-- Append processing receipts in the same transaction as canonical version changes. Equal-value\n-- observations belong here too, otherwise replay can manufacture revisions after a correction.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V98__inventory_observation_receipts.sql",
+    "id": "7ecc319214991645d8b314f7a4d6979f89acb3d16d06afde807e7a9023199ca7",
+    "text": "-- Seed only provenance already evidenced in canonical history, including superseded versions.\n-- This does not reinterpret source corrections or rewrite business facts/raw evidence.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V99__waste_observation_line_value.sql",
+    "id": "36ec86973bd918f954933c37b9c0a1a5e7855278ef54f1b9695cd7c599739c1c",
+    "text": "-- Waste observations exposed CTB's per-unit cost as source_value and left unit_cost null.\n-- CTB's wastage-detail `cost` is per stock unit (verified against the live site 2026-10-23:\n-- record 149 lines 0.5x40 + 0.5x56.65 + 4x26.5 = 154.325, exactly the header total CTB shows).\n-- So for WASTE rows unit_cost is the source cost and source_value is quantity x cost, the same\n-- per-line value CTB displays. COUNT rows are unchanged. Column names, order and types are kept,\n-- so CREATE OR REPLACE is valid and existing grants on the view stay in place.",
+    "reason": "Applied migration; immutable Flyway checksum"
+  },
+  {
+    "path": "docs/audits/sales-payment-2026-11-12/audit.sql",
+    "id": "e84707d7b39a7c4444fea3b4531ecafcc2dd05518d5d63541e4077a3b933facf",
+    "text": "-- Dated audit. Run only against an authorized database connection.",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/audits/sales-payment-2026-11-12/audit.sql",
+    "id": "62b7393b695c27743a4749c9e388c65b891e66b2a2951ce69cba51d2942d32ab",
+    "text": "-- days",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/audits/sales-payment-2026-11-12/audit.sql",
+    "id": "6c0b9f771be4572d31abf20b2fb0f49ab98e1ea84dc40c0596a48555ac835d66",
+    "text": "-- measure",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/audits/sales-payment-2026-11-12/audit.sql",
+    "id": "7aeb36719d6b2163fc1cf0a3a7fbaf4a0e14fd94cdeb666eb52324f73bb0276d",
+    "text": "-- screenshot",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/audits/sales-payment-2026-11-12/audit.sql",
+    "id": "6b29d901c962f6db72987092e8daaf622c6a9a639bc7b0093841e0eaa5c94b92",
+    "text": "-- residuals",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/audits/sales-payment-2026-11-12/audit.sql",
+    "id": "458784e58e87b36274b7205b776e369eb2b246d87c15a2f1480ac9f389dfa96b",
+    "text": "-- special",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "f2591fe570722ebffbc5b85af9b1fe7394179ad5f7b1680ee09c25cc1ab87ef4",
+    "text": "-- Dated read-only evidence queries, 2 December 2026. Run only through audit.read\n-- with default_transaction_read_only=on, repeatable-read and bounded timeouts.\n-- SELECTs only; no source fetch, replay or approval manifest.",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "39ad83ebf9325a2d7432e6f85d9796b1eed2800492ea73379526268ecfd313b6",
+    "text": "-- snapshot",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "f7c875f2c08dbfc7e90116651d2d32fa789406ef0fedf623fa6637031e7d5513",
+    "text": "-- headline_gaps",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "8afbe7dd5d295710a98e52739e04c26fcedcd655cc0aa9c4a4d15f799e334cb6",
+    "text": "-- headline_quality",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "5413b56f71e2b7ee73487ff70e874c5f83f5f7a5fb573496852934f1257a46c5",
+    "text": "-- lightspeed_2025",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "314792eca2673501e98dd8d61b71f88b2ab4102486bd8a8f37c65f2c310e3919",
+    "text": "-- retained_2025",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "1b49fd3b8178916ca9e79646a82c307780654f3bfddc2731c4a78d924ff12964",
+    "text": "-- ctb_detail_gaps",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "1d293354f51773d08714825350f5b0d996033e3405a99b5bc0a2814afa2f046d",
+    "text": "-- ctb_costs",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "7bb76ebedd3d8c41af07cccc238c4d25feff90fb0cf4a13482bf9b036d674de6",
+    "text": "-- classification",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "2989445c08ce47a074b6c9183aa0f80dc993365ce292c31d9b3d4fc0d740f634",
+    "text": "-- labour",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "a96bd7a7d20082ef94cac6aa7cafdce4d7935402f762b785a6f19a35b59ca81f",
+    "text": "-- invoice_links",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "8a0e847ce0cc78ac928e774cd8f58b1000be1460876e57f235f0267ec262c547",
+    "text": "-- invoice_lines",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "f11fe3533b8e33b0d96f9a7b478261d02cca0f23fe1cb5a53bc7d934a0f3c263",
+    "text": "-- invoice_flags",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "ae0f208d96fe48308d191a9f407c1c11226ce8331668e37bbf593bfe562c705a",
+    "text": "-- stock_headers",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "8c6b090bb635d4fcdae7b53dbd672e3913c21552724d2a66b55b38cbffa1103c",
+    "text": "-- stock_lines",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "3549da38f0e7409543beed93d2ac4e47c19ec5abf421c729a7688e0cc3bb0f9b",
+    "text": "-- stock_raw_shape",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/incomplete-data-2026-12-02/evidence-queries.sql",
+    "id": "15798011d8e6f4e8b938cac78f9590b0c0cbb395633bda3bd8797597e91b47ca",
+    "text": "-- stock_raw_comparison",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/lightspeed-minimal-release-2026-12-02/preview-only-owner.js",
+    "id": "9735cb181dc35a0b3e7feb36ccaef84435ae0802a0dd2f2e1e6cde1602239196",
+    "text": "// Preparation only. Review exact bytes before owner-session loading or invocation.",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/lightspeed-minimal-release-2026-12-02/preview-only-owner.js",
+    "id": "0d1e4438f579f626ee5d31ba7a0ec2fc28ce8fd05323b2457af9f7868a9da9da",
+    "text": "// Loading defines the API and performs no request, file selection or download.",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/lightspeed-minimal-release-2026-12-02/preview-only-owner.js",
+    "id": "920e443ca274052b0be89fdf73576d2fb834008570e823c882a8e884f9b97af9",
+    "text": "// Invoke once in an existing owner session: await goldysHistoryPreviewOnly.collect()",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/lightspeed-minimal-release-2026-12-02/preview-only-owner.js",
+    "id": "882df5950116bd0e6a93ac4424f7577ab6d39526672d44f91eb7147a15c20355",
+    "text": "// Validate the complete selection before the first production request.",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/lightspeed-minimal-release-2026-12-02/preview-only-owner.js",
+    "id": "888148b6cecc0051e3f9f2b7f7ac09d8a901a9a3665b14ac056ff06d21f69b47",
+    "text": "// Normal in-page CSRF request handling. Never return, print or persist this value.",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "docs/plans/lightspeed-minimal-release-2026-12-02/preview-only-owner.js",
+    "id": "ec160d38124a01b87476f585891a2929e0bf466d71668875f840be6329e3fd64",
+    "text": "// Full private evidence remains in this page; this return value contains no source rows or tokens.",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "forecast-service/app.py",
+    "id": "2a83bfe9f5f7a8af219a4617f4c7469903614e101f54816299387527dff9890e",
+    "text": "# noqa: BLE001 - the twin is a diagnostic, not the forecast",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "forecast-service/external.py",
+    "id": "030fde1fa1decb19a0b31f944a57f873d07d39a694c871ed29a2d102c9e5b730",
+    "text": "# noqa: BLE001 - retried and re-raised below",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "forecast-service/external.py",
+    "id": "9ef056a473ce038c63aebe2de3f01f5b62cc27ca94abb518ea7d6028dea741c5",
+    "text": "# noqa: BLE001 - source is optional, schema is not",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "forecast-service/external.py",
+    "id": "526f6b592d0884ff1cc67b8ee5018f57165217589ab6ff10f443442a30105fc6",
+    "text": "# noqa: BLE001",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "forecast-service/external.py",
+    "id": "526f6b592d0884ff1cc67b8ee5018f57165217589ab6ff10f443442a30105fc6",
+    "text": "# noqa: BLE001",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/Dockerfile",
+    "id": "7d40ad03c873a96992746c598bec2cde10265f4c848aab7cd40a59c164ba7f99",
+    "text": "# syntax=docker/dockerfile:1",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/app/monitoring/route.test.ts",
+    "id": "e89bcc293adfc2b4027e72678372811994a50e2da6f8c1e81e8817a9cc053663",
+    "text": "// @vitest-environment node",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/components/connectors/opentable-sync-dialog.tsx",
+    "id": "8fe128ebb733e05dac94b273e200c14b3fd4e87bb4466a8de142e671842f682c",
+    "text": "// eslint-disable-next-line @next/next/no-img-element -- live data: URL frames, not a static asset",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/components/data-table/data-table.tsx",
+    "id": "7edb47a7866eab27482ee8b439fc7abe0b9835518a4698c776ec60452d7afb12",
+    "text": "// eslint-disable-next-line react-hooks/exhaustive-deps",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/components/data-table/data-table.tsx",
+    "id": "7edb47a7866eab27482ee8b439fc7abe0b9835518a4698c776ec60452d7afb12",
+    "text": "// eslint-disable-next-line react-hooks/exhaustive-deps",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/components/network/sigma-graph.tsx",
+    "id": "7edb47a7866eab27482ee8b439fc7abe0b9835518a4698c776ec60452d7afb12",
+    "text": "// eslint-disable-next-line react-hooks/exhaustive-deps",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/components/network/sigma-graph.tsx",
+    "id": "7edb47a7866eab27482ee8b439fc7abe0b9835518a4698c776ec60452d7afb12",
+    "text": "// eslint-disable-next-line react-hooks/exhaustive-deps",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/components/ui/bubble.tsx",
+    "id": "ef19f575a141862c2ac5a4269c85398667fe25b025c47510e0428aa3368a1f9b",
+    "text": "// Adapted from shadcn/ui (June 2026 chat components).",
+    "reason": "Third-party attribution"
+  },
+  {
+    "path": "frontend/components/ui/message.tsx",
+    "id": "ef19f575a141862c2ac5a4269c85398667fe25b025c47510e0428aa3368a1f9b",
+    "text": "// Adapted from shadcn/ui (June 2026 chat components).",
+    "reason": "Third-party attribution"
+  },
+  {
+    "path": "frontend/lib/api/live-actual-observation-report.test.ts",
+    "id": "e89bcc293adfc2b4027e72678372811994a50e2da6f8c1e81e8817a9cc053663",
+    "text": "// @vitest-environment node",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/lib/api/live-dashboard.test.ts",
+    "id": "e89bcc293adfc2b4027e72678372811994a50e2da6f8c1e81e8817a9cc053663",
+    "text": "// @vitest-environment node",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/lib/api/live-recipe-composition.test.ts",
+    "id": "e89bcc293adfc2b4027e72678372811994a50e2da6f8c1e81e8817a9cc053663",
+    "text": "// @vitest-environment node",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/lib/api/live-sale-costing.test.ts",
+    "id": "e89bcc293adfc2b4027e72678372811994a50e2da6f8c1e81e8817a9cc053663",
+    "text": "// @vitest-environment node",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/lib/api/live-upload.test.ts",
+    "id": "e89bcc293adfc2b4027e72678372811994a50e2da6f8c1e81e8817a9cc053663",
+    "text": "// @vitest-environment node",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "frontend/next-env.d.ts",
+    "id": "1fada16997afe44e60b591d45a170a29ccb8474f46774c39fe10f5981b1c0c94",
+    "text": "/// <reference types=\"next\" />",
+    "reason": "Generated Next.js type directives and notice"
+  },
+  {
+    "path": "frontend/next-env.d.ts",
+    "id": "fecc786a32f46cbfd5a0fa0d44f64044a6eb70777613b92d0dd4830988399ce2",
+    "text": "/// <reference types=\"next/image-types/global\" />",
+    "reason": "Generated Next.js type directives and notice"
+  },
+  {
+    "path": "frontend/next-env.d.ts",
+    "id": "5848dc38a4bd611c0f5052cb12d9eade63fb497085003abde391baf7731f1a4c",
+    "text": "/// <reference path=\"./.next/types/routes.d.ts\" />",
+    "reason": "Generated Next.js type directives and notice"
+  },
+  {
+    "path": "frontend/next-env.d.ts",
+    "id": "6a18c540a06cc35c7a4e9f8302ba1356879090def3302b2ec6d618ba6bfbef1a",
+    "text": "// NOTE: This file should not be edited",
+    "reason": "Generated Next.js type directives and notice"
+  },
+  {
+    "path": "frontend/next-env.d.ts",
+    "id": "523e9728010286d23b4775a0f2d8989224bb21478dbb648d23c8ff887838f626",
+    "text": "// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.",
+    "reason": "Generated Next.js type directives and notice"
+  },
+  {
+    "path": "frontend/postcss.config.mjs",
+    "id": "4ea54488a753e61e388f1c7da72a7014f3618a223ddfa1e1d34dd728eea4b969",
+    "text": "/** @type {import('postcss-load-config').Config} */",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "opentable-browser/Dockerfile",
+    "id": "7d40ad03c873a96992746c598bec2cde10265f4c848aab7cd40a59c164ba7f99",
+    "text": "# syntax=docker/dockerfile:1",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "opentable-browser/entrypoint.sh",
+    "id": "e2b37d0fbeebd5358ba88a5ef5469cfab940c91f397b72b95107b9b6515a9ece",
+    "text": "#!/usr/bin/env bash",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/agents/check.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/agents/format_java.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/audits/cost-holds-20261202/manifest.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/cost-holds-20261202/manifest.py",
+    "id": "a7790055788c7180d1649763179c23bdb5a2d18c3123c54008cf72863425a9ae",
+    "text": "\"\"\"Bounded read-only review evidence; no approval, financial calculation or apply operation.\"\"\"",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/cost-holds-20261202/manifest.py",
+    "id": "fe83e73a91b3065a27c556546153d3cfcf2ed48b24b2cf80b91c02481fd395cf",
+    "text": "# Missing native identity is kept per canonical version, never merged by name.",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/ctb-retained-20261202/check_private_stock.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/audits/historical-coverage/audit.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/audits/historical-coverage/lightspeed_backfills.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/audits/lifetime-coverage/inventory.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/lifetime-coverage/inventory.py",
+    "id": "ade69a7eaa5a5c0e25b6094ffbc2ebb501bd94a82a1c85c502b0b2dc555fa5d1",
+    "text": "\"\"\"Offline inventory of dated aggregate evidence; never a completeness certificate.\"\"\"",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/lifetime-coverage/inventory.py",
+    "id": "8b03ec044a753f61d0840356dd2985720f07cbe544d7dffb38a51c835330b4f9",
+    "text": "# Keep all retained dates; a narrower cutoff is a view, never evidence deletion.",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/lightspeed-rehearsal-20261202/capture.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/lightspeed-rehearsal-20261202/capture.py",
+    "id": "d92a4307d5e9e3085b4e5faf7b6bbbda5a9d35af243f637f882b2497c2f64559",
+    "text": "\"\"\"Capture a private, read-only Lightspeed rehearsal fixture; never apply repairs.\"\"\"",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/lightspeed-rehearsal-20261202/capture.py",
+    "id": "a6e472d358b56c0f35add9a7705859409cc64087bba77171c11b89ab8ba2b247",
+    "text": "# Existing audited helper sends SQL on stdin with forced read-only and bounded timeouts.",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/next-phase-controls-20261202/build.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/next-phase-controls-20261202/build.py",
+    "id": "0bc2de64f3a587327d4f7784c6041098a4dfbc9ab10c6145ff98eaa1afad7a17",
+    "text": "\"\"\"Join committed aggregate controls offline; never fetch, parse private bytes or apply.\"\"\"",
+    "reason": "Retained historical evidence; reviewed or hash-bound bytes"
+  },
+  {
+    "path": "ops/audits/stock-interval-20261202/build_manifest.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/audits/stock-interval-20261202/capture.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/pi-preview/preview.sh",
+    "id": "e2b37d0fbeebd5358ba88a5ef5469cfab940c91f397b72b95107b9b6515a9ece",
+    "text": "#!/usr/bin/env bash",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/pi-production/check-worker.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/pi-production/configure-app.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/pi-production/install.sh",
+    "id": "e2b37d0fbeebd5358ba88a5ef5469cfab940c91f397b72b95107b9b6515a9ece",
+    "text": "#!/usr/bin/env bash",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/pi-production/monitor.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/pi-production/package.sh",
+    "id": "e2b37d0fbeebd5358ba88a5ef5469cfab940c91f397b72b95107b9b6515a9ece",
+    "text": "#!/usr/bin/env bash",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/pi-production/renew-certificate.sh",
+    "id": "e2b37d0fbeebd5358ba88a5ef5469cfab940c91f397b72b95107b9b6515a9ece",
+    "text": "#!/usr/bin/env bash",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/pi-production/smoke_bridge.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/pi-production/update-worker.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/releases/2026-10-16-data-correctness/impact.sql",
+    "id": "4b2cc07b8d12d3a4b8bc4a59bfe622b71c7dc3ef38f79a2acc6a918d4fdd3e81",
+    "text": "/*LEGACY_PARENT_FILTER*/",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/releases/2026-10-16-data-correctness/preflight.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  },
+  {
+    "path": "ops/tanda-token.py",
+    "id": "381f9bfc69d49d39040a7d5fc3197ce385019a2ba2de649622f841a8c658ed37",
+    "text": "#!/usr/bin/env python3",
+    "reason": "Functional interpreter, parser, type, lint or test directive"
+  }
+]

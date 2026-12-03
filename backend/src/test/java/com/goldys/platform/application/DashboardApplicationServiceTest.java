@@ -86,7 +86,7 @@ class DashboardApplicationServiceTest {
     verify(permissions)
         .require(OWNER, new ResourceKey("reconciliation.sales"), PermissionAction.READ);
     assertThat(summary.ingestionCompleteness()).isEqualTo(92);
-    assertThat(summary.openConflicts()).isEqualTo(5); // daily + product
+    assertThat(summary.openConflicts()).isEqualTo(5);
     assertThat(summary.timeToDetectFailure()).isEqualTo("42m avg");
     assertThat(summary.overrideUsage().count()).isEqualTo(5);
   }

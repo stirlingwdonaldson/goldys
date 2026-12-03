@@ -38,7 +38,6 @@ import {
 } from "./query-controls";
 import { QueryResultView } from "./query-result";
 
-/** Defaults use authorised field metadata, so newly registered datasets need no UI configuration. */
 export function defaultQuery(dataset: string, fields: QueryField[]): QueryPlan {
   const required = fields.filter((field) => !field.nullable);
   const optional = fields.filter((field) => field.nullable);

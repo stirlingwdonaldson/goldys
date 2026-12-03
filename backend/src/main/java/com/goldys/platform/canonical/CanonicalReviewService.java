@@ -10,11 +10,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical review facts, locking the current source fact so concurrent corrections cannot
- * leave two current versions. The logical identity is a deterministic UUID of the review id, so the
- * same review from two sources shares an id without a matching step.
- */
 @Service
 class CanonicalReviewService {
   private final CanonicalReviewRepository repository;
@@ -27,7 +22,6 @@ class CanonicalReviewService {
     this(repository, publisher, Clock.systemUTC());
   }
 
-  /** Test-friendly constructor with an explicit clock, so tests control recordedAt. */
   CanonicalReviewService(
       CanonicalReviewRepository repository, ApplicationEventPublisher publisher, Clock clock) {
     this.repository = repository;

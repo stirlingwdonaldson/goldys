@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/** Resolved invoice purchases and wastage for a date range. */
 @Component
 public class GetInventorySummaryTool extends MetricReportingTool {
 

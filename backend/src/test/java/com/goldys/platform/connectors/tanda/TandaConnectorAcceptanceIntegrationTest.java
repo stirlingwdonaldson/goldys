@@ -47,9 +47,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
-/**
- * Full local path using synthetic observations, never a vendor connection or payroll acceptance.
- */
 @SpringBootTest(
     properties = {
       "spring.main.allow-bean-definition-overriding=true",
@@ -101,7 +98,6 @@ class TandaConnectorAcceptanceIntegrationTest {
     @Bean(name = "tandaConnector")
     TandaConnector tandaConnector(SyntheticHttp source, TandaPublicationService publication)
         throws Exception {
-      // Generated test-only string exercises validation without reading a real credential.
       Path token = Files.createTempFile("tanda-synthetic-token-", ".txt");
       Files.writeString(token, "synthetic-test-only-token-000000");
       Files.setPosixFilePermissions(token, PosixFilePermissions.fromString("rw-------"));
@@ -115,7 +111,6 @@ class TandaConnectorAcceptanceIntegrationTest {
     }
   }
 
-  /** Only HTTP responses are fake; request construction, mapping and persistence are real. */
   static final class SyntheticHttp {
     final HttpClient http = mock(HttpClient.class);
     final Map<String, byte[]> pages = new LinkedHashMap<>();
@@ -181,7 +176,6 @@ class TandaConnectorAcceptanceIntegrationTest {
             "[]".getBytes(StandardCharsets.UTF_8),
             "UTF-8",
             "synthetic-legacy-seed");
-    // V127-compatible legacy fact: V128 ordering/team fields are deliberately omitted (null).
     jdbc.update(
         "insert into canonical_labour_entry(id,logical_entity_id,source_system,source_record_ref,raw_record_id,department,labour_date,actual_hours,actual_cost,measure,valid_from,recorded_at) values (?,?,'TANDA','tanda:shift:11',?,'Synthetic kitchen',?,6,180,'WORKED',now(),now())",
         UUID.randomUUID(),
@@ -318,7 +312,6 @@ class TandaConnectorAcceptanceIntegrationTest {
   private UUID runAndAwait(MockHttpSession owner, String terminal) throws Exception {
     mvc.perform(post("/api/connectors/TANDA/run").session(owner).with(csrf()))
         .andExpect(status().isOk());
-    // The actual asynchronous runner owns completion; wait for its committed terminal run.
     long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(30);
     UUID run =
         jdbc.queryForObject(

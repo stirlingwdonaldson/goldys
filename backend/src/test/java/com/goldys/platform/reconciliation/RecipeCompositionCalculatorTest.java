@@ -26,9 +26,7 @@ class RecipeCompositionCalculatorTest {
 
   @Test
   void nestedRecipesAndSignedSubRecipeUsageAreScaledWithoutFlattening() {
-    // Synthetic graph mutations of real observations exercise cycles and scaling; these are
-    // explicit test scenarios, not claimed source discovery.
-    var child = definition("second_451"); // 6 litre batch, actual captured stock costs.
+    var child = definition("second_451");
     var parent = definition("second_461");
     var usage = parent.usages().stream().filter(u -> u.recipeId() == 451).findFirst().orElseThrow();
     var onlyUsage =

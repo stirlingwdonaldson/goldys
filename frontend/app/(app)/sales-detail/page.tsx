@@ -28,10 +28,6 @@ function isTab(value: string | null): value is Tab {
   return TABS.some((t) => t.value === value);
 }
 
-/**
- * Sales detail: the payments, deleted orders, and sale items behind the sales totals.
- * `?tab=payments|deleted-orders|sale-items` deep-links the active tab (from the pipeline map).
- */
 export default function SalesDetailPage() {
   return (
     <Suspense fallback={<LoadingState rows={4} />}>

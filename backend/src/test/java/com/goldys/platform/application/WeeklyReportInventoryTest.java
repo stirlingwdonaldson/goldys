@@ -147,7 +147,6 @@ class WeeklyReportInventoryTest {
     assertThat(rate.days().getFirst()).isNull();
     assertThat(rate.days().subList(1, 7))
         .allSatisfy(value -> assertThat(value).isEqualByComparingTo("0.1"));
-    // All seven waste values count; the zero-sales date contributes zero to the denominator.
     assertThat(rate.total()).isEqualByComparingTo("0.11666667");
     assertThat(rate.status()).isEqualTo("QUALIFIED");
     assertThat(row(rows, prefix + "_wastage").days()).containsOnly(BigDecimal.ONE);
@@ -164,7 +163,6 @@ class WeeklyReportInventoryTest {
     assertThat(rate.days().getFirst()).isNull();
     assertThat(rate.days().subList(1, 7))
         .allSatisfy(value -> assertThat(value).isEqualByComparingTo("0.1"));
-    // Weekly sales are -10 + 6 * 10 = 50; a positive sum cannot override a negative date.
     assertThat(rate.total()).isNull();
     assertThat(rate.status()).isEqualTo("UNAVAILABLE");
     assertThat(row(rows, prefix + "_wastage").days()).containsOnly(BigDecimal.ONE);

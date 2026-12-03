@@ -9,7 +9,6 @@ import type { TreeNode } from "@/components/flow/layout";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { recipeHref } from "./recipe-presentation";
 
-/** Missing or cyclic ancestry stays at the top level rather than inventing a parent. */
 function parentFolder(
   folder: RecipeFolder,
   folders: Map<number, RecipeFolder>,

@@ -8,7 +8,6 @@ export function parseDraft(value: unknown): DashboardDraft | null {
   return parsed.success ? parsed.data : null;
 }
 
-/** Parse a single `\n\n`-delimited SSE block into its event name and data string. */
 export function parseSseBlock(block: string): { event: string; data: string } {
   let event = "message";
   const dataLines: string[] = [];
@@ -19,7 +18,6 @@ export function parseSseBlock(block: string): { event: string; data: string } {
   return { event, data: dataLines.join("\n") };
 }
 
-/** The CSRF token Spring stores in a cookie, read back into the X-XSRF-TOKEN header. */
 function csrfToken(): string | null {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
@@ -54,12 +52,6 @@ function dispatchEvent(raw: string, handlers: StreamHandlers) {
     }
 }
 
-/**
- * POST a single user turn to the chat endpoint and stream the SSE response. The backend owns the
- * thread and conversation history (server-authoritative), so the client only sends `threadId` and
- * the new `message` — never the assistant messages or a full history array. Native `fetch` +
- * `ReadableStream` (not `EventSource`, which cannot POST).
- */
 export async function streamChat(
   threadId: string,
   message: string,

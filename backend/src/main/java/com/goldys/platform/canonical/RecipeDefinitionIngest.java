@@ -9,9 +9,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Complete observations replace all child lines together; partial fetches never call this facade.
- */
 @Service
 public class RecipeDefinitionIngest {
   private final CanonicalRecipeDefinitionRepository definitions;
@@ -31,8 +28,6 @@ public class RecipeDefinitionIngest {
   public void record(RecipeDefinition value, UUID headerRawId, UUID stocksRawId, UUID usagesRawId) {
     String ref = "recipe-definition:" + value.header().recipeId();
     var current = definitions.lockCurrent(ref);
-    // Replaying the same evidence or an older capture must not replace newer knowledge or make
-    // old facts appear fresh. New observations retain their actual capture time as valid time.
     if (current.isPresent() && !value.observedAt().isAfter(current.get().validFrom())) return;
     Instant now = Instant.now();
     current.ifPresent(

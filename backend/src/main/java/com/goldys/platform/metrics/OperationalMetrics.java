@@ -4,10 +4,6 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import org.springframework.stereotype.Component;
 
-/**
- * Central naming for the application's operational metrics, so Prometheus/Grafana see a small,
- * controlled cardinality surface rather than ad-hoc meter names scattered through the code.
- */
 @Component
 public class OperationalMetrics {
   private final MeterRegistry registry;

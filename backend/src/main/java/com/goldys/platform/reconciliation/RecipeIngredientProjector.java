@@ -8,11 +8,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Maintains the recipe-ingredient read model ({@code resolved_recipe_ingredient}) from canonical
- * ingredient lines. Recipes are single-source (CTB), so there is no conflict resolution — the
- * projection is a straight pass-through of the current lines.
- */
 @Service
 public class RecipeIngredientProjector {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -26,7 +21,6 @@ public class RecipeIngredientProjector {
     this.resolved = resolved;
   }
 
-  /** Rebuild the whole read model from canonical facts. */
   @Transactional
   public void recomputeAll() {
     resolved.deleteAllInBatch();

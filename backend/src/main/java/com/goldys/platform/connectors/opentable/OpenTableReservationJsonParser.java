@@ -16,11 +16,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-/**
- * Maps one GuestCenter reporting response ({@code reservations/gold}) to canonical reservation
- * inputs. The response carries ~150 fields per reservation; only the ones {@code
- * canonical_reservation} models are read here, and the rest stay in the raw ledger.
- */
 public class OpenTableReservationJsonParser {
   static final String SOURCE_SYSTEM = "OPENTABLE";
 
@@ -32,7 +27,6 @@ public class OpenTableReservationJsonParser {
     this.zone = zone;
   }
 
-  /** Parses the {@code data} array; throws {@code CONNECTOR_SCHEMA_MISMATCH} on a shape change. */
   public List<ReservationInput> parse(byte[] body, UUID rawRecordId) {
     JsonNode data = readTree(body).get("data");
     if (data == null || !data.isArray()) {
@@ -45,13 +39,6 @@ public class OpenTableReservationJsonParser {
     return out;
   }
 
-  /**
-   * Maps one reservation object to the full canonical shape. The JSON carries the same rich field
-   * set as the CSV export, but with different names (guest-lifetime rollups under a {@code diner…}
-   * prefix, {@code server} for wait staff, {@code gratuity}/{@code tax} for tip/VAT) and money in
-   * cents (divided by the row's {@code currencyMultiplier}). Mapping every field keeps both ingest
-   * paths writing complete records, so a JSON sync can never bitemporally blank a CSV backfill.
-   */
   private ReservationInput toInput(JsonNode r, UUID rawRecordId) {
     int multiplier = currencyMultiplier(r);
     return ReservationInput.builder()
@@ -64,7 +51,6 @@ public class OpenTableReservationJsonParser {
         .sourceChannel(text(r, "primarySource"))
         .partyName(text(r, "guestName"))
         .rawRecordId(rawRecordId)
-        // Visit lifecycle
         .createdAt(optionalInstant(r, "createdDate"))
         .cancelledAt(optionalInstant(r, "cancelledDate"))
         .noShowAt(optionalInstant(r, "noShowDate"))
@@ -72,7 +58,6 @@ public class OpenTableReservationJsonParser {
         .finishedAt(optionalInstant(r, "finishedDate"))
         .lastUpdatedAt(optionalInstant(r, "lastUpdatedDate"))
         .totalActualDurationMinutes(intOrNull(r, "totalActualDuration"))
-        // Operational / floor
         .tableType(text(r, "tableType"))
         .diningAreaAssigned(text(r, "diningAreaAssigned"))
         .diningAreaBooked(text(r, "diningAreaBooked"))
@@ -88,7 +73,6 @@ public class OpenTableReservationJsonParser {
         .isFlexReso(boolOrNull(r, "isFlexReso"))
         .quotedWaitTime(intOrNull(r, "quotedWaitTime"))
         .totalWaitTime(intOrNull(r, "totalWaitTime"))
-        // Booking source / marketing
         .onlineChannel(text(r, "onlineChannel"))
         .partner(text(r, "partner"))
         .campaignType(text(r, "otBoostType"))
@@ -98,13 +82,9 @@ public class OpenTableReservationJsonParser {
         .restrefSource(text(r, "restrefSource"))
         .restrefCampaignName(text(r, "restrefCampaignName"))
         .restrefId(text(r, "restrefId"))
-        // Guest (identity + reported lifetime rollups)
         .guestFirstName(text(r, "firstName"))
         .guestLastName(text(r, "lastName"))
         .guestNickname(text(r, "nickname"))
-        // guestEmail / guestPhone left null: the JSON returns them unmasked, but the CSV path masks
-        // them and storing real contact data is a privacy decision not yet made (see the design
-        // note).
         .company(text(r, "company"))
         .marketingOptIn(boolOrNull(r, "marketingOptIn"))
         .birthday(date(r, "birthday"))
@@ -117,8 +97,6 @@ public class OpenTableReservationJsonParser {
         .noShowCount(intOrNull(r, "dinerNoShowCount"))
         .lifetimeSpend(money(r, "dinerLifetimeSpend", multiplier))
         .lifetimePerCoverSpend(money(r, "dinerLifetimePerCoverSpend", multiplier))
-        // guestId stays null — the JSON has no Guest ID column.
-        // Experience / prepayment
         .experienceTitle(text(r, "experienceTitle"))
         .experienceType(text(r, "experienceType"))
         .experienceTypeEnum(text(r, "experienceTypeEnum"))
@@ -137,7 +115,6 @@ public class OpenTableReservationJsonParser {
         .experienceTotalSalesWithTip(money(r, "experienceTotalRevenueWithTip", multiplier))
         .prepaymentRequiredTotal(money(r, "prepaymentRequiredTotal", multiplier))
         .prepaymentPaidTotal(money(r, "prepaymentPaidTotal", multiplier))
-        // Payment / revenue (POS breakdown)
         .posCheckIds(text(r, "posCheckIds"))
         .posSubtotal(money(r, "posSubtotal", multiplier))
         .posTax(money(r, "posTax", multiplier))
@@ -157,7 +134,6 @@ public class OpenTableReservationJsonParser {
         .posRevenue(money(r, "posRevenue", multiplier))
         .refundAmount(money(r, "refundAmount", multiplier))
         .vendorPayoutAmount(money(r, "vendorPayoutAmount", multiplier))
-        // Notes / tags
         .guestRequests(text(r, "guestRequests"))
         .visitNotes(text(r, "visitNotes"))
         .reservationTags(text(r, "reservationTags"))
@@ -165,7 +141,6 @@ public class OpenTableReservationJsonParser {
         .build();
   }
 
-  /** Number of rows in a response, used to detect a window that hit the page limit. */
   public int rowCount(byte[] body) {
     JsonNode data = readTree(body).get("data");
     if (data == null || !data.isArray()) {
@@ -174,12 +149,6 @@ public class OpenTableReservationJsonParser {
     return data.size();
   }
 
-  /**
-   * GuestCenter's state categories, in the vocabulary {@code ReservationProjector} counts. Walk-ins
-   * arrive as an ordinary seated/finished state with {@code primarySource = walkin}; mapping them
-   * to {@code WALK_IN} keeps the projector's walk-in count working (it still counts them as
-   * attended).
-   */
   static String status(String stateCategory, String primarySource) {
     String state = stateCategory.trim();
     boolean walkIn = "walkin".equalsIgnoreCase(primarySource);
@@ -189,14 +158,10 @@ public class OpenTableReservationJsonParser {
       case "booked" -> "BOOKED";
       case "noShow" -> "NO_SHOW";
       case "cancelled" -> "CANCELLED";
-      // Unknown categories pass through so the projector treats them as bookings only.
       default -> state.toUpperCase(Locale.ROOT);
     };
   }
 
-  /**
-   * {@code visitDate} is venue-local wall time with no offset, e.g. {@code 2026-10-11T18:30:00}.
-   */
   private java.time.Instant reservationAt(String visitDate) {
     try {
       return LocalDateTime.parse(visitDate).atZone(zone).toInstant();
@@ -205,7 +170,6 @@ public class OpenTableReservationJsonParser {
     }
   }
 
-  /** Optional wall-time timestamp, venue-local with no offset; null when absent or unparseable. */
   private java.time.Instant optionalInstant(JsonNode r, String field) {
     String value = text(r, field);
     if (value == null) {
@@ -218,13 +182,11 @@ public class OpenTableReservationJsonParser {
     }
   }
 
-  /** The row's money divisor (100 for AUD); defaults to 100 when absent. */
   private static int currencyMultiplier(JsonNode r) {
     JsonNode value = r.get("currencyMultiplier");
     return value != null && value.canConvertToInt() && value.asInt() > 0 ? value.asInt() : 100;
   }
 
-  /** Integer cents divided by the multiplier → dollars; null when absent or non-numeric. */
   private static BigDecimal money(JsonNode r, String field, int multiplier) {
     JsonNode value = r.get(field);
     if (value == null || value.isNull() || !value.isNumber()) {
@@ -249,13 +211,11 @@ public class OpenTableReservationJsonParser {
     return value.asBoolean();
   }
 
-  /** Dining-area ids are 0 when unassigned; normalise that to null like the CSV's blank cells. */
   private static String idOrNull(JsonNode r, String field) {
     String value = text(r, field);
     return "0".equals(value) ? null : value;
   }
 
-  /** Date-only or timestamp → {@link LocalDate}; null when absent or unparseable. */
   private static LocalDate date(JsonNode r, String field) {
     String value = text(r, field);
     if (value == null) {
@@ -272,7 +232,6 @@ public class OpenTableReservationJsonParser {
     }
   }
 
-  /** Currency code uppercased ("aud" → "AUD"); null when absent. */
   private static String currency(JsonNode r, String field) {
     String value = text(r, field);
     return value == null ? null : value.toUpperCase(Locale.ROOT);

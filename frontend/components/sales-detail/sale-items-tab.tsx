@@ -25,13 +25,12 @@ import { buildSaleItemMixWidget } from "./sale-item-mix-chart";
 interface SaleItemsTabProps {
   from: string;
   to: string;
-  /** Present when the parent can navigate to a single sale (e.g. a drill-down). */
+
   onViewSale?: (saleNumber: string) => void;
-  /** Injected by tests; defaults to the demo/live singleton. */
+
   apiOverride?: Api;
 }
 
-/** A nullable text column: sorts on the raw value, shows an em dash when absent. */
 function textColumn<T>(key: keyof T & string, title: string): ColumnDef<T> {
   return {
     accessorKey: key,
@@ -41,10 +40,6 @@ function textColumn<T>(key: keyof T & string, title: string): ColumnDef<T> {
   };
 }
 
-/**
- * The row action that opens a sale. A receipt line may not have matched a sale (its
- * `saleNumber` is null), in which case there is nothing to open and no button renders.
- */
 function viewSaleColumn(onViewSale: (saleNumber: string) => void): ColumnDef<SaleItemRow> {
   return {
     id: "view-sale",
@@ -106,11 +101,6 @@ function saleItemColumns(onViewSale?: (saleNumber: string) => void): ColumnDef<S
   ];
 }
 
-/**
- * The Sale items tab: the resolved sale-item mix over time, then the canonical line
- * items behind it. The chart reads `getSaleItemMix`; the table pages `listSaleItems`
- * server-side, always scoped by the shared date range.
- */
 export function SaleItemsTab({ from, to, onViewSale, apiOverride }: SaleItemsTabProps) {
   const queryApi = useApi();
   const sortUrl = useInvestigationUrl();
@@ -128,8 +118,6 @@ export function SaleItemsTab({ from, to, onViewSale, apiOverride }: SaleItemsTab
   const mix = useQuery({ queryKey: ["getSaleItemMix", from, to], queryFn: ({ signal }) => (apiOverride ?? queryApi).getSaleItemMix(from, to, { signal }) });
   const rows = useQuery({ placeholderData: keepPreviousData, queryKey: ["listSaleItems", sort, { from, to, category }, page, pageSize], queryFn: ({ signal }) => (apiOverride ?? queryApi).listSaleItems({ from, to, category }, page, pageSize, { signal, sort }) });
 
-
-  // The dropdown offers exactly the categories present in the resolved mix.
   const categories = useMemo(() => {
     const seen: string[] = [];
     for (const entry of mix.data ?? []) {
@@ -140,7 +128,6 @@ export function SaleItemsTab({ from, to, onViewSale, apiOverride }: SaleItemsTab
 
   const columns = useMemo(() => saleItemColumns(onViewSale), [onViewSale]);
 
-  // A denied request hides the whole tab behind one clear state.
   if (mix.error?.code === "NOT_PERMITTED" || rows.error?.code === "NOT_PERMITTED") {
     return <PermissionDenied subject="sale items" />;
   }
@@ -204,7 +191,7 @@ export function SaleItemsTab({ from, to, onViewSale, apiOverride }: SaleItemsTab
             columns={columns}
             data={rows.data.items}
             pageSize={false}
-            // `dateColumn` derives its id from the accessor key, so sort on "tradingDate".
+
             sorting={sorting}
             manualSorting
             sortingPending={rows.isPlaceholderData}

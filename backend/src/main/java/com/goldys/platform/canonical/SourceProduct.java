@@ -7,13 +7,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a source-scoped product identity. The identity is the source's own code
- * (Lightspeed product id, CTB stock code); the name is an attribute that may change, so a rename
- * supersedes this row and inserts a successor sharing the same {@code logicalEntityId}. Two
- * products that share a name but have different source codes stay distinct — the name never implies
- * identity.
- */
 @Entity
 @Table(name = "source_product")
 class SourceProduct extends BitemporalEntity {

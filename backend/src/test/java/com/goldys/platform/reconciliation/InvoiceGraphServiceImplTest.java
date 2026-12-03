@@ -94,7 +94,7 @@ class InvoiceGraphServiceImplTest {
     List<InvoiceGraphNode> result = service.invoicesForSupplier("A. Foods", FROM, TO);
 
     assertThat(result).hasSize(2);
-    assertThat(result.get(0).invoiceNumber()).isEqualTo("INV-2"); // newest first
+    assertThat(result.get(0).invoiceNumber()).isEqualTo("INV-2");
     assertThat(result.get(1).invoiceNumber()).isEqualTo("INV-1");
   }
 

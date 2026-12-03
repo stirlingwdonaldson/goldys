@@ -61,7 +61,6 @@ class ResolutionRuleIntegrationTest {
 
     assertThat(service.list()).hasSize(1);
     assertThat(service.list().get(0).sourcePriority()).containsExactly("LIGHTSPEED");
-    // The superseded row is still there for the audit; the list excludes it.
     assertThat(repository.findAllByOrderByRecordedAtDesc()).hasSize(2);
   }
 

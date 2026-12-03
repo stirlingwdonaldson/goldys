@@ -23,10 +23,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 
-/**
- * Wires the assisted-session OpenTable connector. Off unless {@code opentable.api-enabled=true} (it
- * needs the {@code opentable-browser} sidecar), in which case OpenTable stays CSV-drop only.
- */
 @Configuration
 @ConditionalOnProperty(name = "opentable.api-enabled", havingValue = "true")
 public class OpenTableApiConfig {
@@ -83,10 +79,6 @@ public class OpenTableApiConfig {
     return new OpenTableSessionScheduler();
   }
 
-  /**
-   * {@code IngestionService} is injected lazily: it collects every {@code SourceConnector},
-   * including the one above, so resolving it eagerly here would order the beans needlessly.
-   */
   @Bean
   OpenTableSessionService openTableSessionService(
       OpenTableBrowser browser,

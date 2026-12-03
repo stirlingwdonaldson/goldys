@@ -11,11 +11,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only browse access to the raw ledger for the data explorer: a paged, filterable metadata
- * list (never payload bytes) plus a payload-by-id detail. Returns {@code semantic} records so
- * callers outside this package never touch the package-private {@link RawRecord}.
- */
 @Service
 public class RawRecordBrowseQuery {
   private static final int MAX_PAGE_SIZE = 200;
@@ -48,8 +43,6 @@ public class RawRecordBrowseQuery {
     byte[] bytes = r.payloadBytes();
     String text = new String(bytes, encoding(r.characterEncoding()));
     boolean isJson = isJsonText(text);
-    // Byte-faithful: JSON is returned as decoded text; anything else is base64 of the exact bytes
-    // so the stored sha-256 remains verifiable by the operator.
     String payload = isJson ? text : java.util.Base64.getEncoder().encodeToString(bytes);
     return new RawRecordDetail(summary, payload, isJson, r.payloadSha256());
   }

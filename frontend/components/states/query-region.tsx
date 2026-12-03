@@ -6,7 +6,6 @@ import { InlineError } from "./inline-error";
 import { LoadingState } from "./loading-state";
 import { PermissionDenied } from "./permission-denied";
 
-/** Keep independently fetched sections honest, including stale data after a failed refresh. */
 export function QueryRegion({ query, subject, children }: {
   query: { isPending: boolean; isFetching?: boolean; error: (Error & { code?: string }) | null; data: unknown; refetch: () => unknown };
   subject: string;

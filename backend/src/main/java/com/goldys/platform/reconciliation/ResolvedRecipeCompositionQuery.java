@@ -33,7 +33,6 @@ public class ResolvedRecipeCompositionQuery implements RecipeCompositionQuery {
   @Override
   @Transactional(readOnly = true)
   public Optional<RecipeComposition> composition(int recipeId) {
-    // Bound graph loading to the requested recipe and its descendants, using stable source ids.
     Map<Integer, RecipeDefinition> graph = new LinkedHashMap<>();
     Set<Integer> visited = new HashSet<>();
     Deque<Integer> pending = new ArrayDeque<>();

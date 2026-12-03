@@ -3,11 +3,6 @@ package com.goldys.platform.widget;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
-/**
- * A versioned, discriminated widget specification. This is the only contract the frontend renders
- * from: both built-in dashboards and AI-generated answers resolve to one of these variants. It is
- * data, never code — the AI cannot choose component names, CSS, handlers, or markup.
- */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
 @JsonSubTypes({
   @JsonSubTypes.Type(value = ChartWidgetSpec.class, name = "chart"),
@@ -35,6 +30,5 @@ public sealed interface WidgetSpec
 
   String description();
 
-  /** The semantic query that produced this widget, when it should be re-runnable (savable). */
   WidgetQuery query();
 }

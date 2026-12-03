@@ -12,7 +12,6 @@ export interface ActualObservationReport {
   rows: { label: string; unit: string; daily: TimeSeriesMetricResult; total: TimeSeriesMetricResult }[];
 }
 
-/** One CSV record per daily/total point, preserving the exact fetched snapshot and provenance. */
 export function actualObservationCsv(report: ActualObservationReport): string {
   const text = (value: string) => `"${(/^\s*[=+\-@]/.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
   const headers = ["Definition", "Report version", "Report status", "Generated at", "Timezone", "From", "To", "Metric", "Field", "Unit", "Grain", "Date", "Value", "Missing status", "Provenance", "Qualifications"];
@@ -31,7 +30,6 @@ const fields = [
   ["inventory.purchases", "Invoice purchases (not COGS)", "resolved_inventory_day"],
 ] as const;
 
-/** Sparse dated fixture: zero, unresolved, absent and conflicting evidence remain distinct. */
 export function demoActualObservationReport(from: string, to: string): ActualObservationReport {
   const start = Date.parse(`${from}T00:00:00Z`), end = Date.parse(`${to}T00:00:00Z`);
   const count = (end - start) / 86400000 + 1;

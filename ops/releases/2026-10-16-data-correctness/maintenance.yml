@@ -1,4 +1,3 @@
-# Temporary overlay. Remove after validation to restore the existing configured pull schedules.
 services:
   backend:
     environment:

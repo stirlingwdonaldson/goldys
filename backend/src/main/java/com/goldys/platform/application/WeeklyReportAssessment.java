@@ -9,7 +9,6 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** One comparison policy for every presentation of the authorised weekly snapshot. */
 final class WeeklyReportAssessment {
   private WeeklyReportAssessment() {}
 
@@ -98,7 +97,6 @@ final class WeeklyReportAssessment {
       if (!available(difference) || !actual.unit().equals(difference.unit())) {
         return withheld(COMPARISON_UNAVAILABLE);
       }
-      // Use the reported decimal difference, never a separately rounded subtraction.
       return result(difference.total().signum() >= 0 ? MEETS_TARGET : BELOW_TARGET);
     }
     BigDecimal min = rule.min() == null ? null : rows.get(rule.min()).total();

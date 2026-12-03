@@ -2,7 +2,6 @@ import type { FlowTone } from "@/components/flow/types";
 import { NETWORK_KINDS, type NetworkGraph, type NetworkKind, type NetworkNode } from "@/components/network/types";
 import type { NetworkGraphDto } from "@/lib/api/types";
 
-/** Where each kind sits in the data flow. Tone and impact only travel to a higher rank. */
 const RANK: Partial<Record<NetworkKind, number>> = {
   source: 0,
   domain: 1,
@@ -11,7 +10,6 @@ const RANK: Partial<Record<NetworkKind, number>> = {
   dashboard: 4,
 };
 
-/** Worst first. A node shows the worst tone among everything upstream of it. */
 const SEVERITY: FlowTone[] = ["fail", "missing", "warn", "info", "ok", "neutral"];
 const TONES = new Set<string>(SEVERITY);
 
@@ -20,19 +18,10 @@ const worse = (a: FlowTone, b: FlowTone): FlowTone =>
 
 export interface PlatformMap {
   graph: NetworkGraph;
-  /** Every node downstream of each node (permissions excluded), for "what does this affect?". */
+
   impact: Map<string, string[]>;
 }
 
-/**
- * Turns the platform map response into a network graph and computes the blast radius: the backend
- * only knows the tone of each source, so each domain, metric, derived metric and dashboard takes the
- * worst tone of the sources upstream of it. Permission nodes are not data and never inherit a tone.
- *
- * Edges are undirected on the wire, so direction comes from kind rank. Two derived metrics linked
- * to each other (a derived metric built from another) are ordered by the edge itself: the
- * catalogue sends `derived → input`.
- */
 export function buildPlatformMap(dto: NetworkGraphDto): PlatformMap {
   const known = new Set<string>(NETWORK_KINDS);
   const nodes: NetworkNode[] = dto.nodes
@@ -52,7 +41,6 @@ export function buildPlatformMap(dto: NetworkGraphDto): PlatformMap {
     .filter((e) => byId.has(e.source) && byId.has(e.target))
     .map((e) => ({ source: e.source, target: e.target, weight: e.weight, label: e.label ?? undefined }));
 
-  // upstream id → downstream ids, only between ranked (data-flow) kinds.
   const downstream = new Map<string, string[]>();
   for (const e of edges) {
     const a = byId.get(e.source)!;
@@ -60,13 +48,11 @@ export function buildPlatformMap(dto: NetworkGraphDto): PlatformMap {
     const rankA = RANK[a.kind];
     const rankB = RANK[b.kind];
     if (rankA === undefined || rankB === undefined) continue;
-    // Equal ranks fall to the else branch: `derived → input` means the input is upstream.
+
     const [up, down] = rankA < rankB ? [a, b] : [b, a];
     downstream.set(up.id, [...(downstream.get(up.id) ?? []), down.id]);
   }
 
-  // Inherited tone: start from the sources and push down until nothing changes. Bounded by the
-  // node count, so a cycle in bad data can't loop forever.
   const inherited = new Map<string, FlowTone>();
   for (const n of nodes) if (n.kind === "source") inherited.set(n.id, n.tone);
   for (let pass = 0; pass < nodes.length; pass++) {
@@ -120,7 +106,6 @@ const PROBLEM: Partial<Record<FlowTone, string>> = {
   warn: "is stale",
 };
 
-/** "Cooking the Books is failing → 3 domains, 5 metrics, … affected", or null when healthy. */
 export function impactSummary(node: NetworkNode, map: PlatformMap): string | null {
   const problem = PROBLEM[node.tone];
   if (!problem) return null;

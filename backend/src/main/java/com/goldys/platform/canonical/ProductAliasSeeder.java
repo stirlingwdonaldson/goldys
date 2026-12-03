@@ -6,7 +6,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-/** Seeds the manual product alias table with the active Lightspeed menu reconciliation pairs. */
 @Component
 public class ProductAliasSeeder implements ApplicationRunner {
   private static final String MANUAL = "MANUAL";

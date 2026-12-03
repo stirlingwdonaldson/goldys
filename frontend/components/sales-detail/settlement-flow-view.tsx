@@ -11,7 +11,6 @@ import { ErrorState } from "@/components/states/error-state";
 import { PermissionDenied } from "@/components/states/permission-denied";
 import { buildSettlementGraph, buildSettlementInput, type SettlementInput } from "./settlement-graph";
 
-/** Loads the three mix/totals endpoints and aggregates them into the graph's input. */
 async function loadSettlement(api: Api, from: string, to: string, signal?: AbortSignal): Promise<SettlementInput> {
   const [saleItemMix, paymentMix, deletedSaleTotals] = await Promise.all([
     api.getSaleItemMix(from, to, { signal }),
@@ -21,7 +20,6 @@ async function loadSettlement(api: Api, from: string, to: string, signal?: Abort
   return buildSettlementInput({ saleItemMix, paymentMix, deletedSaleTotals });
 }
 
-/** Date-scoped comparison of resolved merchandise totals and POS payment amounts. */
 export function SettlementFlowView({
   from,
   to,

@@ -11,20 +11,6 @@ import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * The assisted sign-in flow: show an owner the sidecar browser at the GuestCenter login, wait until
- * the session is authenticated, then start the OpenTable sync run on its own so the owner can close
- * the tab.
- *
- * <pre>
- * DISCONNECTED ─start→ LOGIN_REQUIRED ─signed in→ SYNCING ─run ends→ DONE | FAILED
- *        └──── already signed in ──────────────────┘
- * </pre>
- *
- * There is one viewer at a time (a new one replaces the old). The view ends after {@code
- * idleTimeout} without input. Sign-in polls and input relaying call the browser outside the
- * monitor, so a slow DevTools call in one never blocks the other.
- */
 public class OpenTableSessionService {
   public enum State {
     DISCONNECTED,
@@ -39,23 +25,16 @@ public class OpenTableSessionService {
     FULL
   }
 
-  /**
-   * What a viewer sees. {@code detail} is a short operator message (never page content); {@code
-   * runStatus} is the ingestion run's terminal status once known.
-   */
   public record Snapshot(State state, Mode mode, String runStatus, String detail, Instant at) {}
 
-  /** A live-view subscriber, e.g. an SSE stream. Implementations must not block. */
   public interface Viewer {
     void onState(Snapshot snapshot);
 
     void onFrame(ScreencastFrame frame);
 
-    /** Called when another viewer replaced this one or the session ended. */
     void onClosed();
   }
 
-  /** Starts the sync run from a watermark and reports its terminal status name. */
   @FunctionalInterface
   public interface SyncLauncher {
     void launch(String watermark, Consumer<String> onCompleteStatusName);
@@ -98,10 +77,6 @@ public class OpenTableSessionService {
     return new Snapshot(state, mode, runStatus, detail, clock.instant());
   }
 
-  /**
-   * Begins a sync. Already signed in: the run starts immediately. Otherwise the browser opens the
-   * GuestCenter login and the live view starts. A sync already in flight is left alone.
-   */
   public Snapshot start(Mode requested) {
     synchronized (this) {
       if (state == State.SYNCING) {
@@ -130,7 +105,6 @@ public class OpenTableSessionService {
     return snapshot();
   }
 
-  /** Attaches a viewer, replacing (and closing) any previous one. */
   public void attach(Viewer next) {
     Viewer previous;
     synchronized (this) {
@@ -154,10 +128,6 @@ public class OpenTableSessionService {
     }
   }
 
-  /**
-   * Relays one input event while the owner is signing in. Returns false (and drops the event) in
-   * any other state: keystrokes still in flight when sign-in completes are expected, not errors.
-   */
   public boolean input(InputEvent event) {
     synchronized (this) {
       if (state != State.LOGIN_REQUIRED) {
@@ -174,7 +144,6 @@ public class OpenTableSessionService {
     }
   }
 
-  /** Stops viewing; {@code signOut} also clears the OpenTable login from the browser profile. */
   public void end(boolean signOut) {
     Viewer closing;
     boolean abandonedLogin;
@@ -195,16 +164,13 @@ public class OpenTableSessionService {
         log.warn("Could not clear the OpenTable browser session: {}", e.getMessage());
       }
     } else if (abandonedLogin) {
-      parkQuietly(); // Don't leave a half-filled login form open on the VM.
+      parkQuietly();
     }
     if (closing != null) {
       closing.onClosed();
     }
   }
 
-  // ---- internals ------------------------------------------------------------------------------
-
-  /** Runs on the scheduler while waiting for sign-in. */
   void pollOnce() {
     boolean idledOut = false;
     synchronized (this) {
@@ -219,10 +185,6 @@ public class OpenTableSessionService {
         transition(State.DISCONNECTED);
         idledOut = true;
       } else {
-        // The first screencast can race the login navigation the sidecar is still committing, which
-        // Chromium rejects with "Not attached to an active page". Re-arm it while we wait so the
-        // view recovers without the owner reloading. Only while still waiting for sign-in: once the
-        // view has idled out and disconnected above, the screencast must stay stopped.
         startScreencastLocked();
       }
     }
@@ -263,8 +225,6 @@ public class OpenTableSessionService {
   }
 
   private void onRunComplete(String status) {
-    // Leave GuestCenter so its scripts stop refreshing the login: the session then lapses on
-    // OpenTable's own timeouts instead of staying signed in on the VM indefinitely.
     parkQuietly();
     synchronized (this) {
       runStatus = status;
@@ -298,7 +258,6 @@ public class OpenTableSessionService {
     }
   }
 
-  /** Callers hold the monitor; viewers are notified with a snapshot of the new state. */
   private void transition(State next) {
     state = next;
     Viewer v = viewer;
@@ -321,7 +280,7 @@ public class OpenTableSessionService {
             }
           });
       screencasting = true;
-      detail = null; // A retry succeeded: drop the earlier "Live view unavailable".
+      detail = null;
     } catch (CdpException e) {
       detail = "Live view unavailable";
       log.warn("Could not start the OpenTable live view: {}", e.getMessage());

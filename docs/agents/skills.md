@@ -60,7 +60,7 @@ without loading a duplicate simplicity ruleset.
 
 Run `python3 ops/agents/check.py` from the repository root. It checks local inline
 link file targets (including skill references), preserved requirement hashes and
-dispositions, the 18-skill inventory/symlink, invocation metadata, and installed
+dispositions, the project skill inventory/symlink, invocation metadata, and installed
 Matt hashes. It does not launch hosts or prove model behaviour. Full commands,
 limits and hash maintenance are in [testing](../operations/testing.md#agent-guidance).
 
@@ -90,3 +90,7 @@ without another confirmation, and kept prototype acceptance separate from
 implementation/publication. An independent read-only review found and verified a
 fix to zero-category counting in the checker. These are bounded workflow exercises,
 not application runtime tests or Claude/OpenCode discovery results.
+
+The local [`delete-comment`](../../.claude/skills/delete-comment/SKILL.md) skill
+classifies comments, moves decisions to ADRs and shrinks the comment baseline.
+Its static inventory is checked alongside the six recipes and pinned Matt skills.

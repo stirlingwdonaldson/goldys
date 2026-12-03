@@ -2,7 +2,6 @@ package com.goldys.platform.util;
 
 import java.math.BigDecimal;
 
-/** Null-coalescing helpers shared across connectors, canonical and reconciliation code. */
 public final class Nulls {
   private Nulls() {}
 

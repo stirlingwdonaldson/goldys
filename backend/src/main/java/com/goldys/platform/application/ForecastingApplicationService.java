@@ -36,14 +36,6 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-/**
- * The public forecasting use-case boundary: authorization, DTO mapping, and compare-to-actuals.
- *
- * <p>Every entry point is gated on the {@code forecasting} resource READ, and the metrics that feed
- * a forecast are additionally gated on their own catalogue {@code requiredPermission} — a denied
- * create throws rather than silently dropping the offending metric. {@link #metrics} deliberately
- * returns the whole forecastable list without a per-metric filter for the same reason.
- */
 @Service
 public class ForecastingApplicationService {
 
@@ -67,7 +59,6 @@ public class ForecastingApplicationService {
     this(permissions, catalog, forecasts, queries, runs, venueClock.clock());
   }
 
-  /** Test-friendly constructor with an explicit clock for the compare-to-actuals date boundary. */
   ForecastingApplicationService(
       PermissionService permissions,
       MetricCatalog catalog,
@@ -83,21 +74,17 @@ public class ForecastingApplicationService {
     this.clock = clock;
   }
 
-  /** The forecastable catalogue metrics (metadata only), for the create-forecast picker. */
   public List<ForecastMetricDto> metrics(UserRole role) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     return ForecastableMetrics.forecastable(catalog).stream().map(this::toMetricDto).toList();
   }
 
-  /** Submits a forecast run after authorizing the target and each covariate's metric. */
   public ForecastRunDto create(UserRole role, String email, CreateForecastRequest request) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     requireMetricRead(role, request.target());
     for (String covariate : request.covariates()) {
       requireMetricRead(role, covariate);
     }
-    // The forecast also reads these internal series regardless of the requested covariates, so a
-    // caller who cannot read them is denied before the run is created (never silently dropped).
     requireMetricRead(role, MetricId.RESERVATIONS_BOOKED_COVERS.value());
     requireMetricRead(role, MetricId.RESERVATIONS_BOOKINGS.value());
     requireMetricRead(role, MetricId.SALES_FOOD.value());
@@ -112,7 +99,6 @@ public class ForecastingApplicationService {
     return toRunDto(run);
   }
 
-  /** Loads one run, re-checking the target metric's permission at read time. */
   public ForecastRunDto get(UserRole role, UUID id) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     ForecastRun run = loadRun(id);
@@ -120,7 +106,6 @@ public class ForecastingApplicationService {
     return toRunDto(run);
   }
 
-  /** All runs, newest first. */
   public List<ForecastRunDto> list(UserRole role) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     List<ForecastRun> all = runs.findAllByOrderByCreatedAtDesc();
@@ -128,7 +113,6 @@ public class ForecastingApplicationService {
     return all.stream().map(this::toRunDto).toList();
   }
 
-  /** Forecast-versus-actual for a succeeded run, with MAPE/MAE over comparable past dates. */
   public ForecastComparisonDto comparison(UserRole role, UUID id) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     ForecastRun run = loadRun(id);
@@ -136,8 +120,6 @@ public class ForecastingApplicationService {
 
     LocalDate today = LocalDate.now(clock);
 
-    // Partition the forecast into past dates (comparable against resolved actuals) and future
-    // dates (today or later, no actual yet). Future points are carried through with actual = null.
     List<ForecastDay> past = new ArrayList<>();
     List<ForecastComparisonPointDto> futurePoints = new ArrayList<>();
     for (ForecastDay day : run.series()) {
@@ -149,13 +131,10 @@ public class ForecastingApplicationService {
       }
     }
 
-    // A freshly-succeeded run forecasts only dates at or after today: nothing to compare, and the
-    // actuals range would be empty (to < from), so never build a TimeRange for it.
     if (past.isEmpty()) {
       return new ForecastComparisonDto(run.id(), null, null, futurePoints);
     }
 
-    // At least one past date guarantees the actuals range is well-formed (to >= from).
     LocalDate firstForecastDate = past.get(0).date();
     MetricId target = MetricId.fromValue(run.targetMetric());
     MetricResult result =
@@ -187,7 +166,6 @@ public class ForecastingApplicationService {
         }
       }
     }
-    // Past dates first (chronological), then the future dates with actual = null.
     points.addAll(futurePoints);
 
     Double mae =
@@ -213,8 +191,6 @@ public class ForecastingApplicationService {
 
   private void requireMetricRead(UserRole role, String metric) {
     MetricId id = MetricId.fromValue(metric);
-    // These aggregate inputs are explicitly included in the forecast viewer's purpose grant.
-    // This does not grant generic metric-query access or raw/individual-pay access.
     if (Set.of(
             MetricId.SALES_NET,
             MetricId.SALES_FOOD,
@@ -266,8 +242,6 @@ public class ForecastingApplicationService {
 
   private ForecastSeriesPointDto toSeriesPoint(ForecastDay day) {
     Map<String, BigDecimal> quantiles = day.quantiles();
-    // A missing/NaN decile is surfaced as null (not a number) so the chart can gap the point
-    // rather than the whole run failing; the DTO's BigDecimal fields accept null.
     return new ForecastSeriesPointDto(
         day.date(),
         quantiles.get("0.5"),

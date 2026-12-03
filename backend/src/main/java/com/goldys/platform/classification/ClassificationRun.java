@@ -10,11 +10,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * A persisted classification run: the pipeline kind, lifecycle status, product count and — once the
- * run has finished — the finish timestamp and any operator-facing error message. The cluster and
- * projection artifacts are stored on separate tables keyed by {@code run_id}.
- */
 @Entity
 @Table(name = "classification_run")
 class ClassificationRun {
@@ -87,12 +82,10 @@ class ClassificationRun {
     return new ClassificationRun(kind, now);
   }
 
-  /** (Re)marks the run as in-flight; idempotent, mirrors the {@code ForecastRun} lifecycle. */
   public void markRunning() {
     this.status = ClassificationRunStatus.RUNNING;
   }
 
-  /** Records a successful run with the number of products it covered. */
   public void markSucceeded(int productCount, Instant now) {
     this.status = ClassificationRunStatus.SUCCEEDED;
     this.productCount = productCount;
@@ -100,14 +93,12 @@ class ClassificationRun {
     this.errorMessage = null;
   }
 
-  /** Records a failed run with an operator-facing message (never credentials or payloads). */
   public void markFailed(String message, Instant now) {
     this.status = ClassificationRunStatus.FAILED;
     this.errorMessage = Objects.requireNonNull(message, "message");
     this.finishedAt = Objects.requireNonNull(now, "now");
   }
 
-  /** Records a partially completed run (some products processed) with a reason. */
   public void markPartial(String message, Instant now) {
     this.status = ClassificationRunStatus.PARTIAL;
     this.errorMessage = Objects.requireNonNull(message, "message");

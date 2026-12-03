@@ -20,7 +20,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** In-memory join coverage for {@link ResolvedReviewMetricsQuery}: canonical + classification. */
 class ResolvedReviewMetricsQueryTest {
 
   private static final Instant NOW = Instant.parse("2026-10-14T00:00:00Z");
@@ -37,7 +36,7 @@ class ResolvedReviewMetricsQueryTest {
   @Test
   void overview_computes_average_and_split() {
     ReviewFact positive = fact("OT-1", "OpenTable", 5);
-    ReviewFact negative = fact("RT-1", "Google", null); // null overall rating (Review Focus #5)
+    ReviewFact negative = fact("RT-1", "Google", null);
 
     when(reviews.currentReviews(any(Instant.class), any(Instant.class)))
         .thenReturn(List.of(positive, negative));
@@ -58,7 +57,7 @@ class ResolvedReviewMetricsQueryTest {
 
   @Test
   void rating_distribution_counts_predicted_and_given() {
-    ReviewFact google = fact("RT-1", "Google", null); // null given rating (Review Focus #2)
+    ReviewFact google = fact("RT-1", "Google", null);
 
     when(reviews.currentReviews(any(Instant.class), any(Instant.class)))
         .thenReturn(List.of(google));
@@ -187,11 +186,9 @@ class ResolvedReviewMetricsQueryTest {
     List<RatingTrendBucket> trend = query.ratingTrend(FROM, TO);
 
     assertThat(trend).hasSize(2);
-    // Week 1 (Mon 5 Oct): avg (4+2)/2 = 3.0, recommend 1/2 = 50%.
     assertThat(trend.get(0).periodStart()).isEqualTo(LocalDate.of(2026, 10, 5));
     assertThat(trend.get(0).avgRating()).isEqualByComparingTo("3.00");
     assertThat(trend.get(0).recommendPercent()).isEqualByComparingTo("50.0");
-    // Week 2 (Mon 12 Oct): the unanswered review is excluded from both figures.
     assertThat(trend.get(1).periodStart()).isEqualTo(LocalDate.of(2026, 10, 12));
     assertThat(trend.get(1).avgRating()).isEqualByComparingTo("5.00");
     assertThat(trend.get(1).recommendPercent()).isEqualByComparingTo("100.0");

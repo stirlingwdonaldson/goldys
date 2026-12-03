@@ -2,12 +2,10 @@ import { fetchApi } from "./client";
 import type { CurrentUser, HealthResponse } from "./types";
 import { currentUserSchema } from "./auth-schema";
 
-/** Fetch the session profile; authentication, permission and integrity failures stay distinct. */
 export async function getCurrentUser(options?: { signal?: AbortSignal }): Promise<CurrentUser> {
   return fetchApi<CurrentUser>("/api/me", { signal: options?.signal }, { schema: currentUserSchema });
 }
 
-/** Fetch the backend health status. */
 export async function getHealth(): Promise<HealthResponse> {
   return fetchApi<HealthResponse>("/api/health");
 }
@@ -35,7 +33,6 @@ export interface ChangePasswordInput {
   newPassword: string;
 }
 
-/** Sets a new password for the signed-in account and clears the forced-change flag. */
 export async function changePassword(input: ChangePasswordInput): Promise<void> {
   return fetchApi<void>(
     "/api/auth/change-password",

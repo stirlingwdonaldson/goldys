@@ -23,15 +23,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Public ingestion entry point. The package-private ledger services stay internal to this package;
- * controllers and other modules call this facade instead.
- */
 @Service
 public class IngestionService {
   private static final Clock CLOCK = Clock.systemUTC();
 
-  /** Raw-only connector whose runs are stored evidence, not data delivery (PDF enrichment). */
   private static final String PDF_ENRICHMENT_CONNECTOR = "ctb-invoice-pdf";
 
   private final IngestionRunService runs;
@@ -73,27 +68,14 @@ public class IngestionService {
                     connector -> connector));
   }
 
-  /** Run a pull connector now and return its resulting run summary. */
   public IngestionRunSummary runConnector(String source) {
     return runConnector(source, null);
   }
 
-  /**
-   * As {@link #runConnector(String)}, but reports the run's terminal status to {@code onComplete}
-   * once the asynchronous fetch finishes (for cron monitoring). If a run is already in flight no
-   * new run starts, and {@code onComplete} receives {@code null} immediately: the tick was skipped,
-   * not failed. A {@code null} callback behaves exactly like {@link #runConnector(String)}.
-   */
   public IngestionRunSummary runConnector(String source, Consumer<IngestionStatus> onComplete) {
     return runConnector(source, null, onComplete);
   }
 
-  /**
-   * Runs a pull connector from a caller-chosen {@code watermark} and reports the terminal status by
-   * name ({@code SUCCESS}, {@code PARTIAL}, ...; {@code null} when an in-flight run meant no new
-   * run started). For callers outside this package, which cannot name {@link IngestionStatus}: the
-   * OpenTable assisted session uses it to pass its sync mode and follow the run to completion.
-   */
   public IngestionRunSummary runConnectorFrom(
       String source, String watermark, Consumer<String> onCompleteStatusName) {
     Consumer<IngestionStatus> onComplete =
@@ -110,11 +92,6 @@ public class IngestionService {
       throw new IllegalArgumentException("Unknown source: " + source);
     }
     String sourceSystem = connector.sourceSystem();
-    // The check for a RUNNING run and the start of a new one must be atomic, or a cron tick and a
-    // "Run now" click can both see "no run in flight" and start two pulls. Serialize them with a
-    // Postgres advisory transaction lock keyed on the source: the lock is released when this
-    // transaction commits, and IngestionRunService.start commits its RUNNING row independently
-    // (REQUIRES_NEW), so a concurrent caller that later acquires the lock sees it and skips.
     return transactionTemplate.execute(
         status -> {
           lockConnector(sourceSystem);
@@ -133,7 +110,6 @@ public class IngestionService {
         });
   }
 
-  /** Takes the source's advisory transaction lock on the current transaction's connection. */
   private void lockConnector(String sourceSystem) {
     jdbcTemplate.execute(
         (Connection con) -> {
@@ -146,7 +122,6 @@ public class IngestionService {
         });
   }
 
-  /** True when the source has a pull {@link SourceConnector} (i.e. "Run now" applies). */
   public boolean isRunnable(String source) {
     return connectors.containsKey(source.trim().toUpperCase(Locale.ROOT));
   }
@@ -159,7 +134,6 @@ public class IngestionService {
     return toSummary(run);
   }
 
-  /** Persist a pushed payload (e.g. a webhook) as one completed ingestion run. */
   public UUID ingestPush(
       String sourceSystem,
       String connectorName,
@@ -179,7 +153,6 @@ public class IngestionService {
         null);
   }
 
-  /** A stable delivery reference lets retries retain the original source filename. */
   public UUID ingestPush(
       String sourceSystem,
       String connectorName,
@@ -201,7 +174,6 @@ public class IngestionService {
         false);
   }
 
-  /** Persist evidence but leave the push RUNNING until its processing stages finish. */
   public UUID ingestPushForProcessing(
       String sourceSystem,
       String connectorName,
@@ -245,14 +217,11 @@ public class IngestionService {
               characterEncoding,
               fetcherIdentity,
               sourceRecordRef);
-      // File delivery and guarded recovery require processing, not merely a durable raw capture.
-      // A crash before that stage leaves RUNNING for the existing startup recovery to expose.
       if (!processingRequired && !requiresProcessingStage(sourceRecordRef)) {
         runs.complete(runId, null, CLOCK.instant());
       }
       return rawId;
     } catch (RuntimeException e) {
-      // Record the failure and close the run so the fault is observable, not a dangling RUNNING.
       runs.recordFailure(
           runId, "UNEXPECTED", e.getClass().getName(), stackTraceOf(e), CLOCK.instant());
       IngestionFailureReporter.reportUnexpected(runId, sourceSystem, e);
@@ -261,7 +230,6 @@ public class IngestionService {
     }
   }
 
-  /** Recovery commit receipts share the caller's canonical transaction, including their run. */
   @org.springframework.transaction.annotation.Transactional(
       propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
   public UUID ingestRecoveryReceipt(String kind, String reference, byte[] bytes) {
@@ -296,7 +264,6 @@ public class IngestionService {
     return sw.toString();
   }
 
-  /** Record a dataset-stage outcome for the run that owns {@code rawId}. */
   public void recordStage(UUID rawId, IngestionStageKind stage, IngestionStageOutcome outcome) {
     recordStage(rawId, stage, outcome, false);
   }
@@ -327,7 +294,6 @@ public class IngestionService {
     }
   }
 
-  /** Explicit push lifecycle: intermediate parse success does not finish the delivery. */
   public void recordProcessingStage(
       UUID rawId, IngestionStageKind stage, IngestionStageOutcome outcome) {
     recordStage(rawId, stage, outcome, true);
@@ -338,7 +304,6 @@ public class IngestionService {
     }
   }
 
-  /** Retain a classified reason without copying exception text or source values into health. */
   public void recordProcessingStage(
       UUID rawId, IngestionStageKind stage, IngestionStageOutcome outcome, Throwable failure) {
     if (outcome != IngestionStageOutcome.FAILED)
@@ -351,7 +316,6 @@ public class IngestionService {
         && (reference.startsWith("sftp:") || reference.startsWith("lightspeed-history:"));
   }
 
-  /** Record a safe, operator-facing qualification without rejecting successfully parsed facts. */
   public void recordQualification(UUID rawId, String type, String detail) {
     RawRecord record =
         rawRecords
@@ -360,22 +324,18 @@ public class IngestionService {
     runs.recordQualification(record.ingestionRunId(), type, detail, CLOCK.instant());
   }
 
-  /** The latest run for each source. One query, indexed, regardless of ledger size. */
   public List<IngestionRunSummary> latestRunPerSource() {
     return runRepository.latestPerSource().stream().map(this::toSummary).toList();
   }
 
-  /** The latest run for each (source, connector). One query, indexed, regardless of ledger size. */
   public List<IngestionRunSummary> latestRunPerConnector() {
     return runRepository.latestPerConnector().stream().map(this::toSummary).toList();
   }
 
-  /** Latest failed attempt per retained SFTP file; a different successful file cannot hide it. */
   public List<IngestionRunSummary> outstandingSftpRuns() {
     return runRepository.outstandingSftpRuns().stream().map(this::toSummary).toList();
   }
 
-  /** Shared current health: newer unrelated successes cannot conceal held delivery evidence. */
   public List<IngestionRunSummary> connectorHealthRuns() {
     Map<String, IngestionRunSummary> current = new LinkedHashMap<>();
     latestRunPerConnector().forEach(r -> current.put(r.connectorName(), r));
@@ -399,7 +359,6 @@ public class IngestionService {
     return List.copyOf(current.values());
   }
 
-  /** Bound automatic retries of identical failed deliveries; corrected bytes retry immediately. */
   public boolean deferSftpRetry(String deliveryRef, byte[] bytes) {
     return rawRecords
         .latestSftpAttempt(deliveryRef)
@@ -426,8 +385,6 @@ public class IngestionService {
       return null;
     }
     IngestionFailure latest = runFailures.get(runFailures.size() - 1);
-    // Only these holds explain a failed canonicalization. A metadata warning must never mask
-    // a later genuine processing failure (for example a sale-item write that rolled back).
     if (latest.failureType().equals("PROCESSING_CANONICALIZED_FAILED")) {
       latest =
           runFailures.stream()
@@ -442,21 +399,6 @@ public class IngestionService {
         latest.failureType(), latest.detail(), latest.occurredAt(), latest.stackTrace());
   }
 
-  /**
-   * Dashboard health metrics derived from the ledger.
-   *
-   * <p>Completeness is the share of <em>completed</em> data-delivery runs (any terminal status,
-   * excluding raw-only {@code ctb-invoice-pdf} enrichment writes) that ran cleanly — {@code
-   * SUCCESS} or {@code NO_NEW_DATA}. {@code PARTIAL} and {@code FAILED} both count against it,
-   * since a partial run still carries a silent-gap risk. A dangling {@code RUNNING} row (a crash
-   * that never completed) is excluded from both numbers: it is neither a clean run nor a measured
-   * failure duration.
-   *
-   * <p>Time-to-detect is the mean {@code startedAt → completedAt} duration of runs that recorded a
-   * failure ({@code FAILED} or {@code PARTIAL}). This is a proxy for "how long until a failed run
-   * became visible": the ledger records failures synchronously and does not timestamp the moment a
-   * human saw them, so run duration is the closest measurable stand-in.
-   */
   public IngestionHealth health() {
     long completed = 0;
     long clean = 0;
@@ -492,11 +434,6 @@ public class IngestionService {
     return new IngestionHealth(completeness, timeToDetect);
   }
 
-  /**
-   * Daily connector-run activity for the dashboard trend, one point per day over the trailing
-   * {@code days} days (inclusive of today), oldest first. Days with no runs are zero-filled so the
-   * chart has a stable x-axis.
-   */
   public List<IngestionActivityPoint> activity(int days) {
     if (days < 1) {
       return List.of();
@@ -505,11 +442,6 @@ public class IngestionService {
     return activity(today.minusDays(days - 1L), today);
   }
 
-  /**
-   * Daily connector-run activity over the inclusive {@code from}–{@code to} range, oldest first.
-   * Same zero-filling as {@link #activity(int)} but with an explicit window instead of a trailing
-   * day count.
-   */
   public List<IngestionActivityPoint> activity(LocalDate from, LocalDate to) {
     if (from.isAfter(to)) {
       return List.of();
@@ -518,16 +450,11 @@ public class IngestionService {
     return activityWindow(runRepository.findByStartedAtGreaterThanEqual(windowStart), from, to);
   }
 
-  /**
-   * Bucket completed runs into UTC days over the inclusive {@code from}–{@code to} range, counting
-   * {@code SUCCESS}/{@code NO_NEW_DATA} as clean and {@code FAILED}/{@code PARTIAL} as failed.
-   * Dangling {@code RUNNING} rows and runs outside the window are ignored.
-   */
   static List<IngestionActivityPoint> activityWindow(
       List<IngestionRun> runs, LocalDate from, LocalDate to) {
     Map<LocalDate, int[]> buckets = new LinkedHashMap<>();
     for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
-      buckets.put(d, new int[2]); // [clean, failed]
+      buckets.put(d, new int[2]);
     }
 
     for (IngestionRun run : runs) {

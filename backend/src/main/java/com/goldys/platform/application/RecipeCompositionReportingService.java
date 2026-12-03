@@ -23,7 +23,6 @@ public class RecipeCompositionReportingService {
   }
 
   public RecipeComposition composition(int recipeId, UserRole role) {
-    // Composition includes both costs and ingredients, so neither existing grant alone is enough.
     permissions.require(role, new ResourceKey("recipes.cost"), PermissionAction.READ);
     permissions.require(role, new ResourceKey("recipes.ingredients"), PermissionAction.READ);
     var value = query.composition(recipeId).orElse(null);

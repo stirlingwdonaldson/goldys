@@ -25,12 +25,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Maintains the recipe read model ({@code resolved_recipe}) from canonical recipe costs and
- * sale-recipe links, enriched with each recipe's Lightspeed menu price and actual cost (matched by
- * normalized name) and its menu state, price source, and last-sold price/cost. Recipes are
- * single-source (CTB), so there is no conflict resolution.
- */
 @Service
 public class RecipeProjector {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -61,7 +55,6 @@ public class RecipeProjector {
     this.resolved = resolved;
   }
 
-  /** Rebuild the whole read model from canonical facts. */
   @Transactional
   public void recomputeAll() {
     long started = System.nanoTime();
@@ -70,7 +63,6 @@ public class RecipeProjector {
 
     Map<String, PriceInfo> byName = priceIndex();
 
-    // Catalogue association only: zero price is valid and absence does not prove unavailability.
     Set<Integer> sellableProductIds = new HashSet<>();
     for (ProductView p : products.currentProducts()) {
       if (!p.isModifier() && p.sellPriceIncTax() != null && p.sellPriceIncTax().signum() >= 0) {
@@ -78,8 +70,6 @@ public class RecipeProjector {
       }
     }
 
-    // Group every current link (active and inactive) by recipe id so we can derive the last-sold
-    // price from inactive links and the folder/current price from active links.
     Map<Integer, List<SaleRecipeLinkView>> linksByRecipe = new HashMap<>();
     for (SaleRecipeLinkView link : links.currentLinks()) {
       linksByRecipe.computeIfAbsent(link.recipeId(), k -> new ArrayList<>()).add(link);
@@ -100,9 +90,6 @@ public class RecipeProjector {
         }
       }
 
-      // Menu state comes from product presence: any link whose Lightspeed product is currently
-      // sellable means ON_MENU; otherwise, only when every link resolves to a product (so we know
-      // it was retired) do we say OFF_MENU, else UNKNOWN.
       boolean anyPresent =
           recipeLinks.stream()
               .anyMatch(
@@ -111,14 +98,9 @@ public class RecipeProjector {
                           && sellableProductIds.contains(l.lightspeedProductId()));
       String menuState = anyPresent ? ON_MENU : UNKNOWN;
 
-      // The active/inactive split (by isRecipeActive) still drives the folder, current price/cost,
-      // and last-sold enrichment below; it is independent of the presence-based menu_state.
       boolean offMenuByActive = active.isEmpty() && !recipeLinks.isEmpty();
       String folder = active.isEmpty() ? null : active.get(0).recipeFolderName();
 
-      // Current price: matched via the active links' sale-item descriptions, with the recipe name
-      // as a fallback. The name fallback is suppressed when the recipe has no active link, since a
-      // same-named sale item is then spurious for the "current" price.
       List<String> currentKeys = new ArrayList<>();
       for (SaleRecipeLinkView link : active) {
         currentKeys.add(ProductNameKey.normalize(link.saleItemStockDescription()));
@@ -138,8 +120,6 @@ public class RecipeProjector {
       BigDecimal menuPrice = mode(currentPrices);
       BigDecimal actualCost = mode(currentCosts);
 
-      // Last-sold: matched via the inactive links' descriptions plus the recipe name, taking the
-      // most-recent trading date and the modal price/cost among the candidates on that date.
       List<String> historicalKeys = new ArrayList<>();
       for (SaleRecipeLinkView link : inactive) {
         historicalKeys.add(ProductNameKey.normalize(link.saleItemStockDescription()));
@@ -246,10 +226,6 @@ public class RecipeProjector {
         (System.nanoTime() - started) / 1_000_000);
   }
 
-  /**
-   * Normalized sale-item name → aggregated price info: the modal sold price/cost across all items,
-   * the most-recent (non-null) trading date, and the modal price/cost among items on that date.
-   */
   private Map<String, PriceInfo> priceIndex() {
     Map<String, List<SaleItemPriceView>> itemsByName = new LinkedHashMap<>();
     for (SaleItemPriceView p : saleItems.currentSaleItemPrices()) {
@@ -325,7 +301,6 @@ public class RecipeProjector {
         .toList();
   }
 
-  /** The most frequent value, or null when empty/all-null; ties keep the first seen. */
   private static BigDecimal mode(List<BigDecimal> values) {
     Map<BigDecimal, Long> counts = new LinkedHashMap<>();
     for (BigDecimal v : values) {

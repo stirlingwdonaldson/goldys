@@ -8,7 +8,7 @@ function iso(d: Date): string {
 }
 
 describe("presetRange", () => {
-  const today = new Date(2026, 9, 14); // 14 Oct 2026, local
+  const today = new Date(2026, 9, 14);
 
   it("returns inclusive windows ending today", () => {
     expect(presetRange("today", today)).toEqual({ from: "2026-10-14", to: "2026-10-14" });

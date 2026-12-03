@@ -16,7 +16,6 @@ const node = (id: string, kind: NetworkKind = "metric"): NetworkNode => ({
   size: 3,
 });
 
-// a–b, b–c, a–d
 const graph: NetworkGraph = {
   nodes: [node("a"), node("b"), node("c"), node("d", "dashboard")],
   edges: [

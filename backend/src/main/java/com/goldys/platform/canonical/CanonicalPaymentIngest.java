@@ -2,7 +2,6 @@ package com.goldys.platform.canonical;
 
 import org.springframework.stereotype.Service;
 
-/** Public write facade for canonical payments, so connectors can record parsed facts. */
 @Service
 public class CanonicalPaymentIngest {
   private final CanonicalPaymentService service;

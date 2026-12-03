@@ -32,11 +32,6 @@ export default function ReconciliationPage() {
   );
 }
 
-/**
- * All view state lives in the URL (tab, filter, search, open record), so Back
- * closes the sheet instead of leaving the page, and any view can be bookmarked
- * or shared (heuristics 3 and 7).
- */
 function ReconciliationContent() {
   const api = useApi();
   const queryClient = useQueryClient();
@@ -63,7 +58,7 @@ function ReconciliationContent() {
 
   const [saving, setSaving] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-  // Whether *we* pushed the open-record entry; if so, closing pops it so Back stays meaningful.
+
   const pushedRecord = useRef(false);
 
   const setParams = useCallback(
@@ -194,7 +189,6 @@ function ReconciliationContent() {
         </div>
       </div>
 
-
       <p className="text-sm text-muted-foreground">Status counts and search apply to this page only. Use the page controls to inspect other exceptions. A page with no matches does not establish that the other pages have no matches.</p>
       <ExceptionResults result={currentQuery}
         kind={tab}
@@ -228,7 +222,6 @@ function ReconciliationContent() {
         </SheetContent>
       </Sheet>
 
-      {/* History is one click away rather than always rendered under the queue (heuristic 8). */}
       <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
         <SheetContent side="right" className="flex flex-col gap-4 overflow-y-auto sm:max-w-md">
           <SheetHeader className="text-left">

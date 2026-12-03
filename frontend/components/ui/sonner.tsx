@@ -5,7 +5,6 @@ import { Toaster as Sonner } from "sonner"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
 
-// Phase 1 is light-only, so the theme is fixed rather than read from next-themes.
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner

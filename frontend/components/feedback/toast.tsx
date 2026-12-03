@@ -10,7 +10,7 @@ interface ToastInput {
   title: string;
   description?: string;
   tone?: ToastTone;
-  /** An optional inline action, e.g. "View" or "Undo" where the backend supports reversal. */
+
   action?: { label: string; onClick: () => void };
 }
 
@@ -25,10 +25,6 @@ function toast({ title, description, tone = "info", action }: ToastInput) {
   else sonner(title, options);
 }
 
-/**
- * Thin wrapper over Sonner that keeps the app's `useToast()` call sites stable.
- * Sonner owns its own store, so the hook needs no context.
- */
 export function useToast(): ToastApi {
   return { toast };
 }

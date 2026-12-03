@@ -3,10 +3,6 @@ package com.goldys.platform.canonical;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only query facade for canonical recipe costs, so modules outside this package never touch
- * the package-private entity or repository directly.
- */
 @Service
 public class CanonicalRecipeCostQuery {
   private final CanonicalRecipeCostRepository repository;
@@ -18,7 +14,6 @@ public class CanonicalRecipeCostQuery {
     this.repository = repository;
   }
 
-  /** All current recipe costs, mapped to views. */
   public List<RecipeCostView> currentRecipeCosts() {
     return repository.findAllCurrent().stream().map(this::toView).toList();
   }

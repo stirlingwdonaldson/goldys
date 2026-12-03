@@ -109,7 +109,7 @@ function rowHeight(row: Cell[], widths: number[]): number {
     return typeof text === "string"
     ? text.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / (widths[c] - 2))), 0) : 1;
   }));
-  // shortcut: Excel caps row height at 409 points; longer notes remain available in the cell.
+
   return Math.min(409, Math.max(30, lines * 15 + 12));
 }
 
@@ -146,7 +146,7 @@ function worksheet(sheet: WorkbookSheet): string {
 }
 
 function workbookStyles(): string {
-  // Base styles, followed by unit × tone variants, then labelled assessment badges.
+
   const formats = [
     [0, 0, 0], [1, 2, 0], [0, 0, 4], [0, 0, 10],
     [2, 2, 0], [3, 0, 0], [0, 4, 0], [0, 4, 4],
@@ -168,7 +168,6 @@ function workbookStyles(): string {
   return `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="4">${numberFormats}</numFmts><fonts count="11">${fonts}</fonts><fills count="12"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fills}</fills><borders count="2"><border/><border><bottom style="hair"><color rgb="FFE2E8ED"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${formats.length}">${cells}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 }
 
-/** shortcut: OOXML supports numbers and literal text only; use a full writer when formulas/charts are required. */
 function zip(files: [string, string][]): Uint8Array<ArrayBuffer> {
   const parts: Uint8Array[] = [];
   const directory: Uint8Array[] = [];
@@ -204,7 +203,6 @@ function zip(files: [string, string][]): Uint8Array<ArrayBuffer> {
   return result;
 }
 
-/** Exports exactly the loaded snapshot, including nulls and qualifications, without another data read. */
 export function weeklyReportWorkbook(report: WeeklyReport, demo = false): Uint8Array<ArrayBuffer> {
   const title = `${demo ? "DEMO — " : ""}Goldy's weekly report`;
   const sheets: WorkbookSheet[] = [summarySheet(report, title), ...report.weeks.map(week => weekSheet(report, week, title))];

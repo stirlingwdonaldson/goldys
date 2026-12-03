@@ -7,7 +7,6 @@ const validatePrompt = (prompt: string) => {
   if (!prompt.trim() || prompt.length > 16000) throw new ApiError("VALIDATION_FAILED", "Message must contain 1–16000 characters.");
 };
 
-/** Isolated browser fixtures; no worker, provider, or live API is called. */
 export function createWorkspaceDemo(): WorkspaceApi {
   const files = new Map<string, { info: WorkspaceFile; data: File }[]>();
   const jobs = new Map<string, WorkspaceJob>();

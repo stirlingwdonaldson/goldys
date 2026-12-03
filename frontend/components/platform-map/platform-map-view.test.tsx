@@ -9,7 +9,6 @@ vi.mock("@/components/network/network-canvas", () => ({
 }));
 vi.mock("@/components/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 
-// A stable object: useApiData re-fetches when the Api identity changes.
 const api = { getPlatformMap: vi.fn() } as unknown as Api & { getPlatformMap: ReturnType<typeof vi.fn> };
 vi.mock("@/lib/demo-mode", () => ({ useApi: () => api }));
 

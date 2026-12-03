@@ -9,12 +9,6 @@ export interface TraceEntry {
   provenance: MetricProvenance[];
 }
 
-/**
- * Where a metric result came from. Mirrors the backend's `MetricProvenance` record: the metric
- * id, its catalogue definition version, the exact range/grain it was evaluated at, the source
- * domain, the freshness of the source data, the periods that had no resolved data, and the
- * calculation version.
- */
 export interface MetricProvenance {
   metric: string;
   definitionVersion: string;
@@ -24,21 +18,16 @@ export interface MetricProvenance {
   dataFreshness: string | null;
   missingPeriods: string[];
   calculationVersion: string;
-  /** Trust + freshness summary for the metric; null when the backend did not attach one. */
+
   trust: TrustSummary | null;
 }
 
-/**
- * A validated-but-not-persisted dashboard proposal attached to an answer. It carries only the
- * fields a user confirms before saving: title, description, filters and widgets. The id,
- * visibility, created-by and revision metadata are assigned by `saveDashboard` on confirm.
- */
 export interface DashboardDraft {
   title: string;
   description: string | null;
   filters: DashboardFilters;
   widgets: SavedWidget[];
-  /** Set when the backend has already persisted this draft; null/absent otherwise. */
+
   dashboardId?: string | null;
 }
 
@@ -57,7 +46,6 @@ export interface ChatMessage {
   content: string;
 }
 
-/** One locally rendered exchange; the server still owns the conversation history. */
 export interface ChatTurn {
   id: string;
   question: string;

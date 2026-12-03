@@ -309,7 +309,6 @@ class WorkspaceJobsIntegrationTest {
     var claim = jobs.claim();
     jobs.publish(job.id(), claim.fence(), 0, snapshot(), false);
     UUID grant = UUID.randomUUID();
-    // Even an added then deleted grant must leave a durable invalidation.
     jdbc.update(
         "insert into permission(id,department,seniority,resource,can_read,can_write) values (?,'ALL','OWNER','workspace.synthetic',true,false)",
         grant);
@@ -408,12 +407,10 @@ class WorkspaceJobsIntegrationTest {
     jobs.publish(job.id(), claim.fence(), 0, saved, true);
     var next = jobs.submit(owner, job.threadId(), UUID.randomUUID(), "Continue explicitly");
     var nextClaim = jobs.claim();
-    // Carrying committed native history across an explicit next attempt is permitted.
     jobs.publish(next.id(), nextClaim.fence(), 1, saved, false);
     var copied = saved.deepCopy();
     ((com.fasterxml.jackson.databind.node.ObjectNode) copied.at("/entries/1")).put("id", "copied");
     copied.put("leafId", "copied");
-    // A newly introduced result cannot borrow the previous job's evidence, even in this thread.
     assertThatThrownBy(() -> jobs.publish(next.id(), nextClaim.fence(), 2, copied, true))
         .isInstanceOf(IllegalArgumentException.class);
     assertThat(jobs.read(owner, next.id()).revision()).isEqualTo(2);
@@ -459,7 +456,6 @@ class WorkspaceJobsIntegrationTest {
                 com.goldys.platform.semantic.catalog.TimeGrain.DAY,
                 java.util.Set.of()));
     try (var executor = Executors.newFixedThreadPool(2)) {
-      // Also exercise a transactional caller, as used by dataset exports.
       var result =
           executor.submit(
               () ->
@@ -561,8 +557,6 @@ class WorkspaceJobsIntegrationTest {
             () ->
                 transaction.executeWithoutResult(
                     status -> {
-                      // Column names are fixed test parameters. The transaction timestamp remains
-                      // frozen during sleep.
                       jdbc.update(
                           "update workspace_job set "
                               + column

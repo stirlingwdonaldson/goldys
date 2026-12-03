@@ -13,7 +13,7 @@ export function AskGoldysLink({ seniority }: { seniority?: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const allowed = isOwner(seniority);
-  // Preserve links saved before Ask Goldy's moved out of the drawer.
+
   const investigation = params.get("investigation");
   const href = investigation ? `/ask-goldys?investigation=${encodeURIComponent(investigation)}` : "/ask-goldys";
   useEffect(() => {

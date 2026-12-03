@@ -9,7 +9,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Owner-only account administration for the single owner role. */
 @Service
 public class UserManagementService {
   private static final ResourceKey RESOURCE = new ResourceKey("users");
@@ -114,14 +113,12 @@ public class UserManagementService {
   }
 
   private boolean lastActiveOwner() {
-    // Lock the active owner rows so two mutual deactivations cannot both commit.
     return accounts
             .findByDepartmentAndSeniorityAndActiveTrue(OWNER_DEPARTMENT, OWNER_SENIORITY)
             .size()
         <= 1;
   }
 
-  /** Expire cached session principals so a deactivated or reset user cannot keep working. */
   private void revokeSessions(UUID accountId) {
     for (Object principal : sessionRegistry.getAllPrincipals()) {
       if (principal instanceof AccountUserDetails user && user.id().equals(accountId)) {

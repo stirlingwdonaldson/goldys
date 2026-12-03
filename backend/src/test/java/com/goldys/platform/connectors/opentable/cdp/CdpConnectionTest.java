@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 class CdpConnectionTest {
   private final ObjectMapper json = new ObjectMapper();
 
-  /** Records sent messages and lets the test deliver replies and events. */
   private static final class StubTransport implements CdpTransport {
     final List<String> sent = new ArrayList<>();
     Consumer<String> onMessage;

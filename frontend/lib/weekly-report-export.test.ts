@@ -69,8 +69,7 @@ describe("weekly Excel snapshot", () => {
   });
 
   it.each(["complete", "mixed_two_weeks", "empty", "cost_tax_withdrawn"])("exports the backend response baseline without recalculating %s", scenario => {
-    // The backend comparison test independently verifies these committed response fields.
-    // Assessment colours have their own server-verdict tests; this checks financial parity.
+
     const report = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../backend/src/test/resources/weekly-report-output", `${scenario}.json`), "utf8")) as WeeklyReport;
     const before = JSON.stringify(report);
     const files = entries(weeklyReportWorkbook(report));
@@ -173,13 +172,13 @@ describe("weekly Excel snapshot", () => {
     const report = demoWeeklyReport("2026-10-19", 2);
     const first = report.weeks[0];
     const set = (week: typeof first, id: string, total: number | null, status = "QUALIFIED") => Object.assign(week.rows.find(r => r.id === id)!, { total, status });
-    set(first, "food_sales", 45600); // Exactly on its sales target.
-    set(first, "food_wastage_percent", 0.005); // Exactly on its maximum wastage target.
+    set(first, "food_sales", 45600);
+    set(first, "food_wastage_percent", 0.005);
     set(first, "beverage_wastage_percent", 0.01);
     set(first, "beverage_variance_percent", -0.003);
-    set(first, "sales_reconciliation_difference", -100); // Has no approved performance threshold.
+    set(first, "sales_reconciliation_difference", -100);
     set(first, "food_cogs_percent", 0.1, "UNAVAILABLE");
-    set(report.weeks[1], "beverage_variance_percent", -0.0025); // Lower bound is inclusive.
+    set(report.weeks[1], "beverage_variance_percent", -0.0025);
     set(report.weeks[1], "food_target", null);
     Object.assign(first.assessments, {
       food_sales: { outcome: "MEETS_TARGET", reason: null },
@@ -235,7 +234,7 @@ describe("weekly Excel snapshot", () => {
     const week = report.weeks[0];
     const actual = week.rows.find(r => r.id === "net_sales")!;
     const difference = week.rows.find(r => r.id === "sales_difference")!;
-    // Keep the same positive figures for every verdict: neither renderer may infer success.
+
     actual.total = 130000;
     difference.total = 10000;
     if (assessment) {

@@ -23,11 +23,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Cross-checks the generic query results against independently written reference SQL, proves the
- * query path is genuinely read-only, and runs a timing sanity check over a realistic synthetic
- * dataset.
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class RelationalQueryReferenceIntegrationTest {
@@ -98,7 +93,6 @@ class RelationalQueryReferenceIntegrationTest {
 
   @Test
   void performanceSanityOnSyntheticData() {
-    // 50 suppliers x 40 invoices x 5 lines = 10,000 lines (realistic purchasing volume).
     for (int s = 0; s < 50; s++) {
       for (int v = 0; v < 40; v++) {
         seedInvoiceWithLines(
@@ -130,7 +124,6 @@ class RelationalQueryReferenceIntegrationTest {
 
     assertThat(r.rows()).hasSize(50);
     System.out.println("query grouped-expenditure over 10k lines took " + elapsedMs + " ms");
-    // A loose bound to catch pathological plans without making the test flaky on shared CI.
     assertThat(elapsedMs).isLessThan(30_000);
   }
 

@@ -11,11 +11,10 @@ import org.junit.jupiter.api.Test;
 
 class GrainAggregatorTest {
 
-  private static final LocalDate MON = LocalDate.of(2026, 9, 7); // Monday
+  private static final LocalDate MON = LocalDate.of(2026, 9, 7);
 
   @Test
   void sumsResolvedDaysAndFlagsMissingOnes() {
-    // HashMap (not Map.of) because a null value marks an unresolved day.
     Map<LocalDate, BigDecimal> byDay = new HashMap<>();
     byDay.put(MON, new BigDecimal("10"));
     byDay.put(MON.plusDays(1), new BigDecimal("20"));
@@ -26,7 +25,7 @@ class GrainAggregatorTest {
     assertThat(b.points()).hasSize(3);
     assertThat(b.points().get(0).value()).isEqualByComparingTo("10");
     assertThat(b.points().get(1).value()).isEqualByComparingTo("20");
-    assertThat(b.points().get(2).value()).isNull(); // day is unresolved -> null, not zero
+    assertThat(b.points().get(2).value()).isNull();
     assertThat(b.missingDays()).containsExactly(MON.plusDays(2));
   }
 
@@ -38,7 +37,7 @@ class GrainAggregatorTest {
     GrainAggregator.Bucket b = GrainAggregator.sum(byDay, MON, MON.plusDays(1), TimeGrain.WEEK);
 
     assertThat(b.points()).hasSize(1);
-    assertThat(b.points().get(0).bucketStart()).isEqualTo(MON); // ISO Monday
+    assertThat(b.points().get(0).bucketStart()).isEqualTo(MON);
     assertThat(b.points().get(0).value()).isEqualByComparingTo("30");
   }
 
@@ -54,8 +53,7 @@ class GrainAggregatorTest {
   @Test
   void marksAPresentButNullDayUnresolvedAndAnAbsentDayNotReceived() {
     Map<LocalDate, BigDecimal> byDay = new HashMap<>();
-    byDay.put(MON, null); // a source row exists but its value is unresolved
-    // MON.plusDays(1) is absent: no source row at all
+    byDay.put(MON, null);
 
     GrainAggregator.Bucket b = GrainAggregator.sum(byDay, MON, MON.plusDays(1), TimeGrain.DAY);
 

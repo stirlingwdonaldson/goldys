@@ -6,7 +6,6 @@ import type { TimeSeriesWidget } from "@/components/widgets/types";
 import type { SalesTrendPoint, MetricResultProvenance } from "@/lib/api";
 import { toNumber } from "@/lib/format";
 
-/** Resolved daily sales, rendered through the shared widget runtime. */
 export function SalesTrend({ points, notices, provenance }: {
   points: SalesTrendPoint[];
   notices?: string[];

@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Fixed additive actual observations, without weekly targets or inferred accounting measures. */
 @Service
 public class ActualObservationReportService {
   private static final List<MetricId> METRICS =
@@ -47,7 +46,6 @@ public class ActualObservationReportService {
       throw new IllegalArgumentException(
           "Select an inclusive range of 1–366 days; review longer history in separate windows");
     }
-    // Authorize the whole definition before reading any operand; denied is never partial data.
     for (var metric : METRICS)
       for (String resource : catalog.requiredPermissions(metric))
         permissions.require(role, new ResourceKey(resource), PermissionAction.READ);

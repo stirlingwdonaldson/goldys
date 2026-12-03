@@ -13,14 +13,6 @@ import java.util.regex.Pattern;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * One source observation, stored exactly as the source delivered it.
- *
- * <p>The bytes plus their digest are the audit evidence, so every source fact column is mapped
- * non-updatable and the byte array is copied on the way in and on the way out. The database
- * additionally rejects UPDATE and DELETE (see {@code V2__ingestion_ledger.sql}); this class keeps
- * application code from attempting a mutation in the first place.
- */
 @Entity
 @Table(name = "raw_record")
 class RawRecord {

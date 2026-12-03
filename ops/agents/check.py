@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Offline agent-guidance checks. No application, host, network or production access."""
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
@@ -9,6 +8,7 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
+LOCAL_SKILLS = {'delete-comment'}
 RECIPES = {
     'new-connector', 'add-domain', 'add-metric', 'add-reporting-tool',
     'add-migration', 'frontend-api-method',
@@ -16,11 +16,6 @@ RECIPES = {
 
 
 def link_targets(text):
-    """Inline Markdown destinations, including balanced parentheses in app paths.
-
-    shortcut: inline file targets only; add a Markdown parser if reference-style
-    links become part of maintained guidance. Anchors and remote URLs need review.
-    """
     text = re.sub(r'^\s*(`{3,}|~{3,}).*?^\s*\1\s*$', '', text, flags=re.M | re.S)
     for match in re.finditer(r'\]\(', text):
         start = match.end()
@@ -52,7 +47,7 @@ def check_links(root):
     errors, count = [], 0
     for path in sorted(set(files)):
         if 'docs/requirements/2026-10-15/' in path.relative_to(root).as_posix():
-            continue  # Preserved historical sources are hash checked instead.
+            continue
         for target in link_targets(path.read_text()):
             parsed = urlsplit(target)
             if parsed.scheme or parsed.netloc or not parsed.path:
@@ -103,7 +98,7 @@ def check_skills(root):
     if not alias.is_symlink() or alias.resolve() != base.resolve():
         errors.append('.agents/skills must link to .claude/skills')
     discovered = {p.parent.name for p in base.glob('*/SKILL.md')}
-    if discovered != set(lock['skills']) | RECIPES:
+    if discovered != set(lock['skills']) | RECIPES | LOCAL_SKILLS:
         errors.append(f'Skill inventory differs: {sorted(discovered ^ (set(lock["skills"]) | RECIPES))}')
     for name in sorted(discovered):
         text = (base / name / 'SKILL.md').read_text()

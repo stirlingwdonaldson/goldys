@@ -18,7 +18,7 @@ async function isolate(page: Page) {
     else if (url.pathname === "/api/dashboards") body = [{ ...dashboard }];
     else if (url.pathname === "/api/dashboards/d1") body = dashboard;
     else if (url.pathname === "/api/data/raw") body = { items: [], total: 0, page: Number(url.searchParams.get("page") ?? 0), size: Number(url.searchParams.get("size") ?? 10) };
-    // Every API call is fulfilled locally: browser checks can never reach the production backend.
+
     await route.fulfill({ json: body });
   });
 }

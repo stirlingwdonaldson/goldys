@@ -14,12 +14,6 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * A persisted asynchronous forecast run: the target metric, the past-only covariates that feed the
- * model, and — once the TimesFM inference service has responded — the quantile series and model
- * metadata. The series is stored as JSONB on the row because compare-to-actuals always loads the
- * whole series.
- */
 @Entity
 @Table(name = "forecast_run")
 public class ForecastRun {
@@ -158,7 +152,6 @@ public class ForecastRun {
         List.of());
   }
 
-  /** Moves a queued run to the in-flight state once the inference call has been dispatched. */
   public void markRunning() {
     if (status != ForecastRunStatus.QUEUED) {
       throw new IllegalStateException("Only a queued forecast can start");
@@ -166,22 +159,15 @@ public class ForecastRun {
     this.status = ForecastRunStatus.RUNNING;
   }
 
-  /** Records a successful forecast: the quantile series plus the model and timing metadata. */
   public void markSucceeded(List<ForecastDay> series, String modelVersion, long elapsedMs) {
     markSucceeded(series, null, modelVersion, elapsedMs);
   }
 
-  /**
-   * Records a successful forecast: the quantile series, the model's diagnostic payload (nullable —
-   * absent when the XGBoost twin failed, which never loses the headline forecast), and the model
-   * and timing metadata.
-   */
   public void markSucceeded(
       List<ForecastDay> series, String diagnostics, String modelVersion, long elapsedMs) {
     markSucceeded(series, diagnostics, List.of(), modelVersion, elapsedMs);
   }
 
-  /** Keeps runtime qualifications independently of optional diagnostic results. */
   public void markSucceeded(
       List<ForecastDay> series,
       String diagnostics,
@@ -189,8 +175,6 @@ public class ForecastRun {
       String modelVersion,
       long elapsedMs) {
     requireNonterminal();
-    // Validate the complete outcome before any transition: malformed remote data must leave
-    // the run nonterminal so the orchestrator can record a failure.
     List<ForecastDay> checkedSeries = List.copyOf(series);
     List<String> checkedWarnings = warnings == null ? null : List.copyOf(warnings);
     String checkedVersion = Objects.requireNonNull(modelVersion, "modelVersion");
@@ -202,7 +186,6 @@ public class ForecastRun {
     this.status = ForecastRunStatus.SUCCEEDED;
   }
 
-  /** Records a failed forecast with an operator-facing message (never credentials or payloads). */
   public void markFailed(String message) {
     requireNonterminal();
     this.errorMessage = Objects.requireNonNull(message, "message");

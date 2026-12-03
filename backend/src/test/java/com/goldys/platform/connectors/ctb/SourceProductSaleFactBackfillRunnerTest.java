@@ -67,7 +67,7 @@ class SourceProductSaleFactBackfillRunnerTest {
     SourceProductSaleFactBackfillRunner.Result result = runner().replay();
 
     List<SourceProductSaleFactInput> inputs = recorded();
-    assertThat(inputs).hasSize(1); // the blank-stock-code row is rejected
+    assertThat(inputs).hasSize(1);
 
     SourceProductSaleFactInput in = inputs.get(0);
     assertThat(in.sourceRecordRef()).isEqualTo("STK-1@2026-09-14@G-1");
@@ -85,7 +85,7 @@ class SourceProductSaleFactBackfillRunnerTest {
 
     assertThat(result.processed()).isEqualTo(1);
     assertThat(result.accepted()).isEqualTo(1);
-    assertThat(result.rejected()).isEqualTo(1); // the blank-code row
+    assertThat(result.rejected()).isEqualTo(1);
     assertThat(result.ambiguous()).isZero();
     assertThat(result.skipped()).isZero();
   }

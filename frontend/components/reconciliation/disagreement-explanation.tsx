@@ -3,15 +3,10 @@ import { summarizeRule } from "@/lib/rule-logic";
 
 interface DisagreementExplanationProps {
   field: ReconciliationField;
-  /** The current standing rule for this entity/field, if one exists. */
+
   rule: ResolutionRule | null;
 }
 
-/**
- * The "why" behind one reconciliation disagreement, in venue language: which sources differ, why
- * the current result was chosen (or that none has been chosen yet), and which standing rule applies.
- * Rendered read-only — it never offers a write action.
- */
 export function DisagreementExplanation({ field, rule }: DisagreementExplanationProps) {
   const sources = field.sources.map((s) => `${s.source}: ${s.value ?? "no data"}`).join(", ");
   const chosen = field.overridden

@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/** Base executor for deleted-sales metrics, over the resolved deleted-sale projection. */
 @Component
 public class DeletedSaleMetricExecutor implements MetricExecutor {
   private final DeletedSaleMetricsQuery deletedSales;

@@ -54,7 +54,7 @@ it("renders the app for a signed-in user", async () => {
 });
 
 it("sends a signed-out visitor to login and never renders the app", async () => {
-  vi.stubEnv("NEXT_PUBLIC_DEMO_MODE", "true"); // even a demo build gates on a real 401
+  vi.stubEnv("NEXT_PUBLIC_DEMO_MODE", "true");
   server.use(http.get(me, () => HttpResponse.json({ code: "AUTH_REQUIRED", message: "fixture" }, { status: 401 })));
   renderGate();
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/login?next=%2Fsales-detail"));
@@ -129,10 +129,7 @@ it.each(["focus", "visibilitychange"])("rechecks the session on %s after a serve
   server.use(http.get(me, () => HttpResponse.json(owner)));
   renderGate();
   await screen.findByText("The app");
-  // DOM visibility can precede the provider's passive effect. Dispatch exactly once
-  // after subscription, rather than losing the event or retrying it until it works.
-  // React Query also subscribes to visibility; only the session checker uses the
-  // same callback for both events, so an unrelated listener cannot satisfy this barrier.
+
   await waitFor(() => expect(windowListeners.mock.calls.some(([name, listener]) =>
     name === "focus" && documentListeners.mock.calls.some(([documentName, documentListener]) =>
       documentName === "visibilitychange" && listener === documentListener),

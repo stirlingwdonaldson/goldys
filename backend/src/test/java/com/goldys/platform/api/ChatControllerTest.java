@@ -59,8 +59,6 @@ class ChatControllerTest {
 
   @Test
   void returnsNotConfiguredWhenNoAssistantServiceIsPresent() throws Exception {
-    // No AssistantService bean exists in this @WebMvcTest slice, so the real
-    // ObjectProvider<AssistantService> is empty and the endpoint returns 503.
     when(currentUser.roleOf(any())).thenReturn(ownerRole());
 
     mvc.perform(

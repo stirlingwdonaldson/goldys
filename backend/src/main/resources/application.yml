@@ -2,48 +2,27 @@ spring:
   application:
     name: goldys-platform
   datasource:
-    # Defaults match a native local Postgres (and docker-compose.yml's
-    # credentials). Point these elsewhere - docker-compose publishes on 5433,
-    # see its comment - with SPRING_DATASOURCE_URL/USERNAME/PASSWORD.
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/goldys}
     username: ${SPRING_DATASOURCE_USERNAME:goldys}
     password: ${SPRING_DATASOURCE_PASSWORD:goldys_local_dev_only}
   jpa:
     hibernate:
-      # Schema is owned by the versioned migrations in db/migration, not by
-      # Hibernate. 'validate' makes any drift between the entities and the
-      # migrations fail fast at startup. Auto-DDL is the wrong tool here: the
-      # raw log is append-only and canonical rows are closed rather than
-      # overwritten, so every schema change has to be deliberate and reviewable.
-      # Local dev only, per this file's scope - the dev database is disposable.
       ddl-auto: validate
     show-sql: false
     open-in-view: false
     properties:
-      # Log any single SQL statement slower than this (ms) under org.hibernate.SQL_SLOW.
-      # Surfaces genuinely slow queries; combined with RequestTimingFilter's per-request
-      # duration it makes N+1 and slow reads visible in the logs. Tunable per environment.
       hibernate.session.events.log.LOG_QUERIES_SLOWER_THAN_MS: 200
   flyway:
     enabled: true
     locations: classpath:db/migration
   servlet:
     multipart:
-      # Manual CSV drop: allow up to 2 GB per upload. Note the ingestion
-      # pipeline reads the file into memory, so in practice the ceiling is the
-      # JVM heap — a reservations CSV is KB–MB, nowhere near this.
       max-file-size: 2GB
       max-request-size: 2GB
   ai:
     model:
-      # Default OFF so the app boots without a key. The OpenAI chat auto-config is
-      # enabled-by-default when the starter is present; `none` disables it. Set
-      # SPRING_AI_MODEL_CHAT=openai plus OPENAI_API_KEY to turn Conversational BI on.
       chat: ${SPRING_AI_MODEL_CHAT:none}
     openai:
-      # A non-empty sentinel (not an empty string) so the connection auto-config's
-      # key check passes and the app boots with the feature off. The ChatModel (and
-      # thus Conversational BI) stays disabled while spring.ai.model.chat=none.
       api-key: ${OPENAI_API_KEY:not-configured}
       base-url: ${OPENAI_BASE_URL:https://api.openai.com}
       chat:
@@ -54,14 +33,8 @@ spring:
 server:
   port: 8080
   tomcat:
-    # Tomcat's own form-post/swallow caps default to 2 MB and would reject a
-    # large multipart before Spring's resolver sees it; disable them so the
-    # multipart max-file-size above is the effective limit.
     max-swallow-size: -1
     max-http-form-post-size: -1
-
-# Operational metrics. Prometheus scrapes /actuator/prometheus; see
-# docs/operations/performance.md for the production hardening note (management port + auth).
 management:
   endpoints:
     web:
@@ -74,37 +47,23 @@ management:
 logging:
   level:
     com.goldys.platform: DEBUG
-
-# Error tracking / tracing / cron monitoring (self-hosted Sentry, VM ops-sentry).
-# An empty DSN disables the SDK entirely, so local dev and the test suite send nothing.
 sentry:
   dsn: ${SENTRY_DSN:}
   environment: ${SENTRY_ENVIRONMENT:local}
-  # Git SHA of the deployed build, passed in at deploy time; lets Sentry say "new in release X".
   release: ${SENTRY_RELEASE:}
-  # Low traffic, so trace everything by default; lower it if the Sentry VM's disk grows too fast.
   traces-sample-rate: ${SENTRY_TRACES_SAMPLE_RATE:1.0}
-  # Privacy: no IPs/cookies/user details, and never request bodies (CSV/PDF uploads, webhook
-  # payloads and staff/wage data must not leave the platform).
   send-default-pii: false
   max-request-body-size: none
   in-app-includes: com.goldys.platform
   logging:
-    # ERROR logs become events; INFO+ become breadcrumbs on whatever event follows.
     minimum-event-level: error
     minimum-breadcrumb-level: info
 
 app:
   venue:
-    # The single venue time zone. Business dates ("today", the CTB scheduled cron, reservation
-    # trading dates, dashboard template ranges) are evaluated here, so a pull just after midnight
-    # UTC still lands on the right trading day. Override with APP_VENUE_TIMEZONE.
     timezone: Australia/Melbourne
   conversational:
     system-prompt: prompts/ask-goldys-system.txt
-  # Per-domain freshness thresholds (bound by config.FreshnessProperties): how old a
-  # domain's last successful ingestion may be before its resolved figures are stale.
-  # Provisional values - tune per environment without a rebuild.
   freshness:
     thresholds:
       resolved_daily_sales: 2h
@@ -112,9 +71,6 @@ app:
       resolved_labour_day: 1d
       resolved_inventory_day: 7d
       accounting: 30d
-    # Source systems backing each domain, so freshness is derived from the domain's
-    # connectors rather than a single resolved source (an "agreed" resolution names no
-    # real connector). Source-system strings match the connector's sourceSystem().
     sources:
       resolved_daily_sales:
         - LIGHTSPEED
@@ -137,23 +93,14 @@ app:
         - LIGHTSPEED
       resolved_sale_item_day:
         - LIGHTSPEED
-  # Scheduled pull for the CTB connector (the only pull connector on a schedule).
-  # "Run now" stays available regardless. Cron is evaluated in the venue zone (app.venue.timezone).
   scheduling:
     ctb:
       enabled: true
       cron: "0 0 4 * * *"
-
-# Self-hosted TimesFM inference service (bound by forecasting.TimesFmProperties).
-# Disabled by default; set FORECASTING_TIMESFM_ENABLED=true to turn forecasting on.
 forecasting:
   timesfm:
     enabled: ${FORECASTING_TIMESFM_ENABLED:false}
     base-url: ${FORECASTING_TIMESFM_BASE_URL:http://localhost:8001}
-
-# Product categorisation (bound by classification.EmbeddingProperties and
-# classification.JevProperties). Both disabled by default; set
-# CLASSIFICATION_EMBEDDING_ENABLED / CLASSIFICATION_JEV_ENABLED to turn them on.
 classification:
   embedding:
     enabled: ${CLASSIFICATION_EMBEDDING_ENABLED:false}
@@ -164,13 +111,8 @@ classification:
     api-key: ${CLASSIFICATION_JEV_API_KEY:}
   naming:
     enabled: ${CLASSIFICATION_NAMING_ENABLED:false}
-
-# Cooking the Books SFTP drop — the Custom Invoice Export lands here and is polled by the
-# SFTP pull. Disabled by default; set ctb.sftp.enabled=true and provide host/user/password
-# (CTB_SFTP_HOST/USER/PASSWORD) to turn it on. Cron is the venue zone (app.venue.timezone).
 ctb:
   recipes:
-    # Owner assumption, 23 Oct 2026. False withholds sale margins until a comparable basis is established.
     costs-exclude-gst: ${CTB_RECIPE_COSTS_EXCLUDE_GST:true}
     enabled: ${CTB_RECIPES_ENABLED:false}
     delay-millis: ${CTB_RECIPES_DELAY_MILLIS:250}
@@ -187,16 +129,10 @@ ctb:
     user: ${CTB_SFTP_USER:}
     password: ${CTB_SFTP_PASSWORD:}
     remote-dir: ${CTB_SFTP_REMOTE_DIR:/}
-
-# OpenTable reservations are dated in the venue zone by default. Kept as its own property for
-# back-compat: an operator can override it with OPENTABLE_TIMEZONE without moving the whole venue.
 opentable:
   timezone: ${app.venue.timezone:Australia/Melbourne}
-
-# Tanda secrets are mounted separately; no token value is stored in configuration.
 tanda:
   token-file: ${TANDA_TOKEN_FILE:}
   sync-enabled: ${TANDA_SYNC_ENABLED:false}
   history-days: ${TANDA_HISTORY_DAYS:30}
-  # Capture bytes while disabling new canonical publication during guard rollout.
   publication-enabled: ${TANDA_PUBLICATION_ENABLED:true}

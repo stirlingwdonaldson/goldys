@@ -21,9 +21,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Executes a bounded plan using the same catalogue and calculations as dashboard metric queries.
- */
 @Component
 public class RunMetricAnalysisTool implements ReportingTool {
   private final MetricCatalog catalog;
@@ -97,7 +94,6 @@ public class RunMetricAnalysisTool implements ReportingTool {
     List<MetricQuery> plan = toMetricQueries(input);
     ChartOptions chart = ((RunMetricAnalysisInput) input).chart();
     if (chart != null) charts.validatePlan(plan, chart);
-    // Validate the entire plan first; a later unsupported query must not cause a partial read.
     for (MetricQuery query : plan) {
       catalog.validateQuery(query);
       if (chart == null && query.metric() == MetricId.PRODUCT_TOP_SELLERS) {
@@ -179,7 +175,6 @@ public class RunMetricAnalysisTool implements ReportingTool {
     row.put("value", point.value());
     String unit = catalog.definition(query.metric()).unit();
     row.put("unit", unit);
-    // Catalogue percentages are stored as ratios; format them here, never in model arithmetic.
     row.put(
         "displayValue",
         point.value() == null

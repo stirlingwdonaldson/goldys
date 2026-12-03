@@ -15,7 +15,6 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
-/** Replay the actual approved 3 November Jev responses; never call a paid model in CI. */
 class ReviewedProductSampleTest {
   @Test
   void real_sample_responses_validate_and_uncertainty_is_preserved() throws Exception {
@@ -75,7 +74,6 @@ class ReviewedProductSampleTest {
         assertThat(result.responseModel()).isEqualTo("jev-1.14.0");
         evaluated++;
       }
-      // Keep the original errors visible; this fixture is evidence, not an accuracy target.
       assertThat(evaluated).isEqualTo(21);
       assertThat(holds).isEqualTo(3);
       assertThat(agreed).isEqualTo(18);

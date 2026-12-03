@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Existing synthetic preview only; never creates or changes production resources.
+
 set -euo pipefail
 runtime=/tmp/goldys-pi-preview
 checkout=/tmp/goldys-pi-workspace-proposal
@@ -30,7 +30,7 @@ case "${1:-status}" in
       sleep 1
     done
     "$ready" || { echo 'Preview backend did not become healthy; inspect its journal.' >&2; exit 1; }
-    # Health can become UP before startup runners finish rebuilding projections.
+
     preview_invocation=$(systemctl --user show goldys-pi-preview-backend --property=InvocationID --value)
     projected=false
     for attempt in {1..120}; do

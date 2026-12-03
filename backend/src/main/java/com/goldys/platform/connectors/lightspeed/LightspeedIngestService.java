@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/** Retains the webhook before validating and publishing source-reported sale-date daily totals. */
 @Service
 public class LightspeedIngestService {
   private final IngestionService ingestion;
@@ -41,7 +40,6 @@ public class LightspeedIngestService {
     parseAndRecord(body, rawId);
   }
 
-  /** Legacy reconciliation reports fail validation; this is not a historical correction route. */
   public void backfill(List<RawLedgerQuery.RawPayload> payloads) {
     for (RawLedgerQuery.RawPayload payload : payloads) {
       parseAndRecord(payload.bytes(), payload.id());
@@ -62,7 +60,6 @@ public class LightspeedIngestService {
     ingestion.recordProcessingStage(rawId, IngestionStageKind.PARSED, outcome);
     try {
       for (LightspeedInsightsSale sale : sales) {
-        // Net, tax and gross already include adjustments; never add adjustment measures again.
         canonical.record(
             new DailySalesInput(
                 "LIGHTSPEED",

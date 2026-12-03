@@ -160,7 +160,6 @@ class CtbConnectorTest {
 
   private static String identifiedEvidencePage() throws Exception {
     var json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(evidencePage(1));
-    // Test-only variant where the modifier has a product identity.
     ((com.fasterxml.jackson.databind.node.ObjectNode) json.path("data").get(6))
         .put("stockCode", "TEST-KNOWN-IDENTITY");
     return json.toString();
@@ -207,7 +206,6 @@ class CtbConnectorTest {
 
     connector.fetch(null, payload -> UUID.randomUUID());
 
-    // The old behaviour searched a single day (one call); the backfill iterates the 90-day window.
     verify(client, atLeast(2)).searchSaleItems(anyString(), anyString(), anyInt(), anyInt());
   }
 
@@ -259,9 +257,6 @@ class CtbConnectorTest {
 
   @Test
   void aFailingDatasetDoesNotAbortTheRest() {
-    // The production failure: recipes returns a non-JSON (HTML) body. Before isolation this aborted
-    // the whole fetch, so stocks/suppliers/stocktakes/wastage/orders/statements/reference never
-    // ran.
     CtbClient client = emptyClient();
     when(client.getAllRecipes())
         .thenThrow(
@@ -282,7 +277,6 @@ class CtbConnectorTest {
         .extracting(e -> ((ConnectorFetchException) e).failureType())
         .isEqualTo("CONNECTOR_SCHEMA_MISMATCH");
 
-    // Datasets after the failing recipes pull are still attempted and written.
     assertThat(identities)
         .contains(
             "ctb-stocks",
@@ -313,8 +307,6 @@ class CtbConnectorTest {
 
   @Test
   void pageCapTruncationIsReportedRatherThanSilent() {
-    // totalCount far beyond MAX_PAGES * PAGE_SIZE, so the paging loop hits the cap with more to
-    // pull.
     CtbClient client = emptyClient();
     when(client.searchInvoices(anyInt(), anyInt()))
         .thenReturn(new CtbClient.CtbPage("{\"data\":[]}", 60000));
@@ -436,7 +428,6 @@ class CtbConnectorTest {
               return id;
             });
 
-    // Every header id in the sample (151, 150, 149) gets its lines fetched, newest first.
     verify(client).getWastageRecordDetail(151, 0, 200);
     verify(client).getWastageRecordDetail(150, 0, 200);
     verify(client).getWastageRecordDetail(149, 0, 200);
@@ -448,7 +439,6 @@ class CtbConnectorTest {
     @SuppressWarnings("unchecked")
     ArgumentCaptor<List<WastageInput>> captor = ArgumentCaptor.forClass((Class) List.class);
     verify(ingest, times(3)).recordAll(captor.capture());
-    // Canonical facts carry the id of the raw detail page they were parsed from.
     List<UUID> detailRawIds = new ArrayList<>();
     for (int i = 0; i < written.size(); i++) {
       if (written.get(i).fetcherIdentity().equals("ctb-wastage-detail")) {
@@ -611,7 +601,6 @@ class CtbConnectorTest {
         .extracting(e -> ((ConnectorFetchException) e).failureType())
         .isEqualTo("CONNECTOR_SCHEMA_MISMATCH");
 
-    // The bad payload is still kept raw (evidence), and the good record is still canonicalized.
     assertThat(refs).contains("wastage:2", "wastage:1");
     verify(ingest, times(1)).recordAll(any());
   }

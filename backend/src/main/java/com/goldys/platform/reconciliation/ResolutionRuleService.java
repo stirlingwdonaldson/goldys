@@ -13,7 +13,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Creates, edits, and deletes standing resolution rules, permission-gated and append-only. */
 @Service
 public class ResolutionRuleService {
   private static final ResourceKey RESOURCE = new ResourceKey("reconciliation.sales");
@@ -100,7 +99,6 @@ public class ResolutionRuleService {
     return repository.findCurrent(entityType, fieldKey);
   }
 
-  /** The current non-superseded rule for an entity/field pair, for provenance drill-down. */
   public Optional<ResolutionRuleView> currentView(String entityType, String fieldKey) {
     return repository.findCurrent(entityType, fieldKey).map(this::toView);
   }
@@ -141,7 +139,6 @@ public class ResolutionRuleService {
         r.actorEmail());
   }
 
-  /** A rule authored through the API. */
   public record RuleInput(
       String entityType,
       String fieldKey,

@@ -1,4 +1,3 @@
-"""Real temporary files with fake Docker/systemd/bridge; no host service mutations."""
 import hashlib
 from pathlib import Path
 import subprocess

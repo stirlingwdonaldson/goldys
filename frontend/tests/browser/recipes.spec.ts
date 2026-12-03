@@ -128,7 +128,7 @@ async function isolate(page: Page, demo = false) {
           } satisfies RecipeDetails)
         : null;
     }
-    // No browser request reaches a real backend.
+
     await route.fulfill({ json });
   });
 }
@@ -157,7 +157,7 @@ async function noWrap(page: Page) {
       }),
     ),
   ).toBe(true);
-  // Text node rectangles detect actual soft wrapping, not just a CSS class.
+
   expect(
     await cells.evaluateAll((elements) =>
       elements.every((cell) => {

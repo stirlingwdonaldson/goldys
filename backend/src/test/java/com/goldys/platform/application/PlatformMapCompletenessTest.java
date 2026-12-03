@@ -16,11 +16,6 @@ import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
 
-/**
- * Every resolved domain a catalogue metric reads must say which source systems feed it, or the
- * platform map draws it with no upstream (and freshness can't blame a connector for it). Binds the
- * real {@code application.yml} without starting Spring, so it runs without a database.
- */
 class PlatformMapCompletenessTest {
 
   @Test

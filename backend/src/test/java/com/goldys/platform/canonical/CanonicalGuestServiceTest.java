@@ -18,7 +18,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-/** Unit coverage of the minimal-guest populate service. */
 class CanonicalGuestServiceTest {
 
   private static final UUID RAW = UUID.fromString("00000000-0000-0000-0000-000000000001");

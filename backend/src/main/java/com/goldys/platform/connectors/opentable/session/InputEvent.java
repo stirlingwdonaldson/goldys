@@ -3,13 +3,6 @@ package com.goldys.platform.connectors.opentable.session;
 import java.util.Objects;
 import java.util.Set;
 
-/**
- * A live-view input event, validated at construction so nothing unbounded reaches the browser.
- * Coordinates are in the page's CSS viewport. Printable characters (and pastes) arrive as {@link
- * Text}; {@link Key} is limited to the editing and navigation keys a login form needs.
- *
- * <p>These carry what the owner types, including their OpenTable password: never log them.
- */
 public sealed interface InputEvent {
   int MAX_COORDINATE = 4096;
   int MAX_TEXT_LENGTH = 256;
@@ -32,7 +25,6 @@ public sealed interface InputEvent {
     UP
   }
 
-  /** Keys allowed through {@link Key}; everything printable goes through {@link Text}. */
   Set<String> ALLOWED_KEYS =
       Set.of(
           "Enter",
@@ -71,7 +63,6 @@ public sealed interface InputEvent {
     }
   }
 
-  /** {@code modifiers} is the CDP bitmask: Alt=1, Ctrl=2, Meta=4, Shift=8. */
   record Key(KeyAction action, String key, int modifiers) implements InputEvent {
     public Key {
       Objects.requireNonNull(action, "action");
@@ -91,7 +82,7 @@ public sealed interface InputEvent {
 
     @Override
     public String toString() {
-      return "Text[<redacted>]"; // Guards against accidental logging of typed passwords.
+      return "Text[<redacted>]";
     }
   }
 

@@ -84,7 +84,6 @@ class ConversationServiceTest {
     assertThatThrownBy(() -> service.authorizeOutput(USER, thread.id()))
         .isInstanceOf(AccessDeniedException.class);
     verifyNoInteractions(messages, model);
-    // Existing owned deletion remains available without relabelling or reading unknown content.
     service.delete(USER, thread.id());
     verify(threads).deleteById(thread.id());
   }
@@ -220,7 +219,6 @@ class ConversationServiceTest {
     List<Message> context =
         service.contextFor(USER, thread.id(), "Why were sales down?").messages();
 
-    // summary + the 6 most recent messages (5 prior + the appended user message).
     assertThat(context).hasSize(7);
     assertThat(context.get(0)).isInstanceOf(SystemMessage.class);
     assertThat(context.get(0).getText()).isEqualTo("Compacted summary");
@@ -259,7 +257,6 @@ class ConversationServiceTest {
     ConversationThread thread = currentThread(USER, "Long review", null, Instant.now());
     when(threads.findByIdAndUserAccountId(thread.id(), USER)).thenReturn(Optional.of(thread));
 
-    // 5 huge prior messages (over the token threshold, under KEEP_RECENT by count).
     String huge = "a".repeat(4000);
     List<ConversationMessage> prior = new ArrayList<>();
     for (int i = 0; i < 5; i++) {
@@ -274,10 +271,7 @@ class ConversationServiceTest {
     List<Message> context =
         service.contextFor(USER, thread.id(), "Why were sales down?").messages();
 
-    // 6 total messages (5 prior + 1 appended) is within KEEP_RECENT by count but over the token
-    // threshold. Compaction keeps the most recent KEEP_RECENT turns (capped at size - 1 = 5),
-    // folding the oldest message into the summary.
-    assertThat(context).hasSize(6); // 1 summary + 5 recent turns
+    assertThat(context).hasSize(6);
     assertThat(context.get(0)).isInstanceOf(SystemMessage.class);
     assertThat(context.get(0).getText()).isEqualTo("Compacted summary");
     assertThat(context.get(context.size() - 1)).isInstanceOf(UserMessage.class);
@@ -307,8 +301,6 @@ class ConversationServiceTest {
     List<Message> context =
         service.contextFor(USER, thread.id(), "Why were sales down?").messages();
 
-    // No usable summary was produced, so no turn is dropped: full history (8 prior + 1 new) is
-    // returned and the stored summary stays untouched.
     assertThat(context).hasSize(9);
     assertThat(context).noneMatch(m -> m instanceof SystemMessage);
     assertThat(context.get(context.size() - 1)).isInstanceOf(UserMessage.class);
@@ -335,7 +327,6 @@ class ConversationServiceTest {
     List<Message> context =
         service.contextFor(USER, thread.id(), "Why were sales down?").messages();
 
-    // Without a model no summary can be produced, so the older turns are still sent in full.
     assertThat(context).hasSize(9);
     assertThat(context).noneMatch(m -> m instanceof SystemMessage);
     assertThat(context.get(context.size() - 1)).isInstanceOf(UserMessage.class);

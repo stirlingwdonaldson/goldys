@@ -42,7 +42,6 @@ class ProductSalesIntegrationTest {
 
   @Test
   void perDayScopingAndOverrideResolution() {
-    // 14 Sep: garlic aioli conflicts; 15 Sep: agrees (separate day — must not be conflated).
     productSales.record(input("LIGHTSPEED", SEP_14, "garlic aioli", "150", "380.88"));
     productSales.record(input("CTB", SEP_14, "garlic aioli", "127", "322.46"));
     productSales.record(input("LIGHTSPEED", SEP_15, "garlic aioli", "150", "380.88"));

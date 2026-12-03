@@ -31,7 +31,6 @@ const QUALIFICATIONS: Record<string, string> = {
   EX_GST_COST_ASSUMED: "Based on final sale revenue after adjustments, excluding GST and tips.",
 };
 
-/** Cost permission/failure is independent of the ordinary sale receipt. */
 export function SaleCostingPanel({ saleNumber, api, from = "2020-11-23", to = new Date().toISOString().slice(0, 10) }: { saleNumber: string; api: Api; from?: string; to?: string }) {
   const result = useQuery({
     queryKey: ["sale-costing", saleNumber, from, to],

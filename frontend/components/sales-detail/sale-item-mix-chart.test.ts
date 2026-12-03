@@ -24,7 +24,6 @@ describe("buildSaleItemMixWidget", () => {
       { x: "2026-10-05", y: 12.0 },
     ]);
 
-    // A numeric string amount is coerced to a number point.
     const food = widget.series.find((s) => s.label === "Food");
     expect(food?.points).toEqual([{ x: "2026-10-04", y: 54.5 }]);
   });

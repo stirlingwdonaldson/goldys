@@ -2,7 +2,6 @@ package com.goldys.platform.canonical;
 
 import org.springframework.stereotype.Service;
 
-/** Public write facade for canonical labour facts, so connectors can record parsed facts. */
 @Service
 public class CanonicalLabourIngest {
   private final CanonicalLabourEntryService service;
@@ -19,7 +18,6 @@ public class CanonicalLabourIngest {
     service.synchronize(source, from, to, inputs);
   }
 
-  /** Only the Tanda retained-page verifier prepares READY receipts. Null means published/retry. */
   public String publishTanda(java.util.UUID capture, java.util.List<LabourInput> inputs) {
     return service.publishTanda(capture, inputs);
   }

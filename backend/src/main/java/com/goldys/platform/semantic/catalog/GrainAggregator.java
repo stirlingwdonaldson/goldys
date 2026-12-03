@@ -10,12 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Buckets per-day values into DAY/WEEK/MONTH grains. A null or absent day is flagged missing, never
- * zeroed; a bucket with no resolved value is a null point carrying a {@link MissingDataStatus}
- * ({@code NOT_RECEIVED} when no source row exists for the day, {@code UNRESOLVED} when a source row
- * exists but its value is unresolved).
- */
 final class GrainAggregator {
   private GrainAggregator() {}
 
@@ -32,13 +26,11 @@ final class GrainAggregator {
       LocalDate key = grain == TimeGrain.TOTAL ? from : bucketStart(d, grain);
       Sum s = buckets.computeIfAbsent(key, k -> new Sum());
       if (!byDay.containsKey(d)) {
-        // No source row for this day at all.
         absent.add(d);
         missingDays.add(d);
       } else {
         BigDecimal v = byDay.get(d);
         if (v == null) {
-          // A source row existed but its value is unresolved.
           s.unresolved = true;
           unresolved.add(d);
           missingDays.add(d);

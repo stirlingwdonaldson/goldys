@@ -9,12 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a source's labour fact (a shift/timesheet entry). Fact fields are immutable; a
- * correction closes this row and inserts a successor sharing the same logical identity (the source
- * record ref). Tanda source and team update timestamps are observations, not inferred capture
- * times.
- */
 @Entity
 @Table(name = "canonical_labour_entry")
 class CanonicalLabourEntry extends BitemporalEntity {

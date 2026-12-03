@@ -34,7 +34,6 @@ class BoundedRoundsTest {
 
   @Test
   void capsToolCallRounds() {
-    // A model that requests a tool call on every turn, indefinitely.
     ChatModel model = mock(ChatModel.class);
     AssistantMessage.ToolCall toolCall =
         new AssistantMessage.ToolCall(
@@ -74,7 +73,6 @@ class BoundedRoundsTest {
             .collectList()
             .block(Duration.ofSeconds(30));
 
-    // The loop must terminate (no unbounded recursion) and the recorded trace must be capped.
     assertThat(events).isNotNull().isNotEmpty();
     ConversationEvent.Answer answer = (ConversationEvent.Answer) events.get(events.size() - 1);
     assertThat(answer.payload().trace()).hasSize(BoundedToolCallingManager.MAX_TOOL_CALLS);

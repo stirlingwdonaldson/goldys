@@ -1,22 +1,3 @@
-"""Model training.
-
-Two models are fitted:
-
-  1. ``net_revenue`` — total takings for the day (log1p target)
-  2. ``food_share``  — the food fraction of net, which splits net into food/bev
-
-Both are evaluated against a seasonal-naive baseline (same weekday, mean of
-the last four occurrences). If XGBoost cannot beat that baseline it is not
-earning its keep, and the pipeline says so rather than quietly shipping it.
-
-This is a port of the reference pipeline's ``pipeline/model.py``, adapted to
-Goldy's forecast-service:
-
-  * ``Config`` comes from :mod:`external` (env-backed, not ``config.yaml``).
-  * ``booked_covers`` replaces the reference's ``bookings``/OpenTable columns.
-  * Labour is deferred, so there is no labour model or labour metric.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -99,8 +80,7 @@ def _make_regressor(config: Config, *, n_rows: int):
     params = dict(config.get("model.xgboost", {}) or {})
     params.pop("early_stopping_rounds", None)
 
-    # Shallow trees and heavier regularisation when data is thin, otherwise
-    # XGBoost memorises the handful of rows it has.
+
     if n_rows < 200:
         params["max_depth"] = min(int(params.get("max_depth", 4)), 3)
         params["n_estimators"] = min(int(params.get("n_estimators", 400)), 200)
@@ -153,12 +133,8 @@ def _predict_target(model, frame: pd.DataFrame, columns: list[str], *, log_targe
 def evaluate_window(
     history: pd.DataFrame, future: pd.DataFrame, config: Config
 ) -> pd.DataFrame:
-    """Evaluate a fixed forecast origin without reading future actuals as features.
 
-    We have no historical booking snapshots or archived weather forecasts. Future
-    bookings therefore use the training weekday average; observed future weather is
-    withheld. This is a conservative diagnostic, not a reconstruction of TimesFM.
-    """
+
     history = add_lag_features(history, config)
     columns = feature_columns(history, config)
     if not columns or future.empty:
@@ -203,8 +179,8 @@ def evaluate_window(
         working.loc[mask, "bev_revenue"] = net * (1 - share)
         truth = actual[TARGET_NET]
         error = net - truth
-        # Product amounts are gross; split actual net using the same share as live
-        # predictions, so food/beverage accuracy compares like with like.
+
+
         rows.append({
             "date": actual["date"],
             "day": actual["date"].day_name(),
@@ -227,7 +203,7 @@ def _expanding_cv(
     frame: pd.DataFrame,
     config: Config,
 ) -> tuple[Metrics | None, Metrics | None]:
-    """Expanding-window CV: always train on the past, test on the future."""
+
     folds = int(config.get("model.cv_folds", 4))
     horizon = int(config.get("model.cv_horizon_days", 7))
     last_actual = frame.loc[frame[TARGET_NET].notna(), "date"].max()
@@ -288,11 +264,10 @@ def train(frame: pd.DataFrame, config: Config) -> TrainedModels:
     if not columns:
         raise ValueError("No usable feature columns — check external data sources")
 
-    # The share model must not see net-revenue lags; it predicts a ratio.
+
     share_columns = [c for c in columns if "net_revenue" not in c]
 
-    # Chronological holdout. `test_fraction` (0.25) scales the split with the
-    # history instead of staying pinned at one week.
+
     test_fraction = config.get("model.test_fraction", 0.25)
     if test_fraction:
         test_days = max(1, int(round(n_rows * float(test_fraction))))
@@ -333,7 +308,7 @@ def train(frame: pd.DataFrame, config: Config) -> TrainedModels:
     else:
         warnings.append("Not enough data for cross-validation; only a holdout was run")
 
-    # Refit on everything so the shipped model uses all available history.
+
     net_model, _ = _fit_target(labelled, columns, TARGET_NET, config, log_target=True)
     share_model, _ = _fit_target(
         labelled, share_columns, TARGET_SHARE, config, log_target=False

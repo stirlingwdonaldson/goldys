@@ -30,11 +30,6 @@ const nodeTypes: NodeTypes = {
   columnHeading: ColumnHeading,
 };
 
-/**
- * Decides what a node click does: a node with a `drill` id and an `onDrill` handler drills in;
- * otherwise a node with an `href` navigates. Extracted so the precedence is unit-testable without
- * rendering ReactFlow.
- */
 export function resolveNodeClick(
   data: StepNodeData,
   onDrill: ((id: string) => void) | undefined,
@@ -49,42 +44,31 @@ export function resolveNodeClick(
   }
 }
 
-/**
- * Nodes and edges already positioned by one of the `layout.ts` tree layouts
- * (`layoutColumns`, `layoutTree`). Their absolute coordinates are used as-is,
- * so `fitView` frames the picture.
- */
 export interface LaidOutGraph {
   nodes: FlowNode[];
   edges: FlowEdge[];
 }
 
-/** Renders nothing; the canvas still draws the dotted background and controls. */
 const EMPTY_GRAPH: ColumnGraph = { columns: [], edges: [] };
 
 interface FlowCanvasProps {
-  /** Logical column graph, laid out with `layoutColumns`. Omit when `laidOut` is given. */
+
   graph?: ColumnGraph;
-  /** Accessible name for the canvas region; the graph itself is decorative to screen readers. */
+
   ariaLabel: string;
   height?: number;
-  /** Large folder trees need a wider zoom range than small workflow diagrams. */
+
   minZoom?: number;
-  /** When set, clicking a node with `data.drill` calls this instead of navigating. */
+
   onDrill?: (id: string) => void;
-  /** Pre-positioned nodes/edges; takes precedence over `graph`. */
+
   laidOut?: LaidOutGraph;
-  /** Horizontal space between stages; tighter for wide graphs so they stay readable when fitted. */
+
   columnGap?: number;
-  /** Left-to-right (default) or top-to-bottom. */
+
   direction?: FlowDirection;
 }
 
-/**
- * A read-only, n8n-style node canvas: dotted grid, left-to-right stages, draggable nodes,
- * zoom via the corner controls. Scroll-wheel zoom is off so the page still scrolls normally
- * when the pointer passes over the canvas. Clicking a node with an `href` navigates there.
- */
 export function FlowCanvas(props: FlowCanvasProps) {
   return (
     <ReactFlowProvider>
@@ -122,7 +106,6 @@ function FlowCanvasInner({
     useNodesState<FlowNode>(accessibleNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(laid.edges);
 
-  // Re-seed when the data behind the graph changes (e.g. after a reload); drag positions reset.
   useEffect(() => {
     setNodes(accessibleNodes);
     setEdges(laid.edges);
@@ -135,7 +118,7 @@ function FlowCanvasInner({
       className="overflow-hidden rounded-lg border bg-muted/30"
       style={{ height }}
       onKeyDownCapture={(event) => {
-        // React Flow selects on Enter; linked nodes and folder toggles should activate.
+
         if (event.key !== "Enter" && event.key !== " ") return;
         const element = (event.target as HTMLElement).closest(
           ".react-flow__node",

@@ -14,9 +14,9 @@ import { formatCurrency, formatHours, formatNumber } from "@/lib/format";
 
 interface StaffPageViewProps {
   periodControl?: ReactNode;
-  /** Current user's seniority; gates the Owner-only labour-cost surface. */
+
   seniority?: string;
-  /** The selected-period labour summary request. Omitted → the "awaiting data" placeholders. */
+
   labour?: {
     data: LabourSummary | null;
     loading: boolean;
@@ -25,7 +25,6 @@ interface StaffPageViewProps {
   };
 }
 
-/** True when nothing resolved for the period — every figure is null, which is not the same as zero. */
 function isEmpty(s: LabourSummary): boolean {
   return [
     s.scheduledHours,
@@ -39,12 +38,6 @@ function isEmpty(s: LabourSummary): boolean {
   ].every((v) => v == null);
 }
 
-/**
- * The Staff & labour page. Roster and hours are visible to every signed-in role;
- * the wage/labour-cost surface is Owner-only per the permission model. Fails
- * closed: an absent seniority locks the labour-cost surface even if the backend
- * returned cost figures.
- */
 export function StaffPageView({ seniority, labour, periodControl }: StaffPageViewProps) {
   const canSeeWageTotals = isOwner(seniority) || seniority?.trim().toUpperCase() === "MANAGER";
   const header = <PageHeader title="Staff & labour" description="Review coverage, compare teams, and understand wage costs." actions={periodControl} />;
@@ -98,7 +91,6 @@ export function StaffPageView({ seniority, labour, periodControl }: StaffPageVie
           <p className="text-sm text-muted-foreground">No roster or worked hours recorded for this period.</p>
         </Section>
       )}
-
 
       {!canSeeWageTotals ? (
         <OwnerOnlyTile label="Labour cost" />

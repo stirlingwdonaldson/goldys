@@ -5,7 +5,6 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/** Seeds real {@code user_account} rows for integration tests, bypassing the removed sign-up. */
 public class TestAccounts {
   private final JdbcTemplate jdbc;
   private final PasswordEncoder encoder;

@@ -27,28 +27,22 @@ interface NetworkExplorerProps {
   graph: NetworkGraph;
   graphKey: string;
   ariaLabel: string;
-  /** The kinds this graph uses, in filter order. */
+
   kinds: { kind: NetworkKind; label: string }[];
-  /** Kinds hidden until the viewer turns them on. */
+
   hiddenByDefault?: NetworkKind[];
-  /** Ways to colour the graph; the first is the default. Unmatched nodes stay grey. */
+
   groupSets: NetworkGroupSet[];
   initialFocusId?: string;
-  /** Start in local-graph mode (e.g. the provenance sheet's "Related" tab). */
+
   initialLocal?: boolean;
-  /** Extra content for the focus card, e.g. an impact summary or "pairs best with". */
+
   focusPanelExtra?: (node: NetworkNode, graph: NetworkGraph) => ReactNode;
   height?: number;
-  /** Start with the settings card open (on a full page) or collapsed (in a sheet). */
+
   defaultSettingsOpen?: boolean;
 }
 
-/**
- * An Obsidian-style graph view: the canvas is the whole surface, settings float in a collapsible
- * card (filters, colour groups, display, forces) and the focused node's details float bottom-left.
- * The canvas is hidden from screen readers, so the same nodes are always in the DOM as a list,
- * which is also the only view on a phone.
- */
 export function NetworkExplorer({
   graph,
   graphKey,
@@ -76,7 +70,6 @@ export function NetworkExplorer({
   const [settings, setSettings] = useState<GraphSettings>(DEFAULT_SETTINGS);
   const [animateTick, setAnimateTick] = useState(0);
 
-  // Saved settings load after mount so the server render and first client render agree.
   useEffect(() => setSettings(readSettings(graphKey)), [graphKey]);
   const updateSettings = (next: GraphSettings) => {
     setSettings(next);

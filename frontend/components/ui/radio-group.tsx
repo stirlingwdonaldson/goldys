@@ -41,10 +41,6 @@ const RadioGroupItem = React.forwardRef<
 })
 RadioGroupItem.displayName = RadioGroupPrimitive.Item.displayName
 
-/**
- * Goldy's: a selectable card wrapping a radio, for choices that need more than a
- * one-line label (e.g. choosing which source's value is authoritative).
- */
 const RadioCard = React.forwardRef<
   HTMLLabelElement,
   React.LabelHTMLAttributes<HTMLLabelElement> & { selected?: boolean; disabled?: boolean }

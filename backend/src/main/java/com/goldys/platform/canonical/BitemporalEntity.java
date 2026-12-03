@@ -7,14 +7,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Shared persistence shape for every bitemporal canonical entity.
- *
- * <p>Two independent time axes: valid time ({@code validFrom}/{@code validTo}, when the fact was
- * true) and system time ({@code recordedAt}/{@code supersededAt}, when we recorded or replaced it).
- * Fact and provenance fields are immutable; the only thing that ever changes on a row is {@code
- * supersededAt}, and only by closing it in favour of a successor.
- */
 @MappedSuperclass
 public abstract class BitemporalEntity {
   @Id
@@ -74,10 +66,6 @@ public abstract class BitemporalEntity {
     this.recordedAt = Objects.requireNonNull(recordedAt, "recordedAt");
   }
 
-  /**
-   * Closes this version as of {@code at}, in favour of a successor. The timestamp cannot precede
-   * the moment this version was recorded, and a version can only be closed once.
-   */
   void supersede(Instant at) {
     Objects.requireNonNull(at, "at");
     if (at.isBefore(recordedAt)) {

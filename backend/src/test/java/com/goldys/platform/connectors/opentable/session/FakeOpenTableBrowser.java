@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** Scriptable {@link OpenTableBrowser} for connector and session tests. No real browser. */
 public class FakeOpenTableBrowser implements OpenTableBrowser {
   public boolean authenticated;
   public boolean unavailable;
@@ -18,16 +17,13 @@ public class FakeOpenTableBrowser implements OpenTableBrowser {
   public int parks;
   public Consumer<ScreencastFrame> screencast;
 
-  /** How many upcoming {@link #startScreencast} calls to fail (a start mid-navigation). */
   public int failScreencasts;
 
   public final List<InputEvent> dispatched = new ArrayList<>();
   public final List<String> requests = new ArrayList<>();
 
-  /** Queued responses consumed in order before {@link #router} is consulted. */
   public final Deque<BrowserResponse> queued = new ArrayDeque<>();
 
-  /** Answers requests by path once {@link #queued} is empty. */
   public Function<String, BrowserResponse> router = path -> json(200, "{}");
 
   public static BrowserResponse json(int status, String body) {
@@ -52,7 +48,6 @@ public class FakeOpenTableBrowser implements OpenTableBrowser {
     guard();
     if (failScreencasts > 0) {
       failScreencasts--;
-      // What the sidecar returns when Page.startScreencast races the login navigation.
       throw new CdpException("Not attached to an active page");
     }
     screencast = onFrame;

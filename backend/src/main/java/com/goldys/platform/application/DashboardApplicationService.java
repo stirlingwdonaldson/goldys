@@ -28,10 +28,6 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 
-/**
- * Composes the dashboard read model from the semantic layer and operational metrics. The single
- * place a dashboard metric is computed, so REST, exports, and future consumers converge here.
- */
 @Service
 public class DashboardApplicationService {
   private static final ResourceKey RESOURCE = new ResourceKey("reconciliation.sales");
@@ -91,10 +87,6 @@ public class DashboardApplicationService {
     return salesTrendInternal(from, to);
   }
 
-  /**
-   * The dashboard's whole initial render in one authorization + one round trip, instead of five
-   * separate requests. Drill-down endpoints stay separate.
-   */
   public Bootstrap bootstrap(UserRole role) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     return new Bootstrap(
@@ -128,10 +120,6 @@ public class DashboardApplicationService {
   }
 
   private TopSellersResult topSellersInternal(LocalDate from, LocalDate to, Integer limit) {
-    // Read the resolved product metric directly rather than through the PRODUCT_TOP_SELLERS
-    // catalogue metric: the catalogue path has no per-call limit (its executor hardcodes 5), while
-    // this screen read needs a caller-controlled window and limit. Both retain the shared
-    // qualified ranking, including coverage computed before the limit.
     TimeRange range = defaultRange(from, to, TOP_SELLERS_WINDOW_DAYS);
     int n = limit != null ? limit : TOP_SELLERS_LIMIT;
     ProductRanking ranking = productMetrics.qualifiedTopSellers(range.from(), range.to(), n);
@@ -158,7 +146,6 @@ public class DashboardApplicationService {
         result.provenance());
   }
 
-  /** Default to completed venue dates; explicit ranges still expose today's missing inputs. */
   private TimeRange defaultRange(LocalDate from, LocalDate to, int trailingDays) {
     LocalDate end =
         to != null ? to : from == null ? venueClock.today().minusDays(1) : venueClock.today();
@@ -174,7 +161,6 @@ public class DashboardApplicationService {
         .orElseGet(() -> new LatestSales(null, null, null));
   }
 
-  /** Today's resolved reservation figures, or nulls when there is no data yet. */
   private CoversToday coversToday(UserRole role) {
     return reservationReporting
         .summary(role, venueClock.today())
@@ -182,7 +168,6 @@ public class DashboardApplicationService {
         .orElseGet(() -> new CoversToday(null, null, null));
   }
 
-  /** Recorded purchases over the trailing completed-day window, not consumed cost. */
   private FoodCost foodCost(UserRole role) {
     TimeRange range = defaultRange(null, null, TOP_SELLERS_WINDOW_DAYS);
     InventoryReportingService.InventorySummary s =

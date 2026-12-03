@@ -11,12 +11,6 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/**
- * Pins that {@link ConversationMessage} serializes its fields by name. Jackson does not auto-detect
- * record-style ({@code foo()}) accessors on a plain {@code @Entity}, so without
- * {@code @JsonProperty} each message in a {@link ThreadView} would serialize as an empty {@code {}}
- * object.
- */
 class ConversationMessageSerializationTest {
 
   private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());

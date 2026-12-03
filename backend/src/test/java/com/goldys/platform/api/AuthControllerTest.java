@@ -83,9 +83,6 @@ class AuthControllerTest {
 
   @Test
   void errorPathIsPermitAll() throws Exception {
-    // Spring Boot forwards error handling to /error as an error-dispatch that still passes the
-    // AuthorizationFilter; /error must be public or the 4xx becomes a 302 to /login. (The mock MVC
-    // slice renders a 500 for /error, but the point is that it is not redirected to /login.)
     mvc.perform(get("/error"))
         .andExpect(result -> assertThat(result.getResponse().getStatus()).isNotEqualTo(302));
   }

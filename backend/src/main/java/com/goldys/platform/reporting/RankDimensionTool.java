@@ -14,10 +14,6 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Ranks the groups of a dimension by a metric over a date range, delegating to {@link
- * RankingService} and rendering a ranked-list widget.
- */
 @Component
 public class RankDimensionTool implements ReportingTool {
   private final RankingService ranking;

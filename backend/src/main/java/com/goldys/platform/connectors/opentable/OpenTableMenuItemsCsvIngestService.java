@@ -5,14 +5,6 @@ import com.goldys.platform.ingestion.IngestionService;
 import java.nio.charset.StandardCharsets;
 import org.springframework.stereotype.Service;
 
-/**
- * Manual CSV-drop pipeline for the OpenTable menu export: persist the dropped CSV byte-faithfully,
- * then parse it to validate the shape.
- *
- * <p>Menu canonicalization is a later slice, so the parsed rows are parked — nothing is written to
- * the canonical layer yet. The operator exports GuestCenter's menu CSV and POSTs it to {@code
- * /api/ingest/opentable-menu-items}; there is no automated browser pull.
- */
 @Service
 public class OpenTableMenuItemsCsvIngestService {
   private final IngestionService ingestion;
@@ -34,7 +26,6 @@ public class OpenTableMenuItemsCsvIngestService {
         StandardCharsets.UTF_8.name(),
         "opentable-menu-items");
 
-    // Validate the shape (fails loudly on a schema change); the parsed rows are not canonicalized.
     parser.parse(csv);
   }
 }

@@ -3,10 +3,6 @@ package com.goldys.platform.canonical;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * Read-only query facade for canonical sale-item→recipe links, so modules outside this package
- * never touch the package-private entity or repository directly.
- */
 @Service
 public class CanonicalSaleRecipeLinkQuery {
   private final CanonicalSaleRecipeLinkRepository repository;
@@ -15,7 +11,6 @@ public class CanonicalSaleRecipeLinkQuery {
     this.repository = repository;
   }
 
-  /** All current links, mapped to views. */
   public List<SaleRecipeLinkView> currentLinks() {
     return repository.findAllCurrent().stream().map(this::toView).toList();
   }

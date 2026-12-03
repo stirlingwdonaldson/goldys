@@ -9,10 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a source's payment-tender fact. Fact fields are immutable; a correction closes
- * this row and inserts a successor sharing the same logical identity.
- */
 @Entity
 @Table(name = "canonical_payment")
 class CanonicalPayment extends BitemporalEntity {

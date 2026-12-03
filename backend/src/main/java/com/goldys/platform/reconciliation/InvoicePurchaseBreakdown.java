@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 
-/** Shares the line-only amount basis; header evidence never fills missing purchase lines. */
 final class InvoicePurchaseBreakdown {
   private InvoicePurchaseBreakdown() {}
 
@@ -43,8 +42,6 @@ final class InvoicePurchaseBreakdown {
       String applicability = wetApplicability(line);
       b.wetLineCount++;
       if ("APPLICABLE".equals(applicability)) b.applicable++;
-      // shortcut: first 50 source lines per supplier; use the invoice browser for remaining
-      // evidence.
       if (b.wetLines.size() < 50)
         b.wetLines.add(
             new SupplierCogs.WetLine(
@@ -108,9 +105,7 @@ final class InvoicePurchaseBreakdown {
     return result;
   }
 
-  /** No product-name or supplier-name inference. Unrecognized source categories remain unknown. */
   static String wetApplicability(EnrichedInvoiceLine line) {
-    // An observed charge is retained even if the source category is absent or contradictory.
     if (line.wetAmount() != null && line.wetAmount().signum() != 0) return "APPLICABLE";
     String category =
         line.category() == null ? "" : line.category().strip().toUpperCase(Locale.ROOT);

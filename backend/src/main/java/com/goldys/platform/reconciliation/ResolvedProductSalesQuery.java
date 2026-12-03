@@ -19,7 +19,6 @@ import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 
-/** {@link ProductMetricsQuery} backed by the resolved product-sales projection. */
 @Service
 public class ResolvedProductSalesQuery implements ProductMetricsQuery {
   private final ResolvedProductSalesRepository repository;
@@ -59,7 +58,6 @@ public class ResolvedProductSalesQuery implements ProductMetricsQuery {
     out.sort(
         Comparator.comparing(TopSeller::amount, Comparator.reverseOrder())
             .thenComparing(TopSeller::productName));
-    // Calendar presence is evidence only: neither missing products nor within-day gaps are known.
     List<LocalDate> dates = from.datesUntil(to.plusDays(1)).toList();
     MetricCoverage coverage =
         new MetricCoverage(

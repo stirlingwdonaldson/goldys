@@ -54,7 +54,6 @@ class OpenTableApiConnectorTest {
   private final CanonicalGuestIngest guestIngest = mock(CanonicalGuestIngest.class);
   private final List<FetchedPayload> stored = new ArrayList<>();
 
-  /** A minimal raw ledger: latest payload per (fetcherIdentity, sourceRecordRef). */
   private final Map<String, StoredPayloads.Stored> ledger = new HashMap<>();
 
   private OpenTableApiConnector connector;
@@ -145,8 +144,6 @@ class OpenTableApiConnectorTest {
     connector.fetch(null, this::sink);
 
     List<FetchedPayload> windows = storedAs("opentable-reservations");
-    // Today - 60 days = 2026-08-14 and today + 18 months = 2028-04-13, each snapped outward to its
-    // half-month so window refs stay stable from one day's sync to the next.
     assertThat(windows.getFirst().sourceRecordRef()).isEqualTo("2026-08-01..2026-08-15");
     assertThat(windows.getLast().sourceRecordRef()).isEqualTo("2028-04-01..2028-04-15");
     assertContiguous(windows);
@@ -155,7 +152,6 @@ class OpenTableApiConnectorTest {
       assertThat(ChronoUnit.DAYS.between(LocalDate.parse(range[0]), LocalDate.parse(range[1])))
           .isLessThanOrEqualTo(15);
     }
-    // One canonical record per row in each stored window.
     verify(canonical, times(windows.size())).record(any());
     assertThat(storedAs("opentable-menu-items")).hasSize(1);
     assertThat(storedAs("opentable-menus")).hasSize(1);
@@ -171,7 +167,6 @@ class OpenTableApiConnectorTest {
 
   @Test
   void fullWindowIsSplitAndNotStored() {
-    // Any window longer than 3 days comes back at the page limit; shorter ones fit.
     browser.router =
         path -> {
           Matcher m = WINDOW.matcher(path);
@@ -209,7 +204,6 @@ class OpenTableApiConnectorTest {
             ConnectorFetchException.class,
             e -> assertThat(e.failureType()).isEqualTo("CONNECTOR_SCHEMA_MISMATCH"));
     verify(canonical, never()).record(any());
-    // The other datasets still ran.
     assertThat(storedAs("opentable-menu-items")).hasSize(1);
   }
 
@@ -280,7 +274,6 @@ class OpenTableApiConnectorTest {
     assertThat(input.getAllValues().get(0).guestId()).isEqualTo("68f9d1af3720e3c69efd313c");
     assertThat(input.getAllValues().get(1).guestId()).isNull();
 
-    // Only the OpenTable review carries a Guest ID.
     verify(guestIngest).ensure(eq("68f9d1af3720e3c69efd313c"), eq("Mackenzie"), any(UUID.class));
   }
 
@@ -332,7 +325,6 @@ class OpenTableApiConnectorTest {
     assertThat(storedAs("opentable-reservations")).hasSize(windows);
     assertThat(storedAs("opentable-menu-items")).hasSize(1);
     assertThat(storedAs("opentable-menus")).hasSize(1);
-    // Canonicalization still runs for every window (a no-op downstream when nothing changed).
     verify(canonical, times(windows * 2)).record(any());
   }
 

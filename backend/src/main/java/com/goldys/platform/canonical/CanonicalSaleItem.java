@@ -9,12 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a canonical sale line item (a Lightspeed receipt line).
- *
- * <p>Fact fields are immutable; a correction closes this row and inserts a successor sharing the
- * same logical identity (the receipt line id). {@code amount} is the line total inc. tax.
- */
 @Entity
 @Table(name = "canonical_sale_item")
 class CanonicalSaleItem extends BitemporalEntity {

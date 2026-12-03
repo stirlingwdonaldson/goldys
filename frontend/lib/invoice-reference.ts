@@ -1,4 +1,4 @@
-/** Internal navigation references keep UUIDs distinct from vendor invoice numbers. */
+
 export function invoiceReference(invoice: { invoiceId?: string | null; invoiceNumber: string }): string {
   return invoice.invoiceId ? `id:${invoice.invoiceId}` : `number:${invoice.invoiceNumber}`;
 }

@@ -26,7 +26,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Derivation matrix for {@link TrustService}: trust state and freshness from resolution rows. */
 class TrustServiceTest {
 
   private static final MetricId METRIC = MetricId.SALES_GROSS;

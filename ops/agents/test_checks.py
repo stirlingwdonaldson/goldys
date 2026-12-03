@@ -1,4 +1,3 @@
-"""Regression checks use temporary files and a fake formatter; never invoke Gradle."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -52,7 +51,7 @@ class GuidanceChecksTest(unittest.TestCase):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             base = root / '.claude/skills'
-            names = check.RECIPES | {'example'}
+            names = check.RECIPES | check.LOCAL_SKILLS | {'example'}
             for name in names:
                 (base / name).mkdir(parents=True)
                 (base / name / 'SKILL.md').write_text(f'---\nname: {name}\ndescription: Example\n---\n')

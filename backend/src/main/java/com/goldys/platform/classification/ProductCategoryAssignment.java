@@ -11,11 +11,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * The resolved product→category mapping: one row per {@code product_name_key}, derived by Jev and
- * overridable by staff. Keyed directly on {@code product_name_key} (no surrogate id), so a manual
- * move is an in-place update rather than a second row.
- */
 @Entity
 @Table(name = "product_category_assignment")
 class ProductCategoryAssignment {
@@ -60,7 +55,6 @@ class ProductCategoryAssignment {
     return new ProductCategoryAssignment(productNameKey, now);
   }
 
-  /** Records a confident assignment from the given source. */
   public void markAssigned(
       UUID categoryId, BigDecimal confidence, AssignmentSource source, Instant now) {
     this.categoryId = Objects.requireNonNull(categoryId, "categoryId");
@@ -71,9 +65,6 @@ class ProductCategoryAssignment {
     this.updatedAt = now;
   }
 
-  /**
-   * Marks a low-confidence Jev classification as needing staff review, keeping its chosen category.
-   */
   public void markNeedsReview(UUID categoryId, BigDecimal confidence, Instant now) {
     this.categoryId = Objects.requireNonNull(categoryId, "categoryId");
     this.confidence = confidence;
@@ -82,7 +73,6 @@ class ProductCategoryAssignment {
     this.updatedAt = Objects.requireNonNull(now, "now");
   }
 
-  /** Reverts this assignment to unassigned (clears category, confidence and source). */
   public void markUnassigned(Instant now) {
     this.categoryId = null;
     this.confidence = null;

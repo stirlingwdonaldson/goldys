@@ -14,18 +14,6 @@ import java.util.Objects;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 
-/**
- * Resolves each current sale-item→recipe link to the Lightspeed product it represents, and records
- * the resolved product id on the link.
- *
- * <p>The resolution order per link is: (1) keep the existing product id if that product is still
- * present in the current product snapshot (the id fast-path); (2) match the link's stock
- * description directly against a current product's normalized name; (3) match via the manual alias
- * table (deterministically, via {@link ProductAliasQuery#lookupCanonical}). If none resolve, the
- * link's existing id is kept: a non-null id is a retirement signal (so the projector reads {@code
- * OFF_MENU} rather than {@code UNKNOWN}), and a null id simply stays {@code null} (never-matched →
- * {@code UNKNOWN}).
- */
 @Service
 public class RecipeProductMatcher {
   private final CanonicalProductQuery productQuery;
@@ -55,8 +43,6 @@ public class RecipeProductMatcher {
 
     for (SaleRecipeLinkView link : linkQuery.currentLinks()) {
       Integer existing = link.lightspeedProductId();
-      // A non-null id is a retirement signal: it stays set unless a name/alias re-match resolves
-      // it to a different (still-present) product. Only a null id means "never matched".
       Integer target = existing;
       if (existing == null || !currentIds.contains(existing)) {
         String key = ProductNameKey.normalize(link.saleItemStockDescription());

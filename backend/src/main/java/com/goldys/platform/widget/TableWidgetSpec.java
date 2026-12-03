@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** A tabular widget: an explicit column contract plus row maps keyed by column key. */
 public record TableWidgetSpec(
     String id,
     String title,

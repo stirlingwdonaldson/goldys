@@ -1,9 +1,5 @@
 import type { NetworkEdgeDto, NetworkGraphDto, NetworkNodeDto } from "./types";
 
-/**
- * Demo platform map. Mirrors the real catalogue's shape, with the hard states on show: CTB's last
- * run failed, OpenTable is stale and Tanda has never run, so the blast radius is visible.
- */
 const SOURCES: [id: string, label: string, tone: string, subtitle: string, domains: string[]][] = [
   ["LIGHTSPEED", "Lightspeed", "ok", "Up to date", ["resolved_daily_sales", "resolved_product_sales", "resolved_payment_day", "resolved_sale_item_day"]],
   ["CTB", "Cooking the Books", "fail", "Last run failed", ["resolved_daily_sales", "resolved_product_sales", "resolved_inventory_day"]],
@@ -21,7 +17,6 @@ const DOMAIN_LABELS: Record<string, string> = {
   resolved_labour_day: "Labour",
 };
 
-// [metric id, name, formula, domain or inputs, permission]
 const BASE: [string, string, string, string, string][] = [
   ["sales.gross", "Gross sales", "totalSales", "resolved_daily_sales", "reconciliation.sales"],
   ["sales.net", "Net sales", "netTotal", "resolved_daily_sales", "reconciliation.sales"],

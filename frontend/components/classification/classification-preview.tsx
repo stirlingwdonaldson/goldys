@@ -21,7 +21,6 @@ type Review = {
   proposals: z.infer<typeof proposalsSchema>;
 };
 
-/** Load potentially large evidence only when the reviewer asks to see it. */
 export function ClassificationPreviewPanel({ runId }: { runId: string }) {
   const api = useApi();
   const [review, setReview] = useState<Review | null>(null);

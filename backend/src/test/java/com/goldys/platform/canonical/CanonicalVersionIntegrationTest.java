@@ -133,8 +133,6 @@ class CanonicalVersionIntegrationTest {
           future.get();
           committed++;
         } catch (ExecutionException e) {
-          // The losing correction may receive a concurrency exception; the database invariant below
-          // is what matters.
         }
       }
     } finally {

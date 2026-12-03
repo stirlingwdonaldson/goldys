@@ -8,12 +8,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * One recipe's resolved ingredient line. Disposable projection; rebuilt by {@link
- * RecipeIngredientProjector} from canonical recipe ingredients. Row identity is a surrogate id:
- * {@code line_recipe_id} and {@code stock_id} are nullable, so no natural composite key is
- * possible.
- */
 @Entity
 @Table(name = "resolved_recipe_ingredient")
 class ResolvedRecipeIngredient {

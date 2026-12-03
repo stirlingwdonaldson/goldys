@@ -2,7 +2,7 @@ import { Type } from 'typebox';
 import type { ToolDefinition } from '@earendil-works/pi-coding-agent';
 import type { InvestigationBudget } from './budget';
 
-/** Closed public topics: no private model context, supplied URL or free text leaves here. */
+
 export const PUBLIC_TOPICS = {
   VICTORIAN_PUBLIC_HOLIDAYS: 'Victoria public holidays site:vic.gov.au',
   MELBOURNE_WEATHER: 'Melbourne weather forecast site:bom.gov.au',
@@ -19,7 +19,7 @@ export function publicResearchTool(key: string, budget: InvestigationBudget, aut
       const topic = (args as { topic: keyof typeof PUBLIC_TOPICS }).topic;
       if (!Object.hasOwn(PUBLIC_TOPICS, topic)) throw new Error('Unsupported public topic');
       await authorize(); signal?.throwIfAborted();
-      await budget.reserveRequest(0.002, 'SEARCH'); // USD0.00075 per success, bounded with 2 AUD/USD; failures retain reservation.
+      await budget.reserveRequest(0.002, 'SEARCH');
       const response = await fetch('https://api.deepseek.com/v1/tools/search', {
         method: 'POST', redirect: 'error', signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(20000)]),
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

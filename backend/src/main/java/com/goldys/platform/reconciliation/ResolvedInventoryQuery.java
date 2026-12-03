@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** {@link InventoryMetricsQuery} backed by the resolved inventory projection. */
 @Service
 public class ResolvedInventoryQuery implements InventoryMetricsQuery {
   private final ResolvedInventoryDayRepository repository;

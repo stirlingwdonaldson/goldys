@@ -16,14 +16,10 @@ const INVOICE_PREFIX = "invoice:";
 interface InvoiceGraphViewProps {
   from: string;
   to: string;
-  /** Injected by tests; defaults to the demo/live singleton. */
+
   apiOverride?: Api;
 }
 
-/**
- * The invoice node graph: suppliers → invoices → line items, one column revealed per drill. The
- * `onDrill` handler decodes the `supplier:`/`invoice:` ids the builder stamps on nodes.
- */
 export function InvoiceGraphView({ from, to, apiOverride }: InvoiceGraphViewProps) {
   const queryApi = useApi();
   const [focusedSupplier, setFocusedSupplier] = useState<string | null>(null);
@@ -95,7 +91,6 @@ export function InvoiceGraphView({ from, to, apiOverride }: InvoiceGraphViewProp
     </div>
   );
 }
-
 
 function loadSupplierInvoices(api: Api, reference: string | null, from: string, to: string, signal?: AbortSignal) {
   if (!reference) return Promise.resolve(null);

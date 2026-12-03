@@ -9,11 +9,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical sale line items, locking the current source fact so concurrent corrections
- * cannot leave two current versions. The logical identity is the deterministic UUID of the receipt
- * line id, which Lightspeed exposes and is stable across report re-deliveries.
- */
 @Service
 class CanonicalSaleItemService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -34,7 +29,6 @@ class CanonicalSaleItemService {
     return saved;
   }
 
-  /** Recovery only inserts missing keys; it must not overwrite a newer observation. */
   @Transactional
   boolean recordMissing(SaleItemInput input) {
     lockIdentity(input);
@@ -60,7 +54,6 @@ class CanonicalSaleItemService {
       throw new IllegalArgumentException(
           "Conflicting site observations for an existing receipt-line identity");
 
-    // Safe reports may omit these fields; absence is not evidence that prior metadata was cleared.
     if ("LIGHTSPEED".equals(input.sourceSystem())) {
       input =
           input.preserveUnobservedMetadata(
@@ -76,8 +69,6 @@ class CanonicalSaleItemService {
         return existing;
       }
       existing.supersede(recordedAt);
-      // Flush the supersession UPDATE before inserting the successor: Hibernate's default flush
-      // order runs INSERTs first, which would otherwise violate the one-current-version index.
       repository.saveAndFlush(existing);
       return repository.save(
           CanonicalSaleItem.create(

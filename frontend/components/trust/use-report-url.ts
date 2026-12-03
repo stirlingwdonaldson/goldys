@@ -4,7 +4,6 @@ import { useCallback, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { listPage, listUrl } from "@/lib/list-url";
 
-/** URL values select evidence only for this report's fixed, permitted metric. */
 export function reportTarget(params: URLSearchParams, metricId: string, metricLabel: string) {
   const date = params.get("trace");
   if (params.get("metric") !== metricId || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
@@ -13,7 +12,6 @@ export function reportTarget(params: URLSearchParams, metricId: string, metricLa
   return { metricId, metricLabel, date };
 }
 
-/** Preserve parent scope while evidence is opened, shared, reloaded or replayed. */
 export function useReportUrl(metricId: string, metricLabel: string) {
   const search = useSearchParams();
   const router = useRouter();

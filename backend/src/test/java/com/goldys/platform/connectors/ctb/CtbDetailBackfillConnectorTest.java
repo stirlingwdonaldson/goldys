@@ -207,7 +207,6 @@ class CtbDetailBackfillConnectorTest {
         .hasMessageContaining("ctb-recipe-ingredients#627")
         .hasMessageContaining("ctb-wastage-detail#60");
 
-    // 628 and the stocktake still land despite 627 and 60 failing.
     assertThat(written.stream().map(FetchedPayload::fetcherIdentity))
         .contains("ctb-recipe-ingredients", "ctb-stocktake-detail", "ctb-recipe-cost")
         .doesNotContain("ctb-wastage-detail");

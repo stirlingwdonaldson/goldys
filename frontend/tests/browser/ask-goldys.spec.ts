@@ -88,11 +88,11 @@ test("chat retains exchanges, collapses notes and starts a new thread only on re
   await expect(page.getByRole("button", { name: "What were sales last week?", exact: true })).toHaveCount(0);
   await expect(page.getByText("Reporting answer 2", { exact: true })).toBeVisible();
   expect(requests[1].threadId).toBe(requests[0].threadId);
-  // Earlier answers remain mounted, preserving their widgets and disclosure state.
+
   await expect(page.locator('[data-slot="message"]')).toHaveCount(4);
   await expect(page.getByText("Gross sales 1", { exact: true })).toBeVisible();
   await expect(page.getByText("Gross sales 2", { exact: true })).toBeVisible();
-  // A short desktop viewport ensures the wider page actually needs scrolling.
+
   await page.setViewportSize({ width: 1280, height: 600 });
   const conversation = page.getByRole("region", { name: "Conversation", exact: true });
   await conversation.hover();

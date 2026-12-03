@@ -10,13 +10,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Which raw record holds the PDF document for a canonical invoice, so the owner can open the
- * original. A plain idempotent evidence table (like {@code invoice_ingest_flag}), not bitemporal: a
- * provenance pointer must not force a supersession of the invoice fact, and the raw ledger is
- * append-only so the link cannot live on the PDF raw record itself. Keyed by the PDF raw record id,
- * so a re-pull cannot pile up duplicate links for the same document.
- */
 @Entity
 @Table(name = "invoice_pdf_link")
 class InvoicePdfLink {

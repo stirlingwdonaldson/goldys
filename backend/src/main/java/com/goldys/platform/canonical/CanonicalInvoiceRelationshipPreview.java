@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Conservative structural-only preview. This facade has no persistence operation. */
 @Service
 public class CanonicalInvoiceRelationshipPreview {
   private final EntityManager entities;
@@ -259,7 +258,6 @@ public class CanonicalInvoiceRelationshipPreview {
   }
 
   private String snapshot(String table, String predicate, List<Object> parameters) {
-    // All persisted columns (including nulls, timestamps and enrichment) bind the review snapshot.
     String rows =
         jdbc.queryForObject(
             "select coalesce(jsonb_agg(to_jsonb(t) order by id),'[]'::jsonb)::text from "

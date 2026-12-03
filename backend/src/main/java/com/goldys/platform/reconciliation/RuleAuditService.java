@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/** Derives the rule change history from the append-only rule rows. */
 @Service
 public class RuleAuditService {
   private final ResolutionRuleRepository repository;
@@ -22,11 +21,6 @@ public class RuleAuditService {
     return history(repository.findAllByOrderByRecordedAtDesc());
   }
 
-  /**
-   * Pure derivation (also used directly by tests): group rows by (entityType, fieldKey), sort
-   * oldest-first, and label each row "created" (first for its key), "updated" (superseded with a
-   * successor), or "deleted" (superseded with no successor).
-   */
   static List<RuleAuditEntry> history(List<ResolutionRule> rows) {
     Map<String, List<ResolutionRule>> byKey = new LinkedHashMap<>();
     for (ResolutionRule r : rows) {
@@ -44,7 +38,6 @@ public class RuleAuditService {
             new RuleAuditEntry(
                 r.id(), r.entityType(), r.fieldKey(), change, r.recordedAt(), r.actorEmail()));
       }
-      // A delete supersedes the last row with no successor: emit it as an extra event.
       ResolutionRule last = group.get(group.size() - 1);
       if (last.supersededAt() != null) {
         out.add(

@@ -7,9 +7,6 @@ import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.*;
 
-/**
- * Converts authorized metric results into bounded charts without model-supplied numbers or joins.
- */
 final class MetricChartRenderer {
   private final MetricCatalog catalog;
 
@@ -103,7 +100,6 @@ final class MetricChartRenderer {
         }
       }
     }
-    // Scalar totals are categories, not sparse single-point series with different category names.
     if (totals
         && plan.stream().allMatch(q -> q.dimensions().isEmpty())
         && results.stream().allMatch(r -> r instanceof TimeSeriesResult))

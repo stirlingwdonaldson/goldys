@@ -27,7 +27,6 @@ const metricLabels: Record<string, string> = {
 };
 export function metricLabel(metric: string) { return metricLabels[metric] ?? metric.replaceAll(/[._]/g, " "); }
 
-/** Shared block canvas for editing and viewing; text is always rendered as plain text. */
 export function DashboardBlocks({ widgets, rendered, editing, stale, patch, move, duplicate, remove, configure, add, loading, failed }: {
   widgets: SavedWidget[]; rendered: RenderedWidget[]; editing: boolean; stale: (w: SavedWidget) => boolean;
   patch: (id: string, patch: Partial<SavedWidget>) => void; move: (id: string, direction: -1 | 1) => void;
@@ -72,7 +71,6 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, patch, move
   </div>;
 }
 
-/** Keyboard-searchable block library backed by the server's existing template catalogue. */
 export function DashboardBlockPicker({ open, onOpenChange, templates, queries, add, error, retry }: {
   open: boolean; onOpenChange: (open: boolean) => void; templates: DashboardTemplate[]; queries: SavedQuerySummary[];
   add: (widget: Omit<SavedWidget, "id">) => void; error?: string; retry: () => void;

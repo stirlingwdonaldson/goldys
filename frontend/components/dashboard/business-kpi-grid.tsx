@@ -9,34 +9,26 @@ import { isOwner } from "@/lib/roles";
 import type { CoversToday, FoodCost, SalesTrendPoint, TopSeller } from "@/lib/api";
 
 interface BusinessKpiGridProps {
-  /** Current user's seniority; gates the Owner-only labour tile. */
+
   seniority?: string;
-  /**
-   * The latest resolved daily-sales total, or null when there is no data yet. When present but
-   * with a null `total`, the latest date is still unresolved and needs a decision.
-   */
+
   latestSales?: { date: string | null; total: number | null } | null;
-  /** Recent resolved daily totals, for the Sales tile's sparkline and week-on-week delta. */
+
   salesTrend?: SalesTrendPoint[];
-  /** Today's resolved reservation figures (nulls when OpenTable has no data yet). */
+
   coversToday?: CoversToday;
-  /** Food-cost over the trailing window (nulls when inventory has no data yet). */
+
   foodCost?: FoodCost;
-  /** The recent top sellers, used for the top-seller tile. */
+
   topSellers?: TopSeller[];
   topSellerNotices?: string[];
   labour?: DashboardLabourState;
   topSellerScope?: string;
 }
 
-// Definition from docs/metrics/catalog.md (`sales.net`).
 const NET_SALES_HELP =
   "Resolved net sales excluding GST: the reconciled daily total, after any conflicting sources have been decided.";
 
-/**
- * Compares the latest day against the same weekday a week earlier, when both are
- * resolved. Pubs trade very differently across the week, so day-on-day would mislead.
- */
 export function weekOnWeek(latest: { date: string | null; total: number | null }, trend: SalesTrendPoint[]): StatDelta | undefined {
   if (!latest.date || latest.total == null) return undefined;
   const d = new Date(`${latest.date}T00:00:00Z`);
@@ -53,11 +45,6 @@ export function weekOnWeek(latest: { date: string | null; total: number | null }
   };
 }
 
-/**
- * The dashboard's five business KPI tiles. The Sales tile shows the latest resolved daily total
- * once data lands; the rest show resolved figures once their reporting data lands, or a
- * placeholder until then. Wages use the separately authorised Tanda summary.
- */
 export function BusinessKpiGrid({
   seniority,
   latestSales,
@@ -96,7 +83,7 @@ export function BusinessKpiGrid({
           delta={weekOnWeek(latestSales, salesTrend)}
           spark={salesTrend.length > 1 ? salesTrend.map((p) => toNumber(p.total)) : undefined}
           footer={
-            // Missing receipts and unresolved amounts both remain unavailable, never zero.
+
             unavailableDays > 0 ? (
               <Badge variant="conflict" className="max-w-full whitespace-normal">
                 {unavailableDays} {unavailableDays === 1 ? "day" : "days"} unavailable

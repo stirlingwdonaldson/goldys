@@ -1,4 +1,3 @@
-# Keep during this release and subsequent restarts. No historical raw replay or snapshot deletion.
 services:
   backend:
     environment:

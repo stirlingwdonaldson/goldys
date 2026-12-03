@@ -8,11 +8,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records a supplier-scoped stock item. The identity is the supplier plus the stock code, so the
- * same stock code from two suppliers stays distinct. A stock item is a purchased ingredient, not a
- * sold product; the {@code sourceProductId} link is only set when source evidence connects them.
- */
 @Service
 class StockItemService {
   private static final Clock CLOCK = Clock.systemUTC();

@@ -15,23 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/**
- * JDK {@link HttpClient} adapter for the hosted TypeSafe Jev "System One" service, which classifies
- * a guest review into an overall sentiment, a predicted 1..5 rating, and per-aspect sentiments.
- *
- * <p>The request follows the System One envelope (https://docs.typesafe.ai): {@code POST
- * {baseUrl}/v1/systemone} with a {@code state} (the review's feature text), a {@code model}, and a
- * {@code questions} map — one {@code choice} question for the overall sentiment, one {@code score}
- * question for the predicted rating, and, per aspect, a {@code choice} question for its sentiment
- * plus a {@code noul} question for whether the review mentions it at all. The response returns each
- * answer under {@code answers.<questionId>}: a {@code choice} answer carries {@code choice} +
- * {@code confidence}, the {@code score} rating answer carries a 0-based {@code score} shifted onto
- * the 1..5 star scale, and a {@code noul} answer carries a single {@code noul} (0..1) thresholded
- * at {@code 0.5} to keep the aspect list sparse — only aspects the review mentions are returned.
- *
- * <p>Failures — non-2xx, IO, or an unparseable body — surface as {@link JevException} with an
- * operator-facing message that never carries the request payload or the API key.
- */
 @Component
 public class JevReviewClassifier implements ReviewClassifier {
 
@@ -50,7 +33,6 @@ public class JevReviewClassifier implements ReviewClassifier {
   private static final String PRESENCE_QUESTION_SUFFIX = "_mentioned";
   private static final BigDecimal PRESENCE_THRESHOLD = new BigDecimal("0.5");
 
-  // Readable level/option descriptions so the model judges against situations, not bare labels.
   private static final String POSITIVE_DESCRIPTION =
       "The reviewer is positive: satisfied or pleased";
   private static final String NEUTRAL_DESCRIPTION =
@@ -76,15 +58,11 @@ public class JevReviewClassifier implements ReviewClassifier {
     this.baseUrl = properties.baseUrl();
     this.apiKey = properties.apiKey();
     this.mapper = mapper;
-    // Pin HTTP/1.1 for the same reason as ForecastModelHttpClient: the default builder sends
-    // HTTP/2 cleartext upgrade headers that some upstream front proxies reject.
     this.http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
   }
 
   @Override
   public ReviewClassification classify(ReviewClassificationRequest request) {
-    // Defensive backstop: the orchestrator skips classification when Jev is disabled, but a direct
-    // adapter caller must never reach the network either. Refuse before any request is built/sent.
     if (!enabled) {
       throw new JevException(
           "Review Jev classification is disabled; set CLASSIFICATION_JEV_ENABLED=true and"
@@ -138,7 +116,6 @@ public class JevReviewClassifier implements ReviewClassifier {
     return question;
   }
 
-  /** A {@code noul} question asking whether the review mentions an aspect at all. */
   private ObjectNode presenceNoul(String instructions) {
     ObjectNode question = mapper.createObjectNode();
     question.put("type", "noul");
@@ -169,7 +146,6 @@ public class JevReviewClassifier implements ReviewClassifier {
     return new ReviewClassification(sentiment, predictedRating, aspectList);
   }
 
-  /** True when the {@code noul} presence answer sits at or above the 0.5 "mentioned" midpoint. */
   private static boolean mentioned(JsonNode presence) {
     JsonNode noul = presence.get("noul");
     if (noul == null || !noul.isNumber()) {
@@ -178,7 +154,6 @@ public class JevReviewClassifier implements ReviewClassifier {
     return noul.decimalValue().compareTo(PRESENCE_THRESHOLD) >= 0;
   }
 
-  /** A {@code choice} answer's selected label + confidence (the sentiment and aspect questions). */
   private Sentiment choiceSentiment(JsonNode answer) {
     String label = answer.path("choice").asText(null);
     JsonNode confidence = answer.get("confidence");
@@ -188,7 +163,6 @@ public class JevReviewClassifier implements ReviewClassifier {
     return new Sentiment(label, confidence.decimalValue());
   }
 
-  /** The {@code score} rating answer, shifted from Jev's 0-based level line onto the 1..5 scale. */
   private BigDecimal ratingScore(JsonNode answer) {
     JsonNode score = answer.get("score");
     if (score == null || !score.isNumber()) {
@@ -197,7 +171,6 @@ public class JevReviewClassifier implements ReviewClassifier {
     return score.decimalValue().add(BigDecimal.ONE);
   }
 
-  /** One aspect question's answer; the aspect name is the question id. */
   private AspectSentiment choiceAspect(String aspect, JsonNode answer) {
     Sentiment sentiment = choiceSentiment(answer);
     return new AspectSentiment(aspect, sentiment.label(), sentiment.confidence());

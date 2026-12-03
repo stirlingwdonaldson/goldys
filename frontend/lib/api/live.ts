@@ -74,7 +74,6 @@ import type {
   SaveQueryInput,
 } from "./types";
 
-/** A `?from=…&to=…` suffix, or "" when both bounds are absent. */
 function dateRangeQuery(from?: string, to?: string): string {
   const q = new URLSearchParams();
   if (from) q.set("from", from);
@@ -83,7 +82,6 @@ function dateRangeQuery(from?: string, to?: string): string {
   return qs ? `?${qs}` : "";
 }
 
-/** Real backend calls. The demo fixtures stay behind the `demo` flag; these hit the live endpoints. */
 export const liveApi: Api = {
   getActualObservationReport: (from, to, options) => fetchApi<import("@/lib/actual-observation-report").ActualObservationReport>(`/api/reports/actual-observations?${new URLSearchParams({ from, to })}`, { signal: options?.signal }),
   getProductRankings: (selection, options) => {
@@ -171,7 +169,7 @@ export const liveApi: Api = {
         { responseType: "void" },
       );
     } catch (e) {
-      // 409: sign-in finished while keystrokes were in flight. Expected, not an error.
+
       if (isApiError(e) && e.status === 409) return;
       throw e;
     }
@@ -421,7 +419,7 @@ export const liveApi: Api = {
   getCategoryEmbeddingSpace: (options?: { signal?: AbortSignal }) =>
     fetchApi<ProductPoint[]>("/api/products/categories/embedding-space", { signal: options?.signal }),
   getCategoryAssignments: (status?: string, options?: { signal?: AbortSignal }) => {
-    // Omit the query param entirely for "all": the backend rejects `?status=` (400).
+
     const q = status ? `?status=${encodeURIComponent(status)}` : "";
     return fetchApi<AssignmentRow[]>(`/api/products/categories/assignments${q}`, { signal: options?.signal });
   },
@@ -483,7 +481,7 @@ export const liveApi: Api = {
   getReviewSources: (from: string, to: string, options?: { signal?: AbortSignal }) =>
     fetchApi<SourceSummary[]>(`/api/reviews/sources?from=${from}&to=${to}`, { signal: options?.signal }),
   getReviews: (filter: ReviewFilter, options?: { signal?: AbortSignal }) => {
-    // The list lives at the collection root; `query` maps to the endpoint's `q` param.
+
     const q = new URLSearchParams();
     if (filter.from) q.set("from", filter.from);
     if (filter.to) q.set("to", filter.to);
@@ -559,12 +557,6 @@ export const liveApi: Api = {
     fetchApi<QueryResult>(`/api/query/saved/${id}/run`, { method: "POST" }),
 };
 
-/**
- * Live-view stream over Server-Sent Events (same origin, so the session cookie rides along).
- * EventSource would silently reconnect after the server ends the stream (another viewer took
- * over, or the session ended), re-attaching a viewer nobody is watching; so any error closes it
- * for good and reports `onClosed`. The panel reopens it explicitly when needed.
- */
 function watchOpenTableStream(handlers: OpenTableSessionHandlers): () => void {
   const source = new EventSource("/api/connectors/opentable/session/stream");
   let closed = false;

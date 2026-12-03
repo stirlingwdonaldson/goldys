@@ -23,10 +23,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Product categorisation: the curated taxonomy, clustering artifacts and assignment queue, plus
- * staff curation. Delivery-only — every call is authorized through the application service.
- */
 @RestController
 @RequestMapping("/api/products/categories")
 public class ProductCategoryController {
@@ -72,7 +68,6 @@ public class ProductCategoryController {
         body.description());
   }
 
-  /** Submits an on-demand clustering/assignment run, accepted for asynchronous execution. */
   @PostMapping("/runs")
   ResponseEntity<Void> run(
       @RequestBody RunClassificationRequest body,
@@ -81,7 +76,6 @@ public class ProductCategoryController {
     return ResponseEntity.accepted().build();
   }
 
-  /** The recent classification runs, newest first, for the screen's run-status display. */
   @GetMapping("/runs")
   List<ClassificationRunView> runs(@AuthenticationPrincipal AccountUserDetails user) {
     return reporting.listRuns(currentUser.roleOf(user));
@@ -93,20 +87,17 @@ public class ProductCategoryController {
     return reporting.preview(currentUser.roleOf(user), id);
   }
 
-  /** The pending taxonomy draft, in display order. */
   @GetMapping("/suggestions")
   List<CategorySuggestionView> suggestions(@AuthenticationPrincipal AccountUserDetails user) {
     return reporting.listSuggestions(currentUser.roleOf(user));
   }
 
-  /** Adds a staff-authored suggestion (a category the model missed) to the draft. */
   @PostMapping("/suggestions")
   CategorySuggestionView addSuggestion(
       @RequestBody AddSuggestionRequest body, @AuthenticationPrincipal AccountUserDetails user) {
     return reporting.addSuggestion(currentUser.roleOf(user), body.name(), body.groupName());
   }
 
-  /** Renames and/or regroups a suggestion; a null field is left unchanged. */
   @PatchMapping("/suggestions/{id}")
   void updateSuggestion(
       @PathVariable UUID id,
@@ -115,19 +106,16 @@ public class ProductCategoryController {
     reporting.updateSuggestion(currentUser.roleOf(user), id, body.name(), body.groupName());
   }
 
-  /** Removes a suggestion from the draft. */
   @DeleteMapping("/suggestions/{id}")
   void deleteSuggestion(@PathVariable UUID id, @AuthenticationPrincipal AccountUserDetails user) {
     reporting.deleteSuggestion(currentUser.roleOf(user), id);
   }
 
-  /** Applies the draft: promotes its suggestions to confirmed categories and clears it. */
   @PostMapping("/suggestions/apply")
   List<CategoryNode> applySuggestions(@AuthenticationPrincipal AccountUserDetails user) {
     return reporting.applySuggestions(currentUser.roleOf(user));
   }
 
-  /** Renames and/or regroups a category. A field left {@code null} is left unchanged. */
   @PatchMapping("/categories/{id}")
   void update(
       @PathVariable UUID id,
@@ -139,12 +127,10 @@ public class ProductCategoryController {
       reporting.rename(role, id, body.name());
     }
     if (body.groupName() != null) {
-      // An empty-string group clears the group (makes the category flat); null means "unchanged".
       reporting.regroup(role, id, body.groupName().isEmpty() ? null : body.groupName());
     }
   }
 
-  /** Deletes a category, returning any products assigned to it to {@code UNASSIGNED}. */
   @DeleteMapping("/categories/{id}")
   void delete(@PathVariable UUID id, @AuthenticationPrincipal AccountUserDetails user) {
     reporting.delete(currentUser.roleOf(user), id);

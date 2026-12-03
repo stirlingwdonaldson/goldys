@@ -17,10 +17,8 @@ import { ReceiptGroupNotice } from "./receipt-group-notice";
 import { SaleCostingPanel } from "./sale-costing-panel";
 import { summariseSale, type CheckTone, type SaleSummary, type SaleVerdict } from "./sale-summary";
 
-/** The start of the Lightspeed data; the wide range is cheap thanks to the `sale_number` index. */
 export const DATA_EPOCH = "2020-11-23";
 
-/** The list endpoints' page-size cap; fetched whole so a large sale isn't silently truncated. */
 const FETCH_SIZE = 200;
 
 function todayIso(): string {
@@ -35,7 +33,6 @@ interface SaleData {
   truncatedItems: number;
 }
 
-/** Loads one sale's tenders, line items, and (if voided) its deleted order. */
 async function loadSale(api: Api, saleNumber: string, signal: AbortSignal, from = DATA_EPOCH, to = todayIso()): Promise<SaleData> {
   const [payments, items, deletedSales] = await Promise.all([
     api.listPayments({ saleNumber, from, to }, 0, FETCH_SIZE, { signal }),
@@ -71,16 +68,10 @@ interface SaleSummaryViewProps {
   saleNumber: string;
   from?: string;
   to?: string;
-  /** Injected by tests; defaults to the demo/live singleton. */
+
   apiOverride?: Api;
 }
 
-/**
- * One sale read as a receipt with a verdict: a headline sentence, the key totals, a
- * checklist of what stands out (balance, voids, tips, discounts, missing data), then the
- * line items and tenders side by side. Replaces the hub-and-spokes graph, which showed the
- * same rows but left the reader to do the arithmetic.
- */
 export function SaleSummaryView({ saleNumber, from, to, apiOverride }: SaleSummaryViewProps) {
   const api = useApi();
   const data = useQuery({
@@ -135,7 +126,7 @@ export function SaleSummaryView({ saleNumber, from, to, apiOverride }: SaleSumma
 
 function SaleSummaryBody({ summary }: { summary: SaleSummary }) {
   const verdict = VERDICT[summary.verdict];
-  // A voided-only sale has nothing to total or itemise; its check row says it all.
+
   const hasRows = summary.lines.length > 0 || summary.tenders.length > 0 || summary.verdict === "partial";
   return (
     <div className="flex flex-col gap-5 rounded-xl border bg-card p-5">

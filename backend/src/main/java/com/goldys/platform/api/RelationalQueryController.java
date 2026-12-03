@@ -18,11 +18,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Generic, catalogue-driven relational query delivery: discover datasets and fields, and execute a
- * validated, parameterised query plan. The plan is bounded (no raw SQL, no client-controlled table
- * names); authorization is operand-level inside the compiler.
- */
 @RestController
 @RequestMapping("/api/query")
 public class RelationalQueryController {

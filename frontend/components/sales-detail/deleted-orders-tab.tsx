@@ -26,13 +26,12 @@ import { buildDeletedSalesTrend } from "./deleted-sales-trend";
 interface DeletedOrdersTabProps {
   from: string;
   to: string;
-  /** Present when the parent can navigate to a single sale (e.g. a drill-down). */
+
   onViewSale?: (saleNumber: string) => void;
-  /** Injected by tests; defaults to the demo/live singleton. */
+
   apiOverride?: Api;
 }
 
-/** A nullable text column: sorts on the raw value, shows an em dash when absent. */
 function textColumn<T>(key: keyof T & string, title: string): ColumnDef<T> {
   return {
     accessorKey: key,
@@ -42,7 +41,6 @@ function textColumn<T>(key: keyof T & string, title: string): ColumnDef<T> {
   };
 }
 
-/** The row action that opens a sale, modelled on the data table's `traceColumn`. */
 function viewSaleColumn(onViewSale: (saleNumber: string) => void): ColumnDef<DeletedSaleRow> {
   return {
     id: "view-sale",
@@ -74,25 +72,18 @@ function deletedOrderColumns(
     textColumn<DeletedSaleRow>("note", "Note"),
     textColumn<DeletedSaleRow>("staffName", "Staff"),
     textColumn<DeletedSaleRow>("deletedByStaffName", "Deleted by"),
-    // The deleted-sale fact carries both the opening and the deleting register. This
-    // tab audits deletions, so the "Deleted register" column pairs with "Deleted by"
-    // and shows where the order was deleted, not where it was opened.
+
     textColumn<DeletedSaleRow>("deletedRegisterName", "Deleted register"),
     textColumn<DeletedSaleRow>("tableNumber", "Table"),
     currencyColumn<DeletedSaleRow>("totalIncTax", "Total inc tax", (r) => r.totalIncTax),
     currencyColumn<DeletedSaleRow>("totalExTax", "Total ex tax", (r) => r.totalExTax),
     currencyColumn<DeletedSaleRow>("totalTax", "Tax", (r) => r.totalTax),
-    // `currencyColumn` renders an em dash for a null cost, so no separate cell is needed.
+
     currencyColumn<DeletedSaleRow>("totalCost", "Cost", (r) => r.totalCost),
     ...(onViewSale ? [viewSaleColumn(onViewSale)] : []),
   ];
 }
 
-/**
- * The Deleted orders tab: the resolved deleted-order trend over time, then the canonical
- * deleted orders behind it. The chart reads `getDeletedSaleTotals`; the table pages
- * `listDeletedSales` server-side, always scoped by the shared date range.
- */
 export function DeletedOrdersTab({ from, to, onViewSale, apiOverride }: DeletedOrdersTabProps) {
   const queryApi = useApi();
   const sortUrl = useInvestigationUrl();
@@ -108,16 +99,13 @@ export function DeletedOrdersTab({ from, to, onViewSale, apiOverride }: DeletedO
   const totals = useQuery({ queryKey: ["getDeletedSaleTotals", from, to], queryFn: ({ signal }) => (apiOverride ?? queryApi).getDeletedSaleTotals(from, to, { signal }) });
   const rows = useQuery({ placeholderData: keepPreviousData, queryKey: ["listDeletedSales", sort, { from, to }, page, pageSize], queryFn: ({ signal }) => (apiOverride ?? queryApi).listDeletedSales({ from, to }, page, pageSize, { signal, sort }) });
 
-
   const columns = useMemo(() => deletedOrderColumns(onViewSale), [onViewSale]);
 
-  // Period figures come from the resolved totals, never from the canonical rows.
   const periodCount = (totals.data ?? []).reduce((sum, t) => sum + t.count, 0);
   const periodValue = (totals.data ?? []).reduce((sum, t) => sum + (toNumber(t.totalIncTax) ?? 0), 0);
 
   const trend = useMemo(() => (totals.data ? buildDeletedSalesTrend(totals.data) : null), [totals.data]);
 
-  // A denied request hides the whole tab behind one clear state.
   if (totals.error?.code === "NOT_PERMITTED" || rows.error?.code === "NOT_PERMITTED") {
     return <PermissionDenied subject="deleted orders" />;
   }
@@ -177,7 +165,7 @@ export function DeletedOrdersTab({ from, to, onViewSale, apiOverride }: DeletedO
             columns={columns}
             data={rows.data.items}
             pageSize={false}
-            // `dateColumn` derives its id from the accessor key, so sort on "tradingDate".
+
             sorting={sorting}
             manualSorting
             sortingPending={rows.isPlaceholderData}

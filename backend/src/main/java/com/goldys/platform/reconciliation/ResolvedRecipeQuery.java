@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** {@link RecipeMetricsQuery} backed by the resolved recipe projection. */
 @Service
 public class ResolvedRecipeQuery implements RecipeMetricsQuery {
 
@@ -58,9 +57,8 @@ public class ResolvedRecipeQuery implements RecipeMetricsQuery {
   }
 
   private static RecipeCosting toCosting(ResolvedRecipe r) {
-    // Known zero cost remains known; missing cost remains null.
     BigDecimal cost = r.costPerPortion();
-    BigDecimal margin = null; // Comparable tax/effective cost basis has not been verified.
+    BigDecimal margin = null;
     return new RecipeCosting(
         r.recipeId(),
         r.recipeName(),
@@ -68,7 +66,7 @@ public class ResolvedRecipeQuery implements RecipeMetricsQuery {
         r.portionSize(),
         cost,
         r.actualCost(),
-        null, // Incomparable source tax/effective bases cannot establish a cost gap.
+        null,
         r.menuPrice(),
         margin,
         null,

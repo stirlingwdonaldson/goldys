@@ -8,7 +8,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The platform dependency map for the Data health screen. Delivery-only. */
 @RestController
 public class PlatformMapController {
   private final PlatformMapService platformMap;

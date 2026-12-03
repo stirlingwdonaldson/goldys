@@ -4,10 +4,9 @@ import type {
   ReconciliationRecord,
 } from "@/lib/api";
 
-/** A field needs a decision when its sources disagree or a source has no data. */
 export function needsDecision(field: ReconciliationField): boolean {
   if (field.overridden) return false;
-  // A single source has nothing to compare against — never a conflict.
+
   if (field.sources.length < 2) return false;
   const values = field.sources.map((s) => s.value);
   const anyMissing = field.sources.some((s) => s.value === null);
@@ -15,7 +14,6 @@ export function needsDecision(field: ReconciliationField): boolean {
   return anyMissing || !allEqual;
 }
 
-/** Derive open reconciliation exceptions from records, skipping overridden fields. */
 export function deriveExceptions(
   records: Record<string, ReconciliationRecord>,
 ): ReconciliationException[] {

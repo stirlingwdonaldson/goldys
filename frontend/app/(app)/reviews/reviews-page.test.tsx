@@ -10,9 +10,6 @@ import type {
   SourceSummary,
 } from "@/lib/api";
 
-// The reviews page fetches six datasets through `useApiData`, which reads the Api
-// from `useApi`. Mock the Api at the source (like the forecasting page test) so the
-// real hook runs and each view settles against the fixtures below.
 const mocks = vi.hoisted(() => {
   const api = {
     getReviewOverview: vi.fn(),
@@ -115,10 +112,9 @@ describe("ReviewsPage", () => {
   it("renders all six analytics views", async () => {
     render(<ReviewsPage />);
 
-    // Overview KPI strip.
     expect(await screen.findByText("Total reviews")).toBeInTheDocument();
     expect(screen.getByText("Average rating")).toBeInTheDocument();
-    // The five remaining views each own a titled section.
+
     expect(screen.getByText("Sentiment trend")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Aspects" })).toBeInTheDocument();
     expect(screen.getByText("Ratings")).toBeInTheDocument();

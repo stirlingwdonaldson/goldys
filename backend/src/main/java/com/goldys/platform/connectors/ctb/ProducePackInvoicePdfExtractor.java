@@ -5,11 +5,6 @@ import java.util.regex.Pattern;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * Deterministic parser for the produce-invoice layout (e.g. Oranges & Lemons): the linearized QTY /
- * CODE / DESCRIPTION / UOM / PACK table, adding unit-of-measure and pack-size columns. Returns an
- * empty invoice on any other layout so the hybrid extractor falls through (spec §6).
- */
 @Component
 @Order(2)
 public class ProducePackInvoicePdfExtractor extends LinearizedColumnPdfExtractor {

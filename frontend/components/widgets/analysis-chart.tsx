@@ -14,7 +14,6 @@ import { formatValue } from "./format";
 
 const color = (index: number) => SERIES_COLORS[index % SERIES_COLORS.length];
 
-/** The bounded shadcn/Recharts families share tokens, accessible data and deterministic marks. */
 export function AnalysisChart({ widget }: { widget: ChartWidget }) {
   const categories = ["PIE", "DONUT", "RADIAL"].includes(widget.kind);
   const legend = categories

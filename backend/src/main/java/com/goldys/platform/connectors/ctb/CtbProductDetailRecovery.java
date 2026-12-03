@@ -20,7 +20,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Explicit retained-record recovery; never runs at startup or re-ingests product/day totals. */
 @Service
 public class CtbProductDetailRecovery {
   private final RawLedgerQuery ledger;
@@ -112,7 +111,6 @@ public class CtbProductDetailRecovery {
     byte[] bytes = ledger.payloadBytes(ref.id());
     if (bytes == null || bytes.length > 2_000_000 || !sha256(bytes).equals(request.payloadSha256()))
       throw new IllegalArgumentException("Retained payload size or checksum does not match");
-    // shortcut: one complete envelope only; multi-page recovery needs durable report membership.
     if (!parser.isSaleItemEnvelope(bytes) || !parser.isCompleteReport(bytes))
       throw new IllegalArgumentException("Expected a complete single-page sale-item report");
     LocalDate day = tradingDate(ref);
@@ -132,7 +130,6 @@ public class CtbProductDetailRecovery {
     return inputs;
   }
 
-  // Match the existing numeric(14,4) contract explicitly. The original bytes retain full precision.
   private static SourceProductSaleFactInput storedPrecision(SourceProductSaleFactInput i) {
     return new SourceProductSaleFactInput(
         i.sourceSystem(),

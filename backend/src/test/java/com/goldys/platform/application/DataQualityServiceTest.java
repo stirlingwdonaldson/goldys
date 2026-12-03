@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Maps an untrusted metric to the connector(s) responsible, gated on {@code connectors} READ. */
 class DataQualityServiceTest {
 
   private static final UserRole OPERATOR =

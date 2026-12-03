@@ -1,4 +1,3 @@
-"""Synthetic probes and transport only; no external notifications."""
 import json
 from pathlib import Path
 import unittest

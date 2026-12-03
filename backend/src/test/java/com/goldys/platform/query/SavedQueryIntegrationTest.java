@@ -20,7 +20,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Saved-query round trips: create/update/revisions/restore/run, ownership and re-authorization. */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class SavedQueryIntegrationTest {
@@ -104,7 +103,6 @@ class SavedQueryIntegrationTest {
 
   @Test
   void runReauthorizesOperands() {
-    // A query over the invoice dataset (inventory.cost) — STAFF lacks that permission.
     QueryPlan invoicePlan =
         new QueryPlan(
             1,

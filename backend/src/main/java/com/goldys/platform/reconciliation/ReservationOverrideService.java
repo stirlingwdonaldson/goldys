@@ -11,7 +11,6 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Records permission-gated, append-only manual overrides for a date/service-period's covers. */
 @Service
 public class ReservationOverrideService {
   private static final ResourceKey RESOURCE = new ResourceKey("reservations.metrics");
@@ -54,7 +53,6 @@ public class ReservationOverrideService {
     return saved;
   }
 
-  /** The current overridden covers for a date/service-period, if any override is active. */
   public Optional<Long> currentCovers(LocalDate date, String servicePeriod) {
     return repository.findCurrent(date, servicePeriod).map(ReservationOverride::overriddenCovers);
   }

@@ -2,7 +2,6 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathnameContext, SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
-// Supply Next's native-history integration to jsdom; browser tests exercise Next itself.
 for (const method of ["pushState", "replaceState"] as const) {
   const original = window.history[method].bind(window.history);
   window.history[method] = (...args: Parameters<History[typeof method]>) => {

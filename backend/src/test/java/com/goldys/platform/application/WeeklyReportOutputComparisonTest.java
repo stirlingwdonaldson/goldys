@@ -24,9 +24,7 @@ import java.util.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-/** Characterises complete report output before changing calculation ownership. */
 class WeeklyReportOutputComparisonTest {
-  // The additive assessment contract has separate assertions; preserve every existing byte.
   @JsonIgnoreProperties("assessments")
   private abstract static class FinancialBaseline {}
 
@@ -68,7 +66,6 @@ class WeeklyReportOutputComparisonTest {
             inventory,
             sales,
             scenario != Scenario.COST_TAX_WITHDRAWN);
-    // EMPTY also captures default selection of the last completed Melbourne week.
     var report =
         service.report(
             OWNER,
@@ -80,9 +77,9 @@ class WeeklyReportOutputComparisonTest {
 
   @ParameterizedTest
   @org.junit.jupiter.params.provider.CsvSource({
-    "2024-04-07T14:30:00Z,2024-04-01", // Monday in Melbourne after DST ends (UTC+10).
-    "2024-10-06T13:30:00Z,2024-09-30", // Monday in Melbourne after DST starts.
-    "2025-12-31T13:30:00Z,2025-12-22" // Local New Year, last completed week.
+    "2024-04-07T14:30:00Z,2024-04-01",
+    "2024-10-06T13:30:00Z,2024-09-30",
+    "2025-12-31T13:30:00Z,2025-12-22"
   })
   void defaultWeekUsesMelbourneTodayAndExplicitCurrentWeekRemainsQualified(
       Instant instant, LocalDate expectedCompletedStart) {
@@ -239,7 +236,6 @@ class WeeklyReportOutputComparisonTest {
         long offset = java.time.temporal.ChronoUnit.DAYS.between(MONDAY, date);
         if (query.grain() == TimeGrain.WEEK) {
           if (date.getDayOfWeek() == DayOfWeek.MONDAY)
-            // Deliberately supplied catalogue totals: report assembly must not sum daily points.
             points.add(new MetricPoint(date, daily.multiply(decimal("7")).add(decimal("0.12"))));
         } else if (scenario != Scenario.MIXED_TWO_WEEKS || offset != 4 && offset < 10) {
           points.add(
@@ -336,7 +332,6 @@ class WeeklyReportOutputComparisonTest {
     Path output = Path.of("build/reports/weekly-report-output", name);
     Files.createDirectories(output.getParent());
     Files.writeString(output, actual, StandardCharsets.UTF_8);
-    // Baselines are committed separately; tests never create or update expected output.
     try (var input =
         WeeklyReportOutputComparisonTest.class.getResourceAsStream(
             "/weekly-report-output/" + name)) {

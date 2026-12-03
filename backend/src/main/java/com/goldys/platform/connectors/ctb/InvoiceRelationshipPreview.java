@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Bounded retained-CSV review only. No apply, source fetching or canonical mutation. */
 @Service
 public class InvoiceRelationshipPreview {
   private final RawLedgerQuery raw;

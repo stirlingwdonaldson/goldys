@@ -21,14 +21,9 @@ import {
 import { formatNumber } from "@/lib/format";
 import type { BacktestRow } from "@/lib/api/types";
 
-/** Positive residual (model over-predicts) vs negative (under-predicts). */
 const POSITIVE = "hsl(var(--chart-5))";
 const NEGATIVE = "hsl(var(--chart-2))";
 
-/**
- * Residuals over time — the honest view of where the model drifts. Each bar's colour is its sign
- * (blue for over-prediction, red for under-prediction); a `null` error skips the bar.
- */
 export function ResidualChart({ rows }: { rows: BacktestRow[] }) {
   if (rows.length === 0) {
     return (

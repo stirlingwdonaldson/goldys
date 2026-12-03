@@ -20,24 +20,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * One-off replay: re-runs PDF enrichment over the CTB invoice PDFs already stored in the raw
- * ledger, then retires the {@code PDF_ONLY_LINE} flags the improved matcher now resolves. Recovers
- * lines that the old exact-match enrichment left un-enriched (and the false anomalies it recorded)
- * without re-fetching anything. Runs only when {@code app.ctb-invoice-reenrich=true}, before the
- * projection seeder, so the inventory projection sees the re-enriched rows.
- *
- * <p>Like {@code LightspeedRawBackfillRunner}, it is enabled explicitly per deploy and idempotent:
- * re-enrichment writes no new version when the fields already match, and {@code resolve} is a no-op
- * for an already-resolved flag. A single unreadable PDF is logged and skipped rather than aborting
- * the pass.
- *
- * <p>Besides flags the matcher now resolves, the pass also retires two kinds of false alarm the
- * extractor now filters out: annotation rows ({@code "(2 BOXES)"}, {@code "COMMENT"}) and lines
- * flagged against an invoice number the CTB export does not know (e.g. a header label like {@code
- * "Tax Invoice No"} read as the number). Neither could ever be matched, so they never belonged in
- * the work queue.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(name = "app.ctb-invoice-reenrich", havingValue = "true")
@@ -85,16 +67,12 @@ public class CtbInvoicePdfReenrichRunner implements ApplicationRunner {
             .toList();
     if (ids.size() > 100)
       throw new IllegalArgumentException("Select at most 100 invoice PDFs per replay");
-    // Validate the entire selection before applying any enrichment. Unrelated flags stay open.
     return ids.stream().map(rawLedger::invoicePdf).toList();
   }
 
   private void reEnrichStoredPdfs() {
     List<RawLedgerQuery.RawPayload> pdfs = selectedPdfs();
     long started = System.currentTimeMillis();
-    // Enrichment is per-PDF independent: each line enrichment is its own transaction (a SELECT ...
-    // FOR UPDATE on the invoice's lines), so PDFs can be processed concurrently with no shared
-    // state. A fixed pool bounds the combined PDFBox/LLM work.
     ExecutorService pool = Executors.newFixedThreadPool(concurrency);
     try {
       AtomicInteger replayed = new AtomicInteger();
@@ -105,8 +83,6 @@ public class CtbInvoicePdfReenrichRunner implements ApplicationRunner {
             CompletableFuture.runAsync(
                 () -> {
                   try {
-                    // No filename: the raw PDF record does not retain it, so enrichment targets the
-                    // invoice via the number parsed from the PDF text.
                     if (!pdfEnrichment.enrich(pdf.bytes(), null, pdf.id())) {
                       failed.incrementAndGet();
                       return;

@@ -2,7 +2,6 @@ package com.goldys.platform.semantic;
 
 import java.math.BigDecimal;
 
-/** Source-independent recipe observation; quantities and costs retain their signs. */
 public record RecipeUsage(
     int lineId,
     int recipeId,

@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** {@link PaymentMetricsQuery} backed by the resolved payment projection. */
 @Service
 public class ResolvedPaymentQuery implements PaymentMetricsQuery {
   private final ResolvedPaymentDayRepository repository;

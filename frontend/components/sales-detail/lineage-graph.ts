@@ -3,7 +3,6 @@ import type { ColumnGraph, FlowTone, StepNodeData } from "@/components/flow/type
 
 export type LineageDomain = "payment" | "deleted_sale" | "sale_item";
 
-/** Row counts per layer; `null` means the count couldn't be read (one unreadable count must not blank the graph). */
 export interface LineageCounts {
   raw: number | null;
   canonical: number | null;
@@ -11,17 +10,17 @@ export interface LineageCounts {
 }
 
 interface LineageDomainMeta {
-  /** The Lightspeed webhook that delivers this domain's records. */
+
   webhookTitle: string;
-  /** The resolved canonical entity title, in the venue's words. */
+
   canonicalTitle: string;
   canonicalId: string;
-  /** The resolved day projection title, in the venue's words. */
+
   resolvedTitle: string;
   resolvedDomainId: string;
-  /** The semantic metric id this domain feeds. */
+
   metricId: string;
-  /** The sales-detail tab (`?tab=`) that shows this domain's table. */
+
   tabId: string;
 }
 
@@ -61,7 +60,6 @@ const TAB_TO_DOMAIN: Record<string, LineageDomain> = {
   "sale-items": "sale_item",
 };
 
-/** The domain behind a sales-detail tab id. Unknown ids fall back to `payment`. */
 export function lineageDomainForTab(tabId: string): LineageDomain {
   return TAB_TO_DOMAIN[tabId] ?? "payment";
 }
@@ -71,11 +69,6 @@ function count(n: number | null, one: string, many: string): string {
   return `${n.toLocaleString()} ${n === 1 ? one : many}`;
 }
 
-/**
- * The per-domain data lineage as a left-to-right graph: the Lightspeed webhook → the raw
- * ledger → the canonical entity → the resolved day → the metric. The metric node carries a
- * `drill` id (the tab) so the canvas can navigate back to the table that shows it.
- */
 export function buildLineageGraph(domain: LineageDomain, counts: LineageCounts): ColumnGraph {
   const meta = LINEAGE_DOMAIN_META[domain];
 

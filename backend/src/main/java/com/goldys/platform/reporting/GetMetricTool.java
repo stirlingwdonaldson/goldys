@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** The general single-metric tool: query any catalogue metric and render it. */
 @Component
 public class GetMetricTool extends MetricReportingTool {
   private final MetricCatalog catalog;

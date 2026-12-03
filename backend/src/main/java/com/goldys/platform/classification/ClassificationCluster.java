@@ -7,11 +7,6 @@ import jakarta.persistence.Table;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * A disposable dendrogram artifact from a classification run. Leaves are products (one per {@code
- * product_name_key}); internal nodes are agglomerative merges with {@code product_name_key} null.
- * {@code merge_height} and {@code size} are null until the Python service reports them.
- */
 @Entity
 @Table(name = "classification_cluster")
 class ClassificationCluster {

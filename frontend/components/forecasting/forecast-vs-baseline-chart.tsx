@@ -21,10 +21,6 @@ import {
 import { formatNumber } from "@/lib/format";
 import type { ForecastDayRow } from "@/lib/api/types";
 
-/**
- * Forecast forward: the model's median net revenue as bars with the seasonal-naive baseline
- * behind it as a dashed line. A `null` median skips the bar; a `null` baseline gaps the line.
- */
 export function ForecastVsBaselineChart({ rows }: { rows: ForecastDayRow[] }) {
   if (rows.length === 0) {
     return (

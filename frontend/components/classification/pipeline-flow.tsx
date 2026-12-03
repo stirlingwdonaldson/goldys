@@ -6,10 +6,8 @@ import { FlowCanvas } from "@/components/flow/flow-canvas";
 import type { ColumnGraph, FlowTone } from "@/components/flow/types";
 import type { AssignmentRow, CategoryNode, DendrogramNode, ProductPoint } from "@/lib/api";
 
-/** The pipeline's stages, left to right. The id is what a click reports back. */
 export type PipelineStage = "products" | "embed" | "cluster" | "curate" | "assign" | "report";
 
-/** One stage before layout: what it is called, and what it can show right now. */
 interface StageSpec {
   id: PipelineStage;
   title: string;
@@ -29,7 +27,6 @@ interface PipelineCounts {
   categories: number;
 }
 
-/** Counts the pipeline stages summarise, from the four datasets the page already reads. */
 export function pipelineCounts(
   categories: CategoryNode[],
   assignments: AssignmentRow[],
@@ -47,12 +44,6 @@ export function pipelineCounts(
   };
 }
 
-/**
- * products → embed → cluster → curate → assign → report, each stage carrying the count
- * and tone it can report. A stage with nothing to show yet is `missing` (dashed, "no
- * data"), and the assignment stage escalates to `warn` while products wait for review:
- * the tone vocabulary is the design system's, not a bespoke one.
- */
 export function buildPipelineGraph(counts: PipelineCounts): ColumnGraph {
   const stages: StageSpec[] = [
     {
@@ -123,8 +114,7 @@ export function buildPipelineGraph(counts: PipelineCounts): ColumnGraph {
         },
       },
     ]),
-    // An edge takes the tone of the stage it points at, so the stage with nothing to show
-    // yet is the one with a dashed arrow leading into it.
+
     edges: stages.slice(1).map((target, i) => ({
       source: stages[i].id,
       target: target.id,
@@ -138,15 +128,11 @@ interface PipelineFlowProps {
   assignments: AssignmentRow[];
   points: ProductPoint[];
   dendrogram: DendrogramNode[];
-  /** Called with the stage that was clicked, so the page can drill into it. */
+
   onDrill?: (stage: PipelineStage) => void;
   height?: number;
 }
 
-/**
- * The categorisation pipeline as a read-only flow: where the products come from, what the
- * latest run did with them, and what is left for a curator to decide.
- */
 export function PipelineFlow({
   categories,
   assignments,
@@ -164,10 +150,10 @@ export function PipelineFlow({
     <FlowCanvas
       graph={graph}
       ariaLabel="Product categorisation pipeline: products through embed, cluster, curate, assign and report"
-      // `drill` ids are the stage ids, so the id the canvas reports back is the stage.
+
       onDrill={(id) => onDrill?.(id as PipelineStage)}
       height={height}
-      // Six stages at the standard gap overflow a wide canvas; tighter columns stay legible.
+
       columnGap={72}
     />
   );

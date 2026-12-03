@@ -1,6 +1,5 @@
 export const LIST_PAGE_SIZES = [10, 25, 50, 100] as const;
 
-/** Invalid URL values have bounded defaults; the server still validates every request. */
 export function listPage(params: URLSearchParams) {
   const rawPage = params.get("page");
   const page = rawPage !== null && /^\d+$/.test(rawPage) ? Number(rawPage) : 0;

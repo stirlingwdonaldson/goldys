@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated real nginx/TLS check. Uses synthetic keys and a disposable test container."""
+
 import http.server
 import json
 from pathlib import Path
@@ -43,7 +43,7 @@ def main():
         subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
                         '-subj', '/CN=localhost', '-addext', 'subjectAltName=IP:127.0.0.1',
                         '-keyout', str(root/'key'), '-out', str(root/'cert')], check=True, capture_output=True)
-        (root/'key').chmod(0o644)  # Disposable synthetic key, removed at exit.
+        (root/'key').chmod(0o644)
         config = Path(__file__).with_name('nginx.conf').read_text()
         config = config.replace('listen 8443 ssl;', f'listen 127.0.0.1:{port} ssl;').replace('http://backend:8080', f'http://127.0.0.1:{backend.server_port}')
         (root/'nginx.conf').write_text(config)

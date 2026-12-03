@@ -32,7 +32,7 @@ export function LightspeedReceiptImport() {
       const result = await mutation.mutateAsync(new FormData(event.currentTarget));
       setMessage(result);
       await invalidateBusinessReads(client);
-    } catch { /* The mutation error is rendered below. */ }
+    } catch {  }
   }
   return <section aria-labelledby="lightspeed-import-title" className="rounded-xl border bg-card p-5">
     <h2 id="lightspeed-import-title" className="font-semibold">Import Lightspeed CSV evidence</h2>

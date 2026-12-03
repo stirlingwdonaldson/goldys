@@ -11,10 +11,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.integration.sftp.session.DefaultSftpSessionFactory;
 import org.springframework.integration.sftp.session.SftpRemoteFileTemplate;
 
-/**
- * Real SFTP transport, activated only when {@code ctb.sftp.enabled=true}. Credentials come from
- * {@code ctb.sftp.*}; provisioning is a deploy-time concern.
- */
 @Configuration
 @ConditionalOnProperty(name = "ctb.sftp.enabled", havingValue = "true")
 public class SpringIntegrationSftpDrop {
@@ -35,7 +31,6 @@ public class SpringIntegrationSftpDrop {
     return create(new SftpRemoteFileTemplate(factory), remoteDir);
   }
 
-  /** Builds the {@link SftpDrop} from a ready template; extracted for testability. */
   static SftpDrop create(SftpRemoteFileTemplate template, String remoteDir) {
     String base = remoteDir == null || remoteDir.isBlank() ? "/" : remoteDir;
     return new SftpDrop() {
@@ -74,9 +69,6 @@ public class SpringIntegrationSftpDrop {
               try {
                 session.mkdir(processedDir);
               } catch (IOException e) {
-                // OpenSSH returns a generic "Failure" (not a distinct "already exists") when the
-                // directory is already there; the rename below is the real operation and fails
-                // loudly if the directory truly is absent.
               }
               session.rename(path, processedDir + "/" + filename);
               return null;
@@ -85,7 +77,6 @@ public class SpringIntegrationSftpDrop {
     };
   }
 
-  /** Joins an SFTP directory and filename without producing a double slash. */
   private static String path(String base, String filename) {
     if ("/".equals(base)) {
       return "/" + filename;

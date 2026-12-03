@@ -8,7 +8,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/** A staff account: email + password hash + the department/seniority pair permissions key on. */
 @Entity
 @Table(name = "user_account")
 class UserAccount {

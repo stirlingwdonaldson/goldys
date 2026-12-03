@@ -8,10 +8,7 @@ import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** Decodes the shared Looker envelope after the original bytes have reached the raw ledger. */
 final class LightspeedEnvelope {
-  // Historical exports exceed Jackson's default string limit. Keep the existing bulk policy;
-  // imposing a smaller ingress limit needs measured delivery sizes and a separate rollout.
   private static final ObjectMapper MAPPER =
       new ObjectMapper(
           JsonFactory.builder()

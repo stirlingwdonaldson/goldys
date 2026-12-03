@@ -90,7 +90,6 @@ class GovernedAnswerContractTest {
     ObjectNode actual = (ObjectNode) mapper.readTree(mapper.writeValueAsString(payload));
     ((ObjectNode) actual.at("/widgets/0")).put("id", "metric-definitions");
     ((ObjectNode) actual.at("/widgets/1")).put("id", "metric-analysis");
-    // The frontend parses this same fixture; backend shape changes must update both sides.
     var expected =
         mapper.readTree(
             Files.readString(

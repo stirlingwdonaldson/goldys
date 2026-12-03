@@ -6,7 +6,7 @@ const bootstrap = {
   salesTrend: { points: [], notices: ["Incomplete sales subtotal"] }, activity: [],
   topSellers: { items: [], notices: [] },
   coversToday: { covers: 10, bookings: null, noShows: null },
-  // Even a legacy non-null percentage cannot turn invoiced purchases into consumed cost.
+
   foodCost: { purchases: 500, wastage: 0, foodCostPercent: 0.31 },
 };
 

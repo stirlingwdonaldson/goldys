@@ -12,7 +12,6 @@ const VISIBILITY_LABELS: Record<Visibility, string> = {
   ORG_WIDE: "Org-wide",
 };
 
-/** A stable, short human-readable date for the card footer. */
 function formatUpdatedAt(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -21,16 +20,12 @@ function formatUpdatedAt(iso: string): string {
 
 interface DashboardCardProps {
   dashboard: SavedDashboardSummary;
-  /** Opens the dashboard in the editor. */
+
   onOpen?: () => void;
-  /** Toggles the pinned flag; the parent re-fetches / updates the list. */
+
   onTogglePin?: () => void;
 }
 
-/**
- * One library entry: title, description, creator, last-updated, pinned state and a visibility
- * badge, with a pin toggle. Fields absent from the live list summary degrade gracefully.
- */
 export function DashboardCard({ dashboard, onOpen, onTogglePin }: DashboardCardProps) {
   const pinned = dashboard.pinned === true;
   return (

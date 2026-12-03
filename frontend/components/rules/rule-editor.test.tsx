@@ -98,7 +98,7 @@ describe("RuleEditor", () => {
         initial={null}
       />,
     );
-    // Default order is Lightspeed first; move "Cooking the Books" up to the top.
+
     fireEvent.click(screen.getByRole("button", { name: /move cooking the books up/i }));
     fireEvent.click(screen.getByRole("button", { name: /save rule/i }));
     expect(onSave).toHaveBeenCalledWith(

@@ -70,29 +70,26 @@ describe("DeletedOrdersTab", () => {
     );
 
     expect(await screen.findByText("SALE-999")).toBeInTheDocument();
-    // The resolved trend chart is titled from the builder.
+
     expect(screen.getByText("Deleted orders per day")).toBeInTheDocument();
     expect(screen.getByText("SALE-998")).toBeInTheDocument();
-    // The "Deleted register" column shows where the order was deleted, paired with
-    // "Deleted by" — never the opening register (SALE-999 opened at "Main Bar").
+
     expect(screen.getByText("Deleted register")).toBeInTheDocument();
     expect(screen.getByText("Front Bar")).toBeInTheDocument();
     expect(screen.queryByText("Main Bar")).not.toBeInTheDocument();
-    // The same staff member is both the sale's staff and the deleter, so both columns show it.
+
     expect(screen.getAllByText("Stirling Donaldson")).toHaveLength(2);
 
-    // Period stat cards come from the resolved totals: count 2, value 120 + 65.5.
     expect(screen.getByText("2")).toBeInTheDocument();
     expect(screen.getByText("$185.50")).toBeInTheDocument();
 
     const transaction = screen.getByText("SALE-999").closest("tr")!;
-    // Currency columns are formatted (inc tax, ex tax, tax, cost).
+
     expect(within(transaction).getByText("$120.00")).toBeInTheDocument();
     expect(within(transaction).getByText("$109.09")).toBeInTheDocument();
     expect(within(transaction).getByText("$10.91")).toBeInTheDocument();
     expect(within(transaction).getByText("$40.00")).toBeInTheDocument();
 
-    // Nullable text and cost fall back to an em dash (SALE-998 has no note, table or cost).
     expect(screen.getAllByText("—").length).toBeGreaterThan(0);
   });
 

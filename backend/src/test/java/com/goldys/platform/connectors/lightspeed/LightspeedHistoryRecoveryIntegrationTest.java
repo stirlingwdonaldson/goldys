@@ -168,8 +168,6 @@ class LightspeedHistoryRecoveryIntegrationTest {
       throws Exception {
     byte[] bytes = csv("2025-12-01");
     var rows = parser.parse(bytes);
-    // Use the small, committed original for failure injection; production hash validation is
-    // exercised separately.
     org.mockito.Mockito.doReturn(
             new LightspeedHistoryManifest.Export(
                 LightspeedHistoricalRepair.sha256(bytes), bytes, rows))
@@ -331,7 +329,6 @@ class LightspeedHistoryRecoveryIntegrationTest {
     long raws = count("raw_record");
     assertThat(compensation.apply(batch, retry.sha256()).compensated()).isZero();
     assertThat(count("raw_record")).isEqualTo(raws);
-    // A legitimate new observation followed by withdrawal is not an empty retry of this operation.
     var row = parser.parse(bytes).getFirst();
     canonical.record(LightspeedSaleItemIngestService.input(row, raw(bytes)));
     var transaction = new org.springframework.transaction.support.TransactionTemplate(transactions);
@@ -599,7 +596,6 @@ class LightspeedHistoryRecoveryIntegrationTest {
   }
 
   private void acceptSanitisedFixture(byte[] bytes) {
-    // Original private exports stay outside Git; the opt-in full rehearsal uses the real whitelist.
     org.mockito.Mockito.doReturn(
             new LightspeedHistoryManifest.Export(
                 LightspeedHistoricalRepair.sha256(bytes), bytes, parser.parse(bytes)))

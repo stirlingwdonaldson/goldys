@@ -31,7 +31,7 @@ function invoiceColumns(onOpen: (reference: string) => void): ColumnDef<InvoiceS
     {
       accessorKey: "supplierName",
       header: ({ column }) => <DataTableColumnHeader column={column} title="Supplier" />,
-      // One line per row: long supplier names truncate (full name on hover) instead of wrapping.
+
       cell: ({ getValue }) => (
         <span className="block max-w-56 truncate" title={getValue<string>()}>
           {getValue<string>()}
@@ -108,12 +108,11 @@ function InvoicesContent() {
   const range = investigationRange(new URLSearchParams(params.toString()), presetRange("year"));
   const { page } = listPage(new URLSearchParams(params.toString()));
   const setPage = (value: number) => investigation.update({ page: String(value) });
-  // Invoice numbers in the order the table currently shows them (follows column sorting).
+
   const [order, setOrder] = useState<string[]>([]);
 
-  // The open invoice lives in the URL (?invoice=…) so Back closes it and the link is shareable.
   const selected = selectedInvoice(params);
-  // Whether *we* pushed the open-invoice history entry; if so, closing pops it so Back stays meaningful.
+
   const pushedInvoice = useRef(false);
 
   const setSelected = useCallback(
@@ -132,7 +131,7 @@ function InvoicesContent() {
   function openInvoice(invoiceNumber: string) {
     if (!selected) invoiceTrigger.current = `invoice-${encodeURIComponent(invoiceNumber)}`;
     if (selected) {
-      // Already open: switch in place rather than stacking history entries.
+
       setSelected(invoiceNumber, "replace");
     } else {
       pushedInvoice.current = true;

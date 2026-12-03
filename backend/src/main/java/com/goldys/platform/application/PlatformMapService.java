@@ -32,30 +32,12 @@ import java.util.TreeSet;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-/**
- * The platform map: how sources feed resolved domains, which metrics read which domain, what
- * derived metrics are built from, and which saved dashboards show them. It answers "CTB is stale:
- * what does that affect?" on the Data health screen.
- *
- * <p>Gated on {@code connectors} READ as a whole, the same operator gate {@link DataQualityService}
- * uses for connector detail. The map carries catalogue metadata (names and dependencies), never
- * metric values, so it does not authorize per metric; a per-metric filter would hand back a
- * silently partial graph, which the permission model forbids.
- *
- * <p>Only {@code source} nodes carry a real tone here. The frontend propagates it downstream, so
- * the propagation rule is unit-tested in one place.
- */
 @Service
 public class PlatformMapService {
   static final ResourceKey RESOURCE = new ResourceKey("connectors");
 
-  /** A catalogue {@code sourceDomain} that means "computed from other metrics", not a table. */
   static final String DERIVED_DOMAIN = "derived";
 
-  /**
-   * Matches {@link DataQualityService}: a domain with no configured threshold goes stale after a
-   * day.
-   */
   private static final Duration DEFAULT_THRESHOLD = Duration.ofDays(1);
 
   private static final Map<String, String> SOURCE_LABELS =
@@ -103,7 +85,6 @@ public class PlatformMapService {
     Map<String, NetworkNodeDto> nodes = new LinkedHashMap<>();
     List<NetworkEdgeDto> edges = new ArrayList<>();
 
-    // Sorted so the same catalogue always produces the same graph (and the same cached layout).
     List<MetricId> metrics =
         catalog.ids().stream().sorted(Comparator.comparing(MetricId::value)).toList();
     TreeSet<String> domains = new TreeSet<>();
@@ -175,7 +156,6 @@ public class PlatformMapService {
 
   private void addSources(
       TreeSet<String> domains, Map<String, NetworkNodeDto> nodes, List<NetworkEdgeDto> edges) {
-    // source system -> the domains it feeds, from config rather than a hand-kept table.
     Map<String, List<String>> fed = new TreeMap<>();
     for (String domain : domains) {
       for (String source : freshness.sources().getOrDefault(domain, List.of())) {
@@ -204,11 +184,6 @@ public class PlatformMapService {
         });
   }
 
-  /**
-   * A source's tone from its connectors' last runs: any failed or partial run is {@code fail}; no
-   * run at all is {@code missing}; a run older than the tightest threshold among the domains it
-   * feeds is {@code warn}. The same rules {@link DataQualityService} uses to blame a connector.
-   */
   private String sourceTone(
       String source, List<String> fedDomains, List<ConnectorHealth> connectors, Instant now) {
     List<ConnectorHealth> runs =
@@ -245,8 +220,6 @@ public class PlatformMapService {
       UserRole role, String email, Map<String, NetworkNodeDto> nodes, List<NetworkEdgeDto> edges) {
     for (DashboardSummary summary : dashboards.list(role, email)) {
       DashboardDocument document = dashboards.get(role, email, summary.id());
-      // How many of the dashboard's queries use each metric, so a dashboard built around one
-      // metric pulls toward it harder than one that mentions it once.
       Map<MetricId, Integer> uses = new TreeMap<>(Comparator.comparing(MetricId::value));
       int total = 0;
       for (SavedWidget widget : document.widgets()) {
@@ -291,7 +264,6 @@ public class PlatformMapService {
     return new NetworkEdgeDto(source, target, weight, label);
   }
 
-  /** {@code resolved_labour_day} → "Labour"; {@code resolved_daily_sales} → "Daily sales". */
   static String domainLabel(String domain) {
     String trimmed = domain.replaceFirst("^resolved_", "").replaceFirst("_day$", "");
     String words = trimmed.replace('_', ' ');

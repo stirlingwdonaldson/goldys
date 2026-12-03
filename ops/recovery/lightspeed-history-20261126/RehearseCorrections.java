@@ -14,7 +14,7 @@ import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.boot.SpringApplication;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Separate local-only scenario for the 14 reviewed conflicts. Never an apply tool. */
+
 public class RehearseCorrections extends RehearseHistory {
   static String text(JsonNode r,String field) {return r.path(field).isNull()?null:r.path(field).asText(null);}
   public static void main(String[] args) throws Exception {

@@ -45,8 +45,6 @@ class ForecastServiceTest {
   private final MetricQueryService queries = mock(MetricQueryService.class);
   private final MetricCatalog catalog = new MetricCatalog();
   private final ForecastModelClient client = mock(ForecastModelClient.class);
-  // A no-op executor: submit persists QUEUED and returns before the async execute runs, so the
-  // QUEUED state is observable. The execute tests call execute(...) directly, synchronously.
   private final TaskExecutor executor = task -> {};
   private final ForecastService service =
       new ForecastService(

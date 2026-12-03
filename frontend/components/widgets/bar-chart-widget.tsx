@@ -25,7 +25,7 @@ export function BarChartWidgetView({ widget }: { widget: BarChartWidget }) {
       </WidgetShell>
     );
   }
-  // Whole-number data (counts) gets whole-number ticks: a "0.75 orders" gridline is noise.
+
   const wholeNumbers = data.every((row) =>
     widget.series.every((s) => row[s.key] == null || Number.isInteger(row[s.key])),
   );

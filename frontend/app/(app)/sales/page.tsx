@@ -41,9 +41,7 @@ function SalesContent() {
   const sortUrl = useInvestigationUrl();
   const sort = readSort(sortUrl.params, SORT_FIELDS.sales, "date", "");
   const sorting = tableSorting(sort);
-  // The trend must render the reconciled/resolved daily totals, never a client-side
-  // sum of competing per-source rows (audit finding F01). The per-source table below
-  // stays for source comparison and pages on the server.
+
   const { params, update, page, pageSize, container, target, openTrace, closeTrace, restoreFocus } = useReportUrl("sales.gross", "Gross sales");
   const source = params.get("source") ?? "";
   const sales = useQuery({ placeholderData: keepPreviousData, queryKey: ["listDailySales", sort, { source }, page, pageSize], queryFn: ({ signal }) => queryApi.listDailySales({ source: source || undefined }, page, pageSize, { signal, sort }) });
@@ -75,7 +73,6 @@ function SalesContent() {
       <PageHeader help={<> <p className="mt-2 text-muted-foreground">The trend uses resolved net sales excluding GST. The table shows individual source observations; do not add competing sources together. Trace opens the resolved gross-sales evidence for that date, rather than just the selected source. Missing amounts are unavailable, not zero. No prior-period comparison is shown.</p> </>} title="Sales" description="Resolved net sales trend and separate daily observations from each source." />
 
       <SalesTrend points={trend.data?.points ?? []} notices={trend.data?.notices} provenance={trend.data?.provenance} />
-
 
       {total === 0 ? (
         <EmptyState

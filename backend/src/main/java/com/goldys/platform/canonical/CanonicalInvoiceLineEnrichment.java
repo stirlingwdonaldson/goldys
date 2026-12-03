@@ -8,23 +8,6 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Applies PDF enrichment to a canonical line: finds the current line and supersedes it with the
- * PDF's uom/unit_quantity/pack_size/wet_amount, keeping the CSV's quantity/unit_cost/line_total
- * (CSV is authoritative). The PDF line is mapped to one of the invoice's current lines by {@link
- * InvoiceLineMatcher}, which tolerates the code/description drift the CTB export and its PDFs
- * exhibit (synthetic {@code PDF_<hex>} codes, variant codes, noisy descriptions) and refuses to
- * guess when more than one line wins (spec §7).
- *
- * <p><b>Explicitly per-line transactional:</b> each {@link #enrich} call is its own transaction.
- * This is deliberate rather than a single whole-PDF transaction — it keeps the (potentially slow,
- * network-bound) text extraction/LLM parse outside any DB transaction, and means one anomalous line
- * cannot roll back the rest of a PDF's enrichment.
- *
- * <p><b>Provenance:</b> the successor reuses the CSV line's {@code rawRecordId}, never a PDF raw id
- * — the enriched row's provenance stays anchored to the authoritative CSV source, and only the
- * PDF-owned fields change.
- */
 @Service
 public class CanonicalInvoiceLineEnrichment {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -59,8 +42,8 @@ public class CanonicalInvoiceLineEnrichment {
     InvoiceLineMatcher.Selection selection =
         InvoiceLineMatcher.select(stockCode, description, quantity, amountExTax, candidates(lines));
     return switch (selection.result()) {
-      case AMBIGUOUS -> EnrichmentResult.AMBIGUOUS; // several lines win; skip rather than guess
-      case NO_MATCH -> EnrichmentResult.NO_MATCH; // no CSV line (pdf-only line)
+      case AMBIGUOUS -> EnrichmentResult.AMBIGUOUS;
+      case NO_MATCH -> EnrichmentResult.NO_MATCH;
       case MATCH ->
           enrichLine(
               lines.get(selection.index()),
@@ -75,11 +58,6 @@ public class CanonicalInvoiceLineEnrichment {
     };
   }
 
-  /**
-   * True when the invoice has a current line the given PDF line maps to. Used to retire flags once
-   * a replay with a better matcher resolves them. Quantity/amount are not available on a flag row,
-   * so the tie-break does not apply here.
-   */
   @Transactional(readOnly = true)
   public boolean hasMatch(String invoiceNumber, String stockCode, String description) {
     invoices.requireUnambiguousNumber(invoiceNumber);
@@ -115,7 +93,7 @@ public class CanonicalInvoiceLineEnrichment {
         && sameAmount(l.lineGstAmount(), gstAmount)
         && sameAmount(l.lineTaxRate(), taxRate)
         && Objects.equals(l.incGst(), incGst)) {
-      return EnrichmentResult.UNCHANGED; // already enriched
+      return EnrichmentResult.UNCHANGED;
     }
     Instant now = CLOCK.instant();
     l.supersede(now);

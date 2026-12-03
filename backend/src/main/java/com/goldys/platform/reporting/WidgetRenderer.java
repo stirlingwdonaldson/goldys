@@ -27,11 +27,6 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
 
-/**
- * The single place a bounded {@code List<MetricQuery>} result becomes a {@link WidgetSpec}. Every
- * widget path — saved dashboards and AI tools — renders through here, so no widget can carry
- * executable code or a free-form query.
- */
 @Component
 public class WidgetRenderer {
   private final MetricCatalog catalog;
@@ -123,7 +118,6 @@ public class WidgetRenderer {
     };
   }
 
-  /** Align equal weekday ranges without changing the dated semantic results or their provenance. */
   private TimeSeriesWidgetSpec weekdayComparison(String id, List<MetricResult> results) {
     var dates = DateTimeFormatter.ofPattern("d MMM uuuu", Locale.forLanguageTag("en-AU"));
     List<Series> series =
@@ -137,8 +131,6 @@ public class WidgetRenderer {
                       .series()
                       .forEach(
                           s -> s.points().forEach(p -> values.put(p.bucketStart(), p.value())));
-                  // Include absent buckets as null so a missing day never shifts the other week's
-                  // values.
                   var points =
                       range
                           .from()

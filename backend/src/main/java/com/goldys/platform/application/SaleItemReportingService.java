@@ -13,7 +13,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** The sale-items read model. Authorizes the read and delegates to the resolved semantic query. */
 @Service
 public class SaleItemReportingService {
   private static final ResourceKey RESOURCE = new ResourceKey("sale-items.metrics");
@@ -29,13 +28,11 @@ public class SaleItemReportingService {
     this.permissions = permissions;
   }
 
-  /** Resolved sale-item mix over the inclusive range. */
   public List<SaleItemMix> dailyByCategory(UserRole role, LocalDate from, LocalDate to) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     return metrics.dailyByCategory(from, to);
   }
 
-  /** Paged, filterable listing of current sale line items (canonical browse surface). */
   public DataPage<SaleItemRow> list(
       UserRole role,
       String category,

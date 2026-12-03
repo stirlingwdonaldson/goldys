@@ -5,7 +5,6 @@ import javax.swing.text.*;
 import javax.swing.text.html.*;
 import javax.swing.text.html.parser.ParserDelegator;
 
-/** The JDK HTML parser extracts text without running scripts or fetching resources. */
 final class RecipePlainText {
   static String extract(String source) {
     if (source == null) return null;

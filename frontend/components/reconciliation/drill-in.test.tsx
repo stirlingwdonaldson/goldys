@@ -30,7 +30,6 @@ const record: ReconciliationRecord = {
   ],
 };
 
-// A stable Api instance: useApiData re-fetches whenever the Api identity changes.
 const fakeApi = vi.hoisted(() => ({ listResolutionRules: async () => [] }));
 vi.mock("@/lib/demo-mode", () => ({ useApi: () => fakeApi }));
 

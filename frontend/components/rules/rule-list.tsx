@@ -16,7 +16,6 @@ interface RuleListProps {
   onNew: () => void;
 }
 
-/** The grouped rule list: one row per known field, unresolved fields flagged. */
 export function RuleList({ rows, onEdit, onDelete, onNew }: RuleListProps) {
   let lastEntity: string | null = null;
   return (

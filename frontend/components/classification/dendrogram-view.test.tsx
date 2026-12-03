@@ -35,10 +35,10 @@ describe("DendrogramView", () => {
     render(<DendrogramView nodes={nodes} assignments={assignments} onCurate={() => {}} />);
 
     expect(screen.getByRole("region", { name: /dendrogram/i })).toBeInTheDocument();
-    // Product leaves are drawn as visible (rotated) labels and are selectable buttons.
+
     expect(screen.getByRole("button", { name: "pint carlton draught" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "house red" })).toBeInTheDocument();
-    // The internal merge node is a keyboard-reachable button named by its leaf count.
+
     expect(screen.getByRole("button", { name: /merge of 2 products/i })).toBeInTheDocument();
   });
 
@@ -48,7 +48,6 @@ describe("DendrogramView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /merge of 2 products/i }));
 
-    // The action bar names the selected cluster's category (also in the colour legend).
     expect(screen.getAllByText("Beer").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /merge into one category/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /split/i })).toBeInTheDocument();

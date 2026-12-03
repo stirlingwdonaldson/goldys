@@ -3,7 +3,6 @@ package com.goldys.platform.canonical;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** Public write facade for canonical recipe costs, so connectors can record parsed facts. */
 @Service
 public class RecipeCostIngest {
   private final CanonicalRecipeCostService service;

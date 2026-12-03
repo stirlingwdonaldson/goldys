@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import org.springframework.core.io.ClassPathResource;
 
-/** Reviewed context is versioned with code; every run stores the exact bytes it used. */
 final class ClassificationContext {
   static final String TEXT = load();
 

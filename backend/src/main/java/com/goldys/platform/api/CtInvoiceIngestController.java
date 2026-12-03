@@ -14,16 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Receives manually-exported CTB invoice CSV (metadata + lines) and ingests it. Public (no user
- * session), gated by a shared token in the {@code X-Webhook-Token} header or {@code token} query
- * param. Set {@code ctb.drop-token} in production; while unset the endpoint rejects every request
- * (fail closed).
- *
- * <p>The PDF path is no longer accepted here: PDFs arrive over SFTP and are enriched onto the CSV
- * lines by {@code CtbSftpPull}, never canonicalized as a standalone line source (the CSV is
- * authoritative — spec §7).
- */
 @RestController
 @RequestMapping("/api/ingest")
 public class CtInvoiceIngestController {

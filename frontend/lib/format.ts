@@ -1,24 +1,16 @@
-/**
- * Shared en-AU formatting so a figure reads the same on every screen.
- *
- * Every formatter accepts the loose shapes the API returns (numbers, numeric
- * strings, null) and renders an em dash for anything missing or non-numeric.
- * A missing value is never shown as "0" (docs/design/design-system.md: never hide absence).
- */
+
 
 export type Numeric = number | string | null | undefined;
 
 const LOCALE = "en-AU";
 export const EMPTY = "—";
 
-/** Parses a number or numeric string; null when absent or not a finite number. */
 export function toNumber(v: Numeric): number | null {
   if (v == null || v === "") return null;
   const n = typeof v === "number" ? v : Number(v);
   return Number.isFinite(n) ? n : null;
 }
 
-/** "$10,865.72"; `cents: false` gives "$10,866". */
 export function formatCurrency(v: Numeric, options: { cents?: boolean } = {}): string {
   const n = toNumber(v);
   if (n == null) return EMPTY;
@@ -32,19 +24,16 @@ export function formatCurrency(v: Numeric, options: { cents?: boolean } = {}): s
   });
 }
 
-/** "1,284"; up to `maxDecimals` (default 0) fraction digits. */
 export function formatNumber(v: Numeric, maxDecimals = 0): string {
   const n = toNumber(v);
   return n == null ? EMPTY : n.toLocaleString(LOCALE, { maximumFractionDigits: maxDecimals });
 }
 
-/** A ratio (0.141) as "14%". */
 export function formatPercent(ratio: Numeric): string {
   const n = toNumber(ratio);
   return n == null ? EMPTY : `${(n * 100).toFixed(0)}%`;
 }
 
-/** "1,231.5 h". */
 export function formatHours(v: Numeric): string {
   const n = toNumber(v);
   return n == null ? EMPTY : `${formatNumber(n, 1)} h`;
@@ -52,7 +41,6 @@ export function formatHours(v: Numeric): string {
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** "Sun 5 Oct" for an ISO date (YYYY-MM-DD), read as a local calendar day. Non-dates pass through. */
 export function formatDay(isoDate: string): string {
   const m = ISO_DATE.exec(isoDate);
   if (!m) return isoDate;
@@ -63,7 +51,6 @@ export function formatDay(isoDate: string): string {
   });
 }
 
-/** "4 Oct" for an ISO date; non-dates pass through. Used for compact axes. */
 export function formatShortDay(value: unknown): string {
   const s = String(value);
   const m = ISO_DATE.exec(s);
@@ -74,7 +61,6 @@ export function formatShortDay(value: unknown): string {
   });
 }
 
-/** "Sun 5 Oct, 3:02 am" for an ISO instant. */
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString(LOCALE, {
     weekday: "short",
@@ -85,7 +71,6 @@ export function formatDateTime(iso: string): string {
   });
 }
 
-/** "6:15 am" when the instant is today, otherwise "20 Sep, 7:05 pm". */
 export function formatRecentTime(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
   const time = d.toLocaleTimeString(LOCALE, { hour: "numeric", minute: "2-digit" });
@@ -93,13 +78,11 @@ export function formatRecentTime(iso: string, now: Date = new Date()): string {
   return `${d.toLocaleDateString(LOCALE, { day: "numeric", month: "short" })}, ${time}`;
 }
 
-/** "gross_sales" → "Gross sales". */
 export function humanizeKey(key: string): string {
   const words = key.replace(/[_-]+/g, " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** A compact "7 min ago" style relative time for an ISO-8601 instant. */
 export function formatAgo(iso: string, now: Date = new Date()): string {
   const then = new Date(iso).getTime();
   const minutes = Math.max(0, Math.floor((now.getTime() - then) / 60_000));

@@ -8,10 +8,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
-/**
- * One recipe's resolved cost + Lightspeed price/cost enrichment. Disposable projection; rebuilt by
- * {@link RecipeProjector} from canonical recipe cost, sale-recipe links, and sale items.
- */
 @Entity
 @Table(name = "resolved_recipe")
 class ResolvedRecipe {

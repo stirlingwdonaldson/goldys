@@ -1,26 +1,3 @@
-"""Forward forecasting and backtest.
-
-Forecasts are produced recursively: each predicted day is written back into
-the series before the next day's lag features are computed, so a 14-day
-horizon does not require lag features it cannot possibly know.
-
-Book maturity: a future date's ``booked_covers`` is the book *right now*, which
-is a fraction of what it will finally seat. ``estimate_pickup_curve`` measures
-how full the book typically is at a given lead time and ``apply_maturity`` tops
-the partial book up toward the same-weekday average, so the model predicts from
-its best estimate of the settled book rather than a half-empty one.
-
-This is a port of the reference pipeline's ``pipeline/forecast.py`` plus the
-maturity logic from ``pipeline/opentable.py``, adapted to Goldy's
-forecast-service:
-
-  * ``booked_covers`` replaces the reference's ``bookings``/``ot_*`` columns.
-  * Labour is deferred — there is no labour-budget output (``add_labour_budgets``
-    is deliberately absent).
-  * The OpenTable ``attach`` step is gone: ``booked_covers`` arrives in
-    ``internal``, and maturity is applied directly in ``build_future_frame``.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -40,18 +17,12 @@ from model import TrainedModels, score
 
 LOGGER = logging.getLogger(__name__)
 
-# Covers columns that grow as the book fills, and so need scaling up on future
-# dates. In Goldy's there is a single such column (no OpenTable sub-features).
+
 MATURING_COLUMNS = ["booked_covers"]
 
 
-# ---------------------------------------------------------------------------
-# Booking maturity (the pickup curve)
-# ---------------------------------------------------------------------------
-
-
 def _exponential_maturity(lead: np.ndarray, floor: float, tau: float) -> np.ndarray:
-    """m(L) = floor + (1 - floor) * exp(-L / tau); m(0) = 1, decreasing in L."""
+
     return floor + (1.0 - floor) * np.exp(-lead / tau)
 
 
@@ -62,16 +33,8 @@ def estimate_pickup_curve(
     max_lead: int = 60,
     column: str = "booked_covers",
 ) -> pd.Series:
-    """Fraction of a date's eventual covers typically already booked ``lead``
-    days out, indexed 0..max_lead.
 
-    Measured by comparing each future date's observed covers against what that
-    weekday finally averages in the settled history. A smooth two-parameter
-    exponential ``floor + (1-floor)·exp(-L/tau)`` is fitted rather than binned
-    medians, because a single snapshot gives one observation per lead time and
-    the scatter is large; pooling every point into a monotone curve rests on all
-    of them instead of one per bin.
-    """
+
     flat = pd.Series(1.0, index=range(max_lead + 1))
     history = daily[daily["date"] < snapshot_date]
     future = daily[daily["date"] >= snapshot_date].copy()
@@ -113,7 +76,7 @@ def estimate_pickup_curve(
             maxfev=20000,
         )
         floor, tau = float(params[0]), float(params[1])
-    except Exception as exc:  # scipy missing, NaN ratios, or the fit failed
+    except Exception as exc:
         LOGGER.warning(
             "Pickup-curve fit failed (%s) — falling back to a fixed 7-day "
             "half-life, which is the shape usually seen in casual dining.",
@@ -135,17 +98,8 @@ def apply_maturity(
     *,
     columns: list[str] | None = None,
 ) -> pd.DataFrame:
-    """Top up partially-booked future dates with the covers still expected to
-    arrive, using the additive pickup model from revenue management:
 
-        estimate = observed + (1 - maturity) * weekday_average
 
-    The bookings already on the book are taken as fact; the share still to come
-    is estimated at the same-weekday average. At one day out maturity is ~1 and
-    the observed number is used almost as-is; at fourteen days out maturity is
-    ~0.2 and most of the estimate is the weekday average. Historical dates are
-    untouched — their books are settled.
-    """
     if snapshot_date is None or daily.empty:
         return daily
 
@@ -164,8 +118,8 @@ def apply_maturity(
     dow = out.loc[future_mask, "date"].dt.dayofweek
 
     for column in columns:
-        # A topped-up book is fractional by nature; widen before assigning so
-        # pandas does not silently truncate an int column.
+
+
         out[column] = out[column].astype("float64")
         settled_by_dow = history.groupby(history["date"].dt.dayofweek)[column].mean()
         fallback = dow.map(settled_by_dow).astype("float64")
@@ -182,15 +136,8 @@ def apply_maturity(
 def simulate_book_maturity(
     daily: pd.DataFrame, cutoff: pd.Timestamp, curve: pd.Series
 ) -> pd.DataFrame:
-    """Degrade settled future books back to what they would have looked like
-    from ``cutoff``, then re-apply the pickup top-up.
 
-    This exists for the backtest. Every historical date has a *settled* book, so
-    a naive backtest hands the model a complete book for days it is supposedly
-    forecasting blind. Multiplying settled covers by m(lead) reconstructs a
-    plausible partial book; ``apply_maturity`` then tops it back up exactly as
-    it would live.
-    """
+
     if daily.empty:
         return daily
 
@@ -210,17 +157,9 @@ def simulate_book_maturity(
     return apply_maturity(out, cutoff + pd.Timedelta(days=1), curve=curve)
 
 
-# ---------------------------------------------------------------------------
-# Future-frame assembly and the recursive forward pass
-# ---------------------------------------------------------------------------
-
-
 def _estimate_future_bookings(frame: pd.DataFrame, cutoff: pd.Timestamp) -> pd.Series:
-    """Fill unknown future booked covers with the recent same-weekday average.
 
-    Real bookings-on-the-book should be pasted into the data for future dates
-    where known — they are a strong same-day signal.
-    """
+
     history = frame[(frame["date"] <= cutoff) & frame["booked_covers"].notna()]
     if history.empty:
         return frame["booked_covers"]
@@ -243,19 +182,11 @@ def build_future_frame(
     force_refresh: bool = False,
     simulate_maturity: bool = False,
 ) -> tuple[pd.DataFrame, pd.Timestamp, tuple[str, ...]]:
-    """History plus ``horizon`` future days, with external features attached and
-    future booked covers topped up to their settled estimate.
 
-    ``simulate_maturity`` is for the backtest only: it degrades the settled
-    future book of the forecast window back to how full it would have been on
-    ``cutoff``, so measured accuracy reflects what the pipeline can actually do
-    live rather than what it could do with hindsight.
-    """
+
     horizon = int(horizon or config.get("forecast.horizon_days", 14))
-    # `cutoff` is the last day with actual revenue — not necessarily the last
-    # row. `internal` may already carry future ``booked_covers`` (projected by
-    # the reservations domain for dates still to come), which have no
-    # ``net_revenue`` yet and must not be mistaken for history.
+
+
     labelled = internal.loc[internal[TARGET_NET].notna(), "date"]
     if labelled.empty:
         raise ValueError("Internal data has no actual revenue — nothing to model")
@@ -263,10 +194,8 @@ def build_future_frame(
 
     history_start = pd.Timestamp(config.get("data.history_start", "2025-01-01"))
     start = min(history_start, internal["date"].min())
-    # Forecast exactly `horizon` days forward from the end of the internal
-    # series. (The reference anchored this to `max(today, cutoff)` so its
-    # lagging data still produced a forecast out to today; here `horizon`
-    # means `horizon`, which is what the contract and the backtest expect.)
+
+
     end = cutoff + pd.Timedelta(days=horizon)
 
     spine = pd.DataFrame({"date": pd.date_range(start, end, freq="D")})
@@ -277,13 +206,10 @@ def build_future_frame(
 
     frame = add_calendar_features(frame)
 
-    # Preserve the actual snapshot separately: maturity-adjusted covers are an
-    # estimate and must never be displayed as reservations already on the book.
+
     frame["observed_booked_covers"] = frame["booked_covers"]
 
-    # The snapshot is taken now, not at the last revenue date (which may be stale).
-    # Missing books still receive the weekday fallback below; the observed snapshot
-    # remains missing rather than being relabelled as an actual booking count.
+
     today = pd.Timestamp.now(
         tz=config.get("venue.timezone", "Australia/Melbourne")
     ).normalize().tz_localize(None)
@@ -294,8 +220,7 @@ def build_future_frame(
     else:
         frame = apply_maturity(frame, snapshot, curve=curve)
 
-    # Any future date with nothing on the book still falls back to the
-    # same-weekday average, exactly as before.
+
     frame["booked_covers"] = _estimate_future_bookings(frame, cutoff)
     frame = frame[frame["date"] >= internal["date"].min()].reset_index(drop=True)
     return frame, cutoff, external.warnings
@@ -311,12 +236,8 @@ def forecast(
     feature_sink: list[dict] | None = None,
     simulate_maturity: bool = False,
 ) -> pd.DataFrame:
-    """Forecast forward from the end of ``internal``.
 
-    ``feature_sink``, when given, is filled with the exact feature vector the
-    model saw for each forecast day. Nothing in the maths depends on it; it
-    exists so the web UI can show why a given day was predicted as it was.
-    """
+
     frame, cutoff, _warnings = build_future_frame(
         internal,
         config,
@@ -347,7 +268,7 @@ def forecast(
         )
         share = float(np.clip(share, 0.05, 0.95))
 
-        # Write the prediction back so the next day's lags can use it.
+
         mask = working["date"] == target_date
         working.loc[mask, TARGET_NET] = net
         working.loc[mask, TARGET_SHARE] = share
@@ -395,18 +316,13 @@ def forecast(
     return pd.DataFrame(predictions)
 
 
-# ---------------------------------------------------------------------------
-# Backtest (held-out recursive XGBoost predictions)
-# ---------------------------------------------------------------------------
-
-
 def backtest(frame: pd.DataFrame, models: TrainedModels) -> pd.DataFrame:
-    """Only held-out recursive predictions, never fitted training predictions."""
+
     return models.validation_rows.copy()
 
 
 def backtest_summary(backtest: pd.DataFrame) -> dict:
-    """Headline error stats plus a by-weekday breakdown and the worst misses."""
+
     if backtest.empty:
         return {}
 

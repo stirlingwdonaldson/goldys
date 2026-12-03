@@ -8,7 +8,6 @@ interface SwitchProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>
   onCheckedChange: (checked: boolean) => void
 }
 
-/** An on/off switch (`role="switch"`), styled to the design tokens: ink when on, input grey when off. */
 const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
   ({ checked, onCheckedChange, className, ...props }, ref) => (
     <button

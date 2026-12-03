@@ -6,10 +6,6 @@ import { Section } from "@/components/layout/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlatformMapView } from "./platform-map-view";
 
-/**
- * Data health's "What depends on what" section. `?metric=sales.gross` (the provenance sheet's
- * "See the full map" link) opens the map focused on that metric's local graph.
- */
 export function DependenciesSection() {
   return (
     <Section

@@ -9,7 +9,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      // Goldy's: flat cards with the larger radius; the inset panel carries the elevation.
+
       "rounded-xl border bg-card text-card-foreground",
       className
     )}

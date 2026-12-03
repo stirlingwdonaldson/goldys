@@ -18,23 +18,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * One-off replay: recovers CTB source-native product-sale measures (cost, food cost, discount, tax,
- * unit price, profit) from retained {@code ctb-revenue} raw records into {@code
- * source_product_sale_fact}. Runs only when {@code app.source-product-sale-fact-backfill=true},
- * before the projection seeder, and is idempotent — the canonical service dedupes on {@code
- * source_record_ref}. Records are processed in {@code fetched_at} order so a later re-pull of the
- * same product-day supersedes an earlier one.
- *
- * <p>A sale-item page's trading date is the request window, not a payload field (CTB's {@code
- * saleDate} is null on every retained row). It is recovered in two durably-provenanced ways, never
- * guessed from {@code fetched_at} or ordering: (1) the {@code sale-items:<day>} source-record
- * reference the connector now writes on the raw record, and (2) for older records written without
- * that reference, the {@code canonical_product_sales.raw_record_id → trading_date} mapping the
- * connector always recorded. A sale-item-shaped record with no recoverable date is
- * <em>ambiguous</em> and left unrecovered; a blank-stock-code row or an unparseable day/payload is
- * <em>rejected</em>; a revenue page is <em>skipped</em>.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(name = "app.source-product-sale-fact-backfill", havingValue = "true")
@@ -71,7 +54,6 @@ public class SourceProductSaleFactBackfillRunner implements ApplicationRunner {
         result.skipped());
   }
 
-  /** One replay pass over retained {@code ctb-revenue} records, returning a count summary. */
   public Result replay() {
     int processed = 0;
     int accepted = 0;
@@ -91,7 +73,6 @@ public class SourceProductSaleFactBackfillRunner implements ApplicationRunner {
           continue;
         }
       } else if (ref.sourceRecordRef() != null) {
-        // A non-sale-items reference on the ctb-revenue fetcher is unexpected; not product sales.
         skipped++;
         continue;
       }
@@ -103,8 +84,6 @@ public class SourceProductSaleFactBackfillRunner implements ApplicationRunner {
       }
 
       if (day == null) {
-        // No source-record reference: an older record. Recover its date from the durable canonical
-        // mapping, or treat it as ambiguous rather than guess.
         if (!parser.isSaleItemEnvelope(bytes)) {
           skipped++;
           continue;
@@ -127,8 +106,6 @@ public class SourceProductSaleFactBackfillRunner implements ApplicationRunner {
         continue;
       }
       if (items.stream().anyMatch(item -> item.uniqueId() != null)) {
-        // shortcut: replay only complete native envelopes; group pages once run/page metadata is
-        // retained.
         if (!parser.isCompleteReport(bytes)) {
           log.warn("Skipping incomplete sale-item report {}", ref.id());
           rejected++;
@@ -168,11 +145,5 @@ public class SourceProductSaleFactBackfillRunner implements ApplicationRunner {
     }
   }
 
-  /**
-   * Count summary of one replay pass. {@code processed} is raw records examined; {@code accepted}
-   * is source facts handed to the ingest; {@code rejected} is records/rows refused (unparseable day
-   * or payload, blank stock code); {@code ambiguous} is sale-item records with no recoverable
-   * trading date; {@code skipped} is non-sale-item records (revenue pages).
-   */
   public record Result(int processed, int accepted, int rejected, int ambiguous, int skipped) {}
 }

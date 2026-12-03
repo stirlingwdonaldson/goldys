@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** The normalized candidate for one sale line item, independent of any JPA entity. */
 public record SaleItemInput(
     String sourceSystem,
     String receiptLineId,

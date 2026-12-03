@@ -6,7 +6,6 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Rebuildable projection of complete recipe observations. */
 @Service
 public class RecipeDefinitionProjector {
   private final CanonicalRecipeDefinitionQuery canonical;

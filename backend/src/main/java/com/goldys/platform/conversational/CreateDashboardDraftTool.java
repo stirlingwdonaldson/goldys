@@ -13,13 +13,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * The declarative dashboard-draft tool: the model proposes a saved dashboard as a typed record, and
- * this tool validates the proposal against the {@link DashboardWidgetValidator} — every metric
- * known, every dimension within that metric's {@code validDimensions}, and the {@code renderType}
- * supported by the metric. It never persists: the validated {@link DashboardDraft} is carried on
- * the {@link AnswerPayload} for the frontend to render and confirm.
- */
 @Component
 public class CreateDashboardDraftTool implements ReportingTool {
   private final DashboardWidgetValidator widgetValidator;
@@ -68,7 +61,6 @@ public class CreateDashboardDraftTool implements ReportingTool {
     if (!(input instanceof CreateDashboardDraftInput draft)) {
       throw new IllegalArgumentException("Expected CreateDashboardDraftInput");
     }
-    // Draft metadata is governed too; no query executes merely to authorize the proposal.
     return draft.widgets().stream()
         .flatMap(widget -> widget.queries().stream())
         .map(com.goldys.platform.semantic.catalog.MetricQuery::metric)
@@ -95,7 +87,6 @@ public class CreateDashboardDraftTool implements ReportingTool {
     return new ToolResult(widget, List.of(), List.of(), List.of());
   }
 
-  /** Casts, validates, and returns the non-persisted draft document. */
   public DashboardDraft toDraft(ToolInput input) {
     if (!(input instanceof CreateDashboardDraftInput in)) {
       throw new IllegalArgumentException(
@@ -106,10 +97,6 @@ public class CreateDashboardDraftTool implements ReportingTool {
         in.title(), in.description(), in.filters(), in.widgets(), in.dashboardId());
   }
 
-  /**
-   * Validates a draft against the metric catalogue; throws {@link IllegalArgumentException} on
-   * invalid input.
-   */
   public void validate(CreateDashboardDraftInput input) {
     if (input.title() == null || input.title().isBlank()) {
       throw new IllegalArgumentException("Dashboard title is required.");

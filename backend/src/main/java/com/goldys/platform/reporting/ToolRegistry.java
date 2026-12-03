@@ -7,7 +7,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
-/** The fixed set of reporting tools, keyed by {@link ToolId}. */
 @Component
 public class ToolRegistry {
   private final Map<ToolId, ReportingTool> tools;

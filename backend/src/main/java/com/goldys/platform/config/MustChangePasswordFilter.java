@@ -14,10 +14,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Rejects every request from a principal that must change its password, except the endpoints needed
- * to change it or leave. Hiding the UI is not enforcement; a direct API call must fail too.
- */
 public class MustChangePasswordFilter extends OncePerRequestFilter {
   private static final Set<String> ALLOWED =
       Set.of(

@@ -46,21 +46,18 @@ type TableState = {
   columnVisibility: VisibilityState;
   pagination: PaginationState;
 };
-// Keep list position across client navigation without persisting user data to disk.
+
 const retainedStates = new Map<string, TableState>();
 
 interface DataTableProps<TData, TValue> {
-  /** Retain this list's sort, filters, visible columns and page across client navigation. */
+
   stateKey?: string;
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
-  /** Column id the toolbar's text filter applies to. Omit to hide the filter input. */
+
   filterColumn?: string;
   filterPlaceholder?: string;
-  /**
-   * Initial client-side page size (people can change it from the rows-per-page menu). `false`
-   * renders every row, for callers that page on the server with their own `TablePagination`.
-   */
+
   pageSize?: number | false;
   initialSorting?: SortingState;
   sorting?: SortingState;
@@ -69,37 +66,26 @@ interface DataTableProps<TData, TValue> {
   sortingPending?: boolean;
   pagination?: PaginationState;
   onPaginationChange?: OnChangeFn<PaginationState>;
-  /** Shown in the body when there are no rows (or the filter matches none). */
+
   emptyMessage?: string;
-  /** Extra toolbar content, rendered left of the column-visibility menu. */
+
   toolbar?: ReactNode;
-  /** Stable row id; defaults to TanStack's index-based id. */
+
   getRowId?: (row: TData, index: number) => string;
-  /** When set, body rows become clickable and call this with the row's data. */
+
   onRowClick?: (row: TData) => void;
-  /** Highlight (aria-selected) rows for which this returns true. */
+
   isRowSelected?: (row: TData) => boolean;
-  /**
-   * Called with the visible rows in display order (after sorting and filtering) whenever that
-   * order changes, e.g. so a detail view can step to the previous/next row.
-   */
+
   onRowOrderChange?: (rows: TData[]) => void;
-  /**
-   * When provided, renders a trailing "…" action menu per row (the shadcn data-table's row
-   * actions). Return the menu items for a given row.
-   */
+
   rowActions?: (row: TData) => ReactNode;
-  /** When true, renders a leading checkbox column for bulk selection. */
+
   selectable?: boolean;
-  /** Called with the selected rows' data whenever the selection changes. */
+
   onSelectedRowsChange?: (rows: TData[]) => void;
 }
 
-/**
- * The shadcn "data table" pattern: a TanStack Table instance rendered with the shadcn
- * `Table` primitives, plus a toolbar (text filter + column visibility) and pagination.
- * Columns opt into sorting by using {@link DataTableColumnHeader} as their header.
- */
 export function DataTable<TData, TValue>({
   columns,
   data,
@@ -145,7 +131,6 @@ export function DataTable<TData, TValue>({
     if (stateKey) retainedStates.set(stateKey, { sorting, columnFilters, columnVisibility, pagination });
   }, [stateKey, sorting, columnFilters, columnVisibility, pagination]);
 
-  // Leading checkbox column for bulk selection (opt-in via `selectable`).
   const selectionColumn: ColumnDef<TData, TValue> = useMemo(
     () => ({
       id: "select",
@@ -170,7 +155,6 @@ export function DataTable<TData, TValue>({
     [],
   );
 
-  // Trailing "…" action menu per row (opt-in via `rowActions`).
   const actionsColumn: ColumnDef<TData, TValue> = useMemo(
     () => ({
       id: "actions",
@@ -234,7 +218,6 @@ export function DataTable<TData, TValue>({
   const rows = table.getRowModel().rows;
   const filteredCount = table.getFilteredRowModel().rows.length;
 
-  // Report the order only when the sequence of row ids changes, not on every render.
   const rowOrderKey = rows.map((r) => r.id).join("\u0000");
   const onRowOrderChangeRef = useRef(onRowOrderChange);
   onRowOrderChangeRef.current = onRowOrderChange;
@@ -243,7 +226,6 @@ export function DataTable<TData, TValue>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowOrderKey]);
 
-  // Report the selected rows' data whenever the selection changes.
   const onSelectedRowsChangeRef = useRef(onSelectedRowsChange);
   onSelectedRowsChangeRef.current = onSelectedRowsChange;
   const selectedRowKey = table.getSelectedRowModel().rows.map((r) => r.id).join("\u0000");
@@ -377,10 +359,6 @@ function DataTableRow<TData>({
   );
 }
 
-/**
- * Per-column display hints carried on `columnDef.meta`. `title` names the column in the
- * visibility menu; `align: "right"` right-aligns numeric columns in header and body.
- */
 export interface DataTableColumnMeta {
   title?: string;
   align?: "left" | "right";
@@ -398,7 +376,6 @@ function alignClass(meta: unknown): string {
   return asMeta(meta).align === "right" ? "text-right" : "";
 }
 
-/** TanStack reverses descending comparisons, so compensate for fixed null/identity order. */
 function compareTableRows<T>(a: Row<T>, b: Row<T>, id: string, descending: boolean): number {
   const x = a.getValue<unknown>(id), y = b.getValue<unknown>(id);
   const reverse = descending ? -1 : 1;

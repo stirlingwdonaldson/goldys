@@ -46,18 +46,12 @@ import { SuggestionsPanel } from "@/components/classification/suggestions-panel"
 
 type Tab = "categories" | "clusters" | "pipeline" | "suggestions" | "reporting";
 
-/** Status pills follow the platform's status vocabulary, not a bespoke one. */
 function StatusBadge({ status }: { status: string }) {
   if (status === "NEEDS_REVIEW") return <Badge variant="conflict">Needs review</Badge>;
   if (status === "UNASSIGNED") return <Badge variant="missing">Unassigned</Badge>;
   return <Badge variant="success">{humanizeKey(status)}</Badge>;
 }
 
-/**
- * The select-then-action move control. An empty selection means "no category": that
- * drops the product back to the classifier's suggestion rather than inventing a
- * category for it.
- */
 function MoveToCategory({
   productNameKey,
   categoryId,
@@ -127,7 +121,6 @@ function RenameCategoryForm({
   );
 }
 
-/** The drilled-in category: its name, group and the products that sit in it. */
 function CategoryDetail({
   category,
   products,
@@ -150,7 +143,7 @@ function CategoryDetail({
       title={category.name}
       description={`${category.groupName ? `${category.groupName} · ` : ""}${products.length} products in this category`}
     >
-      {/* Keyed so drilling into another category resets the name draft. */}
+
       <CategoryCriteriaEditor key={category.id+"-criteria"} category={category} onSaved={onCriteriaSaved} />
       <RenameCategoryForm key={category.id} category={category} onSave={(name) => onRename(category.id, name)} />
       <div className="flex flex-wrap items-center gap-2">
@@ -296,8 +289,7 @@ function AssignmentsTable({
   const sortedRows = useMemo(
     () =>
       [...rows].sort((a, b) => {
-        // Group first (flat/unassigned last), then category, then product, so the two-level
-        // group → category structure is visible in the queue.
+
         const ga = a.groupName ?? "\uffff";
         const gb = b.groupName ?? "\uffff";
         if (ga !== gb) return ga.localeCompare(gb);
@@ -450,7 +442,6 @@ function ClustersTab({
   );
 }
 
-/** Drilling a pipeline stage opens the tab that shows that stage's data. */
 const STAGE_TAB: Record<PipelineStage, Tab> = {
   products: "categories",
   embed: "clusters",
@@ -476,10 +467,6 @@ const RUN_KIND_LABEL: Record<ClassificationRunKind, string> = {
   ASSIGN: "Assignment preview",
 };
 
-/**
- * The latest run's status and any failure reason, shown in the Pipeline tab so a run that fails
- * in the background is not invisible (its message is recorded in `classification_run.error_message`).
- */
 function RunStatusLine({ run }: { run: ClassificationRun | null }) {
   if (!run) return null;
   return (
@@ -503,7 +490,6 @@ function RunStatusLine({ run }: { run: ClassificationRun | null }) {
   );
 }
 
-/** The run trigger: a primary FULL button plus a small menu for CLUSTER/ASSIGN. */
 function RunClassificationMenu({
   onRun,
   running,
@@ -548,8 +534,7 @@ function RunClassificationMenu({
 
 export default function ProductsPage() {
   const queryApi = useApi();
-  // All four datasets are read once, because the pipeline flow summarises all of them and
-  // every curation write re-reads them together.
+
   const taxonomy = useQuery({ queryKey: ["getCategoryTaxonomy"], queryFn: ({ signal }) => queryApi.getCategoryTaxonomy({ signal }) });
   const assignments = useQuery({ queryKey: ["getCategoryAssignments", undefined], queryFn: ({ signal }) => queryApi.getCategoryAssignments(undefined, { signal }) });
   const points = useQuery({ queryKey: ["getCategoryEmbeddingSpace"], queryFn: ({ signal }) => queryApi.getCategoryEmbeddingSpace({ signal }) });
@@ -577,14 +562,12 @@ export default function ProductsPage() {
     ]);
   }, [taxonomy, assignments, points, dendrogram, suggestionsQuery]);
 
-  // Clear any in-flight poll on unmount, mirroring the forecasting page.
   useEffect(() => {
     return () => {
       if (pollTimer.current) clearTimeout(pollTimer.current);
     };
   }, []);
 
-  /** Every write goes through the same Api the page reads from, then the data re-reads. */
   const write = useCallback(
     async (label: string, operation: () => Promise<void>) => {
       setWriteError(null);
@@ -634,7 +617,7 @@ export default function ProductsPage() {
         return;
       }
       if (action === "merge") {
-        // The cluster's label is its first name; the curator renames it afterwards.
+
         const label = selection.node.productNameKey ?? `Merge of ${selection.node.size}`;
         const leaves = selection.leaves;
         await write("Merge", async () => {
@@ -659,7 +642,6 @@ export default function ProductsPage() {
     [api, taxonomy.data, write],
   );
 
-  /** Polls the runs list until the just-submitted run leaves RUNNING, then refreshes the screen. */
   const pollLatestRun = useCallback(async () => {
     try {
       const runs = await api.listClassificationRuns();
@@ -674,7 +656,7 @@ export default function ProductsPage() {
         }
       }
     } catch {
-      // The list stays at its last known state; a later refresh recovers it.
+
     }
   }, [api, reloadAll, runsQuery]);
 
@@ -695,7 +677,6 @@ export default function ProductsPage() {
     [api, pollLatestRun],
   );
 
-  /** Suggestion edits share one write path: call the Api, then re-read the draft. */
   const suggestionWrite = useCallback(
     async (operation: () => Promise<unknown>) => {
       setWriteError(null);
@@ -747,8 +728,6 @@ export default function ProductsPage() {
   const scatterPoints = points.data ?? [];
   const clusterNodes = dendrogram.data ?? [];
 
-  // The latest run is resolved once so both the always-visible status line and the trigger's
-  // running state agree. `activeRun` (the just-submitted run) wins over the list's newest entry.
   const latestRun = activeRun ?? runsQuery.data?.[0] ?? null;
   const running = runStarting || latestRun?.status === "RUNNING";
 

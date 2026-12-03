@@ -78,7 +78,6 @@ class ConversationPolicyIntegrationTest {
             jdbc.queryForObject(
                 "select policy_stamp from conversation_thread where id=?", String.class, thread))
         .hasSize(64);
-    // Restore the grant before reading, to prove the retained revision prevents revival.
     jdbc.update(
         "update permission set can_read=false where department='ALL' and seniority='OWNER' and resource='reconciliation.sales'");
     jdbc.update(

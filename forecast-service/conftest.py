@@ -1,4 +1,3 @@
-"""Tests may use in-process ASGI, never external sources or model downloads."""
 import socket
 
 import pytest

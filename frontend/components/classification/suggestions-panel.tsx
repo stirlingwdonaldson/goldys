@@ -6,10 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/states/empty-state";
 
-/**
- * The "Suggestions" review surface: the LLM's draft taxonomy, one row per suggestion with inline
- * name/group editing, plus the controls to add a missed category and apply the whole draft.
- */
 export function SuggestionsPanel({
   suggestions,
   applying,
@@ -66,7 +62,7 @@ export function SuggestionsPanel({
                 placeholder="Group (optional)"
                 className="h-8 w-40"
                 onBlur={(event) => {
-                  // Empty string clears the group; null (omitted) leaves it unchanged.
+
                   onUpdate(suggestion.id, { groupName: event.target.value.trim() });
                 }}
               />

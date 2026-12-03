@@ -10,7 +10,6 @@ import java.util.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-/** Legacy name aliases are discovery candidates, never proof of source identity equivalence. */
 @Service
 public class FeatureTextExtractor {
   public record Candidate(String text, boolean ambiguous) {}

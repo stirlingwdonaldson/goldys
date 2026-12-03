@@ -9,41 +9,31 @@ import { cn } from "@/lib/utils";
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/**
- * "2026-10-09" as a local-midnight Date. Parsing the string with `new Date(iso)` would read it
- * as UTC midnight, which is the previous day anywhere west of Greenwich.
- */
 export function parseIsoDate(value: string): Date | undefined {
   const m = ISO_DATE.exec(value);
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : undefined;
 }
 
-/** A local Date back to "yyyy-mm-dd", without a UTC round-trip shifting the day. */
 export function toIsoDate(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 interface DatePickerProps {
-  /** "yyyy-mm-dd", or "" for no date. */
+
   value: string;
   onChange: (value: string) => void;
   id?: string;
   "aria-label"?: string;
   placeholder?: string;
-  /** Earliest / latest selectable day ("yyyy-mm-dd"), e.g. to keep a range's ends in order. */
+
   min?: string;
   max?: string;
-  /** Offer a "Clear" action, for optional dates (onChange receives ""). */
+
   clearable?: boolean;
   className?: string;
 }
 
-/**
- * The shadcn date picker (a Calendar in a Popover), in place of the browser's native date input.
- * Values stay "yyyy-mm-dd" strings, the shape the API and the old `<input type="date">` used, so
- * callers swap it in without changing their state.
- */
 export function DatePicker({
   value,
   onChange,
@@ -93,7 +83,7 @@ export function DatePicker({
           disabled={disabled}
           weekStartsOn={1}
           onSelect={(date) => {
-            if (!date) return; // re-clicking the selected day keeps it rather than clearing
+            if (!date) return;
             onChange(toIsoDate(date));
             setOpen(false);
           }}

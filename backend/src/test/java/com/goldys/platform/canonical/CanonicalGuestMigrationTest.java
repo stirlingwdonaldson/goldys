@@ -10,7 +10,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Asserts the {@code canonical_guest} migration applies the table, its columns and indexes. */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class CanonicalGuestMigrationTest {

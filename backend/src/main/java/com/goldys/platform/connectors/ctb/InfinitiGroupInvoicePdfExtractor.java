@@ -8,18 +8,6 @@ import java.util.regex.Pattern;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/**
- * Deterministic parser for the Infiniti Group invoice layout: a single header line followed by one
- * text line per line item. Each row is stock code, free-text description, unit, QTY, Sup, B/O, then
- * four money columns ({@code Each Ex}, {@code Total Ex Tax}, {@code GST}, {@code Total Inc}).
- * {@code amountExTax} is populated from the second money column ({@code Total Ex Tax}) — the value
- * the CTB CSV export omits for this supplier — and {@code gstAmount}/{@code amountIncTax} from the
- * third and fourth (GST, Total Inc), which would otherwise be dropped. Returns an empty invoice on
- * any other layout so the hybrid extractor falls through (spec §6).
- *
- * <p>This layout is one text row per item, so it deliberately does not extend {@link
- * LinearizedColumnPdfExtractor}, which assumes a fixed multi-line block per line item.
- */
 @Component
 @Order(0)
 public class InfinitiGroupInvoicePdfExtractor implements DeterministicPdfExtractor {
@@ -32,11 +20,6 @@ public class InfinitiGroupInvoicePdfExtractor implements DeterministicPdfExtract
   private static final Pattern INVOICE_NUMBER =
       Pattern.compile("Tax\\s+Invoice\\s+#\\s*([A-Za-z0-9-]+)");
 
-  /**
-   * One item row. The description is free text (multi-word); it is pinned on the left by the stock
-   * code and on the right by the trailing unit + three numeric cells (QTY/Sup/B/O) + four money
-   * cells, so the greedy description consumes exactly the words between them.
-   */
   private static final Pattern ROW =
       Pattern.compile(
           "^(\\S+)\\s+(.+)\\s+(\\S+)\\s+(\\d+(?:\\.\\d+)?)\\s+(\\d+(?:\\.\\d+)?)\\s+"
@@ -54,11 +37,11 @@ public class InfinitiGroupInvoicePdfExtractor implements DeterministicPdfExtract
     for (String row : text.substring(header.end()).split("\\R")) {
       String trimmed = row.trim();
       if (trimmed.isEmpty()) {
-        continue; // blank separator, not a row
+        continue;
       }
       PdfExtractedLine line = mapRow(trimmed);
       if (line == null) {
-        break; // the first non-matching row (e.g. the "Total Ex GST" footer) ends the table
+        break;
       }
       lines.add(line);
     }
@@ -75,8 +58,6 @@ public class InfinitiGroupInvoicePdfExtractor implements DeterministicPdfExtract
     if (quantity == null || amountExTax == null) {
       return null;
     }
-    // The third and fourth money columns are the line's GST and tax-inclusive total; keep them
-    // rather than dropping the tax treatment the PDF prints. The layout has no explicit rate.
     return new PdfExtractedLine(
         m.group(1).trim(),
         m.group(2).trim(),

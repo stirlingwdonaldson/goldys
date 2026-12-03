@@ -7,7 +7,6 @@ const TONE = {
   failed: "bg-destructive ring-destructive-soft",
 } as const
 
-/** A small status dot with a soft halo, for live state in dense chrome. */
 export function StatusDot({
   tone,
   halo = true,

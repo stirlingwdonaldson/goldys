@@ -6,7 +6,6 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Internal processing receipts; canonical writers own locking and the enclosing transaction. */
 @Repository
 class InventoryObservationReceiptRepository {
   private final JdbcTemplate jdbc;
@@ -29,8 +28,6 @@ class InventoryObservationReceiptRepository {
             raw,
             headerVersion);
     if (inserted == 0) return false;
-    // This is reception order, not inferred vendor business-revision order. Header context is
-    // excluded from this comparison so a new header cannot revive an older detail quantity.
     return !Boolean.TRUE.equals(
         jdbc.queryForObject(
             """

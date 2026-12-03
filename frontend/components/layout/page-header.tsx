@@ -6,13 +6,12 @@ interface PageHeaderProps {
   title: string;
   description?: ReactNode;
   help?: ReactNode;
-  /** Right-aligned page actions. At most one should use the `brand` button variant. */
+
   actions?: ReactNode;
-  /** Inline status next to the title, e.g. a "3 open" pill. */
+
   status?: ReactNode;
 }
 
-/** Every page opens the same way: title, one-line purpose, actions on the right (heuristic 4). */
 export function PageHeader({ title, description, help, actions, status }: PageHeaderProps) {
   return (
     <div className="flex flex-wrap items-end gap-4">

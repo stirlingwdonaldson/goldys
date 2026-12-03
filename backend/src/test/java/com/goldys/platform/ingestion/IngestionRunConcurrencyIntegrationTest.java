@@ -51,8 +51,6 @@ class IngestionRunConcurrencyIntegrationTest {
     var counted = new CountDownLatch(1);
     var release = new CountDownLatch(1);
     var pauseOnce = new AtomicBoolean(true);
-    // Pause after the actual database count, at the stale-success race seam. Every repository
-    // operation and both transactions remain real; only this scheduling seam is controlled.
     var controlledFailures = mock(IngestionFailureRepository.class, delegatesTo(failures));
     doAnswer(
             call -> {
@@ -122,7 +120,6 @@ class IngestionRunConcurrencyIntegrationTest {
           .isLessThan(deadline);
       Thread.sleep(10);
     }
-    // Without the lock the failure commits first, then the paused completion overwrites it.
     failure.get(10, TimeUnit.SECONDS);
   }
 }

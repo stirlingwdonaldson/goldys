@@ -16,9 +16,6 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/**
- * The inventory screen's authorised invoice-purchasing read model, with explicit coverage notes.
- */
 @Service
 public class InventoryReportingService {
   private static final ResourceKey RESOURCE = new ResourceKey("inventory.cost");
@@ -36,7 +33,6 @@ public class InventoryReportingService {
     this.permissions = permissions;
   }
 
-  /** Known purchasing subtotals; consumed cost remains unavailable without valuation evidence. */
   public InventorySummary summary(UserRole role, LocalDate from, LocalDate to) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
 
@@ -59,7 +55,6 @@ public class InventoryReportingService {
       BigDecimal foodCostPercent,
       List<String> notices) {}
 
-  /** Line-level enrichment breakdown (unit cost per UOM, COGS/WET by supplier) for the range. */
   public LineBreakdown lineBreakdown(UserRole role, LocalDate from, LocalDate to) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     return new LineBreakdown(

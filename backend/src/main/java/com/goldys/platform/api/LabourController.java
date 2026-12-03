@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Resolved labour metrics for the Staff & Labor screen. Delivery-only. */
 @RestController
 @RequestMapping("/api/labour")
 public class LabourController {

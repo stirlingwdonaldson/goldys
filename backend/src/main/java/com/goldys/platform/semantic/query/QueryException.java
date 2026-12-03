@@ -3,10 +3,6 @@ package com.goldys.platform.semantic.query;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * A rejected query, carrying a machine-readable code and optional per-identifier details. The
- * message never leaks internal schema beyond the catalogue.
- */
 public class QueryException extends RuntimeException {
   private final QueryErrorCode code;
   private final Map<String, String> details;

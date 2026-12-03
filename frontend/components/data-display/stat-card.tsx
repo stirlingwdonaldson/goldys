@@ -8,13 +8,10 @@ import { Card } from "@/components/ui/card";
 import { Sparkline } from "./sparkline";
 
 export interface StatDelta {
-  /** e.g. "6.2% vs Sat 27 Sep". */
+
   label: string;
   direction: "up" | "down" | "flat";
-  /**
-   * Whether the change is good for the venue. Colour follows meaning, not arrow
-   * direction: labour % going down is green (heuristic 2).
-   */
+
   tone: "good" | "bad" | "neutral";
 }
 
@@ -23,13 +20,13 @@ interface StatCardProps {
   value: string;
   hint?: string;
   icon?: LucideIcon;
-  /** Metric definition, shown in a hover card behind a "?" (heuristic 10). */
+
   help?: string;
   delta?: StatDelta;
   spark?: (number | null)[];
-  /** Source and trust information, pinned to the bottom of the tile. */
+
   footer?: ReactNode;
-  /** Keep qualification controls inside the tile while withholding incomplete observations. */
+
   qualifications?: {
     notices?: string[];
     scope?: string;

@@ -2,7 +2,6 @@ package com.goldys.platform.canonical;
 
 import org.springframework.stereotype.Service;
 
-/** Public write facade for supplier-scoped stock items. */
 @Service
 public class StockItemIngest {
   private final StockItemService service;

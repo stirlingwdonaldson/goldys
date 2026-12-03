@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
-/** Provenance for a metric result: identity, range, freshness, missing periods, and trust. */
 public record MetricProvenance(
     MetricId metric,
     String definitionVersion,
@@ -46,7 +45,6 @@ public record MetricProvenance(
         value);
   }
 
-  /** Convenience constructor for executors, which build provenance without trust. */
   public MetricProvenance(
       MetricId metric,
       String definitionVersion,
@@ -77,7 +75,6 @@ public record MetricProvenance(
     Objects.requireNonNull(calculationVersion, "calculationVersion");
   }
 
-  /** Returns a copy carrying {@code trust}, with {@code dataFreshness} derived from it. */
   public MetricProvenance withTrust(TrustSummary trust) {
     Objects.requireNonNull(trust, "trust");
     Instant freshness = trust.resolvedAt();

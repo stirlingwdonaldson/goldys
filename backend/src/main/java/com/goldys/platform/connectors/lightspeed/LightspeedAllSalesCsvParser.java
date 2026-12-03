@@ -16,18 +16,6 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses the CSV that Lightspeed Insights embeds in the transaction-level "all sales"
- * scheduled-report webhook.
- *
- * <p>The trading date is {@code Sales Data Sale Closed Date} — the {@code Reconciliation
- * Reconciliation Date} column is empty for sales that were never reconciled, so it cannot be the
- * bucket key. The money columns are {@code Sales Data Total Inc Tax} (gross, net of refunds and
- * adjustments) and {@code Sales Data Total Tax} (GST).
- *
- * <p>The header is read from the CSV itself and the required columns are validated, so a report
- * that is missing the money columns fails loudly rather than silently producing zero totals.
- */
 @Component
 public class LightspeedAllSalesCsvParser {
 

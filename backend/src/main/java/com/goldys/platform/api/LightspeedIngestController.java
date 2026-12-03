@@ -20,14 +20,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Receives the Lightspeed Insights scheduled-report webhook and ingests it.
- *
- * <p>The webhook is a server-to-server push with no user session, so the endpoint is public and
- * gated by a shared token in the {@code X-Webhook-Token} header. Set {@code
- * lightspeed.webhook-token} in production; while unset the endpoint rejects every request (fail
- * closed).
- */
 @RestController
 @RequestMapping("/api/ingest")
 public class LightspeedIngestController {
@@ -64,8 +56,6 @@ public class LightspeedIngestController {
       @RequestBody byte[] body,
       @RequestHeader(value = "X-Webhook-Token", required = false) String token,
       @RequestParam(value = "token", required = false) String queryToken) {
-    // Accept the token via header (preferred) or query param — Looker's webhook can't set custom
-    // headers, so the query param lets the secret ride in the webhook URL.
     String provided = StringUtils.hasText(token) ? token : queryToken;
     if (!tokenValid(provided)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

@@ -4,7 +4,6 @@ import com.goldys.platform.auth.*;
 import com.goldys.platform.connectors.ctb.CtbProductDetailRecovery;
 import org.springframework.stereotype.Service;
 
-/** Explicit connector-maintenance permission is required for both preview and apply. */
 @Service
 public class CtbProductDetailRecoveryApplicationService {
   private final PermissionService permissions;

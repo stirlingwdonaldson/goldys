@@ -20,23 +20,9 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/**
- * Materialises invoice lines the CTB CSV export provably omitted. When the invoice header total
- * reconciles with the PDF line sum but not the CSV line sum (a short export), the PDF lines the CSV
- * is missing are recorded as canonical {@code origin=PDF} lines so COGS is complete.
- *
- * <p>The gap-line identity is content-stable: {@code sourceRecordRef = invoiceNumber + ":pdf:" +
- * sha256(pdf) + ":" + lineIndex}, so a re-run over the same PDF re-records the same fact (and the
- * canonical layer no-ops on {@code sameFact}). The line's invoice date is resolved from the
- * canonical invoice metadata, never from the PDF text.
- */
 @Service
 public class InvoiceGapRecoveryService {
 
-  /**
-   * Ex-tax reconciliation tolerance (2 cents): a line-sum that is within this of the header total
-   * is treated as reconciling, so trivial rounding drift does not block recovery.
-   */
   private static final BigDecimal TOLERANCE = new BigDecimal("0.02");
 
   private final CanonicalInvoiceQuery invoiceQuery;
@@ -74,10 +60,6 @@ public class InvoiceGapRecoveryService {
       return;
     }
 
-    // The CSV-only line total (origin null or 'CSV'), not the all-lines total: recovery and the
-    // convergence check in CtInvoiceCsvIngestService must agree on the same "is the CSV short"
-    // definition. Using the all-lines total would count the PDF gap lines recovery itself records,
-    // so a re-run would look CSV-complete and skip re-materialising (or, worse, misclassify).
     BigDecimal csvSum = inventoryQuery.currentCsvLineTotalForInvoice(invoiceNumber);
     BigDecimal pdfSum =
         pdfLines.stream()
@@ -87,9 +69,7 @@ public class InvoiceGapRecoveryService {
 
     Outcome outcome = InvoiceExportReconciler.classify(header, csvSum, pdfSum, TOLERANCE);
     switch (outcome) {
-      case CSV_COMPLETE -> {
-        // The export already reconciles; there is no gap to recover.
-      }
+      case CSV_COMPLETE -> {}
       case PDF_COMPLETE_CSV_SHORT ->
           recordGapLines(
               invoiceNumber,
@@ -121,9 +101,6 @@ public class InvoiceGapRecoveryService {
       List<PdfExtractedLine> pdfLines,
       Set<Integer> unmatchedIndexes,
       BigDecimal gap) {
-    // The PDF-only lines must account for the CSV shortfall (header − csvSum) without pushing the
-    // invoice total past the header. When their sum would exceed gap beyond TOLERANCE, creating
-    // them would over-state COGS, so flag and create nothing.
     BigDecimal unmatchedSum =
         unmatchedIndexes.stream()
             .map(pdfLines::get)
@@ -142,7 +119,6 @@ public class InvoiceGapRecoveryService {
 
     LocalDate invoiceDate = resolveInvoiceDate(invoiceNumber);
     if (invoiceDate == null) {
-      // invoice_date is NOT NULL on the canonical line; never record a line without a date.
       flags.flag(
           InvoiceIngestFlagType.INVOICE_EXPORT_INCOMPLETE,
           invoiceNumber,
@@ -159,7 +135,6 @@ public class InvoiceGapRecoveryService {
       PdfExtractedLine line = pdfLines.get(index);
       BigDecimal amount = line.amountExTax();
       if (amount == null) {
-        // Never fabricate a zero/total line from a PDF line with no amount.
         continue;
       }
       BigDecimal quantity = line.quantity() == null ? BigDecimal.ONE : line.quantity();
@@ -175,7 +150,7 @@ public class InvoiceGapRecoveryService {
               quantity,
               unitCostFor(amount, line.quantity()),
               amount,
-              null, // category — PDF-only, not carried on the gap line
+              null,
               line.uom(),
               line.unitQuantity(),
               line.packSize(),
@@ -185,7 +160,6 @@ public class InvoiceGapRecoveryService {
     }
   }
 
-  /** The line's invoice date, resolved from canonical invoice metadata (never the PDF text). */
   private LocalDate resolveInvoiceDate(String invoiceNumber) {
     return invoiceQuery.currentInvoices().stream()
         .filter(view -> invoiceNumber.equals(view.invoiceNumber()))
@@ -194,9 +168,6 @@ public class InvoiceGapRecoveryService {
         .orElse(null);
   }
 
-  /**
-   * Unit cost is line-total over quantity; zero when the PDF line carries no (non-zero) quantity.
-   */
   private static BigDecimal unitCostFor(BigDecimal amount, BigDecimal quantity) {
     if (quantity == null || quantity.compareTo(BigDecimal.ZERO) == 0) {
       return BigDecimal.ZERO;

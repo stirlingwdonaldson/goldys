@@ -8,11 +8,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
-/**
- * One date's resolved deleted-sale totals. Disposable projection; reconstructed from {@code
- * canonical_deleted_sale} by {@link DeletedSaleProjector}. Deleted sales are single-source
- * (Lightspeed), so there is no multi-source conflict.
- */
 @Entity
 @Table(name = "resolved_deleted_sale_day")
 class ResolvedDeletedSaleDay {

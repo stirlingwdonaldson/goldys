@@ -3,13 +3,6 @@ package com.goldys.platform.canonical;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/**
- * A normalized recipe ingredient-line observation from one source. {@code parentRecipeId} is the
- * recipe the payload was fetched for; {@code lineRecipeId}/{@code lineRecipeName} describe the
- * recipe the line itself belongs to (the parent for main lines, a sub-recipe for {@code
- * isSubRecipe} lines). Money/quantity values are {@code null} when the source sent nothing
- * parseable.
- */
 public record RecipeIngredientInput(
     String sourceSystem,
     int parentRecipeId,

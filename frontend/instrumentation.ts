@@ -9,5 +9,4 @@ export async function register() {
   }
 }
 
-// Reports errors thrown while rendering server components and route handlers.
 export const onRequestError = Sentry.captureRequestError;

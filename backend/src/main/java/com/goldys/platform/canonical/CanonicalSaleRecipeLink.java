@@ -7,10 +7,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a source's sale-item→recipe link. Fact fields are immutable; a correction closes
- * this row and inserts a successor sharing the same logical identity (the link id).
- */
 @Entity
 @Table(name = "canonical_sale_recipe_link")
 class CanonicalSaleRecipeLink extends BitemporalEntity {

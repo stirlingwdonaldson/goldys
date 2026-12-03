@@ -9,12 +9,11 @@ import type { CategoryNode } from "@/lib/api";
 
 interface TaxonomyTreeProps {
   categories: CategoryNode[];
-  /** Called with the id of the category whose node was clicked. */
+
   onDrill?: (categoryId: string) => void;
   height?: number;
 }
 
-/** A category leaf. `grouped` distinguishes a curated category from a flat (null-group) one. */
 function categoryNode(category: CategoryNode, grouped: boolean): TreeNode {
   const count = category.productCount;
   return {
@@ -23,8 +22,7 @@ function categoryNode(category: CategoryNode, grouped: boolean): TreeNode {
       title: category.name,
       subtitle: count === 1 ? "1 product" : `${count} products`,
       icon: Tag,
-      // A category inside a group has been curated; a flat one is still unattached.
-      // An empty category holds no products yet, which is "no data", not "bad".
+
       tone: count === 0 ? "missing" : grouped ? "ok" : "neutral",
       drill: category.id,
     },
@@ -40,18 +38,13 @@ function groupNode(groupName: string, children: CategoryNode[]): TreeNode {
       subtitle: `${children.length} categories · ${products} products`,
       icon: Folder,
       tone: "neutral",
-      // A group is a level above its categories: the bold border reads as a header.
+
       emphasis: true,
     },
     children: children.map((child) => categoryNode(child, true)),
   };
 }
 
-/**
- * The taxonomy as a tree: categories with a null `groupName` are roots at the top level,
- * grouped categories sit under a group node. A group takes its place in root order from
- * its first category, so the picture follows the API's ordering rather than reshuffling.
- */
 export function buildTaxonomyTree(categories: CategoryNode[]): TreeNode[] {
   const grouped = new Map<string, CategoryNode[]>();
   for (const category of categories) {
@@ -75,11 +68,6 @@ export function buildTaxonomyTree(categories: CategoryNode[]): TreeNode[] {
   return roots;
 }
 
-/**
- * The curated taxonomy, drawn left-to-right: flat categories beside the groups, categories
- * following their group. Clicking a category drills into it (the page shows that
- * category's products).
- */
 export function TaxonomyTree({ categories, onDrill, height }: TaxonomyTreeProps) {
   const laid = useMemo(() => layoutTree(buildTaxonomyTree(categories), { direction: "horizontal", rootGap: 0 }), [categories]);
 

@@ -7,12 +7,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One version of a source-scoped supplier identity. The source's supplier code is the identity; the
- * human name is an attribute that may change, so a supplier rename supersedes this row and inserts
- * a successor sharing the same {@code logicalEntityId}. Two suppliers that happen to share a name
- * but have different source codes remain distinct entities — the name never implies identity.
- */
 @Entity
 @Table(name = "canonical_supplier")
 class CanonicalSupplier extends BitemporalEntity {

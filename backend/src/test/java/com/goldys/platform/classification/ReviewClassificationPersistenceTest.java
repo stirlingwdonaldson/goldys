@@ -15,12 +15,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Validates the {@code review_classification.aspects jsonb} bind path end-to-end: the entity
- * serializes {@link AspectSentiment}s to a JSON string on write, Hibernate stores it in a {@code
- * jsonb} column, and reading it back yields the same aspects. Closes the gap left by the pure-JUnit
- * entity test (which never exercises the Hibernate bind).
- */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class ReviewClassificationPersistenceTest {

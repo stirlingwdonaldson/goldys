@@ -34,9 +34,6 @@ class DailySalesTriggerIntegrationTest {
   @Autowired DailySalesOverrideService overrideService;
   @Autowired ResolutionRuleService ruleService;
   @Autowired ResolvedDailySalesRepository resolved;
-  // The real PermissionService would consult the seeded permission table; replace it so the
-  // override/rule saves succeed without a permission fixture. A Mockito mock's void require(...)
-  // is a no-op by default.
   @MockitoBean PermissionService permissions;
 
   @BeforeEach
@@ -53,7 +50,6 @@ class DailySalesTriggerIntegrationTest {
     ingest.record(input("LIGHTSPEED", SEP_13, "27650.66"));
     ingest.record(input("CTB", SEP_13, "20990.83"));
 
-    // No explicit projector call — the event listener must have projected the conflict.
     ResolvedDailySales row = resolved.findTopByOrderByTradingDateDesc().get();
     assertThat(row.hasConflict()).isTrue();
     assertThat(row.resolutionType()).isEqualTo("conflict");
@@ -103,7 +99,6 @@ class DailySalesTriggerIntegrationTest {
         rawRecord(source));
   }
 
-  // canonical_daily_sales.raw_record_id is a NOT NULL FK to raw_record(id) — insert real rows.
   private UUID rawRecord(String source) {
     UUID runId = UUID.randomUUID();
     UUID recordId = UUID.randomUUID();

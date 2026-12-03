@@ -6,7 +6,6 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Refresh after startup projections finish, then hourly; the runner prevents overlap. */
 @Component
 @ConditionalOnProperty(name = "tanda.sync-enabled", havingValue = "true")
 class TandaScheduledPull {

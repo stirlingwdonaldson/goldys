@@ -1,16 +1,7 @@
-/**
- * Eases Sigma node/edge colours and sizes between highlight states. Sigma draws with WebGL, so
- * there is no CSS transition to lean on: instead the reducers hand each element's *target* look
- * to {@link VisualTween.resolve}, which returns the look for this frame and remembers the
- * element's motion. While anything is still moving, the caller keeps calling `sigma.refresh()`
- * each animation frame (see {@link VisualTween.activeUntil}).
- *
- * A new target starts from wherever the element currently is, not from its old target, so
- * sweeping the pointer across nodes never makes a half-faded node jump.
- */
+
 
 export interface Look {
-  /** Any colour {@link parseColour} understands: `rgb()`, `rgba()` or `#rrggbb`. */
+
   color: string;
   size: number;
 }
@@ -25,7 +16,6 @@ interface Motion {
   start: number;
 }
 
-/** Parses `rgb()`, `rgba()` and `#rrggbb`; anything else yields null (and is not animated). */
 export function parseColour(colour: string): Rgba | null {
   const rgb = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(colour.trim());
   if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), rgb[4] === undefined ? 1 : Number(rgb[4])];
@@ -38,7 +28,6 @@ function formatColour([r, g, b, a]: Rgba): string {
   return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${Number(a.toFixed(3))})`;
 }
 
-/** Ease-out cubic: quick to react to the pointer, gentle as it lands. */
 function ease(t: number): number {
   return 1 - (1 - t) ** 3;
 }
@@ -53,13 +42,12 @@ export class VisualTween {
 
   constructor(private readonly durationMs: number) {}
 
-  /** The look to draw `key` with at time `now`, easing toward `target`. */
   resolve(key: string, target: Look, now: number): Look {
     const to = parseColour(target.color);
     if (to === null) return target;
     const motion = this.motions.get(key);
     if (motion === undefined) {
-      // First sighting: draw it as-is. Animating in from nothing would flash the whole graph.
+
       this.motions.set(key, { from: to, to, fromSize: target.size, toSize: target.size, start: Number.NEGATIVE_INFINITY });
       return target;
     }
@@ -76,12 +64,10 @@ export class VisualTween {
     return { color: formatColour(current.rgba), size: current.size };
   }
 
-  /** The time after which nothing is moving; refresh every frame until then. */
   activeUntil(): number {
     return this.latestStart + this.durationMs;
   }
 
-  /** Forgets every element, e.g. when the graph itself is replaced. */
   clear(): void {
     this.motions.clear();
     this.latestStart = Number.NEGATIVE_INFINITY;

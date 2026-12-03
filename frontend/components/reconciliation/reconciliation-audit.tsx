@@ -21,7 +21,6 @@ function subject(e: ReconciliationAuditEntry): string {
   return `${entity} · ${field}`;
 }
 
-/** The combined rule + override change history, read-only, in venue language. */
 export function ReconciliationAudit({ entries }: { entries: ReconciliationAuditEntry[] }) {
   if (entries.length === 0) {
     return <p className="text-sm text-muted-foreground">No changes yet.</p>;

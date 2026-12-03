@@ -3,7 +3,6 @@ package com.goldys.platform.canonical;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Shared pure legacy transition rule; source identity always includes supplier evidence. */
 final class InvoiceHeaderSelection {
   private InvoiceHeaderSelection() {}
 

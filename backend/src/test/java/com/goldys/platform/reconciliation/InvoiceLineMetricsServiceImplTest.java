@@ -35,7 +35,7 @@ class InvoiceLineMetricsServiceImplTest {
         service.unitCostByUom(LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30));
 
     assertThat(result).hasSize(3);
-    UomUnitCost kg = result.get(1); // EACH sorts before KG
+    UomUnitCost kg = result.get(1);
     assertThat(kg.uom()).isEqualTo("KG");
     assertThat(kg.lineTotal()).isEqualByComparingTo("22.00");
     assertThat(kg.quantity()).isEqualByComparingTo("5");
@@ -67,8 +67,8 @@ class InvoiceLineMetricsServiceImplTest {
         service.unitCostByUom(LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30));
 
     assertThat(result).hasSize(1);
-    assertThat(result.get(0).quantity()).isEqualByComparingTo("192"); // 4 × 48
-    assertThat(result.get(0).unitCost()).isEqualByComparingTo("0.5208"); // 100 / 192
+    assertThat(result.get(0).quantity()).isEqualByComparingTo("192");
+    assertThat(result.get(0).unitCost()).isEqualByComparingTo("0.5208");
   }
 
   @Test
@@ -92,7 +92,7 @@ class InvoiceLineMetricsServiceImplTest {
     assertThat(result.get(0).lineTotal()).isEqualByComparingTo("180.00");
     assertThat(result.get(0).wetAmount()).isEqualByComparingTo("31.25");
     assertThat(result.get(1).supplier()).isEqualTo("Oranges & Lemons");
-    assertThat(result.get(2).supplier()).isEqualTo("Unknown"); // INV-3 has no supplier mapping
+    assertThat(result.get(2).supplier()).isEqualTo("Unknown");
   }
 
   private static EnrichedInvoiceLine line(

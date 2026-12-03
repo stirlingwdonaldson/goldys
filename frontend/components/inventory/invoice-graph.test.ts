@@ -84,7 +84,7 @@ describe("buildInvoiceGraph", () => {
     );
     expect(g.columns).toHaveLength(2);
     const inv = g.columns[1];
-    expect(inv[0].data.title).toBe("INV-2"); // newest first
+    expect(inv[0].data.title).toBe("INV-2");
     expect(inv[0].data.drill).toBe(invoiceDrillId("INV-2"));
     expect(g.edges.some((e) => e.source === "sup:A. Foods" && e.target === "inv:INV-2")).toBe(true);
   });
@@ -92,7 +92,7 @@ describe("buildInvoiceGraph", () => {
   it("preserves repeated product occurrences and orders lines by line total", () => {
     const lines = [
       line("chicken breast", 50),
-      line("chicken breast", 30), // same label, a separate occurrence
+      line("chicken breast", 30),
       line("beef mince", 90),
     ];
     const g = buildInvoiceGraph(
@@ -103,7 +103,7 @@ describe("buildInvoiceGraph", () => {
     const linesColumn = g.columns[2];
     expect(linesColumn).toHaveLength(3);
     expect(new Set(linesColumn.map(n => n.id)).size).toBe(3);
-    // beef mince (90) ranks above the separate chicken breast lines
+
     expect(linesColumn[0].data.title).toBe("beef mince");
     expect(linesColumn[1].data.title).toBe("chicken breast");
   });
@@ -114,7 +114,7 @@ describe("buildInvoiceGraph", () => {
     );
     const g = buildInvoiceGraph(input({ suppliers }));
     const col0 = g.columns[0];
-    // 9 suppliers: top-8 + the 9th promoted as a normal node (no "Other 1 suppliers" rollup)
+
     expect(col0.some((n) => n.data.title.startsWith("Other 1"))).toBe(false);
     expect(col0).toHaveLength(SUPPLIER_TOP_N + 1);
   });

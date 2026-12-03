@@ -12,7 +12,7 @@ export interface SandboxResult {
   notice?: string;
 }
 
-/** Fixed local broker. Aborting closes the connection; broker kills the whole container. */
+
 export function executeSandbox(code: string, inputs: SandboxInput[], signal?: AbortSignal): Promise<SandboxResult> {
   signal?.throwIfAborted();
   const body = Buffer.from(JSON.stringify({ code, inputs, seconds: 60 }));

@@ -42,8 +42,7 @@ describe("DashboardPage", () => {
     localStorage.setItem("goldys-show-incomplete-notices", "true");
     render(<IncompleteNoticesProvider><DashboardPage /></IncompleteNoticesProvider>);
     localStorage.removeItem("goldys-show-incomplete-notices");
-    // The KPI grid renders the single resolved value; if the page reverted to
-    // summing `listDailySales` rows, this resolved figure would not appear.
+
     expect(screen.getByText("$10,865.72")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Net sales coverage: incomplete/ })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /Top sellers: incomplete/ }).length).toBeGreaterThan(0);

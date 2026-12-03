@@ -3,7 +3,6 @@ package com.goldys.platform.semantic;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Exact source capture supporting a recipe section or calculation input. */
 public record RecipeEvidence(
     UUID rawRecordId,
     String sourceSystem,

@@ -16,14 +16,6 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Component;
 
-/**
- * Parses the OpenTable GuestCenter menu export into {@link OpenTableMenuItem} rows. The header is
- * read from the CSV and the required columns are validated, so a report-shape change fails loudly
- * rather than silently producing wrong rows.
- *
- * <p>The parsed rows are not canonicalized yet (menu canonicalization is a later slice); this
- * parser validates the CSV shape and hands the typed rows to that slice.
- */
 @Component
 public class OpenTableMenuItemsCsvParser {
 
@@ -63,7 +55,6 @@ public class OpenTableMenuItemsCsvParser {
     if (v == null) {
       return null;
     }
-    // The export prefixes prices with the currency symbol, e.g. "A$72.00".
     String cleaned = v.replace("A$", "").replace("$", "").trim();
     try {
       return new BigDecimal(cleaned);

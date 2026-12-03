@@ -17,7 +17,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Public venue details only. Reporting calendars never read this editable schedule. */
 @Service
 public class VenueSettingsService {
   private static final ResourceKey RESOURCE = new ResourceKey("venue.settings");

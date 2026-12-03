@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Resolved recipe ingredient lines for the Recipes screen. Delivery-only. */
 @RestController
 @RequestMapping("/api/recipes")
 public class RecipeIngredientController {

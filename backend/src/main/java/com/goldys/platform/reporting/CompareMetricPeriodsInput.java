@@ -6,7 +6,6 @@ import com.goldys.platform.semantic.catalog.TimeGrain;
 import java.time.LocalDate;
 import java.util.Objects;
 
-/** Input for {@link ToolId#COMPARE_METRIC_PERIODS}. */
 public record CompareMetricPeriodsInput(
     MetricId metric, LocalDate startDate, LocalDate endDate, Comparison comparison, TimeGrain grain)
     implements ToolInput {

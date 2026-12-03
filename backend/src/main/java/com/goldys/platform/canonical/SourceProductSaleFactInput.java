@@ -4,12 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * A source-native product-day measure observation (CTB cost/tax/discount/unit price/profit). {@code
- * uniqueGroupId} is the source's grouping key: when it distinguishes two otherwise-identical rows
- * it is part of the legacy identity. CTB report snapshots instead qualify rows by product/site/day
- * and report-local row ID in sourceRecordRef; uniqueGroupId remains an unmodified source field.
- */
 public record SourceProductSaleFactInput(
     String sourceSystem,
     String sourceRecordRef,
@@ -47,10 +41,6 @@ public record SourceProductSaleFactInput(
         null, null);
   }
 
-  /**
-   * The stable source identity for one source product-day(-group) observation: {@code
-   * "<stockCode>@<tradingDate>"}, extended with the source grouping key when one is present.
-   */
   public static String sourceRecordRef(
       String stockCode, LocalDate tradingDate, String uniqueGroupId) {
     String base = stockCode + "@" + tradingDate;

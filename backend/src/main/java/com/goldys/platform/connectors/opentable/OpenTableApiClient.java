@@ -6,20 +6,11 @@ import com.goldys.platform.connectors.opentable.session.OpenTableBrowser;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.time.Duration;
 
-/**
- * Calls GuestCenter's JSON endpoints through the signed-in browser, paced and classified.
- *
- * <p>GuestCenter's reporting endpoints answered 429 under burst load during discovery, and ~1.5 s
- * spacing with exponential backoff was clean. Every request waits at least {@code spacing} after
- * the previous one; 429 / 5xx / network errors back off 5 s doubling to 90 s for up to 10 attempts.
- * Failure messages are generic and never include the response body.
- */
 public class OpenTableApiClient {
   static final int MAX_ATTEMPTS = 10;
   static final Duration FIRST_BACKOFF = Duration.ofSeconds(5);
   static final Duration MAX_BACKOFF = Duration.ofSeconds(90);
 
-  /** Sleeping is injected so tests can run the retry logic without waiting. */
   @FunctionalInterface
   public interface Sleeper {
     void sleep(Duration duration);

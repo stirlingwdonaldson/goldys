@@ -1,12 +1,3 @@
-"""Tests for the FastAPI forecasting runtime using a fake predictor.
-
-The real model (``TimesFmPredictor``) imports ``torch``/``timesfm`` lazily, so
-this suite runs with only ``fastapi``, ``httpx``, ``pydantic``, ``pytest``,
-``pandas`` and ``xgboost`` installed. Each test swaps the app's module-level
-``predictor`` for a fake so TimesFM is never exercised, and monkeypatches
-``build_external_features`` to a schema-only stub so no network is hit.
-"""
-
 import datetime as dt
 
 import numpy as np
@@ -30,7 +21,7 @@ QUANTILES = ["0.1", "0.5", "0.9"]
 
 
 def _stub_external(config, start, end, force_refresh=False):
-    """Schema-only stand-in for ``build_external_features`` (no network)."""
+
     columns = (
         PUBLIC_HOLIDAY_COLUMNS + SCHOOL_COLUMNS + UNIVERSITY_COLUMNS + WEATHER_COLUMNS
     )
@@ -41,7 +32,7 @@ def _stub_external(config, start, end, force_refresh=False):
 
 
 def _body(n: int = 60, horizon: int = 7) -> dict:
-    """A continuous daily series with a weekly rhythm in revenue and covers."""
+
     dates = pd.date_range("2026-03-02", periods=n, freq="D")
     dow = dates.dayofweek
     net = 1000.0 + 200.0 * np.sin(2 * np.pi * dow / 7)
@@ -60,9 +51,8 @@ def _body(n: int = 60, horizon: int = 7) -> dict:
 
 
 def _future_book_body(n: int = 60, horizon: int = 7, trailing: int = 3) -> dict:
-    """History plus ``trailing`` future-book days: ``net``/``food``/``bev`` are
-    null after the last labelled date, but ``booked_covers`` is already known —
-    the normal shape Goldy's sends (the future book has no revenue yet)."""
+
+
     dates = pd.date_range("2026-03-02", periods=n + trailing, freq="D")
     dow = dates.dayofweek
     net = 1000.0 + 200.0 * np.sin(2 * np.pi * dow / 7)
@@ -82,7 +72,7 @@ def _future_book_body(n: int = 60, horizon: int = 7, trailing: int = 3) -> dict:
 
 
 class FakePredictor:
-    """Deterministic stand-in: records its call and returns a fixed forecast."""
+
 
     warm = True
 
@@ -201,14 +191,12 @@ def test_forecastAnchorsAtLastLabelledNetDate(client, monkeypatch):
     rows = result["forecast"]
     assert len(rows) == 7, "forecast should have exactly horizon rows, not trailing book days"
 
-    # The forecast starts the day after the last labelled net date (2026-04-30),
-    # not after the last request date (2026-05-03).
+
     cutoff = dt.date(2026, 4, 30)
     expected = [(cutoff + dt.timedelta(days=i + 1)).isoformat() for i in range(7)]
     assert [r["date"] for r in rows] == expected
 
-    # TimesFM's context is trimmed to the labelled history, and the future-known
-    # covariates span exactly that history plus the horizon.
+
     last_call = app_module.predictor.last_call
     assert len(last_call["dates"]) == 60
     covariates = last_call["past_future_covariates"]
@@ -229,12 +217,8 @@ def test_prewarm_enabled_parses_env(monkeypatch):
 
 
 def test_splitFutureUsesWrittenBackShareForNextDayLag():
-    """The recursive split writes ``food_share`` back before the next day's lag
-    features are computed. A share model that keys off ``food_share_roll_mean_7``
-    must therefore see its own prior-day predictions compounding into that lag:
-    day 8's share diverges from day 1's. If the write-back were dropped, every
-    future day's lag would stay at the constant history share and all eight
-    shares would be identical, so this catches a write-back regression."""
+
+
     history_n = 40
     dates = pd.date_range("2026-01-05", periods=history_n + 8, freq="D")
     frame = pd.DataFrame({"date": dates})
@@ -266,17 +250,16 @@ def test_splitFutureUsesWrittenBackShareForNextDayLag():
     shares = app_module._split_future(frame, cutoff, models, [1000.0] * 8, Config())
 
     assert len(shares) == 8
-    # Day 1 sees only the constant history share (0.5) -> 0.7.
+
     assert shares[0] == pytest.approx(0.7)
-    # By day 8 the written-back shares have compounded into the lag, so the
-    # share has moved (and would not, if the write-back were missing).
+
+
     assert shares[7] > shares[0]
 
 
 def test_buildInternalComputesShareOverFoodPlusBev():
-    # Gross food/bev (inc-GST) do not sum to net (ex-GST): 60.5 + 49.5 = 110,
-    # but net is 100. The share target must be the food fraction of food+bev
-    # (0.55), not food/net (0.605), so net_forecast x share sums to net.
+
+
     request = app_module.ForecastRequest(
         dates=["2026-10-01", "2026-10-02"],
         net=[100.0, None],
@@ -289,7 +272,7 @@ def test_buildInternalComputesShareOverFoodPlusBev():
     frame = app_module._build_internal(request)
 
     assert frame["food_share"].iloc[0] == pytest.approx(60.5 / (60.5 + 49.5))
-    # The second day has no food/bev, so its share degrades to NaN rather than 0.
+
     assert pd.isna(frame["food_share"].iloc[1])
 
 

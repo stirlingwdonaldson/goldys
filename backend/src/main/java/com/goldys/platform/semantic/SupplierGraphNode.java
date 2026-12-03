@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
-/** Known ex-tax invoice-line purchases, with source coverage qualifications. */
 public record SupplierGraphNode(
     String name,
     int invoiceCount,

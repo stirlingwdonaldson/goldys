@@ -1,6 +1,5 @@
 package com.goldys.platform.semantic.catalog;
 
-/** Reusable period comparisons. BUDGET and FORECAST are declared but have no data source yet. */
 public enum Comparison {
   PREVIOUS_DAY,
   PREVIOUS_WEEK,

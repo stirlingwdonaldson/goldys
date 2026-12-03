@@ -9,11 +9,6 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * An append-only manual override: which source is authoritative for a trading date.
- *
- * <p>A new override supersedes the prior one for the same date; neither is ever mutated or deleted.
- */
 @Entity
 @Table(name = "daily_sales_override")
 class DailySalesOverride {

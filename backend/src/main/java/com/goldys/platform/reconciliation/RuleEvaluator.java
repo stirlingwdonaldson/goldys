@@ -4,16 +4,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Pure evaluation of a single rule against per-source metrics. No I/O, no permissions — the
- * reconciliation services call this after manual overrides and agreement have already been
- * considered.
- */
 final class RuleEvaluator {
 
   private RuleEvaluator() {}
 
-  /** Picks the authoritative source, or empty when the rule leaves the unit unresolved. */
   static Optional<String> resolve(ResolutionRule rule, List<SourceMetric> sources) {
     if (sources.isEmpty()) {
       return Optional.empty();

@@ -24,7 +24,6 @@ describe("buildPaymentMixWidget", () => {
       { x: "2026-10-05", y: 78.9 },
     ]);
 
-    // A numeric string amount is coerced to a number point.
     const cash = widget.series.find((s) => s.label === "Cash");
     expect(cash?.points).toEqual([{ x: "2026-10-04", y: 12 }]);
   });

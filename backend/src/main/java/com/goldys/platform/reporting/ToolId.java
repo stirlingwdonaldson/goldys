@@ -1,6 +1,5 @@
 package com.goldys.platform.reporting;
 
-/** Stable identifiers for the fixed reporting tools. */
 public enum ToolId {
   GET_SALES_BY_PERIOD,
   GET_RESERVATION_SUMMARY,

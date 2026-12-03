@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-/** Keep the selected week and report scope when a detail panel is shared or replayed. */
 export function useReportPanel(name: "targets" | "details", week: string) {
   const params = useSearchParams();
   const router = useRouter();

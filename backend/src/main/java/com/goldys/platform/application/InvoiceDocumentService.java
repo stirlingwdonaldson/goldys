@@ -7,7 +7,6 @@ import com.goldys.platform.ingestion.RawLedgerQuery;
 import java.util.*;
 import org.springframework.stereotype.Service;
 
-/** Original source documents require both financial detail and raw-source permissions. */
 @Service
 public class InvoiceDocumentService {
   private final InvoicePdfLinkService pdfLinks;
@@ -43,7 +42,6 @@ public class InvoiceDocumentService {
     return read(pdfLinks.document(invoiceId, documentId));
   }
 
-  /** Compatibility route is available only for one qualified document on one invoice. */
   public PdfDocument pdf(UserRole role, String number) {
     authorize(role);
     UUID id =

@@ -90,13 +90,12 @@ describe("PaymentsTab", () => {
     expect(screen.getByText("Stirling Donaldson")).toBeInTheDocument();
 
     const transaction = screen.getByText("SALE-1001").closest("tr")!;
-    // Currency columns are formatted (amount, tip, surcharge, tendered).
+
     expect(within(transaction).getByText("$45.50")).toBeInTheDocument();
     expect(within(transaction).getByText("$2.00")).toBeInTheDocument();
     expect(within(transaction).getByText("$0.35")).toBeInTheDocument();
     expect(within(transaction).getByText("$47.50")).toBeInTheDocument();
 
-    // Nullable text falls back to an em dash (SALE-1002 has no register or staff).
     expect(screen.getAllByText("—").length).toBeGreaterThan(0);
   });
 
@@ -156,7 +155,6 @@ describe("PaymentsTab", () => {
       expect(listPayments).toHaveBeenLastCalledWith(expect.anything(), 1, expect.anything(), expect.objectContaining({ signal: expect.any(AbortSignal) })),
     );
 
-    // A new range must return to the first page rather than keep the stale page index.
     rerender(
       <DemoModeProvider>
         <PaymentsTab from="2026-11-01" to="2026-11-05" apiOverride={api} />

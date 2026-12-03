@@ -7,13 +7,6 @@ import jakarta.persistence.Table;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * One table-driven grant: a department × seniority × resource triple with independent read and
- * write flags.
- *
- * <p>Rows ship empty (V1) and are populated only from the stakeholder-approved field-to-role
- * matrix. There is no ordinal comparison between seniorities and no owner branch anywhere.
- */
 @Entity
 @Table(name = "permission")
 class Permission {

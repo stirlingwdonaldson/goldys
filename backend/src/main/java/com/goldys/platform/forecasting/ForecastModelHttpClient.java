@@ -13,17 +13,6 @@ import java.time.Duration;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/**
- * JDK {@link HttpClient} adapter for the self-hosted forecasting runtime.
- *
- * <p>The service builds the full feature matrix and returns {@code POST {baseUrl}/forecast} as
- * {@code {forecast: per-day rows, diagnostics, warnings}}. The request body is assembled explicitly
- * (rather than serialising the record directly) so the wire key stays {@code booked_covers} rather
- * than the record's {@code bookedCovers}.
- *
- * <p>Failures — non-2xx, IO, or an unparseable body — surface as {@link ForecastModelException}
- * with an operator-facing message that never carries the request payload, credentials, or tokens.
- */
 @Component
 public class ForecastModelHttpClient implements ForecastModelClient {
 
@@ -36,10 +25,6 @@ public class ForecastModelHttpClient implements ForecastModelClient {
   public ForecastModelHttpClient(TimesFmProperties properties, ObjectMapper mapper) {
     this.baseUrl = properties.baseUrl();
     this.mapper = mapper;
-    // Pin HTTP/1.1: the default builder sends `Connection: Upgrade, HTTP2-Settings` and
-    // `Upgrade: h2c` headers (an HTTP/2 cleartext upgrade attempt). Uvicorn, which serves the
-    // self-hosted service, treats that as a protocol switch it doesn't support and drops
-    // the request body, so every forecast came back as HTTP 422 "Field required".
     this.http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
   }
 
@@ -70,9 +55,6 @@ public class ForecastModelHttpClient implements ForecastModelClient {
 
     try {
       JsonNode root = mapper.readTree(response.body());
-      // `diagnostics` is a JSON object on the wire but is carried as a raw JSON string so the
-      // caller can persist it as-is (ForecastRun.diagnostics is a JSONB String). It is re-parsed
-      // later with Jackson, so the compact `toString()` form is exactly what a caller re-parses.
       List<ForecastModelResponse.Day> forecast =
           mapper.treeToValue(
               root.get("forecast"), new TypeReference<List<ForecastModelResponse.Day>>() {});

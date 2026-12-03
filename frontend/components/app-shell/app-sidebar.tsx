@@ -48,15 +48,10 @@ export function AppSidebar() {
   const { setOpen: openPalette } = useCommandPalette();
   const failing = connectors?.filter(isFailing).length ?? 0;
   const { open, setOpen } = useSidebar();
-  // setOpen changes identity whenever `open` changes; read it through a ref so the
-  // listener below only fires on real breakpoint crossings, not on manual toggles.
+
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
 
-  // Between tablet and laptop widths the full sidebar squeezes the page, so it
-  // collapses to icons when the window narrows past 1024px, and re-expands on
-  // widening only if it was this code (not the person) that collapsed it. It can
-  // always be toggled by hand (header button, rail, or ⌘B).
   const openRef = useRef(open);
   openRef.current = open;
   const autoCollapsed = useRef(false);
@@ -66,8 +61,7 @@ export function AppSidebar() {
       if (narrow.matches && openRef.current) {
         autoCollapsed.current = true;
         setOpenRef.current(false);
-        // setOpen persists to the sidebar_state cookie; keep the person's saved
-        // preference ("expanded") so a later wide-window load isn't collapsed.
+
         document.cookie = "sidebar_state=true; path=/; max-age=604800";
       } else if (!narrow.matches && autoCollapsed.current) {
         autoCollapsed.current = false;
@@ -79,7 +73,6 @@ export function AppSidebar() {
     return () => narrow.removeEventListener("change", apply);
   }, []);
 
-  // Live status next to the nav items it concerns, visible from any page (heuristic 1).
   function badgeFor(href: string) {
     if (href === "/reconciliation" && openConflicts) {
       return (
@@ -119,7 +112,7 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-        {/* Collapsed (icon) mode keeps search reachable as an icon button. */}
+
         <SidebarMenu className="hidden group-data-[collapsible=icon]:flex">
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Search or jump to… (⌘K)" onClick={() => openPalette(true)}>
@@ -188,7 +181,7 @@ export function AppSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
-      {/* Click or drag the edge to collapse to icons; ⌘B / Ctrl+B also toggles. */}
+
       <SidebarRail />
     </Sidebar>
   );

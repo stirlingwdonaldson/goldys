@@ -119,7 +119,6 @@ describe("deriveExceptions", () => {
 
     expect(deriveExceptions(records)).toHaveLength(1);
 
-    // Simulate saveOverride: mark the field overridden.
     records["sale-1"].fields[0].overridden = true;
     records["sale-1"].fields[0].authoritativeSource = "Lightspeed";
 

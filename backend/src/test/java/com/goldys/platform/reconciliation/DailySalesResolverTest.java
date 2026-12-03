@@ -141,7 +141,6 @@ class DailySalesResolverTest {
     Optional<DailySalesResolver.Result> r =
         DailySalesResolver.resolve(
             List.of(st("CTB", "20990.83")), Optional.of("LIGHTSPEED"), Optional.empty());
-    // The override names a source with no row; the result is empty rather than an exception.
     assertThat(r).isEmpty();
   }
 

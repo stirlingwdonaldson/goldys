@@ -7,13 +7,12 @@ interface SectionProps {
   description?: ReactNode;
   help?: ReactNode;
   actions?: ReactNode;
-  /** Wrap the section in a bordered card (charts, graphs) rather than leaving it open (tables). */
+
   card?: boolean;
   className?: string;
   children: ReactNode;
 }
 
-/** A titled block within a page. One heading style for every sub-section (heuristic 4). */
 export function Section({ title, description, help, actions, card = false, className, children }: SectionProps) {
   return (
     <section className={cn("flex min-w-0 flex-col gap-3", card && "rounded-xl border bg-card p-5", className)}>

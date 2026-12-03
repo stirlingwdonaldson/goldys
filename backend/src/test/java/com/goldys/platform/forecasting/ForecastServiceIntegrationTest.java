@@ -199,7 +199,6 @@ class ForecastServiceIntegrationTest {
             "1"));
   }
 
-  /** Replaces the auto-configured async executor so {@code submit} runs {@code execute} inline. */
   @TestConfiguration(proxyBeanMethods = false)
   static class SyncExecutor {
     @Bean(name = "applicationTaskExecutor")

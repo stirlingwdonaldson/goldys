@@ -1,6 +1,3 @@
-// Load in an authenticated owner session only after explicit recovery approval.
-// Loading this file performs no requests. Invoke goldysHistoryRecovery.run('MISSING')
-// OR goldysHistoryRecovery.run('CORRECTIONS'); one invocation can never cross modes.
 (() => {
   'use strict';
   const ORIGIN = 'https://platform.swd.sh';
@@ -107,7 +104,7 @@
 
   function checkResult(result, preview, entry, mode, receipts) {
     checkPreview(result?.preview, entry, mode);
-    // Compare the complete response preview, not only a caller-supplied digest string.
+
     for (const key of Object.keys(preview.plan))
       assert(JSON.stringify(result.preview.plan[key]) === JSON.stringify(preview.plan[key]), 'Apply preview changed');
     assert(result.preview.sha256 === preview.sha256, 'Apply preview digest changed');
@@ -131,8 +128,7 @@
     return committed;
   }
 
-  // Full changeIds remain in the server's immutable plan. Keep digests, counts,
-  // qualifications and EVERY returned receipt locally without repeating 400k IDs.
+
   function evidenceResponse(response) {
     const copy = structuredClone(response);
     for (const p of [copy?.plan, copy?.preview?.plan]) {
@@ -179,8 +175,7 @@
     }
   }
 
-  // This records the operator's receipt review; it cannot prove server completion.
-  // Keep the original unknown intent and response intact, with an explicit annotation.
+
   function acknowledgeReconciliation(runId, approvedPreviewSha256, note) {
     assert(!running, 'A recovery invocation is already running');
     assert(typeof note === 'string' && note.trim().length >= 20 && note.length <= 1000,
@@ -261,8 +256,8 @@
     const record = {file: item.entry.file, action, mode, startedAt: Date.now(),
       approvedPreviewSha256: preview?.sha256 ?? null, state: action === 'apply' ? 'OUTCOME_UNKNOWN' : 'REQUESTED'};
     journal.requests.push(record);
-    // Refuse a write unless its intent is retained. A lost response remains unknown,
-    // even if the server later committed every batch.
+
+
     checkpoint(journal);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), LIMITS.requestMs);
@@ -275,7 +270,7 @@
       const text = await readJson(response);
       try { record.response = evidenceResponse(JSON.parse(text)); }
       catch { record.responseText = text; throw new Error('Malformed JSON response; outcome may be unknown'); }
-      // Persist receipt IDs BEFORE checking success or trusting the response contract.
+
       checkpoint(journal);
       assert(response.ok, action + ' HTTP ' + response.status + '; stop and obtain fresh previews');
       return {value: JSON.parse(text), record};
@@ -316,8 +311,8 @@
       assert(value.complete || committed > 0, 'No progress; stop and obtain fresh previews');
       const next = await previewFile(item, mode, journal);
       checkProgress(preview, next, committed, mode);
-      // Completion verification is read-only. A future empty apply retry is a new,
-      // explicit invocation, with fresh previews and its own retained evidence.
+
+
       if (value.complete) return;
       preview = next;
     }
@@ -338,7 +333,7 @@
       journal.files = selected.map(({entry}) => entry);
       requireReconciled(selected, mode);
       const previews = [];
-      // Any conflict across the approved population blocks the first write.
+
       for (const item of selected) previews.push(await previewFile(item, mode, journal));
       const receipts = new Set();
       for (let i = 0; i < selected.length; i++) await applyFile(selected[i], mode, journal, previews[i], receipts);

@@ -21,7 +21,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Non-personal CTB observations captured read-only on 3 November, not a synthetic discovery. */
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 @Transactional

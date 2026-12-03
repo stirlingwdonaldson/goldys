@@ -15,7 +15,6 @@ export function investigationRange(params: URLSearchParams, fallback: { from: st
   return validDate(from) && validDate(to) && from <= to ? { from, to } : fallback;
 }
 
-/** Scope updates preserve all unrelated panel/filter keys. Panel entries unwind with Back. */
 export function useInvestigationUrl() {
   const search = useSearchParams();
   const pathname = usePathname();
@@ -24,7 +23,7 @@ export function useInvestigationUrl() {
   const trigger = useRef<HTMLElement | null>(null);
   const update = useCallback((patch: Record<string, string | null>, mode: "push" | "replace" = "replace") => {
     const query = listUrl(new URLSearchParams(window.location.search), patch);
-    // Native history integrates with Next search params without unmounting filter controls.
+
     window.history[mode === "push" ? "pushState" : "replaceState"](null, "", `${pathname}${query ? `?${query}` : ""}`);
   }, [pathname]);
   function openPanel(key: string, value: string, scope: Record<string, string> = {}) {

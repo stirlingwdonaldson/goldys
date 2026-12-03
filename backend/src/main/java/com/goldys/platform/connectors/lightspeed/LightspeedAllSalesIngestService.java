@@ -18,14 +18,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/**
- * Ingests the Lightspeed transaction-level "all sales" webhook: persist the Looker envelope
- * byte-faithfully, then parse the embedded CSV and aggregate per-sale-date rows into canonical
- * daily totals.
- *
- * <p>The per-transaction gross ({@code Sales Data Total Inc Tax}) is already net of refunds and
- * adjustments, so it is summed directly per sale date without re-adding adjustment money.
- */
 @Service
 public class LightspeedAllSalesIngestService {
   private static final Logger log = LoggerFactory.getLogger(LightspeedAllSalesIngestService.class);

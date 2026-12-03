@@ -7,7 +7,6 @@ import com.goldys.platform.semantic.RecipeOutletAllocation;
 import java.time.Instant;
 import java.util.*;
 
-/** Builds a catalog only when every discovered folder response has been captured. */
 final class CtbRecipeCatalogParser {
   private final Map<Integer, RecipeFolder> folders = new LinkedHashMap<>();
   private final Set<RecipeOutletAllocation> allocations = new LinkedHashSet<>();
@@ -51,8 +50,6 @@ final class CtbRecipeCatalogParser {
               deallocated));
     }
     if (parts[0].equals("folder")) {
-      // An expanded response labels its root "Recipes". The parent's child node carries the
-      // actual folder name, so retain that first-seen name and parent relationship.
       RecipeFolder old =
           folders.putIfAbsent(
               number,

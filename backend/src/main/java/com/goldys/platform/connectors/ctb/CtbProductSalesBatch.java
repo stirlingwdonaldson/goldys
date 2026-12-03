@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Complete fetched-day accumulator: source groups are observations, source products are totals. */
 final class CtbProductSalesBatch {
   private final LocalDate date;
   private final Map<GroupKey, Observation> observations = new LinkedHashMap<>();
@@ -32,7 +31,6 @@ final class CtbProductSalesBatch {
     if (hasRowIds != null && hasRowIds != identified)
       throw mismatch("Sale item report mixes identified and unidentified rows");
     hasRowIds = identified;
-    // uniqueId identifies a row within this fetched report; it is not a permanent product ID.
     String group = item.uniqueGroupId();
     GroupKey key =
         identified
@@ -40,8 +38,6 @@ final class CtbProductSalesBatch {
             : new GroupKey(identity, group == null || group.isBlank() ? null : group);
     Observation prior = observations.get(key);
     if (prior != null) {
-      // Overlapping pages must not add the same observation twice. A changed group within one
-      // fetched report is unsafe to choose between: retain raw evidence and reject this batch.
       if (!prior.item.equals(item))
         throw mismatch("Sale item group changed within the fetched report");
       prior.rawIds.add(rawId);
@@ -94,7 +90,6 @@ final class CtbProductSalesBatch {
     return observations.size();
   }
 
-  // CTB emits free modifiers without a product code; preserve them raw, never invent a product.
   private static boolean isUncodedModifier(CtbSaleItem item) {
     return (item.stockCode() == null || item.stockCode().isBlank())
         && item.uniqueId() != null

@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Pure-JUnit coverage of the {@link CanonicalReview} factory and fact-equality check. */
 class CanonicalReviewTest {
 
   private static final UUID RAW_RECORD_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");

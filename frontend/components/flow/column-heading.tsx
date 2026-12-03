@@ -5,10 +5,6 @@ import type { NodeProps } from "@xyflow/react";
 import { NODE_WIDTH } from "./layout";
 import type { ColumnHeadingNode } from "./types";
 
-/**
- * A quiet, centred label drawn above a column of nodes. Non-interactive: the canvas marks
- * these nodes undraggable/unselectable, so this is purely presentational.
- */
 function ColumnHeadingComponent({ data }: NodeProps<ColumnHeadingNode>) {
   return (
     <div

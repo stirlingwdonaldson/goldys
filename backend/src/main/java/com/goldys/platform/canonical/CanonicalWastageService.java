@@ -9,11 +9,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical wastage facts, locking the current source fact so concurrent corrections cannot
- * leave two current versions. The logical identity is a deterministic UUID of {@code
- * (wastageRecordId, lineId)}.
- */
 @Service
 class CanonicalWastageService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -32,7 +27,6 @@ class CanonicalWastageService {
     return recordAt(input, CLOCK.instant());
   }
 
-  /** Record a batch of facts in one transaction. No event: no projector listens this slice. */
   @Transactional
   void recordAll(List<WastageInput> inputs) {
     for (WastageInput input : inputs) {

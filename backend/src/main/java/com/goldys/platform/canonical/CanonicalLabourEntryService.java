@@ -9,11 +9,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Records canonical labour facts, locking the current source fact so concurrent corrections cannot
- * leave two current versions. The logical identity is a deterministic UUID of the source record
- * ref.
- */
 @Service
 class CanonicalLabourEntryService {
   private static final Clock CLOCK = Clock.systemUTC();
@@ -78,7 +73,6 @@ class CanonicalLabourEntryService {
     return repository.save(entry);
   }
 
-  /** Publish a fully captured source window atomically, including deletions and moved shifts. */
   @Transactional
   void synchronize(
       String source,
@@ -114,10 +108,6 @@ class CanonicalLabourEntryService {
     for (var date : dates) publisher.publishEvent(new LabourRecorded(date));
   }
 
-  /**
-   * One installation-wide lock also covers first insert and moved facts outside overlapping dates.
-   * A later-started capture wins; capture order never substitutes for a source revision.
-   */
   @Transactional
   String publishTanda(UUID capture, java.util.List<LabourInput> inputs) {
     jdbc.execute("set local lock_timeout='5s'");
@@ -253,15 +243,12 @@ class CanonicalLabourEntryService {
       if (revision < 0) return "Source revision is older than the published fact";
       if (revision == 0 && !existing.sameObservation(input))
         return "Equal source revisions conflict";
-      // Team names are metadata: only the team's own observed timestamp can order a rename.
       int teamRevision = input.teamUpdatedAt().compareTo(existing.teamUpdatedAt());
       if (existing.nativeTeamId().equals(input.nativeTeamId())
           && (teamRevision < 0
               || (teamRevision == 0 && !existing.department().equals(input.department()))))
         return "Team label revision is stale or conflicting";
     }
-    // Rankings group labels across dates. Team metadata also orders new shift IDs.
-    // shortcut: hold reused labels, including past names; upgrade with native-ID reporting keys.
     var labels = new java.util.HashMap<String, String>();
     var teams = new java.util.HashMap<String, TeamEvidence>();
     for (var input : inputs) {
