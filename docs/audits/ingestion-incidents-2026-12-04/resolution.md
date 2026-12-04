@@ -71,5 +71,37 @@ parser binary deployed at the original incident times.
 The independent fresh-context evidence reviewer compared all 806 invoice entries
 and 97 population-lineage aggregates with the private captures and found no
 actionable findings. Original identifiers/evidence remain unchanged. The reviewer
-did not query production or execute the parser probes. Final build checks and
-provenance review are recorded here after integration.
+did not query production or execute the parser probes. A separate provenance review
+and final integration review also found no actionable defects.
+
+The first full backend invocation completed test execution but failed while writing
+reports/cache files because the temporary filesystem quota was exhausted; it is
+not counted as a passing command. Only task-owned completed checkouts, a duplicate
+runtime JAR and reproducible report/cache output were removed. A fresh Gradle
+process reran the same test suite with HTML reports and duplicated XML console
+logs disabled; this changes reporting only. An initial retry encountered the old
+daemon cache lock; the fresh single-use process avoided it.
+
+Final local results:
+
+- `./gradlew test spotlessCheck --no-daemon --no-configuration-cache` with the
+  temporary report-only init script: **passed**, 491 suites / 2,609 tests, zero
+  failures/errors, eight skipped; 11 minutes 24 seconds. Java 25, committed Gradle
+  9.5.0 and isolated PostgreSQL 16 Testcontainers; no production application connection.
+- Real Gradle provenance regression: passed clean, dirty, changed-revision and
+  missing-Git scenarios with configuration-cache refresh. Boot JAR metadata inspected.
+- Docker prebuilt target: built successfully using the tested workstream JAR and
+  a separate local test tag; no container runtime or deployment test was performed.
+- `python3 ops/agents/check.py`: passed, 1,115 local links, 19 source hashes,
+  217 requirement dispositions, 19 skills and 32 installed hashes.
+- `python3 ops/agents/comments.py`, `bash -n ops/build/backend-image.sh` and
+  `git diff --check`: passed.
+- Fresh-context reviews of evidence, provenance and final integration: no actionable
+  findings. The suggested CI regression was added after dependency population.
+
+Frontend checks were skipped because no frontend code changed. Remote CI, runtime
+execution of the new image, deployment and production recovery writes remain
+unverified/unperformed. Historical source completeness, financial equivalence,
+Good Bar identity and original deployed parser identity remain material limits.
+Temporary private evidence is not a durable backup. No source export, replay,
+resolution, push, merge or deployment is authorized by this report.

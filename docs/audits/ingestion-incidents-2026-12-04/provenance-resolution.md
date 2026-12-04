@@ -29,7 +29,8 @@ The helper does not deploy, push or modify Compose. It requires existing local b
 Retain the JAR/image digests alongside extracted embedded metadata after future approved
 build/deployment. These fields are build evidence, not a cryptographic attestation, and cannot
 retroactively identify the current or historical deployed artifact. Build-info's version alone
-is insufficient. Metadata remains inside the JAR; no public endpoint or new permission is added.
+is insufficient. Metadata is packaged in the JAR; Spring Boot may also surface it through the existing
+authenticated Actuator info endpoint. No new endpoint or permission is added.
 
 ## Resolution gates
 
@@ -46,6 +47,10 @@ no speculative gate change is included. No resolution/replay/application is perf
 clean checkout, untracked modification, new commit, and removed Git metadata. The repeated
 runs verify revision/dirty refresh with configuration caching enabled; CI runs the same check.
 A local `bootJar --offline` succeeded and archive inspection found both provenance resources.
-`bash -n` and `ops/agents/check.py` passed. Parent integration
-owns the full backend suite. Docker image execution and GitHub CI are not locally verified;
+`bash -n` and `ops/agents/check.py` passed. The integrated full backend suite and Spotless passed: 2,609 tests, zero failures/errors,
+eight skipped. See the [verification record](resolution.md#verification) for the
+report-quota failure and successful rerun details. The lead also built the `prebuilt` target successfully from the tested workstream JAR
+as the separate local image `goldys-ingestion-provenance-check:local`
+(manifest list `sha256:9c7cedcfd15cacfe149416e40bb41fe2c77551af1407178e58c5ed2852de97a3`).
+No container was started from that image. Docker runtime execution and GitHub CI remain unverified;
 no push, merge or deployment is authorized by this change.
