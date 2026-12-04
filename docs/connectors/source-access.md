@@ -430,6 +430,10 @@ Deliveries missing either observation are marked PARTIAL with the durable
 `SALE_ITEM_METADATA_UNOBSERVED` qualification; successful financial processing remains a SUCCESS
 canonicalization stage. New unknown metadata remains null. See
 [matching and identity](matching-and-identity.md#lightspeed-ongoing-feed-receiptstaff-metadata-27-october-2026).
+Connector health reports a successful canonicalization separately from these coverage notes and
+unresolved historical processing incidents. The recorded PARTIAL outcome remains in the run ledger.
+Receipt scope records link to their parent import and are not independent connectors. See
+[health evidence and bounded resolution](../operations/ingestion-health-evidence.md).
 This backend behavior does not authorize activating a candidate report or changing delivery settings.
 
 ### Separate financial and receipt evidence (2 November 2026)

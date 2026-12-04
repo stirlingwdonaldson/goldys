@@ -77,6 +77,7 @@ public class CtbSftpPull {
       String deliveryRef = "sftp:" + file.path();
       failureType = "SFTP_RETRY_CHECK_FAILED";
       if (!forceRetry && ingestion.deferSftpRetry(deliveryRef, bytes)) {
+        ingestion.recordSftpDeferred(pollId);
         return;
       }
       failureType = "SFTP_PROCESSING_FAILED";
@@ -112,6 +113,7 @@ public class CtbSftpPull {
           throw e;
         }
       }
+      ingestion.recordSftpProcessed(pollId);
       log.info("SFTP drop processed {}", file.filename());
       failureType = "SFTP_MARK_PROCESSED_FAILED";
       drop.markProcessed(file.path());

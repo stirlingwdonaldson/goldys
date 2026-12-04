@@ -86,7 +86,8 @@ export function opentableDatasetLabel(connectorName: string): string {
 export type ConnectorDisplayStatus = ConnectorRunStatus | "notes";
 
 export function connectorDisplayStatus(c: ConnectorStatus): ConnectorDisplayStatus {
-  if (c.status === "partial" && c.failureCount === 1 &&
+  if (c.status === "success" && c.evidence?.qualifications.length) return "notes";
+  if (!c.evidence && c.status === "partial" && c.failureCount === 1 &&
       (c.failure?.type === "RECEIPT_EVIDENCE_UNVERIFIED" || c.failure?.type === "SALE_ITEM_METADATA_UNOBSERVED")) {
     return "notes";
   }

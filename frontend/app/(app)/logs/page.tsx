@@ -1,8 +1,11 @@
 "use client";
 
+import { IngestionRunSheet } from "@/components/connectors/ingestion-run-sheet";
+import { ConnectorIncidentSummary } from "@/components/connectors/connector-incident-summary";
 import { FailureHistory } from "./failure-history";
 import { Table } from "@/components/ui/table";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import { Copy } from "lucide-react";
 import { useApi } from "@/lib/demo-mode";
@@ -85,7 +88,9 @@ export default function LogsPage() {
           </tbody>
         </Table>
       </div>
+      {rows.map(c => <ConnectorIncidentSummary key={`${c.source}:${c.connectorName}`} connector={c} />)}
       <FailureHistory />
+      <IngestionRunSheet />
     </div>
   );
 }
@@ -112,7 +117,7 @@ function FragmentRow({
             <Button variant="ghost" size="sm" aria-label={`Show ${sourceIdentity(c.source).label} ${c.connectorName} log details`} aria-expanded={isOpen} aria-controls={detailsId} onClick={(event) => { event.stopPropagation(); onToggle(); }}>{sourceIdentity(c.source).label}</Button>
           </SourceLabel>
         </td>
-        <td className="px-4 py-2 text-muted-foreground">{c.connectorName}</td>
+        <td className="px-4 py-2 text-muted-foreground">{c.evidence ? <Link className="underline" onClick={event => event.stopPropagation()} href={`/logs?run=${encodeURIComponent(c.evidence.runId)}`}>{c.connectorName}</Link> : c.connectorName}</td>
         <td className="px-4 py-2">
           <ConnectorStatusBadge status={c.status} />
         </td>

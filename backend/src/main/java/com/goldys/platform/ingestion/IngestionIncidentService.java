@@ -1,0 +1,200 @@
+package com.goldys.platform.ingestion;
+
+import com.goldys.platform.auth.PermissionAction;
+import com.goldys.platform.auth.PermissionService;
+import com.goldys.platform.auth.ResourceKey;
+import com.goldys.platform.auth.UserRole;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class IngestionIncidentService {
+  private final JdbcTemplate jdbc;
+  private final IngestionRunRepository runs;
+  private final IngestionFailureRepository failures;
+  private final IngestionStageRepository stages;
+  private final PermissionService permissions;
+
+  public IngestionIncidentService(
+      JdbcTemplate jdbc,
+      IngestionRunRepository runs,
+      IngestionFailureRepository failures,
+      IngestionStageRepository stages,
+      PermissionService permissions) {
+    this.jdbc = jdbc;
+    this.runs = runs;
+    this.failures = failures;
+    this.stages = stages;
+    this.permissions = permissions;
+  }
+
+  @Transactional(readOnly = true)
+  public RunEvidence evidence(UserRole role, UUID runId) {
+    permissions.require(role, new ResourceKey("connectors"), PermissionAction.READ);
+    var run = runs.findById(runId).orElseThrow(() -> new IllegalArgumentException("Unknown run"));
+    var raw =
+        jdbc.query(
+            """
+        select r.id,r.payload_sha256,r.source_record_ref,
+          (select parent_raw_id from ingestion_companion_evidence c where c.raw_id=r.id) parent_raw_id
+        from raw_record r where r.ingestion_run_id=? order by r.fetched_at,r.id limit 101
+        """,
+            (rs, n) ->
+                new RawEvidence(
+                    rs.getObject("id", UUID.class),
+                    rs.getString("payload_sha256"),
+                    rs.getString("source_record_ref"),
+                    rs.getObject("parent_raw_id", UUID.class)),
+            runId);
+    var companions =
+        jdbc.queryForList(
+            """
+        select child.ingestion_run_id from ingestion_companion_evidence link
+        join raw_record parent on parent.id=link.parent_raw_id
+        join raw_record child on child.id=link.raw_id
+        where parent.ingestion_run_id=? order by child.id limit 100
+        """,
+            UUID.class,
+            runId);
+    var resolution =
+        jdbc.queryForList(
+            "select recovery_run_id from ingestion_incident_resolution where failed_run_id=?",
+            UUID.class,
+            runId);
+    var counts =
+        jdbc.queryForMap(
+            "select fetched_count,processed_count,deferred_count from ingestion_run where id=?",
+            runId);
+    return new RunEvidence(
+        run.id(),
+        run.sourceSystem(),
+        run.connectorName(),
+        run.status().name(),
+        run.startedAt(),
+        failures.findByIngestionRunIdOrderByOccurredAtAsc(runId).stream()
+            .limit(100)
+            .map(
+                f -> {
+                  boolean actionable =
+                      IngestionService.isCoverage(f.failureType())
+                          || f.failureType().equals("INVOICE_IDENTITY_WITHHELD")
+                          || f.failureType().equals("INVOICE_REVISION_WITHHELD");
+                  String type =
+                      actionable
+                              || f.failureType()
+                                  .matches("PROCESSING_(PARSED|CANONICALIZED|ENRICHED)_FAILED")
+                          ? f.failureType()
+                          : IngestionDiagnostics.historicalType(f.failureType());
+                  return new FailureDetail(
+                      type,
+                      actionable ? f.detail() : IngestionDiagnostics.detail(f.failureType()),
+                      f.occurredAt(),
+                      null);
+                })
+            .toList(),
+        stages.findByIngestionRunId(runId).stream()
+            .map(s -> new StageEvidence(s.stage().name(), s.outcome().name(), s.occurredAt()))
+            .toList(),
+        raw.stream().limit(100).toList(),
+        raw.size() > 100,
+        companions,
+        resolution.isEmpty() ? null : resolution.getFirst(),
+        ((Number) counts.get("fetched_count")).intValue(),
+        nullableCount(counts.get("processed_count")),
+        nullableCount(counts.get("deferred_count")));
+  }
+
+  // Only an entire single-payload processing incident can be closed by this bounded proof.
+  @Transactional
+  public void resolve(UserRole role, UUID actor, UUID failedRun, UUID recoveryRun) {
+    permissions.require(
+        role, new ResourceKey("ingestion.incident-resolution"), PermissionAction.WRITE);
+    if (actor == null || failedRun == null || recoveryRun == null || failedRun.equals(recoveryRun))
+      throw new IllegalArgumentException(
+          "Distinct failed and recovery runs and an actor are required");
+    java.util.stream.Stream.of(failedRun, recoveryRun)
+        .sorted()
+        .forEach(
+            id ->
+                runs.findByIdForUpdate(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Unknown run")));
+    var proof =
+        jdbc.query(
+            """
+        select original.id failed_raw_id,recovered.id recovery_raw_id
+        from ingestion_run failed join raw_record original on original.ingestion_run_id=failed.id
+        join ingestion_run success on success.id=? and success.source_system=failed.source_system
+          and success.connector_name=failed.connector_name and success.status in ('SUCCESS','PARTIAL')
+          and success.started_at>failed.started_at and success.completed_at is not null
+        join raw_record recovered on recovered.ingestion_run_id=success.id
+          and recovered.fetcher_identity=original.fetcher_identity
+          and recovered.payload_sha256=original.payload_sha256
+          and recovered.payload_bytes=original.payload_bytes
+        where failed.id=? and failed.status in ('FAILED','PARTIAL')
+          and (select count(*) from raw_record where ingestion_run_id=failed.id)=1
+          and (select count(*) from raw_record where ingestion_run_id=success.id)=1
+          and exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
+            and failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED'))
+          and not exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
+            and failure_type not in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED',
+              'INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD','SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
+          and not exists (
+            select 1 from ingestion_failure failure where failure.ingestion_run_id=failed.id
+              and failure.failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED')
+              and not exists (select 1 from ingestion_stage repaired where repaired.ingestion_run_id=success.id
+                and failure.failure_type='PROCESSING_' || repaired.stage || '_FAILED' and repaired.outcome='SUCCESS'))
+          and not exists (select 1 from ingestion_failure where ingestion_run_id=success.id
+            and failure_type not in ('SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
+          and not exists (select 1 from ingestion_stage where ingestion_run_id=success.id and outcome='FAILED')
+          and exists (select 1 from ingestion_stage where ingestion_run_id=success.id
+            and stage in ('CANONICALIZED','ENRICHED') and outcome='SUCCESS')
+        """,
+            (rs, n) ->
+                List.of(
+                    rs.getObject("failed_raw_id", UUID.class),
+                    rs.getObject("recovery_raw_id", UUID.class)),
+            recoveryRun,
+            failedRun);
+    if (proof.size() != 1)
+      throw new IllegalArgumentException(
+          "Recovery must prove successful processing of the exact retained payload; unrelated, partial or unscoped recovery is not sufficient");
+    jdbc.update(
+        """
+        insert into ingestion_incident_resolution(failed_run_id,recovery_run_id,failed_raw_id,recovery_raw_id,actor_id)
+        values (?,?,?,?,?) on conflict (failed_run_id) do nothing
+        """,
+        failedRun,
+        recoveryRun,
+        proof.getFirst().get(0),
+        proof.getFirst().get(1),
+        actor);
+  }
+
+  private static Integer nullableCount(Object value) {
+    return value == null ? null : ((Number) value).intValue();
+  }
+
+  public record RawEvidence(UUID rawId, String sha256, String deliveryRef, UUID parentRawId) {}
+
+  public record StageEvidence(String stage, String outcome, Instant at) {}
+
+  public record RunEvidence(
+      UUID runId,
+      String source,
+      String connectorName,
+      String recordedStatus,
+      Instant startedAt,
+      List<FailureDetail> reasons,
+      List<StageEvidence> stages,
+      List<RawEvidence> rawRecords,
+      boolean moreRawRecords,
+      List<UUID> companionRunIds,
+      UUID recoveryRunId,
+      int acquired,
+      Integer processed,
+      Integer deferred) {}
+}

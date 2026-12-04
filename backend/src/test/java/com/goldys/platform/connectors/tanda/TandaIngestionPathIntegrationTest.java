@@ -209,10 +209,9 @@ abstract class TandaIngestionPathSupport {
   void assertHeldStatus() throws Exception {
     JsonNode status = statusForTanda();
     assertThat(status.path("status").asText()).isEqualTo("partial");
-    assertThat(status.path("failure").path("type").asText())
-        .isEqualTo("UNRESOLVED_INGESTION_FAILURE");
-    assertThat(status.path("failure").path("message").asText())
-        .contains("retained unresolved run(s)", "Latest attempt status: PARTIAL", "oldest run");
+    assertThat(status.path("failure").path("type").asText()).isEqualTo("TANDA_PUBLICATION_HELD");
+    assertThat(status.path("failure").path("message").asText()).contains("Prior facts preserved");
+    assertThat(status.path("evidence").path("unresolvedRuns").asInt()).isPositive();
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from ingestion_failure where failure_type='TANDA_PUBLICATION_HELD' and detail=?",

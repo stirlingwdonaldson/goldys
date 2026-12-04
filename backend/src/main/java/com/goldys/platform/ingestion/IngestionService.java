@@ -44,6 +44,25 @@ public class IngestionService {
         CLOCK.instant());
   }
 
+  void recordSftpDeferred(UUID id) {
+    jdbcTemplate.update(
+        "update ingestion_run set deferred_count=deferred_count+1 where id=? and status='RUNNING'",
+        id);
+  }
+
+  void recordSftpProcessed(UUID id) {
+    jdbcTemplate.update(
+        "update ingestion_run set processed_count=processed_count+1 where id=? and status='RUNNING'",
+        id);
+  }
+
+  public void linkCompanion(UUID rawId, UUID parentRawId) {
+    jdbcTemplate.update(
+        "insert into ingestion_companion_evidence(raw_id,parent_raw_id) values (?,?)",
+        rawId,
+        parentRawId);
+  }
+
   void completeSftpPoll(UUID id) {
     runs.completePoll(id, CLOCK.instant());
   }
@@ -351,51 +370,73 @@ public class IngestionService {
   }
 
   public List<IngestionRunSummary> connectorHealthRuns() {
-    Map<ConnectorKey, IngestionRunSummary> current = new LinkedHashMap<>();
-    latestRunPerConnector()
-        .forEach(r -> current.put(new ConnectorKey(r.sourceSystem(), r.connectorName()), r));
-    Map<ConnectorKey, IngestionRunSummary> latestAttempts = Map.copyOf(current);
-    Map<ConnectorKey, IngestionRunSummary> held = new LinkedHashMap<>();
-    outstandingSftpRuns()
-        .forEach(r -> held.putIfAbsent(new ConnectorKey(r.sourceSystem(), r.connectorName()), r));
-    held.forEach(
-        (key, failure) -> {
-          IngestionRunSummary latest = current.get(key);
-          current.put(
-              key,
-              new IngestionRunSummary(
-                  failure.sourceSystem(),
-                  failure.connectorName(),
-                  latest != null && latest.status().equals("RUNNING")
-                      ? "RUNNING"
-                      : failure.status(),
-                  latest != null ? latest.startedAt() : failure.startedAt(),
-                  failure.failureSummary(),
-                  failure.failure()));
-        });
-    for (var evidence : runRepository.unresolvedNonSftpFailures()) {
-      var key = new ConnectorKey(evidence.getSourceSystem(), evidence.getConnectorName());
-      var latest = latestAttempts.get(key);
-      String attempt = latest == null ? "UNKNOWN" : latest.status();
-      String message =
-          evidence.getUnresolvedRunCount()
-              + " retained unresolved run(s); oldest run "
-              + evidence.getOldestRunId()
-              + ". Latest attempt status: "
-              + attempt
-              + ". Affected scope is unverified; retained failure is not proof of missing money. Review retained run evidence; later success does not resolve it.";
-      current.put(
-          key,
-          new IngestionRunSummary(
-              evidence.getSourceSystem(),
-              evidence.getConnectorName(),
-              "PARTIAL",
-              latest == null ? evidence.getOldestFailureAt() : latest.startedAt(),
-              evidence.getUnresolvedFailureCount() + " failure(s) recorded",
-              new FailureDetail(
-                  "UNRESOLVED_INGESTION_FAILURE", message, evidence.getOldestFailureAt(), null)));
-    }
-    return List.copyOf(current.values());
+    Map<ConnectorKey, UnresolvedConnectorFailures> incidents = new LinkedHashMap<>();
+    runRepository
+        .unresolvedNonSftpFailures()
+        .forEach(
+            e -> incidents.put(new ConnectorKey(e.getSourceSystem(), e.getConnectorName()), e));
+    var held = outstandingSftpRuns();
+    return runRepository.latestPerConnector().stream()
+        .filter(r -> !isCompanion(r.sourceSystem(), r.connectorName()))
+        .map(
+            r -> {
+              var summary = toSummary(r);
+              var failures = failureRepository.findByIngestionRunIdOrderByOccurredAtAsc(r.id());
+              var qualifications =
+                  failures.stream()
+                      .filter(f -> isCoverage(f.failureType()))
+                      .map(
+                          f -> new FailureDetail(f.failureType(), f.detail(), f.occurredAt(), null))
+                      .toList();
+              boolean qualifiedSuccess =
+                  r.status() == IngestionStatus.PARTIAL
+                      && !failures.isEmpty()
+                      && failures.stream().allMatch(f -> isCoverage(f.failureType()))
+                      && stages.findByIngestionRunId(r.id()).stream()
+                          .anyMatch(
+                              stage ->
+                                  stage.stage() == IngestionStageKind.CANONICALIZED
+                                      && stage.outcome() == IngestionStageOutcome.SUCCESS);
+              var incident = incidents.get(new ConnectorKey(r.sourceSystem(), r.connectorName()));
+              var deliveries =
+                  held.stream()
+                      .filter(
+                          h ->
+                              h.sourceSystem().equals(r.sourceSystem())
+                                  && h.connectorName().equals(r.connectorName()))
+                      .map(
+                          h ->
+                              new IngestionRunSummary.HeldDelivery(
+                                  h.evidence().runId(), h.failure()))
+                      .toList();
+              return new IngestionRunSummary(
+                  r.sourceSystem(),
+                  r.connectorName(),
+                  qualifiedSuccess ? "SUCCESS" : summary.status(),
+                  r.startedAt(),
+                  qualifiedSuccess ? null : summary.failureSummary(),
+                  qualifiedSuccess ? null : summary.failure(),
+                  new IngestionRunSummary.HealthEvidence(
+                      r.id(),
+                      r.status().name(),
+                      qualifications,
+                      incident == null ? 0 : incident.getUnresolvedRunCount(),
+                      incident == null ? null : incident.getOldestRunId(),
+                      incident == null ? null : incident.getOldestFailureAt(),
+                      deliveries));
+            })
+        .toList();
+  }
+
+  private static boolean isCompanion(String source, String connector) {
+    return source.equals("LIGHTSPEED")
+        && (connector.equals("lightspeed-receipt-mapping-scope")
+            || connector.equals("lightspeed-sales-feed-scope"));
+  }
+
+  static boolean isCoverage(String type) {
+    return type.equals("SALE_ITEM_METADATA_UNOBSERVED")
+        || type.equals("RECEIPT_EVIDENCE_UNVERIFIED");
   }
 
   public RetainedFailureEvidence.Page retainedFailureEvidence(
@@ -462,7 +503,9 @@ public class IngestionService {
         run.status().name(),
         run.startedAt(),
         run.failureSummary(),
-        latestFailure(run.id()));
+        latestFailure(run.id()),
+        new IngestionRunSummary.HealthEvidence(
+            run.id(), run.status().name(), List.of(), 0, null, null, List.of()));
   }
 
   private FailureDetail latestFailure(UUID runId) {
@@ -471,7 +514,11 @@ public class IngestionService {
     if (runFailures.isEmpty()) {
       return null;
     }
-    IngestionFailure latest = runFailures.get(runFailures.size() - 1);
+    IngestionFailure latest =
+        runFailures.stream()
+            .filter(f -> !isCoverage(f.failureType()))
+            .reduce((a, b) -> b)
+            .orElse(runFailures.getLast());
     if (latest.failureType().equals("PROCESSING_CANONICALIZED_FAILED")) {
       latest =
           runFailures.stream()

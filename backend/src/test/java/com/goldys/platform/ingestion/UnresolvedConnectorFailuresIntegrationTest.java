@@ -34,16 +34,11 @@ class UnresolvedConnectorFailuresIntegrationTest {
     run("CTB", name, "SUCCESS", LATEST);
     var health = health("CTB", name);
     assertThat(health.startedAt()).isEqualTo(LATEST);
-    assertThat(health.status()).isEqualTo("PARTIAL");
-    assertThat(health.failureSummary()).isEqualTo("3 failure(s) recorded");
-    assertThat(health.failure().at()).isEqualTo(OLD.plusSeconds(30));
-    assertThat(health.failure().message())
-        .contains(
-            "2 retained unresolved run(s)",
-            oldest.toString(),
-            "Latest attempt status: SUCCESS",
-            "scope is unverified",
-            "not proof of missing money");
+    assertThat(health.status()).isEqualTo("SUCCESS");
+    assertThat(health.failure()).isNull();
+    assertThat(health.evidence().unresolvedRuns()).isEqualTo(2);
+    assertThat(health.evidence().oldestUnresolvedRunId()).isEqualTo(oldest);
+    assertThat(health.evidence().oldestFailureAt()).isEqualTo(OLD.plusSeconds(30));
     assertThat(
             runs.unresolvedNonSftpFailures().stream()
                 .filter(e -> e.getConnectorName().equals(name))
@@ -58,7 +53,7 @@ class UnresolvedConnectorFailuresIntegrationTest {
     failure(failed, OLD.plusSeconds(1));
     run("LIGHTSPEED", name, "SUCCESS", LATEST);
     run("CTB", name + "-other", "SUCCESS", LATEST);
-    assertThat(health("CTB", name).status()).isEqualTo("PARTIAL");
+    assertThat(health("CTB", name).status()).isEqualTo("FAILED");
     assertThat(health("LIGHTSPEED", name).status()).isEqualTo("SUCCESS");
     assertThat(health("CTB", name + "-other").status()).isEqualTo("SUCCESS");
   }
@@ -70,9 +65,9 @@ class UnresolvedConnectorFailuresIntegrationTest {
     failure(failed, OLD.plusSeconds(1));
     UUID running = run("OPENTABLE", name, "RUNNING", LATEST);
     var health = health("OPENTABLE", name);
-    assertThat(health.status()).isEqualTo("PARTIAL");
+    assertThat(health.status()).isEqualTo("RUNNING");
     assertThat(health.startedAt()).isEqualTo(LATEST);
-    assertThat(health.failure().message()).contains("Latest attempt status: RUNNING");
+    assertThat(health.evidence().unresolvedRuns()).isEqualTo(1);
     assertThat(
             jdbc.queryForObject(
                 "select status from ingestion_run where id=?", String.class, running))
@@ -85,8 +80,8 @@ class UnresolvedConnectorFailuresIntegrationTest {
     run("CTB", name, "FAILED", OLD);
     run("CTB", name, "NO_NEW_DATA", LATEST);
     var health = health("CTB", name);
-    assertThat(health.failure().at()).isEqualTo(OLD);
-    assertThat(health.failureSummary()).isEqualTo("1 failure(s) recorded");
+    assertThat(health.evidence().oldestFailureAt()).isEqualTo(OLD);
+    assertThat(health.evidence().unresolvedRuns()).isEqualTo(1);
   }
 
   @Test
@@ -104,7 +99,8 @@ class UnresolvedConnectorFailuresIntegrationTest {
         "0".repeat(64),
         OffsetDateTime.ofInstant(OLD.plusSeconds(30), ZoneOffset.UTC));
     run("CTB", name, "SUCCESS", LATEST);
-    assertThat(health("CTB", name).failure().message()).contains("Latest attempt status: SUCCESS");
+    assertThat(health("CTB", name).status()).isEqualTo("SUCCESS");
+    assertThat(health("CTB", name).evidence().heldDeliveries()).hasSize(1);
     assertThat(health("CTB", name).startedAt()).isEqualTo(LATEST);
   }
 

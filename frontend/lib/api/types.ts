@@ -90,6 +90,15 @@ export interface ConnectorFailureEvidence {
   failureScopeCount: number;
 }
 
+export interface IngestionRunEvidence {
+  runId: string; source: string; connectorName: string; recordedStatus: string; startedAt: string;
+  reasons: { type: string; message: string | null; at: string }[];
+  stages: { stage: string; outcome: string; at: string }[];
+  rawRecords: { rawId: string; sha256: string; deliveryRef: string | null; parentRawId: string | null }[];
+  moreRawRecords: boolean; companionRunIds: string[]; recoveryRunId: string | null;
+  acquired: number; processed: number | null; deferred: number | null;
+}
+
 export interface ConnectorStatus {
   source: string;
   connectorName: string;
@@ -100,6 +109,12 @@ export interface ConnectorStatus {
   failure?: { type: string; message: string | null; at: string; stackTrace?: string | null } | null;
 
   runnable: boolean;
+  evidence?: {
+    runId: string; recordedStatus: string;
+    qualifications: { type: string; message: string | null; at: string }[];
+    unresolvedRuns: number; oldestUnresolvedRunId: string | null; oldestFailureAt: string | null;
+    heldDeliveries: { runId: string; reason: NonNullable<ConnectorStatus["failure"]> | null }[];
+  } | null;
 }
 
 export type OpenTableSessionStateName =
@@ -1231,6 +1246,7 @@ export interface Api extends WorkspaceApi {
   listProductExceptions(page: number, size: number, options?: { signal?: AbortSignal }): Promise<DataPage<ReconciliationException>>;
   getReconciliationRecord(id: string, options?: { signal?: AbortSignal }): Promise<ReconciliationRecord>;
   getProductRecord(date: string, product: string, options?: { signal?: AbortSignal }): Promise<ReconciliationRecord>;
+  getIngestionRun(runId: string, options?: { signal?: AbortSignal }): Promise<IngestionRunEvidence>;
   listConnectorFailures(page: number, options?: { signal?: AbortSignal }): Promise<{ items: ConnectorFailureEvidence[]; hasMore: boolean }>;
   listConnectorStatuses(options?: { signal?: AbortSignal }): Promise<ConnectorStatus[]>;
   runConnector(source: string): Promise<ConnectorStatus>;

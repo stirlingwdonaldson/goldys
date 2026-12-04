@@ -146,6 +146,7 @@ export const liveApi: Api = {
     fetchApi<ReconciliationRecord>(`/api/reconciliation/records/${id}`, { signal: options?.signal }),
   getProductRecord: (date: string, product: string, options?: { signal?: AbortSignal }) =>
     fetchApi<ReconciliationRecord>(`/api/reconciliation/products/${date}/${product}`, { signal: options?.signal }),
+  getIngestionRun: (runId, options) => fetchApi(`/api/connectors/runs/${encodeURIComponent(runId)}`, { signal: options?.signal }),
   listConnectorFailures: (page, options) => fetchApi(`/api/connectors/failures?page=${page}`, { signal: options?.signal }),
   listConnectorStatuses: (options?: { signal?: AbortSignal }) => fetchApi<ConnectorStatus[]>("/api/connectors", { signal: options?.signal }),
   runConnector: (source: string) =>

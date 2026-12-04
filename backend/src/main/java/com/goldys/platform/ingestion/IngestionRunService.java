@@ -180,7 +180,7 @@ class IngestionRunService {
     IngestionStatus status =
         failuresCount > 0
             ? (run.fetchedCount() > 0 ? IngestionStatus.PARTIAL : IngestionStatus.FAILED)
-            : (run.fetchedCount() > 0 ? IngestionStatus.SUCCESS : IngestionStatus.NO_NEW_DATA);
+            : (run.processedCount() > 0 ? IngestionStatus.SUCCESS : IngestionStatus.NO_NEW_DATA);
     run.complete(
         status, null, failuresCount == 0 ? null : failuresCount + " failure(s) recorded", at);
     runs.save(run);

@@ -1,5 +1,7 @@
 "use client";
 
+import { ConnectorIncidentSummary } from "@/components/connectors/connector-incident-summary";
+
 import { invalidateBusinessReads } from "@/lib/query/invalidation";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -328,7 +330,9 @@ function ConnectorCard({
   retryingInvoices: boolean;
 }) {
   const failed = group.status === "failed";
-  const notes = group.connectors.filter((c) => connectorDisplayStatus(c) === "notes");
+  const notes = group.connectors.flatMap((c) => c.evidence?.qualifications.length
+    ? c.evidence.qualifications.map((q) => ({ ...c, failure: q }))
+    : connectorDisplayStatus(c) === "notes" && c.failure ? [c] : []);
   const isSync = onSync !== undefined;
 
   const name = sourceIdentity(group.source).label;
@@ -396,11 +400,12 @@ function ConnectorCard({
           <AlertDescription className="text-muted-foreground">
             <p>{failure.message ?? "The source didn't say why."}</p>
             <p>{issue.guidance}</p>
-            <p>{connector.connectorName} · {formatDateTime(failure.at)} · <Link href="/logs" className="underline underline-offset-2">View run details</Link></p>
+            <p>{connector.connectorName} · {formatDateTime(failure.at)} · <Link href={connector.evidence ? `/logs?run=${encodeURIComponent(connector.evidence.runId)}` : "/logs"} className="underline underline-offset-2">View run details</Link></p>
           </AlertDescription>
         </Alert>
         );
       })}
+      {group.connectors.map(connector => <ConnectorIncidentSummary key={connector.connectorName} connector={connector} />)}
       {notes.length > 0 ? (
         <details className="rounded-lg bg-muted/40 p-3 text-sm">
           <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -411,11 +416,11 @@ function ConnectorCard({
             {notes.map((connector) => {
               const failure = connector.failure!;
               const issue = connectorIssue(failure.type);
-              return <li key={connector.connectorName} className="space-y-1">
+              return <li key={`${connector.connectorName}-${failure.type}`} className="space-y-1">
                 <p className="font-medium">{issue.title}</p>
                 <p className="text-muted-foreground">{failure.message}</p>
                 <p className="text-muted-foreground">{issue.guidance}</p>
-                <p className="text-xs text-muted-foreground">{connector.connectorName} · {formatDateTime(failure.at)} · <Link href="/logs" className="underline underline-offset-2">View run details</Link></p>
+                <p className="text-xs text-muted-foreground">{connector.connectorName} · {formatDateTime(failure.at)} · <Link href={connector.evidence ? `/logs?run=${encodeURIComponent(connector.evidence.runId)}` : "/logs"} className="underline underline-offset-2">View run details</Link></p>
               </li>;
             })}
           </ul>
