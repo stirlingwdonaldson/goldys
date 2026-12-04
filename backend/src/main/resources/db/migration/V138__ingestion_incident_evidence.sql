@@ -20,7 +20,6 @@ CREATE TABLE ingestion_companion_evidence (
   CHECK (raw_id <> parent_raw_id)
 );
 CREATE INDEX ingestion_companion_parent ON ingestion_companion_evidence(parent_raw_id);
--- Recover only explicit links written by the receipt importer; malformed evidence stays unlinked.
 DO $$
 DECLARE scope_record record; parent_id uuid;
 BEGIN

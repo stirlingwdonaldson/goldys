@@ -108,7 +108,6 @@ public class IngestionIncidentService {
         nullableCount(counts.get("deferred_count")));
   }
 
-  // Only an entire single-payload processing incident can be closed by this bounded proof.
   @Transactional
   public void resolve(UserRole role, UUID actor, UUID failedRun, UUID recoveryRun) {
     permissions.require(
