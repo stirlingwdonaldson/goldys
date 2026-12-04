@@ -137,8 +137,17 @@ jobs:
       - name: Private Pi TLS bridge smoke test
         run: python3 ops/pi-production/smoke_bridge.py
 
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Package backend with checkout provenance
+        working-directory: backend
+        run: ./gradlew clean bootJar --no-daemon
+
       - name: Build backend image
-        run: docker build -t goldys-backend:ci ./backend
+        run: docker build --target prebuilt -t goldys-backend:ci ./backend
 
       - name: Build frontend image
         run: docker build --build-arg NEXT_PUBLIC_WORKSPACE_ENABLED=true -t goldys-frontend:ci ./frontend
