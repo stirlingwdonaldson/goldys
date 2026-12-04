@@ -339,10 +339,38 @@ class CtbConnectorTest {
   }
 
   @Test
-  void pageCapTruncationIsReportedRatherThanSilent() {
+  void wastePageCapRetainsRawWithoutPublishingAnIncompleteParent() {
+    var client = emptyClient();
+    when(client.searchWastageRecords(anyInt(), anyInt()))
+        .thenReturn(new CtbClient.CtbPage("{\"data\":[{\"wastageRecordId\":9}]}", 1));
+    when(client.getWastageRecordDetail(anyInt(), anyInt(), anyInt()))
+        .thenAnswer(call -> new CtbClient.CtbPage(wastePage(call.getArgument(1), 50001), 50001));
+    var ingest = mock(CanonicalWastageIngest.class);
+    List<FetchedPayload> raw = new ArrayList<>();
+
+    assertThatThrownBy(
+            () ->
+                wastageConnector(client, ingest)
+                    .fetch(
+                        null,
+                        payload -> {
+                          raw.add(payload);
+                          return UUID.randomUUID();
+                        }))
+        .isInstanceOf(ConnectorFetchException.class)
+        .hasMessageContaining("ctb-wastage-detail#9")
+        .extracting(e -> ((ConnectorFetchException) e).failureType())
+        .isEqualTo("CONNECTOR_TRUNCATED");
+    assertThat(raw).filteredOn(p -> p.fetcherIdentity().equals("ctb-wastage-detail")).hasSize(250);
+    verify(ingest, never()).publishParent(anyInt(), anyList(), anyList());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(ints = {50001, 50200, 60000})
+  void pageCapTruncationIsReportedRatherThanSilent(int total) {
     CtbClient client = emptyClient();
     when(client.searchInvoices(anyInt(), anyInt()))
-        .thenReturn(new CtbClient.CtbPage("{\"data\":[]}", 60000));
+        .thenReturn(new CtbClient.CtbPage("{\"data\":[]}", total));
 
     CtbConnector connector = connector(client, emptyRevenueParser(), emptySaleItemParser());
 

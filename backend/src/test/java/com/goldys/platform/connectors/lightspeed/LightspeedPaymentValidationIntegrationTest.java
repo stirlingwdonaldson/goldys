@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.goldys.platform.ingestion.FetchMethod;
+import com.goldys.platform.ingestion.IngestionService;
+import com.goldys.platform.ingestion.PaymentImportIssues;
 import com.goldys.platform.ingestion.RawLedgerQuery;
 import com.goldys.platform.reconciliation.PaymentProjectionListener;
 import com.goldys.platform.semantic.PaymentMetricsQuery;
@@ -12,8 +15,10 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +26,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.projection.dated-retry-initial-delay=3600000")
 @Import(PostgresContainerConfiguration.class)
 class LightspeedPaymentValidationIntegrationTest {
   @Autowired LightspeedPaymentIngestService service;
@@ -29,10 +34,19 @@ class LightspeedPaymentValidationIntegrationTest {
   @Autowired RawLedgerQuery ledger;
   @Autowired PaymentProjectionListener projection;
   @Autowired PaymentMetricsQuery metrics;
+  @Autowired PaymentImportIssues issues;
+  @Autowired LightspeedPaymentRecovery recovery;
+  @Autowired IngestionService ingestion;
 
   @BeforeEach
   void clean() {
     jdbc.update("truncate canonical_payment,resolved_payment_day");
+    clearIssues();
+  }
+
+  @AfterEach
+  void clearIssues() {
+    jdbc.update("truncate ingestion_payment_resolution,ingestion_payment_rejection");
   }
 
   @Test
@@ -77,15 +91,136 @@ class LightspeedPaymentValidationIntegrationTest {
   }
 
   @Test
-  void missingLateAmountCannotPartiallyPublishTheEarlierValidRow() throws Exception {
-    byte[] bad =
-        envelope(
-            "Payment Data Created Date,Payments Sale Number,Payment Data Amount\n"
-                + "2026-11-11,valid,10\n2026-11-11,missing,\n");
-    assertThatThrownBy(() -> service.ingest(bad))
-        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_SCHEMA_MISMATCH");
-    assertThat(ledger.payloadBytes(latestRaw())).containsExactly(bad);
+  void malformedRowPublishesGoodRowsWithDurablePartialStatusAndCanBeCorrectedIdempotently()
+      throws Exception {
+    String csv = fixture();
+    byte[] bad = envelope(csv.replace("SP-101 0920000002", ""));
+    service.ingest(bad);
+    UUID original = latestRaw();
+    service.ingest(bad);
+    assertThat(ledger.payloadBytes(original)).containsExactly(bad);
+    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+        .isEqualTo(2);
+    assertThat(status(original)).isEqualTo("PARTIAL");
+    assertThat(issues.unresolvedRows(original))
+        .containsExactly(
+            new PaymentImportIssues.RowRejection(
+                4, "MISSING_SALE_NUMBER", LocalDate.parse("2026-09-20")));
+
+    assertThatThrownBy(
+            () -> metrics.dailyMix(LocalDate.parse("2026-09-19"), LocalDate.parse("2026-09-20")))
+        .isInstanceOf(com.goldys.platform.semantic.ProjectionPendingException.class);
+    projection.flushPendingDates();
+
+    UUID correction = recovery.recover(original, envelope(csv));
+    assertThat(status(correction)).isEqualTo("SUCCESS");
+    assertThat(status(original)).isEqualTo("PARTIAL");
+    assertThat(issues.unresolvedRows(original)).isEmpty();
+    assertThat(
+            metrics.dailyMix(LocalDate.parse("2026-09-19"), LocalDate.parse("2026-09-20")).stream()
+                .map(d -> d.amount())
+                .reduce(BigDecimal.ZERO, BigDecimal::add))
+        .isEqualByComparingTo("295.50");
+    recovery.recover(original, envelope(csv));
+    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+        .isEqualTo(3);
+  }
+
+  @Test
+  void wholeReportHoldRejectsEmptyAndChangedPopulationCorrections() throws Exception {
+    String csv = fixture();
+    String duplicate = csv.lines().skip(1).findFirst().orElseThrow();
+    assertThatThrownBy(() -> service.ingest(envelope(csv + "\n" + duplicate + "\n")))
+        .hasFieldOrPropertyWithValue("failureType", "UNSAFE_PAYMENT_GRAIN");
+    UUID original = latestRaw();
+    for (String correction : java.util.List.of(csv, csv.lines().findFirst().orElseThrow() + "\n")) {
+      assertThatThrownBy(() -> recovery.recover(original, envelope(correction)))
+          .hasMessageContaining(
+              "Whole-report recovery requires verified source population evidence");
+      assertThat(issues.unresolvedRows(original))
+          .containsExactly(
+              new PaymentImportIssues.RowRejection(0, "PAYMENT_REPORT_WITHHELD", null));
+      assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+          .isZero();
+    }
+  }
+
+  @Test
+  void correctionCannotChangePreviouslyAcceptedRows() throws Exception {
+    String csv = fixture();
+    service.ingest(envelope(csv.replace("SP-101 0920000002", "")));
+    UUID original = latestRaw();
+    assertThatThrownBy(
+            () -> recovery.recover(original, envelope(csv.replace(",222,55.5,", ",223,55.5,"))))
+        .hasMessage("Correction changed an already accepted payment row");
+    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+        .isEqualTo(2);
+    assertThat(issues.unresolvedRows(original)).hasSize(1);
+  }
+
+  @Test
+  void conflictingNewerPaymentRollsBackWholeRecoveryAndKeepsQuarantine() throws Exception {
+    String csv = fixture();
+    service.ingest(
+        envelope(csv.replace(",222,55.5,", ",bad,55.5,").replace(",36.50,36.50,", ",bad,36.50,")));
+    UUID original = latestRaw();
+    String[] rows = csv.split("\n");
+    service.ingest(
+        envelope(rows[0] + "\n" + rows[3].replace(",36.50,36.50,", ",40,36.50,") + "\n"));
+
+    assertThatThrownBy(() -> recovery.recover(original, envelope(csv)))
+        .hasMessage("Payment recovery conflicts with an existing fact");
+    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+        .isEqualTo(2);
+    assertThat(issues.unresolvedRows(original)).hasSize(2);
+    assertThat(jdbc.queryForObject("select sum(amount) from canonical_payment", BigDecimal.class))
+        .isEqualByComparingTo("77");
+  }
+
+  @Test
+  void failedResolutionRollsBackInsertedFacts() throws Exception {
+    byte[] body = envelope(fixture());
+    UUID original = capture(body);
+    assertThatThrownBy(() -> recovery.recover(original, body))
+        .hasMessage("Original payment report has no quarantined rows");
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class)).isZero();
+    assertThat(jdbc.queryForObject("select count(*) from resolved_payment_day", Long.class))
+        .isZero();
+  }
+
+  @Test
+  void explicitRetryCompletesInterruptedPublicationWithoutInventingCorrection() throws Exception {
+    UUID original = capture(envelope(fixture()));
+    issues.recordRejections(
+        original,
+        List.of(new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_FAILED", null)));
+    UUID correction = recovery.retry(original);
+    assertThat(status(correction)).isEqualTo("SUCCESS");
+    assertThat(issues.unresolvedRows(original)).isEmpty();
+    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+        .isEqualTo(3);
+  }
+
+  private UUID capture(byte[] body) {
+    return ingestion.ingestPushForProcessing(
+        "LIGHTSPEED",
+        "lightspeed-payments",
+        FetchMethod.FILE_EXPORT,
+        "application/json",
+        body,
+        "UTF-8",
+        "lightspeed-payments");
+  }
+
+  private String fixture() throws Exception {
+    return Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"));
+  }
+
+  private String status(UUID rawId) {
+    return jdbc.queryForObject(
+        "select status from ingestion_run where id=(select ingestion_run_id from raw_record where id=?)",
+        String.class,
+        rawId);
   }
 
   @Test

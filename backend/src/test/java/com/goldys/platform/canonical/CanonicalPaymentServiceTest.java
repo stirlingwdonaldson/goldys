@@ -1,8 +1,10 @@
 package com.goldys.platform.canonical;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -10,6 +12,7 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,6 +60,46 @@ class CanonicalPaymentServiceTest {
         "96181",
         null,
         RAW);
+  }
+
+  @Test
+  void insertOnlyRecoveryLeavesExistingFactUnchanged() {
+    var existing =
+        CanonicalPayment.create(
+            UUID.randomUUID(),
+            "LIGHTSPEED",
+            REF,
+            RAW,
+            Instant.parse("2026-10-10T00:00:00Z"),
+            Instant.parse("2026-10-10T00:00:00Z"),
+            input(new BigDecimal("222")));
+    when(repository.lockCurrentPayment(REF, "LIGHTSPEED")).thenReturn(Optional.of(existing));
+
+    service.recordMissing(List.of(input(new BigDecimal("222.0000"))));
+
+    verify(repository, never()).save(any(CanonicalPayment.class));
+    assertThat(existing.supersededAt()).isNull();
+  }
+
+  @Test
+  void insertOnlyRecoveryHoldsConflictingCurrentFact() {
+    var existing =
+        CanonicalPayment.create(
+            UUID.randomUUID(),
+            "LIGHTSPEED",
+            REF,
+            RAW,
+            Instant.parse("2026-10-10T00:00:00Z"),
+            Instant.parse("2026-10-10T00:00:00Z"),
+            input(new BigDecimal("250")));
+    when(repository.lockCurrentPayment(REF, "LIGHTSPEED")).thenReturn(Optional.of(existing));
+
+    assertThatThrownBy(() -> service.recordMissing(List.of(input(new BigDecimal("222")))))
+        .hasMessage("Payment recovery conflicts with an existing fact");
+
+    verify(repository, never()).save(any(CanonicalPayment.class));
+    verify(repository, never()).saveAndFlush(any(CanonicalPayment.class));
+    assertThat(existing.supersededAt()).isNull();
   }
 
   @Test

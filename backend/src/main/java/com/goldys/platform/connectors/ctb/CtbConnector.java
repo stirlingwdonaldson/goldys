@@ -301,7 +301,7 @@ public class CtbConnector implements SourceConnector {
       if (start + PAGE_SIZE >= total) break;
       start += PAGE_SIZE;
     }
-    throwIfTruncated("sale-items for " + day, pages, start, total);
+    throwIfTruncated("sale-items for " + day, pages, total);
 
     CtbProductSalesBatch batch = new CtbProductSalesBatch(day);
     for (SaleItemPage page : captured)
@@ -343,7 +343,7 @@ public class CtbConnector implements SourceConnector {
       }
       start += PAGE_SIZE;
     }
-    throwIfTruncated("ctb-sale-recipe-links", pages, start, total);
+    throwIfTruncated("ctb-sale-recipe-links", pages, total);
     saleRecipeLinkIngest.recordAll(all);
     for (SaleRecipeLinkInput link : all) {
       if (link.saleItemStockCode() != null && !link.saleItemStockCode().isBlank()) {
@@ -384,7 +384,7 @@ public class CtbConnector implements SourceConnector {
       }
       start += PAGE_SIZE;
     }
-    throwIfTruncated("ctb-wastage", pages, start, total);
+    throwIfTruncated("ctb-wastage", pages, total);
 
     if (ids.stream().distinct().count() != ids.size())
       throw new ConnectorFetchException(
@@ -419,7 +419,7 @@ public class CtbConnector implements SourceConnector {
       }
       start += PAGE_SIZE;
     }
-    throwIfTruncated("ctb-wastage-detail for " + wastageRecordId, pages, start, total);
+    throwIfTruncated("ctb-wastage-detail for " + wastageRecordId, pages, total);
     Map<Integer, JsonNode> observations = new LinkedHashMap<>();
     List<WastageInput> lines = new ArrayList<>();
     for (WastePage page : captured) {
@@ -493,7 +493,7 @@ public class CtbConnector implements SourceConnector {
       start += PAGE_SIZE;
     }
 
-    throwIfTruncated(fetcherIdentity, pages, start, total);
+    throwIfTruncated(fetcherIdentity, pages, total);
   }
 
   private void pullSingle(
@@ -501,8 +501,8 @@ public class CtbConnector implements SourceConnector {
     pageFn.get().persist(sink, fetcherIdentity, null);
   }
 
-  private static void throwIfTruncated(String dataset, int pages, int start, int total) {
-    if (pages >= MAX_PAGES && start + PAGE_SIZE < total) {
+  private static void throwIfTruncated(String dataset, int pages, int total) {
+    if (pages >= MAX_PAGES && (long) pages * PAGE_SIZE < total) {
       throw new ConnectorFetchException(
           "CONNECTOR_TRUNCATED",
           dataset + " truncated after " + MAX_PAGES + " pages (" + total + " rows reported)");

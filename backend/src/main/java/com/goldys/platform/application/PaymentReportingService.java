@@ -6,6 +6,7 @@ import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.canonical.CanonicalPaymentQuery;
 import com.goldys.platform.semantic.DataPage;
+import com.goldys.platform.semantic.PaymentImportQualification;
 import com.goldys.platform.semantic.PaymentMetricsQuery;
 import com.goldys.platform.semantic.PaymentMix;
 import com.goldys.platform.semantic.PaymentRow;
@@ -20,12 +21,25 @@ public class PaymentReportingService {
   private final PaymentMetricsQuery metrics;
   private final CanonicalPaymentQuery payments;
   private final PermissionService permissions;
+  private final PaymentImportQualification qualification;
 
   public PaymentReportingService(
-      PaymentMetricsQuery metrics, CanonicalPaymentQuery payments, PermissionService permissions) {
+      PaymentMetricsQuery metrics,
+      CanonicalPaymentQuery payments,
+      PermissionService permissions,
+      PaymentImportQualification qualification) {
     this.metrics = metrics;
     this.payments = payments;
     this.permissions = permissions;
+    this.qualification = qualification;
+  }
+
+  public PaymentImportQualification.Qualification qualification(
+      UserRole role, LocalDate from, LocalDate to) {
+    permissions.require(role, RESOURCE, PermissionAction.READ);
+    new com.goldys.platform.semantic.catalog.TimeRange(
+        from, to, com.goldys.platform.semantic.catalog.Calendar.CALENDAR);
+    return qualification.qualification(from, to);
   }
 
   public List<PaymentMix> dailyMix(UserRole role, LocalDate from, LocalDate to) {

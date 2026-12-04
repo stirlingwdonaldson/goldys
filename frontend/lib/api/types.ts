@@ -887,6 +887,14 @@ export interface SaleItemRow {
   tableNumber: string | null;
 }
 
+export interface PaymentImportQualification {
+  unresolvedRows: number;
+  affectedDates: string[];
+  hasUndatedRows: boolean;
+  notices: string[];
+}
+
+
 export interface PaymentMix {
   tradingDate: string;
   paymentTypeName: string;
@@ -1336,6 +1344,7 @@ export interface Api extends WorkspaceApi {
     size: number, options?: RecordReadOptions): Promise<DataPage<DeletedSaleRow>>;
   getSaleCosting(saleNumber: string, from: string, to: string, options?: { signal?: AbortSignal }): Promise<SaleCosting>;
   listSaleItems(filter: SaleItemFilter, page: number, size: number, options?: RecordReadOptions): Promise<DataPage<SaleItemRow>>;
+  getPaymentImportQualification(from: string, to: string, options?: { signal?: AbortSignal }): Promise<PaymentImportQualification>;
   getPaymentMix(from: string, to: string, options?: { signal?: AbortSignal }): Promise<PaymentMix[]>;
   getDeletedSaleTotals(from: string, to: string, options?: { signal?: AbortSignal }): Promise<DeletedSaleDay[]>;
   getSaleItemMix(from: string, to: string, options?: { signal?: AbortSignal }): Promise<SaleItemMix[]>;

@@ -2184,6 +2184,13 @@ export const demoApi: Api = {
     return { items: sortRecords(items, validatedDemoSort(options?.sort, SORT_FIELDS.items, "tradingDate"), recordSortValue, row => `${row.siteNumber}:${row.tradingDate}:${row.receiptLineId}`).slice(page * size, (page + 1) * size), total: items.length, page, size };
   },
 
+  async getPaymentImportQualification(from: string, to: string, options?: { signal?: AbortSignal }): Promise<import("./types").PaymentImportQualification> {
+    await delay(300, options?.signal);
+    const affectedDates = ["2026-10-04"].filter(date => inDateRange(date, from, to));
+    return { unresolvedRows: affectedDates.length, affectedDates, hasUndatedRows: false,
+      notices: affectedDates.length ? ["Incomplete payment subtotal: 1 quarantined payment observation remains unresolved. Displayed amounts, tips and counts include accepted rows only. Affected date: 2026-10-04."] : [] };
+  },
+
   async getPaymentMix(from: string, to: string, options?: { signal?: AbortSignal }): Promise<PaymentMix[]> {
     await delay(300, options?.signal);
     return demoPaymentMix.filter((m) => inDateRange(m.tradingDate, from, to));

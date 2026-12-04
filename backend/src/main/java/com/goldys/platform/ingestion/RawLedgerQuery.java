@@ -9,9 +9,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class RawLedgerQuery {
   private final RawRecordRepository rawRecords;
+  private final PaymentRecoveryLimits paymentRecoveryLimits;
 
-  public RawLedgerQuery(RawRecordRepository rawRecords) {
+  public RawLedgerQuery(
+      RawRecordRepository rawRecords, PaymentRecoveryLimits paymentRecoveryLimits) {
     this.rawRecords = rawRecords;
+    this.paymentRecoveryLimits = paymentRecoveryLimits;
   }
 
   public List<RawPayload> rawPayloadsForSource(String sourceSystem) {
@@ -32,6 +35,24 @@ public class RawLedgerQuery {
 
   public byte[] payloadBytes(UUID id) {
     return rawRecords.findById(id).map(RawRecord::payloadBytes).orElse(null);
+  }
+
+  public RawPayload paymentReport(UUID id) {
+    var record =
+        rawRecords
+            .findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown payment report"));
+    if (!record.sourceSystem().equals("LIGHTSPEED")
+        || !record.fetcherIdentity().equals("lightspeed-payments")
+        || !record.contentType().equals("application/json")
+        || record.payloadByteLength() > paymentRecoveryLimits.maxBytes())
+      throw new IllegalArgumentException(
+          "Expected a retained Lightspeed payment report within configured recovery limit");
+    byte[] bytes = record.payloadBytes();
+    if (bytes.length != record.payloadByteLength()
+        || !RawPayloadService.sha256Hex(bytes).equals(record.payloadSha256()))
+      throw new IllegalArgumentException("Payment report byte integrity failed");
+    return new RawPayload(record.id(), bytes);
   }
 
   public RawPayload invoiceCsv(UUID id) {

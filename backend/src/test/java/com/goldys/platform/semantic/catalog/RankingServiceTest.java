@@ -130,6 +130,46 @@ class RankingServiceTest {
         .containsExactly("Kitchen", "Floor");
   }
 
+  @Test
+  void qualifiesPartialLabourRankingAndRetainsConflictsEvenOnUnknownRows() {
+    when(labour.dailyLabour(FROM, TO))
+        .thenReturn(
+            List.of(
+                labour(FROM, "Kitchen", "90"),
+                new LabourMetric(
+                    FROM.plusDays(1), "Kitchen", null, null, null, null, "TANDA", true),
+                new LabourMetric(FROM.plusDays(1), "Bar", null, null, null, null, "TANDA", false),
+                labour(FROM, "Floor", "0")));
+
+    var result = service.rank(MetricId.LABOUR_COST, Dimension.DEPARTMENT, RANGE, 5);
+
+    assertThat(result.items())
+        .containsExactly(
+            new MetricRankedItem("Kitchen", new BigDecimal("90"), null, true),
+            new MetricRankedItem("Floor", BigDecimal.ZERO, null, false));
+    assertThat(result.provenance().coverage().observedDates()).containsExactly(FROM);
+    assertThat(result.provenance().coverage().unresolvedDates()).containsExactly(FROM.plusDays(1));
+    assertThat(result.provenance().coverage().absentDates()).hasSize(5);
+    assertThat(result.provenance().coverage().expectedTradingPopulationKnown()).isFalse();
+    assertThat(result.notices())
+        .contains(
+            "Ranked by known labour observations; full-period ranking unverified.",
+            "1 department(s) excluded from ranking: metric unavailable.");
+    assertThat(result.notices()).anyMatch(n -> n.startsWith("Incomplete subtotal:"));
+  }
+
+  @Test
+  void emptyLabourRankingRetainsMissingDatesInsteadOfReportingCompleteCoverage() {
+    when(labour.dailyLabour(FROM, TO)).thenReturn(List.of());
+
+    var result = service.rank(MetricId.LABOUR_ACTUAL_HOURS, Dimension.DEPARTMENT, RANGE, 5);
+
+    assertThat(result.items()).isEmpty();
+    assertThat(result.provenance().missingPeriods()).hasSize(7);
+    assertThat(result.provenance().coverage().absentDates()).hasSize(7);
+    assertThat(result.notices()).anyMatch(n -> n.startsWith("Incomplete subtotal:"));
+  }
+
   private static LabourMetric labour(LocalDate date, String department, String actualCost) {
     return new LabourMetric(
         date,

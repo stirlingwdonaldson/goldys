@@ -8,6 +8,10 @@ it("retrying invoice files does not invent successful connector recovery", async
 });
 
 describe("demoApi sales-detail lists", () => {
+  it("qualifies partial payment fixtures only in their affected range", async () => {
+    expect((await demoApi.getPaymentImportQualification("2026-10-01", "2026-10-05")).unresolvedRows).toBe(1);
+    expect((await demoApi.getPaymentImportQualification("2026-11-01", "2026-11-05")).notices).toEqual([]);
+  });
   it("filters payments by payment type", async () => {
     const page = await demoApi.listPayments({ paymentType: "Tyro" }, 0, 20);
     expect(page.items.length).toBeGreaterThan(0);

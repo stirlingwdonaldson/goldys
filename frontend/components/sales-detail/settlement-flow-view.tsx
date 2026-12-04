@@ -4,20 +4,23 @@ import { useMemo } from "react";
 import type { Api } from "@/lib/api";
 import { useApi } from "@/lib/demo-mode";
 import { useQuery } from "@tanstack/react-query";
+import { DataQualifications } from "@/components/data-display/data-qualifications";
 import { FlowCanvas } from "@/components/flow/flow-canvas";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/states/empty-state";
 import { ErrorState } from "@/components/states/error-state";
 import { PermissionDenied } from "@/components/states/permission-denied";
+import { loadQualifiedPaymentMix } from "./qualified-payment-mix";
 import { buildSettlementGraph, buildSettlementInput, type SettlementInput } from "./settlement-graph";
 
-async function loadSettlement(api: Api, from: string, to: string, signal?: AbortSignal): Promise<SettlementInput> {
-  const [saleItemMix, paymentMix, deletedSaleTotals] = await Promise.all([
+
+async function loadSettlement(api: Api, from: string, to: string, signal?: AbortSignal): Promise<SettlementInput & { importNotices: string[] }> {
+  const [saleItemMix, payments, deletedSaleTotals] = await Promise.all([
     api.getSaleItemMix(from, to, { signal }),
-    api.getPaymentMix(from, to, { signal }),
+    loadQualifiedPaymentMix(api, from, to, signal),
     api.getDeletedSaleTotals(from, to, { signal }),
   ]);
-  return buildSettlementInput({ saleItemMix, paymentMix, deletedSaleTotals });
+  return { ...buildSettlementInput({ saleItemMix, paymentMix: payments.mix, deletedSaleTotals }), importNotices: payments.qualification.notices };
 }
 
 export function SettlementFlowView({
@@ -34,7 +37,7 @@ export function SettlementFlowView({
   const graph = useMemo(() => (input.data ? buildSettlementGraph(input.data) : null), [input.data]);
 
   if (input.isPending) return <Skeleton className="h-[360px] w-full" />;
-  if (input.isLoadingError) {
+  if (input.error) {
     if (input.error.code === "NOT_PERMITTED") return <PermissionDenied subject="sales and payments" />;
     return (
       <ErrorState
@@ -45,6 +48,10 @@ export function SettlementFlowView({
     );
   }
   if (!input.data || !graph) return null;
+
+  if (input.data.importNotices.length) {
+    return <DataQualifications label="Sales and payment comparison" scope={`${from} to ${to}`} notices={input.data.importNotices} />;
+  }
 
   const empty =
     input.data.itemsRung.length === 0 &&

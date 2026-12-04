@@ -254,6 +254,14 @@ class ArchitectureBoundariesTest {
           .resideInAPackage("..reconciliation..");
 
   @ArchTest
+  static final ArchRule paymentImportQualificationImplementedInReconciliation =
+      classes()
+          .that()
+          .implement(com.goldys.platform.semantic.PaymentImportQualification.class)
+          .should()
+          .resideInAPackage("..reconciliation..");
+
+  @ArchTest
   static final ArchRule deletedSaleMetricsImplementedInReconciliation =
       classes()
           .that()

@@ -3,6 +3,9 @@ package com.goldys.platform.canonical;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -53,6 +56,36 @@ class CanonicalPaymentService {
             recordedAt,
             recordedAt,
             input));
+  }
+
+  @Transactional
+  void recordMissing(List<PaymentInput> inputs) {
+    var missing = new ArrayList<PaymentInput>();
+    var keys = new HashSet<String>();
+    for (PaymentInput input : inputs) {
+      String ref = referenceFor(input);
+      if (!keys.add(input.sourceSystem() + "\u0000" + ref))
+        throw new IllegalArgumentException("Duplicate payment identity in recovery batch");
+      var current = repository.lockCurrentPayment(ref, input.sourceSystem());
+      if (current.isPresent()) {
+        if (!current.get().sameFact(input))
+          throw new IllegalStateException("Payment recovery conflicts with an existing fact");
+      } else {
+        missing.add(input);
+      }
+    }
+    Instant now = CLOCK.instant();
+    for (PaymentInput input : missing) {
+      String ref = referenceFor(input);
+      repository.save(
+          CanonicalPayment.create(
+              logicalIdFor(ref), input.sourceSystem(), ref, input.rawRecordId(), now, now, input));
+    }
+
+    repository.flush();
+    publisher.publishEvent(
+        new PaymentRecoveryRecorded(
+            inputs.stream().map(PaymentInput::tradingDate).distinct().toList()));
   }
 
   private static String referenceFor(PaymentInput input) {

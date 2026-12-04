@@ -20,7 +20,7 @@ Receipt-number mapping is independent and uses the existing `POST /api/ingest/li
 
 ## Payment report validation
 
-The payment webhook retains its original envelope before validation. Duplicate CSV headers are rejected rather than silently choosing one column. Before writing any payment, the complete parsed report is checked for missing required amounts and repeated canonical keys:
+The payment webhook retains its original envelope before validation. Duplicate CSV headers are rejected rather than silently choosing one column. Before writing any payment, the complete report is checked for repeated canonical keys, including readable identities on rows whose values are malformed:
 
 `(sale number, payment type code, register code, payment-created date)`
 
@@ -28,11 +28,60 @@ Null type/register codes normalize to empty strings, exactly as in canonical ide
 
 One source row can legitimately contain several payments: its amount is already the grouped total and payment_count is metadata. Different tender types, registers and dates remain independent. Valid repeated deliveries are still idempotent. The new guard does not sum ambiguous rows, change existing keys, overwrite previous facts to force agreement, or correct old payment history. Unexpected database/publication failures retain the existing failed-stage behavior; this is not a new whole-import transaction guarantee.
 
+### Partial imports and explicit recovery
+
+Row-local problems (missing identity/date/amount, invalid numeric values or wrong row width)
+quarantine that row while valid rows proceed. The original envelope remains immutable. Durable
+rejection metadata records the CSV record number, fixed reason and observed date; record number
+zero denotes a whole-report/publication hold with unknown scope. Identical original bytes share
+one hold set. A partially accepted delivery remains PARTIAL in Data health, even though its valid
+rows canonicalize successfully. Unrelated successful deliveries never clear those holds.
+
+Payment metrics and the Payments screen qualify affected known subtotals. Unknown-date holds
+qualify every requested range. Sales/payment comparison is withheld while payment import issues
+remain, including when no valid payment rows exist. Historical payment-derived sales publication
+also refuses ranges with outstanding issues. These qualifications do not certify other source
+coverage. Analytical queries involving payment data carry a conservative all-history warning;
+that warning does not claim that arbitrary query filters isolate the affected dates.
+
+An authenticated operator with explicit `connectors` WRITE permission can use:
+
+- `GET /api/connectors/lightspeed/payment-recovery?limit=50` for the bounded outstanding queue.
+- `GET /api/connectors/lightspeed/payment-recovery/{rawId}` for record numbers and reasons.
+- `POST /api/connectors/lightspeed/payment-recovery/{rawId}/retry` to retry retained bytes after
+  a transient processing failure.
+- `POST /api/connectors/lightspeed/payment-recovery/{rawId}/correct` with the corrected original
+  JSON envelope as the request body, not a wrapper or a new CSV-only format.
+
+A correction must preserve record count/order and every already accepted payment value, and fix
+all rejected rows in place. Corrected bytes are retained first. Recovery inserts missing facts, accepts identical existing
+facts, and refuses differing existing facts. Canonical publication, synchronous reporting refresh
+and hold resolution share one transaction, so any failure retains the
+hold and rolls back the batch. Repeating the same correction is idempotent. A different correction
+cannot replace an already accepted correction. No report replacement or historical overwrite is
+inferred from dates, matching totals, a later unrelated delivery, or row absence.
+
+Duplicate identities/headers and structurally unreadable reports hold the report as a whole.
+Generic correction refuses these originals: retained bytes must establish the exact original
+row population before a correction can preserve it. Empty, shortened or arbitrary replacement
+reports cannot clear the hold. Such incidents require separately reviewed source/population
+evidence and a bounded remedy; this endpoint does not provide one. Broad retained-payment
+backfill and startup replay remain disabled pending an observation-order contract. Normal
+scheduled redelivery does not resolve a prior hold; use the explicitly linked, row-preserving
+recovery operation where eligible. No production correction or replay has been performed.
+
+Recovery defaults are 8 MiB for both original and correction, 10,000 records and a 30-second
+transaction. The settings `app.lightspeed-payment-recovery.max-bytes`, `max-rows` and
+`transaction-seconds` can be raised after local capacity validation, up to hard ceilings of
+64 MiB, 100,000 records and 300 seconds. Exceeding a ceiling or timing out retains the hold;
+repeated retries do not bypass it. Larger reports require a separately reviewed bounded repair
+route. These limits apply to recovery, not ordinary import admission.
+
 A read-only preflight checked 32 retained payment CSVs below 5 MB, containing 49,910 rows: no repeated canonical keys were observed. This covers recent deliveries, not every historical export. The existing sanitized payment fixture and PostgreSQL integration tests verify grouped split tenders, tips, resolved totals, idempotence and retained failure evidence.
 
 ## Local verification
 
-The full backend suite completed with 1,900 tests, zero failures/errors and five skipped tests, including the three new PostgreSQL payment-validation cases. After test-only cleanup, the focused payment tests and Spotless passed again. Frontend typecheck, lint, all 771 tests and production build passed.
+On 2026-12-02 the full backend run executed 2,382 tests with eight skipped and one outdated CTB raw-evidence assertion failing. After correcting that expectation and completing the recovery-race checks, all 101 selected affected tests and Spotless passed. An earlier focused CTB/payment run also passed 169 tests. The full suite was not repeated after those final changes. Frontend typecheck, lint, all 939 tests, production build and five fixture-only desktop/mobile browser tests passed. Documentation checks passed. No production replay or large-report capacity test was performed.
 
 The original in-memory probe was repeated against all 311 observed 2026 days: all 243 exact-decimal balanced days now have zero false warnings (previously 146). The screenshot's genuine $378 discrepancy remains visible. The minimized retained-fixture reproduction passes with the corrected graph. All three isolated browser checks passed, covering desktop/mobile balanced totals and a real one-cent difference.
 

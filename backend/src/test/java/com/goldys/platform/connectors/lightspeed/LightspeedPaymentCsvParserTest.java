@@ -39,6 +39,129 @@ class LightspeedPaymentCsvParserTest {
   }
 
   @Test
+  void rejectsNonblankPaymentWithoutSaleIdentity() throws Exception {
+    String report =
+        Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"));
+    String missingIdentity = report.replace("SP-101 0920000002", " ");
+
+    assertThatThrownBy(
+            () ->
+                new LightspeedPaymentCsvParser()
+                    .parse(missingIdentity.getBytes(StandardCharsets.UTF_8)))
+        .isInstanceOf(ConnectorFetchException.class)
+        .hasMessage("Payment report contains quarantined rows");
+  }
+
+  @Test
+  void quarantinesMissingIdentityButPreservesValidFixtureRowsAndDate() throws Exception {
+    String report =
+        Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"));
+    var parsed =
+        new LightspeedPaymentCsvParser()
+            .parseReport(report.replace("SP-101 0920000002", "").getBytes(StandardCharsets.UTF_8));
+
+    assertThat(parsed.payments()).hasSize(2);
+    assertThat(parsed.rejectedRows())
+        .containsExactly(
+            new LightspeedPaymentCsvParser.RejectedRow(
+                4, "MISSING_SALE_NUMBER", LocalDate.parse("2026-09-20")));
+  }
+
+  @Test
+  void quarantinesInvalidDateWithUnknownCoverage() throws Exception {
+    String report =
+        Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"));
+    var parsed =
+        new LightspeedPaymentCsvParser()
+            .parseReport(
+                report
+                    .replace(",2026-09-19,,4,", ",invalid-date,,4,")
+                    .getBytes(StandardCharsets.UTF_8));
+
+    assertThat(parsed.payments()).hasSize(2);
+    assertThat(parsed.rejectedRows())
+        .containsExactly(
+            new LightspeedPaymentCsvParser.RejectedRow(2, "INVALID_PAYMENT_DATE", null));
+  }
+
+  @Test
+  void quarantinesMalformedAmountWithoutExposingSourceValue() throws Exception {
+    String report =
+        Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"));
+    var parsed =
+        new LightspeedPaymentCsvParser()
+            .parseReport(
+                report
+                    .replace(",222,55.5,", ",private-bad-value,55.5,")
+                    .getBytes(StandardCharsets.UTF_8));
+
+    assertThat(parsed.payments()).hasSize(2);
+    assertThat(parsed.rejectedRows())
+        .containsExactly(
+            new LightspeedPaymentCsvParser.RejectedRow(
+                2, "INVALID_PAYMENT_AMOUNT", LocalDate.parse("2026-09-19")));
+    assertThat(parsed.rejectedRows().toString()).doesNotContain("private-bad-value");
+  }
+
+  @Test
+  void holdsWholeReportWhenMalformedAmountSharesIdentityWithValidRow() throws Exception {
+    String report =
+        Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"));
+    String duplicate =
+        report.lines().skip(1).findFirst().orElseThrow().replace(",222,55.5,", ",bad-amount,55.5,");
+
+    assertThatThrownBy(
+            () ->
+                new LightspeedPaymentCsvParser()
+                    .parseReport(
+                        (report + "\n" + duplicate + "\n").getBytes(StandardCharsets.UTF_8)))
+        .hasFieldOrPropertyWithValue("failureType", "UNSAFE_PAYMENT_GRAIN");
+  }
+
+  @Test
+  void quarantinesShortRowsRatherThanTreatingMissingColumnsAsZero() throws Exception {
+    String report =
+        Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"));
+    var parsed =
+        new LightspeedPaymentCsvParser()
+            .parseReport((report + "\nExample Staff\n").getBytes(StandardCharsets.UTF_8));
+
+    assertThat(parsed.payments()).hasSize(3);
+    assertThat(parsed.rejectedRows())
+        .containsExactly(new LightspeedPaymentCsvParser.RejectedRow(5, "ROW_WIDTH_MISMATCH", null));
+  }
+
+  @Test
+  void quarantinesAmountsThatWouldOverflowOrRoundInCanonicalStorage() throws Exception {
+    String report =
+        Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"));
+    for (String invalid : List.of("10000000000", "0.00001", "1E+2147483647")) {
+      var parsed =
+          new LightspeedPaymentCsvParser()
+              .parseReport(
+                  report
+                      .replace(",222,55.5,", "," + invalid + ",55.5,")
+                      .getBytes(StandardCharsets.UTF_8));
+      assertThat(parsed.payments()).hasSize(2);
+      assertThat(parsed.rejectedRows())
+          .containsExactly(
+              new LightspeedPaymentCsvParser.RejectedRow(
+                  2, "PAYMENT_AMOUNT_OUT_OF_RANGE", LocalDate.parse("2026-09-19")));
+    }
+  }
+
+  @Test
+  void ignoresBlankRowsWithoutDroppingPayments() throws Exception {
+    String report =
+        Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"));
+
+    assertThat(
+            new LightspeedPaymentCsvParser()
+                .parse((report + "\n , , \n").getBytes(StandardCharsets.UTF_8)))
+        .hasSize(3);
+  }
+
+  @Test
   void failsOnMissingRequiredColumn() {
     String csv =
         "Staff Sale Closed Staff Name,Payment Data Created Date\n" + "Example Staff,2026-09-19\n";
