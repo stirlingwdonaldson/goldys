@@ -33,8 +33,11 @@ class SftpRetryIntegrationTest {
         .anySatisfy(
             r -> {
               assertThat(r.connectorName()).isEqualTo("ctb-invoices");
-              assertThat(r.status()).isEqualTo("PARTIAL");
-              assertThat(r.failure().type()).isEqualTo("INVOICE_IDENTITY_WITHHELD");
+              assertThat(r.status()).isEqualTo("SUCCESS");
+              assertThat(r.evidence().heldDeliveries())
+                  .anySatisfy(
+                      held ->
+                          assertThat(held.reason().type()).isEqualTo("INVOICE_IDENTITY_WITHHELD"));
             });
     assertThat(ingestion.outstandingSftpRuns())
         .anySatisfy(

@@ -78,6 +78,7 @@ public class LightspeedReceiptEvidenceIngestService {
               scopeBytes,
               StandardCharsets.UTF_8.name(),
               dataset + "-scope");
+      ingestion.linkCompanion(scopeRawId, rawId);
       mappings = mapping ? parser.mappings(bytes, scope) : List.of();
       transactions = mapping ? List.of() : parser.transactions(bytes, scope);
     } catch (Exception e) {

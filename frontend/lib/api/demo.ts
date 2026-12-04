@@ -187,6 +187,8 @@ const records: Record<string, ReconciliationRecord> = {
 };
 
 const connectorStatuses: ConnectorStatus[] = [
+  { source: "LIGHTSPEED", connectorName: "lightspeed-sale-items", lastRunAt: "2026-12-04T00:00:00Z", status: "success", failureCount: 0, runnable: false,
+    evidence: { runId: "demo-current-qualified", recordedStatus: "PARTIAL", qualifications: [{ type: "SALE_ITEM_METADATA_UNOBSERVED", message: "Receipt numbers are absent from some retained lines.", at: "2026-12-04T00:00:01Z" }], unresolvedRuns: 1, oldestUnresolvedRunId: "demo-old-parse", oldestFailureAt: "2026-10-28T00:00:00Z", heldDeliveries: [] } },
   { source: "LIGHTSPEED", connectorName: "lightspeed-insights", lastRunAt: "2026-09-20T09:05:00Z", status: "success", failureCount: 0, runnable: false },
   { source: "LIGHTSPEED", connectorName: "lightspeed-product-catalog", lastRunAt: "2026-09-19T08:00:00Z", status: "success", failureCount: 0, runnable: false },
   { source: "CTB", connectorName: "ctb-revenue", lastRunAt: "2026-09-20T09:00:00Z", status: "partial", failureCount: 1, runnable: true },
@@ -1317,6 +1319,18 @@ export const demoApi: Api = {
     const record = productRecords[product];
     if (!record) throw new ApiError("VALIDATION_FAILED", `No product record ${product}.`);
     return record;
+  },
+
+  async getIngestionRun(runId, options) {
+    await delay(300, options?.signal);
+    const lightspeed = runId === "demo-current-qualified" || runId === "demo-old-parse";
+    const qualified = runId === "demo-current-qualified";
+    return { runId, source: lightspeed ? "LIGHTSPEED" : "CTB", connectorName: lightspeed ? "lightspeed-sale-items" : "ctb-invoices", recordedStatus: "PARTIAL", startedAt: "2026-12-04T00:00:00Z",
+      reasons: [{ type: lightspeed ? qualified ? "SALE_ITEM_METADATA_UNOBSERVED" : "PROCESSING_PARSED_FAILED" : "INVOICE_IDENTITY_WITHHELD",
+        message: lightspeed ? qualified ? "Receipt numbers are absent from some retained lines." : "No retained exception diagnostics establish the cause." : "Invoice 1 of 2 held for source identity review. Other invoices processed.", at: "2026-12-04T00:00:01Z" }],
+      stages: qualified ? [{ stage: "CANONICALIZED", outcome: "SUCCESS", at: "2026-12-04T00:00:01Z" }] : [],
+      rawRecords: [{ rawId: "00000000-0000-0000-0000-000000000001", sha256: "0".repeat(64), deliveryRef: null, parentRawId: null }],
+      moreRawRecords: false, companionRunIds: [], recoveryRunId: null, acquired: 1, processed: 0, deferred: 0 };
   },
 
   async listConnectorFailures(page, options) {

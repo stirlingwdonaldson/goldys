@@ -144,7 +144,8 @@ public class ConnectorApplicationService {
         status(run.status()),
         failureCount(run.failureSummary()),
         failure(run.failure()),
-        ingestion.isRunnable(run.sourceSystem()));
+        ingestion.isRunnable(run.sourceSystem()),
+        run.evidence());
   }
 
   private static Failure failure(FailureDetail f) {
@@ -182,7 +183,19 @@ public class ConnectorApplicationService {
       String status,
       int failureCount,
       Failure failure,
-      boolean runnable) {}
+      boolean runnable,
+      IngestionRunSummary.HealthEvidence evidence) {
+    public ConnectorStatus(
+        String source,
+        String connectorName,
+        String lastRunAt,
+        String status,
+        int failureCount,
+        Failure failure,
+        boolean runnable) {
+      this(source, connectorName, lastRunAt, status, failureCount, failure, runnable, null);
+    }
+  }
 
   public record Failure(String type, String message, String at, String stackTrace) {}
 }

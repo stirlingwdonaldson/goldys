@@ -120,3 +120,12 @@ describe("coverage note presentation", () => {
     expect(groupConnectors([note, { ...failure, status: "partial" }])[0].status).toBe("partial");
   });
 });
+
+it("keeps qualified success separate from unresolved historical incidents", () => {
+  const c = connector({ source: "LIGHTSPEED", connectorName: "lightspeed-sale-items", status: "success",
+    evidence: { runId: "current", recordedStatus: "PARTIAL", qualifications: [{ type: "SALE_ITEM_METADATA_UNOBSERVED", message: "2165 lines without receipt numbers", at: "2026-12-04T00:00:00Z" }], unresolvedRuns: 14, oldestUnresolvedRunId: "old", oldestFailureAt: "2026-10-28T00:00:00Z", heldDeliveries: [] } });
+  expect(connectorDisplayStatus(c)).toBe("notes");
+  expect(c.status).toBe("success");
+  expect(c.evidence?.unresolvedRuns).toBe(14);
+  expect(groupConnectors([c])[0].failureCount).toBe(0);
+});

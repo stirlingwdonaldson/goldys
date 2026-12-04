@@ -94,6 +94,16 @@ class IngestionRun {
     failureSummary = "Processing failed at " + stage.name();
   }
 
+  @jakarta.persistence.Column(name = "processed_count")
+  private Integer processedCount = 0;
+
+  @jakarta.persistence.Column(name = "deferred_count")
+  private Integer deferredCount = 0;
+
+  int processedCount() {
+    return processedCount == null ? 0 : processedCount;
+  }
+
   void qualify(String detail) {
     if (status == IngestionStatus.SUCCESS || status == IngestionStatus.NO_NEW_DATA) {
       status = IngestionStatus.PARTIAL;

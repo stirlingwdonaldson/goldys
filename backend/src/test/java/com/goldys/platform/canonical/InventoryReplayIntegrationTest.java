@@ -173,8 +173,16 @@ class InventoryReplayIntegrationTest {
         .target("97")
         .load()
         .migrate();
+    String runColumns =
+        jdbc.queryForObject(
+            "select string_agg(quote_ident(column_name),',' order by ordinal_position) from information_schema.columns where table_schema='inventory_replay_upgrade' and table_name='ingestion_run'",
+            String.class);
     jdbc.update(
-        "insert into inventory_replay_upgrade.ingestion_run select * from public.ingestion_run where id in (select ingestion_run_id from public.raw_record where id in (?,?))",
+        "insert into inventory_replay_upgrade.ingestion_run ("
+            + runColumns
+            + ") select "
+            + runColumns
+            + " from public.ingestion_run where id in (select ingestion_run_id from public.raw_record where id in (?,?))",
         first,
         correction);
     jdbc.update(
