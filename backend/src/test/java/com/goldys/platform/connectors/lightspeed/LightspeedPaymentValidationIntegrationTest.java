@@ -26,7 +26,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.projection.dated-retry-initial-delay=3600000")
 @Import(PostgresContainerConfiguration.class)
 class LightspeedPaymentValidationIntegrationTest {
   @Autowired LightspeedPaymentIngestService service;
@@ -106,6 +106,11 @@ class LightspeedPaymentValidationIntegrationTest {
         .containsExactly(
             new PaymentImportIssues.RowRejection(
                 4, "MISSING_SALE_NUMBER", LocalDate.parse("2026-09-20")));
+
+    assertThatThrownBy(
+            () -> metrics.dailyMix(LocalDate.parse("2026-09-19"), LocalDate.parse("2026-09-20")))
+        .isInstanceOf(com.goldys.platform.semantic.ProjectionPendingException.class);
+    projection.flushPendingDates();
 
     UUID correction = recovery.recover(original, envelope(csv));
     assertThat(status(correction)).isEqualTo("SUCCESS");
