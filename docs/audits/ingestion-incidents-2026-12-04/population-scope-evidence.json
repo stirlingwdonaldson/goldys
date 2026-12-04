@@ -1,0 +1,5953 @@
+{
+  "lineage_snapshot": [
+    {
+      "read_only": "on",
+      "captured_at": "2026-12-04T22:44:22.722112+11:00",
+      "default_read_only": "on"
+    }
+  ],
+  "receipts": [],
+  "failure_scopes": [],
+  "runs": [
+    {
+      "run_id": "e7245662-4904-4538-aaaf-ba26f84be65a",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "209bff51-d1df-487c-ae2d-427e561f9925",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "b0eeea9d-80d7-4653-a379-7f642ba42db7",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "847b662a-ccdb-42ab-acbf-8704834b8e7e",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "2c15d5f8-4537-44ab-a5fc-8d529878a700",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "89468f6b-d8a2-4e66-b548-ba9338716d11",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "8973e6bf-e669-4d31-a7d8-a074364cfc16",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "4134cb39-e876-48eb-aa2d-0d4f05e1b883",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "8b477773-bd6f-4e4e-b2d7-f461ba279f32",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "87e4a4f7-6530-43bd-beed-7bb0daef6243",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "0307cb54-d2b1-4337-9bff-dff789339737",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "c4ba38bb-4cf7-4e83-b461-d6f674f59d25",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "607f4a2e-42ae-4526-926d-bfbfb3439c31",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "35599c29-20d1-4172-bf35-4cec4275da0b",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "167142e5-c7d0-4bbc-ac69-0502dea9ba69",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "45a35389-6f88-41a5-b943-cca0caad33dd",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "6bb17e4f-aac6-4345-9eea-f9410963c09e",
+      "connector": "ctb-revenue",
+      "raw_count": 107,
+      "raw_metadata_sha256": "31bbed8927690976c65fefe82834a67982d590f238b3ea0e051774fe8f85260f",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 97,
+          "references": []
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 3,
+          "identities": 3,
+          "current_versions": 2,
+          "ingestion_run_id": "6bb17e4f-aac6-4345-9eea-f9410963c09e"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 176,
+          "identities": 176,
+          "current_versions": 158,
+          "ingestion_run_id": "6bb17e4f-aac6-4345-9eea-f9410963c09e"
+        }
+      ]
+    },
+    {
+      "run_id": "bf8647b9-ec58-4973-8379-8d548149cce0",
+      "connector": "ctb-revenue",
+      "raw_count": 107,
+      "raw_metadata_sha256": "ebee58aac8b6a4ed65b01f8adc893e4bfacbad38ac08c718262cb674a6658d2b",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 97,
+          "references": []
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 0,
+          "ingestion_run_id": "bf8647b9-ec58-4973-8379-8d548149cce0"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 9,
+          "identities": 9,
+          "current_versions": 1,
+          "ingestion_run_id": "bf8647b9-ec58-4973-8379-8d548149cce0"
+        }
+      ]
+    },
+    {
+      "run_id": "567573a9-5b69-482b-8a5c-94ed3a7275c1",
+      "connector": "ctb-revenue",
+      "raw_count": 107,
+      "raw_metadata_sha256": "41b9e3fc9ce302cc66dc05b9afe33d1798142ba3c8b91ef9b875ba4d3f7770f1",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 97,
+          "references": []
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 0,
+          "ingestion_run_id": "567573a9-5b69-482b-8a5c-94ed3a7275c1"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 27,
+          "identities": 27,
+          "current_versions": 2,
+          "ingestion_run_id": "567573a9-5b69-482b-8a5c-94ed3a7275c1"
+        }
+      ]
+    },
+    {
+      "run_id": "ff46b157-78a8-472c-9c83-c6783ef95546",
+      "connector": "ctb-revenue",
+      "raw_count": 107,
+      "raw_metadata_sha256": "6045934b6ff2c8ec0b8e60ef9a08115613acde008f53917be8799df9c98dec87",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 97,
+          "references": []
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 0,
+          "ingestion_run_id": "ff46b157-78a8-472c-9c83-c6783ef95546"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 141,
+          "identities": 141,
+          "current_versions": 135,
+          "ingestion_run_id": "ff46b157-78a8-472c-9c83-c6783ef95546"
+        }
+      ]
+    },
+    {
+      "run_id": "2f11aeea-e662-480f-b609-6d13c2a0941e",
+      "connector": "ctb-revenue",
+      "raw_count": 107,
+      "raw_metadata_sha256": "7432ec732dc153d59074931a7506858734b6d772a50f5d9a455c385ede6ffe39",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 97,
+          "references": []
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "2f11aeea-e662-480f-b609-6d13c2a0941e"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 7,
+          "identities": 7,
+          "current_versions": 7,
+          "ingestion_run_id": "2f11aeea-e662-480f-b609-6d13c2a0941e"
+        }
+      ]
+    },
+    {
+      "run_id": "5929ef92-bbb2-4d34-8f57-dde0beb24041",
+      "connector": "ctb-revenue",
+      "raw_count": 107,
+      "raw_metadata_sha256": "fc329fc8f8113285f6a23c25eedd89f951e137b503fc75b3580a7d40d5943c21",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 97,
+          "references": []
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "5929ef92-bbb2-4d34-8f57-dde0beb24041"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 183,
+          "identities": 183,
+          "current_versions": 183,
+          "ingestion_run_id": "5929ef92-bbb2-4d34-8f57-dde0beb24041"
+        }
+      ]
+    },
+    {
+      "run_id": "53169c24-4af1-4390-a3ad-63c0a48c78e0",
+      "connector": "ctb-revenue",
+      "raw_count": 107,
+      "raw_metadata_sha256": "0457f22f2354237670fe3c551b8bbc48b0553c0a7721c4768f1e657c3adb5a1b",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 97,
+          "references": []
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "53169c24-4af1-4390-a3ad-63c0a48c78e0"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 199,
+          "identities": 199,
+          "current_versions": 199,
+          "ingestion_run_id": "53169c24-4af1-4390-a3ad-63c0a48c78e0"
+        }
+      ]
+    },
+    {
+      "run_id": "1bfab3fb-125c-4d9d-85d1-ff05467b4854",
+      "connector": "ctb-revenue",
+      "raw_count": 107,
+      "raw_metadata_sha256": "c9ba76208ad85527a18d82eb5588a876a0ebe49721f04d1c2931e14b96b1b314",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 97,
+          "references": []
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "1bfab3fb-125c-4d9d-85d1-ff05467b4854"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 185,
+          "identities": 185,
+          "current_versions": 185,
+          "ingestion_run_id": "1bfab3fb-125c-4d9d-85d1-ff05467b4854"
+        }
+      ]
+    },
+    {
+      "run_id": "26cc8653-1467-4b44-bdb0-05b7aca73b0a",
+      "connector": "ctb-detail-backfill",
+      "raw_count": 1,
+      "raw_metadata_sha256": "9e1f152572d5dd4443c86dd3722ac23a4f22e1bc8e804621e27261d9009e2053",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-stocktake-detail": {
+          "pages": 1,
+          "null_references": 1,
+          "references": []
+        }
+      },
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "6dc5313a-3119-4c24-adf6-37ee6b9aa187",
+      "connector": "opentable-api",
+      "raw_count": 140,
+      "raw_metadata_sha256": "0047afd4c8f4d500804b3979d656bf42aee1b83dc4fe8c109f16ad776129af7c",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "opentable-reservations": {
+          "pages": 140,
+          "null_references": 0,
+          "references": [
+            "2020-01-01..2020-01-15",
+            "2020-01-16..2020-01-31",
+            "2020-02-01..2020-02-15",
+            "2020-02-16..2020-02-29",
+            "2020-03-01..2020-03-15",
+            "2020-03-16..2020-03-31",
+            "2020-04-01..2020-04-15",
+            "2020-04-16..2020-04-30",
+            "2020-05-01..2020-05-15",
+            "2020-05-16..2020-05-31",
+            "2020-06-01..2020-06-15",
+            "2020-06-16..2020-06-30",
+            "2020-07-01..2020-07-15",
+            "2020-07-16..2020-07-31",
+            "2020-08-01..2020-08-15",
+            "2020-08-16..2020-08-31",
+            "2020-09-01..2020-09-15",
+            "2020-09-16..2020-09-30",
+            "2020-10-01..2020-10-15",
+            "2020-10-16..2020-10-31",
+            "2020-11-01..2020-11-15",
+            "2020-11-16..2020-11-30",
+            "2020-12-01..2020-12-15",
+            "2020-12-16..2020-12-31",
+            "2021-01-01..2021-01-15",
+            "2021-01-16..2021-01-31",
+            "2021-02-01..2021-02-15",
+            "2021-02-16..2021-02-28",
+            "2021-03-01..2021-03-15",
+            "2021-03-16..2021-03-31",
+            "2021-04-01..2021-04-15",
+            "2021-04-16..2021-04-30",
+            "2021-05-01..2021-05-15",
+            "2021-05-16..2021-05-31",
+            "2021-06-01..2021-06-15",
+            "2021-06-16..2021-06-30",
+            "2021-07-01..2021-07-15",
+            "2021-07-16..2021-07-31",
+            "2021-08-01..2021-08-15",
+            "2021-08-16..2021-08-31",
+            "2021-09-01..2021-09-15",
+            "2021-09-16..2021-09-30",
+            "2021-10-01..2021-10-15",
+            "2021-10-16..2021-10-31",
+            "2021-11-01..2021-11-15",
+            "2021-11-16..2021-11-30",
+            "2021-12-01..2021-12-15",
+            "2021-12-16..2021-12-31",
+            "2022-01-01..2022-01-15",
+            "2022-01-16..2022-01-31",
+            "2022-02-01..2022-02-15",
+            "2022-02-16..2022-02-28",
+            "2022-03-01..2022-03-15",
+            "2022-03-16..2022-03-31",
+            "2022-04-01..2022-04-15",
+            "2022-04-16..2022-04-30",
+            "2022-05-01..2022-05-15",
+            "2022-05-16..2022-05-31",
+            "2022-06-01..2022-06-15",
+            "2022-06-16..2022-06-30",
+            "2022-07-01..2022-07-15",
+            "2022-07-16..2022-07-31",
+            "2022-08-01..2022-08-15",
+            "2022-08-16..2022-08-31",
+            "2022-09-01..2022-09-15",
+            "2022-09-16..2022-09-30",
+            "2022-10-01..2022-10-15",
+            "2022-10-16..2022-10-31",
+            "2022-11-01..2022-11-15",
+            "2022-11-16..2022-11-30",
+            "2022-12-01..2022-12-15",
+            "2022-12-16..2022-12-31",
+            "2023-01-01..2023-01-15",
+            "2023-01-16..2023-01-31",
+            "2023-02-01..2023-02-15",
+            "2023-02-16..2023-02-28",
+            "2023-03-01..2023-03-15",
+            "2023-03-16..2023-03-31",
+            "2023-04-01..2023-04-15",
+            "2023-04-16..2023-04-30",
+            "2023-05-01..2023-05-15",
+            "2023-05-16..2023-05-31",
+            "2023-06-01..2023-06-15",
+            "2023-06-16..2023-06-30",
+            "2023-07-01..2023-07-15",
+            "2023-07-16..2023-07-31",
+            "2023-08-01..2023-08-15",
+            "2023-08-16..2023-08-31",
+            "2023-09-01..2023-09-15",
+            "2023-09-16..2023-09-30",
+            "2023-10-01..2023-10-15",
+            "2023-10-16..2023-10-31",
+            "2023-11-01..2023-11-15",
+            "2023-11-16..2023-11-30",
+            "2023-12-01..2023-12-15",
+            "2023-12-16..2023-12-31",
+            "2024-01-01..2024-01-15",
+            "2024-01-16..2024-01-31",
+            "2024-02-01..2024-02-15",
+            "2024-02-16..2024-02-29",
+            "2024-03-01..2024-03-15",
+            "2024-03-16..2024-03-31",
+            "2024-04-01..2024-04-15",
+            "2024-04-16..2024-04-30",
+            "2024-05-01..2024-05-15",
+            "2024-05-16..2024-05-31",
+            "2024-06-01..2024-06-15",
+            "2024-06-16..2024-06-30",
+            "2024-07-01..2024-07-15",
+            "2024-07-16..2024-07-31",
+            "2024-08-01..2024-08-15",
+            "2024-08-16..2024-08-31",
+            "2024-09-01..2024-09-15",
+            "2024-09-16..2024-09-30",
+            "2024-10-01..2024-10-15",
+            "2024-10-16..2024-10-31",
+            "2024-11-01..2024-11-15",
+            "2024-11-16..2024-11-30",
+            "2024-12-01..2024-12-15",
+            "2024-12-16..2024-12-31",
+            "2025-01-01..2025-01-15",
+            "2025-01-16..2025-01-31",
+            "2025-02-01..2025-02-15",
+            "2025-02-16..2025-02-28",
+            "2025-03-01..2025-03-15",
+            "2025-03-16..2025-03-31",
+            "2025-04-01..2025-04-15",
+            "2025-04-16..2025-04-30",
+            "2025-05-01..2025-05-15",
+            "2025-05-16..2025-05-31",
+            "2025-06-01..2025-06-15",
+            "2025-06-16..2025-06-30",
+            "2025-07-01..2025-07-15",
+            "2025-07-16..2025-07-31",
+            "2025-08-01..2025-08-15",
+            "2025-08-16..2025-08-31",
+            "2025-09-01..2025-09-15",
+            "2025-09-16..2025-09-30",
+            "2025-10-01..2025-10-15",
+            "2025-10-16..2025-10-31"
+          ]
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_reservation",
+          "versions": 12262,
+          "identities": 12262,
+          "current_versions": 12262,
+          "ingestion_run_id": "6dc5313a-3119-4c24-adf6-37ee6b9aa187"
+        }
+      ]
+    },
+    {
+      "run_id": "a6fd8fae-e038-4006-a705-a8436cbbcaf9",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "5dcf83bd-3a99-439d-9d7d-89392860df4d",
+      "connector": "ctb-revenue",
+      "raw_count": 35,
+      "raw_metadata_sha256": "0ffea7ab0136ef1d94cc2a4d2c04ee2e876bc0ab4fe83fe9cd232dd42330d791",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 3,
+          "null_references": 2,
+          "references": [
+            "sale-items:2026-07-19"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "5dcf83bd-3a99-439d-9d7d-89392860df4d"
+        }
+      ]
+    },
+    {
+      "run_id": "90435676-8821-41e6-9263-0572b8a31722",
+      "connector": "ctb-revenue",
+      "raw_count": 35,
+      "raw_metadata_sha256": "06bcb4e1b2d41b301de59b80752849e57df449e881c46c897d43ba6f4f05cbc1",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 3,
+          "null_references": 2,
+          "references": [
+            "sale-items:2026-07-20"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "90435676-8821-41e6-9263-0572b8a31722"
+        }
+      ]
+    },
+    {
+      "run_id": "b1c97bc9-fc41-4b5e-9278-e9c2dac02f54",
+      "connector": "ctb-revenue",
+      "raw_count": 35,
+      "raw_metadata_sha256": "f2cb0ae80e1e1723ee78d0d012e3e2c7b0e687c6d6537171d47b1b9335068209",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 3,
+          "null_references": 2,
+          "references": [
+            "sale-items:2026-07-21"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "b1c97bc9-fc41-4b5e-9278-e9c2dac02f54"
+        }
+      ]
+    },
+    {
+      "run_id": "b109d53f-a2e2-47fb-a88e-eab2c02ab5e2",
+      "connector": "ctb-revenue",
+      "raw_count": 35,
+      "raw_metadata_sha256": "ee58e1115b59694d01ef8ae9b866710f1b4daedae3cba31b90c284812dd6e569",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 3,
+          "null_references": 2,
+          "references": [
+            "sale-items:2026-07-22"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "b109d53f-a2e2-47fb-a88e-eab2c02ab5e2"
+        }
+      ]
+    },
+    {
+      "run_id": "e6219b72-819a-46dd-bd4a-b54ed580649a",
+      "connector": "ctb-revenue",
+      "raw_count": 35,
+      "raw_metadata_sha256": "7df3e34394b13888160aafc6d88a49214f1cb2d6b792bf29a6c273a8142311c1",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 3,
+          "null_references": 2,
+          "references": [
+            "sale-items:2026-07-23"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "e6219b72-819a-46dd-bd4a-b54ed580649a"
+        }
+      ]
+    },
+    {
+      "run_id": "6682b688-5294-403c-972c-490bf0cd4f36",
+      "connector": "ctb-revenue",
+      "raw_count": 35,
+      "raw_metadata_sha256": "9b33dfcc46c8d41b8ed0d99aa1e1b7a1f30e1741592d9f8ed5bab93138e6628f",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 3,
+          "null_references": 2,
+          "references": [
+            "sale-items:2026-07-24"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "6682b688-5294-403c-972c-490bf0cd4f36"
+        }
+      ]
+    },
+    {
+      "run_id": "fdb2830f-1deb-40d8-853e-6822539764c5",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "e7fffc96-1486-4cc7-8b76-146bc98c0ff3",
+      "connector": "ctb-revenue",
+      "raw_count": 36,
+      "raw_metadata_sha256": "11d77a909887860509434591cf72f2e4e8d2717c438c3d63aa59a4956cd006ad",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 4,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-07-25"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 2,
+          "identities": 2,
+          "current_versions": 1,
+          "ingestion_run_id": "e7fffc96-1486-4cc7-8b76-146bc98c0ff3"
+        }
+      ]
+    },
+    {
+      "run_id": "c9530244-3ed0-44bf-8f39-ff4904b1a0a0",
+      "connector": "ctb-revenue",
+      "raw_count": 108,
+      "raw_metadata_sha256": "892035be5a97f3ffb73cd0ec6a50545631027a76c5c5ed4f74dd76ec5e211bfd",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 16,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-07-25",
+            "sale-items:2026-07-26",
+            "sale-items:2026-07-27",
+            "sale-items:2026-07-28",
+            "sale-items:2026-07-29",
+            "sale-items:2026-07-30",
+            "sale-items:2026-07-31",
+            "sale-items:2026-08-01",
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 0,
+          "ingestion_run_id": "c9530244-3ed0-44bf-8f39-ff4904b1a0a0"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 1647,
+          "identities": 1647,
+          "current_versions": 1647,
+          "ingestion_run_id": "c9530244-3ed0-44bf-8f39-ff4904b1a0a0"
+        }
+      ]
+    },
+    {
+      "run_id": "a80834a2-b477-44bf-afcf-ea90ddb39bb9",
+      "connector": "ctb-revenue",
+      "raw_count": 107,
+      "raw_metadata_sha256": "edf0ee787ee3a95b184226b46f3ebd9d5c527a189641b7b1a64b0135587393ff",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-revenue": {
+          "pages": 96,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-07-25",
+            "sale-items:2026-07-26",
+            "sale-items:2026-07-27",
+            "sale-items:2026-07-28",
+            "sale-items:2026-07-29",
+            "sale-items:2026-07-30",
+            "sale-items:2026-07-31",
+            "sale-items:2026-08-01",
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 0,
+          "ingestion_run_id": "a80834a2-b477-44bf-afcf-ea90ddb39bb9"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 10538,
+          "identities": 10538,
+          "current_versions": 10462,
+          "ingestion_run_id": "a80834a2-b477-44bf-afcf-ea90ddb39bb9"
+        }
+      ]
+    },
+    {
+      "run_id": "94fb403d-155d-4d3b-8542-506413249ba5",
+      "connector": "ctb-revenue",
+      "raw_count": 9681,
+      "raw_metadata_sha256": "fc2e08921bb9d68f892175ee5924561044056779c8cbe08a371d471f06efb6d1",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipe-definition": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-direct-stocks": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-folder-tree": {
+          "pages": 112,
+          "null_references": 0
+        },
+        "ctb-recipe-section-allergens": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-cooking_method": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-dietary": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-dish_type": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-equipment": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-equipment_options": {
+          "pages": 1,
+          "null_references": 0
+        },
+        "ctb-recipe-section-heading": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-ingredient_methods": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-major_flavour": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-major_ingredient": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-nutrition": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-section": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-usages": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 0
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 96,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-07-25",
+            "sale-items:2026-07-26",
+            "sale-items:2026-07-27",
+            "sale-items:2026-07-28",
+            "sale-items:2026-07-29",
+            "sale-items:2026-07-30",
+            "sale-items:2026-07-31",
+            "sale-items:2026-08-01",
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 0,
+          "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 78,
+          "identities": 78,
+          "current_versions": 32,
+          "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+        }
+      ]
+    },
+    {
+      "run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b",
+      "connector": "ctb-revenue",
+      "raw_count": 9681,
+      "raw_metadata_sha256": "70f6a7ab037466a6a0538a49bd0e2d848862425b0e1de98696fb8e487aa2f321",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipe-definition": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-direct-stocks": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-folder-tree": {
+          "pages": 112,
+          "null_references": 0
+        },
+        "ctb-recipe-section-allergens": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-cooking_method": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-dietary": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-dish_type": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-equipment": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-equipment_options": {
+          "pages": 1,
+          "null_references": 0
+        },
+        "ctb-recipe-section-heading": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-ingredient_methods": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-major_flavour": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-major_ingredient": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-nutrition": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-section": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-usages": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 0
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 96,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-07-26",
+            "sale-items:2026-07-27",
+            "sale-items:2026-07-28",
+            "sale-items:2026-07-29",
+            "sale-items:2026-07-30",
+            "sale-items:2026-07-31",
+            "sale-items:2026-08-01",
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 65,
+          "identities": 65,
+          "current_versions": 65,
+          "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+        }
+      ]
+    },
+    {
+      "run_id": "682faa54-6eb5-4ffd-adf3-f1ce4c852d4f",
+      "connector": "ctb-revenue",
+      "raw_count": 90,
+      "raw_metadata_sha256": "146d6cd0f1428cadc373105752065dfcc3cf94ba43ee87028d3b3c7b971b875e",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-revenue": {
+          "pages": 90,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-07-26",
+            "sale-items:2026-07-27",
+            "sale-items:2026-07-28",
+            "sale-items:2026-07-29",
+            "sale-items:2026-07-30",
+            "sale-items:2026-07-31",
+            "sale-items:2026-08-01",
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18"
+          ]
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 0,
+          "ingestion_run_id": "682faa54-6eb5-4ffd-adf3-f1ce4c852d4f"
+        }
+      ]
+    },
+    {
+      "run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def",
+      "connector": "ctb-revenue",
+      "raw_count": 9680,
+      "raw_metadata_sha256": "fb1b5c6532d6dca9d1a3504f4cd2240301747485e0fc972e2b873cbb2ca50c66",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipe-definition": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-direct-stocks": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-folder-tree": {
+          "pages": 112,
+          "null_references": 0
+        },
+        "ctb-recipe-section-allergens": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-cooking_method": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-dietary": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-dish_type": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-equipment": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-equipment_options": {
+          "pages": 1,
+          "null_references": 0
+        },
+        "ctb-recipe-section-heading": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-ingredient_methods": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-major_flavour": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-major_ingredient": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-nutrition": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-section": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-usages": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 0
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 95,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-07-27",
+            "sale-items:2026-07-28",
+            "sale-items:2026-07-29",
+            "sale-items:2026-07-30",
+            "sale-items:2026-07-31",
+            "sale-items:2026-08-01",
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def"
+        }
+      ]
+    },
+    {
+      "run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48",
+      "connector": "ctb-revenue",
+      "raw_count": 9681,
+      "raw_metadata_sha256": "a62aee323460ccdfbbd9d0689ec7ae1932daea5a7d631a3f9ccec45cfa8b1779",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipe-definition": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-direct-stocks": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-folder-tree": {
+          "pages": 112,
+          "null_references": 0
+        },
+        "ctb-recipe-section-allergens": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-cooking_method": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-dietary": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-dish_type": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-equipment": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-equipment_options": {
+          "pages": 1,
+          "null_references": 0
+        },
+        "ctb-recipe-section-heading": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-ingredient_methods": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-major_flavour": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-major_ingredient": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-nutrition": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-section-section": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipe-usages": {
+          "pages": 670,
+          "null_references": 0
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 0
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 96,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-07-28",
+            "sale-items:2026-07-29",
+            "sale-items:2026-07-30",
+            "sale-items:2026-07-31",
+            "sale-items:2026-08-01",
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 145,
+          "identities": 145,
+          "current_versions": 145,
+          "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+        }
+      ]
+    },
+    {
+      "run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b",
+      "connector": "ctb-revenue",
+      "raw_count": 9737,
+      "raw_metadata_sha256": "a67b3a3bd53e91ee71d3d50e9f7306e818c5ee312e13d15fdf7656ad2dab8eda",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipe-definition": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-direct-stocks": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-folder-tree": {
+          "pages": 112,
+          "null_references": 0
+        },
+        "ctb-recipe-section-allergens": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-section-cooking_method": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-section-dietary": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-section-dish_type": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-section-equipment": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-section-equipment_options": {
+          "pages": 1,
+          "null_references": 0
+        },
+        "ctb-recipe-section-heading": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-section-ingredient_methods": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-section-major_flavour": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-section-major_ingredient": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-section-nutrition": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-section-section": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipe-usages": {
+          "pages": 674,
+          "null_references": 0
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 0
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 96,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-07-29",
+            "sale-items:2026-07-30",
+            "sale-items:2026-07-31",
+            "sale-items:2026-08-01",
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27"
+          ]
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 139,
+          "identities": 139,
+          "current_versions": 139,
+          "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+        }
+      ]
+    },
+    {
+      "run_id": "b86b241b-8cca-4628-8c0f-c295baf72ba7",
+      "connector": "ctb-revenue",
+      "raw_count": 280,
+      "raw_metadata_sha256": "67b277453d5f517f28b6ebc5ef7ac6da98e9e6d0dda553397d6f99838a7bcb54",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 94,
+          "null_references": 0,
+          "references": [
+            "sale-items:2026-07-30",
+            "sale-items:2026-07-31",
+            "sale-items:2026-08-01",
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 94,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_product_sales",
+          "versions": 111,
+          "identities": 111,
+          "current_versions": 111,
+          "ingestion_run_id": "b86b241b-8cca-4628-8c0f-c295baf72ba7"
+        }
+      ]
+    },
+    {
+      "run_id": "60b06bcb-a26a-4d3d-9460-6e6f6c329395",
+      "connector": "ctb-revenue",
+      "raw_count": 283,
+      "raw_metadata_sha256": "aac5bafca70a6f0bcae09173e643d76478ef1d1d7ae0f09b75780be83c86934a",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-07-31",
+            "sale-items:2026-08-01",
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 94,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 2,
+          "identities": 2,
+          "current_versions": 2,
+          "ingestion_run_id": "60b06bcb-a26a-4d3d-9460-6e6f6c329395"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 129,
+          "identities": 129,
+          "current_versions": 129,
+          "ingestion_run_id": "60b06bcb-a26a-4d3d-9460-6e6f6c329395"
+        }
+      ]
+    },
+    {
+      "run_id": "1d689457-bff4-4b9d-853e-0fe594dfa3c7",
+      "connector": "ctb-revenue",
+      "raw_count": 0,
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "classification": "BLOCKED_SOURCE_SCOPE",
+      "fetchers": {},
+      "canonical_lineage": []
+    },
+    {
+      "run_id": "ef6fd72a-ba8e-4545-bc81-481fa9d1ce70",
+      "connector": "ctb-revenue",
+      "raw_count": 283,
+      "raw_metadata_sha256": "dba169f8423f4e2465e419e0ca422383cb7f46a3c128e8692fd1ae711755f4c0",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-02",
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 94,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 2,
+          "identities": 2,
+          "current_versions": 2,
+          "ingestion_run_id": "ef6fd72a-ba8e-4545-bc81-481fa9d1ce70"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 303,
+          "identities": 303,
+          "current_versions": 303,
+          "ingestion_run_id": "ef6fd72a-ba8e-4545-bc81-481fa9d1ce70"
+        }
+      ]
+    },
+    {
+      "run_id": "e9b1ffa4-7a36-49c2-9819-ccca558ba002",
+      "connector": "ctb-revenue",
+      "raw_count": 283,
+      "raw_metadata_sha256": "7ec733b5859fa14a7c4488207304e66e2f15e4b149683c89b71355128be5b071",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-03",
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 94,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "e9b1ffa4-7a36-49c2-9819-ccca558ba002"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 195,
+          "identities": 195,
+          "current_versions": 195,
+          "ingestion_run_id": "e9b1ffa4-7a36-49c2-9819-ccca558ba002"
+        }
+      ]
+    },
+    {
+      "run_id": "188a8c6d-f8c8-48b0-af8c-ab0e0a9a743f",
+      "connector": "ctb-revenue",
+      "raw_count": 281,
+      "raw_metadata_sha256": "98e189cd2de5e49c5811c52432e0cc91dcf1e4530a6ba25786229f1818eb6889",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 96,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-04",
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 93,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "188a8c6d-f8c8-48b0-af8c-ab0e0a9a743f"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 157,
+          "identities": 157,
+          "current_versions": 157,
+          "ingestion_run_id": "188a8c6d-f8c8-48b0-af8c-ab0e0a9a743f"
+        }
+      ]
+    },
+    {
+      "run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe",
+      "connector": "ctb-revenue",
+      "raw_count": 361,
+      "raw_metadata_sha256": "026df4231b6c41645bd9a2497fcbf89c465cc4182c4f7971107430d083e9e954",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-05",
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 94,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 78,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 30,
+          "identities": 30,
+          "current_versions": 5,
+          "ingestion_run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 165,
+          "identities": 165,
+          "current_versions": 165,
+          "ingestion_run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 8575,
+          "identities": 8575,
+          "current_versions": 7013,
+          "ingestion_run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe"
+        }
+      ]
+    },
+    {
+      "run_id": "f51ff7cb-6eb8-4c17-97ea-013f00210286",
+      "connector": "ctb-revenue",
+      "raw_count": 361,
+      "raw_metadata_sha256": "15c33d700b8517163120d87237d81274a46cc19b100305f8b4b9e1ca743c2fde",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-06",
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 94,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 78,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 25,
+          "identities": 25,
+          "current_versions": 0,
+          "ingestion_run_id": "f51ff7cb-6eb8-4c17-97ea-013f00210286"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 747,
+          "identities": 747,
+          "current_versions": 0,
+          "ingestion_run_id": "f51ff7cb-6eb8-4c17-97ea-013f00210286"
+        }
+      ]
+    },
+    {
+      "run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706",
+      "connector": "ctb-revenue",
+      "raw_count": 365,
+      "raw_metadata_sha256": "bfe66e27cbe3f2b4deba036ddf3a446932498c1fa12573ac1c23e25b389a7185",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-07",
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 94,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 81,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 26,
+          "identities": 26,
+          "current_versions": 0,
+          "ingestion_run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 131,
+          "identities": 131,
+          "current_versions": 131,
+          "ingestion_run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 1212,
+          "identities": 1212,
+          "current_versions": 379,
+          "ingestion_run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706"
+        }
+      ]
+    },
+    {
+      "run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3",
+      "connector": "ctb-revenue",
+      "raw_count": 365,
+      "raw_metadata_sha256": "d8b16325f60092834fd6153e837b48d9273d6ea1e5f964afe915581461735b3b",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-08",
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05",
+            "sale-items:2026-11-06"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 94,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 3,
+          "null_references": 3
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 81,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 25,
+          "identities": 25,
+          "current_versions": 0,
+          "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 121,
+          "identities": 121,
+          "current_versions": 121,
+          "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 879,
+          "identities": 879,
+          "current_versions": 52,
+          "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+        }
+      ]
+    },
+    {
+      "run_id": "3eb979ed-afe8-472e-85d1-921e9f472989",
+      "connector": "ctb-revenue",
+      "raw_count": 366,
+      "raw_metadata_sha256": "e9840144636b054b42c9b2329e1d7596d01082742ad116e7018c9d9ba0a94777",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 97,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-09",
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05",
+            "sale-items:2026-11-06",
+            "sale-items:2026-11-07"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 94,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 81,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 25,
+          "identities": 25,
+          "current_versions": 0,
+          "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 177,
+          "identities": 177,
+          "current_versions": 177,
+          "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 760,
+          "identities": 760,
+          "current_versions": 0,
+          "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+        }
+      ]
+    },
+    {
+      "run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad",
+      "connector": "ctb-revenue",
+      "raw_count": 368,
+      "raw_metadata_sha256": "0263e2a10b067fb0dff127d85ed86905afdb3615411d066a456415d78306c36d",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 98,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-10",
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05",
+            "sale-items:2026-11-06",
+            "sale-items:2026-11-07",
+            "sale-items:2026-11-08"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 95,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 81,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 25,
+          "identities": 25,
+          "current_versions": 0,
+          "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 205,
+          "identities": 205,
+          "current_versions": 205,
+          "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 760,
+          "identities": 760,
+          "current_versions": 0,
+          "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+        }
+      ]
+    },
+    {
+      "run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc",
+      "connector": "ctb-revenue",
+      "raw_count": 371,
+      "raw_metadata_sha256": "96230c9d33950b10a34ac019e66c628d23d359680d2915a5843cceb3db135e7d",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 98,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-11",
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05",
+            "sale-items:2026-11-06",
+            "sale-items:2026-11-07",
+            "sale-items:2026-11-08",
+            "sale-items:2026-11-09"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 95,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 84,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 27,
+          "identities": 27,
+          "current_versions": 0,
+          "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 168,
+          "identities": 168,
+          "current_versions": 168,
+          "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 1647,
+          "identities": 1647,
+          "current_versions": 217,
+          "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+        }
+      ]
+    },
+    {
+      "run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4",
+      "connector": "ctb-revenue",
+      "raw_count": 371,
+      "raw_metadata_sha256": "b5242bed50e2450ab2e054015b1bcbd93d7ac850ec0915df1184dd04216aaac9",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 98,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-12",
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05",
+            "sale-items:2026-11-06",
+            "sale-items:2026-11-07",
+            "sale-items:2026-11-08",
+            "sale-items:2026-11-09",
+            "sale-items:2026-11-10"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 95,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 84,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 27,
+          "identities": 27,
+          "current_versions": 1,
+          "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 110,
+          "identities": 110,
+          "current_versions": 110,
+          "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 1405,
+          "identities": 1405,
+          "current_versions": 595,
+          "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+        }
+      ]
+    },
+    {
+      "run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08",
+      "connector": "ctb-revenue",
+      "raw_count": 371,
+      "raw_metadata_sha256": "ece4a0d619b1ca5f78b00fbf0bf15438617d116da3e2f1254adaa804c27cf5b6",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 98,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-13",
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05",
+            "sale-items:2026-11-06",
+            "sale-items:2026-11-07",
+            "sale-items:2026-11-08",
+            "sale-items:2026-11-09",
+            "sale-items:2026-11-10",
+            "sale-items:2026-11-11"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 95,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 84,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 26,
+          "identities": 26,
+          "current_versions": 0,
+          "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 111,
+          "identities": 111,
+          "current_versions": 111,
+          "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 880,
+          "identities": 880,
+          "current_versions": 72,
+          "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+        }
+      ]
+    },
+    {
+      "run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f",
+      "connector": "ctb-revenue",
+      "raw_count": 371,
+      "raw_metadata_sha256": "1189d18870140ed8a6fca2a6095879961d6e18404f612fe654d65280834890d9",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 98,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-14",
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05",
+            "sale-items:2026-11-06",
+            "sale-items:2026-11-07",
+            "sale-items:2026-11-08",
+            "sale-items:2026-11-09",
+            "sale-items:2026-11-10",
+            "sale-items:2026-11-11",
+            "sale-items:2026-11-12"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 95,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 84,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 26,
+          "identities": 26,
+          "current_versions": 0,
+          "ingestion_run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 119,
+          "identities": 119,
+          "current_versions": 119,
+          "ingestion_run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 837,
+          "identities": 837,
+          "current_versions": 48,
+          "ingestion_run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f"
+        }
+      ]
+    },
+    {
+      "run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540",
+      "connector": "ctb-revenue",
+      "raw_count": 371,
+      "raw_metadata_sha256": "ffee1357b3929024f39c2f2e7f797591774317280fcf670398b81ce1899ca4ac",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 98,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-15",
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05",
+            "sale-items:2026-11-06",
+            "sale-items:2026-11-07",
+            "sale-items:2026-11-08",
+            "sale-items:2026-11-09",
+            "sale-items:2026-11-10",
+            "sale-items:2026-11-11",
+            "sale-items:2026-11-12",
+            "sale-items:2026-11-13"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 95,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 84,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 26,
+          "identities": 26,
+          "current_versions": 0,
+          "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 133,
+          "identities": 133,
+          "current_versions": 133,
+          "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 804,
+          "identities": 804,
+          "current_versions": 26,
+          "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+        }
+      ]
+    },
+    {
+      "run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004",
+      "connector": "ctb-revenue",
+      "raw_count": 371,
+      "raw_metadata_sha256": "ef5a6b28804b0671f9094f7751ca93e845b70f417bc4029ef69d2a1531e07eb6",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 98,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-16",
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05",
+            "sale-items:2026-11-06",
+            "sale-items:2026-11-07",
+            "sale-items:2026-11-08",
+            "sale-items:2026-11-09",
+            "sale-items:2026-11-10",
+            "sale-items:2026-11-11",
+            "sale-items:2026-11-12",
+            "sale-items:2026-11-13",
+            "sale-items:2026-11-14"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 95,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 84,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 26,
+          "identities": 26,
+          "current_versions": 0,
+          "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 168,
+          "identities": 168,
+          "current_versions": 168,
+          "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 796,
+          "identities": 796,
+          "current_versions": 6,
+          "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+        }
+      ]
+    },
+    {
+      "run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32",
+      "connector": "ctb-revenue",
+      "raw_count": 373,
+      "raw_metadata_sha256": "303bf473d7bed3d974d39f4fd4f52e2606f71c66553dfacbeb1e56003cd5e491",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "ctb-invoices-ajax": {
+          "pages": 8,
+          "null_references": 8
+        },
+        "ctb-recipes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-reference-data": {
+          "pages": 6,
+          "null_references": 6
+        },
+        "ctb-revenue": {
+          "pages": 99,
+          "null_references": 3,
+          "references": [
+            "sale-items:2026-08-17",
+            "sale-items:2026-08-18",
+            "sale-items:2026-08-19",
+            "sale-items:2026-08-20",
+            "sale-items:2026-08-21",
+            "sale-items:2026-08-22",
+            "sale-items:2026-08-23",
+            "sale-items:2026-08-24",
+            "sale-items:2026-08-25",
+            "sale-items:2026-08-26",
+            "sale-items:2026-08-27",
+            "sale-items:2026-08-28",
+            "sale-items:2026-08-29",
+            "sale-items:2026-08-30",
+            "sale-items:2026-08-31",
+            "sale-items:2026-09-01",
+            "sale-items:2026-09-02",
+            "sale-items:2026-09-03",
+            "sale-items:2026-09-04",
+            "sale-items:2026-09-05",
+            "sale-items:2026-09-06",
+            "sale-items:2026-09-07",
+            "sale-items:2026-09-08",
+            "sale-items:2026-09-09",
+            "sale-items:2026-09-10",
+            "sale-items:2026-09-11",
+            "sale-items:2026-09-12",
+            "sale-items:2026-09-13",
+            "sale-items:2026-09-14",
+            "sale-items:2026-09-15",
+            "sale-items:2026-09-16",
+            "sale-items:2026-09-17",
+            "sale-items:2026-09-18",
+            "sale-items:2026-09-19",
+            "sale-items:2026-09-20",
+            "sale-items:2026-09-21",
+            "sale-items:2026-09-22",
+            "sale-items:2026-09-23",
+            "sale-items:2026-09-24",
+            "sale-items:2026-09-25",
+            "sale-items:2026-09-26",
+            "sale-items:2026-09-27",
+            "sale-items:2026-09-28",
+            "sale-items:2026-09-29",
+            "sale-items:2026-09-30",
+            "sale-items:2026-10-01",
+            "sale-items:2026-10-02",
+            "sale-items:2026-10-03",
+            "sale-items:2026-10-04",
+            "sale-items:2026-10-05",
+            "sale-items:2026-10-06",
+            "sale-items:2026-10-07",
+            "sale-items:2026-10-08",
+            "sale-items:2026-10-09",
+            "sale-items:2026-10-10",
+            "sale-items:2026-10-11",
+            "sale-items:2026-10-12",
+            "sale-items:2026-10-13",
+            "sale-items:2026-10-14",
+            "sale-items:2026-10-15",
+            "sale-items:2026-10-16",
+            "sale-items:2026-10-17",
+            "sale-items:2026-10-18",
+            "sale-items:2026-10-19",
+            "sale-items:2026-10-20",
+            "sale-items:2026-10-21",
+            "sale-items:2026-10-22",
+            "sale-items:2026-10-23",
+            "sale-items:2026-10-24",
+            "sale-items:2026-10-25",
+            "sale-items:2026-10-26",
+            "sale-items:2026-10-27",
+            "sale-items:2026-10-28",
+            "sale-items:2026-10-29",
+            "sale-items:2026-10-30",
+            "sale-items:2026-10-31",
+            "sale-items:2026-11-01",
+            "sale-items:2026-11-02",
+            "sale-items:2026-11-03",
+            "sale-items:2026-11-04",
+            "sale-items:2026-11-05",
+            "sale-items:2026-11-06",
+            "sale-items:2026-11-07",
+            "sale-items:2026-11-08",
+            "sale-items:2026-11-09",
+            "sale-items:2026-11-10",
+            "sale-items:2026-11-11",
+            "sale-items:2026-11-12",
+            "sale-items:2026-11-13",
+            "sale-items:2026-11-14",
+            "sale-items:2026-11-15"
+          ]
+        },
+        "ctb-sale-items-request": {
+          "pages": 96,
+          "null_references": 0
+        },
+        "ctb-sale-recipe-links": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-statements": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-stock-orders": {
+          "pages": 4,
+          "null_references": 4
+        },
+        "ctb-stocks": {
+          "pages": 7,
+          "null_references": 7
+        },
+        "ctb-stocktake-detail": {
+          "pages": 84,
+          "null_references": 0
+        },
+        "ctb-stocktakes": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-suppliers": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage": {
+          "pages": 1,
+          "null_references": 1
+        },
+        "ctb-wastage-detail": {
+          "pages": 60,
+          "null_references": 0
+        }
+      },
+      "canonical_lineage": [
+        {
+          "domain": "canonical_stocktake",
+          "versions": 26,
+          "identities": 26,
+          "current_versions": 0,
+          "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+        },
+        {
+          "domain": "canonical_daily_sales",
+          "versions": 1,
+          "identities": 1,
+          "current_versions": 1,
+          "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+        },
+        {
+          "domain": "canonical_product_sales",
+          "versions": 204,
+          "identities": 204,
+          "current_versions": 204,
+          "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+        },
+        {
+          "domain": "canonical_stock_count",
+          "versions": 778,
+          "identities": 778,
+          "current_versions": 0,
+          "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+        }
+      ]
+    },
+    {
+      "run_id": "03ee2740-99cf-4fe0-9068-ce826c6bb512",
+      "connector": "tanda-api",
+      "raw_count": 44,
+      "raw_metadata_sha256": "9f295c917755b70d82757bf1ec8cce2f2ad565d4d5819ddfc0157d3c22196b00",
+      "classification": "BLOCKED_POPULATION_PROOF",
+      "fetchers": {
+        "tanda-departments": {
+          "pages": 1,
+          "null_references": 0,
+          "references": [
+            "departments?page=1&page_size=100"
+          ]
+        },
+        "tanda-leave": {
+          "pages": 1,
+          "null_references": 0,
+          "references": [
+            "leave?from=2026-11-02&to=2026-12-15&include_inactive=true&page=1&page_size=100"
+          ]
+        },
+        "tanda-locations": {
+          "pages": 1,
+          "null_references": 0,
+          "references": [
+            "locations"
+          ]
+        },
+        "tanda-schedules": {
+          "pages": 10,
+          "null_references": 0,
+          "references": [
+            "schedules?from=2026-11-02&to=2026-11-08&show_costs=true&show_award_interpretation=true&page=1&page_size=100",
+            "schedules?from=2026-11-09&to=2026-11-15&show_costs=true&show_award_interpretation=true&page=1&page_size=100",
+            "schedules?from=2026-11-16&to=2026-11-22&show_costs=true&show_award_interpretation=true&page=1&page_size=100",
+            "schedules?from=2026-11-23&to=2026-11-29&show_costs=true&show_award_interpretation=true&page=1&page_size=100",
+            "schedules?from=2026-11-23&to=2026-11-29&show_costs=true&show_award_interpretation=true&page=2&page_size=100",
+            "schedules?from=2026-11-30&to=2026-12-06&show_costs=true&show_award_interpretation=true&page=1&page_size=100",
+            "schedules?from=2026-11-30&to=2026-12-06&show_costs=true&show_award_interpretation=true&page=2&page_size=100",
+            "schedules?from=2026-12-07&to=2026-12-13&show_costs=true&show_award_interpretation=true&page=1&page_size=100",
+            "schedules?from=2026-12-07&to=2026-12-13&show_costs=true&show_award_interpretation=true&page=2&page_size=100",
+            "schedules?from=2026-12-14&to=2026-12-15&show_costs=true&show_award_interpretation=true&page=1&page_size=100"
+          ]
+        },
+        "tanda-timesheets": {
+          "pages": 30,
+          "null_references": 0,
+          "references": [
+            "timesheets/on/2026-11-02?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-03?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-04?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-05?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-06?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-07?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-08?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-09?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-10?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-11?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-12?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-13?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-14?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-15?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-16?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-17?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-18?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-19?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-20?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-21?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-22?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-23?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-24?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-25?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-26?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-27?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-28?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-29?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-11-30?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100",
+            "timesheets/on/2026-12-01?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&page=1&page_size=100"
+          ]
+        },
+        "tanda-users": {
+          "pages": 1,
+          "null_references": 0,
+          "references": [
+            "users?show_inactive=true&show_wages=true&page=1&page_size=100"
+          ]
+        }
+      },
+      "canonical_lineage": []
+    }
+  ]
+}
