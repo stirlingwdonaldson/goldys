@@ -14,7 +14,6 @@ Canonical column gives all original-raw-linked versions/current versions, summed
 
 | Run | All raws | Revenue raws/null refs | Sale-item references | Canonical versions/current | Class |
 |---|---:|---:|---|---:|---|
-
 | `e7245662-4904-4538-aaaf-ba26f84be65a` | 0 | 0/0 | unknown | 0/0 | B0 |
 | `209bff51-d1df-487c-ae2d-427e561f9925` | 0 | 0/0 | unknown | 0/0 | B0 |
 | `b0eeea9d-80d7-4653-a379-7f642ba42db7` | 0 | 0/0 | unknown | 0/0 | B0 |

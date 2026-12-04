@@ -36,7 +36,8 @@ No raw customer/staff values or original envelopes are included here.
 The parent investigator executed the prepared SELECT under explicit read-only settings;
 this workstream performed no production operation. Snapshot: **4 December 2026 22:43:58.690844
 Melbourne**; both transaction and default read-only settings were observed `on`.
-Result retained privately at `/tmp/goldys-resolution-private/lightspeed-membership.json`.
+The safe aggregate [snapshot](lightspeed-membership-evidence.json) is retained with this report;
+the identity query inputs remain private.
 
 The query used exact observed source keys, joined only to `source_system = LIGHTSPEED` and
 `source_record_ref` in `canonical_sale_item`. It considered all retained canonical versions,

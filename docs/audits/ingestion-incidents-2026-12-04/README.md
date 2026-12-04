@@ -1,5 +1,9 @@
 # Historical ingestion incidents: evidence review, 4 December 2026
 
+Follow-up: [resolution matrix and local implementation](resolution.md). The original
+investigation below remains a record of its earlier snapshots; the follow-up adds
+per-run eligibility and identity membership without claiming historical data repaired.
+
 ## Result and scope
 
 The seven distinct Lightspeed payloads remain unresolved. Local reproduction identifies two

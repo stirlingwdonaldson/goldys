@@ -1,4 +1,3 @@
-"""Exercise the real Gradle provenance task in a disposable checkout (no database)."""
 import pathlib
 import shutil
 import subprocess

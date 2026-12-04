@@ -1,4 +1,3 @@
--- Read-only evidence query; run only under the audit helper transaction/timeouts.
 with candidates as (
  select distinct run.id from ingestion_run run join raw_record raw on raw.ingestion_run_id=run.id
  where raw.payload_sha256='8a7c56bf911c020ee7989a51d7f8f4c534b81bf4a423a05f5607d39eca07650b'

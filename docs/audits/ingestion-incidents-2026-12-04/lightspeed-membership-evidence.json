@@ -1,0 +1,110 @@
+[
+  {
+    "data": [
+      {
+        "read_only": "on",
+        "captured_at": "2026-12-04T22:43:58.690844+11:00",
+        "default_read_only": "on"
+      }
+    ],
+    "section": "snapshot"
+  },
+  {
+    "data": [
+      {
+        "payload": "L1",
+        "one_current": 1278,
+        "last_recorded": "2026-11-02T19:17:48.277632+11:00",
+        "first_recorded": "2026-10-27T06:02:56.636264+11:00",
+        "historical_only": 0,
+        "multiple_current": 0,
+        "canonical_versions": 1278,
+        "affected_identities": 1278,
+        "no_canonical_history": 0,
+        "identities_with_changed_date": 0
+      },
+      {
+        "payload": "L2",
+        "one_current": 1608,
+        "last_recorded": "2026-11-02T19:17:48.277632+11:00",
+        "first_recorded": "2026-11-02T17:29:37.295502+11:00",
+        "historical_only": 0,
+        "multiple_current": 0,
+        "canonical_versions": 1608,
+        "affected_identities": 1608,
+        "no_canonical_history": 0,
+        "identities_with_changed_date": 0
+      },
+      {
+        "payload": "L3",
+        "one_current": 1960,
+        "last_recorded": "2026-11-02T19:21:29.676288+11:00",
+        "first_recorded": "2026-11-02T17:29:37.295502+11:00",
+        "historical_only": 0,
+        "multiple_current": 0,
+        "canonical_versions": 1960,
+        "affected_identities": 1960,
+        "no_canonical_history": 0,
+        "identities_with_changed_date": 0
+      },
+      {
+        "payload": "L4",
+        "one_current": 3316,
+        "last_recorded": "2026-11-02T19:23:29.36797+11:00",
+        "first_recorded": "2026-11-02T18:28:58.340944+11:00",
+        "historical_only": 0,
+        "multiple_current": 0,
+        "canonical_versions": 3316,
+        "affected_identities": 3316,
+        "no_canonical_history": 0,
+        "identities_with_changed_date": 0
+      },
+      {
+        "payload": "L5",
+        "one_current": 4845,
+        "last_recorded": "2026-11-02T19:23:29.36797+11:00",
+        "first_recorded": "2026-11-02T18:28:49.695438+11:00",
+        "historical_only": 0,
+        "multiple_current": 0,
+        "canonical_versions": 4845,
+        "affected_identities": 4845,
+        "no_canonical_history": 0,
+        "identities_with_changed_date": 0
+      },
+      {
+        "payload": "L6",
+        "one_current": 3823,
+        "last_recorded": "2026-11-03T06:05:26.723057+11:00",
+        "first_recorded": "2026-11-02T18:28:49.144912+11:00",
+        "historical_only": 0,
+        "multiple_current": 0,
+        "canonical_versions": 3843,
+        "affected_identities": 3823,
+        "no_canonical_history": 0,
+        "identities_with_changed_date": 0
+      },
+      {
+        "payload": "L7",
+        "one_current": 1042,
+        "last_recorded": "2026-11-02T17:29:44.097278+11:00",
+        "first_recorded": "2026-11-02T17:29:37.295502+11:00",
+        "historical_only": 0,
+        "multiple_current": 0,
+        "canonical_versions": 1042,
+        "affected_identities": 1042,
+        "no_canonical_history": 0,
+        "identities_with_changed_date": 0
+      }
+    ],
+    "section": "membership"
+  },
+  {
+    "data": [
+      {
+        "version": "137",
+        "description": "ctb revenue recovery attempt"
+      }
+    ],
+    "section": "runtime_schema"
+  }
+]

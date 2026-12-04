@@ -20,7 +20,7 @@ build identifies its base commit, not an exact clean source revision. The task r
 build, including when Gradle reuses its configuration cache.
 
 CI packages the JAR in its checkout and copies that artifact through Docker's `prebuilt`
-target. For the same local path run `ops/build/backend-image.sh -t <image-tag>` from any
+target. For the same local path run `bash ops/build/backend-image.sh -t <image-tag>` from any
 directory. No revision build argument or image label is trusted. Ordinary source-only
 `docker build ./backend` remains supported, but honestly records unknown provenance because
 its context excludes Git. Existing Compose builds do not automatically gain a known commit.
