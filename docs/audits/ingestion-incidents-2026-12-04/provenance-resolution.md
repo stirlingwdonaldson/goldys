@@ -44,6 +44,8 @@ no speculative gate change is included. No resolution/replay/application is perf
 
 `ops/build/test_provenance.py` exercises the actual Gradle task in a disposable repository:
 clean checkout, untracked modification, new commit, and removed Git metadata. The repeated
-runs verify revision/dirty refresh with configuration caching enabled. Parent integration
+runs verify revision/dirty refresh with configuration caching enabled; CI runs the same check.
+A local `bootJar --offline` succeeded and archive inspection found both provenance resources.
+`bash -n` and `ops/agents/check.py` passed. Parent integration
 owns the full backend suite. Docker image execution and GitHub CI are not locally verified;
 no push, merge or deployment is authorized by this change.
