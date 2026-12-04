@@ -119,3 +119,32 @@ spotless {
 		target 'src/**/*.java'
 	}
 }
+
+def provenanceCheckout = projectDir.absolutePath
+def provenanceDirectory = layout.buildDirectory.dir('generated/provenance')
+tasks.register('generateGitProperties') {
+	outputs.dir(provenanceDirectory)
+	outputs.upToDateWhen { false }
+	doLast {
+		def git = { List<String> arguments ->
+			try {
+				def process = new ProcessBuilder(['git', '-C', provenanceCheckout] + arguments)
+					.redirectError(ProcessBuilder.Redirect.DISCARD).start()
+				def output = process.inputStream.getText('UTF-8').trim()
+				return process.waitFor() == 0 ? output : null
+			} catch (IOException ignored) {
+				return null
+			}
+		}
+		def revision = git(['rev-parse', '--verify', 'HEAD'])
+		def status = git(['status', '--porcelain', '--untracked-files=normal'])
+		def known = revision != null && revision ==~ /[0-9a-f]{40,64}/ && status != null
+		def output = provenanceDirectory.get().file('git.properties').asFile
+		output.parentFile.mkdirs()
+		output.text = "git.commit.id=${known ? revision : 'unknown'}\ngit.dirty=${known ? !status.isEmpty() : 'unknown'}\n"
+	}
+}
+sourceSets.main.resources.srcDir(provenanceDirectory)
+tasks.named('processResources') { dependsOn 'generateGitProperties' }
+springBoot { buildInfo() }
+tasks.named('bootJar') { archiveFileName = 'app.jar' }
