@@ -397,6 +397,8 @@ export const liveApi: Api = {
       `/api/sale-items?${q.toString()}${sortQuery(options?.sort)}`, { signal: options?.signal }
     );
   },
+  getPaymentImportQualification: (from: string, to: string, options?: { signal?: AbortSignal }) =>
+    fetchApi<import("./types").PaymentImportQualification>(`/api/payments/qualification?from=${from}&to=${to}`, { signal: options?.signal }),
   getPaymentMix: (from: string, to: string, options?: { signal?: AbortSignal }) =>
     fetchApi<import("./types").PaymentMix[]>(`/api/payments/mix?from=${from}&to=${to}`, { signal: options?.signal }),
   getDeletedSaleTotals: (from: string, to: string, options?: { signal?: AbortSignal }) =>

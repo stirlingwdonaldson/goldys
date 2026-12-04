@@ -1,6 +1,8 @@
 package com.goldys.platform.reconciliation;
 
 import com.goldys.platform.canonical.PaymentRecorded;
+import com.goldys.platform.canonical.PaymentRecoveryRecorded;
+import java.time.LocalDate;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -21,6 +23,11 @@ public class PaymentProjectionListener {
   @EventListener
   public void on(PaymentRecorded event) {
     queue.request(DatedProjectionQueue.Kind.PAYMENTS, event.tradingDate());
+  }
+
+  @EventListener
+  public void onRecovery(PaymentRecoveryRecorded event) {
+    projector.recompute(event.tradingDates().toArray(LocalDate[]::new));
   }
 
   public ProjectionQueueSnapshot projectionQueue() {

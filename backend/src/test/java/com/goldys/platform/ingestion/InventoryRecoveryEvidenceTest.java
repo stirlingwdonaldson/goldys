@@ -16,7 +16,7 @@ class InventoryRecoveryEvidenceTest {
         .thenReturn(Optional.empty());
     assertThatThrownBy(
             () ->
-                new RawLedgerQuery(records)
+                new RawLedgerQuery(records, new PaymentRecoveryLimits(8388608, 10000, 30))
                     .ctbInventoryPage(raw, "ctb-stocktake-detail", "stocktake:38"))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("size mismatch");

@@ -10,6 +10,7 @@ vi.mock("@/components/flow/flow-canvas", () => ({
 
 const failingApi = (code: string, message: string): Api =>
   ({
+    getPaymentImportQualification: async () => { throw new ApiError(code, message); },
     getSaleItemMix: async () => {
       throw new ApiError(code, message);
     },
@@ -22,12 +23,21 @@ const failingApi = (code: string, message: string): Api =>
   }) as unknown as Api;
 
 const emptyApi = {
+  getPaymentImportQualification: async () => ({ unresolvedRows: 0, affectedDates: [], hasUndatedRows: false, notices: [] }),
   getSaleItemMix: async () => [],
   getPaymentMix: async () => [],
   getDeletedSaleTotals: async () => [],
 } as unknown as Api;
 
 describe("SettlementFlowView", () => {
+  it("withholds the comparison when payment imports remain incomplete, including empty results", async () => {
+    const api = { ...emptyApi, getPaymentImportQualification: async () => ({ unresolvedRows: 1, affectedDates: [], hasUndatedRows: true, notices: ["Incomplete payment subtotal: unresolved payment import issue."] }) };
+    render(<DemoModeProvider><SettlementFlowView from="2026-11-01" to="2026-11-02" apiOverride={api} /></DemoModeProvider>);
+    expect(await screen.findByRole("button", { name: "Sales and payment comparison: incomplete — view issue" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Sales and payment totals")).not.toBeInTheDocument();
+    expect(screen.queryByText("No sales or payment data")).not.toBeInTheDocument();
+  });
+
   it("shows a could-not-load message when the fetch fails", async () => {
     render(
       <DemoModeProvider>

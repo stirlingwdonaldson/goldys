@@ -25,20 +25,25 @@ public class RelationalQueryService {
   private final QueryCompiler compiler;
   private final QueryExecutor executor;
   private final PermissionService permissions;
+  private final com.goldys.platform.semantic.PaymentImportQualification paymentQualification;
 
   public RelationalQueryService(
       DatasetRegistry registry,
       QueryCompiler compiler,
       QueryExecutor executor,
-      PermissionService permissions) {
+      PermissionService permissions,
+      com.goldys.platform.semantic.PaymentImportQualification paymentQualification) {
     this.registry = registry;
     this.compiler = compiler;
     this.executor = executor;
     this.permissions = permissions;
+    this.paymentQualification = paymentQualification;
   }
 
   public QueryResult run(UserRole role, QueryPlan plan) {
     QueryCompiler.CompiledSql compiled = compiler.compile(role, plan);
+    boolean readsPayments = compiled.datasets().contains("resolved_payment_day");
+    var before = readsPayments ? paymentQualification.allHistory() : null;
     List<List<Object>> rows =
         executor.execute(compiled.sql(), compiled.params(), compiled.datasets());
     boolean truncated = rows.size() >= compiled.limit();
@@ -56,6 +61,16 @@ public class RelationalQueryService {
         rows.size(),
         compiled.datasets());
     List<String> notices = new java.util.ArrayList<>();
+    if (readsPayments) {
+      var after = paymentQualification.allHistory();
+
+      var qualification = before.unresolvedRows() > 0 ? before : after;
+      if (qualification.unresolvedRows() > 0)
+        notices.add(
+            "Incomplete payment evidence: "
+                + qualification.unresolvedRows()
+                + " unresolved payment import issue(s) exist across all import history. This qualification is not narrowed by this query's filters; returned payment amounts, tips and counts include accepted rows only.");
+    }
     if (plan.select().stream().anyMatch(item -> item.aggregate() != null))
       notices.add(
           "Incomplete: aggregates cover known observations only; expected business coverage has not been verified");

@@ -5,10 +5,13 @@ import com.goldys.platform.semantic.LabourMetricsQuery;
 import com.goldys.platform.semantic.ProductMetricsQuery;
 import com.goldys.platform.semantic.ProductRanking;
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -69,19 +72,53 @@ public class RankingService {
 
   private RankedListResult labourRank(MetricId metric, TimeRange range, int limit) {
     Map<String, BigDecimal> totals = new LinkedHashMap<>();
+    Set<String> departments = new HashSet<>();
+    Set<String> conflicts = new HashSet<>();
+    Set<LocalDate> received = new HashSet<>();
+    Set<LocalDate> unresolved = new HashSet<>();
     for (LabourMetric m : labour.dailyLabour(range.from(), range.to())) {
+      departments.add(m.department());
+      received.add(m.date());
+      if (m.hasConflict()) conflicts.add(m.department());
       BigDecimal v = pick(metric, m);
+      if (v == null) unresolved.add(m.date());
       if (v != null) {
         totals.merge(m.department(), v, BigDecimal::add);
       }
     }
     List<MetricRankedItem> items =
         totals.entrySet().stream()
-            .sorted((a, b) -> b.getValue().compareTo(a.getValue()))
+            .sorted(
+                Map.Entry.<String, BigDecimal>comparingByValue()
+                    .reversed()
+                    .thenComparing(Map.Entry.comparingByKey()))
             .limit(limit)
-            .map(e -> new MetricRankedItem(e.getKey(), e.getValue(), null, false))
+            .map(
+                e ->
+                    new MetricRankedItem(
+                        e.getKey(), e.getValue(), null, conflicts.contains(e.getKey())))
             .toList();
-    return new RankedListResult(metric, items, List.of(), provenance(metric, range));
+    List<LocalDate> dates = range.from().datesUntil(range.to().plusDays(1)).toList();
+    MetricCoverage coverage =
+        new MetricCoverage(
+            range.from(),
+            range.to(),
+            dates.stream().filter(d -> received.contains(d) && !unresolved.contains(d)).toList(),
+            dates.stream().filter(unresolved::contains).toList(),
+            dates.stream().filter(d -> !received.contains(d)).toList());
+    List<String> notices = new ArrayList<>(coverage.notices());
+    notices.add("Ranked by known labour observations; full-period ranking unverified.");
+    notices.add("An absent department row does not imply zero labour.");
+    int excluded = departments.size() - totals.size();
+    if (excluded > 0)
+      notices.add(excluded + " department(s) excluded from ranking: metric unavailable.");
+    return new RankedListResult(
+        metric,
+        items,
+        notices,
+        new MetricProvenance(
+                metric, "1", range, TimeGrain.DAY, "labour", null, coverage.missingDates(), "1")
+            .withCoverage(coverage));
   }
 
   private static BigDecimal pick(MetricId metric, LabourMetric m) {
@@ -91,10 +128,5 @@ public class RankingService {
       case LABOUR_SCHEDULED_HOURS -> m.scheduledHours();
       default -> throw new IllegalArgumentException("Not a labour metric: " + metric);
     };
-  }
-
-  private MetricProvenance provenance(MetricId metric, TimeRange range) {
-    return new MetricProvenance(
-        metric, "1", range, TimeGrain.DAY, "derived", Instant.EPOCH, List.of(), "1");
   }
 }

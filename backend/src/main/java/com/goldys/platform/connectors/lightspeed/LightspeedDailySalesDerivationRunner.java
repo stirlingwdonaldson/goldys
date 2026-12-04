@@ -25,16 +25,28 @@ public class LightspeedDailySalesDerivationRunner implements ApplicationRunner {
 
   private final CanonicalPaymentQuery payments;
   private final CanonicalDailySalesIngest dailySales;
+  private final com.goldys.platform.ingestion.PaymentImportIssues issues;
 
   public LightspeedDailySalesDerivationRunner(
-      CanonicalPaymentQuery payments, CanonicalDailySalesIngest dailySales) {
+      CanonicalPaymentQuery payments,
+      CanonicalDailySalesIngest dailySales,
+      com.goldys.platform.ingestion.PaymentImportIssues issues) {
     this.payments = payments;
     this.dailySales = dailySales;
+    this.issues = issues;
   }
 
   @Override
   public void run(ApplicationArguments args) {
-    for (PaymentDailyTotal total : payments.dailyTotals(FROM, TO)) {
+    if (issues.coverage(FROM, TO).unresolvedRows() > 0)
+      throw new IllegalStateException(
+          "Payment import issues must be recovered before deriving daily sales");
+    var totals = payments.dailyTotals(FROM, TO);
+
+    if (issues.coverage(FROM, TO).unresolvedRows() > 0)
+      throw new IllegalStateException(
+          "Payment import issues must be recovered before deriving daily sales");
+    for (PaymentDailyTotal total : totals) {
       dailySales.record(derive(total));
     }
   }

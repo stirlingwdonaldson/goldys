@@ -1,5 +1,6 @@
 package com.goldys.platform.semantic.catalog;
 
+import com.goldys.platform.semantic.PaymentImportQualification;
 import com.goldys.platform.semantic.PaymentMetricsQuery;
 import com.goldys.platform.semantic.PaymentMix;
 import java.math.BigDecimal;
@@ -15,10 +16,15 @@ import org.springframework.stereotype.Component;
 public class PaymentMetricExecutor implements MetricExecutor {
   private final PaymentMetricsQuery payments;
   private final MetricCatalog catalog;
+  private final PaymentImportQualification qualification;
 
-  public PaymentMetricExecutor(PaymentMetricsQuery payments, MetricCatalog catalog) {
+  public PaymentMetricExecutor(
+      PaymentMetricsQuery payments,
+      MetricCatalog catalog,
+      PaymentImportQualification qualification) {
     this.payments = payments;
     this.catalog = catalog;
+    this.qualification = qualification;
   }
 
   @Override
@@ -35,6 +41,7 @@ public class PaymentMetricExecutor implements MetricExecutor {
           default -> throw new IllegalArgumentException("Not a payment metric: " + query.metric());
         };
 
+    var before = qualification.qualification(query.range().from(), query.range().to());
     Map<LocalDate, BigDecimal> byDay = new LinkedHashMap<>();
     for (PaymentMix m : payments.dailyMix(query.range().from(), query.range().to())) {
       byDay.merge(m.tradingDate(), pick.apply(m), BigDecimal::add);
@@ -55,10 +62,11 @@ public class PaymentMetricExecutor implements MetricExecutor {
                 definition.version())
             .withCoverage(bucket.coverage());
 
+    var notices = new java.util.ArrayList<>(bucket.coverage().notices());
+    var after = qualification.qualification(query.range().from(), query.range().to());
+
+    notices.addAll((before.unresolvedRows() > 0 ? before : after).notices());
     return new TimeSeriesResult(
-        query.metric(),
-        List.of(new MetricSeries(null, bucket.points())),
-        bucket.coverage().notices(),
-        provenance);
+        query.metric(), List.of(new MetricSeries(null, bucket.points())), notices, provenance);
   }
 }

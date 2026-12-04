@@ -21,6 +21,54 @@ import org.mockito.ArgumentCaptor;
 
 class LightspeedDailySalesDerivationRunnerTest {
 
+  private static com.goldys.platform.ingestion.PaymentImportIssues clearIssues() {
+    var issues = mock(com.goldys.platform.ingestion.PaymentImportIssues.class);
+    when(issues.coverage(any(), any()))
+        .thenReturn(
+            new com.goldys.platform.ingestion.PaymentImportIssues.Coverage(0, List.of(), false));
+    return issues;
+  }
+
+  @Test
+  void refusesToDeriveSalesFromPaymentsWithUnresolvedImportIssues() {
+    var query = mock(CanonicalPaymentQuery.class);
+    var ingest = mock(CanonicalDailySalesIngest.class);
+    var issues = clearIssues();
+    when(issues.coverage(any(), any()))
+        .thenReturn(
+            new com.goldys.platform.ingestion.PaymentImportIssues.Coverage(1, List.of(), true));
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> new LightspeedDailySalesDerivationRunner(query, ingest, issues).run(null))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("recovered");
+    org.mockito.Mockito.verifyNoInteractions(query, ingest);
+  }
+
+  @Test
+  void refusesPublicationWhenAnImportIssueAppearsDuringThePaymentRead() {
+    var query = mock(CanonicalPaymentQuery.class);
+    var ingest = mock(CanonicalDailySalesIngest.class);
+    var issues = clearIssues();
+    var held = new java.util.concurrent.atomic.AtomicBoolean(false);
+    when(issues.coverage(any(), any()))
+        .thenAnswer(
+            invocation ->
+                new com.goldys.platform.ingestion.PaymentImportIssues.Coverage(
+                    held.get() ? 1 : 0, List.of(), held.get()));
+    when(query.dailyTotals(any(), any()))
+        .thenAnswer(
+            invocation -> {
+              held.set(true);
+              return List.of(
+                  new PaymentDailyTotal(LocalDate.of(2026, 1, 5), new BigDecimal("110"), RAW));
+            });
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> new LightspeedDailySalesDerivationRunner(query, ingest, issues).run(null))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("recovered");
+    org.mockito.Mockito.verifyNoInteractions(ingest);
+  }
+
   private static final UUID RAW = UUID.randomUUID();
 
   @Test
@@ -50,7 +98,7 @@ class LightspeedDailySalesDerivationRunnerTest {
         new PaymentDailyTotal(LocalDate.parse("2026-01-06"), new BigDecimal("55.00"), RAW);
     when(query.dailyTotals(from, to)).thenReturn(List.of(a, b));
 
-    new LightspeedDailySalesDerivationRunner(query, ingest).run(null);
+    new LightspeedDailySalesDerivationRunner(query, ingest, clearIssues()).run(null);
 
     ArgumentCaptor<DailySalesInput> captor = ArgumentCaptor.forClass(DailySalesInput.class);
     verify(ingest, times(2)).record(captor.capture());
@@ -65,7 +113,7 @@ class LightspeedDailySalesDerivationRunnerTest {
     CanonicalDailySalesIngest ingest = mock(CanonicalDailySalesIngest.class);
     when(query.dailyTotals(any(), any())).thenReturn(List.of());
 
-    new LightspeedDailySalesDerivationRunner(query, ingest).run(null);
+    new LightspeedDailySalesDerivationRunner(query, ingest, clearIssues()).run(null);
 
     verify(ingest, never()).record(any());
   }

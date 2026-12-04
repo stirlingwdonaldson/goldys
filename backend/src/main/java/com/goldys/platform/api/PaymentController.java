@@ -26,6 +26,14 @@ public class PaymentController {
     this.currentUser = currentUser;
   }
 
+  @GetMapping("/qualification")
+  com.goldys.platform.semantic.PaymentImportQualification.Qualification qualification(
+      @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return reporting.qualification(currentUser.roleOf(user), from, to);
+  }
+
   @GetMapping("/mix")
   List<PaymentMix> mix(
       @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,

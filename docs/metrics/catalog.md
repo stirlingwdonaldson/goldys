@@ -78,6 +78,9 @@ post-reconciliation value: `sales.gross` / `sales.net` *are* the reconciled figu
 - `product.sales_amount`, `product.sales_quantity` — `resolved_product_sales`, dimension
   `product`, day/week/month.
 - `payments.amount`, `payments.tip` — `resolved_payment_day`, no dimensions, day/week/month.
+  Accepted payment rows remain known subtotals when durable import issues are unresolved.
+  Metric notices identify affected dates; undated issues qualify every requested period.
+  A later unrelated successful import does not clear these qualifications.
 - `deleted_sales.amount` — `resolved_deleted_sale_day`, no dimensions, day/week/month.
 - `sale_items.amount`, `sale_items.quantity` — `resolved_sale_item_day`, no dimensions,
   day/week/month.
@@ -218,3 +221,5 @@ Stat and summary-table widgets require a metric with approved `TOTAL` aggregatio
 Closing-stock snapshots have none: new summaries are rejected and existing saved
 summaries render explicitly unavailable. Daily stock charts remain supported. A
 last-snapshot or other period valuation policy requires a separate business decision.
+
+Department labour rankings aggregate known observations only. Conflict flags, observed/unresolved/absent dates and excluded departments remain visible; absent departments do not imply zero and a partial-period order is not a verified full-period ranking.

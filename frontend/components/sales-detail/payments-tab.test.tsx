@@ -58,6 +58,7 @@ const MIX = [
 
 function fakeApi(): Api {
   return {
+    getPaymentImportQualification: async () => ({ unresolvedRows: 0, affectedDates: [], hasUndatedRows: false, notices: [] }),
     getPaymentMix: async () => MIX,
     listPayments: async (filter: { paymentType?: string }) => {
       const items = ROWS.filter(
@@ -72,10 +73,34 @@ function deniedApi(): Api {
   const fail = async () => {
     throw new ApiError("NOT_PERMITTED", "Not permitted");
   };
-  return { getPaymentMix: fail, listPayments: fail } as unknown as Api;
+  return { getPaymentImportQualification: fail, getPaymentMix: fail, listPayments: fail } as unknown as Api;
 }
 
 describe("PaymentsTab", () => {
+  it("does not show payment rows when only the qualification request is denied", async () => {
+    const api = { ...fakeApi(), getPaymentImportQualification: async () => { throw new ApiError("NOT_PERMITTED", "Not permitted"); } } as Api;
+    render(<DemoModeProvider><PaymentsTab from="2026-10-01" to="2026-10-05" apiOverride={api} /></DemoModeProvider>);
+    expect(await screen.findByText(/have access to payments/i)).toBeInTheDocument();
+    expect(screen.queryByText("SALE-1001")).not.toBeInTheDocument();
+  });
+
+  it("shows unresolved imports even when no accepted rows exist", async () => {
+    const api = { ...fakeApi(), getPaymentMix: async () => [],
+      listPayments: async () => ({ items: [], total: 0, page: 0, size: 50 }),
+      getPaymentImportQualification: async () => ({ unresolvedRows: 1, affectedDates: [], hasUndatedRows: true,
+        notices: ["Incomplete payment subtotal: a rejected observation has no reliable date."] }) } as Api;
+    render(<DemoModeProvider><PaymentsTab from="2026-10-01" to="2026-10-05" apiOverride={api} /></DemoModeProvider>);
+    expect(await screen.findByRole("button", { name: "Payments: incomplete — view issue" })).toBeInTheDocument();
+    expect(await screen.findByText(/No accepted payment tenders/)).toBeInTheDocument();
+  });
+
+  it("shows qualification failure rather than implying complete payment imports", async () => {
+    const api = { ...fakeApi(), getPaymentImportQualification: async () => { throw new ApiError("NETWORK_ERROR", "Unavailable"); } } as Api;
+    render(<DemoModeProvider><PaymentsTab from="2026-10-01" to="2026-10-05" apiOverride={api} /></DemoModeProvider>);
+    expect(await screen.findByText(/Payment import completeness unavailable/)).toBeInTheDocument();
+    expect(screen.queryByText("Payment mix")).not.toBeInTheDocument();
+  });
+
   it("renders the resolved mix chart and the payment rows with formatted currency", async () => {
     render(
       <DemoModeProvider>
@@ -141,7 +166,7 @@ describe("PaymentsTab", () => {
         return { items, total: items.length, page, size: 50 };
       },
     );
-    const api = { getPaymentMix: async () => MIX, listPayments } as unknown as Api;
+    const api = { ...fakeApi(), getPaymentMix: async () => MIX, listPayments } as unknown as Api;
 
     const { rerender } = render(
       <DemoModeProvider>

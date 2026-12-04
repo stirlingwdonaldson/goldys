@@ -10,20 +10,19 @@ import com.goldys.platform.ingestion.FetchMethod;
 import com.goldys.platform.ingestion.IngestionService;
 import com.goldys.platform.ingestion.IngestionStageKind;
 import com.goldys.platform.ingestion.IngestionStageOutcome;
+import com.goldys.platform.ingestion.PaymentImportIssues;
 import com.goldys.platform.ingestion.RawLedgerQuery;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 @Service
 public class LightspeedPaymentIngestService {
+
   private static final ObjectMapper MAPPER =
       new ObjectMapper(
           JsonFactory.builder()
@@ -34,14 +33,17 @@ public class LightspeedPaymentIngestService {
   private final IngestionService ingestion;
   private final CanonicalPaymentIngest canonical;
   private final LightspeedPaymentCsvParser parser;
+  private final PaymentImportIssues issues;
 
   public LightspeedPaymentIngestService(
       IngestionService ingestion,
       CanonicalPaymentIngest canonical,
-      LightspeedPaymentCsvParser parser) {
+      LightspeedPaymentCsvParser parser,
+      PaymentImportIssues issues) {
     this.ingestion = ingestion;
     this.canonical = canonical;
     this.parser = parser;
+    this.issues = issues;
   }
 
   public void ingest(byte[] body) {
@@ -55,10 +57,31 @@ public class LightspeedPaymentIngestService {
             StandardCharsets.UTF_8.name(),
             "lightspeed-payments");
 
-    List<LightspeedPayment> payments;
+    process(body, rawId);
+  }
+
+  private void process(byte[] body, UUID rawId) {
+    LightspeedPaymentCsvParser.Report report;
     try {
-      payments = parsePayments(body);
+      report = parseReport(body);
+      issues.recordRejections(
+          rawId,
+          report.rejectedRows().stream()
+              .map(
+                  row ->
+                      new PaymentImportIssues.RowRejection(
+                          row.rowNumber(), row.reasonCode(), row.observedDate()))
+              .toList());
+      if (!report.rejectedRows().isEmpty())
+        ingestion.recordQualification(
+            rawId,
+            "PAYMENT_ROWS_QUARANTINED",
+            report.rejectedRows().size()
+                + " payment rows quarantined; retained raw record: "
+                + rawId);
     } catch (RuntimeException e) {
+      issues.recordRejections(
+          rawId, List.of(new PaymentImportIssues.RowRejection(0, "PAYMENT_REPORT_WITHHELD", null)));
       ingestion.recordProcessingStage(
           rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED, e);
       throw e;
@@ -66,11 +89,15 @@ public class LightspeedPaymentIngestService {
     ingestion.recordProcessingStage(
         rawId,
         IngestionStageKind.PARSED,
-        payments.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
+        report.payments().isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
 
     try {
-      recordPayments(payments, rawId);
+      List<PaymentInput> inputs = inputs(report.payments(), rawId);
+      inputs.forEach(canonical::record);
     } catch (RuntimeException e) {
+      issues.recordRejections(
+          rawId,
+          List.of(new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_FAILED", null)));
       ingestion.recordProcessingStage(
           rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED, e);
       throw e;
@@ -78,7 +105,7 @@ public class LightspeedPaymentIngestService {
     ingestion.recordProcessingStage(
         rawId,
         IngestionStageKind.CANONICALIZED,
-        payments.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
+        report.payments().isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
   }
 
   public void backfill(RawLedgerQuery.RawPayload payload) {
@@ -88,57 +115,38 @@ public class LightspeedPaymentIngestService {
             + payload.id());
   }
 
-  private List<LightspeedPayment> parsePayments(byte[] body) {
-    List<LightspeedPayment> payments =
-        parser.parse(extractCsv(body).getBytes(StandardCharsets.UTF_8));
-    var keys = new HashSet<PaymentKey>();
-    for (LightspeedPayment payment : payments) {
-      requiredAmount(payment.amount());
-      var key =
-          new PaymentKey(
-              payment.saleNumber(),
-              Objects.toString(payment.paymentTypeCode(), ""),
-              Objects.toString(payment.registerCode(), ""),
-              payment.createdDate());
-      if (!keys.add(key)) {
-        throw new ConnectorFetchException(
-            "UNSAFE_PAYMENT_GRAIN",
-            "Payment report repeats a sale/type/register/date key; review report grouping before importing");
-      }
-    }
-    return payments;
+  LightspeedPaymentCsvParser.Report parseReport(byte[] body) {
+    return parser.parseReport(extractCsv(body).getBytes(StandardCharsets.UTF_8));
   }
 
-  private record PaymentKey(
-      String saleNumber, String paymentTypeCode, String registerCode, LocalDate date) {}
-
-  private void recordPayments(List<LightspeedPayment> payments, UUID rawId) {
-    for (LightspeedPayment p : payments) {
-      canonical.record(
-          new PaymentInput(
-              "LIGHTSPEED",
-              p.createdDate(),
-              p.saleNumber(),
-              p.paymentTypeCode(),
-              p.paymentTypeName(),
-              p.paymentSourceType(),
-              p.lspayPaymentMode(),
-              p.clearingAccount(),
-              requiredAmount(p.amount()),
-              nz(p.tip()),
-              nz(p.tendered()),
-              nz(p.surcharge()),
-              nz(p.paymentCount()),
-              nz(p.tipCount()),
-              p.reconciled(),
-              p.registerCode(),
-              p.registerName(),
-              p.staffName(),
-              p.staffCode(),
-              p.siteId(),
-              p.customerName(),
-              rawId));
-    }
+  static List<PaymentInput> inputs(List<LightspeedPayment> payments, UUID rawId) {
+    return payments.stream()
+        .map(
+            p ->
+                new PaymentInput(
+                    "LIGHTSPEED",
+                    p.createdDate(),
+                    p.saleNumber(),
+                    p.paymentTypeCode(),
+                    p.paymentTypeName(),
+                    p.paymentSourceType(),
+                    p.lspayPaymentMode(),
+                    p.clearingAccount(),
+                    requiredAmount(p.amount()),
+                    nz(p.tip()),
+                    nz(p.tendered()),
+                    nz(p.surcharge()),
+                    nz(p.paymentCount()),
+                    nz(p.tipCount()),
+                    p.reconciled(),
+                    p.registerCode(),
+                    p.registerName(),
+                    p.staffName(),
+                    p.staffCode(),
+                    p.siteId(),
+                    p.customerName(),
+                    rawId))
+        .toList();
   }
 
   private static String extractCsv(byte[] body) {
