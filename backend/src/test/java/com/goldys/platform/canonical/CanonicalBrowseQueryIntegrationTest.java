@@ -24,6 +24,7 @@ class CanonicalBrowseQueryIntegrationTest {
   @Autowired CanonicalBrowseQuery browse;
   @Autowired CanonicalDailySalesService dailySalesService;
   @Autowired CanonicalInvoiceIngest invoiceIngest;
+  @Autowired CanonicalLabourEntryService labour;
 
   @BeforeEach
   void clean() {
@@ -92,6 +93,47 @@ class CanonicalBrowseQueryIntegrationTest {
     assertThat(row.columns()).containsEntry("total_amount", "250.5000");
     assertThat(row.columns()).containsEntry("pdf_filename", "acme-1.pdf");
     assertThat(row.columns()).doesNotContainKey("due_date");
+  }
+
+  @Test
+  void rosterAndWorkedRowsPreserveAbsentHoursInBothBrowsePathsAndJson() throws Exception {
+    for (LabourMeasure measure : new LabourMeasure[] {LabourMeasure.ROSTER, LabourMeasure.WORKED}) {
+      labour.record(
+          new LabourInput(
+              "DEPUTY",
+              "nullable-" + measure,
+              "staff",
+              "FOH",
+              LocalDate.of(2026, 12, 4),
+              measure == LabourMeasure.ROSTER ? bd("8") : null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              rawRecord("DEPUTY"),
+              measure));
+    }
+    for (var page :
+        java.util.List.of(
+            browse.listRows("labour_entry", 0, 10),
+            browse.listRows(
+                "labour_entry",
+                0,
+                10,
+                new com.goldys.platform.semantic.RecordSort("actual_hours", "asc")))) {
+      assertThat(page.items())
+          .hasSize(2)
+          .allSatisfy(
+              row -> {
+                assertThat(row.columns()).doesNotContainKeys("actual_hours", "actual_cost");
+                if (row.columns().get("source_record_ref").endsWith("ROSTER"))
+                  assertThat(row.columns()).containsEntry("scheduled_hours", "8.0000");
+                else assertThat(row.columns()).doesNotContainKey("scheduled_hours");
+              });
+      var json = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(page);
+      assertThat(json).doesNotContain("actual_hours", "actual_cost");
+    }
   }
 
   @Test

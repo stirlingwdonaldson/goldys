@@ -575,8 +575,8 @@ public class CanonicalBrowseQuery {
     }
     c.put("department", e.department());
     c.put("labour_date", e.labourDate().toString());
-    c.put("scheduled_hours", e.scheduledHours().toPlainString());
-    c.put("actual_hours", e.actualHours().toPlainString());
+    if (e.scheduledHours() != null) c.put("scheduled_hours", e.scheduledHours().toPlainString());
+    if (e.actualHours() != null) c.put("actual_hours", e.actualHours().toPlainString());
     if (e.scheduledCost() != null) {
       c.put("scheduled_cost", e.scheduledCost().toPlainString());
     }
