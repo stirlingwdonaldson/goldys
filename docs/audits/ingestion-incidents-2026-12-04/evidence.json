@@ -1,0 +1,2057 @@
+{
+  "snapshot": [
+    {
+      "isolation": "repeatable read",
+      "read_only": "on",
+      "captured_at": "2026-12-04T16:35:04.711498+11:00",
+      "default_read_only": "on"
+    }
+  ],
+  "followup_snapshot": [
+    {
+      "read_only": "on",
+      "captured_at": "2026-12-04T16:38:18.84139+11:00",
+      "default_read_only": "on"
+    }
+  ],
+  "lightspeed_raw": [
+    {
+      "raw_id": "85bd17b3-d6fd-4490-b810-b5149ed8e24d",
+      "run_id": "96a7798f-d6ee-44b8-9fcc-ce8696a4beb0",
+      "fetched_at": "2026-10-28T06:03:38.000262+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "c305450c1974ef205b14ec24e186a34c8eb5e70d207c17c1c859d36bd3d2f132",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 907790
+    },
+    {
+      "raw_id": "21eb1197-8cd8-4501-80ab-868f5ff12f92",
+      "run_id": "d9927220-eb9d-498e-a63d-be4ee17de523",
+      "fetched_at": "2026-10-28T06:03:40.053306+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "c305450c1974ef205b14ec24e186a34c8eb5e70d207c17c1c859d36bd3d2f132",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 907790
+    },
+    {
+      "raw_id": "b26532af-408d-49c1-b47f-6015c5597e09",
+      "run_id": "92015706-e41a-4731-bad1-1b51752cf499",
+      "fetched_at": "2026-10-29T06:04:43.581407+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "ee4ff3e55e5e4b9e8367f47a2ccbc7d362a837d2d6bd3e9d06be4bbf229f8ea1",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 1128497
+    },
+    {
+      "raw_id": "6da96df9-efa4-4dba-b9a3-95a3ebecfd63",
+      "run_id": "c2c80e04-4dc6-402a-a69c-692cfe5bfdeb",
+      "fetched_at": "2026-10-29T06:04:45.855191+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "ee4ff3e55e5e4b9e8367f47a2ccbc7d362a837d2d6bd3e9d06be4bbf229f8ea1",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 1128497
+    },
+    {
+      "raw_id": "56764db7-02d8-486e-95fa-9f8a9f6190dc",
+      "run_id": "47d90b50-c691-47e0-abfe-3d658b289190",
+      "fetched_at": "2026-10-30T06:03:40.152739+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "b5206f624895604e71b57956d3b56f5e0c4663ebee9fcc05eb6c4c66aeb63636",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 1361110
+    },
+    {
+      "raw_id": "f6683207-59c6-4ad1-867a-f8be0af96564",
+      "run_id": "9db07c16-18df-41b6-8bb2-826e594d7a6e",
+      "fetched_at": "2026-10-30T06:03:42.443763+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "b5206f624895604e71b57956d3b56f5e0c4663ebee9fcc05eb6c4c66aeb63636",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 1361110
+    },
+    {
+      "raw_id": "81935fc1-8197-4968-b70f-16239467f510",
+      "run_id": "edf6a864-9cdc-4ccb-ae41-53bbe9bfbbb2",
+      "fetched_at": "2026-10-31T06:03:42.557989+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "1fba768f536c2d503a89de2cf0a238df04911edb841c683434666bc2b7754687",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 2289588
+    },
+    {
+      "raw_id": "7da8ca80-428e-4dd0-ba52-04dc6172b7e7",
+      "run_id": "5f9dd97c-a19e-430a-aa45-609e4e333f16",
+      "fetched_at": "2026-10-31T06:03:44.910114+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "1fba768f536c2d503a89de2cf0a238df04911edb841c683434666bc2b7754687",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 2289588
+    },
+    {
+      "raw_id": "01717cc6-53e8-4dfb-8468-d3070da8b72f",
+      "run_id": "b4f353b8-ad75-4a82-8c11-1ea4f973cb09",
+      "fetched_at": "2026-11-01T06:07:54.695085+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "7c963f264473a38eb6e0bf82b1a96b11e6c4d7b41046b82ad7b1b694dbe96ed9",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 3333149
+    },
+    {
+      "raw_id": "8cf65ff6-cc01-4d48-8200-5c3e18730751",
+      "run_id": "df4bc916-e1dc-4f92-a7d6-7097f954d054",
+      "fetched_at": "2026-11-01T06:07:57.280669+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "7c963f264473a38eb6e0bf82b1a96b11e6c4d7b41046b82ad7b1b694dbe96ed9",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 3333149
+    },
+    {
+      "raw_id": "d3122933-dd23-42c6-9b2d-f8b592f51509",
+      "run_id": "a6fd45d4-05e3-4c68-a5f4-b9ed31fe4a77",
+      "fetched_at": "2026-11-02T06:07:06.048789+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "780810ba1b8ac899c8457843c9a00964470ce5c5a8653cd265b3c894e50efa31",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 2641854
+    },
+    {
+      "raw_id": "9f07d341-9eb4-484a-82fc-ca87a63624c8",
+      "run_id": "ff40ca45-c298-427a-90da-9e6fbf29da87",
+      "fetched_at": "2026-11-02T06:07:07.8907+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "780810ba1b8ac899c8457843c9a00964470ce5c5a8653cd265b3c894e50efa31",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 2641854
+    },
+    {
+      "raw_id": "f3c49f69-8b22-4074-8e41-28c65c2859b8",
+      "run_id": "5e73e0ea-8d46-45ec-8ec0-7e7e691248c0",
+      "fetched_at": "2026-11-02T17:35:54.174948+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "c4804e549376c28abedb28dc6c3cd4df05210f955a034209fccd96ba09c1e57e",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 693296
+    },
+    {
+      "raw_id": "6f1724d7-d58e-40be-83e7-4c13d18c2dc0",
+      "run_id": "30941a4e-ce46-4f3f-a013-7b42db763816",
+      "fetched_at": "2026-11-02T17:35:56.362652+11:00",
+      "content_type": "application/json",
+      "payload_sha256": "c4804e549376c28abedb28dc6c3cd4df05210f955a034209fccd96ba09c1e57e",
+      "fetcher_identity": "lightspeed-sale-items",
+      "source_record_ref": null,
+      "canonical_versions": 0,
+      "character_encoding": "UTF-8",
+      "payload_byte_length": 693296
+    }
+  ],
+  "lightspeed_stages": [
+    {
+      "id": "c3ab0ba0-ffe1-4506-aa02-2e5952071a11",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-10-28T06:03:38.055499+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "96a7798f-d6ee-44b8-9fcc-ce8696a4beb0"
+    },
+    {
+      "id": "cbd513ec-f09d-4de7-9ffd-3b540129af1c",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-10-28T06:03:40.106049+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "d9927220-eb9d-498e-a63d-be4ee17de523"
+    },
+    {
+      "id": "71252dfc-e394-4a55-8c0b-95a0bd38a554",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-10-29T06:04:43.686105+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "92015706-e41a-4731-bad1-1b51752cf499"
+    },
+    {
+      "id": "1ef7a788-932e-4a31-97c9-759bed700088",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-10-29T06:04:45.917294+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "c2c80e04-4dc6-402a-a69c-692cfe5bfdeb"
+    },
+    {
+      "id": "3303e476-1cc5-4447-b537-f5c5842ca80e",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-10-30T06:03:40.243703+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "47d90b50-c691-47e0-abfe-3d658b289190"
+    },
+    {
+      "id": "90f5fc19-3081-4152-a9d9-e29da51dc9cb",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-10-30T06:03:42.506751+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "9db07c16-18df-41b6-8bb2-826e594d7a6e"
+    },
+    {
+      "id": "94622f66-5638-411d-ae01-e1d57cf4261d",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-10-31T06:03:42.672085+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "edf6a864-9cdc-4ccb-ae41-53bbe9bfbbb2"
+    },
+    {
+      "id": "a7565c37-7018-410d-ae54-0b0eb3d8d198",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-10-31T06:03:45.006903+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "5f9dd97c-a19e-430a-aa45-609e4e333f16"
+    },
+    {
+      "id": "c6d7e2f1-9775-4f83-87b1-c4c448ee9307",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-11-01T06:07:54.84233+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "b4f353b8-ad75-4a82-8c11-1ea4f973cb09"
+    },
+    {
+      "id": "301bd15e-f16e-43d2-b72c-2c148ad75c83",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-11-01T06:07:57.400383+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "df4bc916-e1dc-4f92-a7d6-7097f954d054"
+    },
+    {
+      "id": "27770aed-a47b-4d7d-b985-1a5573fd0871",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-11-02T06:07:06.175921+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "a6fd45d4-05e3-4c68-a5f4-b9ed31fe4a77"
+    },
+    {
+      "id": "4d8e035b-92d0-4271-83f2-265d0a29ba18",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-11-02T06:07:07.982058+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "ff40ca45-c298-427a-90da-9e6fbf29da87"
+    },
+    {
+      "id": "ddf13742-e3ab-4da9-9421-f07e0006f5b9",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-11-02T17:35:54.297802+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "5e73e0ea-8d46-45ec-8ec0-7e7e691248c0"
+    },
+    {
+      "id": "1d9d4106-2fff-4d63-b1f3-009e9ca4ba45",
+      "stage": "PARSED",
+      "dataset": "lightspeed-sale-items",
+      "outcome": "FAILED",
+      "occurred_at": "2026-11-02T17:35:56.440914+11:00",
+      "source_system": "LIGHTSPEED",
+      "ingestion_run_id": "30941a4e-ce46-4f3f-a013-7b42db763816"
+    }
+  ],
+  "lightspeed_schemas": [
+    {
+      "raw_id": "6f1724d7-d58e-40be-83e7-4c13d18c2dc0",
+      "rows": 1042,
+      "distinct_keys": 1042,
+      "repeated_keys": 0,
+      "dates": [
+        "2026-10-28"
+      ],
+      "required_columns_present": false,
+      "first_header": "",
+      "unsafe_columns": [],
+      "schema_sha256": "58161e87f6a2bffe9c8420548382474783a13079d75ef937aaf5706ed543dce1"
+    },
+    {
+      "raw_id": "9f07d341-9eb4-484a-82fc-ca87a63624c8",
+      "rows": 3824,
+      "distinct_keys": 3823,
+      "repeated_keys": 1,
+      "dates": [
+        "2026-10-31",
+        "2026-11-01"
+      ],
+      "required_columns_present": true,
+      "first_header": "Sales Data Receipt Line ID",
+      "unsafe_columns": [
+        "Saleline Payments Sale Number",
+        "Payment Data Clearing Account",
+        "Payment Data Created Date",
+        "Payment Data Payment Source Type",
+        "Payment Data LS Pay Payment Mode",
+        "Payment Data Payment Type Code",
+        "Payment Data Payment Type Name",
+        "Payment Data Reconciled",
+        "Payment Data Created Hour",
+        "Payment Data Number of Tips",
+        "Payment Data Total Payments With Tip"
+      ],
+      "schema_sha256": "2752238594685c9f45b87e2dd191bc32e217553607e0926fb707031f27f44d05"
+    },
+    {
+      "raw_id": "8cf65ff6-cc01-4d48-8200-5c3e18730751",
+      "rows": 4847,
+      "distinct_keys": 4845,
+      "repeated_keys": 2,
+      "dates": [
+        "2026-10-30",
+        "2026-10-31",
+        "2026-11-01"
+      ],
+      "required_columns_present": true,
+      "first_header": "Sales Data Receipt Line ID",
+      "unsafe_columns": [
+        "Saleline Payments Sale Number",
+        "Payment Data Clearing Account",
+        "Payment Data Created Date",
+        "Payment Data Payment Source Type",
+        "Payment Data LS Pay Payment Mode",
+        "Payment Data Payment Type Code",
+        "Payment Data Payment Type Name",
+        "Payment Data Reconciled",
+        "Payment Data Created Hour",
+        "Payment Data Number of Tips",
+        "Payment Data Total Payments With Tip"
+      ],
+      "schema_sha256": "2752238594685c9f45b87e2dd191bc32e217553607e0926fb707031f27f44d05"
+    },
+    {
+      "raw_id": "7da8ca80-428e-4dd0-ba52-04dc6172b7e7",
+      "rows": 3318,
+      "distinct_keys": 3316,
+      "repeated_keys": 2,
+      "dates": [
+        "2026-10-29",
+        "2026-10-30",
+        "2026-10-31"
+      ],
+      "required_columns_present": true,
+      "first_header": "Sales Data Receipt Line ID",
+      "unsafe_columns": [
+        "Saleline Payments Sale Number",
+        "Payment Data Clearing Account",
+        "Payment Data Created Date",
+        "Payment Data Payment Source Type",
+        "Payment Data LS Pay Payment Mode",
+        "Payment Data Payment Type Code",
+        "Payment Data Payment Type Name",
+        "Payment Data Reconciled",
+        "Payment Data Created Hour",
+        "Payment Data Number of Tips",
+        "Payment Data Total Payments With Tip"
+      ],
+      "schema_sha256": "2752238594685c9f45b87e2dd191bc32e217553607e0926fb707031f27f44d05"
+    },
+    {
+      "raw_id": "f6683207-59c6-4ad1-867a-f8be0af96564",
+      "rows": 1961,
+      "distinct_keys": 1960,
+      "repeated_keys": 1,
+      "dates": [
+        "2026-10-28",
+        "2026-10-29"
+      ],
+      "required_columns_present": true,
+      "first_header": "Sales Data Receipt Line ID",
+      "unsafe_columns": [
+        "Saleline Payments Sale Number",
+        "Payment Data Clearing Account",
+        "Payment Data Created Date",
+        "Payment Data Payment Source Type",
+        "Payment Data LS Pay Payment Mode",
+        "Payment Data Payment Type Code",
+        "Payment Data Payment Type Name",
+        "Payment Data Reconciled",
+        "Payment Data Created Hour",
+        "Payment Data Number of Tips",
+        "Payment Data Total Payments With Tip"
+      ],
+      "schema_sha256": "2752238594685c9f45b87e2dd191bc32e217553607e0926fb707031f27f44d05"
+    },
+    {
+      "raw_id": "6da96df9-efa4-4dba-b9a3-95a3ebecfd63",
+      "rows": 1609,
+      "distinct_keys": 1608,
+      "repeated_keys": 1,
+      "dates": [
+        "2026-10-27",
+        "2026-10-28"
+      ],
+      "required_columns_present": true,
+      "first_header": "Sales Data Receipt Line ID",
+      "unsafe_columns": [
+        "Saleline Payments Sale Number",
+        "Payment Data Clearing Account",
+        "Payment Data Created Date",
+        "Payment Data Payment Source Type",
+        "Payment Data LS Pay Payment Mode",
+        "Payment Data Payment Type Code",
+        "Payment Data Payment Type Name",
+        "Payment Data Reconciled",
+        "Payment Data Created Hour",
+        "Payment Data Number of Tips",
+        "Payment Data Total Payments With Tip"
+      ],
+      "schema_sha256": "2752238594685c9f45b87e2dd191bc32e217553607e0926fb707031f27f44d05"
+    },
+    {
+      "raw_id": "21eb1197-8cd8-4501-80ab-868f5ff12f92",
+      "rows": 1278,
+      "distinct_keys": 1278,
+      "repeated_keys": 0,
+      "dates": [
+        "2026-10-26",
+        "2026-10-27"
+      ],
+      "required_columns_present": true,
+      "first_header": "Sales Data Receipt Line ID",
+      "unsafe_columns": [
+        "Saleline Payments Sale Number",
+        "Payment Data Clearing Account",
+        "Payment Data Created Date",
+        "Payment Data Payment Source Type",
+        "Payment Data LS Pay Payment Mode",
+        "Payment Data Payment Type Code",
+        "Payment Data Payment Type Name",
+        "Payment Data Reconciled",
+        "Payment Data Created Hour",
+        "Payment Data Number of Tips",
+        "Payment Data Total Payments With Tip"
+      ],
+      "schema_sha256": "2752238594685c9f45b87e2dd191bc32e217553607e0926fb707031f27f44d05"
+    }
+  ],
+  "ctb_payloads": [
+    {
+      "attempts": 806,
+      "last_seen": "2026-11-13T14:15:00.35931+11:00",
+      "first_seen": "2026-11-05T05:00:00.380585+11:00",
+      "example_raw_id": "007f48a6-7b3a-474b-bcc2-67393fe069dd",
+      "payload_sha256": "8a7c56bf911c020ee7989a51d7f8f4c534b81bf4a423a05f5607d39eca07650b",
+      "fetcher_identity": "ctb-invoices",
+      "source_record_ref": null,
+      "payload_byte_length": 52154
+    },
+    {
+      "attempts": 450,
+      "last_seen": "2026-11-25T21:15:00.315168+11:00",
+      "first_seen": "2026-11-21T05:00:00.320806+11:00",
+      "example_raw_id": "017cea39-57cb-44a0-b0a9-d7243edec631",
+      "payload_sha256": "2a6e7cbdec051401ce97b5e087374c4b1198f877a962ae0ed5b61c7f9fb94194",
+      "fetcher_identity": "ctb-invoices",
+      "source_record_ref": null,
+      "payload_byte_length": 3250
+    },
+    {
+      "attempts": 36,
+      "last_seen": "2026-12-04T13:30:00.415807+11:00",
+      "first_seen": "2026-11-25T21:24:01.512317+11:00",
+      "example_raw_id": "02fe1b59-8478-41aa-92d0-696bfc7ec435",
+      "payload_sha256": "2a6e7cbdec051401ce97b5e087374c4b1198f877a962ae0ed5b61c7f9fb94194",
+      "fetcher_identity": "ctb-invoices",
+      "source_record_ref": "sftp:/upload/c3ca5168-f6c9-49ca-9835-281694be725e.csv",
+      "payload_byte_length": 3250
+    }
+  ],
+  "invoice_controls": [
+    {
+      "id": "886688ee-a2b7-4133-8b61-e0f1433eeae7",
+      "line_ex_tax": 587.99,
+      "recorded_at": "2026-11-25T21:24:01.715232+11:00",
+      "invoice_date": "2026-11-22",
+      "total_amount": 646.78,
+      "amount_ex_tax": 587.99,
+      "current_lines": 3,
+      "raw_record_id": "29fa734c-80dd-4493-9151-2c472d0fd91e",
+      "superseded_at": null,
+      "supplier_name": "Paramount Liquor",
+      "invoice_number": "5772205",
+      "logical_entity_id": "35b05979-bd59-38e6-8400-e3e66c807332",
+      "supplier_source_ref": "name:paramount liquor"
+    },
+    {
+      "id": "d9201898-d4db-4f16-8376-c38278d123ee",
+      "line_ex_tax": 165.3,
+      "recorded_at": "2026-11-25T05:00:00.619398+11:00",
+      "invoice_date": "2026-11-19",
+      "total_amount": 165.3,
+      "amount_ex_tax": 165.3,
+      "current_lines": 6,
+      "raw_record_id": "420b1f1d-f930-47a5-9750-49bf37ba96b7",
+      "superseded_at": null,
+      "supplier_name": "Good Bar Trade",
+      "invoice_number": "INV102334",
+      "logical_entity_id": "a05e0528-0aeb-3f84-bfa9-ac73fda996bd",
+      "supplier_source_ref": "name:good bar trade"
+    }
+  ],
+  "ctb_later_success": [
+    {
+      "id": "372e92f3-73c4-4609-9471-fff0be7a03f1",
+      "stages": [
+        {
+          "stage": "PARSED",
+          "outcome": "SUCCESS"
+        },
+        {
+          "stage": "CANONICALIZED",
+          "outcome": "SUCCESS"
+        }
+      ],
+      "status": "SUCCESS",
+      "fetched_at": "2026-11-13T14:30:00.718443+11:00",
+      "payload_sha256": "8a7c56bf911c020ee7989a51d7f8f4c534b81bf4a423a05f5607d39eca07650b",
+      "ingestion_run_id": "1fd5c256-beee-4419-bfcf-f7c71f2aabcb"
+    }
+  ],
+  "historical_runs": [
+    {
+      "run_id": "e7245662-4904-4538-aaaf-ba26f84be65a",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-02T22:43:10.438771+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_AUTH_FAILED"
+      ]
+    },
+    {
+      "run_id": "209bff51-d1df-487c-ae2d-427e561f9925",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-02T22:43:38.48796+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_AUTH_FAILED"
+      ]
+    },
+    {
+      "run_id": "b0eeea9d-80d7-4653-a379-7f642ba42db7",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-02T22:46:14.106324+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_AUTH_FAILED"
+      ]
+    },
+    {
+      "run_id": "847b662a-ccdb-42ab-acbf-8704834b8e7e",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-02T23:42:05.115391+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_AUTH_FAILED"
+      ]
+    },
+    {
+      "run_id": "2c15d5f8-4537-44ab-a5fc-8d529878a700",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-02T23:51:14.684157+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_AUTH_FAILED"
+      ]
+    },
+    {
+      "run_id": "89468f6b-d8a2-4e66-b548-ba9338716d11",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-02T23:51:18.515001+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_AUTH_FAILED"
+      ]
+    },
+    {
+      "run_id": "8973e6bf-e669-4d31-a7d8-a074364cfc16",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-02T23:54:42.343685+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_AUTH_FAILED"
+      ]
+    },
+    {
+      "run_id": "4134cb39-e876-48eb-aa2d-0d4f05e1b883",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-02T23:55:04.148587+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_AUTH_FAILED"
+      ]
+    },
+    {
+      "run_id": "8b477773-bd6f-4e4e-b2d7-f461ba279f32",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-02T23:55:17.753983+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_AUTH_FAILED"
+      ]
+    },
+    {
+      "run_id": "87e4a4f7-6530-43bd-beed-7bb0daef6243",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-02T23:55:36.985442+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_AUTH_FAILED"
+      ]
+    },
+    {
+      "run_id": "0307cb54-d2b1-4337-9bff-dff789339737",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-03T00:17:13.834882+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_FETCH_FAILED"
+      ]
+    },
+    {
+      "run_id": "c4ba38bb-4cf7-4e83-b461-d6f674f59d25",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-03T00:25:57.541733+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_FETCH_FAILED"
+      ]
+    },
+    {
+      "run_id": "607f4a2e-42ae-4526-926d-bfbfb3439c31",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-03T00:26:15.193661+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_FETCH_FAILED"
+      ]
+    },
+    {
+      "run_id": "35599c29-20d1-4172-bf35-4cec4275da0b",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-03T00:26:49.835399+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_FETCH_FAILED"
+      ]
+    },
+    {
+      "run_id": "167142e5-c7d0-4bbc-ac69-0502dea9ba69",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-03T00:27:17.342811+10:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_FETCH_FAILED"
+      ]
+    },
+    {
+      "run_id": "45a35389-6f88-41a5-b943-cca0caad33dd",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-06T12:06:52.882229+11:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_FETCH_FAILED"
+      ]
+    },
+    {
+      "run_id": "6bb17e4f-aac6-4345-9eea-f9410963c09e",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-08T15:33:45.093699+11:00",
+      "status": "PARTIAL",
+      "raw_count": 107,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-invoices-ajax": 6,
+        "ctb-sale-recipe-links": 4
+      },
+      "raw_metadata_sha256": "31bbed8927690976c65fefe82834a67982d590f238b3ea0e051774fe8f85260f",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "bf8647b9-ec58-4973-8379-8d548149cce0",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-08T15:58:52.751723+11:00",
+      "status": "PARTIAL",
+      "raw_count": 107,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-invoices-ajax": 6,
+        "ctb-sale-recipe-links": 4
+      },
+      "raw_metadata_sha256": "ebee58aac8b6a4ed65b01f8adc893e4bfacbad38ac08c718262cb674a6658d2b",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "567573a9-5b69-482b-8a5c-94ed3a7275c1",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-08T17:18:21.595907+11:00",
+      "status": "PARTIAL",
+      "raw_count": 107,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-invoices-ajax": 6,
+        "ctb-sale-recipe-links": 4
+      },
+      "raw_metadata_sha256": "41b9e3fc9ce302cc66dc05b9afe33d1798142ba3c8b91ef9b875ba4d3f7770f1",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "ff46b157-78a8-472c-9c83-c6783ef95546",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-08T21:40:51.62024+11:00",
+      "status": "PARTIAL",
+      "raw_count": 107,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-invoices-ajax": 6,
+        "ctb-sale-recipe-links": 4
+      },
+      "raw_metadata_sha256": "6045934b6ff2c8ec0b8e60ef9a08115613acde008f53917be8799df9c98dec87",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "2f11aeea-e662-480f-b609-6d13c2a0941e",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-09T04:00:00.047201+11:00",
+      "status": "PARTIAL",
+      "raw_count": 107,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-invoices-ajax": 6,
+        "ctb-sale-recipe-links": 4
+      },
+      "raw_metadata_sha256": "7432ec732dc153d59074931a7506858734b6d772a50f5d9a455c385ede6ffe39",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "5929ef92-bbb2-4d34-8f57-dde0beb24041",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-10T04:00:00.043929+11:00",
+      "status": "PARTIAL",
+      "raw_count": 107,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-invoices-ajax": 6,
+        "ctb-sale-recipe-links": 4
+      },
+      "raw_metadata_sha256": "fc329fc8f8113285f6a23c25eedd89f951e137b503fc75b3580a7d40d5943c21",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "53169c24-4af1-4390-a3ad-63c0a48c78e0",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-11T04:00:00.219523+11:00",
+      "status": "PARTIAL",
+      "raw_count": 107,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-invoices-ajax": 6,
+        "ctb-sale-recipe-links": 4
+      },
+      "raw_metadata_sha256": "0457f22f2354237670fe3c551b8bbc48b0553c0a7721c4768f1e657c3adb5a1b",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "1bfab3fb-125c-4d9d-85d1-ff05467b4854",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-12T04:00:00.264492+11:00",
+      "status": "PARTIAL",
+      "raw_count": 107,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-invoices-ajax": 6,
+        "ctb-sale-recipe-links": 4
+      },
+      "raw_metadata_sha256": "c9ba76208ad85527a18d82eb5588a876a0ebe49721f04d1c2931e14b96b1b314",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "26cc8653-1467-4b44-bdb0-05b7aca73b0a",
+      "connector": "ctb-detail-backfill",
+      "started_at": "2026-10-12T18:02:06.168775+11:00",
+      "status": "PARTIAL",
+      "raw_count": 1,
+      "fetchers": {
+        "ctb-stocktake-detail": 1
+      },
+      "raw_metadata_sha256": "9e1f152572d5dd4443c86dd3722ac23a4f22e1bc8e804621e27261d9009e2053",
+      "failure_types": [
+        "UNEXPECTED",
+        "RUN_INTERRUPTED"
+      ]
+    },
+    {
+      "run_id": "6dc5313a-3119-4c24-adf6-37ee6b9aa187",
+      "connector": "opentable-api",
+      "started_at": "2026-10-13T18:28:41.283945+11:00",
+      "status": "PARTIAL",
+      "raw_count": 140,
+      "fetchers": {
+        "opentable-reservations": 140
+      },
+      "raw_metadata_sha256": "0047afd4c8f4d500804b3979d656bf42aee1b83dc4fe8c109f16ad776129af7c",
+      "failure_types": [
+        "RUN_INTERRUPTED"
+      ]
+    },
+    {
+      "run_id": "a6fd8fae-e038-4006-a705-a8436cbbcaf9",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-14T04:00:00.213233+11:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_FETCH_FAILED"
+      ]
+    },
+    {
+      "run_id": "5dcf83bd-3a99-439d-9d7d-89392860df4d",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-17T04:00:00.208468+11:00",
+      "status": "PARTIAL",
+      "raw_count": 35,
+      "fetchers": {
+        "ctb-revenue": 3,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "0ffea7ab0136ef1d94cc2a4d2c04ee2e876bc0ab4fe83fe9cd232dd42330d791",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "90435676-8821-41e6-9263-0572b8a31722",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-18T04:00:00.028057+11:00",
+      "status": "PARTIAL",
+      "raw_count": 35,
+      "fetchers": {
+        "ctb-revenue": 3,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "06bcb4e1b2d41b301de59b80752849e57df449e881c46c897d43ba6f4f05cbc1",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "b1c97bc9-fc41-4b5e-9278-e9c2dac02f54",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-19T04:00:00.029807+11:00",
+      "status": "PARTIAL",
+      "raw_count": 35,
+      "fetchers": {
+        "ctb-revenue": 3,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "f2cb0ae80e1e1723ee78d0d012e3e2c7b0e687c6d6537171d47b1b9335068209",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "b109d53f-a2e2-47fb-a88e-eab2c02ab5e2",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-20T04:00:00.028796+11:00",
+      "status": "PARTIAL",
+      "raw_count": 35,
+      "fetchers": {
+        "ctb-revenue": 3,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "ee58e1115b59694d01ef8ae9b866710f1b4daedae3cba31b90c284812dd6e569",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "e6219b72-819a-46dd-bd4a-b54ed580649a",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-21T04:00:00.032043+11:00",
+      "status": "PARTIAL",
+      "raw_count": 35,
+      "fetchers": {
+        "ctb-revenue": 3,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "7df3e34394b13888160aafc6d88a49214f1cb2d6b792bf29a6c273a8142311c1",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "6682b688-5294-403c-972c-490bf0cd4f36",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-22T04:00:00.025351+11:00",
+      "status": "PARTIAL",
+      "raw_count": 35,
+      "fetchers": {
+        "ctb-revenue": 3,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "9b33dfcc46c8d41b8ed0d99aa1e1b7a1f30e1741592d9f8ed5bab93138e6628f",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "fdb2830f-1deb-40d8-853e-6822539764c5",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-23T04:00:00.024974+11:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_FETCH_FAILED"
+      ]
+    },
+    {
+      "run_id": "e7fffc96-1486-4cc7-8b76-146bc98c0ff3",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-23T13:45:45.913724+11:00",
+      "status": "PARTIAL",
+      "raw_count": 36,
+      "fetchers": {
+        "ctb-revenue": 4,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "11d77a909887860509434591cf72f2e4e8d2717c438c3d63aa59a4956cd006ad",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "c9530244-3ed0-44bf-8f39-ff4904b1a0a0",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-23T15:10:34.756503+11:00",
+      "status": "PARTIAL",
+      "raw_count": 108,
+      "fetchers": {
+        "ctb-revenue": 16,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "892035be5a97f3ffb73cd0ec6a50545631027a76c5c5ed4f74dd76ec5e211bfd",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "a80834a2-b477-44bf-afcf-ea90ddb39bb9",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-23T20:06:55.834548+11:00",
+      "status": "PARTIAL",
+      "raw_count": 107,
+      "fetchers": {
+        "ctb-revenue": 96,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4
+      },
+      "raw_metadata_sha256": "edf0ee787ee3a95b184226b46f3ebd9d5c527a189641b7b1a64b0135587393ff",
+      "failure_types": [
+        "RUN_INTERRUPTED"
+      ]
+    },
+    {
+      "run_id": "94fb403d-155d-4d3b-8542-506413249ba5",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-23T21:15:55.779161+11:00",
+      "status": "PARTIAL",
+      "raw_count": 9681,
+      "fetchers": {
+        "ctb-revenue": 96,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6,
+        "ctb-recipe-folder-tree": 112,
+        "ctb-recipes": 1,
+        "ctb-recipe-section-equipment_options": 1,
+        "ctb-recipe-definition": 670,
+        "ctb-recipe-direct-stocks": 670,
+        "ctb-recipe-usages": 670,
+        "ctb-recipe-section-equipment": 670,
+        "ctb-recipe-section-nutrition": 670,
+        "ctb-recipe-section-dietary": 670,
+        "ctb-recipe-section-allergens": 670,
+        "ctb-recipe-section-ingredient_methods": 670,
+        "ctb-recipe-section-major_flavour": 670,
+        "ctb-recipe-section-major_ingredient": 670,
+        "ctb-recipe-section-cooking_method": 670,
+        "ctb-recipe-section-section": 670,
+        "ctb-recipe-section-dish_type": 670,
+        "ctb-recipe-section-heading": 670
+      },
+      "raw_metadata_sha256": "fc2e08921bb9d68f892175ee5924561044056779c8cbe08a371d471f06efb6d1",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-24T04:00:00.039833+11:00",
+      "status": "PARTIAL",
+      "raw_count": 9681,
+      "fetchers": {
+        "ctb-revenue": 96,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6,
+        "ctb-recipe-folder-tree": 112,
+        "ctb-recipes": 1,
+        "ctb-recipe-section-equipment_options": 1,
+        "ctb-recipe-definition": 670,
+        "ctb-recipe-direct-stocks": 670,
+        "ctb-recipe-usages": 670,
+        "ctb-recipe-section-equipment": 670,
+        "ctb-recipe-section-nutrition": 670,
+        "ctb-recipe-section-dietary": 670,
+        "ctb-recipe-section-allergens": 670,
+        "ctb-recipe-section-ingredient_methods": 670,
+        "ctb-recipe-section-major_flavour": 670,
+        "ctb-recipe-section-major_ingredient": 670,
+        "ctb-recipe-section-cooking_method": 670,
+        "ctb-recipe-section-section": 670,
+        "ctb-recipe-section-dish_type": 670,
+        "ctb-recipe-section-heading": 670
+      },
+      "raw_metadata_sha256": "70f6a7ab037466a6a0538a49bd0e2d848862425b0e1de98696fb8e487aa2f321",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "682faa54-6eb5-4ffd-adf3-f1ce4c852d4f",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-24T13:29:06.727346+11:00",
+      "status": "PARTIAL",
+      "raw_count": 90,
+      "fetchers": {
+        "ctb-revenue": 90
+      },
+      "raw_metadata_sha256": "146d6cd0f1428cadc373105752065dfcc3cf94ba43ee87028d3b3c7b971b875e",
+      "failure_types": [
+        "RUN_INTERRUPTED"
+      ]
+    },
+    {
+      "run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-25T04:00:00.067605+11:00",
+      "status": "PARTIAL",
+      "raw_count": 9680,
+      "fetchers": {
+        "ctb-revenue": 95,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6,
+        "ctb-recipe-folder-tree": 112,
+        "ctb-recipes": 1,
+        "ctb-recipe-section-equipment_options": 1,
+        "ctb-recipe-definition": 670,
+        "ctb-recipe-direct-stocks": 670,
+        "ctb-recipe-usages": 670,
+        "ctb-recipe-section-equipment": 670,
+        "ctb-recipe-section-nutrition": 670,
+        "ctb-recipe-section-dietary": 670,
+        "ctb-recipe-section-allergens": 670,
+        "ctb-recipe-section-ingredient_methods": 670,
+        "ctb-recipe-section-major_flavour": 670,
+        "ctb-recipe-section-major_ingredient": 670,
+        "ctb-recipe-section-cooking_method": 670,
+        "ctb-recipe-section-section": 670,
+        "ctb-recipe-section-dish_type": 670,
+        "ctb-recipe-section-heading": 670
+      },
+      "raw_metadata_sha256": "fb1b5c6532d6dca9d1a3504f4cd2240301747485e0fc972e2b873cbb2ca50c66",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-26T04:00:00.195659+11:00",
+      "status": "PARTIAL",
+      "raw_count": 9681,
+      "fetchers": {
+        "ctb-revenue": 96,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6,
+        "ctb-recipe-folder-tree": 112,
+        "ctb-recipes": 1,
+        "ctb-recipe-section-equipment_options": 1,
+        "ctb-recipe-definition": 670,
+        "ctb-recipe-direct-stocks": 670,
+        "ctb-recipe-usages": 670,
+        "ctb-recipe-section-equipment": 670,
+        "ctb-recipe-section-nutrition": 670,
+        "ctb-recipe-section-dietary": 670,
+        "ctb-recipe-section-allergens": 670,
+        "ctb-recipe-section-ingredient_methods": 670,
+        "ctb-recipe-section-major_flavour": 670,
+        "ctb-recipe-section-major_ingredient": 670,
+        "ctb-recipe-section-cooking_method": 670,
+        "ctb-recipe-section-section": 670,
+        "ctb-recipe-section-dish_type": 670,
+        "ctb-recipe-section-heading": 670
+      },
+      "raw_metadata_sha256": "a62aee323460ccdfbbd9d0689ec7ae1932daea5a7d631a3f9ccec45cfa8b1779",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-27T04:00:00.030534+11:00",
+      "status": "PARTIAL",
+      "raw_count": 9737,
+      "fetchers": {
+        "ctb-revenue": 96,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6,
+        "ctb-recipe-folder-tree": 112,
+        "ctb-recipes": 1,
+        "ctb-recipe-section-equipment_options": 1,
+        "ctb-recipe-definition": 674,
+        "ctb-recipe-direct-stocks": 674,
+        "ctb-recipe-usages": 674,
+        "ctb-recipe-section-equipment": 674,
+        "ctb-recipe-section-nutrition": 674,
+        "ctb-recipe-section-dietary": 674,
+        "ctb-recipe-section-allergens": 674,
+        "ctb-recipe-section-ingredient_methods": 674,
+        "ctb-recipe-section-major_flavour": 674,
+        "ctb-recipe-section-major_ingredient": 674,
+        "ctb-recipe-section-cooking_method": 674,
+        "ctb-recipe-section-section": 674,
+        "ctb-recipe-section-dish_type": 674,
+        "ctb-recipe-section-heading": 674
+      },
+      "raw_metadata_sha256": "a67b3a3bd53e91ee71d3d50e9f7306e818c5ee312e13d15fdf7656ad2dab8eda",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "b86b241b-8cca-4628-8c0f-c295baf72ba7",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-28T04:00:00.206332+11:00",
+      "status": "PARTIAL",
+      "raw_count": 280,
+      "fetchers": {
+        "ctb-revenue": 94,
+        "ctb-sale-items-request": 94,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "67b277453d5f517f28b6ebc5ef7ac6da98e9e6d0dda553397d6f99838a7bcb54",
+      "failure_types": [
+        "CONNECTOR_FETCH_FAILED"
+      ]
+    },
+    {
+      "run_id": "60b06bcb-a26a-4d3d-9460-6e6f6c329395",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-29T04:00:00.23622+11:00",
+      "status": "PARTIAL",
+      "raw_count": 283,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-sale-items-request": 94,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "aac5bafca70a6f0bcae09173e643d76478ef1d1d7ae0f09b75780be83c86934a",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "1d689457-bff4-4b9d-853e-0fe594dfa3c7",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-30T04:00:00.032535+11:00",
+      "status": "FAILED",
+      "raw_count": 0,
+      "fetchers": {},
+      "raw_metadata_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "failure_types": [
+        "CONNECTOR_FETCH_FAILED"
+      ]
+    },
+    {
+      "run_id": "ef6fd72a-ba8e-4545-bc81-481fa9d1ce70",
+      "connector": "ctb-revenue",
+      "started_at": "2026-10-31T04:00:00.185612+11:00",
+      "status": "PARTIAL",
+      "raw_count": 283,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-sale-items-request": 94,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "dba169f8423f4e2465e419e0ca422383cb7f46a3c128e8692fd1ae711755f4c0",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "e9b1ffa4-7a36-49c2-9819-ccca558ba002",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-01T04:00:00.02628+11:00",
+      "status": "PARTIAL",
+      "raw_count": 283,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-sale-items-request": 94,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "7ec733b5859fa14a7c4488207304e66e2f15e4b149683c89b71355128be5b071",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "188a8c6d-f8c8-48b0-af8c-ab0e0a9a743f",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-02T04:00:00.210809+11:00",
+      "status": "PARTIAL",
+      "raw_count": 281,
+      "fetchers": {
+        "ctb-revenue": 96,
+        "ctb-sale-items-request": 93,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "98e189cd2de5e49c5811c52432e0cc91dcf1e4530a6ba25786229f1818eb6889",
+      "failure_types": [
+        "CONNECTOR_SCHEMA_MISMATCH"
+      ]
+    },
+    {
+      "run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-03T23:22:58.512012+11:00",
+      "status": "PARTIAL",
+      "raw_count": 361,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-sale-items-request": 94,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 78,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "026df4231b6c41645bd9a2497fcbf89c465cc4182c4f7971107430d083e9e954",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "f51ff7cb-6eb8-4c17-97ea-013f00210286",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-04T04:00:00.229776+11:00",
+      "status": "PARTIAL",
+      "raw_count": 361,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-sale-items-request": 94,
+        "ctb-invoices-ajax": 7,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 78,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "15c33d700b8517163120d87237d81274a46cc19b100305f8b4b9e1ca743c2fde",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-05T04:00:00.222151+11:00",
+      "status": "PARTIAL",
+      "raw_count": 365,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-sale-items-request": 94,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 81,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "bfe66e27cbe3f2b4deba036ddf3a446932498c1fa12573ac1c23e25b389a7185",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-06T04:00:00.704904+11:00",
+      "status": "PARTIAL",
+      "raw_count": 365,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-sale-items-request": 94,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 81,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 3,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "d8b16325f60092834fd6153e837b48d9273d6ea1e5f964afe915581461735b3b",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "3eb979ed-afe8-472e-85d1-921e9f472989",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-07T04:00:00.022237+11:00",
+      "status": "PARTIAL",
+      "raw_count": 366,
+      "fetchers": {
+        "ctb-revenue": 97,
+        "ctb-sale-items-request": 94,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 81,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 4,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "e9840144636b054b42c9b2329e1d7596d01082742ad116e7018c9d9ba0a94777",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-08T04:00:00.786743+11:00",
+      "status": "PARTIAL",
+      "raw_count": 368,
+      "fetchers": {
+        "ctb-revenue": 98,
+        "ctb-sale-items-request": 95,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 81,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 4,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "0263e2a10b067fb0dff127d85ed86905afdb3615411d066a456415d78306c36d",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-09T04:00:01.345309+11:00",
+      "status": "PARTIAL",
+      "raw_count": 371,
+      "fetchers": {
+        "ctb-revenue": 98,
+        "ctb-sale-items-request": 95,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 84,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 4,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "96230c9d33950b10a34ac019e66c628d23d359680d2915a5843cceb3db135e7d",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-10T04:00:01.148494+11:00",
+      "status": "PARTIAL",
+      "raw_count": 371,
+      "fetchers": {
+        "ctb-revenue": 98,
+        "ctb-sale-items-request": 95,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 84,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 4,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "b5242bed50e2450ab2e054015b1bcbd93d7ac850ec0915df1184dd04216aaac9",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-11T04:00:00.046783+11:00",
+      "status": "PARTIAL",
+      "raw_count": 371,
+      "fetchers": {
+        "ctb-revenue": 98,
+        "ctb-sale-items-request": 95,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 84,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 4,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "ece4a0d619b1ca5f78b00fbf0bf15438617d116da3e2f1254adaa804c27cf5b6",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-12T04:00:01.317929+11:00",
+      "status": "PARTIAL",
+      "raw_count": 371,
+      "fetchers": {
+        "ctb-revenue": 98,
+        "ctb-sale-items-request": 95,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 84,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 4,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "1189d18870140ed8a6fca2a6095879961d6e18404f612fe654d65280834890d9",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-13T04:00:01.581408+11:00",
+      "status": "PARTIAL",
+      "raw_count": 371,
+      "fetchers": {
+        "ctb-revenue": 98,
+        "ctb-sale-items-request": 95,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 84,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 4,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "ffee1357b3929024f39c2f2e7f797591774317280fcf670398b81ce1899ca4ac",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-14T04:00:00.265244+11:00",
+      "status": "PARTIAL",
+      "raw_count": 371,
+      "fetchers": {
+        "ctb-revenue": 98,
+        "ctb-sale-items-request": 95,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 84,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 4,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "ef5a6b28804b0671f9094f7751ca93e845b70f417bc4029ef69d2a1531e07eb6",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32",
+      "connector": "ctb-revenue",
+      "started_at": "2026-11-15T04:00:00.040611+11:00",
+      "status": "PARTIAL",
+      "raw_count": 373,
+      "fetchers": {
+        "ctb-revenue": 99,
+        "ctb-sale-items-request": 96,
+        "ctb-invoices-ajax": 8,
+        "ctb-sale-recipe-links": 4,
+        "ctb-recipes": 1,
+        "ctb-stocks": 7,
+        "ctb-suppliers": 1,
+        "ctb-stocktakes": 1,
+        "ctb-stocktake-detail": 84,
+        "ctb-wastage": 1,
+        "ctb-wastage-detail": 60,
+        "ctb-stock-orders": 4,
+        "ctb-statements": 1,
+        "ctb-reference-data": 6
+      },
+      "raw_metadata_sha256": "303bf473d7bed3d974d39f4fd4f52e2606f71c66553dfacbeb1e56003cd5e491",
+      "failure_types": [
+        "CONNECTOR_TRUNCATED"
+      ]
+    },
+    {
+      "run_id": "03ee2740-99cf-4fe0-9068-ce826c6bb512",
+      "connector": "tanda-api",
+      "started_at": "2026-12-01T14:15:00.415623+11:00",
+      "status": "PARTIAL",
+      "raw_count": 44,
+      "fetchers": {
+        "tanda-locations": 1,
+        "tanda-departments": 1,
+        "tanda-users": 1,
+        "tanda-schedules": 10,
+        "tanda-leave": 1,
+        "tanda-timesheets": 30
+      },
+      "raw_metadata_sha256": "9f295c917755b70d82757bf1ec8cce2f2ad565d4d5819ddfc0157d3c22196b00",
+      "failure_types": [
+        "RUN_INTERRUPTED"
+      ]
+    }
+  ],
+  "identity_checks": {
+    "pdf_links": [],
+    "pdf_raw": [],
+    "revenue_captures": [],
+    "ctb_byte_proof": [
+      {
+        "old_raw": "007f48a6-7b3a-474b-bcc2-67393fe069dd",
+        "recovery_raw": "372e92f3-73c4-4609-9471-fff0be7a03f1",
+        "new_raw_count": 1,
+        "old_raw_count": 1,
+        "identical_bytes": true
+      }
+    ]
+  },
+  "later_checks": {
+    "ctb_resolution_candidates": [
+      {
+        "attempts": 924,
+        "failure_type": "INVOICE_REVISION_WITHHELD"
+      },
+      {
+        "attempts": 806,
+        "failure_type": "PROCESSING_CANONICALIZED_FAILED"
+      }
+    ],
+    "ls_same_hash_runs": [
+      {
+        "id": "85bd17b3-d6fd-4490-b810-b5149ed8e24d",
+        "status": "PARTIAL",
+        "fetched_at": "2026-10-28T06:03:38.000262+11:00",
+        "payload_sha256": "c305450c1974ef205b14ec24e186a34c8eb5e70d207c17c1c859d36bd3d2f132",
+        "ingestion_run_id": "96a7798f-d6ee-44b8-9fcc-ce8696a4beb0"
+      },
+      {
+        "id": "21eb1197-8cd8-4501-80ab-868f5ff12f92",
+        "status": "PARTIAL",
+        "fetched_at": "2026-10-28T06:03:40.053306+11:00",
+        "payload_sha256": "c305450c1974ef205b14ec24e186a34c8eb5e70d207c17c1c859d36bd3d2f132",
+        "ingestion_run_id": "d9927220-eb9d-498e-a63d-be4ee17de523"
+      },
+      {
+        "id": "b26532af-408d-49c1-b47f-6015c5597e09",
+        "status": "PARTIAL",
+        "fetched_at": "2026-10-29T06:04:43.581407+11:00",
+        "payload_sha256": "ee4ff3e55e5e4b9e8367f47a2ccbc7d362a837d2d6bd3e9d06be4bbf229f8ea1",
+        "ingestion_run_id": "92015706-e41a-4731-bad1-1b51752cf499"
+      },
+      {
+        "id": "6da96df9-efa4-4dba-b9a3-95a3ebecfd63",
+        "status": "PARTIAL",
+        "fetched_at": "2026-10-29T06:04:45.855191+11:00",
+        "payload_sha256": "ee4ff3e55e5e4b9e8367f47a2ccbc7d362a837d2d6bd3e9d06be4bbf229f8ea1",
+        "ingestion_run_id": "c2c80e04-4dc6-402a-a69c-692cfe5bfdeb"
+      },
+      {
+        "id": "56764db7-02d8-486e-95fa-9f8a9f6190dc",
+        "status": "PARTIAL",
+        "fetched_at": "2026-10-30T06:03:40.152739+11:00",
+        "payload_sha256": "b5206f624895604e71b57956d3b56f5e0c4663ebee9fcc05eb6c4c66aeb63636",
+        "ingestion_run_id": "47d90b50-c691-47e0-abfe-3d658b289190"
+      },
+      {
+        "id": "f6683207-59c6-4ad1-867a-f8be0af96564",
+        "status": "PARTIAL",
+        "fetched_at": "2026-10-30T06:03:42.443763+11:00",
+        "payload_sha256": "b5206f624895604e71b57956d3b56f5e0c4663ebee9fcc05eb6c4c66aeb63636",
+        "ingestion_run_id": "9db07c16-18df-41b6-8bb2-826e594d7a6e"
+      },
+      {
+        "id": "81935fc1-8197-4968-b70f-16239467f510",
+        "status": "PARTIAL",
+        "fetched_at": "2026-10-31T06:03:42.557989+11:00",
+        "payload_sha256": "1fba768f536c2d503a89de2cf0a238df04911edb841c683434666bc2b7754687",
+        "ingestion_run_id": "edf6a864-9cdc-4ccb-ae41-53bbe9bfbbb2"
+      },
+      {
+        "id": "7da8ca80-428e-4dd0-ba52-04dc6172b7e7",
+        "status": "PARTIAL",
+        "fetched_at": "2026-10-31T06:03:44.910114+11:00",
+        "payload_sha256": "1fba768f536c2d503a89de2cf0a238df04911edb841c683434666bc2b7754687",
+        "ingestion_run_id": "5f9dd97c-a19e-430a-aa45-609e4e333f16"
+      },
+      {
+        "id": "01717cc6-53e8-4dfb-8468-d3070da8b72f",
+        "status": "PARTIAL",
+        "fetched_at": "2026-11-01T06:07:54.695085+11:00",
+        "payload_sha256": "7c963f264473a38eb6e0bf82b1a96b11e6c4d7b41046b82ad7b1b694dbe96ed9",
+        "ingestion_run_id": "b4f353b8-ad75-4a82-8c11-1ea4f973cb09"
+      },
+      {
+        "id": "8cf65ff6-cc01-4d48-8200-5c3e18730751",
+        "status": "PARTIAL",
+        "fetched_at": "2026-11-01T06:07:57.280669+11:00",
+        "payload_sha256": "7c963f264473a38eb6e0bf82b1a96b11e6c4d7b41046b82ad7b1b694dbe96ed9",
+        "ingestion_run_id": "df4bc916-e1dc-4f92-a7d6-7097f954d054"
+      },
+      {
+        "id": "d3122933-dd23-42c6-9b2d-f8b592f51509",
+        "status": "PARTIAL",
+        "fetched_at": "2026-11-02T06:07:06.048789+11:00",
+        "payload_sha256": "780810ba1b8ac899c8457843c9a00964470ce5c5a8653cd265b3c894e50efa31",
+        "ingestion_run_id": "a6fd45d4-05e3-4c68-a5f4-b9ed31fe4a77"
+      },
+      {
+        "id": "9f07d341-9eb4-484a-82fc-ca87a63624c8",
+        "status": "PARTIAL",
+        "fetched_at": "2026-11-02T06:07:07.8907+11:00",
+        "payload_sha256": "780810ba1b8ac899c8457843c9a00964470ce5c5a8653cd265b3c894e50efa31",
+        "ingestion_run_id": "ff40ca45-c298-427a-90da-9e6fbf29da87"
+      },
+      {
+        "id": "f3c49f69-8b22-4074-8e41-28c65c2859b8",
+        "status": "PARTIAL",
+        "fetched_at": "2026-11-02T17:35:54.174948+11:00",
+        "payload_sha256": "c4804e549376c28abedb28dc6c3cd4df05210f955a034209fccd96ba09c1e57e",
+        "ingestion_run_id": "5e73e0ea-8d46-45ec-8ec0-7e7e691248c0"
+      },
+      {
+        "id": "6f1724d7-d58e-40be-83e7-4c13d18c2dc0",
+        "status": "PARTIAL",
+        "fetched_at": "2026-11-02T17:35:56.362652+11:00",
+        "payload_sha256": "c4804e549376c28abedb28dc6c3cd4df05210f955a034209fccd96ba09c1e57e",
+        "ingestion_run_id": "30941a4e-ce46-4f3f-a013-7b42db763816"
+      }
+    ],
+    "ls_failure_frames": []
+  },
+  "lightspeed_byte_pair_checks": [
+    {
+      "raw_a": "21eb1197-8cd8-4501-80ab-868f5ff12f92",
+      "raw_b": "85bd17b3-d6fd-4490-b810-b5149ed8e24d",
+      "payload_sha256": "c305450c1974ef205b14ec24e186a34c8eb5e70d207c17c1c859d36bd3d2f132",
+      "identical_bytes": true
+    },
+    {
+      "raw_a": "6da96df9-efa4-4dba-b9a3-95a3ebecfd63",
+      "raw_b": "b26532af-408d-49c1-b47f-6015c5597e09",
+      "payload_sha256": "ee4ff3e55e5e4b9e8367f47a2ccbc7d362a837d2d6bd3e9d06be4bbf229f8ea1",
+      "identical_bytes": true
+    },
+    {
+      "raw_a": "56764db7-02d8-486e-95fa-9f8a9f6190dc",
+      "raw_b": "f6683207-59c6-4ad1-867a-f8be0af96564",
+      "payload_sha256": "b5206f624895604e71b57956d3b56f5e0c4663ebee9fcc05eb6c4c66aeb63636",
+      "identical_bytes": true
+    },
+    {
+      "raw_a": "7da8ca80-428e-4dd0-ba52-04dc6172b7e7",
+      "raw_b": "81935fc1-8197-4968-b70f-16239467f510",
+      "payload_sha256": "1fba768f536c2d503a89de2cf0a238df04911edb841c683434666bc2b7754687",
+      "identical_bytes": true
+    },
+    {
+      "raw_a": "01717cc6-53e8-4dfb-8468-d3070da8b72f",
+      "raw_b": "8cf65ff6-cc01-4d48-8200-5c3e18730751",
+      "payload_sha256": "7c963f264473a38eb6e0bf82b1a96b11e6c4d7b41046b82ad7b1b694dbe96ed9",
+      "identical_bytes": true
+    },
+    {
+      "raw_a": "9f07d341-9eb4-484a-82fc-ca87a63624c8",
+      "raw_b": "d3122933-dd23-42c6-9b2d-f8b592f51509",
+      "payload_sha256": "780810ba1b8ac899c8457843c9a00964470ce5c5a8653cd265b3c894e50efa31",
+      "identical_bytes": true
+    },
+    {
+      "raw_a": "6f1724d7-d58e-40be-83e7-4c13d18c2dc0",
+      "raw_b": "f3c49f69-8b22-4074-8e41-28c65c2859b8",
+      "payload_sha256": "c4804e549376c28abedb28dc6c3cd4df05210f955a034209fccd96ba09c1e57e",
+      "identical_bytes": true
+    }
+  ]
+}
