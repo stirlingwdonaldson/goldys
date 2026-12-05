@@ -133,6 +133,7 @@ class IngestionServiceHealthTest {
         mock(ConnectorRunner.class),
         List.<SourceConnector>of(),
         mock(PlatformTransactionManager.class),
-        mock(JdbcTemplate.class));
+        mock(JdbcTemplate.class),
+        mock(ScheduledAdmissionAccounting.class));
   }
 }

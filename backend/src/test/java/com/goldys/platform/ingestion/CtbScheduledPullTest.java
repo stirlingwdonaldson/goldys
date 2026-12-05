@@ -23,7 +23,12 @@ class CtbScheduledPullTest {
 
     pull.pullCtb();
 
-    verify(ingestion).runConnector(eq("CTB"), any(Consumer.class));
+    verify(ingestion)
+        .runScheduledConnector(
+            eq("CTB"),
+            eq(ScheduledAdmissionAccounting.Schedule.CTB_PULL),
+            eq(ScheduledAdmissionAccounting.Trigger.CRON),
+            any(Consumer.class));
   }
 
   @Test
@@ -32,7 +37,11 @@ class CtbScheduledPullTest {
     IngestionService ingestion = mock(IngestionService.class);
     doThrow(new IllegalStateException("boom"))
         .when(ingestion)
-        .runConnector(eq("CTB"), any(Consumer.class));
+        .runScheduledConnector(
+            eq("CTB"),
+            eq(ScheduledAdmissionAccounting.Schedule.CTB_PULL),
+            eq(ScheduledAdmissionAccounting.Trigger.CRON),
+            any(Consumer.class));
     CtbScheduledPull pull = new CtbScheduledPull(ingestion, CRON, ZONE);
 
     pull.pullCtb();

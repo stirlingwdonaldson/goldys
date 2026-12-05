@@ -10,7 +10,6 @@ import com.goldys.platform.support.PostgresContainerConfiguration;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,15 +18,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
+@org.springframework.test.annotation.DirtiesContext(
+    classMode =
+        org.springframework.test.annotation.DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class RawRecordBrowseQueryIntegrationTest {
 
   @Autowired JdbcTemplate jdbc;
   @Autowired RawRecordBrowseQuery browse;
-
-  @BeforeEach
-  void clean() {
-    jdbc.update("truncate table raw_record, ingestion_failure, ingestion_run cascade");
-  }
 
   @Test
   void listFiltersBySourceAndPaginatesRecentFirst() {

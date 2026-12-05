@@ -34,6 +34,7 @@ class ReceiptEvidenceProjectionRetryIntegrationTest {
   org.springframework.scheduling.annotation.ScheduledAnnotationBeanPostProcessor schedules;
 
   @MockitoSpyBean JdbcTemplate jdbc;
+  @Autowired ProjectionAttemptAccounting attempts;
   @Autowired LightspeedReceiptEvidenceIngestService ingestion;
   @Autowired ReceiptEvidenceProjectionQueue queue;
   @Autowired ApplicationEventPublisher publisher;
@@ -50,6 +51,7 @@ class ReceiptEvidenceProjectionRetryIntegrationTest {
 
   @Test
   void rollbackRemovesRequestAndCommitSurvivesRefreshFailureThenRetries() {
+    var historyFrom = java.sql.Timestamp.from(java.time.Instant.now());
     var transaction = new TransactionTemplate(transactionManager);
     transaction.executeWithoutResult(
         status -> {
@@ -82,6 +84,15 @@ class ReceiptEvidenceProjectionRetryIntegrationTest {
     assertThat(queue.snapshot().pending()).isZero();
     assertThat(queue.snapshot().failed()).isZero();
     assertThat(
+            jdbc.queryForList(
+                """
+        SELECT o.outcome FROM projection_attempt a JOIN projection_attempt_outcome o ON o.attempt_id=a.id
+        WHERE a.projection_kind='RECEIPT_EVIDENCE' AND a.started_at>=? ORDER BY a.started_at,a.id
+        """,
+                String.class,
+                historyFrom))
+        .containsExactly("FAILED", "ACKNOWLEDGED");
+    assertThat(
             jdbc.queryForObject(
                 "SELECT first_pending_at IS NULL AND last_failure_type IS NULL AND last_published_at IS NOT NULL FROM receipt_evidence_projection_state",
                 Boolean.class))
@@ -107,7 +118,7 @@ class ReceiptEvidenceProjectionRetryIntegrationTest {
     reset(projector);
     new TransactionTemplate(transactionManager)
         .executeWithoutResult(
-            status -> new ReceiptEvidenceProjectionQueue(jdbc, projector).flush());
+            status -> new ReceiptEvidenceProjectionQueue(jdbc, projector, attempts).flush());
     assertThat(generation("published_generation")).isEqualTo(2);
   }
 

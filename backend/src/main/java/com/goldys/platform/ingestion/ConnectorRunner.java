@@ -40,9 +40,33 @@ class ConnectorRunner {
   }
 
   UUID run(SourceConnector connector, String watermark, Consumer<IngestionStatus> onComplete) {
+    return run(connector, watermark, onComplete, null, null);
+  }
+
+  UUID run(
+      SourceConnector connector,
+      String watermark,
+      Consumer<IngestionStatus> onComplete,
+      ScheduledAdmissionAccounting.Schedule schedule,
+      ScheduledAdmissionAccounting.Trigger trigger) {
     UUID runId =
-        runs.start(connector.sourceSystem(), connector.connectorName(), watermark, CLOCK.instant());
-    executor.execute(() -> execute(runId, connector, watermark, onComplete));
+        schedule == null
+            ? runs.start(
+                connector.sourceSystem(), connector.connectorName(), watermark, CLOCK.instant())
+            : runs.startScheduled(
+                connector.sourceSystem(),
+                connector.connectorName(),
+                watermark,
+                CLOCK.instant(),
+                schedule,
+                trigger);
+    try {
+      executor.execute(() -> execute(runId, connector, watermark, onComplete));
+    } catch (org.springframework.core.task.TaskRejectedException failure) {
+      runs.recordException(runId, "EXECUTOR_REJECTED", failure, CLOCK.instant());
+      IngestionStatus status = runs.complete(runId, null, CLOCK.instant());
+      notifyCompletion(runId, connector, onComplete, status);
+    }
     return runId;
   }
 
@@ -91,6 +115,14 @@ class ConnectorRunner {
     }
 
     IngestionStatus status = runs.complete(runId, watermark, CLOCK.instant());
+    notifyCompletion(runId, connector, onComplete, status);
+  }
+
+  private void notifyCompletion(
+      UUID runId,
+      SourceConnector connector,
+      Consumer<IngestionStatus> onComplete,
+      IngestionStatus status) {
     if (onComplete != null) {
       try {
         onComplete.accept(status);

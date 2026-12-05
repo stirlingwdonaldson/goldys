@@ -71,6 +71,9 @@ import org.springframework.test.web.servlet.MockMvc;
       "app.opentable-reviews-canonicalize=false",
       "opentable.api-enabled=false"
     })
+@org.springframework.test.annotation.DirtiesContext(
+    classMode =
+        org.springframework.test.annotation.DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @AutoConfigureMockMvc
 @Import({
   PostgresContainerConfiguration.class,
@@ -162,9 +165,6 @@ class TandaConnectorAcceptanceIntegrationTest {
 
   @BeforeEach
   void seedLegacyState() {
-    jdbc.execute("truncate table ingestion_run, ingestion_failure, raw_record cascade");
-    jdbc.execute(
-        "truncate table tanda_labour_capture_member, tanda_labour_capture_page, tanda_labour_capture, canonical_labour_entry, resolved_labour_day, labour_override");
     jdbc.update("delete from user_account where email=?", EMAIL);
     accounts.createOwner(EMAIL, "Synthetic acceptance owner", PASSWORD);
     source.reset();

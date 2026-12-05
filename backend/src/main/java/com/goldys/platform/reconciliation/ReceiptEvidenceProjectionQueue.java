@@ -14,10 +14,13 @@ public class ReceiptEvidenceProjectionQueue {
   private static final Logger log = LoggerFactory.getLogger(ReceiptEvidenceProjectionQueue.class);
   private final JdbcTemplate jdbc;
   private final ReceiptEvidenceProjector projector;
+  private final ProjectionAttemptAccounting attempts;
 
-  public ReceiptEvidenceProjectionQueue(JdbcTemplate jdbc, ReceiptEvidenceProjector projector) {
+  public ReceiptEvidenceProjectionQueue(
+      JdbcTemplate jdbc, ReceiptEvidenceProjector projector, ProjectionAttemptAccounting attempts) {
     this.jdbc = jdbc;
     this.projector = projector;
+    this.attempts = attempts;
   }
 
   public record Snapshot(
@@ -71,9 +74,11 @@ public class ReceiptEvidenceProjectionQueue {
             Long.class);
     if (target == null) return;
     Timestamp attemptedAt = Timestamp.from(Instant.now());
+    var attempt = attempts.startReceipt(target);
     try {
       projector.recomputeAll();
     } catch (RuntimeException failure) {
+      attempts.failed(attempt);
       jdbc.update(
           """
           UPDATE receipt_evidence_projection_state
@@ -105,5 +110,6 @@ public class ReceiptEvidenceProjectionQueue {
         target,
         target,
         target);
+    attempts.acknowledged(attempt);
   }
 }
