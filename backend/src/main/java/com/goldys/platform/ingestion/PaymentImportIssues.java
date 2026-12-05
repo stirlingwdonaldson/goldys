@@ -10,6 +10,36 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PaymentImportIssues {
+  private static final String HOLDS =
+      """
+      with unresolved as (
+        select r.raw_record_id, r.row_number, r.reason, r.payment_date, r.recorded_at,
+               r.payload_sha256
+        from ingestion_payment_rejection r
+        where not exists (select 1 from ingestion_payment_resolution s
+                          where s.payload_sha256=r.payload_sha256)
+      ), pending as (
+        select raw.id as raw_record_id, 0 as row_number,
+               'PAYMENT_PUBLICATION_PENDING' as reason, null::date as payment_date,
+               raw.fetched_at as recorded_at, raw.payload_sha256
+        from raw_record raw
+        where raw.source_system='LIGHTSPEED'
+          and raw.fetcher_identity='lightspeed-payments'
+          and raw.content_type='application/json'
+          and not exists (select 1 from ingestion_stage stage
+                          where stage.ingestion_run_id=raw.ingestion_run_id
+                            and stage.dataset='lightspeed-payments'
+                            and stage.stage='CANONICALIZED'
+                            and stage.outcome in ('SUCCESS', 'EMPTY'))
+      ), holds as (
+        select * from unresolved
+        union all
+        select * from pending p
+        where not exists (select 1 from unresolved r
+                          where r.raw_record_id=p.raw_record_id and r.payment_date is null)
+      )
+      """;
+
   private final JdbcTemplate jdbc;
 
   public PaymentImportIssues(JdbcTemplate jdbc) {
@@ -48,16 +78,28 @@ public class PaymentImportIssues {
 
   public List<RowRejection> unresolvedRows(UUID rawId) {
     String hash = reportHash(rawId, "lightspeed-payments");
-    return jdbc.query(
-        """
+    var rows =
+        jdbc.query(
+            """
         select row_number, reason, payment_date from ingestion_payment_rejection r
         where payload_sha256=? and not exists
           (select 1 from ingestion_payment_resolution s where s.payload_sha256=r.payload_sha256)
         order by row_number
         """,
-        (rs, n) ->
-            new RowRejection(rs.getLong(1), rs.getString(2), rs.getObject(3, LocalDate.class)),
-        hash);
+            (rs, n) ->
+                new RowRejection(rs.getLong(1), rs.getString(2), rs.getObject(3, LocalDate.class)),
+            hash);
+    if (rows.stream().noneMatch(row -> row.date() == null) && pending(rawId)) {
+      rows = new java.util.ArrayList<>(rows);
+      rows.add(new RowRejection(0, "PAYMENT_PUBLICATION_PENDING", null));
+    }
+    return rows;
+  }
+
+  private boolean pending(UUID rawId) {
+    return jdbc.queryForObject(
+            HOLDS + "select count(*) from pending where raw_record_id=?", Long.class, rawId)
+        > 0;
   }
 
   public List<RowRejection> recordedRows(UUID rawId) {
@@ -73,10 +115,17 @@ public class PaymentImportIssues {
     String hash = reportHash(originalRawId, "lightspeed-payments");
     String correctionHash = reportHash(correctionRawId, "lightspeed-payments-correction");
     if (jdbc.queryForObject(
-            "select count(*) from ingestion_payment_rejection where payload_sha256=?",
-            Long.class,
-            hash)
-        == 0) throw new IllegalArgumentException("Original payment report has no quarantined rows");
+                "select count(*) from ingestion_payment_rejection where payload_sha256=?",
+                Long.class,
+                hash)
+            == 0
+        && !pending(originalRawId)
+        && jdbc.queryForObject(
+                "select count(*) from ingestion_payment_resolution where payload_sha256=?",
+                Long.class,
+                hash)
+            == 0)
+      throw new IllegalArgumentException("Original payment report has no unresolved import hold");
     jdbc.update(
         """
         insert into ingestion_payment_resolution
@@ -104,13 +153,11 @@ public class PaymentImportIssues {
       throw new IllegalArgumentException("Invalid payment qualification range");
     var groups =
         jdbc.query(
-            """
-        select payment_date, count(*) from ingestion_payment_rejection r
-        where (payment_date between ? and ? or payment_date is null)
-          and not exists (select 1 from ingestion_payment_resolution s
-                          where s.payload_sha256=r.payload_sha256)
-        group by payment_date
-        order by payment_date
+            HOLDS
+                + """
+        select payment_date, count(*) from holds
+        where payment_date between ? and ? or payment_date is null
+        group by payment_date order by payment_date
         """,
             (rs, n) -> new DateCount(rs.getObject(1, LocalDate.class), rs.getLong(2)),
             from,
@@ -124,12 +171,8 @@ public class PaymentImportIssues {
   public Coverage coverageAll() {
     var groups =
         jdbc.query(
-            """
-        select payment_date, count(*) from ingestion_payment_rejection r
-        where not exists (select 1 from ingestion_payment_resolution s
-                          where s.payload_sha256=r.payload_sha256)
-        group by payment_date order by payment_date
-        """,
+            HOLDS
+                + "select payment_date, count(*) from holds group by payment_date order by payment_date",
             (rs, n) -> new DateCount(rs.getObject(1, LocalDate.class), rs.getLong(2)));
     return new Coverage(
         groups.stream().mapToLong(DateCount::count).sum(),
@@ -141,12 +184,8 @@ public class PaymentImportIssues {
     if (limit < 1 || limit > 100)
       throw new IllegalArgumentException("Invalid recovery queue limit");
     return jdbc.query(
-        """
-        select raw_record_id, count(*) from ingestion_payment_rejection r
-        where not exists (select 1 from ingestion_payment_resolution s
-                          where s.payload_sha256=r.payload_sha256)
-        group by raw_record_id order by min(recorded_at), raw_record_id limit ?
-        """,
+        HOLDS
+            + "select raw_record_id, count(*) from holds group by raw_record_id order by min(recorded_at), raw_record_id limit ?",
         (rs, n) -> new HeldReport(rs.getObject(1, UUID.class), rs.getLong(2)),
         limit);
   }

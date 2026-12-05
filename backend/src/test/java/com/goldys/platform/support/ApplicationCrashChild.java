@@ -34,7 +34,7 @@ public class ApplicationCrashChild {
       while ((command = input.readLine()) != null) {
         var reporting = context.getBean(PaymentReportingService.class);
         if (command.equals("WRITE")) {
-          for (String amount : new String[] {"100", "120"}) {
+          for (String amount : new String[] {"100", "20"}) {
             var raw =
                 context
                     .getBean(IngestionService.class)
@@ -52,7 +52,7 @@ public class ApplicationCrashChild {
                     new PaymentInput(
                         "LIGHTSPEED",
                         DAY,
-                        "isolated-crash-sale",
+                        "isolated-crash-sale-" + amount,
                         "CASH",
                         "Cash",
                         "4",

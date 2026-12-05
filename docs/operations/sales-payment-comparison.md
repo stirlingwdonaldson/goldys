@@ -26,7 +26,7 @@ The payment webhook retains its original envelope before validation. Duplicate C
 
 Null type/register codes normalize to empty strings, exactly as in canonical identity. Two rows with that key are ambiguous even if other fields match. The entire delivery fails with `UNSAFE_PAYMENT_GRAIN`; original bytes and a failed PARSED stage remain available in data health. This also prevents unsafe retained reports from being replayed through the payment backfill path.
 
-One source row can legitimately contain several payments: its amount is already the grouped total and payment_count is metadata. Different tender types, registers and dates remain independent. Valid repeated deliveries are still idempotent. The new guard does not sum ambiguous rows, change existing keys, overwrite previous facts to force agreement, or correct old payment history. Unexpected database/publication failures retain the existing failed-stage behavior; this is not a new whole-import transaction guarantee.
+One source row can legitimately contain several payments: its amount is already the grouped total and payment_count is metadata. Different tender types, registers and dates remain independent. Valid repeated deliveries are still idempotent. A differing existing fact, including metadata, is refused: these date-only reports carry no verified revision authority. The conflicting raw delivery and failed publication qualification remain available; arrival order cannot replace an accepted fact. The new guard does not sum ambiguous rows, change existing keys, overwrite previous facts to force agreement, or correct old payment history. Unexpected database/publication failures retain the existing failed-stage behavior; this is not a new whole-import transaction guarantee.
 
 ### Partial imports and explicit recovery
 
@@ -36,6 +36,13 @@ rejection metadata records the CSV record number, fixed reason and observed date
 zero denotes a whole-report/publication hold with unknown scope. Identical original bytes share
 one hold set. A partially accepted delivery remains PARTIAL in Data health, even though its valid
 rows canonicalize successfully. Unrelated successful deliveries never clear those holds.
+
+Every original payment envelope also carries an unknown-scope pending qualification from raw
+commit until its own CANONICALIZED SUCCESS/EMPTY stage commits. This includes active publication,
+process interruption and startup recovery; startup does not replay payment facts or clear this hold.
+Same-byte deliveries have separate pending attempts even after a previous content-scoped correction.
+Correction proposals do not independently create this pending qualification. A completed successful
+stage clears only that attempt's pending state; rejected rows still require explicit linked recovery.
 
 Payment metrics and the Payments screen qualify affected known subtotals. Unknown-date holds
 qualify every requested range. Sales/payment comparison is withheld while payment import issues
@@ -56,7 +63,7 @@ An authenticated operator with explicit `connectors` WRITE permission can use:
 A correction must preserve record count/order and every already accepted payment value, and fix
 all rejected rows in place. Corrected bytes are retained first. Recovery inserts missing facts, accepts identical existing
 facts, and refuses differing existing facts. Canonical publication, synchronous reporting refresh
-and hold resolution share one transaction, so any failure retains the
+and hold resolution plus the original completion stage share one transaction, so any failure retains the
 hold and rolls back the batch. Repeating the same correction is idempotent. A different correction
 cannot replace an already accepted correction. No report replacement or historical overwrite is
 inferred from dates, matching totals, a later unrelated delivery, or row absence.

@@ -79,7 +79,7 @@ class ApplicationJvmCrashRecoveryIntegrationTest {
                   jdbc.queryForObject(
                       "SELECT count(*) FROM canonical_payment WHERE superseded_at IS NOT NULL",
                       Long.class))
-              .isEqualTo(1);
+              .isEqualTo(0);
           assertThat((Long) pending.get("requested_generation"))
               .isGreaterThan((Long) pending.get("published_generation"));
           assertThat(first.pid()).isNotEqualTo(ProcessHandle.current().pid());

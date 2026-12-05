@@ -91,6 +91,8 @@ public class LightspeedPaymentRecovery {
             canonical.recordMissing(
                 LightspeedPaymentIngestService.inputs(correction.payments(), correctionId));
             issues.resolve(originalRawId, correctionId);
+            ingestion.recordProcessingStage(
+                originalRawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
           });
     } catch (RuntimeException failure) {
       ingestion.recordProcessingStage(

@@ -74,7 +74,6 @@ class PaymentListIntegrationTest {
 
   @Test
   void listsCurrentPaymentsNewestFirstAcrossFilterCombinations() {
-    ingest.record(payment(DAY_1, "SALE-1", "TYRO", "Tyro", "90.00"));
     ingest.record(payment(DAY_1, "SALE-1", "TYRO", "Tyro", "100.00"));
     ingest.record(payment(DAY_2, "SALE-2", "CASH", "Cash", "40.00"));
 
