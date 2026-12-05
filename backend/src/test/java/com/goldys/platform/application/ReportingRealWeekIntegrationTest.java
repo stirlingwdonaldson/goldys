@@ -164,8 +164,19 @@ class ReportingRealWeekIntegrationTest {
     assertThat(rows.get("food_wastage").total()).isEqualByComparingTo("24.8493");
     assertThat(rows.get("beverage_wastage").total()).isEqualByComparingTo("535.856");
     assertThat(rows.get("unclassified_wastage").total()).isEqualByComparingTo("0");
-    assertThat(rows.get("food_wastage_percent").total()).isNotNull();
-    assertThat(rows.get("beverage_wastage_percent").total()).isNotNull();
+    int saturday = after.weeks().getFirst().dates().indexOf(LocalDate.parse("2026-10-31"));
+    assertThat(saturday).isEqualTo(5);
+    for (String nature : List.of("food", "beverage")) {
+      var money = rows.get(nature + "_wastage");
+      assertThat(money.days().get(saturday)).isNull();
+      assertThat(money.days().stream().filter(Objects::nonNull)).hasSize(6);
+      assertThat(rows.get(nature + "_sales").days().get(saturday)).isPositive();
+      var rate = rows.get(nature + "_wastage_percent");
+      assertThat(rate.total()).isNull();
+      assertThat(rate.days().get(saturday)).isNull();
+      assertThat(rate.status()).isEqualTo("UNAVAILABLE");
+      assertThat(rate.notes()).anyMatch(n -> n.contains("missing wastage observations"));
+    }
     assertThat(rows.get("sales_reconciliation_difference").total())
         .isEqualByComparingTo("604.7852");
     assertThat(rows.get("food_theoretical_cogs").total()).isNull();
