@@ -4,6 +4,37 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class CtbClientRetryTest {
   @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "",
+        ",\"totalCount\":null",
+        ",\"totalCount\":\"1\"",
+        ",\"totalCount\":1.5",
+        ",\"totalCount\":-1"
+      })
+  void saleRecipeLinksRequireExplicitIntegralTotal(String total) throws Exception {
+    var server =
+        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+    server.createContext(
+        "/Sale/SearchDistinctSaleItemsForLinkingWithRecipes",
+        exchange -> {
+          exchange.getRequestBody().readAllBytes();
+          byte[] body =
+              ("{\"data\":[]" + total + "}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          exchange.sendResponseHeaders(200, body.length);
+          exchange.getResponseBody().write(body);
+          exchange.close();
+        });
+    server.start();
+    try {
+      var client = new CtbClient("http://127.0.0.1:" + server.getAddress().getPort());
+      assertThat(client.searchDistinctSaleItemsForLinking(0, 200).totalCount()).isEqualTo(-1);
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
   void retriesTransportFailureAtMostThreeTimes(boolean recover) throws Exception {
     var calls = new java.util.concurrent.atomic.AtomicInteger();

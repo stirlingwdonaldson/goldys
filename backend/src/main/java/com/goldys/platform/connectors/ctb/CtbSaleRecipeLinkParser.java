@@ -27,10 +27,18 @@ public class CtbSaleRecipeLinkParser {
     }
     JsonNode data = root.get("data");
     if (data == null || !data.isArray()) {
-      return List.of();
+      throw new IllegalArgumentException("Missing sale-recipe data array");
     }
     List<SaleRecipeLinkInput> out = new ArrayList<>();
     for (JsonNode n : data) {
+      if (!n.isObject()
+          || !n.path("saleItemRecipeId").isIntegralNumber()
+          || !n.path("saleItemRecipeId").canConvertToInt()
+          || n.path("saleItemRecipeId").intValue() <= 0
+          || !n.path("recipeId").isIntegralNumber()
+          || !n.path("recipeId").canConvertToInt()) {
+        throw new IllegalArgumentException("Invalid sale-recipe identity");
+      }
       out.add(
           new SaleRecipeLinkInput(
               "CTB",

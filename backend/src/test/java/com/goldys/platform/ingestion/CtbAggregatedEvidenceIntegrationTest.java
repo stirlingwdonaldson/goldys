@@ -22,6 +22,43 @@ class CtbAggregatedEvidenceIntegrationTest {
   @Autowired JdbcTemplate jdbc;
   @Autowired IngestionService ingestion;
 
+  @Autowired com.goldys.platform.canonical.SaleRecipeLinkIngest links;
+
+  @ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"short", "changed"})
+  void incompleteLinkCaptureRetainsPagesAndPreservesPublishedLink(String mode) throws Exception {
+    var initial = new CompletableFuture<IngestionStatus>();
+    runner.run(CtbAggregateTestBridge.saleRecipeConnector("valid", links), null, initial::complete);
+    assertThat(initial.get(30, TimeUnit.SECONDS)).isEqualTo(IngestionStatus.SUCCESS);
+    var complete = new CompletableFuture<IngestionStatus>();
+    UUID run =
+        runner.run(
+            CtbAggregateTestBridge.saleRecipeConnector(mode, links), null, complete::complete);
+    assertThat(complete.get(30, TimeUnit.SECONDS)).isEqualTo(IngestionStatus.PARTIAL);
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from raw_record where ingestion_run_id=? and fetcher_identity='ctb-sale-recipe-links'",
+                Integer.class,
+                run))
+        .isEqualTo(mode.equals("short") ? 1 : 2);
+    assertThat(
+            jdbc.queryForObject(
+                "select recipe_id from canonical_sale_recipe_link where source_record_ref='sale-recipe-link:1700000' and superseded_at is null",
+                Integer.class))
+        .isEqualTo(627);
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from canonical_sale_recipe_link where source_record_ref like 'sale-recipe-link:1700%' and superseded_at is null",
+                Integer.class))
+        .isEqualTo(1);
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_failure where ingestion_run_id=?",
+                Integer.class,
+                run))
+        .isEqualTo(1);
+  }
+
   @org.junit.jupiter.api.Test
   void actualMultiDateConnectorPersistsBothScopesAndDistinctClassifications() throws Exception {
     var complete = new CompletableFuture<IngestionStatus>();

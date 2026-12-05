@@ -63,6 +63,21 @@ class CtbSaleRecipeLinkParserTest {
     assertThat(l.recipeName()).isEqualTo("Kids Fish");
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "{}",
+        "{\"data\":null}",
+        "{\"data\":[null]}",
+        "{\"data\":[{\"saleItemRecipeId\":\"1\",\"recipeId\":2}]}",
+        "{\"data\":[{\"saleItemRecipeId\":0,\"recipeId\":2}]}",
+        "{\"data\":[{\"saleItemRecipeId\":1,\"recipeId\":2.5}]}"
+      })
+  void malformedIdentityOrDatasetIsRejected(String json) {
+    assertThatThrownBy(() -> parser.parse(json.getBytes(StandardCharsets.UTF_8), RAW))
+        .isInstanceOf(ConnectorFetchException.class);
+  }
+
   @Test
   void nonJsonThrowsSchemaMismatch() {
     assertThatThrownBy(() -> parser.parse("not json".getBytes(StandardCharsets.UTF_8), RAW))

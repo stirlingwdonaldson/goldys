@@ -310,7 +310,8 @@ public class CtbClient {
       throw new ConnectorFetchException(
           "CONNECTOR_SCHEMA_MISMATCH", "Invalid CTB revenue data or pagination metadata");
     int total = json.path("totalCount").asInt(json.path("data").size());
-    if ((action.equals("Sale/SearchSaleItemsByDateRange")
+    if ((action.equals("Sale/SearchDistinctSaleItemsForLinkingWithRecipes")
+            || action.equals("Sale/SearchSaleItemsByDateRange")
             || action.equals("Stocktake/SearchStocktakes")
             || action.equals("Stocktake/GetStocktakeDetailByStocktakeId")
             || action.equals("WastageRecord/SearchWastageRecords")
