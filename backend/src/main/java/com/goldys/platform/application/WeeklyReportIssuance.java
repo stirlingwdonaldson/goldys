@@ -18,7 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class WeeklyReportIssuance {
   public static final String DEFINITION_VERSION = "weekly-report-v1";
-  public static final String CALCULATION_VERSION = "weekly-report-calculation-v1";
+  public static final String CALCULATION_VERSION = "weekly-report-calculation-v2";
   private static final ResourceKey RESOURCE = new ResourceKey("weekly-report.issuance");
   private final WeeklyReportService reports;
   private final PermissionService permissions;

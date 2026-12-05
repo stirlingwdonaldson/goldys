@@ -169,6 +169,50 @@ class WeeklyReportInventoryTest {
     assertThat(row(rows, prefix + "_wastage").total()).isEqualByComparingTo("7");
   }
 
+  @Test
+  void disjointDatesWithholdWeeklyRatesAndKeepKnownMoney() {
+    var start = LocalDate.parse("2026-10-26");
+    var dates = start.datesUntil(start.plusDays(7)).toList();
+    var waste = List.of(new Waste(start, "KO", 1, 1, BigDecimal.ONE, "FOOD"));
+    var sales =
+        List.of(new Sale(start.plusDays(1), "Food", BigDecimal.TEN, BigDecimal.TEN, "CTB", "FOOD"));
+    var result =
+        WeeklyReportInventory.calculate(
+            dates, waste, sales, Map.of(start.plusDays(1), BigDecimal.TEN), BigDecimal.TEN);
+    assertThat(row(result.rows(), "total_wastage").total()).isEqualByComparingTo("1");
+    assertThat(row(result.rows(), "food_wastage").total()).isEqualByComparingTo("1");
+    for (String id : List.of("total_wastage_percent", "food_wastage_percent")) {
+      assertThat(row(result.rows(), id).total()).isNull();
+      assertThat(row(result.rows(), id).days()).containsOnlyNulls();
+      assertThat(row(result.rows(), id).notes())
+          .anyMatch(n -> n.contains("missing wastage observations"));
+      assertThat(result.supported()).doesNotContain(id);
+    }
+  }
+
+  @Test
+  void unknownCostWithholdsTotalRateWhileObservedZeroRemainsZero() {
+    var start = LocalDate.parse("2026-10-26");
+    var dates = start.datesUntil(start.plusDays(7)).toList();
+    var waste =
+        new java.util.ArrayList<>(
+            dates.stream().map(d -> new Waste(d, "KO", 1, 1, BigDecimal.ZERO, "FOOD")).toList());
+    var headline =
+        dates.stream().collect(java.util.stream.Collectors.toMap(d -> d, d -> BigDecimal.TEN));
+    var complete =
+        WeeklyReportInventory.calculate(dates, waste, List.of(), headline, new BigDecimal("70"));
+    assertThat(row(complete.rows(), "total_wastage_percent").total()).isZero();
+    assertThat(row(complete.rows(), "total_wastage_percent").days())
+        .allSatisfy(v -> assertThat(v).isZero());
+    waste.add(new Waste(start, "KO", 1, 0, null, "FOOD"));
+    var partial =
+        WeeklyReportInventory.calculate(dates, waste, List.of(), headline, new BigDecimal("70"));
+    assertThat(row(partial.rows(), "total_wastage").total()).isZero();
+    assertThat(row(partial.rows(), "total_wastage_percent").total()).isNull();
+    assertThat(row(partial.rows(), "total_wastage_percent").days().getFirst()).isNull();
+    assertThat(WeeklyReportInventory.ratio(BigDecimal.ZERO, BigDecimal.ZERO)).isNull();
+  }
+
   private static List<WeeklyReport.Row> wastageWithFirstDaySales(
       String nature, BigDecimal firstDaySales) {
     var start = LocalDate.parse("2026-10-26");

@@ -384,7 +384,7 @@
       "days" : [ 1.25, 1.25, 1.25, 1.25, null, 1.25, 1.25 ],
       "total" : 7.50,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "beverage_wastage_percent",
       "section" : "Wastage",
@@ -393,7 +393,7 @@
       "days" : [ 0.02500000, null, null, null, null, null, 0.02500000 ],
       "total" : null,
       "status" : "UNAVAILABLE",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "beverage_wastage_target_percent",
       "section" : "Wastage",
@@ -411,7 +411,7 @@
       "days" : [ 2.50, 2.50, 2.50, 2.50, null, 2.50, 2.50 ],
       "total" : 15.00,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "food_wastage_percent",
       "section" : "Wastage",
@@ -420,7 +420,7 @@
       "days" : [ null, null, null, null, null, null, null ],
       "total" : null,
       "status" : "UNAVAILABLE",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "food_wastage_target_percent",
       "section" : "Wastage",
@@ -447,16 +447,16 @@
       "days" : [ 3.75, 3.75, 4.50, 3.75, null, 3.75, 3.75 ],
       "total" : 23.25,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 13 of 15 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero." ]
+      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 13 of 15 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero. Rates are withheld for missing wastage observations, unknown included costs or missing/negative sales; weekly rates require all seven matching dates and a positive weekly denominator." ]
     }, {
       "id" : "total_wastage_percent",
       "section" : "Wastage",
       "label" : "Total wastage %",
       "unit" : "PERCENT",
-      "days" : [ 0.02500000, null, 0.03000000, 0.02500000, null, null, 0.02500000 ],
-      "total" : 0.02214033,
-      "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 13 of 15 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero." ]
+      "days" : [ 0.02500000, null, null, 0.02500000, null, null, null ],
+      "total" : null,
+      "status" : "UNAVAILABLE",
+      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 13 of 15 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero. Rates are withheld for missing wastage observations, unknown included costs or missing/negative sales; weekly rates require all seven matching dates and a positive weekly denominator." ]
     }, {
       "id" : "staff_meals",
       "section" : "Wastage",
@@ -672,7 +672,7 @@
       "days" : [ 0.50000000, 0.50000000, 0.75000000, 0.50000000, null, 0.50000000, 0.66666667 ],
       "total" : 0.60000000,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 13 of 15 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero." ]
+      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 13 of 15 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero. Rates are withheld for missing wastage observations, unknown included costs or missing/negative sales; weekly rates require all seven matching dates and a positive weekly denominator." ]
     }, {
       "id" : "wastage_reason_coverage_value",
       "section" : "Wastage",
@@ -681,7 +681,7 @@
       "days" : [ 0.66666667, 0.66666667, 0.72222222, 0.66666667, null, 0.66666667, 0.66666667 ],
       "total" : 0.67741935,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 13 of 15 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero." ]
+      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 13 of 15 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero. Rates are withheld for missing wastage observations, unknown included costs or missing/negative sales; weekly rates require all seven matching dates and a positive weekly denominator." ]
     }, {
       "id" : "other_wastage",
       "section" : "Wastage",
@@ -690,7 +690,7 @@
       "days" : [ 0, 0, 0, 0, null, 0, 0 ],
       "total" : 0,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "unclassified_wastage",
       "section" : "Wastage",
@@ -699,7 +699,7 @@
       "days" : [ 0, 0, 0.75, 0, null, 0, 0 ],
       "total" : 0.75,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "wastage_classified_coverage_lines",
       "section" : "Wastage",
@@ -708,7 +708,7 @@
       "days" : [ 1.00000000, 1.00000000, 0.50000000, 1.00000000, null, 1.00000000, 1.00000000 ],
       "total" : 0.86666667,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "wastage_classified_coverage_value",
       "section" : "Wastage",
@@ -717,7 +717,7 @@
       "days" : [ 1.00000000, 1.00000000, 0.83333333, 1.00000000, null, 1.00000000, 1.00000000 ],
       "total" : 0.96774194,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 13 of 15 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "food_known_theoretical_cost",
       "section" : "Cost of goods",
@@ -1225,7 +1225,7 @@
       "days" : [ 1.25, 1.25, 1.25, null, null, null, null ],
       "total" : 3.75,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "beverage_wastage_percent",
       "section" : "Wastage",
@@ -1234,7 +1234,7 @@
       "days" : [ 0.02500000, 0.02500000, 0.02500000, null, null, null, null ],
       "total" : null,
       "status" : "UNAVAILABLE",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "beverage_wastage_target_percent",
       "section" : "Wastage",
@@ -1252,7 +1252,7 @@
       "days" : [ 2.50, 2.50, 2.50, null, null, null, null ],
       "total" : 7.50,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "food_wastage_percent",
       "section" : "Wastage",
@@ -1261,7 +1261,7 @@
       "days" : [ 0.02500000, 0.02500000, 0.02500000, null, null, null, null ],
       "total" : null,
       "status" : "UNAVAILABLE",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "food_wastage_target_percent",
       "section" : "Wastage",
@@ -1288,16 +1288,16 @@
       "days" : [ 4.25, 3.75, 3.75, null, null, null, null ],
       "total" : 11.75,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 7 of 7 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero." ]
+      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 7 of 7 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero. Rates are withheld for missing wastage observations, unknown included costs or missing/negative sales; weekly rates require all seven matching dates and a positive weekly denominator." ]
     }, {
       "id" : "total_wastage_percent",
       "section" : "Wastage",
       "label" : "Total wastage %",
       "unit" : "PERCENT",
       "days" : [ 0.02833333, 0.02500000, 0.02500000, null, null, null, null ],
-      "total" : 0.01118920,
-      "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 7 of 7 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero." ]
+      "total" : null,
+      "status" : "UNAVAILABLE",
+      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 7 of 7 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero. Rates are withheld for missing wastage observations, unknown included costs or missing/negative sales; weekly rates require all seven matching dates and a positive weekly denominator." ]
     }, {
       "id" : "staff_meals",
       "section" : "Wastage",
@@ -1513,7 +1513,7 @@
       "days" : [ 0.66666667, 0.50000000, 0.50000000, null, null, null, null ],
       "total" : 0.57142857,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 7 of 7 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero." ]
+      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 7 of 7 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero. Rates are withheld for missing wastage observations, unknown included costs or missing/negative sales; weekly rates require all seven matching dates and a positive weekly denominator." ]
     }, {
       "id" : "wastage_reason_coverage_value",
       "section" : "Wastage",
@@ -1522,7 +1522,7 @@
       "days" : [ 0.70588235, 0.66666667, 0.66666667, null, null, null, null ],
       "total" : 0.68085106,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 7 of 7 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero." ]
+      "notes" : [ "Recorded CTB wastage includes every reason and No reason recorded; no missing reasons are inferred.", "Known recorded value; 7 of 7 lines have a value. Receipt completeness and tax basis are unverified.", "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero. Rates are withheld for missing wastage observations, unknown included costs or missing/negative sales; weekly rates require all seven matching dates and a positive weekly denominator." ]
     }, {
       "id" : "other_wastage",
       "section" : "Wastage",
@@ -1531,7 +1531,7 @@
       "days" : [ 0.50, 0, 0, null, null, null, null ],
       "total" : 0.50,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "unclassified_wastage",
       "section" : "Wastage",
@@ -1540,7 +1540,7 @@
       "days" : [ 0, 0, 0, null, null, null, null ],
       "total" : 0,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "wastage_classified_coverage_lines",
       "section" : "Wastage",
@@ -1549,7 +1549,7 @@
       "days" : [ 1.00000000, 1.00000000, 1.00000000, null, null, null, null ],
       "total" : 1.00000000,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "wastage_classified_coverage_value",
       "section" : "Wastage",
@@ -1558,7 +1558,7 @@
       "days" : [ 1.00000000, 1.00000000, 1.00000000, null, null, null, null ],
       "total" : 1.00000000,
       "status" : "QUALIFIED",
-      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
+      "notes" : [ "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.", "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.", "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.", "Known values: 7 of 7 recorded lines. Missing observations are not zero." ]
     }, {
       "id" : "food_known_theoretical_cost",
       "section" : "Cost of goods",
