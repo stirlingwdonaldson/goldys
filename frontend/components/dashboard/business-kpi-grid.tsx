@@ -132,7 +132,7 @@ export function BusinessKpiGrid({
           help={`The highest known-revenue product for ${topSellerScope ?? "the last 30 completed days"}; see coverage for ranking limits.`}
         />
       )}
-      {foodCost?.purchases == null ? (
+      {foodCost == null || (foodCost.purchases == null && foodCost.notices.length === 0) ? (
         <AwaitingData
           label="Invoice purchases"
           description="Invoiced stock purchases, not cost of goods consumed."
@@ -143,7 +143,8 @@ export function BusinessKpiGrid({
         <StatCard
           label="Invoice purchases"
           value={formatCurrency(foodCost.purchases)}
-          hint={`Recorded waste ${formatCurrency(foodCost.wastage)} · last 30 completed days`}
+          hint={`Recorded waste ${formatCurrency(foodCost.wastage)} · ${formatDay(foodCost.from)} – ${formatDay(foodCost.to)}`}
+          qualifications={{ scope: `${formatDay(foodCost.from)} – ${formatDay(foodCost.to)}`, notices: foodCost.notices }}
           icon={Utensils}
           help="Invoice purchases are not COGS. Food cost % is unavailable until consumed cost and valuation are evidenced."
         />

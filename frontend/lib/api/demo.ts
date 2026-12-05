@@ -1266,6 +1266,7 @@ export const demoApi: Api = {
   resetUserPassword: async () => {},
   async getDashboardBootstrap(options?: { signal?: AbortSignal }): Promise<DashboardBootstrap> {
     await delay(400, options?.signal);
+    const inventory = await this.getInventorySummary("2026-09-25", "2026-10-24", options);
     return {
       summary: {
         ingestionCompleteness: 92,
@@ -1278,7 +1279,7 @@ export const demoApi: Api = {
       activity: activityFixture(),
       topSellers: demoTopSellers(),
       coversToday: { covers: 132, bookings: 98, noShows: 4 },
-      foodCost: { foodCostPercent: null, purchases: 6950.5, wastage: 412.8 },
+      foodCost: { ...inventory, notices: inventory.notices ?? [] },
     };
   },
 
