@@ -1,5 +1,12 @@
 # Invoice ingestion recovery, 25 November 2026
 
+The retry instructions below describe the historical six-hour policy. The local
+6 December implementation supersedes that policy with persisted permanent holds,
+finite transient recovery and exact audited retry authorization. Ordinary SFTP
+Run now no longer bypasses a hold. Use the [current recovery gates](processing-failure-recovery.md)
+and [delivery recovery decision](../decisions/0008-persisted-delivery-recovery.md);
+neither document authorizes production recovery or certifies deployment.
+
 ## Verified production findings
 
 Read-only audit: 11 November 17:56 through 25 November approximately 18:00,

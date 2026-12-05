@@ -10,6 +10,26 @@ A modular monolith: Spring Boot (Java 25) + PostgreSQL 16, single deployable. No
 message bus, second database, or analytics warehouse. Boundaries are package boundaries, enforced
 by a JUnit/ArchUnit test rather than by separate services.
 
+### Persisted delivery recovery and operational evidence
+
+`SftpDeliveryRecovery` owns byte-scoped admission, finite processing/acknowledgement
+retry budgets and exact audited retry authorization. The poller passes retained
+bytes through the existing invoice importer and canonical per-invoice transactions.
+Permanent holds survive cooldown and restart; uncertain in-flight ownership is never
+reclaimed automatically. Existing uploads keep their raw-first wrapper. V140 retains
+delivery disposition, correlated attempts, occurrence holds and authorization evidence.
+See [the ownership decision](../decisions/0008-persisted-delivery-recovery.md).
+
+V141 records allowlisted runtime/configuration observations, the three ingestion
+schedule admissions and attempts for the existing dated/receipt projection queues.
+New run admission and its schedule receipt commit together; executor rejection is a
+retained failed run. Successful projection outcome and generation acknowledgement
+share a transaction, while failure evidence survives rollback. Owner-only bounded
+[operational queries](../operations/processing-attempt-evidence.md) qualify inferred
+slots and historical unknowns. Source completeness and semantic readiness remain
+independent of execution outcomes. This adds no general workflow engine or source
+connector port.
+
 ## Data flow
 
 ```
