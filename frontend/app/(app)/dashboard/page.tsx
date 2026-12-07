@@ -6,9 +6,7 @@ import { useApi } from "@/lib/demo-mode";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/components/app-shell/current-user-provider";
 import { EmptyState } from "@/components/states/empty-state";
-import { ErrorState } from "@/components/states/error-state";
-import { LoadingState } from "@/components/states/loading-state";
-import { PermissionDenied } from "@/components/states/permission-denied";
+import { QueryRegion } from "@/components/states/query-region";
 import { AttentionPanel } from "@/components/dashboard/attention-panel";
 import { FocusShortcuts } from "@/components/dashboard/focus-shortcuts";
 import { FocusSwitcher } from "@/components/my-work/work-list";
@@ -22,9 +20,10 @@ import { PageHeader } from "@/components/layout/page-header";
 export default function DashboardPage() {
   const queryApi = useApi();
 
-  const { data, isPending: loading, error, refetch: reload } = useQuery({ queryKey: ["getDashboardBootstrap"], queryFn: ({ signal }) => queryApi.getDashboardBootstrap({ signal }) });
+  const dashboard = useQuery({ queryKey: ["getDashboardBootstrap"], queryFn: ({ signal }) => queryApi.getDashboardBootstrap({ signal }) });
+  const { data } = dashboard;
   const { user } = useCurrentUser();
-  const wageRange = data?.topSellers.coverage;
+  const wageRange = dashboard.error?.code === "NOT_PERMITTED" ? undefined : data?.topSellers.coverage;
 
   const labour = useQuery({
     queryKey: ["getLabourSummary", wageRange?.from, wageRange?.to],
@@ -34,29 +33,9 @@ export default function DashboardPage() {
   const queue = useWorkQueue();
   const [focus, setFocus] = useFocus();
 
-  if (loading) return <LoadingState rows={2} />;
-  if (error && !data) {
-    if (error.code === "NOT_PERMITTED") return <PermissionDenied subject="dashboard data" />;
-    return (
-      <ErrorState
-        title="Couldn't load the dashboard"
-        message={error.message}
-        correlationId={error.correlationId}
-        onRetry={reload}
-      />
-    );
-  }
-  if (!data) {
-    return (
-      <EmptyState
-        title="No dashboard data"
-        description="Metrics will appear once connectors run and conflicts are surfaced."
-      />
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-6">
+    <QueryRegion query={dashboard} subject="dashboard data">
+    {data ? <div className="flex flex-col gap-6">
       <PageHeader
         title="Home"
         description="Sales and product trends cover completed days. Today's attendance is shown separately."
@@ -94,6 +73,7 @@ export default function DashboardPage() {
 
       <TopSellers items={data.topSellers.items} notices={data.topSellers.notices} coverage={data.topSellers.coverage} />
 
-    </div>
+    </div> : <EmptyState title="No dashboard data" description="Metrics will appear once connectors run and conflicts are surfaced." />}
+    </QueryRegion>
   );
 }
