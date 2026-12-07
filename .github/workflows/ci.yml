@@ -29,6 +29,8 @@ jobs:
           fi
       - run: python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
       - run: python3 ops/agents/check.py
+      - name: Sandbox artifact policy regressions
+        run: python3 -m unittest discover -s analysis-sandbox -p 'test_*.py' -v
 
   backend:
     name: Backend (test, format, build)
@@ -89,9 +91,15 @@ jobs:
         working-directory: frontend
         run: bun x playwright install --with-deps chromium
 
-      - name: Verify Ask entry points and history
+      - name: Verify Ask, reporting and recovery journeys
         working-directory: frontend
-        run: bun run test:browser tests/browser/workspace.spec.ts tests/browser/ask-goldys.spec.ts
+        run: >-
+          bun run test:browser
+          tests/browser/workspace.spec.ts
+          tests/browser/ask-goldys.spec.ts
+          tests/browser/weekly-report.spec.ts
+          tests/browser/weekly-report-issuance.spec.ts
+          tests/browser/ingestion-recovery.spec.ts
 
   agent-worker:
     name: Pi adapter (synthetic contracts)
