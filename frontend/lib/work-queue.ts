@@ -182,7 +182,7 @@ export function invoiceFlagLabel(flagType: string): string {
 }
 
 function invoiceItems(input: WorkQueueInput): WorkItem[] {
-  return (input.invoiceFlags ?? []).map<WorkItem>((f, i) => ({
+  return (input.invoiceFlags ?? []).filter((flag) => flag.flagType !== "PDF_ONLY_LINE").map<WorkItem>((f, i) => ({
     id: `invoice:${f.flagType}:${f.invoiceNumber ?? f.pdfFilename ?? i}:${f.stockCode ?? ""}`,
     category: "invoice",
     severity: "medium",
@@ -190,7 +190,7 @@ function invoiceItems(input: WorkQueueInput): WorkItem[] {
       f.invoiceNumber ? ` · ${f.invoiceNumber}` : ""
     }`,
     detail: f.detail ?? "Check the invoice against the supplier's copy.",
-    href: "/kitchen",
+    href: "/invoices#mismatches",
     at: f.occurredAt,
     focus: ["kitchen", "venue"],
   }));

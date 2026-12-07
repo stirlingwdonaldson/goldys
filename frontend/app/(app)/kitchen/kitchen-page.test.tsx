@@ -50,8 +50,8 @@ vi.mock("@/components/inventory/invoice-graph-view", () => ({
 describe("KitchenPage", () => {
   it("renders recorded invoice ingestion flags", () => {
     render(<KitchenPage />);
-    expect(screen.getByText("Invoice ingestion flags")).toBeInTheDocument();
-    expect(screen.getByText("MISSING_PDF")).toBeInTheDocument();
+    expect(screen.getByText("Invoice mismatches")).toBeInTheDocument();
+    expect(screen.getAllByText("Invoice PDF missing")[0]).toBeInTheDocument();
     expect(screen.getByText("no PDF filename in CSV")).toBeInTheDocument();
   });
 });

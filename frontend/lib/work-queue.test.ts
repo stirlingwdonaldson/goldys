@@ -71,7 +71,7 @@ describe("buildWorkQueue", () => {
 describe("filterByFocus", () => {
   const items = buildWorkQueue({
     ...empty,
-    invoiceFlags: [{ flagType: "PDF_ONLY_LINE", invoiceNumber: "INV-2", pdfFilename: null, stockCode: "CB-1", detail: null, occurredAt: "2026-10-08T00:00:00Z" }],
+    invoiceFlags: [{ flagType: "CSV_ONLY_LINE", invoiceNumber: "INV-2", pdfFilename: null, stockCode: "CB-1", detail: null, occurredAt: "2026-10-08T00:00:00Z" }],
     connectors: [{ source: "OPENTABLE", connectorName: "ot", lastRunAt: null, status: "never_run", failureCount: 0, runnable: false }],
   });
 
@@ -103,4 +103,11 @@ it("does not claim coverage notes skipped records, while retaining genuine holds
   ] });
   expect(items).toHaveLength(1);
   expect(items[0].detail).toBe("Invoice identity needs review");
+});
+
+it("keeps PDF-only lines out of attention without suppressing other invoice checks", () => {
+  const flag = { invoiceNumber: "INV-2", pdfFilename: null, stockCode: "CB-1", detail: null, occurredAt: "2026-10-08T00:00:00Z" };
+  const flags = [{ ...flag, flagType: "PDF_ONLY_LINE" }, { ...flag, flagType: "CSV_ONLY_LINE" }];
+  expect(buildWorkQueue({ ...empty, invoiceFlags: flags })).toMatchObject([{ href: "/invoices#mismatches", title: "Invoice line only in the export · INV-2" }]);
+  expect(flags).toHaveLength(2);
 });
