@@ -164,7 +164,7 @@ export class SpringJobs implements JobHost {
             return { content: [{ type: 'text' as const, text: JSON.stringify(details) }], details };
           } catch (error) {
             if (error instanceof WorkspaceRequestError && error.status === 400) {
-              return { content: [{ type: 'text' as const, text: 'Invalid reporting arguments. Check the tool schema, metric definitions, dates and limits, then correct the call. No reporting result was produced.' }],
+              return { content: [{ type: 'text' as const, text: 'Invalid reporting arguments. Check the tool schema, metric definitions, dates and limits, then correct the call. For metric analysis, every chart query must use the same unit and grain; do not mix TOTAL with DAY or currency with covers. Omit chart to inspect values and coverage before retrying a rejected chart. No reporting result was produced.' }],
                 details: { status: 'INVALID_ARGUMENTS' } };
             }
             if (!(error instanceof WorkspaceRequestError) || error.status !== 403) throw error;

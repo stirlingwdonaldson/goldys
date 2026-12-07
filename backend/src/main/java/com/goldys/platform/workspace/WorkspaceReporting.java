@@ -62,6 +62,7 @@ public class WorkspaceReporting {
             });
     var generator = new com.github.victools.jsonschema.generator.SchemaGenerator(config.build());
     return java.util.Arrays.stream(ToolId.values())
+        .filter(ToolId::offeredToAssistant)
         .map(registry::find)
         .flatMap(java.util.Optional::stream)
         .map(

@@ -33,7 +33,9 @@ public class GetRecipeCostingTool implements ReportingTool {
 
   @Override
   public String description() {
-    return "Per-dish cost, cost gap, menu price, margin and gross-profit percent.";
+    return "Recipe costs and menu prices with source, coverage and freshness qualifications. "
+        + "Returns recipe_id for get_recipe_ingredients. Limit defaults to 50 (0 also means 50), maximum 500; the result states truncation. "
+        + "Missing margin/GP remain unavailable; theoretical recipe cost is not observed sales-linked cost.";
   }
 
   @Override
@@ -50,11 +52,13 @@ public class GetRecipeCostingTool implements ReportingTool {
   public ToolResult execute(ToolInput input, UserRole role) {
     GetRecipeCostingInput in = require(input);
     List<RecipeCosting> rows = metrics.costing();
-    if (in.limit() > 0 && rows.size() > in.limit()) {
+    int total = rows.size();
+    if (rows.size() > in.limit()) {
       rows = rows.subList(0, in.limit());
     }
     List<Column> columns =
         List.of(
+            new Column("recipe_id", "Recipe ID", null),
             new Column("recipe", "Recipe", null),
             new Column("folder", "Folder", null),
             new Column("yield", "Yield", null),
@@ -63,12 +67,18 @@ public class GetRecipeCostingTool implements ReportingTool {
             new Column("cost_gap", "Cost gap", "currency"),
             new Column("menu_price", "Menu price", "currency"),
             new Column("margin", "Margin", "currency"),
-            new Column("gp_percent", "GP%", "percent"));
+            new Column("gp_percent", "GP%", "percent"),
+            new Column("cost_source", "Cost source", null),
+            new Column("price_source", "Price source", null),
+            new Column("coverage", "Coverage", null),
+            new Column("captured_at", "Captured at", null),
+            new Column("stale", "Stale", null));
     List<Map<String, Object>> tableRows =
         rows.stream()
             .map(
                 r -> {
                   Map<String, Object> row = new LinkedHashMap<>();
+                  row.put("recipe_id", r.recipeId());
                   row.put("recipe", r.name());
                   row.put("folder", r.folder());
                   row.put("yield", r.portionSize());
@@ -78,13 +88,31 @@ public class GetRecipeCostingTool implements ReportingTool {
                   row.put("menu_price", r.menuPrice());
                   row.put("margin", r.margin());
                   row.put("gp_percent", r.gpPercent());
+                  row.put("cost_source", r.costSource());
+                  row.put("price_source", r.priceSource());
+                  row.put("coverage", r.coverage());
+                  row.put("captured_at", r.capturedAt() == null ? null : r.capturedAt().toString());
+                  row.put("stale", r.stale());
                   return row;
                 })
             .toList();
     WidgetSpec widget =
         new TableWidgetSpec(
             UUID.randomUUID().toString(), "Recipe costing", null, columns, tableRows, null);
-    return new ToolResult(widget, List.of(), List.of(), List.of());
+    return new ToolResult(
+        widget,
+        List.of(
+            "Returned "
+                + rows.size()
+                + " of "
+                + total
+                + " recipe rows; truncated: "
+                + (rows.size() < total)
+                + ".",
+            "Recipe costs retain their recorded yield/unit and source qualifications; they are not observed sales-linked cost. "
+                + "Null margin, GP and cost gap are unavailable, not zero. Recorded zero costs alone do not establish free or uncosted products."),
+        List.of(),
+        List.of());
   }
 
   private static GetRecipeCostingInput require(ToolInput input) {

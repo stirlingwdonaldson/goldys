@@ -97,6 +97,21 @@ class WorkspaceHistoryTest {
   }
 
   @Test
+  void invalidArgumentsRemainExplicitWithoutExposingUpstreamText() throws Exception {
+    var json = new ObjectMapper();
+    var snapshot =
+        json.readTree(
+            """
+        {"leafId":"tool","entries":[{"type":"message","id":"tool","parentId":null,
+          "message":{"role":"toolResult","content":"Sensitive upstream detail",
+          "details":{"status":"INVALID_ARGUMENTS"}}}]}
+        """);
+    var message = WorkspaceHistory.project(snapshot, json).getFirst();
+    assertThat(message.text()).contains("arguments were rejected").doesNotContain("Sensitive");
+    assertThat(message.reporting()).isNull();
+  }
+
+  @Test
   void exploratoryPartialResultsStayDistinctFromGovernedEvidence() throws Exception {
     var json = new ObjectMapper();
     var snapshot =

@@ -4,12 +4,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.reporting.ReportingTool;
 import com.goldys.platform.reporting.ToolDispatcher;
-import com.goldys.platform.reporting.ToolId;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.ToolCallAdvisor;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -22,14 +20,6 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 public class ChatClientAssistantService implements AssistantService {
-
-  private static final Set<ToolId> SUPERSEDED_TOOLS =
-      Set.of(
-          ToolId.GET_SALES_BY_PERIOD,
-          ToolId.GET_TOP_PRODUCTS,
-          ToolId.GET_RESERVATION_SUMMARY,
-          ToolId.GET_LABOUR_VARIANCE,
-          ToolId.GET_INVENTORY_SUMMARY);
 
   private final ChatClient chatClient;
   private final List<ReportingTool> tools;
@@ -71,7 +61,7 @@ public class ChatClientAssistantService implements AssistantService {
     ConversationContext accumulator = new ConversationContext();
     List<ToolCallback> toolCallbacks =
         callbacks.forTools(
-            tools.stream().filter(tool -> !SUPERSEDED_TOOLS.contains(tool.id())).toList(),
+            tools.stream().filter(tool -> tool.id().offeredToAssistant()).toList(),
             role,
             accumulator,
             dispatcher,

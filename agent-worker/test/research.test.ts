@@ -114,3 +114,12 @@ test('restored investigations cannot reset the public research boundary', async 
   ] } as never);
   await expect(research.execute('public', { query: 'private file sentinel' }, undefined, undefined, {} as never)).rejects.toThrow('unavailable after internal');
 });
+
+test('search preserves publication time separately and falls back to a nonempty snippet', () => {
+  expect(publicResults({ results: [{ title: 'Public event', url: 'https://venue.com/events',
+    summary: ' ', snippet: 'Event on 12 December', date: '2026-12-01T10:00:00+11:00' }] }))
+    .toEqual([{ title: 'Public event', url: 'https://venue.com/events', summary: 'Event on 12 December',
+      publishedAt: '2026-11-30T23:00:00.000Z' }]);
+  expect(publicResults({ results: [{ title: 'Unknown date', url: 'https://venue.com/',
+    snippet: 'Public information', date: 'not a date' }] })[0]).not.toHaveProperty('publishedAt');
+});

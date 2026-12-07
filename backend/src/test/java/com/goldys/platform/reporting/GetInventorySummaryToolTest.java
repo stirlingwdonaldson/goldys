@@ -76,6 +76,29 @@ class GetInventorySummaryToolTest {
   }
 
   @Test
+  void scopesWastageWarningsWithoutMarkingObservedPurchasesMissing() {
+    MetricQueryService metrics = mock(MetricQueryService.class);
+    when(metrics.query(any()))
+        .thenAnswer(
+            inv -> {
+              MetricId metric = ((MetricQuery) inv.getArgument(0)).metric();
+              return metric == MetricId.INVENTORY_PURCHASES
+                  ? tsResult(metric, List.of(), point(FROM, "70.00"))
+                  : tsResult(
+                      metric, List.of("Incomplete subtotal: 1 unresolved day"), point(FROM, null));
+            });
+    var result =
+        new GetInventorySummaryTool(metrics, RENDERER)
+            .execute(new GetInventorySummaryInput(FROM, TO), OWNER);
+    assertThat(result.notices())
+        .containsExactly(
+            "inventory.wastage (2026-09-20 to 2026-09-20): Incomplete subtotal: 1 unresolved day");
+    var row = ((TableWidgetSpec) result.widget()).rows().getFirst();
+    assertThat(row.get("inventory.purchases")).isEqualTo(new BigDecimal("70.00"));
+    assertThat(row.get("inventory.wastage")).isNull();
+  }
+
+  @Test
   void rejectsEndDateBeforeStartDate() {
     assertThatThrownBy(
             () ->

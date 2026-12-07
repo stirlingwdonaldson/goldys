@@ -115,6 +115,9 @@ final class WorkspaceHistory {
     JsonNode details = message.path("details");
     if ("NOT_PERMITTED".equals(details.path("status").asText()))
       return new Message(id, "tool", "Not permitted to access this reporting result.", null, null);
+    if ("INVALID_ARGUMENTS".equals(details.path("status").asText()))
+      return new Message(
+          id, "tool", "Reporting arguments were rejected; no result was produced.", null, null);
     if (message.path("isError").asBoolean()
         || details.path("widget").path("schemaVersion").asInt() != 2)
       return new Message(id, "tool", "Reporting result unavailable or incomplete.", null, null);

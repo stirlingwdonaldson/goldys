@@ -31,7 +31,22 @@ public abstract class MetricReportingTool implements ReportingTool {
     MetricExecutionLimits.validateBatch(queries);
     List<MetricResult> results = queries.stream().map(metrics::query).toList();
     List<String> notices = new ArrayList<>();
-    results.forEach(result -> notices.addAll(result.notices()));
+    results.forEach(
+        result ->
+            result
+                .notices()
+                .forEach(
+                    notice ->
+                        notices.add(
+                            results.size() == 1
+                                ? notice
+                                : result.metric().value()
+                                    + " ("
+                                    + result.provenance().range().from()
+                                    + " to "
+                                    + result.provenance().range().to()
+                                    + "): "
+                                    + notice)));
     notices.addAll(additionalNotices(queries, results));
     var displayed = presentationResults(results);
     return new ToolResult(

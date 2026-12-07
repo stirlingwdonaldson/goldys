@@ -218,8 +218,8 @@ class CompareMetricPeriodsToolTest {
 
     assertThat(result.notices())
         .contains(
-            "Current period coverage unverified",
-            "Reference period has missing observations",
+            "sales.gross (2026-01-08 to 2026-01-14): Current period coverage unverified",
+            "sales.gross (2026-01-01 to 2026-01-07): Reference period has missing observations",
             "vs PREVIOUS_WEEK: 10.0%");
   }
 
