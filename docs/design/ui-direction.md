@@ -168,7 +168,7 @@ reuse keep their existing access checks.
 
 Answers use a shared CommonMark/GFM renderer with fixed typography, scrollable tables
 and code blocks. Raw HTML and remote images are inert; clickable public citations
-retain the approved HTTPS government-domain policy. Long responses show a bounded
+retain the public HTTPS citation policy (no local/IP destinations, credentials or nonstandard ports). Long responses show a bounded
 plain-text preview with a keyboard-accessible “Read full answer” disclosure; expansion
 retains the complete response. Intermediate updates and reporting evidence sit under
 “Investigation activity” for each user exchange. Explicit supporting charts from metric analysis appear directly below the answer;
@@ -210,3 +210,12 @@ single-value and unavailable answers uncharted. Charts use the shared card, colo
 formatting and disclosure patterns; marks are deterministic, legends persist and exact
 values remain available in “View chart data”. Missing points are gaps, not zero. Radial
 scales explicitly describe their observed maximum rather than implying progress to a target.
+
+
+Invoice mismatches use the shared `InvoiceMismatches` component on Invoices and
+Kitchen: counts by check type and a searchable, sortable, paginated `DataTable`.
+The collection covers all currently open checks across all dates and suppliers;
+invoice-list filters do not narrow it. PDF-only lines remain visible here and in
+invoice detail, but do not create Needs attention entries. Absence of open checks
+is not proof of complete coverage. Loading, unavailable and denied states remain
+explicit through `QueryRegion`.

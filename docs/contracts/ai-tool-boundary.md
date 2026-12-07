@@ -70,7 +70,7 @@ not compute or round a percentage. `reservations.no_show_share_all_bookings` imp
 all-bookings denominator separately from the operational expected-bookings no-show rate.
 Prompt instructions guide model behaviour; they are not a deterministic guarantee of correctness.
 
-The conversational model is offered the general metric tools instead of the redundant daily-sales,
+Both the conversational model and Pi workspace model are offered the general metric tools instead of the redundant daily-sales,
 top-products, reservation-summary, labour-variance and inventory-summary shortcuts. Those tools
 remain registered for compatibility. This reduces ambiguous routes to the same requested figure;
 permissions still run in `ToolDispatcher` for every call. Product metric queries with `PRODUCT`
@@ -116,12 +116,28 @@ from the fixed Spring reporting registry. Exploratory results cannot redefine th
 metrics. Artifact registration remains a fenced Spring operation after isolated
 format validation; saves to dashboards remain explicit query-only browser actions.
 
-The initial public-research adapter accepts only a closed topic enum mapped to fixed
-public queries (Victorian holidays, Melbourne weather, national hospitality statistics
-and the public hospitality award). No model/user free text or private evidence is
-forwarded to search. Returned text is untrusted; citations carry original HTTPS
-Australian-government URLs and retrieval times. Arbitrary page fetch and other topics
-remain unavailable. Search reservations share the investigation budget.
+The public-research adapter accepts a bounded 1–128-character public search query
+for any public topic, or a legacy fixed-topic enum. This is an external-research
+exception to the enum-only reporting contract, not a business-data query interface.
+Only that query is sent to the fixed search endpoint; the tool does not attach
+conversation history, reporting results, files or the original user question.
+The worker is instructed to exclude private figures, personal details, invoice
+contents and credentials. Public research is blocked after any private tool is invoked, including across
+resumed snapshots; mixed investigations must research first. This prevents later
+searches from carrying internal tool results. Query selection is model-mediated:
+user-supplied private text in user messages is still protected by instructions,
+not a deterministic content classifier. Public research questions must omit private details.
+Returned summaries are untrusted public evidence, distinct from governed figures.
+Citations retain original public HTTPS URLs and retrieval times; local/IP addresses,
+credentials, nonstandard ports and executable schemes are rejected. No returned
+URL is fetched by the worker. Search reservations share the investigation budget.
+Research remains controlled by the existing worker feature flag; this change does
+not enable or deploy it in any environment.
+
+Pi receives the current Melbourne date and explicit discovery/execution guidance.
+Reporting HTTP 400 returns sanitized argument-correction feedback; permission
+errors stay explicit and operational failures are not reclassified as bad input.
+These instructions improve routing but do not prove model tool-selection accuracy.
 
 ### Inline analytical charts
 
@@ -195,3 +211,22 @@ comparison summaries), and bounded calendar/output reservations. Product input i
 SQL-limited and overflow rejects the answer without partial totals. Saved dashboards
 and catalogue exports retain the same policy. Closing-stock stat/table summaries are
 unsupported until a period aggregation policy is approved; daily charts remain available.
+
+
+Pi and the legacy assistant share the offered-tool selection on `ToolId`; superseded
+summary tools remain callable for compatibility but are not advertised. Multi-metric
+summary notices name the metric and period so absent wastage cannot qualify observed
+purchases. Pi argument-error feedback identifies chart unit/grain constraints and
+suggests a table inspection for rejected charts; operational errors remain distinct.
+
+Recipe costing defaults to 50 rows (including legacy limit 0), accepts at most 500,
+and reports returned/available counts and truncation. Recipe IDs support ingredient
+lookups. Cost source, price source, coverage, capture time and stale state survive
+into the result. Unknown margin/GP stays unavailable; recorded zero costs do not
+establish either free product or an uncosted recipe. The bound limits model output,
+not the existing semantic recipe read, which still reads its current recipe set.
+
+Public search preserves valid provider publication timestamps separately from the
+retrieval time and uses snippets when a summary is blank. Neither timestamp proves
+an event date; time-sensitive queries must specify dates/location and final answers
+must establish relevance from returned evidence.

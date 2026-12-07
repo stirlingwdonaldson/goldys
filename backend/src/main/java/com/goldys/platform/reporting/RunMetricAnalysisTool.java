@@ -55,7 +55,7 @@ public class RunMetricAnalysisTool implements ReportingTool {
         + "LINE: trends/comparing periods; AREA: magnitude over time; BAR: categories/rankings (horizontal for long names); "
         + "PIE/DONUT: a small complete nonnegative additive partition from ONE query; RADAR: 3..12 comparable categories; "
         + "RADIAL: small nonnegative magnitude comparisons, never an invented target. "
-        + "Stack only additive groups from one query; charts cannot mix units, silently omit categories or fill gaps. "
+        + "Stack only additive groups from one query; charts require the same unit AND grain for every query. Never combine TOTAL and DAY in one chart or currency and covers; use separate calls. Charts cannot silently omit categories or fill gaps. "
         + "Use DAY/WEEK/MONTH for trends and TOTAL for category comparisons. "
         + "Use WEEKDAY to overlay matching <=7-day DAY ranges, or PERIOD for equal-length DAY ranges; dates remain in legend labels. "
         + "Omit chart for a lone value, prose-only answers, unavailable data or unsuitable comparisons. "

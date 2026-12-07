@@ -80,7 +80,7 @@ describe("retained data after a denied refresh", () => {
     api.getDashboardBootstrap.mockRejectedValue(new ApiError("UNEXPECTED_STATUS", "Service unavailable"));
     await refetch("getDashboardBootstrap");
     expect(screen.getByText("Sensitive total: 777")).toBeInTheDocument();
-    expect(screen.getByText(/Showing the last successful result/)).toBeInTheDocument();
+    expect(await screen.findByText(/Showing the last successful result/)).toBeInTheDocument();
   });
 
   it("removes connector status, summary figures and run actions", async () => {

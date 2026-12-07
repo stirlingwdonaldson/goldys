@@ -151,9 +151,16 @@ it.each(["focus", "visibilitychange"])("rechecks the session on %s after a serve
 });
 
 it("keeps the app available when a returning tab cannot reach the server", async () => {
+  const windowListeners = vi.spyOn(window, "addEventListener");
+  const documentListeners = vi.spyOn(document, "addEventListener");
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
   server.use(http.get(me, () => HttpResponse.json(owner)));
   renderGate();
   await screen.findByText("The app");
+  await waitFor(() => expect(windowListeners.mock.calls.some(([name, listener]) =>
+    name === "focus" && documentListeners.mock.calls.some(([documentName, documentListener]) =>
+      documentName === "visibilitychange" && listener === documentListener),
+  )).toBe(true));
   let checked = false;
   server.use(http.get(me, () => { checked = true; return HttpResponse.error(); }));
   await act(async () => { window.dispatchEvent(new Event("focus")); });

@@ -101,7 +101,7 @@ beforeEach(() => {
 describe("InvoicesPage", () => {
   it("renders the invoice list with no detail open", () => {
     render(<InvoicesPage />);
-    expect(screen.getByText("INV-1042")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open invoice INV-1042 from Paramount Liquor" })).toBeInTheDocument();
     expect(screen.getByText("INV-1091")).toBeInTheDocument();
     expect(screen.getAllByText("Paramount Liquor")).toHaveLength(2);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -109,7 +109,7 @@ describe("InvoicesPage", () => {
 
   it("clicking a row puts the invoice in the URL", () => {
     render(<InvoicesPage />);
-    fireEvent.click(screen.getByText("INV-1042"));
+    fireEvent.click(screen.getByRole("button", { name: "Open invoice INV-1042 from Paramount Liquor" }));
     expect(mocks.push).toHaveBeenCalledWith(expect.stringContaining("/invoices?invoice=INV-1042"), { scroll: false });
   });
 

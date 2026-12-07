@@ -420,11 +420,22 @@ class WorkspaceJobsIntegrationTest {
   void releasedToolSchemaRetainsClosedMetricsAndDateTypes() {
     var job = submit(UUID.randomUUID(), UUID.randomUUID());
     var claim = jobs.claim();
+    var specs = reporting.tools(job.id(), claim.fence());
+    assertThat(specs)
+        .extracting(WorkspaceReporting.ToolSpec::id)
+        .doesNotContain(
+            "GET_SALES_BY_PERIOD",
+            "GET_TOP_PRODUCTS",
+            "GET_RESERVATION_SUMMARY",
+            "GET_LABOUR_VARIANCE",
+            "GET_INVENTORY_SUMMARY")
+        .contains(
+            "GET_METRIC",
+            "RUN_METRIC_ANALYSIS",
+            "GET_SOURCE_PRODUCT_RANKINGS",
+            "GET_RECIPE_COSTING");
     var spec =
-        reporting.tools(job.id(), claim.fence()).stream()
-            .filter(tool -> tool.id().equals("GET_METRIC"))
-            .findFirst()
-            .orElseThrow();
+        specs.stream().filter(tool -> tool.id().equals("GET_METRIC")).findFirst().orElseThrow();
     assertThat(spec.name()).isEqualTo("goldys_get_metric");
     assertThat(spec.parameters().toString()).contains("sales.net", "date", "string");
   }

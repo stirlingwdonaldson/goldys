@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { TimeRangeSelector, presetRange } from "@/components/ui/time-range-selector";
+import { InvoiceMismatches } from "@/components/invoices/invoice-mismatches";
 import { InvoiceSheet } from "@/components/invoices/invoice-sheet";
 import { formatDay } from "@/lib/format";
 import type { InvoiceSummary } from "@/lib/api/types";
@@ -208,6 +209,8 @@ function InvoicesContent() {
         <Pager page={page} total={total} size={PAGE_SIZE} onPage={setPage} />
         </QueryRegion>
       </div>
+
+      <InvoiceMismatches />
 
       <InvoiceSheet
         invoiceNumber={selected}

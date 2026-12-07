@@ -1,5 +1,6 @@
 "use client";
 
+import { InvoiceMismatches } from "@/components/invoices/invoice-mismatches";
 import { PurchaseTaxDetails } from "@/components/inventory/purchase-tax-details";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useApi } from "@/lib/demo-mode";
@@ -12,7 +13,7 @@ import { DataTable } from "@/components/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { ObservationList } from "@/components/inventory/observation-list";
 import { InvoiceGraphView } from "@/components/inventory/invoice-graph-view";
-import type { InventorySummary, SupplierCogs, UomUnitCost, InvoiceIngestFlag } from "@/lib/api";
+import type { InventorySummary, SupplierCogs, UomUnitCost } from "@/lib/api";
 import { currencyColumn, numberColumn } from "@/components/data-table/columns";
 import { StatCard } from "@/components/data-display/stat-card";
 import { PageHeader } from "@/components/layout/page-header";
@@ -46,33 +47,6 @@ const supplierColumns: ColumnDef<SupplierCogs>[] = [
   { id: "purchaseTax", header: "Purchase tax", meta: { title: "Purchase tax" }, cell: ({ row }) => <PurchaseTaxDetails supplier={row.original} /> },
 ];
 
-const flagColumns: ColumnDef<InvoiceIngestFlag>[] = [
-  {
-    accessorKey: "flagType",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="Flag" />,
-    meta: { title: "Flag" },
-    enableHiding: false,
-  },
-  {
-    accessorKey: "invoiceNumber",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="Invoice" />,
-    meta: { title: "Invoice" },
-    cell: ({ getValue }) => (getValue<string | null>() ?? "—"),
-  },
-  {
-    accessorKey: "pdfFilename",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="PDF" />,
-    meta: { title: "PDF" },
-    cell: ({ getValue }) => (getValue<string | null>() ?? "—"),
-  },
-  {
-    accessorKey: "detail",
-    header: ({ column }) => <DataTableColumnHeader column={column} title="Detail" />,
-    meta: { title: "Detail" },
-    cell: ({ getValue }) => (getValue<string | null>() ?? "—"),
-  },
-];
-
 function SummaryStats({ s }: { s: InventorySummary }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -87,7 +61,6 @@ export default function KitchenPage() {
   const { from, to } = defaultRange();
   const lines = useQuery({ queryKey: ["getInventoryLines", from, to], queryFn: ({ signal }) => queryApi.getInventoryLines(from, to, { signal }) });
   const summary = useQuery({ queryKey: ["getInventorySummary", from, to], queryFn: ({ signal }) => queryApi.getInventorySummary(from, to, { signal }) });
-  const flags = useQuery({ queryKey: ["listInvoiceFlags"], queryFn: ({ signal }) => queryApi.listInvoiceFlags({ signal }) });
 
   if (lines.isPending) return <LoadingState rows={6} />;
   if (lines.isLoadingError) {
@@ -127,24 +100,7 @@ export default function KitchenPage() {
         <InvoiceGraphView from={from} to={to} />
       </Section>
 
-      {flags.isPending ? <LoadingState rows={2} /> : null}
-      {flags.error ? (
-        <InlineError>Couldn&apos;t load invoice ingestion flags. Refresh the page to try again.</InlineError>
-      ) : null}
-      {flags.data && flags.data.length > 0 ? (
-        <Section title="Invoice ingestion flags">
-          <DataTable
-            columns={flagColumns}
-            data={flags.data}
-            filterColumn="flagType"
-            filterPlaceholder="Filter flags"
-            initialSorting={[{ id: "flagType", desc: false }]}
-            getRowId={(r) =>
-              `${r.flagType}|${r.invoiceNumber ?? ""}|${r.pdfFilename ?? ""}|${r.stockCode ?? ""}`
-            }
-          />
-        </Section>
-      ) : null}
+      <InvoiceMismatches />
 
       {uom.length === 0 && suppliers.length === 0 ? (
         <EmptyState

@@ -17,5 +17,17 @@ public enum ToolId {
   GET_RECIPE_COSTING,
   GET_RECIPE_INGREDIENTS,
   GET_MERCHANDISE_HISTORY,
-  GET_SALES_BY_CATEGORY
+  GET_SALES_BY_CATEGORY;
+
+  public boolean offeredToAssistant() {
+    return switch (this) {
+      case GET_SALES_BY_PERIOD,
+          GET_TOP_PRODUCTS,
+          GET_RESERVATION_SUMMARY,
+          GET_LABOUR_VARIANCE,
+          GET_INVENTORY_SUMMARY ->
+          false;
+      default -> true;
+    };
+  }
 }

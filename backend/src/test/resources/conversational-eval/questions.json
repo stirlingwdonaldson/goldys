@@ -272,5 +272,19 @@
     "role": "owner",
     "expectedTools": ["get_source_product_rankings"],
     "causal": false
+  },
+  {
+    "category": "recipe-qualifications",
+    "question": "Show the first 50 recipe costs with their source, freshness and coverage, and tell me whether that is the complete list.",
+    "role": "owner",
+    "expectedTools": ["get_recipe_costing"],
+    "causal": false
+  },
+  {
+    "category": "recipe-not-for-sales",
+    "question": "What were gross sales from 1 to 7 November 2026? Use recorded sales, not recipe prices.",
+    "role": "owner",
+    "expectedTools": ["run_metric_analysis"],
+    "causal": false
   }
 ]
