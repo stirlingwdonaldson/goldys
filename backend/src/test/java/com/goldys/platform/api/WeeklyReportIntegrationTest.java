@@ -155,13 +155,13 @@ class WeeklyReportIntegrationTest {
         .andExpect(jsonPath("$.weeks[0].assessments.net_sales.reason").value("INCOMPLETE_EVIDENCE"))
         .andExpect(jsonPath("$.weeks[0].assessments.sales_difference.outcome").value("WITHHELD"))
         .andExpect(
-            jsonPath("$.weeks[0].assessments.total_wastage_percent.outcome").value("WITHHELD"))
+            jsonPath("$.weeks[0].assessments.total_wastage_percent.outcome").value("UNAVAILABLE"))
         .andExpect(
             jsonPath("$.weeks[0].assessments.total_wastage_percent.reason")
-                .value("INCOMPLETE_EVIDENCE"))
+                .value(org.hamcrest.Matchers.nullValue()))
         .andExpect(
             jsonPath("$.weeks[0].rows[?(@.id == 'total_wastage_percent')].total")
-                .value(org.hamcrest.Matchers.contains(0.1)))
+                .value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.nullValue())))
         .andExpect(jsonPath("$.weeks[0].wastage.value").value(100))
         .andExpect(jsonPath("$.weeks[0].wastage.reasonCoverageLines").value(0.5))
         .andExpect(jsonPath("$.weeks[0].wastage.reasonCoverageValue").value(0.6))

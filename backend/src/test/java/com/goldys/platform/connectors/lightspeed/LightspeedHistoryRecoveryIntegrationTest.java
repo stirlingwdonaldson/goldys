@@ -66,7 +66,8 @@ class LightspeedHistoryRecoveryIntegrationTest {
     reset(factRepair);
     reset(receipts);
     reset(budget);
-    jdbc.execute("TRUNCATE TABLE canonical_sale_item");
+    jdbc.execute("TRUNCATE TABLE canonical_sale_item,resolved_sale_item_day");
+    jdbc.update("DELETE FROM dated_projection_state WHERE projection_kind='SALE_ITEMS'");
   }
 
   @Test

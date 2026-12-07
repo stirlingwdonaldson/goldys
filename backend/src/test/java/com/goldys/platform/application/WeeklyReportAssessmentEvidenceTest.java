@@ -36,10 +36,11 @@ class WeeklyReportAssessmentEvidenceTest {
     if (problem.equals("missing-date")) waste.removeFirst();
     else waste.set(0, new Waste(START, "KO", 2, 1, BigDecimal.ONE, "FOOD"));
     var calculation = calculate(sales(), waste, headline(), true);
-    assertThat(row(calculation, "total_wastage_percent").total()).isNotNull();
+    assertThat(row(calculation, "total_wastage").total()).isNotNull();
+    assertThat(row(calculation, "total_wastage_percent").total()).isNull();
     var assessment = assess(calculation, "total_wastage_percent");
-    assertThat(assessment.outcome()).isEqualTo(WITHHELD);
-    assertThat(assessment.reason()).isEqualTo(INCOMPLETE_EVIDENCE);
+    assertThat(assessment.outcome()).isEqualTo(UNAVAILABLE);
+    assertThat(assessment.reason()).isNull();
     assertThat(calculation.supported()).doesNotContain("food_wastage_percent");
   }
 

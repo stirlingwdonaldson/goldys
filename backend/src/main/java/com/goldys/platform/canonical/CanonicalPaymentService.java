@@ -43,8 +43,7 @@ class CanonicalPaymentService {
       if (existing.sameFact(input)) {
         return existing;
       }
-      existing.supersede(recordedAt);
-      repository.saveAndFlush(existing);
+      throw new IllegalStateException("Payment observation conflicts with an existing fact");
     }
 
     return repository.save(

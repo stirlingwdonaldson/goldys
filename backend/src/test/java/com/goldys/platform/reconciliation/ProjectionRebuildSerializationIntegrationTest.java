@@ -96,7 +96,7 @@ class ProjectionRebuildSerializationIntegrationTest {
                 "SELECT amount FROM resolved_payment_day WHERE trading_date=?",
                 BigDecimal.class,
                 date))
-        .isEqualByComparingTo("20");
+        .isEqualByComparingTo("30");
     assertThat(queue.health(DatedProjectionQueue.Kind.PAYMENTS, date, date).pending()).isZero();
     assertThat(
             jdbc.queryForObject(
@@ -133,7 +133,7 @@ class ProjectionRebuildSerializationIntegrationTest {
         new PaymentInput(
             "LIGHTSPEED",
             date,
-            "serialization-sale",
+            "serialization-sale-" + amount,
             "CASH",
             "Cash",
             "4",

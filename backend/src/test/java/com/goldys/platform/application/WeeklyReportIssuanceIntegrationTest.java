@@ -24,6 +24,7 @@ class WeeklyReportIssuanceIntegrationTest {
       new java.util.concurrent.atomic.AtomicInteger();
   private LocalDate WEEK;
   @Autowired WeeklyReportIssuance issuance;
+  @Autowired WeeklyReportService reports;
   @Autowired WeeklyReportTargets targets;
   @Autowired JdbcTemplate jdbc;
   @Autowired com.goldys.platform.canonical.CanonicalDailySalesIngest dailySales;
@@ -56,8 +57,12 @@ class WeeklyReportIssuanceIntegrationTest {
 
   @Test
   void originalAndWorkbookStayExactAcrossTargetChangeAndLinkedCorrection() {
+    var live = reports.report(OWNER, WEEK, 1);
     var a = prepare();
+    assertThat(a.report().weeks()).isEqualTo(live.weeks());
     var bytes = issuance.draftWorkbook(OWNER, a.id());
+    assertThat(Base64.getDecoder().decode(bytes.base64()))
+        .containsExactly(WeeklyReportWorkbook.render(a.report()));
     var original = issue(a, null, null);
     targets.save(
         OWNER,

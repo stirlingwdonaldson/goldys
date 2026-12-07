@@ -147,10 +147,18 @@ class DashboardControllerTest {
                     null),
                 new DashboardApplicationService.CoversToday(34L, 12L, 2L),
                 new DashboardApplicationService.FoodCost(
-                    new BigDecimal("0.3125"), new BigDecimal("5000"), new BigDecimal("120"))));
+                    "2026-09-05",
+                    "2026-10-04",
+                    new BigDecimal("0.3125"),
+                    new BigDecimal("5000"),
+                    new BigDecimal("120"),
+                    List.of("Incomplete subtotal"))));
 
     mvc.perform(get("/api/dashboard/bootstrap").with(authenticated(owner())))
         .andExpect(status().isOk())
+        .andExpect(jsonPath("$.foodCost.from").value("2026-09-05"))
+        .andExpect(jsonPath("$.foodCost.to").value("2026-10-04"))
+        .andExpect(jsonPath("$.foodCost.notices[0]").value("Incomplete subtotal"))
         .andExpect(jsonPath("$.summary.openConflicts").value(1))
         .andExpect(jsonPath("$.latestSales.total").value(10865.72))
         .andExpect(jsonPath("$.salesTrend.points[0].date").value("2026-10-05"))

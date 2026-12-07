@@ -15,7 +15,6 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -38,6 +37,12 @@ class LightspeedPaymentValidationIntegrationTest {
   @Autowired LightspeedPaymentRecovery recovery;
   @Autowired IngestionService ingestion;
 
+  @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+  com.goldys.platform.canonical.CanonicalPaymentIngest canonical;
+
+  @Autowired org.springframework.context.ApplicationContext context;
+  @Autowired com.goldys.platform.reconciliation.StartupProjectionSeeder startup;
+
   @BeforeEach
   void clean() {
     jdbc.update("truncate canonical_payment,resolved_payment_day");
@@ -47,6 +52,12 @@ class LightspeedPaymentValidationIntegrationTest {
   @AfterEach
   void clearIssues() {
     jdbc.update("truncate ingestion_payment_resolution,ingestion_payment_rejection");
+    jdbc.update(
+        """
+        insert into ingestion_stage(id,ingestion_run_id,source_system,dataset,stage,outcome,occurred_at)
+        select gen_random_uuid(), ingestion_run_id,'LIGHTSPEED','lightspeed-payments','CANONICALIZED','SUCCESS',now()
+        from raw_record where fetcher_identity='lightspeed-payments'
+        """);
   }
 
   @Test
@@ -180,9 +191,11 @@ class LightspeedPaymentValidationIntegrationTest {
   @Test
   void failedResolutionRollsBackInsertedFacts() throws Exception {
     byte[] body = envelope(fixture());
-    UUID original = capture(body);
+    service.ingest(body);
+    UUID original = latestRaw();
+    jdbc.update("truncate canonical_payment,resolved_payment_day");
     assertThatThrownBy(() -> recovery.recover(original, body))
-        .hasMessage("Original payment report has no quarantined rows");
+        .hasMessage("Original payment report has no unresolved import hold");
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class)).isZero();
     assertThat(jdbc.queryForObject("select count(*) from resolved_payment_day", Long.class))
         .isZero();
@@ -191,14 +204,105 @@ class LightspeedPaymentValidationIntegrationTest {
   @Test
   void explicitRetryCompletesInterruptedPublicationWithoutInventingCorrection() throws Exception {
     UUID original = capture(envelope(fixture()));
-    issues.recordRejections(
-        original,
-        List.of(new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_FAILED", null)));
+    assertThat(issues.coverageAll().hasUndatedRows()).isTrue();
+    assertThat(issues.outstanding(100))
+        .extracting(PaymentImportIssues.HeldReport::rawId)
+        .contains(original);
     UUID correction = recovery.retry(original);
     assertThat(status(correction)).isEqualTo("SUCCESS");
     assertThat(issues.unresolvedRows(original)).isEmpty();
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
         .isEqualTo(3);
+  }
+
+  @Test
+  void resolvedHashDoesNotHideNewUnfinishedAttemptAndRetryIsIdempotent() throws Exception {
+    byte[] body = envelope(fixture());
+    UUID first = capture(body);
+    recovery.retry(first);
+    recovery.retry(first);
+    UUID second = capture(body);
+    assertThat(issues.coverageAll().hasUndatedRows()).isTrue();
+    assertThat(issues.unresolvedRows(second))
+        .containsExactly(
+            new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_PENDING", null));
+    assertThat(issues.outstanding(100))
+        .extracting(PaymentImportIssues.HeldReport::rawId)
+        .contains(second);
+    recovery.retry(second);
+    assertThat(issues.coverageAll().unresolvedRows()).isZero();
+    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+        .isEqualTo(3);
+  }
+
+  @Test
+  void metadataConflictRetainsRawAndExistingFacts() throws Exception {
+    byte[] original = envelope(fixture());
+    service.ingest(original);
+    byte[] changed = envelope(fixture().replace("Example Staff", "Changed Staff"));
+    assertThatThrownBy(() -> service.ingest(changed)).hasMessageContaining("conflicts");
+    assertThat(ledger.payloadBytes(latestRaw())).containsExactly(changed);
+    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+        .isEqualTo(3);
+    assertThat(issues.coverageAll().hasUndatedRows()).isTrue();
+  }
+
+  @Test
+  void abruptInterruptionBeforeOrAfterFirstRowRemainsHeldAcrossStartup() throws Exception {
+    for (int committedRows : new int[] {0, 1}) {
+      jdbc.update("truncate canonical_payment,resolved_payment_day");
+      clearIssues();
+      var calls = new java.util.concurrent.atomic.AtomicInteger();
+      org.mockito.Mockito.doAnswer(
+              call -> {
+                assertThat(issues.coverageAll().hasUndatedRows()).isTrue();
+                assertThat(issues.outstanding(100))
+                    .extracting(PaymentImportIssues.HeldReport::rawId)
+                    .contains(latestRaw());
+                if (calls.getAndIncrement() == committedRows)
+                  throw new AssertionError("simulated process loss");
+                call.callRealMethod();
+                return null;
+              })
+          .when(canonical)
+          .record(org.mockito.ArgumentMatchers.any());
+      assertThatThrownBy(() -> service.ingest(envelope(fixture())))
+          .isInstanceOf(AssertionError.class);
+      org.mockito.Mockito.reset(canonical);
+      UUID original = latestRaw();
+      assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+          .isEqualTo(committedRows);
+      assertThat(
+              issues
+                  .coverage(LocalDate.parse("2026-09-19"), LocalDate.parse("2026-09-20"))
+                  .hasUndatedRows())
+          .isTrue();
+      assertThat(issues.outstanding(100))
+          .extracting(PaymentImportIssues.HeldReport::rawId)
+          .contains(original);
+      context.publishEvent(
+          new org.springframework.boot.context.event.ApplicationStartedEvent(
+              new org.springframework.boot.SpringApplication(),
+              new String[0],
+              (org.springframework.context.ConfigurableApplicationContext) context,
+              java.time.Duration.ZERO));
+      startup.run(new org.springframework.boot.DefaultApplicationArguments());
+      assertThat(status(original)).isEqualTo("PARTIAL");
+      assertThat(
+              jdbc.queryForList(
+                  "select failure_type from ingestion_failure where ingestion_run_id=(select ingestion_run_id from raw_record where id=?)",
+                  String.class,
+                  original))
+          .contains("RUN_INTERRUPTED");
+      assertThat(issues.unresolvedRows(original))
+          .containsExactly(
+              new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_PENDING", null));
+      assertThat(issues.coverageAll().hasUndatedRows()).isTrue();
+      recovery.retry(original);
+      assertThat(issues.coverageAll().unresolvedRows()).isZero();
+      assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+          .isEqualTo(3);
+    }
   }
 
   private UUID capture(byte[] body) {
@@ -224,24 +328,25 @@ class LightspeedPaymentValidationIntegrationTest {
   }
 
   @Test
-  void historicalReplayAndRetryPreserveCorrectionAndVersionHistory() throws Exception {
+  void conflictingRedeliveryAndHistoricalReplayPreserveAcceptedFact() throws Exception {
     String header =
         "Payment Data Created Date,Payments Sale Number,Payment Data Amount,Payment Data Reconciled\n";
     byte[] a = envelope(header + "2026-11-11,replay-test,100,Reconciled\n");
     byte[] b = envelope(header + "2026-11-11,replay-test,200,Reconciled\n");
     service.ingest(a);
     UUID oldRaw = latestRaw();
-    service.ingest(b);
+    assertThatThrownBy(() -> service.ingest(b)).hasMessageContaining("conflicts");
+    service.ingest(a);
     for (int attempt = 0; attempt < 2; attempt++) {
       assertThatThrownBy(() -> service.backfill(new RawLedgerQuery.RawPayload(oldRaw, a)))
           .hasFieldOrPropertyWithValue("failureType", "PAYMENT_REPLAY_WITHHELD");
       assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
-          .isEqualTo(2);
+          .isEqualTo(1);
       assertThat(
               jdbc.queryForObject(
                   "select amount from canonical_payment where superseded_at is null",
                   BigDecimal.class))
-          .isEqualByComparingTo("200");
+          .isEqualByComparingTo("100");
     }
   }
 

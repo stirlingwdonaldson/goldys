@@ -202,11 +202,11 @@ class DashboardApplicationServiceTest {
         .thenReturn(
             new InventoryReportingService.InventorySummary(
                 "2026-08-14",
-                "2026-09-13",
+                "2026-09-12",
                 new BigDecimal("5000"),
                 new BigDecimal("120"),
                 new BigDecimal("0.3125"),
-                List.of()));
+                List.of("Incomplete subtotal: purchases has absent dates")));
 
     var bootstrap = service.bootstrap(OWNER);
 
@@ -216,6 +216,11 @@ class DashboardApplicationServiceTest {
     assertThat(bootstrap.foodCost().foodCostPercent()).isEqualByComparingTo("0.3125");
     assertThat(bootstrap.foodCost().purchases()).isEqualByComparingTo("5000");
     assertThat(bootstrap.foodCost().wastage()).isEqualByComparingTo("120");
+    assertThat(bootstrap.foodCost().from()).isEqualTo("2026-08-14");
+    assertThat(bootstrap.foodCost().to()).isEqualTo("2026-09-12");
+    assertThat(bootstrap.foodCost().notices())
+        .containsExactly("Incomplete subtotal: purchases has absent dates");
+    verify(inventoryReporting).summary(OWNER, SEP_13.minusDays(30), SEP_13.minusDays(1));
   }
 
   private static MetricProvenance provenance(MetricId id) {

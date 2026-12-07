@@ -540,7 +540,7 @@ describe("demo dashboard qualifications", () => {
 
 it("keeps Home and Kitchen purchases on the same qualified demo basis", async () => {
   const [home, kitchen] = await Promise.all([demoApi.getDashboardBootstrap(), demoApi.getInventorySummary("2026-09-25", "2026-10-24")]);
-  expect(home.foodCost).toEqual({ purchases: kitchen.purchases, wastage: kitchen.wastage, foodCostPercent: null });
+  expect(home.foodCost).toEqual(kitchen);
 });
 
 describe("user management fixtures", () => {

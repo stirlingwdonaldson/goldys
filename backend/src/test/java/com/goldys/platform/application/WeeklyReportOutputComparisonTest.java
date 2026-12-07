@@ -314,6 +314,10 @@ class WeeklyReportOutputComparisonTest {
       assertThat(byId.get("food_sales").days().get(5)).isEqualByComparingTo("0");
       assertThat(byId.get("net_sales").days().get(4)).isNull();
       assertThat(byId.get("total_theoretical_cogs").total()).isNull();
+      assertThat(byId.get("total_wastage").total()).isEqualByComparingTo("23.25");
+      assertThat(byId.get("total_wastage_percent").total()).isNull();
+      assertThat(byId.get("food_wastage_percent").total()).isNull();
+      assertThat(byId.get("beverage_wastage_percent").total()).isNull();
       assertThat(report.weeks().getLast().stockCounts()).hasSize(1);
     } else {
       assertThat(byId.get("food_sales").total()).isEqualByComparingTo("700");

@@ -390,7 +390,7 @@ class CtbConnectorTest {
         mock(SaleRecipeLinkIngest.class));
   }
 
-  private static CtbConnector connector(
+  static CtbConnector connector(
       CtbClient client,
       CtbRevenueParser revenueParser,
       CtbSaleItemParser saleItemParser,
@@ -664,6 +664,62 @@ class CtbConnectorTest {
 
     assertThat(refs).contains("wastage:2", "wastage:1");
     verify(ingest, times(1)).publishParent(anyInt(), any(), anyList());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"short-first", "short-last", "changed", "missing-total", "duplicate", "malformed"})
+  void incompleteSaleRecipeCaptureRetainsRawAndNeverPublishes(String mode) {
+    CtbClient client = emptyClient();
+    when(client.searchDistinctSaleItemsForLinking(anyInt(), anyInt()))
+        .thenAnswer(
+            call -> {
+              int start = call.getArgument(0);
+              int rows = start == 0 ? 200 : 1;
+              if (mode.equals("short-first") && start == 0) rows = 199;
+              if (mode.equals("short-last") && start > 0) rows = 0;
+              String data =
+                  java.util.stream.IntStream.range(0, rows)
+                      .mapToObj(
+                          i ->
+                              "{\"saleItemRecipeId\":"
+                                  + (mode.equals("duplicate") && start > 0 ? 1 : start + i + 1)
+                                  + ",\"recipeId\":627}")
+                      .collect(java.util.stream.Collectors.joining(","));
+              String json =
+                  mode.equals("malformed") && start > 0
+                      ? "{\"data\":null}"
+                      : "{\"data\":[" + data + "]}";
+              int total =
+                  mode.equals("changed") && start > 0
+                      ? 202
+                      : mode.equals("missing-total") ? -1 : 201;
+              return new CtbClient.CtbPage(json, total);
+            });
+    SaleRecipeLinkIngest ingest = mock(SaleRecipeLinkIngest.class);
+    var raw = new ArrayList<FetchedPayload>();
+    CtbConnector connector =
+        connector(
+            client,
+            emptyRevenueParser(),
+            emptySaleItemParser(),
+            new CtbSaleRecipeLinkParser(),
+            ingest);
+
+    assertThatThrownBy(
+            () ->
+                connector.fetch(
+                    null,
+                    payload -> {
+                      raw.add(payload);
+                      return UUID.randomUUID();
+                    }))
+        .isInstanceOf(ConnectorFetchException.class)
+        .hasMessageContaining("ctb-sale-recipe-links");
+    verify(ingest, never()).recordAll(anyList());
+    assertThat(raw)
+        .filteredOn(p -> p.fetcherIdentity().equals("ctb-sale-recipe-links"))
+        .hasSize(mode.equals("short-first") || mode.equals("missing-total") ? 1 : 2);
   }
 
   @Test

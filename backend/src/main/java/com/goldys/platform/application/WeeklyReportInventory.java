@@ -81,12 +81,15 @@ final class WeeklyReportInventory {
             .toList();
     List<WeeklyReport.Row> rows = new ArrayList<>();
     Set<String> supported = new HashSet<>();
-    if (dates.size() == 7
-        && daily.stream().allMatch(d -> d.value() != null && d.lines() == d.valuedLines())
-        && dates.stream()
-            .allMatch(d -> headlineNetSales.get(d) != null && headlineNetSales.get(d).signum() >= 0)
-        && headlineWeeklyNetSales != null
-        && headlineWeeklyNetSales.signum() > 0) {
+    boolean weeklySupported =
+        dates.size() == 7
+            && daily.stream().allMatch(d -> d.value() != null && d.lines() == d.valuedLines())
+            && dates.stream()
+                .allMatch(
+                    d -> headlineNetSales.get(d) != null && headlineNetSales.get(d).signum() >= 0)
+            && headlineWeeklyNetSales != null
+            && headlineWeeklyNetSales.signum() > 0;
+    if (weeklySupported) {
       supported.add("total_wastage_percent");
     }
     List<String> notes =
@@ -97,7 +100,7 @@ final class WeeklyReportInventory {
                 + " of "
                 + summary.lines()
                 + " lines have a value. Receipt completeness and tax basis are unverified.",
-            "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero.");
+            "Percent of sales uses resolved sales ex GST; wastage cost tax basis is unverified. Missing dates are not zero. Rates are withheld for missing wastage observations, unknown included costs or missing/negative sales; weekly rates require all seven matching dates and a positive weekly denominator.");
     rows.add(
         row(
             "total_wastage",
@@ -108,14 +111,19 @@ final class WeeklyReportInventory {
             notes));
     List<BigDecimal> days = new ArrayList<>();
     for (int i = 0; i < dates.size(); i++)
-      days.add(ratio(daily.get(i).value(), headlineNetSales.get(dates.get(i))));
+      days.add(
+          daily.get(i).lines() != daily.get(i).valuedLines()
+                  || headlineNetSales.get(dates.get(i)) == null
+                  || headlineNetSales.get(dates.get(i)).signum() < 0
+              ? null
+              : ratio(daily.get(i).value(), headlineNetSales.get(dates.get(i))));
     rows.add(
         row(
             "total_wastage_percent",
             "Total wastage %",
             "PERCENT",
             days,
-            ratio(summary.value(), headlineWeeklyNetSales),
+            weeklySupported ? ratio(summary.value(), headlineWeeklyNetSales) : null,
             notes));
     rows.add(
         row(
@@ -174,7 +182,7 @@ final class WeeklyReportInventory {
         List.of(
             "Recorded CTB quantity × source unit cost; no ml/each/recipe unit conversion. Reviewed exact waste-line mapping takes precedence over CTB recipe ID, including UNKNOWN withdrawals. Sale names never identify inventory.",
             "Includes all recorded reasons, KO and missing reasons; no staff-meal or knock-off exclusions are inferred. Food + beverage + other + unclassified reconcile to known recorded value.",
-            "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Weekly rates require all seven matching sales dates and known costs for included lines.",
+            "Cost tax basis and source completeness remain unverified; percentages are recorded source-cost / ex-GST sales comparisons, not certified loss rates. Rates are withheld for missing wastage observations, unknown included costs or missing/negative matching sales. Weekly rates require all seven matching dates, known costs for included lines and a positive weekly denominator.",
             "Known values: "
                 + observations.stream().mapToLong(Waste::valuedLines).sum()
                 + " of "
@@ -213,7 +221,9 @@ final class WeeklyReportInventory {
           observations.stream()
               .anyMatch(w -> nature.equals(w.nature()) && w.valuedLines() < w.lines());
       BigDecimal rate =
-          missingCost
+          dates.size() != 7
+                  || daily.stream().anyMatch(List::isEmpty)
+                  || missingCost
                   || sales.stream().anyMatch(v -> v == null || v.signum() < 0)
                   || salesTotal == null
                   || salesTotal.signum() <= 0

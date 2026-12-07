@@ -51,7 +51,7 @@ class WeeklyReportCalculationTest {
     assertThat(rows.get("food_cogs_percent").days()).containsOnlyNulls();
     assertThat(rows.get("food_cogs_percent").total()).isNull();
     assertThat(rows.get("total_wastage_percent").days().getFirst()).isNull();
-    assertThat(rows.get("total_wastage_percent").total()).isEqualByComparingTo("0.00466667");
+    assertThat(rows.get("total_wastage_percent").total()).isNull();
     assertThat(rows.get("food_wastage_percent").total()).isEqualByComparingTo("0.01");
     assertThat(result.wastage().value()).isEqualByComparingTo("7");
     assertThat(result.comparisons())

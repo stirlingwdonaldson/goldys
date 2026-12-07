@@ -172,7 +172,8 @@ public class DashboardApplicationService {
     TimeRange range = defaultRange(null, null, TOP_SELLERS_WINDOW_DAYS);
     InventoryReportingService.InventorySummary s =
         inventoryReporting.summary(role, range.from(), range.to());
-    return new FoodCost(s.foodCostPercent(), s.purchases(), s.wastage());
+    return new FoodCost(
+        s.from(), s.to(), s.foodCostPercent(), s.purchases(), s.wastage(), s.notices());
   }
 
   public record Bootstrap(
@@ -207,5 +208,11 @@ public class DashboardApplicationService {
 
   public record CoversToday(Long covers, Long bookings, Long noShows) {}
 
-  public record FoodCost(BigDecimal foodCostPercent, BigDecimal purchases, BigDecimal wastage) {}
+  public record FoodCost(
+      String from,
+      String to,
+      BigDecimal foodCostPercent,
+      BigDecimal purchases,
+      BigDecimal wastage,
+      List<String> notices) {}
 }

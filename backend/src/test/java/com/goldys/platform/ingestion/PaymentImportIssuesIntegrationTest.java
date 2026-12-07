@@ -102,13 +102,18 @@ class PaymentImportIssuesIntegrationTest {
   }
 
   private UUID raw(String text, String fetcher) {
-    return ingestion.ingestPush(
-        "LIGHTSPEED",
-        fetcher,
-        FetchMethod.FILE_EXPORT,
-        "application/json",
-        text.getBytes(StandardCharsets.UTF_8),
-        "UTF-8",
-        fetcher);
+    UUID id =
+        ingestion.ingestPush(
+            "LIGHTSPEED",
+            fetcher,
+            FetchMethod.FILE_EXPORT,
+            "application/json",
+            text.getBytes(StandardCharsets.UTF_8),
+            "UTF-8",
+            fetcher);
+    if (fetcher.equals("lightspeed-payments"))
+      ingestion.recordProcessingStage(
+          id, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
+    return id;
   }
 }

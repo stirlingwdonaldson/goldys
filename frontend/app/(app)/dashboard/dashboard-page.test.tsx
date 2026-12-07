@@ -21,7 +21,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
           activity: [],
           topSellers: { items: [], notices: ["Incomplete product subtotal"] },
           coversToday: { covers: 132, bookings: 98, noShows: 4 },
-          foodCost: { foodCostPercent: 0.3125, purchases: 15842.6, wastage: 214.5 },
+          foodCost: { from: "2026-09-25", to: "2026-10-24", notices: [], foodCostPercent: 0.3125, purchases: 15842.6, wastage: 214.5 },
         },
         isPending: false,
         error: null,

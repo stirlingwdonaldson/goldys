@@ -509,6 +509,9 @@ export interface CoversToday {
 }
 
 export interface FoodCost {
+  from: string;
+  to: string;
+  notices: string[];
   foodCostPercent: number | null;
   purchases: number | null;
   wastage: number | null;

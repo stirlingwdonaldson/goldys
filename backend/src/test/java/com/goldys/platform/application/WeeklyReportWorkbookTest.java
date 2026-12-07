@@ -26,6 +26,23 @@ class WeeklyReportWorkbookTest {
         getClass().getResourceAsStream("/weekly-report-output/" + scenario + ".json")) {
       report = JSON.readValue(input, WeeklyReport.class);
     }
+    if (scenario.equals("mixed_two_weeks")) {
+      var rows = report.weeks().getFirst().rows();
+      var rate =
+          rows.stream()
+              .filter(r -> r.id().equals("total_wastage_percent"))
+              .findFirst()
+              .orElseThrow();
+      assertThat(rate.total()).isNull();
+      assertThat(rate.notes()).anyMatch(n -> n.contains("unknown included costs"));
+      assertThat(
+              rows.stream()
+                  .filter(r -> r.id().equals("total_wastage"))
+                  .findFirst()
+                  .orElseThrow()
+                  .total())
+          .isEqualByComparingTo("23.25");
+    }
     byte[] bytes = WeeklyReportWorkbook.render(report);
     assertThat(WeeklyReportWorkbook.render(report)).containsExactly(bytes);
     var files = unzip(bytes);

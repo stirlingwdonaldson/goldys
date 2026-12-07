@@ -332,11 +332,24 @@ public class CtbConnector implements SourceConnector {
     int start = 0;
     int pages = 0;
     int total = -1;
+    var identities = new HashSet<Integer>();
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchDistinctSaleItemsForLinking(start, PAGE_SIZE);
       UUID rawId = page.persist(sink, "ctb-sale-recipe-links", null);
-      all.addAll(saleRecipeLinkParser.parse(page.bytes(), rawId));
-      total = page.totalCount();
+      List<SaleRecipeLinkInput> links = saleRecipeLinkParser.parse(page.bytes(), rawId);
+      int advertised = page.totalCount();
+      if (advertised < 0
+          || (total >= 0 && advertised != total)
+          || links.size() != Math.min(PAGE_SIZE, advertised - start)
+          || links.stream().anyMatch(link -> !identities.add(link.saleItemRecipeId()))) {
+        throw new ConnectorFetchException(
+            "CONNECTOR_SCHEMA_MISMATCH",
+            "Incomplete or inconsistent CTB sale-recipe links; raw record " + rawId,
+            null,
+            List.of(rawId));
+      }
+      all.addAll(links);
+      total = advertised;
       pages++;
       if (start + PAGE_SIZE >= total) {
         break;

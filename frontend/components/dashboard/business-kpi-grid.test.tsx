@@ -50,7 +50,7 @@ describe("BusinessKpiGrid", () => {
       <BusinessKpiGrid
         seniority="OWNER"
         coversToday={{ covers: 132, bookings: 98, noShows: 4 }}
-        foodCost={{ foodCostPercent: 0.3125, purchases: 15842.6, wastage: 214.5 }}
+        foodCost={{ from: "2026-09-25", to: "2026-10-24", notices: [], foodCostPercent: 0.3125, purchases: 15842.6, wastage: 214.5 }}
         topSellers={[{ name: "chicken schnitzel", quantitySold: 211, amount: 5591.5, hasConflict: false }]}
       />,
     );
@@ -62,6 +62,26 @@ describe("BusinessKpiGrid", () => {
     expect(screen.getByText("$5,591.50")).toBeInTheDocument();
     expect(screen.getByText("chicken schnitzel")).toBeInTheDocument();
   });
+  it("withholds incomplete purchases using the shared issue control", () => {
+    render(<BusinessKpiGrid foodCost={{ from: "2026-09-25", to: "2026-10-24", purchases: 15842.6, wastage: null, foodCostPercent: null, notices: ["Incomplete subtotal: purchases has absent dates"] }} />);
+    expect(screen.getByRole("button", { name: /Invoice purchases: incomplete/ })).toBeInTheDocument();
+    expect(screen.queryByText("$15,842.60")).not.toBeInTheDocument();
+  });
+
+  it("keeps unknown purchases distinct from explicit zero", () => {
+    const foodCost = { from: "2026-09-25", to: "2026-10-24", purchases: null, wastage: null, foodCostPercent: null, notices: ["Coverage unverified"] };
+    const { rerender } = render(<BusinessKpiGrid foodCost={foodCost} />);
+    expect(screen.getByText("—")).toBeInTheDocument();
+    rerender(<BusinessKpiGrid foodCost={{ ...foodCost, purchases: 0 }} />);
+    expect(screen.getByText("$0.00")).toBeInTheDocument();
+  });
+
+  it("preserves the no-inventory placeholder when no observations or qualifications exist", () => {
+    render(<BusinessKpiGrid foodCost={{ from: "2026-09-25", to: "2026-10-24", purchases: null, wastage: null, foodCostPercent: null, notices: [] }} />);
+    expect(screen.getByRole("button", { name: /Invoice purchases: incomplete/ })).toBeInTheDocument();
+    expect(screen.queryByText("—")).not.toBeInTheDocument();
+  });
+
   it("keeps unknown subcounts distinct from real zero", () => {
     const { rerender } = render(<BusinessKpiGrid coversToday={{ covers: 10, bookings: null, noShows: null }} />);
     expect(screen.getByText("— bookings · — declared no-shows")).toBeInTheDocument();
