@@ -47,7 +47,8 @@ class ProductSalesOverrideServiceTest {
             mock(ProductSalesOverrideRepository.class),
             permissions,
             queryWithCtb(),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
 
     assertThatThrownBy(() -> service.save(OWNER, "a@b.com", SEP_14, "garlic aioli", "CTB", null))
         .isInstanceOf(AccessDeniedException.class);
@@ -60,7 +61,8 @@ class ProductSalesOverrideServiceTest {
             mock(ProductSalesOverrideRepository.class),
             mock(PermissionService.class),
             queryWithCtb(),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
 
     assertThatThrownBy(
             () -> service.save(OWNER, "a@b.com", SEP_14, "garlic aioli", "LIGHTSPEED", null))
@@ -77,7 +79,8 @@ class ProductSalesOverrideServiceTest {
             repository,
             mock(PermissionService.class),
             queryWithCtb(),
-            mock(ProductSalesProjector.class));
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
 
     ProductSalesOverride saved =
         service.save(OWNER, "a@b.com", SEP_14, "garlic aioli", "CTB", "typo");

@@ -2,6 +2,39 @@ import csv
 from pathlib import Path
 import re
 import zipfile
+from xml.parsers import expat
+
+
+def check_office_xml(value, reject_formulas=False):
+    parser = expat.ParserCreate(namespace_separator='}')
+    depth = 0
+    nodes = 0
+
+    def forbidden(*args):
+        raise ValueError('DTD/entity declarations are unsupported in Office XML')
+
+    def start(name, attributes):
+        nonlocal depth, nodes
+        depth += 1
+        nodes += 1
+        if depth > 128 or nodes > 2000000:
+            raise ValueError('Office XML exceeds structural limits')
+        if any(key.rsplit('}', 1)[-1] == 'TargetMode' and mode == 'External'
+               for key, mode in attributes.items()):
+            raise ValueError('External Office relationships are unsupported')
+        if reject_formulas and name.rsplit('}', 1)[-1] == 'f':
+            raise ValueError('Spreadsheet formulas are unsupported in output artifacts')
+
+    def end(name):
+        nonlocal depth
+        depth -= 1
+
+    parser.StartDoctypeDeclHandler = forbidden
+    parser.EntityDeclHandler = forbidden
+    parser.ExternalEntityRefHandler = forbidden
+    parser.StartElementHandler = start
+    parser.EndElementHandler = end
+    parser.Parse(value, True)
 
 
 def office(path):
@@ -14,9 +47,7 @@ def office(path):
             assert not any(part in name for part in ('vbaproject', 'embeddings/', 'externallinks/'))
             if name.endswith(('.xml', '.rels')):
                 value = archive.read(item)
-                assert b'<!DOCTYPE' not in value and b'<!ENTITY' not in value
-                assert b'TargetMode="External"' not in value
-                assert not re.search(rb'<(?:[a-zA-Z]+:)?f(?:\s|>)', value)
+                check_office_xml(value, reject_formulas=True)
 
 
 def pdf(path):
@@ -69,6 +100,7 @@ def validate(path):
         raise ValueError('Unsupported artifact type')
 
 
-for item in Path('/inputs').iterdir():
-    validate(item)
-print('VALIDATED')
+if __name__ == '__main__':
+    for item in Path('/inputs').iterdir():
+        validate(item)
+    print('VALIDATED')

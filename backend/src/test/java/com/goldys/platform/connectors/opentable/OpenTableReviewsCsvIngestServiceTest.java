@@ -38,14 +38,14 @@ class OpenTableReviewsCsvIngestServiceTest {
   @Test
   void storesRawBytesAndRejectsMalformedHeader() throws Exception {
     byte[] csv = fixture();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any()))
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
         .thenReturn(UUID.randomUUID());
 
     service.ingest(csv);
 
     ArgumentCaptor<byte[]> bytes = ArgumentCaptor.forClass(byte[].class);
     verify(ingestion)
-        .ingestPush(
+        .ingestPushForProcessing(
             eq("OPENTABLE"),
             eq("opentable-reviews"),
             eq(FetchMethod.FILE_EXPORT),
@@ -65,7 +65,8 @@ class OpenTableReviewsCsvIngestServiceTest {
   void ingestCanonicalizesEachReview() throws Exception {
     byte[] csv = fixture();
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
 
     service.ingest(csv);
 
@@ -93,7 +94,8 @@ class OpenTableReviewsCsvIngestServiceTest {
   void ingestEnsuresGuestBeforeReview() throws Exception {
     byte[] csv = fixture();
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
 
     List<String> events = new ArrayList<>();
     doAnswer(
@@ -126,7 +128,8 @@ class OpenTableReviewsCsvIngestServiceTest {
   void blankGuestIdSkipsEnsure() throws Exception {
     byte[] csv = fixture();
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
 
     service.ingest(csv);
 

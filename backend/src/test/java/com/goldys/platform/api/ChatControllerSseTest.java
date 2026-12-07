@@ -17,13 +17,18 @@ import com.goldys.platform.config.SecurityConfig;
 import com.goldys.platform.conversational.AssistantService;
 import com.goldys.platform.conversational.ChatController;
 import com.goldys.platform.conversational.ConversationService;
+import jakarta.servlet.AsyncEvent;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockAsyncContext;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -94,6 +99,42 @@ class ChatControllerSseTest {
     org.assertj.core.api.Assertions.assertThat(response)
         .contains("Already authorized", "access changed")
         .doesNotContain("Restricted late text");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"complete", "error", "timeout"})
+  void servletTerminationCancelsUpstreamGeneration(String termination) throws Exception {
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+    when(conversations.contextFor(any(), any(), any()))
+        .thenReturn(new ConversationService.PreparedTurn(UUID.randomUUID(), List.of()));
+    AtomicBoolean cancelled = new AtomicBoolean();
+    when(assistant.stream(any(), any()))
+        .thenReturn(
+            Flux.<com.goldys.platform.conversational.ConversationEvent>never()
+                .doOnCancel(() -> cancelled.set(true)));
+    var result =
+        mvc.perform(
+                post("/api/conversational/chat")
+                    .with(authenticated(owner()))
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.TEXT_EVENT_STREAM)
+                    .content("{\"message\":\"hi\"}"))
+            .andReturn();
+    var context = (MockAsyncContext) result.getRequest().getAsyncContext();
+    org.assertj.core.api.Assertions.assertThat(cancelled).isFalse();
+    var event = new AsyncEvent(context, new java.io.IOException("Client disconnected"));
+    for (var listener : context.getListeners()) {
+      switch (termination) {
+        case "complete" -> listener.onComplete(event);
+        case "error" -> listener.onError(event);
+        case "timeout" -> listener.onTimeout(event);
+        default -> throw new AssertionError(termination);
+      }
+    }
+    org.assertj.core.api.Assertions.assertThat(cancelled).isTrue();
+    org.mockito.Mockito.verify(conversations, org.mockito.Mockito.never())
+        .complete(any(), any(), any(), any(), any(), any());
   }
 
   private static AccountUserDetails owner() {

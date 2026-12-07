@@ -34,13 +34,14 @@ class OpenTableReservationsCsvIngestServiceTest {
   void storesRawAndCanonicalizesEachRow() throws Exception {
     byte[] csv = richFixture();
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any())).thenReturn(rawId);
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
 
     service.ingest(csv);
 
     ArgumentCaptor<byte[]> bytes = ArgumentCaptor.forClass(byte[].class);
     verify(ingestion)
-        .ingestPush(
+        .ingestPushForProcessing(
             eq("OPENTABLE"),
             eq("opentable-reservations"),
             eq(FetchMethod.FILE_EXPORT),
@@ -75,7 +76,7 @@ class OpenTableReservationsCsvIngestServiceTest {
   void supersessionUsesCanonicalService() {
     UUID rawIdA = UUID.randomUUID();
     UUID rawIdB = UUID.randomUUID();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any()))
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
         .thenReturn(rawIdA, rawIdB);
 
     service.ingest(csvWithWaitStaff("Alice"));

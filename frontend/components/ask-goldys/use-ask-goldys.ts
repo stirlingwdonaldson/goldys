@@ -4,10 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { isAbortError } from "@/lib/api/errors";
 import { registerThreadStream } from "@/lib/stream-lifecycle";
-import { streamChat } from "./stream";
+import { useDemoMode } from "@/lib/demo-mode";
+import { chatTransportFor } from "./chat-transport";
 import type { ChatMessage, ChatTurn } from "./types";
 
 export function useAskGoldys() {
+  const { demo } = useDemoMode();
+  const transport = chatTransportFor(demo);
   const queryClient = useQueryClient();
   const generation = useRef(0);
   const active = useRef<AbortController | null>(null);
@@ -18,7 +21,11 @@ export function useAskGoldys() {
     active.current?.abort();
     active.current = null;
   }, []);
-  useEffect(() => cancel, [cancel]);
+  useEffect(() => {
+    setTurns([]);
+    threadId.current = null;
+    return cancel;
+  }, [cancel, demo]);
 
   const ask = useCallback((question: string) => {
     if (!question.trim() || active.current) return;
@@ -40,7 +47,7 @@ export function useAskGoldys() {
     }
 
     let summary = "";
-    streamChat(id, question, {
+    transport(id, question, {
       signal: controller.signal,
       onText: delta => { summary += delta; update({ summary }); },
       onAnswer: answer => update({ answer }),
@@ -55,10 +62,12 @@ export function useAskGoldys() {
         active.current = null;
 
         setTurns(previous => previous.map(turn => turn.id === turnId ? { ...turn, working: false } : turn));
-        void queryClient.invalidateQueries({ queryKey: ["listThreads"] });
-        void queryClient.invalidateQueries({ queryKey: ["getThread", id] });
+        if (!demo) {
+          void queryClient.invalidateQueries({ queryKey: ["listThreads"] });
+          void queryClient.invalidateQueries({ queryKey: ["getThread", id] });
+        }
       });
-  }, [queryClient]);
+  }, [queryClient, transport, demo]);
 
   const reset = useCallback(() => {
     cancel();

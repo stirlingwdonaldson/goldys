@@ -39,7 +39,7 @@ public class OpenTableReservationsCsvParser {
 
   public List<OpenTableReservationDetail> parse(byte[] csv) {
     List<CSVRecord> records = readAll(stripBom(csv));
-    if (records.size() < 2) {
+    if (records.isEmpty()) {
       throw new ConnectorFetchException(
           "CONNECTOR_SCHEMA_MISMATCH", "OpenTable reservations CSV is empty");
     }

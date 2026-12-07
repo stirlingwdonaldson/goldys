@@ -21,6 +21,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import reactor.core.Disposable;
+import reactor.core.Disposables;
+import reactor.core.publisher.BaseSubscriber;
 
 @RestController
 @RequestMapping("/api/conversational")
@@ -59,20 +62,49 @@ public class ChatController {
         conversations.contextFor(user.id(), request.threadId(), request.message());
     List<Message> context = turn.messages();
 
-    SseEmitter emitter = new SseEmitter(0L);
+    Disposable.Swap subscription = Disposables.swap();
+    SseEmitter emitter =
+        new SseEmitter(0L) {
+          @Override
+          public void complete() {
+            subscription.dispose();
+            super.complete();
+          }
+
+          @Override
+          public void completeWithError(Throwable error) {
+            subscription.dispose();
+            super.completeWithError(error);
+          }
+        };
+    emitter.onCompletion(subscription::dispose);
+    emitter.onTimeout(subscription::dispose);
+    emitter.onError(error -> subscription.dispose());
     StringBuilder assistantText = new StringBuilder();
-    service.stream(context, role)
-        .doOnNext(event -> conversations.authorizeOutput(user.id(), turn.threadId()))
-        .subscribe(
-            event -> handle(emitter, event, assistantText, user.id(), turn.threadId()),
-            err -> {
-              send(
-                  emitter,
-                  new ConversationEvent.Error(
-                      "The investigation stopped or access changed. Start a new conversation."));
-              emitter.complete();
-            },
-            emitter::complete);
+    BaseSubscriber<ConversationEvent> subscriber =
+        new BaseSubscriber<>() {
+          @Override
+          protected void hookOnNext(ConversationEvent event) {
+            conversations.authorizeOutput(user.id(), turn.threadId());
+            handle(emitter, event, assistantText, user.id(), turn.threadId());
+          }
+
+          @Override
+          protected void hookOnError(Throwable error) {
+            send(
+                emitter,
+                new ConversationEvent.Error(
+                    "The investigation stopped or access changed. Start a new conversation."));
+            emitter.complete();
+          }
+
+          @Override
+          protected void hookOnComplete() {
+            emitter.complete();
+          }
+        };
+    subscription.update(subscriber);
+    service.stream(context, role).subscribe(subscriber);
     return emitter;
   }
 

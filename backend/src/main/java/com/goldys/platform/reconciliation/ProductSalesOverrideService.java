@@ -5,6 +5,7 @@ import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.canonical.CanonicalProductSalesQuery;
+import com.goldys.platform.canonical.ProductSalesWriteLock;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -21,16 +22,19 @@ public class ProductSalesOverrideService {
   private final PermissionService permissions;
   private final CanonicalProductSalesQuery productSales;
   private final ProductSalesProjector projector;
+  private final ProductSalesWriteLock writeLock;
 
   public ProductSalesOverrideService(
       ProductSalesOverrideRepository repository,
       PermissionService permissions,
       CanonicalProductSalesQuery productSales,
-      ProductSalesProjector projector) {
+      ProductSalesProjector projector,
+      ProductSalesWriteLock writeLock) {
     this.repository = repository;
     this.permissions = permissions;
     this.productSales = productSales;
     this.projector = projector;
+    this.writeLock = writeLock;
   }
 
   @Transactional
@@ -42,6 +46,7 @@ public class ProductSalesOverrideService {
       String source,
       String reason) {
     permissions.require(actor, RESOURCE, PermissionAction.WRITE);
+    writeLock.acquire();
 
     boolean sourceKnown =
         productSales.currentProductSalesForDate(date).stream()

@@ -33,9 +33,7 @@ import { DependenciesSection } from "@/components/platform-map/dependencies-sect
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/states/empty-state";
-import { ErrorState } from "@/components/states/error-state";
-import { LoadingState } from "@/components/states/loading-state";
-import { PermissionDenied } from "@/components/states/permission-denied";
+import { QueryRegion } from "@/components/states/query-region";
 
 export default function DataHealthPage() {
   const queryApi = useApi();
@@ -144,43 +142,12 @@ export default function DataHealthPage() {
     <OpenTableSyncDialog open={syncOpen} onOpenChange={setSyncOpen} onSynced={onOpenTableSynced} />
   );
 
-  let placeholder: React.ReactNode = null;
-  if (connectors.isPending) {
-    placeholder = <LoadingState rows={4} />;
-  } else if (connectors.isLoadingError) {
-    placeholder =
-      connectors.error.code === "NOT_PERMITTED" ? (
-        <PermissionDenied subject="connector status" />
-      ) : (
-        <ErrorState
-          title="Couldn't load data health"
-          message={connectors.error.message}
-          correlationId={connectors.error.correlationId}
-          onRetry={connectors.refetch}
-        />
-      );
-  } else if (!connectors.data || connectors.data.length === 0) {
-    placeholder = (
-      <EmptyState
-        title="No connector data"
-        description="Run status will appear here once ingestion starts."
-      />
-    );
-  }
-  if (placeholder !== null || !connectors.data) {
-    return (
-      <>
-        {placeholder}
-        {syncDialog}
-      </>
-    );
-  }
-
-  const groups = groupConnectors(connectors.data);
+  const groups = groupConnectors(connectors.data ?? []);
   const failing = groups.filter((group) => group.status === "failed" || group.status === "partial").length;
 
   return (
-    <>
+    <QueryRegion query={connectors} subject="connector status">
+      {!connectors.data?.length ? <EmptyState title="No connector data" description="Run status will appear here once ingestion starts." /> : <>
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Data health"
@@ -275,7 +242,7 @@ export default function DataHealthPage() {
           description="Each source lands in the raw ledger, becomes canonical entities, then resolves into the figures your screens show. Select a step to open it."
           card
         >
-          <PipelineMap connectors={connectors.data} />
+          <PipelineMap connectors={connectors.data ?? []} />
         </Section>
 
         <DependenciesSection />
@@ -291,7 +258,8 @@ export default function DataHealthPage() {
         </section>
       </div>
       {syncDialog}
-    </>
+      </>}
+    </QueryRegion>
   );
 }
 

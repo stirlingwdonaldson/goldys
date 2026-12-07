@@ -4,6 +4,7 @@ import com.goldys.platform.canonical.CanonicalGuestIngest;
 import com.goldys.platform.canonical.CanonicalReviewIngest;
 import com.goldys.platform.canonical.ReviewInput;
 import com.goldys.platform.ingestion.FetchMethod;
+import com.goldys.platform.ingestion.IngestionProcessing;
 import com.goldys.platform.ingestion.IngestionService;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -29,7 +30,7 @@ public class OpenTableReviewsCsvIngestService {
 
   public void ingest(byte[] csv) {
     UUID rawId =
-        ingestion.ingestPush(
+        ingestion.ingestPushForProcessing(
             "OPENTABLE",
             "opentable-reviews",
             FetchMethod.FILE_EXPORT,
@@ -38,12 +39,17 @@ public class OpenTableReviewsCsvIngestService {
             StandardCharsets.UTF_8.name(),
             "opentable-reviews");
 
-    for (OpenTableReviewDetail detail : parser.parse(csv)) {
-      if (detail.guestId() != null) {
-        guestIngest.ensure(detail.guestId(), detail.guestName(), rawId);
-      }
-      reviewIngest.record(toInput(detail, rawId));
-    }
+    var processing = IngestionProcessing.forPush(ingestion);
+    var rows = processing.parse(rawId, () -> parser.parse(csv));
+    processing.canonicalize(
+        rawId,
+        rows,
+        detail -> {
+          if (detail.guestId() != null) {
+            guestIngest.ensure(detail.guestId(), detail.guestName(), rawId);
+          }
+          reviewIngest.record(toInput(detail, rawId));
+        });
   }
 
   private static ReviewInput toInput(OpenTableReviewDetail detail, UUID rawId) {

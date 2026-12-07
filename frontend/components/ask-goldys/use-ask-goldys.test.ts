@@ -9,6 +9,8 @@ vi.mock("./stream", () => ({
   streamChat: vi.fn(),
 }));
 
+vi.mock("@/lib/demo-mode", () => ({ useDemoMode: () => ({ demo: false }) }));
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 describe("useAskGoldys", () => {

@@ -26,16 +26,16 @@ class OpenTableMenuItemsCsvIngestServiceTest {
       new OpenTableMenuItemsCsvIngestService(ingestion, parser);
 
   @Test
-  void storesRawOnlyWithFetcherIdentity() throws Exception {
+  void storesAndValidatesRawWithFetcherIdentity() throws Exception {
     byte[] csv = fixture();
-    when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any()))
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
         .thenReturn(UUID.randomUUID());
 
     service.ingest(csv);
 
     ArgumentCaptor<byte[]> bytes = ArgumentCaptor.forClass(byte[].class);
     verify(ingestion)
-        .ingestPush(
+        .ingestPushForProcessing(
             eq("OPENTABLE"),
             eq("opentable-menu-items"),
             eq(FetchMethod.FILE_EXPORT),

@@ -3,6 +3,7 @@ package com.goldys.platform.connectors.opentable;
 import com.goldys.platform.canonical.CanonicalReservationIngest;
 import com.goldys.platform.canonical.ReservationInput;
 import com.goldys.platform.ingestion.FetchMethod;
+import com.goldys.platform.ingestion.IngestionProcessing;
 import com.goldys.platform.ingestion.IngestionService;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -25,7 +26,7 @@ public class OpenTableReservationsCsvIngestService {
 
   public void ingest(byte[] csv) {
     UUID rawId =
-        ingestion.ingestPush(
+        ingestion.ingestPushForProcessing(
             "OPENTABLE",
             "opentable-reservations",
             FetchMethod.FILE_EXPORT,
@@ -34,9 +35,9 @@ public class OpenTableReservationsCsvIngestService {
             StandardCharsets.UTF_8.name(),
             "opentable-reservations");
 
-    for (OpenTableReservationDetail detail : parser.parse(csv)) {
-      canonical.record(toInput(detail, rawId));
-    }
+    var processing = IngestionProcessing.forPush(ingestion);
+    var rows = processing.parse(rawId, () -> parser.parse(csv));
+    processing.canonicalize(rawId, rows, detail -> canonical.record(toInput(detail, rawId)));
   }
 
   private static ReservationInput toInput(OpenTableReservationDetail detail, UUID rawId) {

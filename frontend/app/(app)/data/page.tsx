@@ -15,7 +15,7 @@ import { GenericTable } from "@/components/data-explorer/generic-table";
 import { QueryBuilder } from "@/components/query-builder/query-builder";
 import { DEFAULT_PAGE_SIZE, TablePagination } from "@/components/data-table/table-pagination";
 import { LoadingState } from "@/components/states/loading-state";
-import { ErrorState } from "@/components/states/error-state";
+import { QueryRegion } from "@/components/states/query-region";
 import { EmptyState } from "@/components/states/empty-state";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -160,15 +160,7 @@ function RawSection({ initialExpandedId }: { initialExpandedId?: string | null }
 
       {filterError ? <p role="alert">{filterError}</p> : null}
       <Button onClick={apply} className="w-fit">Apply filters</Button>
-      {rows.isPending ? <LoadingState rows={4} /> : null}
-      {rows.error ? (
-        <ErrorState
-          title="Couldn't load raw records"
-          message={rows.error.message}
-          onRetry={rows.refetch}
-        />
-      ) : null}
-
+      <QueryRegion query={rows} subject="raw records">
       {rows.data && rows.data.items.length === 0 ? (
         <EmptyState title="No raw records" description="No ingested payloads match this filter." />
       ) : null}
@@ -208,6 +200,7 @@ function RawSection({ initialExpandedId }: { initialExpandedId?: string | null }
           onPageSizeChange={setPageSize}
         />
       ) : null}
+      </QueryRegion>
     </div>
   );
 }
@@ -246,20 +239,19 @@ function RawRow({
 function RawPayload({ id }: { id: string }) {
   const queryApi = useApi();
   const detail = useQuery({ queryKey: ["getRawRecord", id], queryFn: ({ signal }) => queryApi.getRawRecord(id, { signal }) });
-  if (detail.isPending) return <p className="text-xs text-muted-foreground">Loading payload…</p>;
-  if (detail.isLoadingError) return <p className="text-xs text-destructive">{detail.error.message}</p>;
-  if (!detail.data) return null;
-  const body = detail.data.isJson ? pretty(detail.data.payload) : detail.data.payload;
+  const body = detail.data?.isJson ? pretty(detail.data.payload) : detail.data?.payload;
   return (
-    <div className="space-y-1">
-      <p className="text-xs text-muted-foreground">
-        sha256 {detail.data.sha256}
-        {detail.data.isJson ? "" : " · non-JSON payload (base64)"}
-      </p>
-      <pre className="max-h-96 overflow-auto whitespace-pre rounded bg-muted p-2 text-xs">
-        {body}
-      </pre>
-    </div>
+    <QueryRegion query={detail} subject="raw payload">
+      {detail.data ? <div className="space-y-1">
+        <p className="text-xs text-muted-foreground">
+          sha256 {detail.data.sha256}
+          {detail.data.isJson ? "" : " · non-JSON payload (base64)"}
+        </p>
+        <pre className="max-h-96 overflow-auto whitespace-pre rounded bg-muted p-2 text-xs">
+          {body}
+        </pre>
+      </div> : null}
+    </QueryRegion>
   );
 }
 
@@ -274,18 +266,9 @@ function CanonicalSection({ initialEntity }: { initialEntity?: string | null }) 
   const rows = useQuery({ placeholderData: keepPreviousData, queryKey: ["listCanonicalRows", selected, page, pageSize, sort], queryFn: ({ signal }) => (selected ? queryApi.listCanonicalRows(selected, page, pageSize, { signal, sort }) : Promise.resolve(emptyPage())) });
   const descriptor = entities.data?.find((e) => e.id === selected);
 
-  if (entities.isPending) return <LoadingState rows={3} />;
-  if (entities.isLoadingError) {
-    return (
-      <ErrorState
-        title="Couldn't load entities"
-        message={entities.error.message}
-        onRetry={entities.refetch}
-      />
-    );
-  }
-
   return (
+    <QueryRegion query={entities} subject="entities">
+    <QueryRegion query={rows} subject="canonical rows">
     <div className="flex flex-col gap-4">
       <label className="text-sm text-muted-foreground">
         Entity
@@ -307,11 +290,6 @@ function CanonicalSection({ initialEntity }: { initialEntity?: string | null }) 
           </SelectContent>
         </Select>
       </label>
-
-      {rows.isPending ? <LoadingState rows={4} /> : null}
-      {rows.error ? (
-        <ErrorState title="Couldn't load rows" message={rows.error.message} onRetry={rows.refetch} />
-      ) : null}
 
       {rows.data && rows.data.items.length === 0 ? (
         <EmptyState
@@ -336,6 +314,8 @@ function CanonicalSection({ initialEntity }: { initialEntity?: string | null }) 
         />
       ) : null}
     </div>
+    </QueryRegion>
+    </QueryRegion>
   );
 }
 
@@ -350,18 +330,9 @@ function ResolvedSection({ initialDomain }: { initialDomain?: string | null }) {
   const rows = useQuery({ placeholderData: keepPreviousData, queryKey: ["listResolvedRows", selected, page, pageSize, sort], queryFn: ({ signal }) => (selected ? queryApi.listResolvedRows(selected, page, pageSize, { signal, sort }) : Promise.resolve(emptyPage())) });
   const screen = RESOLVED_SCREENS[selected]?.href;
 
-  if (domains.isPending) return <LoadingState rows={3} />;
-  if (domains.isLoadingError) {
-    return (
-      <ErrorState
-        title="Couldn't load domains"
-        message={domains.error.message}
-        onRetry={domains.refetch}
-      />
-    );
-  }
-
   return (
+    <QueryRegion query={domains} subject="domains">
+    <QueryRegion query={rows} subject="resolved rows">
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <label className="text-sm text-muted-foreground">
@@ -394,11 +365,6 @@ function ResolvedSection({ initialDomain }: { initialDomain?: string | null }) {
         ) : null}
       </div>
 
-      {rows.isPending ? <LoadingState rows={4} /> : null}
-      {rows.error ? (
-        <ErrorState title="Couldn't load rows" message={rows.error.message} onRetry={rows.refetch} />
-      ) : null}
-
       {rows.data && rows.data.items.length === 0 ? (
         <EmptyState title="No rows" description="No resolved rows for this domain yet." />
       ) : null}
@@ -415,6 +381,8 @@ function ResolvedSection({ initialDomain }: { initialDomain?: string | null }) {
         />
       ) : null}
     </div>
+    </QueryRegion>
+    </QueryRegion>
   );
 }
 
