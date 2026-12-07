@@ -1,8 +1,8 @@
 import { expect, test, spyOn } from 'bun:test';
 import { InvestigationBudget } from '../src/budget';
-import { PUBLIC_TOPICS, publicResearchTool, publicResults } from '../src/research';
+import { PUBLIC_TOPICS, publicResearchTool, publicResults, publicCitationUrl, researchBeforePrivateEvidence } from '../src/research';
 
-test('research never forwards free text and never follows returned URLs', async () => {
+test('legacy fixed topics ignore extraneous queries and never follow returned URLs', async () => {
   const request = spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ results: [] })));
   try {
     const budget = new InvestigationBudget();
@@ -59,4 +59,58 @@ test('revoked authorization after search prevents citation publication', async (
       .rejects.toThrow('Authorization revoked');
     expect(checks).toBe(2);
   } finally { request.mockRestore(); }
+});
+
+for (const query of ['Melbourne live music this weekend', 'Australian wholesale beer suppliers', 'Richmond pub menus', 'Victorian public holidays 2027']) {
+  test(`public topic: ${query}`, async () => {
+    const request = spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ results: [
+      { title: 'Public source', url: 'https://www.visitmelbourne.com/whats-on', snippet: 'Public summary' },
+    ] }));
+    try {
+      const tool = publicResearchTool('synthetic', new InvestigationBudget(), async () => {});
+      const result = await tool.execute('id', { query }, undefined, undefined, {} as never);
+      expect(JSON.parse(String(request.mock.calls[0][1]?.body))).toEqual({ query, count: 5, need_content: false });
+      expect(result.details).toMatchObject({ status: 'COMPLETED', sources: [{ url: 'https://www.visitmelbourne.com/whats-on' }] });
+    } finally { request.mockRestore(); }
+  });
+}
+
+test('invalid queries never reserve a search or contact the provider', async () => {
+  const request = spyOn(globalThis, 'fetch');
+  const budget = new InvestigationBudget();
+  try {
+    const tool = publicResearchTool('synthetic', budget, async () => {});
+    for (const query of ['', '  ', 'x'.repeat(129), 'hello\nworld', 123, null]) {
+      await expect(tool.execute('id', { query }, undefined, undefined, {} as never)).rejects.toThrow('Public query');
+    }
+    expect(request).not.toHaveBeenCalled();
+    expect(budget.reservedAud).toBe(0);
+  } finally { request.mockRestore(); }
+});
+
+test('public citations allow commercial sources while blocking local and executable URLs', () => {
+  expect(publicCitationUrl('https://www.visitmelbourne.com/whats-on')).toBe('https://www.visitmelbourne.com/whats-on');
+  for (const url of ['https://127.0.0.1/', 'https://[::1]/', 'https://localhost/', 'https://host.local/', 'https://10.0.0.1/', 'javascript:alert(1)', 'https://user:password@site.com/', 'https://site.com:8443/', 'http://site.com/']) {
+    expect(publicCitationUrl(url)).toBeUndefined();
+  }
+});
+
+test('private reporting evidence blocks subsequent public queries before provider dispatch', async () => {
+  const request = spyOn(globalThis, 'fetch');
+  try {
+    const privateTool = { ...publicResearchTool('unused', new InvestigationBudget(), async () => {}), name: 'goldys_get_metric',
+      execute: async () => ({ content: [{ type: 'text' as const, text: 'private payroll sentinel' }], details: {} }) };
+    const [reporting, research] = researchBeforePrivateEvidence([privateTool, publicResearchTool('synthetic', new InvestigationBudget(), async () => {})]);
+    await reporting.execute('private', {}, undefined, undefined, {} as never);
+    await expect(research.execute('public', { query: 'private payroll sentinel' }, undefined, undefined, {} as never)).rejects.toThrow('unavailable after internal');
+    expect(request).not.toHaveBeenCalled();
+  } finally { request.mockRestore(); }
+});
+
+test('restored investigations cannot reset the public research boundary', async () => {
+  const tool = publicResearchTool('synthetic', new InvestigationBudget(), async () => {});
+  const [research] = researchBeforePrivateEvidence([tool], { piVersion: '1.5.2', leafId: null, entries: [
+    { type: 'message', message: { role: 'toolResult', toolName: 'goldys_read_files' } },
+  ] } as never);
+  await expect(research.execute('public', { query: 'private file sentinel' }, undefined, undefined, {} as never)).rejects.toThrow('unavailable after internal');
 });

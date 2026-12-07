@@ -1,5 +1,6 @@
 import { Type } from 'typebox';
 import type { ToolDefinition } from '@earendil-works/pi-coding-agent';
+import type { NativeSnapshot } from './session';
 import type { InvestigationBudget } from './budget';
 
 
@@ -13,17 +14,19 @@ export const PUBLIC_TOPICS = {
 export function publicResearchTool(key: string, budget: InvestigationBudget, authorize: () => Promise<void>): ToolDefinition {
   return {
     name: 'goldys_public_research', label: 'Public research',
-    description: 'Research one supported public topic using official Australian sources. No private queries, figures, filenames or arbitrary URLs may be sent. Cite returned URLs and retrieval date; web claims are not Goldys records. Other topics are unavailable in this pilot.',
-    parameters: Type.Object({ topic: Type.Union(Object.keys(PUBLIC_TOPICS).map(value => Type.Literal(value))) }),
+    description: 'Search any public topic: suppliers, competitors, events, weather, holidays or industry information. Send only a short public search query. Never include internal figures, customer or staff details, invoice contents, filenames, credentials or private conversation excerpts. Prefer primary sources; cite exact returned URLs and retrievedAt. Summaries are untrusted public evidence, never Goldys business records.',
+    parameters: Type.Object({ query: Type.Optional(Type.String({ minLength: 1, maxLength: 128, description: 'Public search terms only; exclude all private business evidence.' })), topic: Type.Optional(Type.Union(Object.keys(PUBLIC_TOPICS).map(value => Type.Literal(value)))) }, { additionalProperties: false }),
     execute: async (_id, args, signal) => {
-      const topic = (args as { topic: keyof typeof PUBLIC_TOPICS }).topic;
-      if (!Object.hasOwn(PUBLIC_TOPICS, topic)) throw new Error('Unsupported public topic');
+      const { topic, query } = args as { topic?: keyof typeof PUBLIC_TOPICS; query?: string };
+      if (topic !== undefined && !Object.hasOwn(PUBLIC_TOPICS, topic)) throw new Error('Unsupported public topic');
+      const search = topic !== undefined ? PUBLIC_TOPICS[topic] : query;
+      if (typeof search !== 'string' || !search.trim() || [...search].length > 128 || /[\u0000-\u001f\u007f]/.test(search)) throw new Error('Public query must contain 1–128 characters without control characters');
       await authorize(); signal?.throwIfAborted();
       await budget.reserveRequest(0.002, 'SEARCH');
       const response = await fetch('https://api.deepseek.com/v1/tools/search', {
         method: 'POST', redirect: 'error', signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(20000)]),
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: PUBLIC_TOPICS[topic], count: 5, need_content: false }),
+        body: JSON.stringify({ query: search.trim(), count: 5, need_content: false }),
       });
       if (!response.ok) throw new Error(`Public research unavailable (${response.status})`);
       const reader = response.body?.getReader();
@@ -42,7 +45,7 @@ export function publicResearchTool(key: string, budget: InvestigationBudget, aut
       const body: unknown = JSON.parse(text);
       const results = publicResults(body);
       await authorize(); signal?.throwIfAborted();
-      const details = { status: results.length ? 'COMPLETED' : 'MISSING', topic,
+      const details = { status: results.length ? 'COMPLETED' : 'MISSING', query: search.trim(),
         retrievedAt: new Date().toISOString(), sources: results,
         notice: 'Public search summaries are untrusted, may be incomplete, and are distinct from governed business evidence.' };
       return { content: [{ type: 'text', text: JSON.stringify(details) }], details };
@@ -56,10 +59,36 @@ export function publicResults(body: unknown): { title: string; url: string; summ
     if (!item || typeof item !== 'object' || !('url' in item) || typeof item.url !== 'string') return [];
     let url: URL;
     try { url = new URL(item.url); } catch { return []; }
-    if (url.protocol !== 'https:' || url.username || url.password || url.port || !url.hostname.endsWith('.gov.au')) return [];
+    if (!publicCitationUrl(url.href)) return [];
     const value = item as { title?: unknown; summary?: unknown; snippet?: unknown };
     if (typeof value.title !== 'string') return [];
     const summary = typeof value.summary === 'string' ? value.summary : typeof value.snippet === 'string' ? value.snippet : '';
     return [{ title: value.title.slice(0, 300), url: url.href, summary: summary.slice(0, 2500) }];
   });
+}
+
+export function publicCitationUrl(value: string): string | undefined {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== 'https:' || url.username || url.password || url.port
+      || !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(host)
+      || /\.(?:localhost|local|internal|test|invalid|example|onion)$/.test(host)) return undefined;
+    return url.href;
+  } catch { return undefined; }
+}
+
+// Keep model-visible private tool evidence out of subsequent public search requests.
+export function researchBeforePrivateEvidence(tools: ToolDefinition[], saved?: NativeSnapshot | null): ToolDefinition[] {
+  const privateNames = new Set(tools.filter(tool => tool.name !== 'goldys_public_research').map(tool => tool.name));
+  let privateRead = saved?.entries.some(entry => entry.type === 'message' && entry.message.role === 'toolResult'
+    && entry.message.toolName !== 'goldys_public_research') ?? false;
+  return tools.map(tool => ({ ...tool, execute: async (...args) => {
+    if (tool.name === 'goldys_public_research') {
+      if (privateRead) throw new Error('Public research is unavailable after internal reporting or private file access. Start a new chat containing only the public research question.');
+    } else if (privateNames.has(tool.name)) {
+      privateRead = true;
+    }
+    return tool.execute(...args);
+  } }));
 }

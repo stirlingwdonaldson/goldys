@@ -163,6 +163,10 @@ export class SpringJobs implements JobHost {
             const details: unknown = await result.json();
             return { content: [{ type: 'text' as const, text: JSON.stringify(details) }], details };
           } catch (error) {
+            if (error instanceof WorkspaceRequestError && error.status === 400) {
+              return { content: [{ type: 'text' as const, text: 'Invalid reporting arguments. Check the tool schema, metric definitions, dates and limits, then correct the call. No reporting result was produced.' }],
+                details: { status: 'INVALID_ARGUMENTS' } };
+            }
             if (!(error instanceof WorkspaceRequestError) || error.status !== 403) throw error;
             return { content: [{ type: 'text' as const, text: 'Not permitted to access this reporting result.' }],
               details: { status: 'NOT_PERMITTED' } };

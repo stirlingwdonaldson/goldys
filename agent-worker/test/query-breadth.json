@@ -1,0 +1,112 @@
+[
+  {
+    "category": "sales",
+    "question": "What were gross sales from 1 to 7 November 2026?",
+    "expectedRoute": "get_metric"
+  },
+  {
+    "category": "comparison",
+    "question": "Compare net sales from 1 to 7 November 2026 with the previous week.",
+    "expectedRoute": "compare_metric_periods"
+  },
+  {
+    "category": "trend",
+    "question": "Chart daily gross sales for November 2026.",
+    "expectedRoute": "run_metric_analysis"
+  },
+  {
+    "category": "definition",
+    "question": "What does the no-show rate measure?",
+    "expectedRoute": "describe_metrics"
+  },
+  {
+    "category": "labour",
+    "question": "How many actual labour hours were recorded from 1 to 7 November 2026?",
+    "expectedRoute": "get_metric"
+  },
+  {
+    "category": "labour-cost",
+    "question": "What was labour cost from 1 to 7 November 2026?",
+    "expectedRoute": "get_metric"
+  },
+  {
+    "category": "bookings",
+    "question": "How many bookings were recorded from 1 to 7 November 2026?",
+    "expectedRoute": "get_metric"
+  },
+  {
+    "category": "covers",
+    "question": "How many covers were recorded from 1 to 7 November 2026?",
+    "expectedRoute": "get_metric"
+  },
+  {
+    "category": "ratio",
+    "question": "What was average spend per cover from 1 to 7 November 2026?",
+    "expectedRoute": "get_metric"
+  },
+  {
+    "category": "purchases",
+    "question": "What were invoice purchases from 1 to 7 November 2026?",
+    "expectedRoute": "get_metric"
+  },
+  {
+    "category": "wastage",
+    "question": "What was recorded wastage from 1 to 7 November 2026?",
+    "expectedRoute": "get_metric"
+  },
+  {
+    "category": "stock",
+    "question": "Show daily closing stock for November 2026.",
+    "expectedRoute": "get_metric"
+  },
+  {
+    "category": "reconciliation",
+    "question": "Which reconciliation conflicts are open?",
+    "expectedRoute": "get_reconciliation_status"
+  },
+  {
+    "category": "recipe",
+    "question": "Show recipe costing with its qualifications.",
+    "expectedRoute": "get_recipe_costing"
+  },
+  {
+    "category": "categories",
+    "question": "Show source category sales from 1 to 7 November 2026.",
+    "expectedRoute": "get_sales_by_category"
+  },
+  {
+    "category": "history",
+    "question": "How far back does retained merchandise history go?",
+    "expectedRoute": "get_merchandise_history"
+  },
+  {
+    "category": "named-product",
+    "question": "How many parmas sold in November 2026?",
+    "expectedRoute": "get_merchandise_history"
+  },
+  {
+    "category": "source-ranking",
+    "question": "Rank Lightspeed products by recorded revenue for November 2026.",
+    "expectedRoute": "get_source_product_rankings"
+  },
+  {
+    "category": "public-events",
+    "question": "What public events are on in Melbourne this weekend?",
+    "expectedRoute": "public_research"
+  },
+  {
+    "category": "public-suppliers",
+    "question": "Find Australian wholesale beer suppliers with public sources.",
+    "expectedRoute": "public_research"
+  },
+  {
+    "category": "public-competitors",
+    "question": "Research Richmond pub menus using public sources.",
+    "expectedRoute": "public_research"
+  },
+  {
+    "category": "mixed",
+    "question": "Compare our sales last week with public information on Melbourne events; distinguish evidence from possible explanations.",
+    "expectedRoute": "get_metric + public_research"
+  }
+]

@@ -35,3 +35,10 @@ describe("answer presentation", () => {
     expect(screen.getByText("Evidence")).toBeInTheDocument();
   });
 });
+
+it("allows general public citations but keeps local addresses and remote images inert", () => {
+  const { container } = render(<AnswerMarkdown text="[Events](https://www.visitmelbourne.com/whats-on) [Local](https://127.0.0.1/) [Internal](https://staff.internal/) ![Photo](https://www.visitmelbourne.com/photo.jpg)" />);
+  expect(screen.getAllByRole("link")).toHaveLength(1);
+  expect(screen.getByRole("link", { name: "Events" })).toHaveAttribute("href", "https://www.visitmelbourne.com/whats-on");
+  expect(container.querySelector("img")).toBeNull();
+});

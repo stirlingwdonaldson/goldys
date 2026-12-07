@@ -14,10 +14,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 const parser = unified().use(remarkParse).use(remarkGfm);
 const plugins = [remarkGfm];
 
-function citationUrl(value: string) {
+function citationUrl(value: string): string | undefined {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname.endsWith(".gov.au") && !url.username && !url.password && !url.port ? url.href : undefined;
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== 'https:' || url.username || url.password || url.port
+      || !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(host)
+      || /\.(?:localhost|local|internal|test|invalid|example|onion)$/.test(host)) return undefined;
+    return url.href;
   } catch { return undefined; }
 }
 

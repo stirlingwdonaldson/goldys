@@ -47,3 +47,20 @@ test('reporting denials remain explicit without exposing upstream error bodies',
     await expect(host.heartbeat(claim)).rejects.toThrow('403');
   } finally { globalThis.fetch = original; }
 });
+
+for (const status of [400, 500, 429]) {
+  test(`reporting HTTP ${status} distinguishes correction from operational failure`, async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (url: string | URL) => String(url).endsWith('/tools')
+      ? Response.json([{ id: 'GET_METRIC', name: 'goldys_get_metric', description: 'Synthetic', parameters: { type: 'object' } }])
+      : new Response('Sensitive upstream detail', { status })) as typeof fetch;
+    try {
+      const [tool] = await new SpringJobs('https://spring.test', 'x'.repeat(32)).tools(claim);
+      const result = tool.execute('call', {}, undefined, undefined, {} as never);
+      if (status === 400) {
+        expect((await result).details).toEqual({ status: 'INVALID_ARGUMENTS' });
+        expect(JSON.stringify(await result)).not.toContain('Sensitive');
+      } else await expect(result).rejects.toThrow(String(status));
+    } finally { globalThis.fetch = original; }
+  });
+}

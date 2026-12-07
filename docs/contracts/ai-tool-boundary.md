@@ -116,12 +116,28 @@ from the fixed Spring reporting registry. Exploratory results cannot redefine th
 metrics. Artifact registration remains a fenced Spring operation after isolated
 format validation; saves to dashboards remain explicit query-only browser actions.
 
-The initial public-research adapter accepts only a closed topic enum mapped to fixed
-public queries (Victorian holidays, Melbourne weather, national hospitality statistics
-and the public hospitality award). No model/user free text or private evidence is
-forwarded to search. Returned text is untrusted; citations carry original HTTPS
-Australian-government URLs and retrieval times. Arbitrary page fetch and other topics
-remain unavailable. Search reservations share the investigation budget.
+The public-research adapter accepts a bounded 1–128-character public search query
+for any public topic, or a legacy fixed-topic enum. This is an external-research
+exception to the enum-only reporting contract, not a business-data query interface.
+Only that query is sent to the fixed search endpoint; the tool does not attach
+conversation history, reporting results, files or the original user question.
+The worker is instructed to exclude private figures, personal details, invoice
+contents and credentials. Public research is blocked after any private tool is invoked, including across
+resumed snapshots; mixed investigations must research first. This prevents later
+searches from carrying internal tool results. Query selection is model-mediated:
+user-supplied private text in user messages is still protected by instructions,
+not a deterministic content classifier. Public research questions must omit private details.
+Returned summaries are untrusted public evidence, distinct from governed figures.
+Citations retain original public HTTPS URLs and retrieval times; local/IP addresses,
+credentials, nonstandard ports and executable schemes are rejected. No returned
+URL is fetched by the worker. Search reservations share the investigation budget.
+Research remains controlled by the existing worker feature flag; this change does
+not enable or deploy it in any environment.
+
+Pi receives the current Melbourne date and explicit discovery/execution guidance.
+Reporting HTTP 400 returns sanitized argument-correction feedback; permission
+errors stay explicit and operational failures are not reclassified as bad input.
+These instructions improve routing but do not prove model tool-selection accuracy.
 
 ### Inline analytical charts
 
