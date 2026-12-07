@@ -5,6 +5,7 @@ import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.canonical.DailySalesWriteLock;
+import com.goldys.platform.canonical.ProductSalesWriteLock;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -28,18 +29,21 @@ public class ResolutionRuleService {
   private final DailySalesProjector projector;
   private final ProductSalesProjector productProjector;
   private final DailySalesWriteLock writeLock;
+  private final ProductSalesWriteLock productWriteLock;
 
   public ResolutionRuleService(
       ResolutionRuleRepository repository,
       PermissionService permissions,
       DailySalesProjector projector,
       ProductSalesProjector productProjector,
-      DailySalesWriteLock writeLock) {
+      DailySalesWriteLock writeLock,
+      ProductSalesWriteLock productWriteLock) {
     this.repository = repository;
     this.permissions = permissions;
     this.projector = projector;
     this.productProjector = productProjector;
     this.writeLock = writeLock;
+    this.productWriteLock = productWriteLock;
   }
 
   public List<ResolutionRuleView> list() {
@@ -52,7 +56,7 @@ public class ResolutionRuleService {
   public ResolutionRuleView save(UserRole actor, String actorEmail, RuleInput input) {
     permissions.require(actor, RESOURCE, PermissionAction.WRITE);
     validate(input);
-    writeLock.acquire();
+    acquireWriteLock(input.entityType());
     Instant now = CLOCK.instant();
     Optional<ResolutionRule> current = repository.lockCurrent(input.entityType(), input.fieldKey());
     if (current.isPresent()) {
@@ -90,7 +94,11 @@ public class ResolutionRuleService {
     } catch (IllegalArgumentException e) {
       throw new IllegalArgumentException("Invalid rule id: " + id);
     }
-    writeLock.acquire();
+    String entityType =
+        repository
+            .findCurrentEntityTypeById(ruleId)
+            .orElseThrow(() -> new IllegalArgumentException("No current rule with id " + id));
+    acquireWriteLock(entityType);
     ResolutionRule current =
         repository
             .findCurrentById(ruleId)
@@ -106,6 +114,14 @@ public class ResolutionRuleService {
 
   public Optional<ResolutionRule> findCurrent(String entityType, String fieldKey) {
     return repository.findCurrent(entityType, fieldKey);
+  }
+
+  private void acquireWriteLock(String entityType) {
+    if ("product_sales".equals(entityType)) {
+      productWriteLock.acquire();
+    } else {
+      writeLock.acquire();
+    }
   }
 
   public Optional<ResolutionRuleView> currentView(String entityType, String fieldKey) {

@@ -36,7 +36,8 @@ class ResolutionRuleServiceTest {
             permissions,
             mock(DailySalesProjector.class),
             mock(ProductSalesProjector.class),
-            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
 
     assertThatThrownBy(
             () ->
@@ -70,7 +71,8 @@ class ResolutionRuleServiceTest {
             permissions,
             mock(DailySalesProjector.class),
             mock(ProductSalesProjector.class),
-            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
 
     ResolutionRuleView saved =
         service.save(
@@ -93,7 +95,8 @@ class ResolutionRuleServiceTest {
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
             mock(ProductSalesProjector.class),
-            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
     assertThatThrownBy(
             () ->
                 service.save(
@@ -117,7 +120,8 @@ class ResolutionRuleServiceTest {
             mock(PermissionService.class),
             projector,
             mock(ProductSalesProjector.class),
-            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
     var saved =
         service.save(
             OWNER,
@@ -157,7 +161,8 @@ class ResolutionRuleServiceTest {
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
             mock(ProductSalesProjector.class),
-            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
 
     assertThatThrownBy(
             () ->
@@ -178,7 +183,8 @@ class ResolutionRuleServiceTest {
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
             mock(ProductSalesProjector.class),
-            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
 
     assertThatThrownBy(
             () ->
@@ -199,7 +205,8 @@ class ResolutionRuleServiceTest {
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
             mock(ProductSalesProjector.class),
-            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
 
     assertThatThrownBy(
             () ->
@@ -220,7 +227,8 @@ class ResolutionRuleServiceTest {
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
             mock(ProductSalesProjector.class),
-            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
 
     assertThatThrownBy(() -> service.delete(OWNER, "a@b.com", "not-a-uuid"))
         .isInstanceOf(IllegalArgumentException.class)
@@ -231,14 +239,15 @@ class ResolutionRuleServiceTest {
   void deleteRejectsUnknownId() {
     ResolutionRuleRepository repository = mock(ResolutionRuleRepository.class);
     java.util.UUID id = java.util.UUID.randomUUID();
-    when(repository.findCurrentById(id)).thenReturn(Optional.empty());
+    when(repository.findCurrentEntityTypeById(id)).thenReturn(Optional.empty());
     ResolutionRuleService service =
         new ResolutionRuleService(
             repository,
             mock(PermissionService.class),
             mock(DailySalesProjector.class),
             mock(ProductSalesProjector.class),
-            mock(com.goldys.platform.canonical.DailySalesWriteLock.class));
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
 
     assertThatThrownBy(() -> service.delete(OWNER, "a@b.com", id.toString()))
         .isInstanceOf(IllegalArgumentException.class)

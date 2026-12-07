@@ -2,6 +2,7 @@ package com.goldys.platform.reconciliation;
 
 import com.goldys.platform.canonical.CanonicalProductSalesQuery;
 import com.goldys.platform.canonical.ProductSalesView;
+import com.goldys.platform.canonical.ProductSalesWriteLock;
 import com.goldys.platform.metrics.OperationalMetrics;
 import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
@@ -28,6 +29,7 @@ public class ProductSalesProjector {
   private final ResolvedProductSalesRepository resolved;
   private final ReconciliationExceptionRowRepository exceptions;
   private final OperationalMetrics metrics;
+  private final ProductSalesWriteLock writeLock;
 
   public ProductSalesProjector(
       CanonicalProductSalesQuery productSales,
@@ -35,17 +37,20 @@ public class ProductSalesProjector {
       ResolutionRuleRepository rules,
       ResolvedProductSalesRepository resolved,
       ReconciliationExceptionRowRepository exceptions,
-      OperationalMetrics metrics) {
+      OperationalMetrics metrics,
+      ProductSalesWriteLock writeLock) {
     this.productSales = productSales;
     this.overrides = overrides;
     this.rules = rules;
     this.resolved = resolved;
     this.exceptions = exceptions;
     this.metrics = metrics;
+    this.writeLock = writeLock;
   }
 
   @Transactional
   public void recompute(String productNameKey, LocalDate date) {
+    writeLock.acquire();
     List<ProductSourceTotal> sources = sourcesFor(date, productNameKey);
     Optional<String> overrideSource =
         overrides.findCurrent(productNameKey, date).map(ProductSalesOverride::authoritativeSource);
@@ -63,6 +68,7 @@ public class ProductSalesProjector {
 
   @Transactional
   public void recomputeAll() {
+    writeLock.acquire();
     Timer.Sample sample = metrics.start();
     try {
       rebuildAll();

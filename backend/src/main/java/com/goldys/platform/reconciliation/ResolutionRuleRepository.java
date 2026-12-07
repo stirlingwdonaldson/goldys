@@ -23,6 +23,9 @@ interface ResolutionRuleRepository extends JpaRepository<ResolutionRule, UUID> {
   @Query("select r from ResolutionRule r where r.id = :id and r.supersededAt is null")
   Optional<ResolutionRule> findCurrentById(UUID id);
 
+  @Query("select r.entityType from ResolutionRule r where r.id = :id and r.supersededAt is null")
+  Optional<String> findCurrentEntityTypeById(UUID id);
+
   List<ResolutionRule> findAllByOrderByRecordedAtDesc();
 
   List<ResolutionRule> findAllBySupersededAtIsNullOrderByRecordedAtDesc();

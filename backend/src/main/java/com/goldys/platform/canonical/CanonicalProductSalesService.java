@@ -15,15 +15,20 @@ class CanonicalProductSalesService {
 
   private final CanonicalProductSalesRepository repository;
   private final ApplicationEventPublisher publisher;
+  private final ProductSalesWriteLock writeLock;
 
   CanonicalProductSalesService(
-      CanonicalProductSalesRepository repository, ApplicationEventPublisher publisher) {
+      CanonicalProductSalesRepository repository,
+      ApplicationEventPublisher publisher,
+      ProductSalesWriteLock writeLock) {
     this.repository = repository;
     this.publisher = publisher;
+    this.writeLock = writeLock;
   }
 
   @Transactional
   CanonicalProductSales record(ProductSalesInput input) {
+    writeLock.acquire();
     java.util.Set<String> oldNames = namesForDate(input.tradingDate());
     CanonicalProductSales saved = recordAt(input, CLOCK.instant());
     oldNames.add(input.productNameKey());
@@ -34,6 +39,7 @@ class CanonicalProductSalesService {
 
   @Transactional
   void recordAll(java.util.List<ProductSalesInput> inputs) {
+    writeLock.acquire();
     java.util.Map<java.time.LocalDate, java.util.Set<String>> changed =
         new java.util.LinkedHashMap<>();
     for (ProductSalesInput input : inputs) {
@@ -53,6 +59,7 @@ class CanonicalProductSalesService {
 
   @Transactional
   CanonicalProductSales recordAt(ProductSalesInput input, Instant recordedAt) {
+    writeLock.acquire();
     boolean qualified = input.sourceProductRef() != null;
     String ref =
         qualified
