@@ -12,8 +12,16 @@ class TandaScheduledPullTest {
     scheduled.refresh();
     verifyNoInteractions(ingestion);
     scheduled.onReady();
-    verify(ingestion).runConnector("TANDA");
+    verify(ingestion)
+        .runScheduledConnector(
+            "TANDA",
+            ScheduledAdmissionAccounting.Schedule.TANDA_PULL,
+            ScheduledAdmissionAccounting.Trigger.STARTUP);
     scheduled.refresh();
-    verify(ingestion, times(2)).runConnector("TANDA");
+    verify(ingestion)
+        .runScheduledConnector(
+            "TANDA",
+            ScheduledAdmissionAccounting.Schedule.TANDA_PULL,
+            ScheduledAdmissionAccounting.Trigger.CRON);
   }
 }

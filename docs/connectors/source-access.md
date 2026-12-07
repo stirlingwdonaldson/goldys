@@ -104,9 +104,15 @@ Notes:
 
 Invoice SFTP failures and bounded recovery are described in the
 [25 November recovery procedure](../operations/ingestion-recovery-2026-11-25.md).
-Identical failed files automatically back off for six hours; corrected bytes and
-the explicit invoice-file retry bypass that delay. Raw delivery references and
-processing outcomes remain visible independently of the daily revenue pull.
+Unchanged permanently held files are not automatically processed again. Demonstrably
+transient processing failures have a persisted finite retry budget; ordinary manual
+polling follows the same admission policy. An exact terminal-delivery retry requires
+connector write permission, actor, reason and the current delivery version. In-flight
+attempts cannot be reopened by elapsed time or restart. Corrected bytes form distinct
+evidence and do not resolve the original incident. Raw delivery references and processing
+outcomes remain visible independently of the daily revenue pull. See the
+[current recovery gates](../operations/processing-failure-recovery.md) and
+[delivery recovery decision](../decisions/0008-persisted-delivery-recovery.md).
 
 Base: `https://web.cookingthebooks.com.au`
 

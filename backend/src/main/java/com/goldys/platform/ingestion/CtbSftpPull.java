@@ -19,41 +19,44 @@ public class CtbSftpPull {
   private final IngestionService ingestion;
   private final CtInvoiceCsvIngestService csvIngest;
   private final InvoicePdfEnrichmentService pdfEnrichment;
+  private final SftpDeliveryRecovery recovery;
 
   public CtbSftpPull(
       SftpDrop drop,
       IngestionService ingestion,
       CtInvoiceCsvIngestService csvIngest,
-      InvoicePdfEnrichmentService pdfEnrichment) {
+      InvoicePdfEnrichmentService pdfEnrichment,
+      SftpDeliveryRecovery recovery) {
     this.drop = drop;
     this.ingestion = ingestion;
     this.csvIngest = csvIngest;
     this.pdfEnrichment = pdfEnrichment;
+    this.recovery = recovery;
   }
 
   @Scheduled(
       cron = "${ctb.sftp.cron:0 */15 * * * *}",
       zone = "${app.venue.timezone:Australia/Melbourne}")
   public void pull() {
-    pull(false);
+    poll(ScheduledAdmissionAccounting.Trigger.CRON);
   }
 
   public void pullNow() {
-    pull(true);
+    poll(ScheduledAdmissionAccounting.Trigger.MANUAL);
   }
 
-  private synchronized void pull(boolean forceRetry) {
-    UUID pollId = ingestion.startSftpPoll();
+  private synchronized void poll(ScheduledAdmissionAccounting.Trigger trigger) {
+    UUID pollId = ingestion.startSftpPoll(trigger);
     try {
       List<SftpDrop.SftpFile> files = drop.list();
       for (SftpDrop.SftpFile file : files) {
         if (file.filename().toLowerCase().endsWith(".csv")) {
-          process(file, forceRetry, pollId);
+          process(file, pollId);
         }
       }
       for (SftpDrop.SftpFile file : files) {
         if (!file.filename().toLowerCase().endsWith(".csv")) {
-          process(file, forceRetry, pollId);
+          process(file, pollId);
         }
       }
     } catch (RuntimeException e) {
@@ -69,56 +72,70 @@ public class CtbSftpPull {
     log.warn("SFTP poll {} failed: {}", id, type);
   }
 
-  private void process(SftpDrop.SftpFile file, boolean forceRetry, UUID pollId) {
+  private void process(SftpDrop.SftpFile file, UUID pollId) {
     String failureType = "SFTP_DOWNLOAD_FAILED";
     try {
       byte[] bytes = drop.download(file.path());
       ingestion.recordSftpAcquired(pollId);
-      String deliveryRef = "sftp:" + file.path();
+      boolean csv = file.filename().toLowerCase().endsWith(".csv");
       failureType = "SFTP_RETRY_CHECK_FAILED";
-      if (!forceRetry && ingestion.deferSftpRetry(deliveryRef, bytes)) {
-        ingestion.recordSftpDeferred(pollId);
-        return;
+      var outcome =
+          recovery.processDelivery(
+              pollId,
+              "sftp:" + file.path(),
+              csv,
+              bytes,
+              retained -> {
+                if (csv) {
+                  var result =
+                      csvIngest.processRetained(
+                          bytes,
+                          retained.rawId(),
+                          hold ->
+                              retained
+                                  .recordHold()
+                                  .accept(
+                                      new SftpDeliveryRecovery.OccurrenceHold(
+                                          hold.exportPosition(),
+                                          hold.lineCount(),
+                                          hold.failureType())));
+                  return new SftpDeliveryRecovery.ProcessingResult(
+                      result.acceptedInvoices(),
+                      result.acceptedLines(),
+                      result.holds().stream()
+                          .map(
+                              h ->
+                                  new SftpDeliveryRecovery.OccurrenceHold(
+                                      h.exportPosition(), h.lineCount(), h.failureType()))
+                          .toList(),
+                      result.holds().isEmpty() ? null : "INVOICE_WITHHELD");
+                }
+                try {
+                  boolean enriched = pdfEnrichment.enrich(bytes, file.filename(), retained.rawId());
+                  ingestion.recordStage(
+                      retained.rawId(),
+                      IngestionStageKind.ENRICHED,
+                      enriched ? IngestionStageOutcome.SUCCESS : IngestionStageOutcome.FAILED);
+                  if (!enriched)
+                    ingestion.recordQualification(
+                        retained.rawId(),
+                        "PDF_ENRICHMENT_INCOMPLETE",
+                        "PDF retained but enrichment did not complete. Review invoice flags before retrying.");
+                  return new SftpDeliveryRecovery.ProcessingResult(
+                      0, 0, List.of(), enriched ? null : "PDF_ENRICHMENT_INCOMPLETE");
+                } catch (RuntimeException failure) {
+                  ingestion.recordStage(
+                      retained.rawId(), IngestionStageKind.ENRICHED, IngestionStageOutcome.FAILED);
+                  throw failure;
+                }
+              },
+              () -> drop.markProcessed(file.path()));
+      switch (outcome) {
+        case COMPLETE -> ingestion.recordSftpProcessed(pollId);
+        case DEFERRED -> ingestion.recordSftpDeferred(pollId);
+        case HELD, FAILED -> recordPollFailure(pollId, "SFTP_PROCESSING_INCOMPLETE");
       }
-      failureType = "SFTP_PROCESSING_FAILED";
-      if (file.filename().toLowerCase().endsWith(".csv")) {
-        csvIngest.ingest(bytes, deliveryRef);
-      } else {
-        UUID rawId =
-            ingestion.ingestPush(
-                "CTB",
-                "ctb-invoice-pdf",
-                FetchMethod.FILE_EXPORT,
-                "application/pdf",
-                bytes,
-                null,
-                "ctb-sftp",
-                deliveryRef);
-        try {
-          boolean enriched = pdfEnrichment.enrich(bytes, file.filename(), rawId);
-          ingestion.recordStage(
-              rawId,
-              IngestionStageKind.ENRICHED,
-              enriched ? IngestionStageOutcome.SUCCESS : IngestionStageOutcome.FAILED);
-          if (!enriched) {
-            ingestion.recordQualification(
-                rawId,
-                "PDF_ENRICHMENT_INCOMPLETE",
-                "PDF retained but enrichment did not complete. Review invoice flags before retrying.");
-            recordPollFailure(pollId, "SFTP_PROCESSING_INCOMPLETE");
-            return;
-          }
-        } catch (RuntimeException e) {
-          ingestion.recordStage(rawId, IngestionStageKind.ENRICHED, IngestionStageOutcome.FAILED);
-          throw e;
-        }
-      }
-      ingestion.recordSftpProcessed(pollId);
-      log.info("SFTP drop processed {}", file.filename());
-      failureType = "SFTP_MARK_PROCESSED_FAILED";
-      drop.markProcessed(file.path());
-    } catch (RuntimeException e) {
-
+    } catch (RuntimeException failure) {
       recordPollFailure(pollId, failureType);
     }
   }

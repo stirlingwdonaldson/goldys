@@ -19,13 +19,20 @@ class TandaScheduledPull {
   @EventListener(ApplicationReadyEvent.class)
   void onReady() {
     ready = true;
-    refresh();
+    ingestion.runScheduledConnector(
+        "TANDA",
+        ScheduledAdmissionAccounting.Schedule.TANDA_PULL,
+        ScheduledAdmissionAccounting.Trigger.STARTUP);
   }
 
   @Scheduled(
       cron = "${tanda.sync-cron:0 15 * * * *}",
       zone = "${app.venue.timezone:Australia/Melbourne}")
   void refresh() {
-    if (ready) ingestion.runConnector("TANDA");
+    if (ready)
+      ingestion.runScheduledConnector(
+          "TANDA",
+          ScheduledAdmissionAccounting.Schedule.TANDA_PULL,
+          ScheduledAdmissionAccounting.Trigger.CRON);
   }
 }

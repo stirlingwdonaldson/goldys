@@ -44,8 +44,10 @@ class CtbScheduledPull {
     monitorConfig.setMaxRuntime(recipeRefreshEnabled ? 120L : 30L);
     SentryId checkInId = checkIn(null, CheckInStatus.IN_PROGRESS);
     try {
-      ingestion.runConnector(
+      ingestion.runScheduledConnector(
           "CTB",
+          ScheduledAdmissionAccounting.Schedule.CTB_PULL,
+          ScheduledAdmissionAccounting.Trigger.CRON,
           status -> checkIn(checkInId, isFailure(status) ? CheckInStatus.ERROR : CheckInStatus.OK));
     } catch (RuntimeException e) {
       checkIn(checkInId, CheckInStatus.ERROR);

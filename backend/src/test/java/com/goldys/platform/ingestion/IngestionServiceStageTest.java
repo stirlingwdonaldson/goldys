@@ -49,7 +49,8 @@ class IngestionServiceStageTest {
             mock(ConnectorRunner.class),
             List.of(),
             mock(PlatformTransactionManager.class),
-            mock(JdbcTemplate.class));
+            mock(JdbcTemplate.class),
+            mock(ScheduledAdmissionAccounting.class));
 
     service.recordStage(rawId, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
 

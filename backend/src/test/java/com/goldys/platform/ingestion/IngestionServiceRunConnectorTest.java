@@ -69,6 +69,7 @@ class IngestionServiceRunConnectorTest {
         runner,
         connectors,
         mock(PlatformTransactionManager.class),
-        mock(JdbcTemplate.class));
+        mock(JdbcTemplate.class),
+        mock(ScheduledAdmissionAccounting.class));
   }
 }

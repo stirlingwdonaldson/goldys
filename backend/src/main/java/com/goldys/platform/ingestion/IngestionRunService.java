@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class IngestionRunService {
+  private final ScheduledAdmissionAccounting accounting;
   private final IngestionRunRepository runs;
   private final IngestionFailureRepository failures;
   private final IngestionStageRepository stages;
@@ -18,7 +19,9 @@ class IngestionRunService {
       IngestionRunRepository runs,
       IngestionFailureRepository failures,
       IngestionStageRepository stages,
-      RawRecordRepository rawRecords) {
+      RawRecordRepository rawRecords,
+      ScheduledAdmissionAccounting accounting) {
+    this.accounting = accounting;
     this.runs = runs;
     this.failures = failures;
     this.stages = stages;
@@ -29,6 +32,22 @@ class IngestionRunService {
   UUID start(String sourceSystem, String connectorName, String inputWatermark, Instant startedAt) {
     return runs.save(IngestionRun.start(sourceSystem, connectorName, inputWatermark, startedAt))
         .id();
+  }
+
+  @Transactional(propagation = Propagation.REQUIRES_NEW)
+  UUID startScheduled(
+      String sourceSystem,
+      String connectorName,
+      String inputWatermark,
+      Instant startedAt,
+      ScheduledAdmissionAccounting.Schedule schedule,
+      ScheduledAdmissionAccounting.Trigger trigger) {
+    UUID id =
+        runs.saveAndFlush(
+                IngestionRun.start(sourceSystem, connectorName, inputWatermark, startedAt))
+            .id();
+    accounting.admitted(schedule, trigger, id, false);
+    return id;
   }
 
   @Transactional

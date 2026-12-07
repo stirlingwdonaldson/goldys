@@ -16,6 +16,7 @@ import com.goldys.platform.ingestion.IngestionStageOutcome;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -81,6 +82,24 @@ public class CtInvoiceCsvIngestService {
                 "ctb-invoices",
                 deliveryRef);
 
+    ProcessingResult result = processRetained(csv, rawId);
+    if (!result.holds().isEmpty())
+      throw new ConnectorFetchException(
+          "INVOICE_REVISION_WITHHELD",
+          result.holds().size()
+              + " of "
+              + (result.acceptedInvoices() + result.holds().size())
+              + " invoices withheld: identity or revision requires review;"
+              + " unaffected invoices processed, retained export requires review");
+  }
+
+  public ProcessingResult processRetained(byte[] csv, UUID rawId) {
+    return processRetained(csv, rawId, hold -> {});
+  }
+
+  public ProcessingResult processRetained(
+      byte[] csv, UUID rawId, java.util.function.Consumer<OccurrenceHold> recordHold) {
+    ingestion.requireRetainedPayload(rawId, csv);
     List<CtInvoice> invoices;
     try {
       ParseResult result = parser.parse(csv);
@@ -102,11 +121,15 @@ public class CtInvoiceCsvIngestService {
         IngestionStageKind.PARSED,
         invoices.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
 
-    canonicalizeInvoices(invoices, rawId);
+    return canonicalizeInvoices(invoices, rawId, recordHold);
   }
 
-  private void canonicalizeInvoices(List<CtInvoice> invoices, UUID rawId) {
-    int withheld = 0;
+  private ProcessingResult canonicalizeInvoices(
+      List<CtInvoice> invoices,
+      UUID rawId,
+      java.util.function.Consumer<OccurrenceHold> recordHold) {
+    List<OccurrenceHold> holds = new ArrayList<>();
+    int acceptedLines = 0;
     try {
       for (int index = 0; index < invoices.size(); index++) {
         CtInvoice invoice = invoices.get(index);
@@ -115,7 +138,13 @@ public class CtInvoiceCsvIngestService {
           identity = recordHeaderAndLines(invoice, rawId);
         } catch (InvoiceRevisionWithheldException
             | com.goldys.platform.canonical.InvoiceIdentityWithheldException e) {
-          withheld++;
+          holds.add(
+              new OccurrenceHold(
+                  index + 1,
+                  invoice.lines().size(),
+                  e instanceof InvoiceRevisionWithheldException
+                      ? "INVOICE_REVISION_WITHHELD"
+                      : "INVOICE_IDENTITY_WITHHELD"));
           ingestion.recordQualification(
               rawId,
               e instanceof InvoiceRevisionWithheldException
@@ -129,8 +158,10 @@ public class CtInvoiceCsvIngestService {
                   + e.getMessage()
                   + ". Other invoices continue; retained raw record: "
                   + rawId);
+          recordHold.accept(holds.getLast());
           continue;
         }
+        acceptedLines += invoice.lines().size();
         flagPdfAnomalies(invoice);
 
         for (CtInvoiceLine line : invoice.lines())
@@ -148,23 +179,46 @@ public class CtInvoiceCsvIngestService {
         if (!unverifiedBasis && !flags.hasUnverifiedAmountBasis(invoice.invoiceNumber()))
           convergePdfLinesAfterCsvIngest(identity.logicalEntityId(), invoice.invoiceNumber());
       }
-      if (withheld > 0) {
-        throw new ConnectorFetchException(
-            "INVOICE_REVISION_WITHHELD",
-            withheld
-                + " of "
-                + invoices.size()
-                + " invoices withheld: identity or revision requires review;"
-                + " unaffected invoices processed, retained export requires review");
+      if (!holds.isEmpty()) {
+        ingestion.recordStage(
+            rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
+        return new ProcessingResult(invoices.size() - holds.size(), acceptedLines, holds);
       }
     } catch (RuntimeException e) {
-      ingestion.recordStage(rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
-      throw e;
+      RuntimeException classified =
+          holds.isEmpty()
+              ? e
+              : new com.goldys.platform.ingestion.PermanentOccurrenceHoldException(
+                  holds.stream()
+                      .map(
+                          hold ->
+                              new com.goldys.platform.ingestion.PermanentOccurrenceHoldException
+                                  .Occurrence(
+                                  hold.exportPosition(), hold.lineCount(), hold.failureType()))
+                      .toList(),
+                  e);
+      try {
+        ingestion.recordStage(
+            rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
+      } catch (RuntimeException stageFailure) {
+        classified.addSuppressed(stageFailure);
+      }
+      throw classified;
     }
     ingestion.recordStage(
         rawId,
         IngestionStageKind.CANONICALIZED,
         invoices.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
+    return new ProcessingResult(invoices.size(), acceptedLines, List.of());
+  }
+
+  public record OccurrenceHold(int exportPosition, int lineCount, String failureType) {}
+
+  public record ProcessingResult(
+      int acceptedInvoices, int acceptedLines, List<OccurrenceHold> holds) {
+    public ProcessingResult {
+      holds = List.copyOf(holds);
+    }
   }
 
   private InvoiceIdentity recordHeaderAndLines(CtInvoice invoice, UUID rawId) {

@@ -18,7 +18,7 @@ class SftpRetryIntegrationTest {
   @Autowired IngestionRunService runs;
 
   @Test
-  void cooldownUsesRetainedBytesAndASeparateSuccessCannotHideAnOutstandingFile() {
+  void retainedBytesAndASeparateSuccessCannotHideAnOutstandingFile() {
     String ref = "sftp:" + UUID.randomUUID() + ".csv";
     byte[] bytes = {1, 2, 3};
     UUID raw = capture(ref, bytes);
@@ -27,8 +27,6 @@ class SftpRetryIntegrationTest {
     UUID unrelated = capture("sftp:" + UUID.randomUUID() + ".csv", bytes);
     ingestion.recordStage(
         unrelated, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
-    assertThat(ingestion.deferSftpRetry(ref, bytes)).isTrue();
-    assertThat(ingestion.deferSftpRetry(ref, new byte[] {4})).isFalse();
     assertThat(ingestion.connectorHealthRuns())
         .anySatisfy(
             r -> {
@@ -56,7 +54,6 @@ class SftpRetryIntegrationTest {
         .anySatisfy(r -> assertThat(r.failure().message()).isEqualTo("Identity requires review"));
     ingestion.recordStage(
         recovery, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
-    assertThat(ingestion.deferSftpRetry(ref, bytes)).isFalse();
     assertThat(
             jdbc.queryForList(
                 "select id from ingestion_run where id=? and status='PARTIAL'", UUID.class, run))

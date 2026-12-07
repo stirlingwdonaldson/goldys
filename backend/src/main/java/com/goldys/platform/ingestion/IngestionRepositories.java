@@ -181,18 +181,6 @@ interface RawRecordRepository
       @Param("id") UUID id, @Param("fetcher") String fetcher, @Param("parentRef") String parentRef);
 
   @Query(
-      value =
-          """
-      select rr.payload_sha256 as payloadSha256, rr.fetched_at as fetchedAt, r.status as status
-      from raw_record rr join ingestion_run r on r.id=rr.ingestion_run_id
-      where rr.source_system='CTB' and rr.source_record_ref=:ref
-        and rr.fetcher_identity in ('ctb-invoices','ctb-sftp')
-      order by rr.fetched_at desc, rr.id desc limit 1
-      """,
-      nativeQuery = true)
-  Optional<SftpAttempt> latestSftpAttempt(@Param("ref") String ref);
-
-  @Query(
       "select new com.goldys.platform.semantic.RecipeEvidence(r.id,r.sourceSystem,r.fetcherIdentity,:endpoint,r.sourceRecordRef,r.fetchedAt,r.ingestionRunId,r.payloadSha256) from RawRecord r where r.id=:id")
   Optional<com.goldys.platform.semantic.RecipeEvidence> recipeEvidence(UUID id, String endpoint);
 
@@ -264,14 +252,6 @@ interface RawRecordRefRow {
   String getSourceRecordRef();
 
   Instant getFetchedAt();
-}
-
-interface SftpAttempt {
-  String getPayloadSha256();
-
-  Instant getFetchedAt();
-
-  String getStatus();
 }
 
 interface UnresolvedConnectorFailures {

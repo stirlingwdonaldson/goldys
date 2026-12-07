@@ -28,7 +28,8 @@ class CanonicalBrowseQueryIntegrationTest {
 
   @BeforeEach
   void clean() {
-    jdbc.update("truncate table raw_record, ingestion_failure, ingestion_run cascade");
+    jdbc.update(
+        "truncate table canonical_daily_sales, canonical_invoice, canonical_invoice_line, canonical_labour_entry cascade");
   }
 
   @Test

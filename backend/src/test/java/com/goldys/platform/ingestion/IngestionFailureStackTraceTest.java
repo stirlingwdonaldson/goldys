@@ -5,25 +5,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.goldys.platform.support.PostgresContainerConfiguration;
 import java.time.Instant;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
 class IngestionFailureStackTraceTest {
 
-  @Autowired JdbcTemplate jdbc;
   @Autowired IngestionRunService runs;
   @Autowired IngestionFailureRepository failures;
-
-  @BeforeEach
-  void clean() {
-    jdbc.update("truncate table ingestion_run, ingestion_failure, raw_record cascade");
-  }
 
   @Test
   void recordsFramesWithoutMessagesOrCauses() {

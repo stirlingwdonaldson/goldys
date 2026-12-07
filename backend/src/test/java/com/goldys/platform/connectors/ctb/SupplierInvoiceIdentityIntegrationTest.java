@@ -25,6 +25,7 @@ class SupplierInvoiceIdentityIntegrationTest {
   @Autowired CtInvoiceCsvIngestService csvIngest;
   @Autowired com.goldys.platform.canonical.CanonicalInvoiceLineIngest invoiceLines;
   @Autowired com.goldys.platform.ingestion.IngestionService ingestion;
+  @Autowired com.goldys.platform.ingestion.SftpDeliveryRecovery recovery;
 
   @BeforeEach
   void clean() {
@@ -321,7 +322,8 @@ class SupplierInvoiceIdentityIntegrationTest {
     org.mockito.Mockito.when(drop.list()).thenReturn(java.util.List.of(file));
     org.mockito.Mockito.when(drop.download(file.path())).thenReturn(revision);
 
-    new com.goldys.platform.ingestion.CtbSftpPull(drop, ingestion, csvIngest, null).pullNow();
+    new com.goldys.platform.ingestion.CtbSftpPull(drop, ingestion, csvIngest, null, recovery)
+        .pullNow();
 
     org.mockito.Mockito.verify(drop).markProcessed(file.path());
     assertThat(

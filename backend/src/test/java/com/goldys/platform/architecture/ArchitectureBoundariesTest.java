@@ -27,6 +27,15 @@ import com.tngtech.archunit.lang.ArchRule;
     importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureBoundariesTest {
   @ArchTest
+  static final ArchRule processingEvidenceDoesNotReadBusinessTruth =
+      noClasses()
+          .that()
+          .haveSimpleNameContaining("ProcessingAttemptEvidence")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("..canonical..", "..connectors..", "..reporting..");
+
+  @ArchTest
   static final ArchRule tandaRemainsAnIsolatedReadOnlyAdapter =
       noClasses()
           .that()

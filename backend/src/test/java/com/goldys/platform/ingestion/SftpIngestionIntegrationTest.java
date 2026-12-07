@@ -26,6 +26,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @Import(PostgresContainerConfiguration.class)
 class SftpIngestionIntegrationTest {
 
+  @Autowired SftpDeliveryRecovery recovery;
   @Autowired JdbcTemplate jdbc;
   @Autowired IngestionService ingestion;
   @Autowired CtInvoiceCsvIngestService csvIngest;
@@ -38,7 +39,7 @@ class SftpIngestionIntegrationTest {
     var drop = org.mockito.Mockito.mock(SftpDrop.class);
     org.mockito.Mockito.when(drop.list())
         .thenThrow(new IllegalStateException("PRIVATE_SOURCE_MARKER"));
-    new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment).pull();
+    new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment, recovery).pull();
     assertThat(
             jdbc.queryForObject(
                 "select status from ingestion_run where connector_name = 'ctb-sftp' order by started_at desc limit 1",
@@ -69,7 +70,7 @@ class SftpIngestionIntegrationTest {
                 + "INV-POLL,Bruno's,2026-09-20,STK-7,Beer,1 EACH,120.00\n")
             .getBytes(StandardCharsets.UTF_8);
     org.mockito.Mockito.when(drop.download(good.path())).thenReturn(bytes);
-    var pull = new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment);
+    var pull = new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment, recovery);
     pull.pull();
     assertThat(
             jdbc.queryForObject(
@@ -119,7 +120,7 @@ class SftpIngestionIntegrationTest {
       factory.setAllowUnknownKeys(true);
       SftpDrop drop = SpringIntegrationSftpDrop.create(new SftpRemoteFileTemplate(factory), "/");
 
-      new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment).pull();
+      new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment, recovery).pull();
 
       assertThat(
               jdbc.queryForObject(

@@ -28,7 +28,17 @@ public class IngestionService {
   private static final String PDF_ENRICHMENT_CONNECTOR = "ctb-invoice-pdf";
 
   UUID startSftpPoll() {
-    return runs.start("CTB", "ctb-sftp", null, CLOCK.instant());
+    return startSftpPoll(ScheduledAdmissionAccounting.Trigger.MANUAL);
+  }
+
+  UUID startSftpPoll(ScheduledAdmissionAccounting.Trigger trigger) {
+    return runs.startScheduled(
+        "CTB",
+        "ctb-sftp",
+        null,
+        CLOCK.instant(),
+        ScheduledAdmissionAccounting.Schedule.CTB_SFTP,
+        trigger);
   }
 
   void recordSftpAcquired(UUID id) {
@@ -67,6 +77,7 @@ public class IngestionService {
     runs.completePoll(id, CLOCK.instant());
   }
 
+  private final ScheduledAdmissionAccounting accounting;
   private final IngestionRunService runs;
   private final RawPayloadService payloads;
   private final IngestionRunRepository runRepository;
@@ -88,7 +99,9 @@ public class IngestionService {
       ConnectorRunner connectorRunner,
       List<SourceConnector> connectors,
       PlatformTransactionManager transactionManager,
-      JdbcTemplate jdbcTemplate) {
+      JdbcTemplate jdbcTemplate,
+      ScheduledAdmissionAccounting accounting) {
+    this.accounting = accounting;
     this.runs = runs;
     this.payloads = payloads;
     this.runRepository = runRepository;
@@ -125,6 +138,32 @@ public class IngestionService {
 
   private IngestionRunSummary runConnector(
       String source, String watermark, Consumer<IngestionStatus> onComplete) {
+    return runConnector(source, watermark, onComplete, null, null);
+  }
+
+  public IngestionRunSummary runScheduledConnector(
+      String source,
+      ScheduledAdmissionAccounting.Schedule schedule,
+      ScheduledAdmissionAccounting.Trigger trigger) {
+    return runScheduledConnector(source, schedule, trigger, null);
+  }
+
+  public IngestionRunSummary runScheduledConnector(
+      String source,
+      ScheduledAdmissionAccounting.Schedule schedule,
+      ScheduledAdmissionAccounting.Trigger trigger,
+      Consumer<IngestionStatus> onComplete) {
+    java.util.Objects.requireNonNull(schedule);
+    java.util.Objects.requireNonNull(trigger);
+    return runConnector(source, null, onComplete, schedule, trigger);
+  }
+
+  private IngestionRunSummary runConnector(
+      String source,
+      String watermark,
+      Consumer<IngestionStatus> onComplete,
+      ScheduledAdmissionAccounting.Schedule schedule,
+      ScheduledAdmissionAccounting.Trigger trigger) {
     SourceConnector connector = connectors.get(source.trim().toUpperCase(Locale.ROOT));
     if (connector == null) {
       throw new IllegalArgumentException("Unknown source: " + source);
@@ -140,12 +179,15 @@ public class IngestionService {
             if (onComplete != null) {
               onComplete.accept(null);
             }
+            if (schedule != null) accounting.admitted(schedule, trigger, active.get().id(), true);
             return toSummary(active.get());
           }
           UUID runId =
-              onComplete == null
-                  ? connectorRunner.run(connector, watermark)
-                  : connectorRunner.run(connector, watermark, onComplete);
+              schedule != null
+                  ? connectorRunner.run(connector, watermark, onComplete, schedule, trigger)
+                  : onComplete == null
+                      ? connectorRunner.run(connector, watermark)
+                      : connectorRunner.run(connector, watermark, onComplete);
           return runSummary(runId);
         });
   }
@@ -295,6 +337,19 @@ public class IngestionService {
             reference);
     runs.complete(run.id(), null, CLOCK.instant());
     return raw;
+  }
+
+  public void requireRetainedPayload(UUID rawId, byte[] bytes) {
+    if (rawId == null
+        || bytes == null
+        || !Boolean.TRUE.equals(
+            jdbcTemplate.queryForObject(
+                "select exists(select 1 from raw_record where id=? and payload_sha256=? and payload_bytes=?)",
+                Boolean.class,
+                rawId,
+                RawPayloadService.sha256Hex(bytes),
+                bytes)))
+      throw new IllegalArgumentException("Processing bytes must match retained raw evidence");
   }
 
   public void recordStage(UUID rawId, IngestionStageKind stage, IngestionStageOutcome outcome) {
@@ -486,15 +541,6 @@ public class IngestionService {
   }
 
   private record ConnectorKey(String source, String connector) {}
-
-  public boolean deferSftpRetry(String deliveryRef, byte[] bytes) {
-    return rawRecords
-        .latestSftpAttempt(deliveryRef)
-        .filter(a -> !a.getStatus().equals("SUCCESS"))
-        .filter(a -> a.getFetchedAt().isAfter(CLOCK.instant().minus(Duration.ofHours(6))))
-        .filter(a -> a.getPayloadSha256().equals(RawPayloadService.sha256Hex(bytes)))
-        .isPresent();
-  }
 
   private IngestionRunSummary toSummary(IngestionRun run) {
     return new IngestionRunSummary(

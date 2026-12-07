@@ -11,14 +11,26 @@ import org.springframework.transaction.annotation.Transactional;
 public class DatedProjectionPublisher {
   private final JdbcTemplate jdbc;
   private final ProjectionWriteLock writeLock;
+  private final ProjectionAttemptAccounting attempts;
 
-  public DatedProjectionPublisher(JdbcTemplate jdbc, ProjectionWriteLock writeLock) {
+  public DatedProjectionPublisher(
+      JdbcTemplate jdbc, ProjectionWriteLock writeLock, ProjectionAttemptAccounting attempts) {
     this.jdbc = jdbc;
     this.writeLock = writeLock;
+    this.attempts = attempts;
   }
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   public boolean publish(DatedProjectionQueue.Pending work, Consumer<LocalDate> recompute) {
+    var attempt = attempts.start(work.kind(), work.date(), work.generation());
+    org.springframework.transaction.support.TransactionSynchronizationManager
+        .registerSynchronization(
+            new org.springframework.transaction.support.TransactionSynchronization() {
+              @Override
+              public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) attempts.failed(attempt);
+              }
+            });
     writeLock.acquire(work.kind());
     var rows =
         jdbc.query(
@@ -31,7 +43,10 @@ public class DatedProjectionPublisher {
             work.kind().name(),
             work.date(),
             work.generation());
-    if (rows.isEmpty()) return false;
+    if (rows.isEmpty()) {
+      attempts.notRequired(attempt);
+      return false;
+    }
     recompute.accept(work.date());
     jdbc.update(
         """
@@ -48,6 +63,7 @@ public class DatedProjectionPublisher {
         work.generation(),
         work.kind().name(),
         work.date());
+    attempts.acknowledged(attempt);
     return true;
   }
 }
