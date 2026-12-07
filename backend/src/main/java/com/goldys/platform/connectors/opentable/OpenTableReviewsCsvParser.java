@@ -36,7 +36,7 @@ public class OpenTableReviewsCsvParser {
 
   public List<OpenTableReviewDetail> parse(byte[] csv) {
     List<CSVRecord> records = readAll(stripBom(csv));
-    if (records.size() < 2) {
+    if (records.isEmpty()) {
       throw new ConnectorFetchException(
           "CONNECTOR_SCHEMA_MISMATCH", "OpenTable reviews CSV is empty");
     }

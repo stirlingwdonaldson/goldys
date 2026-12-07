@@ -21,7 +21,7 @@ public class OpenTableMenuItemsCsvParser {
 
   public List<OpenTableMenuItem> parse(byte[] csv) {
     List<CSVRecord> records = readAll(stripBom(csv));
-    if (records.size() < 2) {
+    if (records.isEmpty()) {
       throw new ConnectorFetchException(
           "CONNECTOR_SCHEMA_MISMATCH", "OpenTable menu-items CSV is empty");
     }

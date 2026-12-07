@@ -1,11 +1,11 @@
 ---
 name: new-connector
-description: Add or extend a source integration (Lightspeed, Cooking the Books, OpenTable, Deputy, or a new source) following this repo's connector-isolation and raw-ledger pattern. Use when asked to build, add, or change a connector, webhook ingest, CSV/PDF drop, or SFTP pull.
+description: Add or extend a source integration (Lightspeed, Cooking the Books, OpenTable, Tanda, or a new source) following this repo's connector-isolation and raw-ledger pattern. Use when asked to build, add, or change a connector, webhook ingest, CSV/PDF drop, or SFTP pull.
 ---
 
 Goldy's ingests from four Phase 1 sources: **Lightspeed** (POS), **Cooking the
 Books / CTB** (inventory, purchasing, and a second sales feed), **OpenTable**
-(reservations), and **Deputy** (labour). MarketMan is history-only (one-time
+(reservations), and **Tanda** (labour). MarketMan is history-only (one-time
 pull, see `docs/decisions/marketman-history-only.md`). Tenzo is out of scope.
 
 Paths below are relative to `backend/src/main/java/com/goldys/platform/`.
@@ -26,7 +26,7 @@ Paths below are relative to `backend/src/main/java/com/goldys/platform/`.
 | Lightspeed | Insights webhook (sales, products, Z-report) | `connectors/lightspeed/`, `api/LightspeedIngestController` |
 | CTB | Scheduled AJAX pull (pull connector), invoice CSV/PDF drop, SFTP poll | `connectors/ctb/`, `ingestion/CtbScheduledPull`, `ingestion/CtbSftpPull` |
 | OpenTable | Assisted-session JSON pull; CSV fallback | `connectors/opentable/`, `docs/connectors/opentable.md` |
-| Deputy | Webhook, raw-ledger only until the payload schema is confirmed | `api/DeputyIngestController` |
+| Tanda | GET-only official v2 REST capture; receipt-guarded roster/worked publication | `connectors/tanda/`, `docs/connectors/tanda.md` |
 
 ## Pick the pattern
 
@@ -53,10 +53,28 @@ public interface SourceConnector {
   shown to operators: never include payload contents, credentials, or tokens.
 
 **Push** (the source or an operator sends us data: webhook, CSV/PDF upload,
-SFTP drop): call `IngestionService.ingestPush(sourceSystem, connectorName,
-fetchMethod, contentType, bytes, charset, fetcherIdentity)` first, then parse
-the stored bytes. `connectors/opentable/OpenTableCsvIngestService` is the
-smallest example.
+SFTP drop): select the lifecycle by the work promised by the endpoint.
+
+- **Processing push:** when parsing, validation or canonical publication follows
+  capture, call `IngestionService.ingestPushForProcessing(sourceSystem,
+  connectorName, fetchMethod, contentType, bytes, charset, fetcherIdentity)` first.
+  The run stays `RUNNING` until processing completes. Use
+  `IngestionProcessing.forPush(ingestion).parse(rawId, parser)` and
+  `.canonicalize(rawId, rows, writer)` for durable stage outcomes and failures.
+  See `connectors/opentable/OpenTableReservationsCsvIngestService` and
+  `OpenTableReviewsCsvIngestService`. Canonicalization must run for an empty
+  parsed list too, so the run records `EMPTY` and completes. A validation-only
+  endpoint records its terminal processing stage explicitly; see
+  `OpenTableMenuItemsCsvIngestService` (`ENRICHED`, with no canonical mapping).
+- **Raw-only push:** when capture is the whole promised operation, call
+  `IngestionService.ingestPush(...)`. Its `SUCCESS` means bytes were retained;
+  it makes no parsing or publication claim. The deprecated
+  `connectors/opentable/OpenTableCsvIngestService` is intentionally raw-only.
+  Keep that purpose explicit rather than copying it for processing imports.
+
+Processing exceptions must reach durable `FAILED` stage accounting before being
+re-thrown. A crash after capture leaves pending work for restart interruption
+accounting. For both lifecycles, raw bytes remain authoritative and survive failure.
 
 - Public ingest endpoints are gated by a shared token header and fail closed
   when the token is unset (see `api/LightspeedIngestController`). Add the token
@@ -82,9 +100,15 @@ smallest example.
 ## Done means
 
 - Tests: parser unit tests from a real (sanitised) sample in
-  `src/test/resources/fixtures/`, plus an integration test that the payload
-  lands in `raw_record` and that a failure produces a `FAILED`/`PARTIAL` run with
-  an `IngestionFailure`, not an empty success.
+  `src/test/resources/fixtures/`, plus integration tests proving byte-faithful
+  raw capture, durable parse/publication failures, explicit valid-empty outcomes,
+  and interruption after capture. Processing failures produce a `FAILED`/`PARTIAL`
+  run with an `IngestionFailure`; raw capture success alone is insufficient.
+- Replay: existing retained payloads need proven format eligibility, durable
+  observation identity and ordering protection before publication. Broad startup
+  replay remains held where those guarantees are absent; sorting old payloads
+  alone cannot prevent artificial canonical history. See the
+  [legacy replay holds](../../../docs/operations/legacy-canonical-replay-holds.md).
 - `./gradlew test spotlessCheck` passes.
 - `docs/connectors/source-access.md` describes the access path, and
   `docs/connectors/matching-and-identity.md` describes identity for any new

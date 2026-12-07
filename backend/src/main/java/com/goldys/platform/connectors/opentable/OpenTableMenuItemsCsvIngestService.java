@@ -1,8 +1,12 @@
 package com.goldys.platform.connectors.opentable;
 
 import com.goldys.platform.ingestion.FetchMethod;
+import com.goldys.platform.ingestion.IngestionProcessing;
 import com.goldys.platform.ingestion.IngestionService;
+import com.goldys.platform.ingestion.IngestionStageKind;
+import com.goldys.platform.ingestion.IngestionStageOutcome;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,15 +21,20 @@ public class OpenTableMenuItemsCsvIngestService {
   }
 
   public void ingest(byte[] csv) {
-    ingestion.ingestPush(
-        "OPENTABLE",
-        "opentable-menu-items",
-        FetchMethod.FILE_EXPORT,
-        "text/csv",
-        csv,
-        StandardCharsets.UTF_8.name(),
-        "opentable-menu-items");
+    UUID rawId =
+        ingestion.ingestPushForProcessing(
+            "OPENTABLE",
+            "opentable-menu-items",
+            FetchMethod.FILE_EXPORT,
+            "text/csv",
+            csv,
+            StandardCharsets.UTF_8.name(),
+            "opentable-menu-items");
 
-    parser.parse(csv);
+    var rows = IngestionProcessing.forPush(ingestion).parse(rawId, () -> parser.parse(csv));
+    ingestion.recordProcessingStage(
+        rawId,
+        IngestionStageKind.ENRICHED,
+        rows.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
   }
 }

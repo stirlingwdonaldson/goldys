@@ -1,12 +1,6 @@
 package com.goldys.platform.connectors.ctb;
 
-import com.goldys.platform.canonical.RecipeIngredientIngest;
-import com.goldys.platform.canonical.RecipeIngredientInput;
-import com.goldys.platform.ingestion.RawLedgerQuery;
-import java.util.ArrayList;
-import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -18,47 +12,10 @@ import org.springframework.stereotype.Component;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @ConditionalOnProperty(name = "app.recipe-ingredients-canonicalize", havingValue = "true")
 public class RecipeIngredientCanonicalizationRunner implements ApplicationRunner {
-  private static final Logger log =
-      LoggerFactory.getLogger(RecipeIngredientCanonicalizationRunner.class);
-
-  private final RawLedgerQuery rawLedger;
-  private final CtbRecipeIngredientsParser parser;
-  private final RecipeIngredientIngest ingest;
-
-  public RecipeIngredientCanonicalizationRunner(
-      RawLedgerQuery rawLedger, CtbRecipeIngredientsParser parser, RecipeIngredientIngest ingest) {
-    this.rawLedger = rawLedger;
-    this.parser = parser;
-    this.ingest = ingest;
-  }
-
   @Override
   public void run(ApplicationArguments args) {
-    List<RecipeIngredientInput> all = new ArrayList<>();
-    for (RawLedgerQuery.RawPayloadWithRef payload :
-        rawLedger.rawPayloadsForFetcherWithRef("CTB", "ctb-recipe-ingredients")) {
-      Integer parentRecipeId = parentRecipeId(payload.sourceRecordRef());
-      if (parentRecipeId == null) {
-        log.warn(
-            "Skipping ctb-recipe-ingredients record {} with unparseable source_record_ref {}",
-            payload.id(),
-            payload.sourceRecordRef());
-        continue;
-      }
-      all.addAll(parser.parse(payload.bytes(), payload.id(), parentRecipeId));
-    }
-    ingest.recordAll(all);
-    log.info("CTB recipe-ingredient canonicalization replayed {} lines", all.size());
-  }
-
-  private static Integer parentRecipeId(String sourceRecordRef) {
-    if (sourceRecordRef == null || !sourceRecordRef.startsWith("recipe:")) {
-      return null;
-    }
-    try {
-      return Integer.parseInt(sourceRecordRef.substring("recipe:".length()));
-    } catch (NumberFormatException e) {
-      return null;
-    }
+    throw new ConnectorFetchException(
+        "RECIPE_INGREDIENT_REPLAY_WITHHELD",
+        "app.recipe-ingredients-canonicalize is withheld: Recipe-ingredient replay requires reviewed durable observation receipts and ordering protection");
   }
 }
