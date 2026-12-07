@@ -78,7 +78,6 @@ export function publicCitationUrl(value: string): string | undefined {
   } catch { return undefined; }
 }
 
-// Keep model-visible private tool evidence out of subsequent public search requests.
 export function researchBeforePrivateEvidence(tools: ToolDefinition[], saved?: NativeSnapshot | null): ToolDefinition[] {
   const privateNames = new Set(tools.filter(tool => tool.name !== 'goldys_public_research').map(tool => tool.name));
   let privateRead = saved?.entries.some(entry => entry.type === 'message' && entry.message.role === 'toolResult'
