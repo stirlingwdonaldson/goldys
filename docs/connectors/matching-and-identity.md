@@ -255,6 +255,11 @@ retry safe. No historical repair or production replay is run by this code change
   canonicalized by the recipe-ingredients slice). Recipe-level cost and ingredient lines are
   single-source (CTB) — no cross-source reconciliation.
 - See "Recipe ingredient line" below for the line identity.
+- CTB sale-recipe links retain the existing `sale-recipe-link:{positive ID}` identity.
+  Negative IDs in the observed inactive `recipeId=-1` rows are not durable identities:
+  preserve them in raw capture/page accounting and map products by stock code, without
+  adding canonical link versions. Existing negative rows are not rewritten and absence
+  does not withdraw positive links. See the [8 December decision](../decisions/2026-12-08-ctb-unlinked-observations.md).
 
 ## Recipe ingredient line (`canonical_recipe_ingredient`)
 

@@ -16,6 +16,46 @@ class CtbSaleRecipeLinkParserTest {
   private final CtbSaleRecipeLinkParser parser = new CtbSaleRecipeLinkParser();
 
   @Test
+  void retainedPageIncludesUnlinkedObservationsWithoutInventingRecipeIdentity() throws Exception {
+    byte[] bytes;
+    try (var fixture =
+        getClass().getResourceAsStream("/fixtures/ctb/sale-recipe-links-signed.json")) {
+      bytes = java.util.Objects.requireNonNull(fixture).readAllBytes();
+    }
+    var rows = parser.parse(bytes, RAW);
+    assertThat(rows).hasSize(200).allSatisfy(row -> assertThat(row.rawRecordId()).isEqualTo(RAW));
+    assertThat(rows.stream().filter(row -> row.saleItemRecipeId() > 0)).hasSize(156);
+    assertThat(rows.stream().filter(row -> row.saleItemStockCode().isBlank())).hasSize(4);
+    assertThat(rows.stream().map(SaleRecipeLinkInput::saleItemStockCode).distinct()).hasSize(193);
+    assertThat(rows.stream().filter(row -> row.saleItemRecipeId() < 0))
+        .hasSize(44)
+        .allSatisfy(
+            row -> {
+              assertThat(row.recipeId()).isEqualTo(-1);
+              assertThat(row.isRecipeActive()).isFalse();
+            });
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "{\"saleItemRecipeId\":-1,\"recipeId\":627,\"isRecipeActive\":false}",
+        "{\"saleItemRecipeId\":-1,\"recipeId\":-1,\"isRecipeActive\":true}",
+        "{\"saleItemRecipeId\":-1,\"recipeId\":-1}",
+        "{\"saleItemRecipeId\":-1,\"recipeId\":-1,\"isRecipeActive\":\"false\"}",
+        "{\"saleItemRecipeId\":-2147483649,\"recipeId\":-1,\"isRecipeActive\":false}"
+      })
+  void unexpectedNegativeIdentityStillFailsClosed(String row) {
+    assertThatThrownBy(
+            () -> parser.parse(("{\"data\":[" + row + "]}").getBytes(StandardCharsets.UTF_8), RAW))
+        .isInstanceOf(ConnectorFetchException.class)
+        .satisfies(
+            error ->
+                assertThat(((ConnectorFetchException) error).retainedRawIds())
+                    .containsExactly(RAW));
+  }
+
+  @Test
   void parsesLinkFields() {
     byte[] json =
         ("{\"data\":[{\"saleItemRecipeId\":9001,\"saleItemStockCode\":\"STOCK-1\","

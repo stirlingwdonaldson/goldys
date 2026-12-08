@@ -1,0 +1,12 @@
+held_membership|13781|13718|14327|695|86
+invoice_sibling|3|587.9900
+recent_invoices|66|49950.9100|2026-01-21|2026-12-07
+recent_invoice_lines|282|66|47753.3700|2026-01-21|2026-12-07
+today_invoice|48|3003.0400|5
+labour_current|ROSTER|430|2026-11-23|2026-12-16|2026-12-02 20:15:30.736722+11
+labour_current|WORKED|220|2026-11-09|2026-12-02|2026-12-02 20:15:30.736722+11
+tanda_captures|0|
+reservation_current|26267|2020-12-05 18:00:00+11|2027-05-09 13:30:00+10|2026-12-02 12:54:14.733591+11
+recent_reservations|1188|2026-10-02 17:00:00+10|2027-04-03 19:00:00+11
+review_current|1264|2026-12-01 15:21:01+11|2026-12-02 12:55:14.362598+11
+rule_schema|resolution_rule|id, entity_type, field_key, strategy, custom_logic, source_priority, actor_email, recorded_at, superseded_at, superseded_by, agreement_tolerance

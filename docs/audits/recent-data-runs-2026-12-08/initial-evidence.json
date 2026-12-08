@@ -1,0 +1,251 @@
+{
+  "provenance": "Transcribed from observed read-only tool output in this investigation; not reconstructed from mutable later statuses.",
+  "snapshot": "2026-12-08T12:27:10.044204+11:00",
+  "window_days": 7,
+  "read_only": "on",
+  "runtime": {
+    "observed_at": "2026-12-07T21:07:03.414531+11:00",
+    "revision": "554cc163f16d4c5690ed944566839801d93fc88d",
+    "build_version": "0.1.0-SNAPSHOT",
+    "git_dirty": false
+  },
+  "run_totals": {
+    "SUCCESS": 273,
+    "PARTIAL": 67,
+    "NO_NEW_DATA": 313
+  },
+  "runs": [
+    {
+      "source": "CTB",
+      "connector": "ctb-invoice-pdf",
+      "status": "SUCCESS",
+      "count": 66
+    },
+    {
+      "source": "CTB",
+      "connector": "ctb-invoices",
+      "status": "PARTIAL",
+      "count": 25
+    },
+    {
+      "source": "CTB",
+      "connector": "ctb-invoices",
+      "status": "SUCCESS",
+      "count": 6
+    },
+    {
+      "source": "CTB",
+      "connector": "ctb-revenue",
+      "status": "PARTIAL",
+      "count": 4
+    },
+    {
+      "source": "CTB",
+      "connector": "ctb-revenue",
+      "status": "SUCCESS",
+      "count": 3
+    },
+    {
+      "source": "CTB",
+      "connector": "ctb-sftp",
+      "status": "NO_NEW_DATA",
+      "count": 313
+    },
+    {
+      "source": "CTB",
+      "connector": "ctb-sftp",
+      "status": "PARTIAL",
+      "count": 16
+    },
+    {
+      "source": "CTB",
+      "connector": "ctb-sftp",
+      "status": "SUCCESS",
+      "count": 142
+    },
+    {
+      "source": "LIGHTSPEED",
+      "connector": "lightspeed-deleted-sales",
+      "status": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "connector": "lightspeed-insights",
+      "status": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "connector": "lightspeed-payments",
+      "status": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "connector": "lightspeed-receipt-mapping",
+      "status": "PARTIAL",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "connector": "lightspeed-receipt-mapping-scope",
+      "status": "PARTIAL",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "connector": "lightspeed-sale-items",
+      "status": "PARTIAL",
+      "count": 7
+    },
+    {
+      "source": "OPENTABLE",
+      "connector": "opentable-api",
+      "status": "SUCCESS",
+      "count": 1
+    },
+    {
+      "source": "TANDA",
+      "connector": "tanda-api",
+      "status": "PARTIAL",
+      "count": 1
+    },
+    {
+      "source": "TANDA",
+      "connector": "tanda-api",
+      "status": "SUCCESS",
+      "count": 34
+    }
+  ],
+  "stages": [
+    {
+      "source": "CTB",
+      "dataset": "ctb-invoices",
+      "stage": "CANONICALIZED",
+      "outcome": "FAILED",
+      "count": 25
+    },
+    {
+      "source": "CTB",
+      "dataset": "ctb-invoices",
+      "stage": "CANONICALIZED",
+      "outcome": "SUCCESS",
+      "count": 6
+    },
+    {
+      "source": "CTB",
+      "dataset": "ctb-invoices",
+      "stage": "PARSED",
+      "outcome": "SUCCESS",
+      "count": 31
+    },
+    {
+      "source": "CTB",
+      "dataset": "ctb-sftp",
+      "stage": "ENRICHED",
+      "outcome": "SUCCESS",
+      "count": 66
+    },
+    {
+      "source": "LIGHTSPEED",
+      "dataset": "lightspeed-deleted-sales",
+      "stage": "CANONICALIZED",
+      "outcome": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "dataset": "lightspeed-deleted-sales",
+      "stage": "PARSED",
+      "outcome": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "dataset": "lightspeed-insights",
+      "stage": "CANONICALIZED",
+      "outcome": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "dataset": "lightspeed-insights",
+      "stage": "PARSED",
+      "outcome": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "dataset": "lightspeed-payments",
+      "stage": "CANONICALIZED",
+      "outcome": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "dataset": "lightspeed-payments",
+      "stage": "PARSED",
+      "outcome": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "dataset": "lightspeed-receipt-mapping",
+      "stage": "CANONICALIZED",
+      "outcome": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "dataset": "lightspeed-receipt-mapping",
+      "stage": "PARSED",
+      "outcome": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "dataset": "lightspeed-sale-items",
+      "stage": "CANONICALIZED",
+      "outcome": "SUCCESS",
+      "count": 7
+    },
+    {
+      "source": "LIGHTSPEED",
+      "dataset": "lightspeed-sale-items",
+      "stage": "PARSED",
+      "outcome": "SUCCESS",
+      "count": 7
+    }
+  ],
+  "failed_link_page": {
+    "raw_id": "7540927b-5b69-4821-9413-9c108e408e1c",
+    "payload_sha256": "4592806eb55b617b4a6346596dada9e4c11e16a2bfc3c0508e26d1c97342d6c1",
+    "bytes": 46748,
+    "advertised_total": 710,
+    "row_count": 200,
+    "distinct_link_ids": 200,
+    "negative_link_ids": 44,
+    "negative_recipe_ids": 44,
+    "min_link_id": -199,
+    "max_link_id": 546
+  },
+  "policy_observation": {
+    "entity_type": "daily_sales",
+    "field_key": "daily_sales",
+    "strategy": "custom",
+    "custom_logic": "highest"
+  },
+  "inventory_latest": {
+    "COUNT_HELD": 29,
+    "COUNT_PUBLISHED": 6,
+    "WASTE_PUBLISHED": 60
+  },
+  "fixture_shape_followup": {
+    "rows": 200,
+    "distinct_stock_codes_including_blank": 193,
+    "blank_stock_code_rows": 4,
+    "blank_descriptions": 0,
+    "note": "Read-only aggregate follow-up on same immutable failed raw page; fixture now preserves equality and blank shapes."
+  }
+}

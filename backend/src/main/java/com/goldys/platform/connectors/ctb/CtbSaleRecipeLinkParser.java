@@ -34,10 +34,16 @@ public class CtbSaleRecipeLinkParser {
       if (!n.isObject()
           || !n.path("saleItemRecipeId").isIntegralNumber()
           || !n.path("saleItemRecipeId").canConvertToInt()
-          || n.path("saleItemRecipeId").intValue() <= 0
+          || n.path("saleItemRecipeId").intValue() == 0
           || !n.path("recipeId").isIntegralNumber()
           || !n.path("recipeId").canConvertToInt()) {
         throw new IllegalArgumentException("Invalid sale-recipe identity");
+      }
+      if (n.path("saleItemRecipeId").intValue() < 0
+          && (n.path("recipeId").intValue() != -1
+              || !n.path("isRecipeActive").isBoolean()
+              || n.path("isRecipeActive").booleanValue())) {
+        throw new IllegalArgumentException("Invalid unlinked sale-item observation");
       }
       out.add(
           new SaleRecipeLinkInput(

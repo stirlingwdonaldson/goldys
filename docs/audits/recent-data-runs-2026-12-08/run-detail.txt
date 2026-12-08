@@ -1,0 +1,127 @@
+latest_failure|CTB|CONNECTOR_SCHEMA_MISMATCH|2026-12-08 04:47:34.283745+11|Source schema rejected; inspect authorized retained evidence before retrying; failed scopes [ConnectorFailureScope[scope=ctb-sale-recipe-links, failureType=CONNECTOR_SCHEMA_MISMATCH, retainedRawIds=[7540927b-5b69-4821-9413-9c108e408e1c]], ConnectorFailureScope[scope=ctb-stocktakes, failureType=INVENTORY_PARENT_CAPTURE_HELD, retainedRawIds=[]]]; retained raw records [7540927b-5b69-4821-9413-9c108e408e1c]|[{"scope": "ctb-sale-recipe-links", "failureType": "CONNECTOR_SCHEMA_MISMATCH", "retainedRawIds": ["7540927b-5b69-4821-9413-9c108e408e1c"]}, {"scope": "ctb-stocktakes", "failureType": "INVENTORY_PARENT_CAPTURE_HELD", "retainedRawIds": []}]
+latest_failure|CTB|INVENTORY_PARENT_CAPTURE_HELD|2026-12-07 04:46:41.439722+11|Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying; failed scopes [ConnectorFailureScope[scope=ctb-stocktakes, failureType=INVENTORY_PARENT_CAPTURE_HELD, retainedRawIds=[]]]|[{"scope": "ctb-stocktakes", "failureType": "INVENTORY_PARENT_CAPTURE_HELD", "retainedRawIds": []}]
+latest_failure|CTB|INVOICE_IDENTITY_WITHHELD|2026-12-07 16:00:00.401293+11|Invoice at export position 1 of 2 withheld. Invoice identity withheld: placeholder number or ambiguous supplier/line parentage requires review. Other invoices continue; retained raw record: fe0b4775-2872-4687-a091-a296f76b0673|[]
+latest_failure|CTB|PROCESSING_CANONICALIZED_FAILED|2026-12-07 16:00:00.46636+11|Processing failed at CANONICALIZED|[]
+latest_failure|CTB|SFTP_PROCESSING_FAILED|2026-12-07 16:00:00.474449+11|Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying|[]
+latest_failure|LIGHTSPEED|RECEIPT_EVIDENCE_UNVERIFIED|2026-12-08 06:02:57.584096+11|Scope accompanies a qualified receipt import; it does not certify export completeness.|[]
+latest_failure|LIGHTSPEED|SALE_ITEM_METADATA_UNOBSERVED|2026-12-08 06:03:06.94891+11|Delivery has 2750 lines without receipt number and 0 without staff name; prior values are retained where available, otherwise unknown. Receipt-specific coverage remains unverified.|[]
+latest_failure|TANDA|RUN_INTERRUPTED|2026-12-01 14:15:49.684953+11|interrupted by application restart|
+ctb_capture|2026-12-05 04:00:00.503829+11|HELD|Prior native inventory member is missing or moved; absence authority is unverified|29|87
+ctb_capture|2026-12-05 04:00:00.503829+11|PUBLISHED|Observed members only; source completeness and absence semantics remain unverified|66|66
+ctb_capture|2026-12-06 04:00:00.028631+11|HELD|Prior native inventory member is missing or moved; absence authority is unverified|29|87
+ctb_capture|2026-12-06 04:00:00.028631+11|PUBLISHED|Observed members only; source completeness and absence semantics remain unverified|66|66
+ctb_capture|2026-12-07 04:00:00.380809+11|HELD|Prior native inventory member is missing or moved; absence authority is unverified|29|87
+ctb_capture|2026-12-07 04:00:00.380809+11|PUBLISHED|Observed members only; source completeness and absence semantics remain unverified|66|66
+ctb_capture|2026-12-08 04:00:00.734768+11|HELD|Prior native inventory member is missing or moved; absence authority is unverified|29|87
+ctb_capture|2026-12-08 04:00:00.734768+11|PUBLISHED|Observed members only; source completeness and absence semantics remain unverified|66|66
+ctb_revenue|2026-12-05 04:00:00.503829+11|PUBLISHED|Observed members only; absence is not withdrawal authority||488
+ctb_revenue|2026-12-06 04:00:00.028631+11|PUBLISHED|Observed members only; absence is not withdrawal authority||490
+ctb_revenue|2026-12-07 04:00:00.380809+11|PUBLISHED|Observed members only; absence is not withdrawal authority||492
+ctb_revenue|2026-12-08 04:00:00.734768+11|PUBLISHED|Observed members only; absence is not withdrawal authority||494
+delivery|CTB|CSV|COMPLETE||1|2|0|1
+delivery|CTB|CSV|HELD|INVOICE_WITHHELD|1|0|0|0
+delivery|CTB|PDF|COMPLETE||5|10|0|5
+attempt|PROCESS|SUCCESS||6|5|0|48|0
+attempt|ACK|SUCCESS||6||||
+projection|SALE_ITEMS|NOT_REQUIRED||3|2026-12-08 06:03:07.66087+11|2026-12-08 06:03:12.143774+11
+projection|PAYMENTS|NOT_REQUIRED||1|2026-12-08 06:02:53.254466+11|2026-12-08 06:02:53.254466+11
+projection|SALE_ITEMS|ACKNOWLEDGED||4|2026-12-08 06:03:11.675174+11|2026-12-08 06:03:18.549766+11
+projection|DELETED_SALES|ACKNOWLEDGED||4|2026-12-08 06:02:52.902247+11|2026-12-08 06:02:52.970191+11
+projection|PAYMENTS|ACKNOWLEDGED||3|2026-12-08 06:02:52.9831+11|2026-12-08 06:03:01.469091+11
+projection|RECEIPT_EVIDENCE|ACKNOWLEDGED||2|2026-12-08 06:02:53.176772+11|2026-12-08 06:02:57.561551+11
+definitions|CTB_PULL|f|0 0 4 * * *|Australia/Melbourne|2026-12-07 19:10:32.895897+11
+definitions|TANDA_PULL|f|0 15 * * * *|Australia/Melbourne|2026-12-07 19:10:32.900269+11
+definitions|CTB_SFTP|f|0 */15 * * * *|Australia/Melbourne|2026-12-07 19:10:32.90236+11
+definitions|CTB_SFTP|t|0 */15 * * * *|Australia/Melbourne|2026-12-07 19:15:00.025865+11
+definitions|CTB_PULL|t|0 0 4 * * *|Australia/Melbourne|2026-12-07 19:15:17.407158+11
+definitions|TANDA_PULL|f|0 15 * * * *|Australia/Melbourne|2026-12-07 19:15:17.409595+11
+definitions|CTB_SFTP|t|0 */15 * * * *|Australia/Melbourne|2026-12-07 19:30:00.034803+11
+definitions|CTB_PULL|t|0 0 4 * * *|Australia/Melbourne|2026-12-07 19:31:48.83834+11
+definitions|TANDA_PULL|f|0 15 * * * *|Australia/Melbourne|2026-12-07 19:31:48.840011+11
+definitions|CTB_PULL|t|0 0 4 * * *|Australia/Melbourne|2026-12-07 21:08:52.924239+11
+definitions|TANDA_PULL|f|0 15 * * * *|Australia/Melbourne|2026-12-07 21:08:52.930538+11
+definitions|CTB_SFTP|t|0 */15 * * * *|Australia/Melbourne|2026-12-07 21:08:52.932296+11
+admission|CTB_SFTP|CRON|ADMITTED|69|2026-12-07 19:15:00.026959+11|2026-12-08 12:15:00.027218+11
+admission|CTB_PULL|CRON|ADMITTED|1|2026-12-08 04:00:00.742488+11|2026-12-08 04:00:00.742488+11
+raw|CTB|ctb-invoices|31|7|2026-12-08 05:00:00.801902+11
+raw|CTB|ctb-invoices-ajax|63|55|2026-12-08 04:37:42.503545+11
+raw|CTB|ctb-recipes|7|1|2026-12-08 04:37:45.604659+11
+raw|CTB|ctb-reference-data|42|6|2026-12-08 04:47:34.273341+11
+raw|CTB|ctb-revenue|699|358|2026-12-08 04:37:36.359831+11
+raw|CTB|ctb-sale-items-request|678|678|2026-12-08 04:37:36.367213+11
+raw|CTB|ctb-sale-recipe-links|25|20|2026-12-08 04:37:45.498444+11
+raw|CTB|ctb-sftp|66|66|2026-12-08 05:00:32.655904+11
+raw|CTB|ctb-statements|7|6|2026-12-08 04:47:33.699757+11
+raw|CTB|ctb-stock-orders|28|28|2026-12-08 04:47:33.05269+11
+raw|CTB|ctb-stocks|49|42|2026-12-08 04:37:51.550773+11
+raw|CTB|ctb-stocktake-detail|651|382|2026-12-08 04:46:47.701319+11
+raw|CTB|ctb-stocktakes|7|2|2026-12-08 04:37:52.774415+11
+raw|CTB|ctb-suppliers|7|6|2026-12-08 04:37:51.756237+11
+raw|CTB|ctb-wastage|14|14|2026-12-08 04:46:49.656063+11
+raw|CTB|ctb-wastage-detail|420|77|2026-12-08 04:47:02.100676+11
+raw|LIGHTSPEED|lightspeed-deleted-sales|7|7|2026-12-08 06:02:51.374468+11
+raw|LIGHTSPEED|lightspeed-insights|7|7|2026-12-08 06:02:53.014096+11
+raw|LIGHTSPEED|lightspeed-payments|7|7|2026-12-08 06:02:51.540309+11
+raw|LIGHTSPEED|lightspeed-receipt-mapping|7|7|2026-12-08 06:02:52.995761+11
+raw|LIGHTSPEED|lightspeed-receipt-mapping-scope|7|7|2026-12-08 06:02:53.041025+11
+raw|LIGHTSPEED|lightspeed-sale-items|7|7|2026-12-08 06:03:06.736805+11
+raw|OPENTABLE|opentable-reservations|14|14|2026-12-02 12:55:09.767859+11
+raw|OPENTABLE|opentable-reviews|4|4|2026-12-02 12:55:21.010284+11
+raw|TANDA|tanda-departments|35|1|2026-12-02 20:15:01.16692+11
+raw|TANDA|tanda-leave|35|1|2026-12-02 20:15:07.65192+11
+raw|TANDA|tanda-locations|35|1|2026-12-02 20:15:00.675218+11
+raw|TANDA|tanda-schedules|328|34|2026-12-02 20:15:07.120317+11
+raw|TANDA|tanda-timesheets|1050|26|2026-12-02 20:15:30.716469+11
+raw|TANDA|tanda-users|35|20|2026-12-02 20:15:01.690857+11
+schema|canonical_daily_sales|id, logical_entity_id, trading_date, source_system, source_record_ref, raw_record_id, total_sales, gst_total, net_total, valid_from, valid_to, recorded_at, superseded_at
+schema|canonical_deleted_sale|id, logical_entity_id, source_system, source_record_ref, raw_record_id, trading_date, sale_number, order_type, note, total_inc_tax, total_ex_tax, total_tax, total_cost, opened_register_code, opened_register_name, deleted_register_code, deleted_register_name, staff_name, staff_code, deleted_by_staff_name, deleted_by_staff_code, table_number, site_id, customer_name, valid_from, valid_to, recorded_at, superseded_at, sale_opened_time
+schema|canonical_guest|id, logical_entity_id, source_system, source_record_ref, raw_record_id, guest_name, first_name, last_name, nickname, email, phone, company, marketing_opt_in, first_visit_date, recent_visit_date, upcoming_visits, completed_visits, cancelled_count, no_show_count, lifetime_spend, lifetime_per_cover_spend, valid_from, valid_to, recorded_at, superseded_at
+schema|canonical_invoice|id, logical_entity_id, source_system, source_record_ref, raw_record_id, supplier_name, invoice_number, invoice_date, due_date, total_amount, valid_from, valid_to, recorded_at, superseded_at, purchase_number, account_number, tax_code, amount_ex_tax, gst_amount, freight_amount, freight_gst_amount, pdf_filename, supplier_logical_id, supplier_source_ref
+schema|canonical_invoice_line|id, logical_entity_id, source_system, source_record_ref, raw_record_id, invoice_number, invoice_date, product_name_key, quantity, unit_cost, line_total, category, valid_from, valid_to, recorded_at, superseded_at, stock_code, uom, unit_quantity, pack_size, wet_amount, origin, line_total_inc_tax, line_gst_amount, line_tax_rate, inc_gst, invoice_logical_id
+schema|canonical_labour_entry|id, logical_entity_id, source_system, source_record_ref, raw_record_id, staff_ref, department, labour_date, scheduled_hours, actual_hours, scheduled_cost, actual_cost, shift_start, shift_end, valid_from, valid_to, recorded_at, superseded_at, measure, source_updated_at, native_team_id, team_updated_at
+schema|canonical_payment|id, logical_entity_id, source_system, source_record_ref, raw_record_id, trading_date, sale_number, payment_type_code, payment_type_name, payment_source_type, lspay_payment_mode, clearing_account, amount, tip, tendered, surcharge, payment_count, tip_count, reconciled, register_code, register_name, staff_name, staff_code, site_id, customer_name, valid_from, valid_to, recorded_at, superseded_at
+schema|canonical_product|id, logical_entity_id, source_system, source_record_ref, raw_record_id, product_id, product_name, category, sell_price_inc_tax, is_modifier, reporting_group, valid_from, valid_to, recorded_at, superseded_at
+schema|canonical_product_sales|id, logical_entity_id, trading_date, product_name_key, source_system, source_record_ref, raw_record_id, quantity_sold, amount, valid_from, valid_to, recorded_at, superseded_at, stock_code, source_product_ref
+schema|canonical_receipt_evidence_batch|id, logical_entity_id, source_system, source_record_ref, raw_record_id, scope_raw_id, valid_from, valid_to, recorded_at, superseded_at, kind, site_number, site_name, window_from, window_to, mapping_rows, transaction_rows
+schema|canonical_recipe_catalog|id, logical_entity_id, source_system, source_record_ref, raw_record_id, valid_from, valid_to, recorded_at, superseded_at
+schema|canonical_recipe_catalog_allocations|snapshot_id, line_order, entity_type, entity_id, outlet_id, deallocated
+schema|canonical_recipe_catalog_evidence|snapshot_id, raw_record_id
+schema|canonical_recipe_catalog_folders|snapshot_id, line_order, folder_id, parent_id, name
+schema|canonical_recipe_cost|id, logical_entity_id, source_system, source_record_ref, raw_record_id, recipe_id, recipe_name, cost_per_portion, cost_per_portion_incl_labour, total_cost, portion_size, portion_size_value, valid_from, valid_to, recorded_at, superseded_at
+schema|canonical_recipe_definition|id, logical_entity_id, source_system, source_record_ref, raw_record_id, valid_from, valid_to, recorded_at, superseded_at, recipe_id, name, folder_id, active, locked, portion_count, portion_size, unit_id, unit, total_cost, cost_per_portion, cost_per_portion_including_labour, labour_cost, selling_price_including_gst, revenue_excluding_gst, gst, food_cost_percent, gross_profit, description, menu_description, hints, preparation_minutes, production_item, countable_on_stocktake, video_url, recipe_date, created_by_name, difficulty_rating, barcode, stock_category_id, food_cost_limit, food_cost_limit_including_labour, stocks_raw_record_id, usages_raw_record_id
+schema|canonical_recipe_definition_stocks|snapshot_id, line_order, line_id, stock_id, stock_code, description, supplier_name, supplier_stock_code, quantity, unit_id, unit, stock_pack_size, stock_unit_id, stock_unit, cost_per_pack, cost, usable_percent, wastage_percent, broken_link
+schema|canonical_recipe_definition_usages|snapshot_id, line_order, line_id, recipe_id, name, quantity, unit_id, unit, original_portion_size, original_unit_id, original_unit, converted_quantity, source_cost_per_portion, cost, cost_including_labour, broken_link
+schema|canonical_recipe_ingredient|id, logical_entity_id, source_system, source_record_ref, raw_record_id, parent_recipe_id, line_recipe_id, line_recipe_name, is_sub_recipe, recipe_detail_id, stock_id, stock_code, stock_description, ingredient_description, supplier_name, supplier_stock_code, portion_weight, unit_of_measurement, stock_uom_shortname, cost_per_qty, cost_per_unit, stock_usable, stock_wastage, is_broken_link, valid_from, valid_to, recorded_at, superseded_at
+schema|canonical_recipe_section|id, logical_entity_id, source_system, source_record_ref, raw_record_id, valid_from, valid_to, recorded_at, superseded_at, recipe_id, section, successful, notice, endpoint, fetcher, capture_ref, ingestion_run_id, sha256
+schema|canonical_recipe_section_fields|snapshot_id, field_order, field_path, field_value, field_type
+schema|canonical_reservation|id, logical_entity_id, source_system, source_record_ref, raw_record_id, reservation_at, party_size, status, table_name, source_channel, party_name, valid_from, valid_to, recorded_at, superseded_at, created_at, cancelled_at, no_show_at, seated_at, finished_at, last_updated_at, total_actual_duration_minutes, table_type, dining_area_assigned, dining_area_booked, dining_area_id_assigned, dining_area_id_booked, wait_staff, created_by, turn_time_setting, reservation_type, occasion, reservation_status, online_waitlist, is_flex_reso, quoted_wait_time, total_wait_time, online_channel, partner, campaign_type, campaign_details, referrer_name, referrer_business, restref_source, restref_campaign_name, restref_id, guest_first_name, guest_last_name, guest_nickname, guest_email, guest_phone, company, marketing_opt_in, birthday, anniversary, first_visit_date, recent_visit_date, upcoming_visits, completed_visits, cancelled_count, no_show_count, lifetime_spend, lifetime_per_cover_spend, guest_id, experience_title, experience_type, experience_type_enum, experience_price_type, prepayment_method, prepayment_status, vendor_payout_status, currency, experience_price, experience_subtotal, addons_subtotal, service_charges, prepaid_experience_tip, prepaid_experience_vat, prepaid_experience_total_paid, experience_total_sales, experience_total_sales_with_tip, prepayment_required_total, prepayment_paid_total, pos_check_ids, pos_subtotal, pos_tax, pos_service_charges, pos_tip, pos_paid, pos_due, total_tips, total_vat, total_income, total_income_with_tip, total_revenue, total_revenue_with_tip, total_revenue_without_tip, pos_spend, pos_refund, pos_revenue, refund_amount, vendor_payout_amount, guest_requests, visit_notes, reservation_tags, guest_tags
+schema|canonical_review|id, logical_entity_id, source_system, source_record_ref, raw_record_id, valid_from, valid_to, recorded_at, superseded_at, source, guest_id, guest_name, reviewed_at, visited_at, overall_rating, food_rating, service_rating, ambience_rating, value_rating, noise_label, would_recommend, comment, private_note, tags, keywords
+schema|canonical_sale_item|id, valid_from, valid_to, recorded_at, superseded_at, item_name, quantity_sold, amount, logical_entity_id, source_system, source_record_ref, raw_record_id, trading_date, sale_number, product_number, sku, category_name, sold_price_inc_tax, total_tax, cost_inc_tax, order_type, sale_type, staff_name, register_name, table_number, sale_closed_time, adjustment, site_number, sale_closed_ten_minute_time
+schema|canonical_sale_recipe_link|id, logical_entity_id, source_system, source_record_ref, raw_record_id, sale_item_recipe_id, sale_item_stock_code, sale_item_stock_description, recipe_id, recipe_name, recipe_folder_name, is_recipe_active, valid_from, valid_to, recorded_at, superseded_at, lightspeed_product_id
+schema|canonical_shift|id, valid_from, valid_to, recorded_at, superseded_at, staff_member_ref, shift_start, shift_end, logical_entity_id, source_system, source_record_ref, raw_record_id
+schema|canonical_stock_count|id, logical_entity_id, source_system, source_record_ref, raw_record_id, counted_date, product_name_key, quantity_on_hand, valid_from, valid_to, recorded_at, superseded_at, stocktake_id, line_id, stock_id, stock_code, unit_of_measurement_name, unit_cost, line_value, supplier_name, area_name, recipe_id, header_version_id
+schema|canonical_stocktake|id, logical_entity_id, source_system, source_record_ref, raw_record_id, stocktake_id, stocktake_date, description, outlet_name, total_stock_value, is_partial, is_locked, valid_from, valid_to, recorded_at, superseded_at
+schema|canonical_supplier|id, logical_entity_id, source_system, source_record_ref, supplier_code, name, valid_from, valid_to, recorded_at, superseded_at, raw_record_id
+schema|canonical_wastage|id, logical_entity_id, source_system, source_record_ref, raw_record_id, wastage_date, product_name_key, quantity, reason, valid_from, valid_to, recorded_at, superseded_at, wastage_record_id, line_id, cost, supplier_name, unit_of_measurement_name, unit_size, recipe_id
+schema|resolved_classified_wastage|source_system, source_record_ref, raw_record_id, wastage_date, product_name_key, quantity, source_unit_cost, unit, unit_size, reason, supplier_name, recipe_id, mapping_revision_id, mapping_scope, mapping_reason, sales_nature, stock_bucket, item_role, business_area, lifecycle
+schema|resolved_daily_sales|trading_date, total_sales, resolution_type, authoritative_source, has_conflict, resolved_at, net_sales, gst, applied_tolerance
+schema|resolved_deleted_sale_day|trading_date, deleted_count, total_inc_tax, total_tax, resolution_type, authoritative_source, has_conflict, resolved_at
+schema|resolved_inventory_day|trading_date, purchases, wastage, stock_on_hand, resolution_type, authoritative_source, has_conflict, resolved_at
+schema|resolved_inventory_observation|kind, source_system, source_record_ref, logical_entity_id, canonical_version_id, raw_record_id, observation_date, product_name_key, stock_code, quantity, unit, unit_size, unit_cost, source_value, area_name, stocktake_partial, stocktake_locked, parent_source_id, recorded_at, reason
+schema|resolved_labour_day|trading_date, department, scheduled_hours, actual_hours, scheduled_cost, actual_cost, resolution_type, authoritative_source, has_conflict, resolved_at
+schema|resolved_payment_day|trading_date, payment_type_name, amount, tip, payment_count, resolution_type, authoritative_source, has_conflict, resolved_at
+schema|resolved_product_ranking_basis|trading_date, product_name_key, authoritative_source, net_amount
+schema|resolved_product_sales|trading_date, product_name_key, quantity_sold, amount, resolution_type, authoritative_source, has_conflict, resolved_at
+schema|resolved_recipe|recipe_id, recipe_name, recipe_folder_name, cost_per_portion, cost_per_portion_incl_labour, total_cost, portion_size, portion_size_value, menu_price, actual_cost, resolution_type, authoritative_source, resolved_at, menu_state, price_source, last_sold_price, last_sold_cost, last_sold_date, cost_evidence, price_evidence
+schema|resolved_recipe_catalog|id, catalog
+schema|resolved_recipe_definition|recipe_id, definition
+schema|resolved_recipe_ingredient|id, parent_recipe_id, line_recipe_id, line_recipe_name, is_sub_recipe, recipe_detail_id, stock_id, stock_code, stock_description, portion_weight, unit_of_measurement, cost_per_qty, cost_per_unit, supplier_name, resolved_at, stock_uom_shortname, stock_usable, stock_wastage, is_broken_link, source_evidence
+schema|resolved_recipe_section|id, recipe_id, observation
+schema|resolved_reporting_cost|trading_date, product_name_key, known_cost, cost_lines, costed_lines
+schema|resolved_reporting_pos_evidence|name_key, categories
+schema|resolved_reporting_review_sale|trading_date, product_name_key, authoritative_source, scope, source_system, entity_key, observed_name, sales_nature, net_amount, gross_amount, missing_tax, unresolved, mapping_id, mapping_scope, policy_nature, effective_from, policy_reason, hold_reason, evidence
+schema|resolved_reporting_sales|trading_date, product_name_key, gross_amount, net_amount, authoritative_source, sales_nature
+schema|resolved_reservation_day|trading_date, service_period, bookings, attended, covers, cancelled, no_shows, walk_ins, resolution_type, authoritative_source, has_conflict, resolved_at, booked_covers
+schema|resolved_sale_item_day|trading_date, category_name, quantity, amount, resolution_type, authoritative_source, has_conflict, resolved_at
+schema|resolved_sale_line|canonical_version_id, logical_entity_id, raw_record_id, receipt_line_id, trading_date, sale_number, item_name, quantity_sold, amount, total_tax, adjustment, source_system, site_number, product_number, sku, category_name, sold_price_inc_tax, cost_inc_tax, order_type, sale_type, staff_name, register_name, table_number, receipt_association, sale_closed_ten_minute_time
+schema|resolved_sale_recipe_link|sale_item_stock_code, sale_item_stock_description, recipe_id, is_recipe_active

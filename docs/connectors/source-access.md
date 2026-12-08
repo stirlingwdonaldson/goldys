@@ -511,3 +511,13 @@ an explicit unsuccessful envelope. See the [audit](../audits/ctb-stock-cogs-2026
 ## Sales/payment comparison safeguards (12 November 2026)
 
 The existing merchandise and receipt-mapping webhook contracts remain separate; no new endpoint is required. Payment deliveries reject duplicate CSV headers and repeated canonical payment keys before publication. Row-local missing identities, dates or amounts and invalid values are quarantined while valid rows proceed, with unresolved import qualifications retained. For source/report configuration, presentation precision, validation failures and historical-repair limits, see [sales/payment comparison](../operations/sales-payment-comparison.md). These implementation changes do not activate source schedules or repair production history.
+
+## CTB unlinked sale-item observations (8 December 2026)
+
+`Sale/SearchDistinctSaleItemsForLinkingWithRecipes` mixes positive durable link
+identities with negative unlinked observation IDs (`recipeId=-1`, inactive). The
+latter vary by stock code across captures: count them when validating pagination,
+but retain them as raw evidence and stock-code product mappings rather than new
+canonical recipe links. Unexpected negative-ID shapes still fail closed. The
+[decision and measured fixture](../decisions/2026-12-08-ctb-unlinked-observations.md)
+record the boundary; prior canonical rows and missing-link qualifications remain.
