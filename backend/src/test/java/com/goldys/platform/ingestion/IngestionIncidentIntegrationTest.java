@@ -201,6 +201,99 @@ class IngestionIncidentIntegrationTest {
         "LIGHTSPEED", name, FetchMethod.MANUAL, "text/csv", bytes, "UTF-8", name);
   }
 
+  @Test
+  void failureInventoryPagesPastOneHundredAndRetainsNoPayloadFailures() {
+    var cutoff = java.time.Instant.parse("1900-01-02T00:00:00Z");
+    var expected = new java.util.HashSet<UUID>();
+    for (int i = 0; i < 103; i++) {
+      UUID id = UUID.randomUUID();
+      expected.add(id);
+      jdbc.update(
+          """
+          insert into ingestion_run(id,source_system,connector_name,status,started_at,fetched_count,persisted_count)
+          values (?,'CTB','inventory-test','FAILED',?,0,0)
+          """,
+          id,
+          java.sql.Timestamp.from(cutoff.minusSeconds(1)));
+    }
+    var observed = new java.util.HashSet<UUID>();
+    UUID after = null;
+    int pages = 0;
+    do {
+      var page = incidents.failedRuns(OWNER, cutoff, after, 17);
+      assertThat(page.through()).isEqualTo(cutoff);
+      assertThat(page.runs()).hasSizeLessThanOrEqualTo(17);
+      for (var row : page.runs()) {
+        assertThat(observed.add(row.runId())).isTrue();
+        assertThat(row.rawRecords()).isZero();
+      }
+      after = page.nextAfter();
+      assertThat(++pages).isLessThan(10);
+    } while (after != null);
+    assertThat(observed).containsExactlyInAnyOrderElementsOf(expected);
+  }
+
+  @Test
+  void recoveryDiscoveryUsesResolutionProofAndPagesAllCandidates() {
+    String name = "discover-" + UUID.randomUUID();
+    UUID original = capture(name, new byte[] {11});
+    ingestion.recordProcessingStage(
+        original, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED);
+    UUID wrongBytes = capture(name, new byte[] {12});
+    ingestion.recordProcessingStage(
+        wrongBytes, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
+    ingestion.recordProcessingStage(
+        wrongBytes, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
+    UUID missingStage = capture(name, new byte[] {11});
+    ingestion.recordProcessingStage(
+        missingStage, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
+    UUID held = capture(name, new byte[] {11});
+    ingestion.recordProcessingStage(held, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
+    ingestion.recordProcessingStage(
+        held, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
+    var expected = new java.util.HashSet<UUID>();
+    for (int i = 0; i < 3; i++) {
+      UUID recovered = capture(name, new byte[] {11});
+      ingestion.recordProcessingStage(
+          recovered, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
+      ingestion.recordProcessingStage(
+          recovered, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
+      expected.add(run(recovered));
+    }
+    var observed = new java.util.HashSet<UUID>();
+    UUID after = null;
+    do {
+      var page = incidents.recoveryCandidates(OWNER, run(original), after, 2);
+      for (var candidate : page.candidates()) {
+        assertThat(candidate.failedRawId()).isEqualTo(original);
+        assertThat(observed.add(candidate.recoveryRunId())).isTrue();
+        assertThat(run(candidate.recoveryRawId())).isEqualTo(candidate.recoveryRunId());
+      }
+      after = page.nextAfter();
+    } while (after != null);
+    assertThat(observed).containsExactlyInAnyOrderElementsOf(expected);
+    assertThat(incidents.evidence(OWNER, run(original)).recoveryRunId()).isNull();
+    UUID chosen = observed.iterator().next();
+    incidents.resolve(OWNER, UUID.randomUUID(), run(original), chosen);
+    assertThat(incidents.evidence(OWNER, run(original)).recoveryRunId()).isEqualTo(chosen);
+    assertThat(incidents.evidence(OWNER, run(original)).recordedStatus()).isEqualTo("PARTIAL");
+  }
+
+  @Test
+  void discoveryEnforcesPermissionsAndBounds() {
+    var staff = new UserRole(new DepartmentCode("FOH"), new SeniorityCode("STAFF"));
+    assertThatThrownBy(() -> incidents.failedRuns(staff, java.time.Instant.now(), null, 10))
+        .isInstanceOf(AccessDeniedException.class);
+    assertThatThrownBy(() -> incidents.recoveryCandidates(staff, UUID.randomUUID(), null, 10))
+        .isInstanceOf(AccessDeniedException.class);
+    assertThatThrownBy(() -> incidents.failedRuns(OWNER, null, null, 10))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> incidents.failedRuns(OWNER, java.time.Instant.now(), null, 101))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> incidents.recoveryCandidates(OWNER, UUID.randomUUID(), null, 0))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
   private UUID run(UUID raw) {
     return jdbc.queryForObject(
         "select ingestion_run_id from raw_record where id=?", UUID.class, raw);

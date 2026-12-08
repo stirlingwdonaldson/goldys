@@ -1,0 +1,33 @@
+[
+  {
+    "suite": "com.goldys.platform.connectors.RetainedFailedDeliveryRehearsalIntegrationTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-08T05:48:47.647Z",
+    "time": "27.902",
+    "retained_results": [
+      "Retained delivery 007f48a6-7b3a-474b-bcc2-67393fe069dd: two guarded attempts verified; source=CTB_INVOICES",
+      "Retained delivery 02fe1b59-8478-41aa-92d0-696bfc7ec435: two guarded attempts verified; source=CTB_INVOICES",
+      "Retained delivery 21eb1197-8cd8-4501-80ab-868f5ff12f92: two guarded attempts verified; source=LIGHTSPEED_SALE_ITEMS",
+      "Retained delivery 6da96df9-efa4-4dba-b9a3-95a3ebecfd63: two guarded attempts verified; source=LIGHTSPEED_SALE_ITEMS",
+      "Retained delivery 6f1724d7-d58e-40be-83e7-4c13d18c2dc0: two guarded attempts verified; source=LIGHTSPEED_SALE_ITEMS",
+      "Retained delivery 7da8ca80-428e-4dd0-ba52-04dc6172b7e7: two guarded attempts verified; source=LIGHTSPEED_SALE_ITEMS",
+      "Retained delivery 8cf65ff6-cc01-4d48-8200-5c3e18730751: two guarded attempts verified; source=LIGHTSPEED_SALE_ITEMS",
+      "Retained delivery 9f07d341-9eb4-484a-82fc-ca87a63624c8: two guarded attempts verified; source=LIGHTSPEED_SALE_ITEMS",
+      "Retained delivery f6683207-59c6-4ad1-867a-f8be0af96564: two guarded attempts verified; source=LIGHTSPEED_SALE_ITEMS"
+    ],
+    "exact_accepted_line_counts_and_hold_type_checked": true
+  },
+  {
+    "suite": "com.goldys.platform.ingestion.IngestionIncidentIntegrationTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-08T05:45:39.204Z",
+    "time": "11.022",
+    "retained_results": []
+  }
+]

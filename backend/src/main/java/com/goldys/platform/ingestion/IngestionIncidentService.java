@@ -13,6 +13,37 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class IngestionIncidentService {
+  private static final String RECOVERY_PROOF =
+      """
+        select success.id recovery_run_id,original.id failed_raw_id,recovered.id recovery_raw_id
+        from ingestion_run failed join raw_record original on original.ingestion_run_id=failed.id
+        join ingestion_run success on success.source_system=failed.source_system
+          and success.connector_name=failed.connector_name and success.status in ('SUCCESS','PARTIAL')
+          and success.started_at>failed.started_at and success.completed_at is not null
+        join raw_record recovered on recovered.ingestion_run_id=success.id
+          and recovered.fetcher_identity=original.fetcher_identity
+          and recovered.payload_sha256=original.payload_sha256
+          and recovered.payload_bytes=original.payload_bytes
+        where failed.id=? and failed.status in ('FAILED','PARTIAL')
+          and (select count(*) from raw_record where ingestion_run_id=failed.id)=1
+          and (select count(*) from raw_record where ingestion_run_id=success.id)=1
+          and exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
+            and failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED'))
+          and not exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
+            and failure_type not in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED',
+              'INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD','SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
+          and not exists (
+            select 1 from ingestion_failure failure where failure.ingestion_run_id=failed.id
+              and failure.failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED')
+              and not exists (select 1 from ingestion_stage repaired where repaired.ingestion_run_id=success.id
+                and failure.failure_type='PROCESSING_' || repaired.stage || '_FAILED' and repaired.outcome='SUCCESS'))
+          and not exists (select 1 from ingestion_failure where ingestion_run_id=success.id
+            and failure_type not in ('SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
+          and not exists (select 1 from ingestion_stage where ingestion_run_id=success.id and outcome='FAILED')
+          and exists (select 1 from ingestion_stage where ingestion_run_id=success.id
+            and stage in ('CANONICALIZED','ENRICHED') and outcome='SUCCESS')
+        """;
+
   private final JdbcTemplate jdbc;
   private final IngestionRunRepository runs;
   private final IngestionFailureRepository failures;
@@ -108,6 +139,87 @@ public class IngestionIncidentService {
         nullableCount(counts.get("deferred_count")));
   }
 
+  @Transactional(readOnly = true, timeout = 30)
+  public FailurePage failedRuns(UserRole role, Instant through, UUID after, int limit) {
+    permissions.require(role, new ResourceKey("connectors"), PermissionAction.READ);
+    requireLimit(limit);
+    if (through == null)
+      throw new IllegalArgumentException("A fixed investigation cutoff is required");
+    var rows =
+        jdbc.query(
+            """
+        select r.id,r.source_system,r.connector_name,r.status,r.started_at,
+          (select count(*) from raw_record raw where raw.ingestion_run_id=r.id) raw_count,
+          (select recovery_run_id from ingestion_incident_resolution i where i.failed_run_id=r.id) recovery_run_id
+        from ingestion_run r where r.status in ('FAILED','PARTIAL') and r.started_at<=?
+          and (cast(? as uuid) is null or r.id>cast(? as uuid))
+        order by r.id limit ?
+        """,
+            (rs, n) ->
+                new FailedRun(
+                    rs.getObject("id", UUID.class),
+                    rs.getString("source_system"),
+                    rs.getString("connector_name"),
+                    rs.getString("status"),
+                    rs.getTimestamp("started_at").toInstant(),
+                    rs.getLong("raw_count"),
+                    rs.getObject("recovery_run_id", UUID.class)),
+            java.sql.Timestamp.from(through),
+            after,
+            after,
+            limit + 1);
+    var visible = rows.stream().limit(limit).toList();
+    return new FailurePage(
+        through, visible, rows.size() > limit ? visible.getLast().runId() : null);
+  }
+
+  @Transactional(readOnly = true, timeout = 30)
+  public RecoveryPage recoveryCandidates(UserRole role, UUID failedRun, UUID after, int limit) {
+    permissions.require(role, new ResourceKey("connectors"), PermissionAction.READ);
+    requireLimit(limit);
+    if (failedRun == null || !runs.existsById(failedRun))
+      throw new IllegalArgumentException("Unknown run");
+    var rows =
+        jdbc.query(
+            RECOVERY_PROOF
+                + """
+         and (cast(? as uuid) is null or success.id>cast(? as uuid))
+         order by success.id limit ?
+        """,
+            (rs, n) ->
+                new RecoveryCandidate(
+                    rs.getObject("recovery_run_id", UUID.class),
+                    rs.getObject("failed_raw_id", UUID.class),
+                    rs.getObject("recovery_raw_id", UUID.class)),
+            failedRun,
+            after,
+            after,
+            limit + 1);
+    var visible = rows.stream().limit(limit).toList();
+    return new RecoveryPage(
+        visible, rows.size() > limit ? visible.getLast().recoveryRunId() : null);
+  }
+
+  private static void requireLimit(int limit) {
+    if (limit < 1 || limit > 100)
+      throw new IllegalArgumentException("Limit must be between 1 and 100");
+  }
+
+  public record FailedRun(
+      UUID runId,
+      String source,
+      String connectorName,
+      String recordedStatus,
+      Instant startedAt,
+      long rawRecords,
+      UUID recoveryRunId) {}
+
+  public record FailurePage(Instant through, List<FailedRun> runs, UUID nextAfter) {}
+
+  public record RecoveryCandidate(UUID recoveryRunId, UUID failedRawId, UUID recoveryRawId) {}
+
+  public record RecoveryPage(List<RecoveryCandidate> candidates, UUID nextAfter) {}
+
   @Transactional
   public void resolve(UserRole role, UUID actor, UUID failedRun, UUID recoveryRun) {
     permissions.require(
@@ -123,41 +235,13 @@ public class IngestionIncidentService {
                     .orElseThrow(() -> new IllegalArgumentException("Unknown run")));
     var proof =
         jdbc.query(
-            """
-        select original.id failed_raw_id,recovered.id recovery_raw_id
-        from ingestion_run failed join raw_record original on original.ingestion_run_id=failed.id
-        join ingestion_run success on success.id=? and success.source_system=failed.source_system
-          and success.connector_name=failed.connector_name and success.status in ('SUCCESS','PARTIAL')
-          and success.started_at>failed.started_at and success.completed_at is not null
-        join raw_record recovered on recovered.ingestion_run_id=success.id
-          and recovered.fetcher_identity=original.fetcher_identity
-          and recovered.payload_sha256=original.payload_sha256
-          and recovered.payload_bytes=original.payload_bytes
-        where failed.id=? and failed.status in ('FAILED','PARTIAL')
-          and (select count(*) from raw_record where ingestion_run_id=failed.id)=1
-          and (select count(*) from raw_record where ingestion_run_id=success.id)=1
-          and exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
-            and failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED'))
-          and not exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
-            and failure_type not in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED',
-              'INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD','SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
-          and not exists (
-            select 1 from ingestion_failure failure where failure.ingestion_run_id=failed.id
-              and failure.failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED')
-              and not exists (select 1 from ingestion_stage repaired where repaired.ingestion_run_id=success.id
-                and failure.failure_type='PROCESSING_' || repaired.stage || '_FAILED' and repaired.outcome='SUCCESS'))
-          and not exists (select 1 from ingestion_failure where ingestion_run_id=success.id
-            and failure_type not in ('SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
-          and not exists (select 1 from ingestion_stage where ingestion_run_id=success.id and outcome='FAILED')
-          and exists (select 1 from ingestion_stage where ingestion_run_id=success.id
-            and stage in ('CANONICALIZED','ENRICHED') and outcome='SUCCESS')
-        """,
+            RECOVERY_PROOF + " and success.id=?",
             (rs, n) ->
                 List.of(
                     rs.getObject("failed_raw_id", UUID.class),
                     rs.getObject("recovery_raw_id", UUID.class)),
-            recoveryRun,
-            failedRun);
+            failedRun,
+            recoveryRun);
     if (proof.size() != 1)
       throw new IllegalArgumentException(
           "Recovery must prove successful processing of the exact retained payload; unrelated, partial or unscoped recovery is not sufficient");
