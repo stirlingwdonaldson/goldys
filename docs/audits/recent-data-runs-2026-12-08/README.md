@@ -154,3 +154,8 @@ PostgreSQL 16 Testcontainers. No new production source calls or replay occurred.
 Publication, CI, deployment and production recovery remain unperformed. Historical
 negative-link cleanup, authoritative inventory withdrawals, held invoice correction,
 Tanda legacy recovery and receipt completeness require their own evidence and approval.
+
+## Continuation
+
+See the [refreshed evidence and bounded recovery plan](recovery-plan.md) for the
+13:01–13:02 AEDT follow-up, report registry check and separate approval gates.

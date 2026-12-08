@@ -1,0 +1,424 @@
+[
+  {
+    "data": [
+      {
+        "read_only": "on",
+        "captured_at": "2026-12-08T13:01:02.081346+11:00",
+        "default_read_only": "on"
+      }
+    ],
+    "section": "snapshot"
+  },
+  {
+    "data": [
+      {
+        "git_dirty": false,
+        "observed_at": "2026-12-07T21:07:03.414531+11:00",
+        "git_revision": "554cc163f16d4c5690ed944566839801d93fc88d"
+      }
+    ],
+    "section": "runtime"
+  },
+  {
+    "data": [
+      {
+        "id": "987cd1f5-cca6-48ec-9b39-ceff99bf9193",
+        "status": "SUCCESS",
+        "started_at": "2026-10-12T21:39:09.254214+11:00",
+        "completed_at": "2026-10-12T21:49:58.006501+11:00",
+        "fetched_count": 811,
+        "source_system": "CTB",
+        "connector_name": "ctb-detail-backfill",
+        "persisted_count": 811
+      },
+      {
+        "id": "fde21728-b01c-429e-9151-0f3f9185e61e",
+        "status": "SUCCESS",
+        "started_at": "2026-11-26T17:56:39.291825+11:00",
+        "completed_at": "2026-11-26T17:56:39.296605+11:00",
+        "fetched_count": 1,
+        "source_system": "CTB",
+        "connector_name": "ctb-detail-recovery-plan",
+        "persisted_count": 1
+      },
+      {
+        "id": "d0d6693a-9059-4760-b71d-8b8ab55170b0",
+        "status": "SUCCESS",
+        "started_at": "2026-12-08T05:00:32.645167+11:00",
+        "completed_at": "2026-12-08T05:00:56.966132+11:00",
+        "fetched_count": 1,
+        "source_system": "CTB",
+        "connector_name": "ctb-invoice-pdf",
+        "persisted_count": 1
+      },
+      {
+        "id": "bd1dbc02-f9e0-48b9-9385-504f1df39fab",
+        "status": "SUCCESS",
+        "started_at": "2026-12-08T05:00:00.7929+11:00",
+        "completed_at": "2026-12-08T05:00:06.480878+11:00",
+        "fetched_count": 1,
+        "source_system": "CTB",
+        "connector_name": "ctb-invoices",
+        "persisted_count": 1
+      },
+      {
+        "id": "ce190dc9-4b39-403e-ac63-8151f267dbcd",
+        "status": "PARTIAL",
+        "started_at": "2026-12-08T04:00:00.734768+11:00",
+        "completed_at": "2026-12-08T04:47:34.349778+11:00",
+        "fetched_count": 383,
+        "source_system": "CTB",
+        "connector_name": "ctb-revenue",
+        "persisted_count": 383
+      },
+      {
+        "id": "2bb198db-4efc-4197-9ef3-baa1ebbe5cd4",
+        "status": "NO_NEW_DATA",
+        "started_at": "2026-12-08T13:00:00.000724+11:00",
+        "completed_at": "2026-12-08T13:00:00.676844+11:00",
+        "fetched_count": 1,
+        "source_system": "CTB",
+        "connector_name": "ctb-sftp",
+        "persisted_count": 0
+      },
+      {
+        "id": "a61165ee-efa4-4942-b45f-d4a8fee88e7e",
+        "status": "SUCCESS",
+        "started_at": "2026-10-10T19:41:27.609896+11:00",
+        "completed_at": "2026-10-10T19:41:31.820919+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-all-sales",
+        "persisted_count": 1
+      },
+      {
+        "id": "9c537416-7f97-401e-828e-490efc827e4f",
+        "status": "SUCCESS",
+        "started_at": "2026-12-08T06:02:51.36141+11:00",
+        "completed_at": "2026-12-08T06:02:51.492038+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-deleted-sales",
+        "persisted_count": 1
+      },
+      {
+        "id": "618322d1-578f-4ff9-a59a-4fedee554194",
+        "status": "SUCCESS",
+        "started_at": "2026-10-27T20:32:29.300797+11:00",
+        "completed_at": "2026-10-27T20:32:29.318241+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-historical-repair",
+        "persisted_count": 1
+      },
+      {
+        "id": "3bcefdca-5087-4332-a19c-5e6ff946e9e2",
+        "status": "SUCCESS",
+        "started_at": "2026-10-27T20:32:29.340239+11:00",
+        "completed_at": "2026-10-27T20:32:29.346102+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-historical-repair-plan",
+        "persisted_count": 1
+      },
+      {
+        "id": "51370f83-b9c8-4feb-a1e4-bad3c9e5b157",
+        "status": "SUCCESS",
+        "started_at": "2026-12-08T06:02:53.004974+11:00",
+        "completed_at": "2026-12-08T06:02:53.056221+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-insights",
+        "persisted_count": 1
+      },
+      {
+        "id": "0ac4bfb8-93ee-4914-abe9-2ef60acdbd3f",
+        "status": "SUCCESS",
+        "started_at": "2026-12-08T06:02:51.53062+11:00",
+        "completed_at": "2026-12-08T06:02:57.919061+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-payments",
+        "persisted_count": 1
+      },
+      {
+        "id": "fff2660a-ea96-4555-a86d-88800d957b27",
+        "status": "PARTIAL",
+        "started_at": "2026-12-08T06:02:52.982459+11:00",
+        "completed_at": "2026-12-08T06:02:57.569641+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-receipt-mapping",
+        "persisted_count": 1
+      },
+      {
+        "id": "48bf1c05-d1d2-437e-b2f5-605c7850844e",
+        "status": "PARTIAL",
+        "started_at": "2026-12-08T06:02:53.034899+11:00",
+        "completed_at": "2026-12-08T06:02:53.044838+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-receipt-mapping-scope",
+        "persisted_count": 1
+      },
+      {
+        "id": "17c0a4be-05ff-43d2-ba44-f3a50b0ad32b",
+        "status": "PARTIAL",
+        "started_at": "2026-12-08T06:03:06.720674+11:00",
+        "completed_at": "2026-12-08T06:03:17.240015+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-sale-items",
+        "persisted_count": 1
+      },
+      {
+        "id": "f2af89d1-799a-45b1-8970-9a7cd11ecd6c",
+        "status": "PARTIAL",
+        "started_at": "2026-11-02T19:24:07.282072+11:00",
+        "completed_at": "2026-11-02T19:24:07.305091+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-sales-feed",
+        "persisted_count": 1
+      },
+      {
+        "id": "72da9dc1-2f78-4d49-88fa-352bde1ecc32",
+        "status": "PARTIAL",
+        "started_at": "2026-11-02T19:24:07.308907+11:00",
+        "completed_at": "2026-11-02T19:24:07.316558+11:00",
+        "fetched_count": 1,
+        "source_system": "LIGHTSPEED",
+        "connector_name": "lightspeed-sales-feed-scope",
+        "persisted_count": 1
+      },
+      {
+        "id": "a3a53201-e4ae-4f61-80d8-681aba74e248",
+        "status": "SUCCESS",
+        "started_at": "2026-12-02T12:53:31.095747+11:00",
+        "completed_at": "2026-12-02T12:56:11.768143+11:00",
+        "fetched_count": 18,
+        "source_system": "OPENTABLE",
+        "connector_name": "opentable-api",
+        "persisted_count": 18
+      },
+      {
+        "id": "93805ed4-cd84-4955-a37f-3839869db15f",
+        "status": "SUCCESS",
+        "started_at": "2026-12-02T20:15:00.037198+11:00",
+        "completed_at": "2026-12-02T20:15:32.91521+11:00",
+        "fetched_count": 44,
+        "source_system": "TANDA",
+        "connector_name": "tanda-api",
+        "persisted_count": 44
+      }
+    ],
+    "section": "latest_runs"
+  },
+  {
+    "data": [
+      {
+        "pages": 87,
+        "status": "HELD",
+        "parents": 29,
+        "ingestion_run_id": "ce190dc9-4b39-403e-ac63-8151f267dbcd",
+        "observation_kind": "COUNT"
+      },
+      {
+        "pages": 6,
+        "status": "PUBLISHED",
+        "parents": 6,
+        "ingestion_run_id": "ce190dc9-4b39-403e-ac63-8151f267dbcd",
+        "observation_kind": "COUNT"
+      },
+      {
+        "pages": 60,
+        "status": "PUBLISHED",
+        "parents": 60,
+        "ingestion_run_id": "ce190dc9-4b39-403e-ac63-8151f267dbcd",
+        "observation_kind": "WASTE"
+      }
+    ],
+    "section": "inventory"
+  },
+  {
+    "data": [
+      {
+        "id": "e96a3d9d-df7f-419a-a151-3f726f9d77f8",
+        "state": "HELD",
+        "version": 1,
+        "failure_type": "INVOICE_WITHHELD",
+        "attempt_count": 0,
+        "original_raw_id": "29fa734c-80dd-4493-9151-2c472d0fd91e",
+        "original_run_id": "ea3366d5-3591-4009-98fc-083c27c1a05a",
+        "automatic_retries": 0
+      }
+    ],
+    "section": "held_delivery"
+  },
+  {
+    "data": [
+      {
+        "max": "2026-12-16",
+        "min": "2026-11-23",
+        "facts": 430,
+        "measure": "ROSTER",
+        "recorded_at": "2026-12-02T20:15:30.736722+11:00"
+      },
+      {
+        "max": "2026-12-02",
+        "min": "2026-11-09",
+        "facts": 220,
+        "measure": "WORKED",
+        "recorded_at": "2026-12-02T20:15:30.736722+11:00"
+      }
+    ],
+    "section": "labour"
+  },
+  {
+    "data": [
+      {
+        "latest": null,
+        "captures": 0
+      }
+    ],
+    "section": "tanda_receipts"
+  },
+  {
+    "data": [
+      {
+        "enabled": true,
+        "schedule": "CTB_PULL",
+        "observed_at": "2026-12-07T21:08:52.924239+11:00"
+      },
+      {
+        "enabled": true,
+        "schedule": "CTB_SFTP",
+        "observed_at": "2026-12-07T21:08:52.932296+11:00"
+      },
+      {
+        "enabled": false,
+        "schedule": "TANDA_PULL",
+        "observed_at": "2026-12-07T21:08:52.930538+11:00"
+      }
+    ],
+    "section": "schedules"
+  },
+  {
+    "data": [
+      {
+        "facts": 1213,
+        "latest": "2026-12-07T04:36:59.575785+11:00",
+        "negative": 683
+      }
+    ],
+    "section": "links"
+  },
+  {
+    "data": [
+      {
+        "latest": "2026-12-08T06:03:01.470841+11:00",
+        "pending": 0,
+        "projection_kind": "PAYMENTS"
+      },
+      {
+        "latest": "2026-12-08T06:02:52.972135+11:00",
+        "pending": 0,
+        "projection_kind": "DELETED_SALES"
+      },
+      {
+        "latest": "2026-12-08T06:03:18.552381+11:00",
+        "pending": 0,
+        "projection_kind": "SALE_ITEMS"
+      }
+    ],
+    "section": "projections"
+  },
+  {
+    "data": [
+      {
+        "last_failure_type": null,
+        "last_published_at": "2026-12-08T06:02:57.560265+11:00",
+        "published_generation": 5,
+        "requested_generation": 5
+      }
+    ],
+    "section": "receipt_projection"
+  },
+  {
+    "data": [],
+    "section": "report_issues"
+  },
+  {
+    "data": [
+      {
+        "issued": 0,
+        "snapshots": 0
+      }
+    ],
+    "section": "report_counts"
+  },
+  {
+    "data": [
+      {
+        "lines": 3,
+        "line_total": 587.99,
+        "invoice_logical_id": "35b05979-bd59-38e6-8400-e3e66c807332"
+      }
+    ],
+    "section": "invoice_control"
+  },
+  {
+    "data": [
+      {
+        "lines": 692,
+        "mismatch": 0,
+        "trading_date": "2026-12-01",
+        "canonical_amount": 9754.44,
+        "missing_receipts": 692
+      },
+      {
+        "lines": 1014,
+        "mismatch": 0,
+        "trading_date": "2026-12-02",
+        "canonical_amount": 18581.15,
+        "missing_receipts": 1014
+      },
+      {
+        "lines": 1151,
+        "mismatch": 0,
+        "trading_date": "2026-12-03",
+        "canonical_amount": 19536.25,
+        "missing_receipts": 1151
+      },
+      {
+        "lines": 2506,
+        "mismatch": 0,
+        "trading_date": "2026-12-04",
+        "canonical_amount": 40832.27,
+        "missing_receipts": 2506
+      },
+      {
+        "lines": 3397,
+        "mismatch": 0,
+        "trading_date": "2026-12-05",
+        "canonical_amount": 58036.72,
+        "missing_receipts": 3397
+      },
+      {
+        "lines": 2085,
+        "mismatch": 0,
+        "trading_date": "2026-12-06",
+        "canonical_amount": 37337.25,
+        "missing_receipts": 2085
+      },
+      {
+        "lines": 665,
+        "mismatch": 0,
+        "trading_date": "2026-12-07",
+        "canonical_amount": 11004.4,
+        "missing_receipts": 665
+      }
+    ],
+    "section": "financial_lines"
+  }
+]
