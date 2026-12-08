@@ -1,0 +1,17 @@
+{
+  "suites": 7,
+  "scope": "Final focused suites after fixture equality/blank-shape refinement and formatting.",
+  "tests": 145,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suite_names": [
+    "com.goldys.platform.connectors.ctb.CtbSaleRecipeLinkParserTest",
+    "com.goldys.platform.connectors.ctb.CtbConnectorTest",
+    "com.goldys.platform.canonical.CanonicalSaleRecipeLinkServiceTest",
+    "com.goldys.platform.connectors.ctb.CtbUnlinkedProductMappingTest",
+    "com.goldys.platform.reconciliation.SaleRecipeMatcherTest",
+    "com.goldys.platform.ingestion.CtbAggregatedEvidenceIntegrationTest",
+    "com.goldys.platform.architecture.ArchitectureBoundariesTest"
+  ]
+}

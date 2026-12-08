@@ -25,6 +25,99 @@ class CtbAggregatedEvidenceIntegrationTest {
   @Autowired com.goldys.platform.canonical.SaleRecipeLinkIngest links;
 
   @ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"valid", "unlinked", "short", "changed", "duplicate"})
+  void signedObservationsAreCountedButNeverPublishedAsDurableLinks(String mode) throws Exception {
+    byte[] bytes;
+    try (var fixture =
+        getClass().getResourceAsStream("/fixtures/ctb/sale-recipe-links-signed.json")) {
+      bytes = Objects.requireNonNull(fixture).readAllBytes();
+    }
+    var before =
+        jdbc.queryForList("select id from canonical_sale_recipe_link order by id", UUID.class);
+    var priorNegative =
+        jdbc.queryForList(
+            "select to_jsonb(c)::text from canonical_sale_recipe_link c where sale_item_recipe_id<0 order by id",
+            String.class);
+    var complete = new CompletableFuture<IngestionStatus>();
+    UUID run =
+        runner.run(
+            CtbAggregateTestBridge.observedLinkConnector(bytes, mode, links),
+            null,
+            complete::complete);
+    boolean accepted = mode.equals("valid") || mode.equals("unlinked");
+    assertThat(complete.get(30, TimeUnit.SECONDS))
+        .isEqualTo(accepted ? IngestionStatus.SUCCESS : IngestionStatus.PARTIAL);
+    var rawIds =
+        jdbc.queryForList(
+            "select id from raw_record where ingestion_run_id=? and fetcher_identity='ctb-sale-recipe-links' order by fetched_at",
+            UUID.class,
+            run);
+    assertThat(rawIds).hasSize(2);
+    assertThat(
+            jdbc.queryForObject(
+                "select payload_bytes from raw_record where id=?", byte[].class, rawIds.getFirst()))
+        .containsExactly(bytes);
+    assertThat(
+            jdbc.queryForList(
+                "select to_jsonb(c)::text from canonical_sale_recipe_link c where sale_item_recipe_id<0 order by id",
+                String.class))
+        .isEqualTo(priorNegative);
+    if (accepted) {
+      assertThat(
+              jdbc.queryForObject(
+                      "select count(*) from canonical_sale_recipe_link where sale_item_recipe_id>0 and sale_item_recipe_id<1700000 and superseded_at is null",
+                      Integer.class)
+                  .intValue())
+          .isEqualTo(156);
+      if (mode.equals("valid")) {
+        assertThat(
+                jdbc.queryForObject(
+                        "select recipe_id from canonical_sale_recipe_link where sale_item_recipe_id=1800999 and superseded_at is null",
+                        Integer.class)
+                    .intValue())
+            .isEqualTo(627);
+      }
+      links.record(
+          new com.goldys.platform.canonical.SaleRecipeLinkInput(
+              "CTB",
+              -199,
+              "LEGACY-STOCK",
+              "Legacy item",
+              -1,
+              "",
+              null,
+              false,
+              123,
+              rawIds.getFirst()));
+      var ids =
+          jdbc.queryForList(
+              "select to_jsonb(c)::text from canonical_sale_recipe_link c order by id",
+              String.class);
+      var repeat = new CompletableFuture<IngestionStatus>();
+      runner.run(
+          CtbAggregateTestBridge.observedLinkConnector(bytes, mode, links), null, repeat::complete);
+      assertThat(repeat.get(30, TimeUnit.SECONDS)).isEqualTo(IngestionStatus.SUCCESS);
+      assertThat(
+              jdbc.queryForList(
+                  "select to_jsonb(c)::text from canonical_sale_recipe_link c order by id",
+                  String.class))
+          .isEqualTo(ids);
+    } else {
+      assertThat(
+              jdbc.queryForList(
+                  "select id from canonical_sale_recipe_link order by id", UUID.class))
+          .isEqualTo(before);
+      assertThat(
+              jdbc.queryForObject(
+                  "select count(*) from ingestion_failure where ingestion_run_id=?",
+                  Integer.class,
+                  run))
+          .isEqualTo(1);
+    }
+  }
+
+  @ParameterizedTest
   @org.junit.jupiter.params.provider.ValueSource(strings = {"short", "changed"})
   void incompleteLinkCaptureRetainsPagesAndPreservesPublishedLink(String mode) throws Exception {
     var initial = new CompletableFuture<IngestionStatus>();

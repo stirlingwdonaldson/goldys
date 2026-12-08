@@ -357,7 +357,8 @@ public class CtbConnector implements SourceConnector {
       start += PAGE_SIZE;
     }
     throwIfTruncated("ctb-sale-recipe-links", pages, total);
-    saleRecipeLinkIngest.recordAll(all);
+    saleRecipeLinkIngest.recordAll(
+        all.stream().filter(link -> link.saleItemRecipeId() > 0).toList());
     for (SaleRecipeLinkInput link : all) {
       if (link.saleItemStockCode() != null && !link.saleItemStockCode().isBlank()) {
         productMapping.mapSourceProduct(

@@ -1,0 +1,2 @@
+missing_value|695|0|1|0|1|507.0000
+retained_member_changes|13632|214|594|351||

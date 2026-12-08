@@ -1,0 +1,50 @@
+{
+  "suites": 506,
+  "tests": 2736,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 8,
+  "skipped_cases": [
+    {
+      "name": "parsesMissingRetainedIdentitiesDatesAndAmountsWithoutClaimingReasonFidelity()",
+      "classname": "com.goldys.platform.connectors.ctb.CtbRetainedWasteParserRehearsalTest",
+      "time": "0.0"
+    },
+    {
+      "name": "scoresTheQuestionSet()",
+      "classname": "com.goldys.platform.conversational.eval.LiveLlmEvalTest",
+      "time": "0.0"
+    },
+    {
+      "name": "originalPagesPassOccurrenceParsingAndRefreshTransportValidation()",
+      "classname": "com.goldys.platform.connectors.ctb.CtbRetainedCaptureRehearsalTest",
+      "time": "0.0"
+    },
+    {
+      "name": "everyListedRecipeCanBeReadAndItsCompositionParsed()",
+      "classname": "com.goldys.platform.connectors.ctb.CtbRecipeLiveAccessTest",
+      "time": "0.0"
+    },
+    {
+      "name": "authenticatedClientCanReadCompleteRecipesAndTraverseTheFolderCatalog()",
+      "classname": "com.goldys.platform.connectors.ctb.CtbRecipeLiveAccessTest",
+      "time": "0.0"
+    },
+    {
+      "name": "extractsTheFixtureLinesExactly()",
+      "classname": "com.goldys.platform.connectors.ctb.eval.LlmInvoicePdfExtractorEvalTest",
+      "time": "0.0"
+    },
+    {
+      "name": "measuresRetainedReportCoverage()",
+      "classname": "com.goldys.platform.connectors.lightspeed.LightspeedSaleItemCsvParserTest",
+      "time": "0.0"
+    },
+    {
+      "name": "fullReviewedManifestThroughAuthenticatedOperation()",
+      "classname": "com.goldys.platform.connectors.lightspeed.LightspeedHistoryFullRehearsalIntegrationTest",
+      "time": "0.0"
+    }
+  ],
+  "scope": "Full backend suite with final production code, before final fixture equality/blank-shape refinement; final affected suites rerun separately."
+}

@@ -54,6 +54,41 @@ public final class CtbAggregateTestBridge {
         ingest);
   }
 
+  public static com.goldys.platform.ingestion.port.SourceConnector observedLinkConnector(
+      byte[] firstPage, String mode, com.goldys.platform.canonical.SaleRecipeLinkIngest ingest) {
+    var client = CtbConnectorTest.emptyClient();
+    org.mockito.Mockito.when(
+            client.searchDistinctSaleItemsForLinking(
+                org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt()))
+        .thenAnswer(
+            call -> {
+              int start = call.getArgument(0);
+              if (start == 0)
+                return new CtbClient.CtbPage(
+                    new String(firstPage, java.nio.charset.StandardCharsets.UTF_8), 201);
+              String row =
+                  switch (mode) {
+                    case "duplicate" ->
+                        "{\"saleItemRecipeId\":-199,\"recipeId\":-1,\"isRecipeActive\":false}";
+                    case "unlinked" ->
+                        "{\"saleItemRecipeId\":-201,\"recipeId\":-1,\"isRecipeActive\":false}";
+                    default ->
+                        "{\"saleItemRecipeId\":1800999,\"recipeId\":627,\"isRecipeActive\":true}";
+                  };
+              if (mode.equals("short")) row = "";
+              return new CtbClient.CtbPage(
+                  "{\"data\":[" + row + "]}", mode.equals("changed") ? 202 : 201);
+            });
+    return CtbConnectorTest.connector(
+        client,
+        new CtbRevenueParser(
+            com.goldys.platform.config.VenueClock.system(
+                java.time.ZoneId.of("Australia/Melbourne"))),
+        new CtbSaleItemParser(),
+        new CtbSaleRecipeLinkParser(),
+        ingest);
+  }
+
   public static ConnectorFetchException aggregate(
       boolean detail, Map<String, ConnectorFetchException> failures) {
     return detail
