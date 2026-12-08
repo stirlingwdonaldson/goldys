@@ -1,6 +1,4 @@
--- Read-only collection queries used on 8 December 2026. Rerunning observes current state; it does not reconstruct the historical cutoff.
 
--- recent-runs
 BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SELECT 'snapshot',now(),current_setting('transaction_read_only');
 SELECT 'runtime',observed_at,git_revision,build_version,git_dirty FROM processing_runtime_observation ORDER BY observed_at DESC LIMIT 8;
@@ -11,7 +9,6 @@ SELECT 'stage',source_system,dataset,stage,outcome,count(*),max(occurred_at) FRO
 SELECT 'schema',table_name,string_agg(column_name,', ' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema='public' AND (table_name LIKE '%attempt%' OR table_name LIKE '%capture%' OR table_name LIKE '%pending%' OR table_name LIKE '%admission%' OR table_name LIKE '%schedule%') GROUP BY table_name ORDER BY table_name;
 ROLLBACK;
 
--- run-detail
 BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SELECT 'latest_failure',source_system,failure_type,occurred_at,detail,failure_scopes FROM (SELECT f.*,row_number() over (partition by source_system,failure_type order by occurred_at desc) rn FROM ingestion_failure f WHERE occurred_at>now()-interval '7 days') t WHERE rn=1;
 SELECT 'ctb_capture',r.started_at,c.status,c.qualification,count(*),sum((select count(*) from inventory_parent_capture_page p where p.capture_id=c.id)) pages FROM inventory_parent_capture c JOIN ingestion_run r on r.id=c.ingestion_run_id WHERE r.started_at>now()-interval '7 days' GROUP BY 2,3,4 ORDER BY 2,3,4;
@@ -25,7 +22,6 @@ SELECT 'raw',source_system,fetcher_identity,count(*),count(distinct payload_sha2
 SELECT 'schema',table_name,string_agg(column_name,', ' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema='public' AND (table_name LIKE 'canonical_%' OR table_name LIKE 'resolved_%' OR table_name LIKE '%refresh%') GROUP BY table_name ORDER BY table_name;
 ROLLBACK;
 
--- schema-probe
 BEGIN READ ONLY;
 SELECT 'frames',stack_trace FROM ingestion_failure WHERE ingestion_run_id='ce190dc9-4b39-403e-ac63-8151f267dbcd';
 SELECT 'raw_metadata',id,payload_sha256,payload_byte_length,content_type,source_record_ref FROM raw_record WHERE id='7540927b-5b69-4821-9413-9c108e408e1c';
@@ -33,14 +29,12 @@ WITH doc AS (SELECT convert_from(payload_bytes,'UTF8')::jsonb j FROM raw_record 
 WITH doc AS (SELECT convert_from(payload_bytes,'UTF8')::jsonb j FROM raw_record WHERE id='7540927b-5b69-4821-9413-9c108e408e1c') SELECT 'fields',e.key,jsonb_typeof(e.value),count(*) FROM doc,jsonb_array_elements(j->'data') r,jsonb_each(r) e GROUP BY 2,3 ORDER BY 2,3;
 ROLLBACK;
 
--- link-probe
 BEGIN READ ONLY;
 WITH docs AS (SELECT id,fetched_at,convert_from(payload_bytes,'UTF8')::jsonb j FROM raw_record WHERE fetcher_identity='ctb-sale-recipe-links' AND fetched_at>now()-interval '4 days'), rows AS (SELECT id,fetched_at,j,r FROM docs,jsonb_array_elements(j->'data') r) SELECT id,min(fetched_at),max((j->>'totalCount')::int),count(*),count(distinct r->>'saleItemRecipeId'),min((r->>'saleItemRecipeId')::numeric),max((r->>'saleItemRecipeId')::numeric),count(*) FILTER(WHERE (r->>'saleItemRecipeId')::numeric<=0),count(*) FILTER(WHERE (r->>'recipeId')::numeric <0) FROM rows GROUP BY id ORDER BY min(fetched_at);
 WITH docs AS (SELECT id,fetched_at,convert_from(payload_bytes,'UTF8')::jsonb j FROM raw_record WHERE fetcher_identity='ctb-sale-recipe-links' AND fetched_at>now()-interval '2 days'), rows AS (SELECT id,fetched_at,r FROM docs,jsonb_array_elements(j->'data') r) SELECT 'duplicate_counts',min(fetched_at),count(*),count(distinct r),count(distinct r->>'saleItemStockCode'),count(distinct r->>'recipeId') FROM rows GROUP BY id,r->>'saleItemRecipeId' HAVING count(*)>1 ORDER BY min(fetched_at);
 SELECT 'refresh_schema',table_name,string_agg(column_name,', ' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema='public' AND (table_name like '%queue%' OR table_name like '%projection%' OR table_name like '%inventory_parent%') GROUP BY table_name;
 ROLLBACK;
 
--- landed
 BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SELECT 'pending',projection_kind,count(*) FILTER(WHERE requested_generation>published_generation),max(last_published_at),max(last_failure_type) FROM dated_projection_state GROUP BY 2;
 SELECT 'receipt_pending',requested_generation,published_generation,last_failure_type,last_published_at FROM receipt_evidence_projection_state;
@@ -56,7 +50,6 @@ SELECT 'held_parents',observation_kind,count(*),count(distinct parent_id) FROM i
 SELECT 'held_prior_members',count(*) FROM canonical_stock_count c WHERE superseded_at IS NULL AND EXISTS(SELECT 1 FROM inventory_parent_capture p WHERE p.ingestion_run_id='ce190dc9-4b39-403e-ac63-8151f267dbcd' AND p.status='HELD' AND p.parent_id=c.stocktake_id);
 ROLLBACK;
 
--- extra-evidence
 BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 WITH held AS (SELECT id,parent_id FROM inventory_parent_capture WHERE ingestion_run_id='ce190dc9-4b39-403e-ac63-8151f267dbcd' AND status='HELD'), candidate AS (SELECT h.parent_id,(r->>'id')::int line_id FROM held h JOIN inventory_parent_capture_page p ON p.capture_id=h.id JOIN raw_record raw ON raw.id=p.raw_record_id CROSS JOIN LATERAL jsonb_array_elements(convert_from(raw.payload_bytes,'UTF8')::jsonb->'data') r), prior AS (SELECT c.stocktake_id parent_id,c.line_id FROM canonical_stock_count c JOIN held h ON h.parent_id=c.stocktake_id WHERE superseded_at IS NULL) SELECT 'held_membership', (SELECT count(*) FROM candidate) rows,(SELECT count(*) FROM (SELECT DISTINCT * FROM candidate) d) identities,(SELECT count(*) FROM prior) prior,(SELECT count(*) FROM prior p WHERE NOT EXISTS(SELECT 1 FROM candidate c WHERE c.parent_id=p.parent_id AND c.line_id=p.line_id)) missing_prior,(SELECT count(*) FROM (SELECT DISTINCT * FROM candidate) c WHERE NOT EXISTS(SELECT 1 FROM prior p WHERE p.parent_id=c.parent_id AND p.line_id=c.line_id)) new_members;
 SELECT 'invoice_sibling',count(*),sum(line_total) FROM canonical_invoice_line WHERE superseded_at IS NULL AND invoice_number='5772205';
@@ -71,7 +64,6 @@ SELECT 'review_current',count(*),max(reviewed_at),max(recorded_at) FROM canonica
 SELECT 'rule_schema',table_name,string_agg(column_name,', ' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema='public' AND table_name like '%rule%' GROUP BY table_name;
 ROLLBACK;
 
--- final-evidence
 BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 WITH incoming AS (SELECT r FROM raw_record,jsonb_array_elements(convert_from(payload_bytes,'UTF8')::jsonb->'data') r WHERE id='7540927b-5b69-4821-9413-9c108e408e1c' AND (r->>'saleItemRecipeId')::int>0) SELECT 'retained_positive_comparison',count(*),count(*) FILTER(WHERE c.id IS NULL),count(*) FILTER(WHERE c.id IS NOT NULL AND (c.sale_item_stock_code IS DISTINCT FROM r->>'saleItemStockCode' OR c.sale_item_stock_description IS DISTINCT FROM r->>'saleItemStockDescription' OR c.recipe_id IS DISTINCT FROM (r->>'recipeId')::int OR c.recipe_name IS DISTINCT FROM r->>'recipeName' OR c.recipe_folder_name IS DISTINCT FROM r->>'recipeFolderName' OR c.is_recipe_active IS DISTINCT FROM (r->>'isRecipeActive')::boolean)) FROM incoming LEFT JOIN canonical_sale_recipe_link c ON c.sale_item_recipe_id=(r->>'saleItemRecipeId')::int AND c.source_system='CTB' AND c.superseded_at IS NULL;
 SELECT 'today_ctb_product_versions',count(*),count(distinct trading_date),min(trading_date),max(trading_date) FROM canonical_product_sales WHERE superseded_at IS NULL AND raw_record_id IN(SELECT id FROM raw_record WHERE ingestion_run_id='ce190dc9-4b39-403e-ac63-8151f267dbcd');
@@ -79,19 +71,16 @@ SELECT 'unresolved_running',source_system,connector_name,count(*),min(started_at
 SELECT 'held_invoice',state,attempt_count,automatic_retries,failure_type,original_raw_id,original_run_id FROM sftp_delivery_recovery WHERE state<>'COMPLETE';
 ROLLBACK;
 
--- rule
 BEGIN READ ONLY;
 SELECT entity_type,field_key,strategy,custom_logic,source_priority FROM resolution_rule WHERE superseded_at IS NULL AND entity_type IN ('DailySales','daily_sales','DAILY_SALES');
 SELECT DISTINCT entity_type,strategy,custom_logic FROM resolution_rule WHERE superseded_at IS NULL;
 SELECT observation_kind,status,count(*) FROM inventory_parent_capture WHERE ingestion_run_id='ce190dc9-4b39-403e-ac63-8151f267dbcd' GROUP BY 1,2;
 ROLLBACK;
 
--- stock-identity
 BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 WITH held AS (SELECT id,parent_id FROM inventory_parent_capture WHERE ingestion_run_id='ce190dc9-4b39-403e-ac63-8151f267dbcd' AND status='HELD'), candidate AS (SELECT h.parent_id,(r->>'id')::int line_id,r->>'stockCode' stock_code,(r->>'stockId')::int stock_id FROM held h JOIN inventory_parent_capture_page p ON p.capture_id=h.id JOIN raw_record raw ON raw.id=p.raw_record_id CROSS JOIN LATERAL jsonb_array_elements(convert_from(raw.payload_bytes,'UTF8')::jsonb->'data') r), missing AS (SELECT c.* FROM canonical_stock_count c JOIN held h ON h.parent_id=c.stocktake_id WHERE superseded_at IS NULL AND NOT EXISTS(SELECT 1 FROM candidate n WHERE n.parent_id=c.stocktake_id AND n.line_id=c.line_id)) SELECT 'missing_member_identity',count(*),count(*) FILTER(WHERE line_id<0),count(*) FILTER(WHERE line_id>0),count(*) FILTER(WHERE EXISTS(SELECT 1 FROM candidate n WHERE n.parent_id=missing.stocktake_id AND n.stock_code IS NOT DISTINCT FROM missing.stock_code AND n.stock_id IS NOT DISTINCT FROM missing.stock_id)) same_stock_under_other_id FROM missing;
 ROLLBACK;
 
--- stock-value
 BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 WITH held AS (SELECT id,parent_id FROM inventory_parent_capture WHERE ingestion_run_id='ce190dc9-4b39-403e-ac63-8151f267dbcd' AND status='HELD'), candidate AS (SELECT DISTINCT h.parent_id,(r->>'id')::int line_id,nullif(replace(r->>'qtyCount',',',''),'')::numeric quantity,nullif(replace(r->>'subTotal',',',''),'')::numeric line_value,nullif(replace(r->>'stocktakeDetailCost',',',''),'')::numeric unit_cost FROM held h JOIN inventory_parent_capture_page p ON p.capture_id=h.id JOIN raw_record raw ON raw.id=p.raw_record_id CROSS JOIN LATERAL jsonb_array_elements(convert_from(raw.payload_bytes,'UTF8')::jsonb->'data') r), prior AS (SELECT c.* FROM canonical_stock_count c JOIN held h ON h.parent_id=c.stocktake_id WHERE superseded_at IS NULL), missing AS (SELECT p.* FROM prior p WHERE NOT EXISTS(SELECT 1 FROM candidate c WHERE c.parent_id=p.stocktake_id AND c.line_id=p.line_id)) SELECT 'missing_value',count(*),count(*) FILTER(WHERE quantity_on_hand IS NULL),count(*) FILTER(WHERE quantity_on_hand<>0),count(*) FILTER(WHERE line_value IS NULL),count(*) FILTER(WHERE line_value<>0),sum(line_value) FROM missing UNION ALL SELECT 'retained_member_changes',count(*),count(*) FILTER(WHERE c.quantity IS DISTINCT FROM p.quantity_on_hand),count(*) FILTER(WHERE c.unit_cost IS DISTINCT FROM p.unit_cost),count(*) FILTER(WHERE c.line_value IS DISTINCT FROM p.line_value),NULL::bigint,NULL::numeric FROM candidate c JOIN prior p ON c.parent_id=p.stocktake_id AND c.line_id=p.line_id;
 ROLLBACK;
