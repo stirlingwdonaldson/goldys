@@ -131,3 +131,9 @@ python3 ops/deployment/rehearse.py --source-host unix:///tmp/test-source.sock \
 CI provisions two daemons with separate data/exec roots and sockets, no default
 bridge or iptables management, and a mounted tmpfs backup filesystem. The tmpfs
 proves mount guarding; production archives/backups must use the real HDD.
+
+CI pins Compose v5.5.1 using the official release artifact and its published
+SHA-256, installed globally only on the disposable runner. This matches the
+observed local/production parser. Compose v2.38.2 on the default runner rejects
+the unexpanded short bind syntax; no production-template rewrite is needed.
+See the [decision record](../../docs/decisions/2026-12-09-deployment-compose-parser.md).

@@ -29,6 +29,8 @@ jobs:
           fi
       - run: python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
       - run: python3 ops/agents/check.py
+      - name: Match deployment Compose version
+        run: bash ops/deployment/install-ci-compose.sh
       - name: Synthetic Compose parser diagnostics
         run: |
           docker compose version
@@ -209,6 +211,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - name: Match deployment Compose version
+        run: bash ops/deployment/install-ci-compose.sh
       - name: Install static fixture binary
         run: sudo apt-get update && sudo apt-get install -y busybox-static
       - name: Launch isolated daemons and rehearse current plus three rollbacks
