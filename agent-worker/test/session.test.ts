@@ -45,7 +45,10 @@ describe('released Pi compatibility', () => {
     await session.prompt('Synthetic question');
     expect(events).toContain('message_end');
     expect(events.at(-1)).toBe('agent_settled');
-    const saved = snapshot(session.sessionManager);
+    const saved = snapshot(session.sessionManager, session.getContextUsage(), session.getSessionStats().tokens.total);
+    expect(saved.sessionTokens).toBe(session.getSessionStats().tokens.total);
+    expect(saved.contextUsage?.contextWindow).toBe(session.model?.contextWindow);
+    expect(saved.contextUsage?.tokens).toBe(session.getContextUsage()?.tokens);
     expect(restore(cwd, saved).buildSessionContext()).toEqual(session.sessionManager.buildSessionContext());
     expect(JSON.stringify(saved)).toContain('Synthetic completed answer');
   });
@@ -111,6 +114,7 @@ describe('released Pi compatibility', () => {
     expect(publications.at(-1)?.completed).toBe(true);
     expect(publications.map(p => p.revision)).toEqual(publications.map((_, i) => i));
     expect(JSON.stringify(publications.at(-1)?.state)).toContain('Persisted answer');
+    expect(JSON.stringify(publications.at(-1)?.state)).toContain('"contextWindow"');
     expect(publications.some(p => !p.completed && JSON.stringify(p.state).includes('Persisted answer'))).toBe(true);
     sessions.splice(sessions.indexOf(session), 1);
   });
@@ -249,7 +253,12 @@ describe('released Pi compatibility', () => {
       fauxAssistantMessage('Synthetic summary')]);
     await session.prompt('Synthetic first question '.repeat(5000));
     await session.prompt('Synthetic second question '.repeat(5000));
+    const beforeCompaction = session.getSessionStats().tokens.total;
     await session.compact();
+    const saved = snapshot(session.sessionManager, session.getContextUsage(), session.getSessionStats().tokens.total);
+    expect(saved.sessionTokens).toBeGreaterThan(beforeCompaction);
+    expect(saved.sessionTokens).toBe(session.getSessionStats().tokens.total);
+    expect(saved.contextUsage?.tokens).toBeNull();
     expect(session.sessionManager.getEntries().some(entry => entry.type === 'compaction')).toBe(true);
     expect(faux.state.callCount).toBeGreaterThanOrEqual(3);
   });

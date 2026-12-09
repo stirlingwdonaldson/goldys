@@ -4,7 +4,7 @@ import Link from "next/link";
 import { History, ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller";
-import { WorkspaceFiles } from "./workspace-files";
+import { WorkspaceAttachments } from "./workspace-files";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { InlineError } from "@/components/states/inline-error";
@@ -16,7 +16,10 @@ import { useWorkspaceCommands, type WorkspaceCommands } from "./use-workspace-co
 import { WorkspaceMessages } from "./workspace-messages";
 import { WorkspaceQueue } from "./workspace-queue";
 import { WorkspacePicker } from "./workspace-picker";
+import { WorkspaceUsage } from "./workspace-usage";
 import { WorkspaceComposer } from "./workspace-composer";
+
+const stateTones = { QUEUED: "info", RUNNING: "info", COMPLETED: "success", CANCELLED: "missing", INTERRUPTED: "conflict", FAILED: "failed", BUDGET_EXHAUSTED: "conflict" } as const;
 
 const states = { QUEUED: "Waiting for a worker", RUNNING: "Investigating", COMPLETED: "Completed", CANCELLED: "Stopped", INTERRUPTED: "Interrupted", FAILED: "Failed", BUDGET_EXHAUSTED: "Budget exhausted" };
 
@@ -52,7 +55,7 @@ export function WorkspacePanel({ api, jobId, select }: { api: WorkspaceApi; jobI
     <MessageScrollerButton />
     </MessageScroller>
     </MessageScrollerProvider>
-    {job?.readOnly ? <div className="mx-auto w-full max-w-3xl space-y-2 px-6 py-4"><p className="text-sm text-muted-foreground">Recovered archive · Read only. Previous access cannot be verified for continuing work or opening files.</p><Button variant="outline" onClick={() => select(null)}>Start new chat</Button></div> : <WorkspaceComposer commands={commands} working={isWorking(job)} disabled={unavailable} stop={() => { if (job) commands.action.mutate(() => api.stopWorkspaceJob(job.id)); }} />}
+    {job?.readOnly ? <div className="mx-auto w-full max-w-3xl space-y-2 px-6 py-4"><p className="text-sm text-muted-foreground">Recovered archive · Read only. Previous access cannot be verified for continuing work or opening files.</p><Button variant="outline" onClick={() => select(null)}>Start new chat</Button></div> : <WorkspaceComposer usage={<WorkspaceUsage job={unavailable ? undefined : job} />} attachments={<WorkspaceAttachments key={unavailable ? "unavailable" : job?.id ?? "new"} api={api} jobId={unavailable ? undefined : job?.id} disabled={unavailable || commands.busy || commands.uncertain} />} commands={commands} working={isWorking(job)} disabled={unavailable} stop={() => { if (job) commands.action.mutate(() => api.stopWorkspaceJob(job.id)); }} />}
   </div>;
 }
 
@@ -72,11 +75,10 @@ function InvestigationResult({ api, job, queue, commands }: { api: WorkspaceApi;
   if (job.state === "COMPLETED") status = "Saved investigation. Data qualifications remain part of each result.";
   return <>
     <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-background py-2">
-      <Badge variant={working ? "info" : job.state === "COMPLETED" ? "success" : "missing"}>{working ? <span aria-hidden="true" className="mr-2 inline-flex gap-1">{[0, 1, 2].map(index => <span key={index} className="size-1 rounded-full bg-current motion-safe:animate-pulse" style={{ animationDelay: `${index * 180}ms` }} />)}</span> : null}{states[job.state]}</Badge>
+      <Badge variant={stateTones[job.state]}>{working ? <span aria-hidden="true" className="mr-2 inline-flex gap-1">{[0, 1, 2].map(index => <span key={index} className="size-1 rounded-full bg-current motion-safe:animate-pulse" style={{ animationDelay: `${index * 180}ms` }} />)}</span> : null}{states[job.state]}</Badge>
     </div>
     <p role="status" className="text-xs text-muted-foreground">{status}</p>
     <WorkspaceMessages job={job} />
-    {!job.readOnly && process.env.NEXT_PUBLIC_WORKSPACE_FILES_ENABLED !== "false" ? <WorkspaceFiles api={api} jobId={job.id} /> : null}
     {!job.readOnly && (job.state === "INTERRUPTED" || job.state === "FAILED") ? <div className="space-y-2"><p className="text-sm text-muted-foreground">Retry starts a new attempt with the original question. Taken follow-ups are not replayed.</p><Button variant="outline" disabled={busy || uncertain} onClick={() => submit(job.prompt, true)}>Retry investigation</Button></div> : null}
     <WorkspaceQueue items={queue} busy={busy || uncertain || Boolean(job.readOnly)}
       edit={(id, prompt, done) => action.mutate(() => api.editWorkspaceFollowUp(job.id, id, prompt), { onSuccess: done })}

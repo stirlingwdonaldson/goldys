@@ -7,6 +7,7 @@ export const workspaceJobSchema = z.object({
   state: z.enum(["QUEUED", "RUNNING", "COMPLETED", "CANCELLED", "INTERRUPTED", "FAILED", "BUDGET_EXHAUSTED"]),
   prompt: z.string(), revision: z.number().int().nonnegative(),
   readOnly: z.boolean().optional(),
+  usage: z.object({ sessionTokens: z.number().int().nonnegative().nullable(), contextTokens: z.number().int().nonnegative().nullable(), contextWindow: z.number().int().positive().nullable() }).nullable().optional(),
   messages: z.array(z.object({ id: z.string(), role: z.enum(["user", "assistant", "tool"]), text: z.string(),
     provider: z.string().nullable().optional(), model: z.string().nullable().optional(),
     draft: draftSchema.nullable().optional(),
