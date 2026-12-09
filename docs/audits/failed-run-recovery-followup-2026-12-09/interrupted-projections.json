@@ -1,0 +1,34 @@
+[
+  {
+    "data": [
+      {
+        "read_only": "on",
+        "captured_at": "2026-12-09T13:35:29.563437+11:00",
+        "default_read_only": "on"
+      }
+    ],
+    "section": "snapshot"
+  },
+  {
+    "data": [
+      {
+        "buckets": 1487,
+        "differing": 0,
+        "orphan_resolved": 0,
+        "missing_resolved": 0
+      }
+    ],
+    "section": "reservations"
+  },
+  {
+    "data": [
+      {
+        "buckets": 169,
+        "differing": 0,
+        "orphan_resolved": 0,
+        "missing_resolved": 0
+      }
+    ],
+    "section": "labour"
+  }
+]

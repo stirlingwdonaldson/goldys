@@ -1,0 +1,288 @@
+{
+  "previous": [
+    {
+      "read_only": "on",
+      "captured_at": "2026-12-09T13:10:59.23198+11:00",
+      "default_read_only": "on"
+    }
+  ],
+  "current": [
+    {
+      "read_only": "on",
+      "captured_at": "2026-12-09T13:34:31.884598+11:00",
+      "default_read_only": "on"
+    }
+  ],
+  "added_failed_runs": [],
+  "changed_failed_runs": [],
+  "removed_failed_runs": [],
+  "changed_sections": {
+    "snapshot": [
+      {
+        "read_only": "on",
+        "captured_at": "2026-12-09T13:34:31.884598+11:00",
+        "default_read_only": "on"
+      }
+    ],
+    "latest_runs": [
+      {
+        "id": "884f2d1e-5cf0-4cc8-8224-bfc549351177",
+        "status": "NO_NEW_DATA",
+        "started_at": "2026-12-09T13:30:00.000875+11:00",
+        "completed_at": "2026-12-09T13:30:00.593688+11:00",
+        "fetched_count": 1,
+        "source_system": "CTB",
+        "connector_name": "ctb-sftp",
+        "persisted_count": 0
+      }
+    ]
+  },
+  "run_evidence_changed": false,
+  "runtime": [
+    {
+      "git_dirty": false,
+      "observed_at": "2026-12-08T13:43:24.049639+11:00",
+      "git_revision": "3f1aa8e57c66eb89808e06c9c161e699533ae49c"
+    }
+  ],
+  "raw_integrity": [
+    {
+      "bytes": 1008658678,
+      "records": 59634,
+      "bad_hash": 0,
+      "bad_length": 0,
+      "missing_bytes": 0
+    }
+  ],
+  "trace_snapshot": [
+    {
+      "read_only": "on",
+      "captured_at": "2026-12-09T13:35:30.162075+11:00",
+      "default_read_only": "on"
+    }
+  ],
+  "wrappers": [
+    {
+      "id": "92d9c256-6aee-430c-8bcb-16c5b4c23a62",
+      "attempts": null,
+      "started_at": "2026-12-03T19:00:00.000976+11:00",
+      "completed_at": "2026-12-03T19:00:00.944423+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "80e881fc-b5c2-47b5-94ed-c1a8aa834736",
+      "attempts": null,
+      "started_at": "2026-12-04T01:15:00.000971+11:00",
+      "completed_at": "2026-12-04T01:15:00.493367+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "a5b3eba5-0bdf-45a2-8a0d-d7a2263b8520",
+      "attempts": null,
+      "started_at": "2026-12-04T07:30:00.000729+11:00",
+      "completed_at": "2026-12-04T07:30:00.417672+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "35a2fa8a-a7c4-4955-89ed-f889e9512458",
+      "attempts": null,
+      "started_at": "2026-12-04T13:30:00.001247+11:00",
+      "completed_at": "2026-12-04T13:30:01.082046+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "11f4a82f-403c-48e2-ba3d-6dd545f5da71",
+      "attempts": null,
+      "started_at": "2026-12-04T19:45:00.00131+11:00",
+      "completed_at": "2026-12-04T19:45:00.660268+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "30991dcd-61d2-40db-991d-25ba6a0b92b4",
+      "attempts": null,
+      "started_at": "2026-12-05T02:00:00.000574+11:00",
+      "completed_at": "2026-12-05T02:00:00.438805+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "f54dd40a-08e5-4dcd-ace7-325e84a23076",
+      "attempts": null,
+      "started_at": "2026-12-05T08:00:00.001032+11:00",
+      "completed_at": "2026-12-05T08:00:00.51419+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "24fb5466-bbae-49ad-aa1e-8c10a2c1448b",
+      "attempts": null,
+      "started_at": "2026-12-05T14:15:00.001088+11:00",
+      "completed_at": "2026-12-05T14:15:00.548168+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "839ce564-0a6f-495f-bf4b-1f9bc9314184",
+      "attempts": null,
+      "started_at": "2026-12-05T20:30:00.001063+11:00",
+      "completed_at": "2026-12-05T20:30:00.791623+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "9be4c16b-28d9-46dc-b312-b831a863e9f1",
+      "attempts": null,
+      "started_at": "2026-12-06T02:45:00.004087+11:00",
+      "completed_at": "2026-12-06T02:45:00.79167+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "39c3adb1-0f3f-4d42-9d54-a61260c87c37",
+      "attempts": null,
+      "started_at": "2026-12-06T08:45:00.000849+11:00",
+      "completed_at": "2026-12-06T08:45:00.767022+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "60a692f8-b5f9-4335-bf26-29b39fa4c2e7",
+      "attempts": null,
+      "started_at": "2026-12-06T15:00:00.000965+11:00",
+      "completed_at": "2026-12-06T15:00:00.480644+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "72f70993-0675-4ee6-808d-1dbdab957c20",
+      "attempts": null,
+      "started_at": "2026-12-06T21:15:00.000771+11:00",
+      "completed_at": "2026-12-06T21:15:00.471395+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "b1b59c7f-0262-416c-8231-f710627ea334",
+      "attempts": null,
+      "started_at": "2026-12-07T03:30:00.000688+11:00",
+      "completed_at": "2026-12-07T03:30:00.553246+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "04ad281f-a56f-44dc-9cf9-b130977caf0f",
+      "attempts": null,
+      "started_at": "2026-12-07T09:45:00.001169+11:00",
+      "completed_at": "2026-12-07T09:45:00.499571+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    },
+    {
+      "id": "edcc7863-b7cd-4212-b583-ea42debcbd3d",
+      "attempts": null,
+      "started_at": "2026-12-07T16:00:00.001719+11:00",
+      "completed_at": "2026-12-07T16:00:00.477969+11:00",
+      "fetched_count": 1,
+      "persisted_count": 0
+    }
+  ],
+  "revenue_captures": [
+    {
+      "id": "38a12a49-84c7-4afe-83fb-f8cb4ef5949f",
+      "rows": 488,
+      "pages": 3,
+      "status": "PUBLISHED",
+      "since_date": null,
+      "captured_to": "2026-12-05T04:01:45.350251+11:00",
+      "first_raw_id": "79f26a6b-725c-4275-9bb0-25aec758c00a",
+      "captured_from": "2026-12-05T04:00:00.503829+11:00",
+      "qualification": "Observed members only; absence is not withdrawal authority",
+      "manifest_sha256": "f00541578d2200ccecd55a9546609999f1c816040dceae37d37cbfc6952ee63d",
+      "ingestion_run_id": "2f8af6ee-a2b8-4fe3-a551-2aeca11f4ec8"
+    },
+    {
+      "id": "e13c66ab-9ce0-4bf3-a7c5-1e35fae618df",
+      "rows": 490,
+      "pages": 3,
+      "status": "PUBLISHED",
+      "since_date": null,
+      "captured_to": "2026-12-06T04:00:56.279001+11:00",
+      "first_raw_id": "3a35aecc-1bf4-4ec9-8d04-26c2c07a0a45",
+      "captured_from": "2026-12-06T04:00:00.028631+11:00",
+      "qualification": "Observed members only; absence is not withdrawal authority",
+      "manifest_sha256": "38937f8eac1fe68cfc6255f8d21001556ca4cc3f282f25ba868bf315a1e26de7",
+      "ingestion_run_id": "1907afdf-9bf0-4a07-bd05-c6f549f433da"
+    },
+    {
+      "id": "cc8b8198-9486-41c3-ab00-59aade282339",
+      "rows": 492,
+      "pages": 3,
+      "status": "PUBLISHED",
+      "since_date": null,
+      "captured_to": "2026-12-07T04:00:04.524636+11:00",
+      "first_raw_id": "ec2dd1ba-137b-4d67-a6f3-538343ae454a",
+      "captured_from": "2026-12-07T04:00:00.380809+11:00",
+      "qualification": "Observed members only; absence is not withdrawal authority",
+      "manifest_sha256": "d0221de2cbe0bcfaef360969dd111f4d330a7bd396d38895c3ed5de6d8473353",
+      "ingestion_run_id": "20a2af8e-cf78-463a-b8eb-d9dad32d5bcd"
+    },
+    {
+      "id": "6bbcdfd1-43d9-48f9-b1af-c538b4987cd2",
+      "rows": 494,
+      "pages": 3,
+      "status": "PUBLISHED",
+      "since_date": null,
+      "captured_to": "2026-12-08T04:01:48.338418+11:00",
+      "first_raw_id": "163fcb0f-1224-471d-b384-b5afa4b88468",
+      "captured_from": "2026-12-08T04:00:00.734768+11:00",
+      "qualification": "Observed members only; absence is not withdrawal authority",
+      "manifest_sha256": "82d3d10d32638144572530521d8261da65394a36b7b6c25de7127720106aa588",
+      "ingestion_run_id": "ce190dc9-4b39-403e-ac63-8151f267dbcd"
+    },
+    {
+      "id": "b22eb801-deb5-4d48-88c4-7241f4c046c8",
+      "rows": 496,
+      "pages": 3,
+      "status": "PUBLISHED",
+      "since_date": null,
+      "captured_to": "2026-12-09T04:01:46.763458+11:00",
+      "first_raw_id": "99d7f7e3-4599-4853-912a-6547b523cad9",
+      "captured_from": "2026-12-09T04:00:00.745233+11:00",
+      "qualification": "Observed members only; absence is not withdrawal authority",
+      "manifest_sha256": "14ba6d9bd67e5f62a8ff1bdd849fbd4ffa9429087e1f55cf00cb00066a7460ec",
+      "ingestion_run_id": "9d8dcdfa-71b9-4f53-a1a4-2dcf442b06fc"
+    }
+  ],
+  "sale_parity": [
+    {
+      "differing": 0,
+      "orphan_resolved": 0,
+      "missing_resolved": 0
+    }
+  ],
+  "sale_duplicates": [
+    {
+      "groups": 0
+    }
+  ],
+  "running": [],
+  "report_counts": [
+    {
+      "issued": 0,
+      "snapshots": 0
+    }
+  ],
+  "proof_snapshot": [
+    {
+      "read_only": "on",
+      "captured_at": "2026-12-09T13:35:29.801205+11:00",
+      "default_read_only": "on"
+    }
+  ],
+  "proof_runs": 806
+}

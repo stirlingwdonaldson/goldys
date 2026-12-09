@@ -1,0 +1,923 @@
+{
+  "limitations": [
+    "Diagnostic correspondence only. Rejected schema/grain is unverified; column labels are not source authority.",
+    "Every source occurrence is compared independently. No unsafe joined financial totals or recovery writes.",
+    "Matching fields: raw receipt-line reference, date, quantity, inclusive amount, tax. Other fields and source completeness unverified."
+  ],
+  "payloads": [
+    {
+      "raw_id": "21eb1197-8cd8-4501-80ab-868f5ff12f92",
+      "sha256": "c305450c1974ef205b14ec24e186a34c8eb5e70d207c17c1c859d36bd3d2f132",
+      "shortened_headers": false,
+      "evidence": [
+        {
+          "data": [
+            {
+              "read_only": "on",
+              "captured_at": "2026-12-09T13:45:11.567922+11:00",
+              "default_read_only": "on"
+            }
+          ],
+          "section": "snapshot"
+        },
+        {
+          "data": [
+            {
+              "last_date": "2026-10-27",
+              "first_date": "2026-10-26",
+              "identities": 1278,
+              "occurrences": 1278,
+              "occurrences_without_current": 0,
+              "occurrences_without_history": 0,
+              "occurrences_with_duplicate_current": 0,
+              "occurrences_matching_current_fields": 1272,
+              "occurrences_differing_current_fields": 6,
+              "occurrences_matching_historical_fields": 1272
+            }
+          ],
+          "section": "comparison"
+        },
+        {
+          "data": [
+            {
+              "ref": "31091259250001",
+              "ordinal": 40,
+              "source_tax": 2.9,
+              "current_tax": 1.45,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 32,
+              "current_amount": 16.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "f96065a8-1e1f-49fb-870e-08260c5be6ec"
+            },
+            {
+              "ref": "31092032880003",
+              "ordinal": 80,
+              "source_tax": 2.54,
+              "current_tax": 1.27,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 28,
+              "current_amount": 14.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "25dbadd8-b88a-45bd-9ad0-7707e24217c3"
+            },
+            {
+              "ref": "31092032880002",
+              "ordinal": 182,
+              "source_tax": 2.72,
+              "current_tax": 1.36,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 30,
+              "current_amount": 15.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "578d817a-d08a-447b-85b3-361e521d9db4"
+            },
+            {
+              "ref": "31091259250002",
+              "ordinal": 349,
+              "source_tax": 2.54,
+              "current_tax": 1.27,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 28,
+              "current_amount": 14.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "d069d970-93f7-4e7a-a159-211b0bfd80dd"
+            },
+            {
+              "ref": "31092032880004",
+              "ordinal": 379,
+              "source_tax": 2.9,
+              "current_tax": 1.45,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 32,
+              "current_amount": 16.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "88317dba-f0a5-472c-adbf-7fb089a8d410"
+            },
+            {
+              "ref": "31092032880001",
+              "ordinal": 470,
+              "source_tax": 2.9,
+              "current_tax": 1.45,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 32,
+              "current_amount": 16.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "02440c06-a1dc-44f8-9a92-01a310152d1c"
+            }
+          ],
+          "section": "differences"
+        }
+      ]
+    },
+    {
+      "raw_id": "6da96df9-efa4-4dba-b9a3-95a3ebecfd63",
+      "sha256": "ee4ff3e55e5e4b9e8367f47a2ccbc7d362a837d2d6bd3e9d06be4bbf229f8ea1",
+      "shortened_headers": false,
+      "evidence": [
+        {
+          "data": [
+            {
+              "read_only": "on",
+              "captured_at": "2026-12-09T13:45:12.87531+11:00",
+              "default_read_only": "on"
+            }
+          ],
+          "section": "snapshot"
+        },
+        {
+          "data": [
+            {
+              "last_date": "2026-10-28",
+              "first_date": "2026-10-27",
+              "identities": 1608,
+              "occurrences": 1609,
+              "occurrences_without_current": 0,
+              "occurrences_without_history": 0,
+              "occurrences_with_duplicate_current": 0,
+              "occurrences_matching_current_fields": 1603,
+              "occurrences_differing_current_fields": 6,
+              "occurrences_matching_historical_fields": 1603
+            }
+          ],
+          "section": "comparison"
+        },
+        {
+          "data": [
+            {
+              "ref": "31091259250001",
+              "ordinal": 1250,
+              "source_tax": 2.9,
+              "current_tax": 1.45,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 32,
+              "current_amount": 16.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "f96065a8-1e1f-49fb-870e-08260c5be6ec"
+            },
+            {
+              "ref": "31092032880003",
+              "ordinal": 1266,
+              "source_tax": 2.54,
+              "current_tax": 1.27,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 28,
+              "current_amount": 14.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "25dbadd8-b88a-45bd-9ad0-7707e24217c3"
+            },
+            {
+              "ref": "31092032880001",
+              "ordinal": 1353,
+              "source_tax": 2.9,
+              "current_tax": 1.45,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 32,
+              "current_amount": 16.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "02440c06-a1dc-44f8-9a92-01a310152d1c"
+            },
+            {
+              "ref": "31092032880002",
+              "ordinal": 1494,
+              "source_tax": 2.72,
+              "current_tax": 1.36,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 30,
+              "current_amount": 15.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "578d817a-d08a-447b-85b3-361e521d9db4"
+            },
+            {
+              "ref": "31091259250002",
+              "ordinal": 1511,
+              "source_tax": 2.54,
+              "current_tax": 1.27,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 28,
+              "current_amount": 14.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "d069d970-93f7-4e7a-a159-211b0bfd80dd"
+            },
+            {
+              "ref": "31092032880004",
+              "ordinal": 1527,
+              "source_tax": 2.9,
+              "current_tax": 1.45,
+              "source_date": "2026-10-27",
+              "current_date": "2026-10-27",
+              "source_amount": 32,
+              "current_amount": 16.0,
+              "current_raw_id": "6e811251-d933-481c-8dfc-ada23083f7d2",
+              "source_quantity": 2,
+              "current_quantity": 1.0,
+              "current_version_id": "88317dba-f0a5-472c-adbf-7fb089a8d410"
+            }
+          ],
+          "section": "differences"
+        }
+      ]
+    },
+    {
+      "raw_id": "6f1724d7-d58e-40be-83e7-4c13d18c2dc0",
+      "sha256": "c4804e549376c28abedb28dc6c3cd4df05210f955a034209fccd96ba09c1e57e",
+      "shortened_headers": true,
+      "evidence": [
+        {
+          "data": [
+            {
+              "read_only": "on",
+              "captured_at": "2026-12-09T13:45:14.153727+11:00",
+              "default_read_only": "on"
+            }
+          ],
+          "section": "snapshot"
+        },
+        {
+          "data": [
+            {
+              "last_date": "2026-10-28",
+              "first_date": "2026-10-28",
+              "identities": 1042,
+              "occurrences": 1042,
+              "occurrences_without_current": 0,
+              "occurrences_without_history": 0,
+              "occurrences_with_duplicate_current": 0,
+              "occurrences_matching_current_fields": 1042,
+              "occurrences_differing_current_fields": 0,
+              "occurrences_matching_historical_fields": 1042
+            }
+          ],
+          "section": "comparison"
+        },
+        {
+          "data": [],
+          "section": "differences"
+        }
+      ]
+    },
+    {
+      "raw_id": "7da8ca80-428e-4dd0-ba52-04dc6172b7e7",
+      "sha256": "1fba768f536c2d503a89de2cf0a238df04911edb841c683434666bc2b7754687",
+      "shortened_headers": false,
+      "evidence": [
+        {
+          "data": [
+            {
+              "read_only": "on",
+              "captured_at": "2026-12-09T13:45:15.558133+11:00",
+              "default_read_only": "on"
+            }
+          ],
+          "section": "snapshot"
+        },
+        {
+          "data": [
+            {
+              "last_date": "2026-10-31",
+              "first_date": "2026-10-29",
+              "identities": 3316,
+              "occurrences": 3318,
+              "occurrences_without_current": 0,
+              "occurrences_without_history": 0,
+              "occurrences_with_duplicate_current": 0,
+              "occurrences_matching_current_fields": 3301,
+              "occurrences_differing_current_fields": 17,
+              "occurrences_matching_historical_fields": 3301
+            }
+          ],
+          "section": "comparison"
+        },
+        {
+          "data": [
+            {
+              "ref": "31108805700015",
+              "ordinal": 2415,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "406d0566-819e-4284-b0c4-caa3b9ab533b"
+            },
+            {
+              "ref": "31108805700014",
+              "ordinal": 2417,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "56a459f0-de63-49b2-a67a-f8120d895ab1"
+            },
+            {
+              "ref": "31108805700003",
+              "ordinal": 2567,
+              "source_tax": 6.8,
+              "current_tax": 1.36,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 75,
+              "current_amount": 15.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "4b66302b-49ff-448d-8aef-4317a097e682"
+            },
+            {
+              "ref": "31108805700008",
+              "ordinal": 2572,
+              "source_tax": 14.55,
+              "current_tax": 2.91,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 160,
+              "current_amount": 32.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 10,
+              "current_quantity": 2.0,
+              "current_version_id": "08ebfc58-be62-47d8-8271-f702b556eec5"
+            },
+            {
+              "ref": "31108805700006",
+              "ordinal": 2574,
+              "source_tax": 6.35,
+              "current_tax": 1.27,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 70,
+              "current_amount": 14.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "c992c19a-add8-4bab-9501-2bc6efe8d243"
+            },
+            {
+              "ref": "31108805700001",
+              "ordinal": 2734,
+              "source_tax": 7.2,
+              "current_tax": 1.44,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "73ec472d-f460-4a16-b220-8fb0c12b6ad6"
+            },
+            {
+              "ref": "31108805700012",
+              "ordinal": 2736,
+              "source_tax": 34.1,
+              "current_tax": 6.82,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 375,
+              "current_amount": 75.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "3aebbbdb-3ef9-4714-8e7c-3765bb9db812"
+            },
+            {
+              "ref": "31108805700002",
+              "ordinal": 2738,
+              "source_tax": 6.35,
+              "current_tax": 1.27,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 70,
+              "current_amount": 14.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "b14cbd22-c07a-481b-b328-5b0409c78b2a"
+            },
+            {
+              "ref": "31108805700010",
+              "ordinal": 2833,
+              "source_tax": 13.65,
+              "current_tax": 2.73,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 150,
+              "current_amount": 30.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "32932142-5077-4347-ae7a-3f774ff94713"
+            },
+            {
+              "ref": "31108805700011",
+              "ordinal": 2886,
+              "source_tax": 13.2,
+              "current_tax": 2.64,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 145,
+              "current_amount": 29.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "a1823301-ee0a-4334-a103-86e795a55ad0"
+            },
+            {
+              "ref": "31108805700009",
+              "ordinal": 3033,
+              "source_tax": 40.9,
+              "current_tax": 8.18,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 450,
+              "current_amount": 90.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 15,
+              "current_quantity": 3.0,
+              "current_version_id": "cca215d2-51e1-430c-a902-3b9c5503a9df"
+            },
+            {
+              "ref": "31108805700013",
+              "ordinal": 3035,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "4c272152-3f20-452f-a0b8-1abc858d1cdb"
+            },
+            {
+              "ref": "31108805700005",
+              "ordinal": 3048,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "3f7963df-5d74-4602-a9d5-0c7db0319402"
+            },
+            {
+              "ref": "31108805700017",
+              "ordinal": 3167,
+              "source_tax": 6.35,
+              "current_tax": 1.27,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 70,
+              "current_amount": 14.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "65a2c2a5-56f9-4106-a5b1-1461c4aab895"
+            },
+            {
+              "ref": "31108805700016",
+              "ordinal": 3174,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "f802f4c2-9947-4b5b-9a80-ee52ceb16198"
+            },
+            {
+              "ref": "31108805700007",
+              "ordinal": 3176,
+              "source_tax": 14.55,
+              "current_tax": 2.91,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 160,
+              "current_amount": 32.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 10,
+              "current_quantity": 2.0,
+              "current_version_id": "ee943a51-d1ab-4b5e-8145-373e3a2ec0d5"
+            },
+            {
+              "ref": "31108805700004",
+              "ordinal": 3178,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "1ca75880-13ea-484a-b991-5bafa77a8a4d"
+            }
+          ],
+          "section": "differences"
+        }
+      ]
+    },
+    {
+      "raw_id": "8cf65ff6-cc01-4d48-8200-5c3e18730751",
+      "sha256": "7c963f264473a38eb6e0bf82b1a96b11e6c4d7b41046b82ad7b1b694dbe96ed9",
+      "shortened_headers": false,
+      "evidence": [
+        {
+          "data": [
+            {
+              "read_only": "on",
+              "captured_at": "2026-12-09T13:45:17.206082+11:00",
+              "default_read_only": "on"
+            }
+          ],
+          "section": "snapshot"
+        },
+        {
+          "data": [
+            {
+              "last_date": "2026-11-01",
+              "first_date": "2026-10-30",
+              "identities": 4845,
+              "occurrences": 4847,
+              "occurrences_without_current": 0,
+              "occurrences_without_history": 0,
+              "occurrences_with_duplicate_current": 0,
+              "occurrences_matching_current_fields": 4847,
+              "occurrences_differing_current_fields": 0,
+              "occurrences_matching_historical_fields": 4847
+            }
+          ],
+          "section": "comparison"
+        },
+        {
+          "data": [],
+          "section": "differences"
+        }
+      ]
+    },
+    {
+      "raw_id": "9f07d341-9eb4-484a-82fc-ca87a63624c8",
+      "sha256": "780810ba1b8ac899c8457843c9a00964470ce5c5a8653cd265b3c894e50efa31",
+      "shortened_headers": false,
+      "evidence": [
+        {
+          "data": [
+            {
+              "read_only": "on",
+              "captured_at": "2026-12-09T13:45:18.843925+11:00",
+              "default_read_only": "on"
+            }
+          ],
+          "section": "snapshot"
+        },
+        {
+          "data": [
+            {
+              "last_date": "2026-11-01",
+              "first_date": "2026-10-31",
+              "identities": 3823,
+              "occurrences": 3824,
+              "occurrences_without_current": 0,
+              "occurrences_without_history": 0,
+              "occurrences_with_duplicate_current": 0,
+              "occurrences_matching_current_fields": 3824,
+              "occurrences_differing_current_fields": 0,
+              "occurrences_matching_historical_fields": 3824
+            }
+          ],
+          "section": "comparison"
+        },
+        {
+          "data": [],
+          "section": "differences"
+        }
+      ]
+    },
+    {
+      "raw_id": "f6683207-59c6-4ad1-867a-f8be0af96564",
+      "sha256": "b5206f624895604e71b57956d3b56f5e0c4663ebee9fcc05eb6c4c66aeb63636",
+      "shortened_headers": false,
+      "evidence": [
+        {
+          "data": [
+            {
+              "read_only": "on",
+              "captured_at": "2026-12-09T13:45:20.321539+11:00",
+              "default_read_only": "on"
+            }
+          ],
+          "section": "snapshot"
+        },
+        {
+          "data": [
+            {
+              "last_date": "2026-10-29",
+              "first_date": "2026-10-28",
+              "identities": 1960,
+              "occurrences": 1961,
+              "occurrences_without_current": 0,
+              "occurrences_without_history": 0,
+              "occurrences_with_duplicate_current": 0,
+              "occurrences_matching_current_fields": 1944,
+              "occurrences_differing_current_fields": 17,
+              "occurrences_matching_historical_fields": 1944
+            }
+          ],
+          "section": "comparison"
+        },
+        {
+          "data": [
+            {
+              "ref": "31108805700008",
+              "ordinal": 22,
+              "source_tax": 14.55,
+              "current_tax": 2.91,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 160,
+              "current_amount": 32.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 10,
+              "current_quantity": 2.0,
+              "current_version_id": "08ebfc58-be62-47d8-8271-f702b556eec5"
+            },
+            {
+              "ref": "31108805700006",
+              "ordinal": 24,
+              "source_tax": 6.35,
+              "current_tax": 1.27,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 70,
+              "current_amount": 14.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "c992c19a-add8-4bab-9501-2bc6efe8d243"
+            },
+            {
+              "ref": "31108805700009",
+              "ordinal": 39,
+              "source_tax": 40.9,
+              "current_tax": 8.18,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 450,
+              "current_amount": 90.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 15,
+              "current_quantity": 3.0,
+              "current_version_id": "cca215d2-51e1-430c-a902-3b9c5503a9df"
+            },
+            {
+              "ref": "31108805700013",
+              "ordinal": 41,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "4c272152-3f20-452f-a0b8-1abc858d1cdb"
+            },
+            {
+              "ref": "31108805700003",
+              "ordinal": 167,
+              "source_tax": 6.8,
+              "current_tax": 1.36,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 75,
+              "current_amount": 15.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "4b66302b-49ff-448d-8aef-4317a097e682"
+            },
+            {
+              "ref": "31108805700010",
+              "ordinal": 323,
+              "source_tax": 13.65,
+              "current_tax": 2.73,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 150,
+              "current_amount": 30.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "32932142-5077-4347-ae7a-3f774ff94713"
+            },
+            {
+              "ref": "31108805700016",
+              "ordinal": 352,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "f802f4c2-9947-4b5b-9a80-ee52ceb16198"
+            },
+            {
+              "ref": "31108805700007",
+              "ordinal": 354,
+              "source_tax": 14.55,
+              "current_tax": 2.91,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 160,
+              "current_amount": 32.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 10,
+              "current_quantity": 2.0,
+              "current_version_id": "ee943a51-d1ab-4b5e-8145-373e3a2ec0d5"
+            },
+            {
+              "ref": "31108805700004",
+              "ordinal": 356,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "1ca75880-13ea-484a-b991-5bafa77a8a4d"
+            },
+            {
+              "ref": "31108805700005",
+              "ordinal": 495,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "3f7963df-5d74-4602-a9d5-0c7db0319402"
+            },
+            {
+              "ref": "31108805700011",
+              "ordinal": 620,
+              "source_tax": 13.2,
+              "current_tax": 2.64,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 145,
+              "current_amount": 29.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "a1823301-ee0a-4334-a103-86e795a55ad0"
+            },
+            {
+              "ref": "31108805700015",
+              "ordinal": 658,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "406d0566-819e-4284-b0c4-caa3b9ab533b"
+            },
+            {
+              "ref": "31108805700017",
+              "ordinal": 660,
+              "source_tax": 6.35,
+              "current_tax": 1.27,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 70,
+              "current_amount": 14.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "65a2c2a5-56f9-4106-a5b1-1461c4aab895"
+            },
+            {
+              "ref": "31108805700014",
+              "ordinal": 661,
+              "source_tax": 7.25,
+              "current_tax": 1.45,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "56a459f0-de63-49b2-a67a-f8120d895ab1"
+            },
+            {
+              "ref": "31108805700001",
+              "ordinal": 858,
+              "source_tax": 7.2,
+              "current_tax": 1.44,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 80,
+              "current_amount": 16.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "73ec472d-f460-4a16-b220-8fb0c12b6ad6"
+            },
+            {
+              "ref": "31108805700012",
+              "ordinal": 859,
+              "source_tax": 34.1,
+              "current_tax": 6.82,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 375,
+              "current_amount": 75.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "3aebbbdb-3ef9-4714-8e7c-3765bb9db812"
+            },
+            {
+              "ref": "31108805700002",
+              "ordinal": 860,
+              "source_tax": 6.35,
+              "current_tax": 1.27,
+              "source_date": "2026-10-29",
+              "current_date": "2026-10-29",
+              "source_amount": 70,
+              "current_amount": 14.0,
+              "current_raw_id": "92a4fffe-9dc5-4290-a4b2-1242affab62d",
+              "source_quantity": 5,
+              "current_quantity": 1.0,
+              "current_version_id": "b14cbd22-c07a-481b-b328-5b0409c78b2a"
+            }
+          ],
+          "section": "differences"
+        }
+      ]
+    }
+  ]
+}

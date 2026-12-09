@@ -1,0 +1,86 @@
+[
+  {
+    "raw_id": "007f48a6-7b3a-474b-bcc2-67393fe069dd",
+    "sha256": "8a7c56bf911c020ee7989a51d7f8f4c534b81bf4a423a05f5607d39eca07650b",
+    "evidence": [
+      {
+        "data": [
+          {
+            "read_only": "on",
+            "captured_at": "2026-12-09T13:37:20.701585+11:00",
+            "default_read_only": "on"
+          }
+        ],
+        "section": "snapshot"
+      },
+      {
+        "data": [
+          {
+            "missing": 0,
+            "current_headers": 40,
+            "current_inc_tax": 27415.02,
+            "expected_inc_tax": 27415.02,
+            "differing_headers": 0,
+            "expected_join_rows": 40
+          }
+        ],
+        "section": "headers"
+      },
+      {
+        "data": [
+          {
+            "current_lines": 175,
+            "current_ex_tax": 26958.49,
+            "expected_lines": 175,
+            "expected_ex_tax": 26958.49,
+            "missing_or_different": 0,
+            "additional_or_different": 0
+          }
+        ],
+        "section": "lines"
+      }
+    ]
+  },
+  {
+    "raw_id": "02fe1b59-8478-41aa-92d0-696bfc7ec435",
+    "sha256": "2a6e7cbdec051401ce97b5e087374c4b1198f877a962ae0ed5b61c7f9fb94194",
+    "evidence": [
+      {
+        "data": [
+          {
+            "read_only": "on",
+            "captured_at": "2026-12-09T13:37:20.884027+11:00",
+            "default_read_only": "on"
+          }
+        ],
+        "section": "snapshot"
+      },
+      {
+        "data": [
+          {
+            "missing": 0,
+            "current_headers": 1,
+            "current_inc_tax": 646.78,
+            "expected_inc_tax": 646.78,
+            "differing_headers": 0,
+            "expected_join_rows": 1
+          }
+        ],
+        "section": "headers"
+      },
+      {
+        "data": [
+          {
+            "current_lines": 3,
+            "current_ex_tax": 587.99,
+            "expected_lines": 3,
+            "expected_ex_tax": 587.99,
+            "missing_or_different": 0,
+            "additional_or_different": 0
+          }
+        ],
+        "section": "lines"
+      }
+    ]
+  }
+]

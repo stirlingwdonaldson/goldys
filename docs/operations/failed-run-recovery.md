@@ -4,6 +4,13 @@ Recovery uses the existing incident-resolution and source-specific recovery serv
 Historical FAILED/PARTIAL statuses remain immutable evidence; successful processing,
 canonical/resolved parity and source completeness are separate checks.
 
+## Evidence follow-up, 9 December 2026
+
+The [later evidence packet](../audits/failed-run-recovery-followup-2026-12-09/README.md)
+adds all-29 stocktake field/member comparisons, seven Lightspeed occurrence comparisons,
+exact source requests and the owner-requested faulty-record review UI proposal.
+No recovery was applied; earlier evidence remains separate.
+
 ## Continuation, 9 December 2026
 
 The [current accounting](../audits/failed-run-recovery-2026-12-09/README.md) covers
