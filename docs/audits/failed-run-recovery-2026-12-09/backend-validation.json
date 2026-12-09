@@ -1,0 +1,14 @@
+{
+  "command": "./gradlew test spotlessCheck --max-workers=1",
+  "result": "BUILD SUCCESSFUL",
+  "duration": "13m 35s",
+  "suites": 507,
+  "tests": 2740,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 9,
+  "passed": 2731,
+  "real_payload_rehearsal": "Separate successful opt-in run; see rehearsal-results.json",
+  "concurrent_gradle_tests": false,
+  "test_source_sha256": "9be69d85b50c2cee85d5560964f8da4254355e47bd3aed27f8e6bc8ecaca29df"
+}

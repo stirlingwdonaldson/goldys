@@ -1,0 +1,20 @@
+{
+  "evidence_source": "User-reported browser console output in this chat; not independently executed by agent",
+  "read_only_previews": [
+    {
+      "captureId": "b22eb801-deb5-4d48-88c4-7241f4c046c8",
+      "kind": "revenue",
+      "http": 200,
+      "status": "PUBLISHED",
+      "retryable": false
+    },
+    {
+      "captureId": "17818371-8b4e-44de-84b9-3f07d238e3ff",
+      "kind": "inventory",
+      "http": 200,
+      "status": "HELD",
+      "retryable": false,
+      "members": 457
+    }
+  ]
+}

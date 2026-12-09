@@ -1,0 +1,2113 @@
+[
+  {
+    "data": [
+      {
+        "read_only": "on",
+        "captured_at": "2026-12-09T13:16:33.894918+11:00",
+        "default_read_only": "on"
+      }
+    ],
+    "section": "snapshot"
+  },
+  {
+    "data": [
+      {
+        "dataset": "canonical_supplier",
+        "versions": 2,
+        "current_rows": 2,
+        "ingestion_run_id": "34957908-cc62-4f17-b5ea-89c4f1ea9ea7"
+      },
+      {
+        "dataset": "canonical_supplier",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "c2076e25-01d0-42b3-84ba-351aa6459c30"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "09624e83-59e3-4202-a5a1-ea1b98a05f9d"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "146b4f3f-c373-445f-8586-7d3157b88898"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "163098c3-e24f-40a0-9a96-33c29a0334f0"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "176957d7-d04e-40e6-8e6f-7bba7b7cf220"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "17d6a354-dd9e-4abc-9241-213b59919aaa"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "183624e6-526f-4c0d-8dbe-351bcea79903"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "214eaccb-c88a-46da-a58e-68cc2856289c"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "26598ec0-2967-4f97-ad92-c61696e0e2ff"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "2c53e8ba-c611-4665-9c6e-d814eb58c46b"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "3609ef65-3130-4621-bf98-796e91edd20f"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "3e0abe3c-c515-4fed-99d6-ee5ae5a5e3eb"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "4388a220-f6eb-4400-9661-db69740a92c2"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "459496f7-536b-42a2-9050-9387c975de82"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "500594a8-7cfa-488b-abd6-4c243eda62bb"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "525b5184-d906-4457-9cb3-7a2209a59e93"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "59b7697c-5e17-4cfc-b368-2c1cffcc224f"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "61a014b4-c84a-430b-8a15-12db755f83c5"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "6f9bc2d0-a3eb-425b-851a-a14dfe7089b3"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "73cf1e07-37e7-4628-b72b-325592a66e6a"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "76ab88fa-df1e-4d88-88ad-51250dce260c"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "881c7667-c121-4c12-9fd6-f76f752b83d4"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "89d4eb26-64a6-483f-8a87-30ba8846618f"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "8ac162c5-612e-420d-9416-155545c5a028"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "8bd4c571-a5cd-4432-a138-c615f2cac141"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "8f87822c-f35f-443a-9031-1bab20ca9029"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "9257ac6f-7215-48fa-8880-2edf5f2a0619"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "945dc136-d351-4a75-ba87-b4973907aa75"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "966261f9-46de-4316-af20-0fe672a53858"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "96eb9c64-e969-497e-a877-0afdb895c04c"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "a11493af-bb4c-4ebd-9155-2d5133de458e"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "a445a3c9-96ce-469e-b09b-2ecbe3f4e1f3"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "a777953f-a773-4491-a428-552d1a3541da"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "add8fb35-c353-4070-be10-3f43554d2855"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "ba968d2e-dd2a-4728-9814-014678047f58"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "c3411300-3e06-43a8-bec5-6cb1aeb0dfdc"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "cfe964a2-2888-4b7c-b403-258a295b50d4"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "d52f1250-93e4-41ca-bd40-b9dd880dd255"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "d56743a1-e763-43b7-a079-7df3561cd6fd"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "dd343598-f798-4572-91a5-510f8964d1fa"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "ddfa34d7-9d27-41fc-b143-e746452aa5f1"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "e0122bd3-8543-4cc2-883f-fbc4be3a2ab0"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "ef4490c0-0f94-43fc-a263-aebe5eae0d1a"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "f17cee7d-b188-42fc-be8a-32362e80b5b3"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "f2af89d1-799a-45b1-8970-9a7cd11ecd6c"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "f2b21041-ea80-4b1e-ab17-c9f4440ac5dc"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "f31f4226-a058-4ccf-96f6-86a2bcdd9e71"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "fc1573f6-3359-41d0-8b7b-331d1b1e689c"
+      },
+      {
+        "dataset": "canonical_receipt_evidence_batch",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "fff2660a-ea96-4555-a86d-88800d957b27"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 25,
+        "current_rows": 0,
+        "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 25,
+        "current_rows": 0,
+        "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 26,
+        "current_rows": 0,
+        "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 25,
+        "current_rows": 0,
+        "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 25,
+        "current_rows": 0,
+        "ingestion_run_id": "f51ff7cb-6eb8-4c17-97ea-013f00210286"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 30,
+        "current_rows": 5,
+        "ingestion_run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 26,
+        "current_rows": 0,
+        "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 27,
+        "current_rows": 0,
+        "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 26,
+        "current_rows": 0,
+        "ingestion_run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 26,
+        "current_rows": 0,
+        "ingestion_run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "9d8dcdfa-71b9-4f53-a1a4-2dcf442b06fc"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 26,
+        "current_rows": 0,
+        "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 27,
+        "current_rows": 1,
+        "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+      },
+      {
+        "dataset": "canonical_stocktake",
+        "versions": 26,
+        "current_rows": 0,
+        "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "e6219b72-819a-46dd-bd4a-b54ed580649a"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "2f8af6ee-a2b8-4fe3-a551-2aeca11f4ec8"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "ff46b157-78a8-472c-9c83-c6783ef95546"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "c9530244-3ed0-44bf-8f39-ff4904b1a0a0"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "53169c24-4af1-4390-a3ad-63c0a48c78e0"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "b109d53f-a2e2-47fb-a88e-eab2c02ab5e2"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "9d8dcdfa-71b9-4f53-a1a4-2dcf442b06fc"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "90435676-8821-41e6-9263-0572b8a31722"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "5929ef92-bbb2-4d34-8f57-dde0beb24041"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "20a2af8e-cf78-463a-b8eb-d9dad32d5bcd"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "188a8c6d-f8c8-48b0-af8c-ab0e0a9a743f"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "b1c97bc9-fc41-4b5e-9278-e9c2dac02f54"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "2f11aeea-e662-480f-b609-6d13c2a0941e"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "567573a9-5b69-482b-8a5c-94ed3a7275c1"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 2,
+        "current_rows": 2,
+        "ingestion_run_id": "ef6fd72a-ba8e-4545-bc81-481fa9d1ce70"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "1907afdf-9bf0-4a07-bd05-c6f549f433da"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "e9b1ffa4-7a36-49c2-9819-ccca558ba002"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 3,
+        "current_rows": 2,
+        "ingestion_run_id": "6bb17e4f-aac6-4345-9eea-f9410963c09e"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "1bfab3fb-125c-4d9d-85d1-ff05467b4854"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "a80834a2-b477-44bf-afcf-ea90ddb39bb9"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "bf8647b9-ec58-4973-8379-8d548149cce0"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "5dcf83bd-3a99-439d-9d7d-89392860df4d"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "6682b688-5294-403c-972c-490bf0cd4f36"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "682faa54-6eb5-4ffd-adf3-f1ce4c852d4f"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 2,
+        "current_rows": 1,
+        "ingestion_run_id": "e7fffc96-1486-4cc7-8b76-146bc98c0ff3"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 2,
+        "current_rows": 2,
+        "ingestion_run_id": "60b06bcb-a26a-4d3d-9460-6e6f6c329395"
+      },
+      {
+        "dataset": "canonical_daily_sales",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "ce190dc9-4b39-403e-ac63-8151f267dbcd"
+      },
+      {
+        "dataset": "canonical_invoice",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "ea3366d5-3591-4009-98fc-083c27c1a05a"
+      },
+      {
+        "dataset": "canonical_invoice",
+        "versions": 15,
+        "current_rows": 15,
+        "ingestion_run_id": "34957908-cc62-4f17-b5ea-89c4f1ea9ea7"
+      },
+      {
+        "dataset": "canonical_invoice",
+        "versions": 23,
+        "current_rows": 23,
+        "ingestion_run_id": "c2076e25-01d0-42b3-84ba-351aa6459c30"
+      },
+      {
+        "dataset": "canonical_recipe_catalog",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+      },
+      {
+        "dataset": "canonical_recipe_catalog",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+      },
+      {
+        "dataset": "canonical_recipe_catalog",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+      },
+      {
+        "dataset": "canonical_recipe_catalog",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+      },
+      {
+        "dataset": "canonical_recipe_catalog",
+        "versions": 1,
+        "current_rows": 0,
+        "ingestion_run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 108,
+        "current_rows": 2,
+        "ingestion_run_id": "e6219b72-819a-46dd-bd4a-b54ed580649a"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 1,
+        "current_rows": 1,
+        "ingestion_run_id": "b109d53f-a2e2-47fb-a88e-eab2c02ab5e2"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 4,
+        "current_rows": 4,
+        "ingestion_run_id": "9d8dcdfa-71b9-4f53-a1a4-2dcf442b06fc"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 144,
+        "current_rows": 4,
+        "ingestion_run_id": "90435676-8821-41e6-9263-0572b8a31722"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 3,
+        "current_rows": 3,
+        "ingestion_run_id": "b86b241b-8cca-4628-8c0f-c295baf72ba7"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 96,
+        "current_rows": 3,
+        "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 126,
+        "current_rows": 64,
+        "ingestion_run_id": "1907afdf-9bf0-4a07-bd05-c6f549f433da"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 131,
+        "current_rows": 5,
+        "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 139,
+        "current_rows": 7,
+        "ingestion_run_id": "e9b1ffa4-7a36-49c2-9819-ccca558ba002"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 109,
+        "current_rows": 11,
+        "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 122,
+        "current_rows": 2,
+        "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 124,
+        "current_rows": 1,
+        "ingestion_run_id": "5dcf83bd-3a99-439d-9d7d-89392860df4d"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 134,
+        "current_rows": 6,
+        "ingestion_run_id": "6682b688-5294-403c-972c-490bf0cd4f36"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 38,
+        "current_rows": 1,
+        "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 35,
+        "current_rows": 0,
+        "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 143,
+        "current_rows": 13,
+        "ingestion_run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 33,
+        "current_rows": 0,
+        "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 128,
+        "current_rows": 128,
+        "ingestion_run_id": "20a2af8e-cf78-463a-b8eb-d9dad32d5bcd"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 122,
+        "current_rows": 2,
+        "ingestion_run_id": "b1c97bc9-fc41-4b5e-9278-e9c2dac02f54"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 40,
+        "current_rows": 1,
+        "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 128,
+        "current_rows": 6,
+        "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 163,
+        "current_rows": 39,
+        "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 144,
+        "current_rows": 18,
+        "ingestion_run_id": "ef6fd72a-ba8e-4545-bc81-481fa9d1ce70"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 155,
+        "current_rows": 20,
+        "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 36,
+        "current_rows": 0,
+        "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 85,
+        "current_rows": 1,
+        "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+      },
+      {
+        "dataset": "canonical_sale_recipe_link",
+        "versions": 15,
+        "current_rows": 0,
+        "ingestion_run_id": "e7fffc96-1486-4cc7-8b76-146bc98c0ff3"
+      },
+      {
+        "dataset": "canonical_invoice_line",
+        "versions": 107,
+        "current_rows": 59,
+        "ingestion_run_id": "34957908-cc62-4f17-b5ea-89c4f1ea9ea7"
+      },
+      {
+        "dataset": "canonical_invoice_line",
+        "versions": 188,
+        "current_rows": 111,
+        "ingestion_run_id": "c2076e25-01d0-42b3-84ba-351aa6459c30"
+      },
+      {
+        "dataset": "canonical_invoice_line",
+        "versions": 5,
+        "current_rows": 3,
+        "ingestion_run_id": "ea3366d5-3591-4009-98fc-083c27c1a05a"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 120,
+        "current_rows": 120,
+        "ingestion_run_id": "9d8dcdfa-71b9-4f53-a1a4-2dcf442b06fc"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 111,
+        "current_rows": 111,
+        "ingestion_run_id": "b86b241b-8cca-4628-8c0f-c295baf72ba7"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 110,
+        "current_rows": 110,
+        "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 204,
+        "current_rows": 204,
+        "ingestion_run_id": "1907afdf-9bf0-4a07-bd05-c6f549f433da"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 205,
+        "current_rows": 205,
+        "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 185,
+        "current_rows": 185,
+        "ingestion_run_id": "1bfab3fb-125c-4d9d-85d1-ff05467b4854"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 168,
+        "current_rows": 168,
+        "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 65,
+        "current_rows": 65,
+        "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 111,
+        "current_rows": 111,
+        "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 145,
+        "current_rows": 145,
+        "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 168,
+        "current_rows": 168,
+        "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 303,
+        "current_rows": 303,
+        "ingestion_run_id": "ef6fd72a-ba8e-4545-bc81-481fa9d1ce70"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 121,
+        "current_rows": 121,
+        "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 176,
+        "current_rows": 158,
+        "ingestion_run_id": "6bb17e4f-aac6-4345-9eea-f9410963c09e"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 141,
+        "current_rows": 135,
+        "ingestion_run_id": "ff46b157-78a8-472c-9c83-c6783ef95546"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 1647,
+        "current_rows": 1647,
+        "ingestion_run_id": "c9530244-3ed0-44bf-8f39-ff4904b1a0a0"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 7,
+        "current_rows": 7,
+        "ingestion_run_id": "2f11aeea-e662-480f-b609-6d13c2a0941e"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 195,
+        "current_rows": 195,
+        "ingestion_run_id": "e9b1ffa4-7a36-49c2-9819-ccca558ba002"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 204,
+        "current_rows": 204,
+        "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 139,
+        "current_rows": 139,
+        "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 9,
+        "current_rows": 1,
+        "ingestion_run_id": "bf8647b9-ec58-4973-8379-8d548149cce0"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 119,
+        "current_rows": 119,
+        "ingestion_run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 111,
+        "current_rows": 111,
+        "ingestion_run_id": "ce190dc9-4b39-403e-ac63-8151f267dbcd"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 182,
+        "current_rows": 182,
+        "ingestion_run_id": "2f8af6ee-a2b8-4fe3-a551-2aeca11f4ec8"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 199,
+        "current_rows": 199,
+        "ingestion_run_id": "53169c24-4af1-4390-a3ad-63c0a48c78e0"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 183,
+        "current_rows": 183,
+        "ingestion_run_id": "5929ef92-bbb2-4d34-8f57-dde0beb24041"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 177,
+        "current_rows": 177,
+        "ingestion_run_id": "20a2af8e-cf78-463a-b8eb-d9dad32d5bcd"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 157,
+        "current_rows": 157,
+        "ingestion_run_id": "188a8c6d-f8c8-48b0-af8c-ab0e0a9a743f"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 133,
+        "current_rows": 133,
+        "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 165,
+        "current_rows": 165,
+        "ingestion_run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 27,
+        "current_rows": 2,
+        "ingestion_run_id": "567573a9-5b69-482b-8a5c-94ed3a7275c1"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 131,
+        "current_rows": 131,
+        "ingestion_run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 78,
+        "current_rows": 32,
+        "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 10538,
+        "current_rows": 10462,
+        "ingestion_run_id": "a80834a2-b477-44bf-afcf-ea90ddb39bb9"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 177,
+        "current_rows": 177,
+        "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+      },
+      {
+        "dataset": "canonical_product_sales",
+        "versions": 129,
+        "current_rows": 129,
+        "ingestion_run_id": "60b06bcb-a26a-4d3d-9460-6e6f6c329395"
+      },
+      {
+        "dataset": "canonical_reservation",
+        "versions": 12262,
+        "current_rows": 12262,
+        "ingestion_run_id": "6dc5313a-3119-4c24-adf6-37ee6b9aa187"
+      },
+      {
+        "dataset": "canonical_recipe_catalog_evidence",
+        "versions": 112,
+        "current_rows": 112,
+        "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+      },
+      {
+        "dataset": "canonical_recipe_catalog_evidence",
+        "versions": 112,
+        "current_rows": 112,
+        "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+      },
+      {
+        "dataset": "canonical_recipe_catalog_evidence",
+        "versions": 112,
+        "current_rows": 112,
+        "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+      },
+      {
+        "dataset": "canonical_recipe_catalog_evidence",
+        "versions": 112,
+        "current_rows": 112,
+        "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+      },
+      {
+        "dataset": "canonical_recipe_catalog_evidence",
+        "versions": 112,
+        "current_rows": 112,
+        "ingestion_run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 46,
+        "current_rows": 35,
+        "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 44,
+        "current_rows": 20,
+        "ingestion_run_id": "188a8c6d-f8c8-48b0-af8c-ab0e0a9a743f"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 27,
+        "current_rows": 27,
+        "ingestion_run_id": "1907afdf-9bf0-4a07-bd05-c6f549f433da"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 23,
+        "current_rows": 23,
+        "ingestion_run_id": "20a2af8e-cf78-463a-b8eb-d9dad32d5bcd"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 14,
+        "current_rows": 14,
+        "ingestion_run_id": "2f8af6ee-a2b8-4fe3-a551-2aeca11f4ec8"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 23,
+        "current_rows": 7,
+        "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 14,
+        "current_rows": 2,
+        "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 27,
+        "current_rows": 8,
+        "ingestion_run_id": "60b06bcb-a26a-4d3d-9460-6e6f6c329395"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 25,
+        "current_rows": 11,
+        "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 25,
+        "current_rows": 13,
+        "ingestion_run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 34,
+        "current_rows": 11,
+        "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 12,
+        "current_rows": 0,
+        "ingestion_run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 38,
+        "current_rows": 20,
+        "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 18,
+        "current_rows": 2,
+        "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 28,
+        "current_rows": 11,
+        "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 12,
+        "current_rows": 12,
+        "ingestion_run_id": "9d8dcdfa-71b9-4f53-a1a4-2dcf442b06fc"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 31,
+        "current_rows": 14,
+        "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 20,
+        "current_rows": 7,
+        "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 28,
+        "current_rows": 10,
+        "ingestion_run_id": "b86b241b-8cca-4628-8c0f-c295baf72ba7"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 398,
+        "current_rows": 334,
+        "ingestion_run_id": "c9530244-3ed0-44bf-8f39-ff4904b1a0a0"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 29,
+        "current_rows": 7,
+        "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 10,
+        "current_rows": 10,
+        "ingestion_run_id": "ce190dc9-4b39-403e-ac63-8151f267dbcd"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 24,
+        "current_rows": 8,
+        "ingestion_run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 31,
+        "current_rows": 13,
+        "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 36,
+        "current_rows": 19,
+        "ingestion_run_id": "e9b1ffa4-7a36-49c2-9819-ccca558ba002"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 34,
+        "current_rows": 16,
+        "ingestion_run_id": "ef6fd72a-ba8e-4545-bc81-481fa9d1ce70"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 12,
+        "current_rows": 1,
+        "ingestion_run_id": "f51ff7cb-6eb8-4c17-97ea-013f00210286"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 40,
+        "current_rows": 19,
+        "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+      },
+      {
+        "dataset": "canonical_wastage",
+        "versions": 45,
+        "current_rows": 23,
+        "ingestion_run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 435,
+        "current_rows": 435,
+        "ingestion_run_id": "9d8dcdfa-71b9-4f53-a1a4-2dcf442b06fc"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 1405,
+        "current_rows": 595,
+        "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 760,
+        "current_rows": 0,
+        "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 796,
+        "current_rows": 6,
+        "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 880,
+        "current_rows": 72,
+        "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 1647,
+        "current_rows": 217,
+        "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 879,
+        "current_rows": 52,
+        "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 747,
+        "current_rows": 0,
+        "ingestion_run_id": "f51ff7cb-6eb8-4c17-97ea-013f00210286"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 778,
+        "current_rows": 0,
+        "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 837,
+        "current_rows": 48,
+        "ingestion_run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 10,
+        "current_rows": 10,
+        "ingestion_run_id": "ce190dc9-4b39-403e-ac63-8151f267dbcd"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 804,
+        "current_rows": 26,
+        "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 8575,
+        "current_rows": 7013,
+        "ingestion_run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 1212,
+        "current_rows": 379,
+        "ingestion_run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706"
+      },
+      {
+        "dataset": "canonical_stock_count",
+        "versions": 760,
+        "current_rows": 0,
+        "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+      },
+      {
+        "dataset": "canonical_recipe_definition",
+        "versions": 670,
+        "current_rows": 0,
+        "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+      },
+      {
+        "dataset": "canonical_recipe_definition",
+        "versions": 674,
+        "current_rows": 674,
+        "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+      },
+      {
+        "dataset": "canonical_recipe_definition",
+        "versions": 670,
+        "current_rows": 0,
+        "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+      },
+      {
+        "dataset": "canonical_recipe_definition",
+        "versions": 670,
+        "current_rows": 0,
+        "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+      },
+      {
+        "dataset": "canonical_recipe_definition",
+        "versions": 670,
+        "current_rows": 0,
+        "ingestion_run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def"
+      },
+      {
+        "dataset": "canonical_recipe_section",
+        "versions": 9494,
+        "current_rows": 0,
+        "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+      },
+      {
+        "dataset": "canonical_recipe_section",
+        "versions": 9494,
+        "current_rows": 0,
+        "ingestion_run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def"
+      },
+      {
+        "dataset": "canonical_recipe_section",
+        "versions": 9494,
+        "current_rows": 0,
+        "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+      },
+      {
+        "dataset": "canonical_recipe_section",
+        "versions": 9550,
+        "current_rows": 9550,
+        "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+      },
+      {
+        "dataset": "canonical_recipe_section",
+        "versions": 9494,
+        "current_rows": 0,
+        "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3048,
+        "current_rows": 3048,
+        "ingestion_run_id": "9d8dcdfa-71b9-4f53-a1a4-2dcf442b06fc"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 2800,
+        "current_rows": 2797,
+        "ingestion_run_id": "b23caa91-eb1c-4ff2-a93b-dee5f7331209"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 696,
+        "current_rows": 696,
+        "ingestion_run_id": "4106fd9b-836e-4396-81aa-f6645dfbfaa1"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1153,
+        "current_rows": 1153,
+        "ingestion_run_id": "bf761e24-3341-481d-a400-3ad75dba85f2"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1923,
+        "current_rows": 1923,
+        "ingestion_run_id": "3b57580b-3bd6-458b-a880-f3807402bd38"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 4170,
+        "current_rows": 3803,
+        "ingestion_run_id": "ed034366-8940-48e5-b706-f055f246f380"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 796,
+        "current_rows": 796,
+        "ingestion_run_id": "32d28f6b-8a3b-4c13-9531-1d19b4d4b375"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1272,
+        "current_rows": 1272,
+        "ingestion_run_id": "da23256f-06e8-44a7-8bfb-3064be604031"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 918,
+        "current_rows": 918,
+        "ingestion_run_id": "1b5539d5-7ff1-4a1b-9ea2-2b3483590bd9"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 692,
+        "current_rows": 692,
+        "ingestion_run_id": "8e94ae94-be9b-4144-bbd5-9af00342270e"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1208,
+        "current_rows": 1208,
+        "ingestion_run_id": "b2882c49-be70-4976-8db1-e9a57bb77996"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 3389,
+        "current_rows": 3389,
+        "ingestion_run_id": "575a01b4-7301-440f-8be6-2e5524edb6a7"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 768,
+        "current_rows": 768,
+        "ingestion_run_id": "5c89467d-8dcf-476c-a1a0-28ddf4d9af5d"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 975,
+        "current_rows": 975,
+        "ingestion_run_id": "b1863cea-66c6-4a84-a429-fa11fb137495"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 730,
+        "current_rows": 730,
+        "ingestion_run_id": "66bab999-3bea-41d8-ad7a-6bb637548b5e"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1014,
+        "current_rows": 1012,
+        "ingestion_run_id": "5d32d5e1-7016-4c56-8d46-9daf7d25980a"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 3337,
+        "current_rows": 3337,
+        "ingestion_run_id": "4edd839d-88fe-49a1-aa20-f329a1cf8625"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 761,
+        "current_rows": 761,
+        "ingestion_run_id": "b5358443-58da-4ef0-abf9-4b728d1d0ddb"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 3522,
+        "current_rows": 3459,
+        "ingestion_run_id": "a46c2151-507e-4245-a9f0-e2e2657b663f"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1735,
+        "current_rows": 1734,
+        "ingestion_run_id": "62c19541-f832-4978-81cd-e8b98bc8c0e3"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1441,
+        "current_rows": 1441,
+        "ingestion_run_id": "b15aae25-87b7-4d2c-8b55-be2508da6d8c"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1396,
+        "current_rows": 1396,
+        "ingestion_run_id": "551aac0d-7d48-4dd8-ac6b-bd3de55436a3"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 2606,
+        "current_rows": 2606,
+        "ingestion_run_id": "2d6ed9fa-dcff-4200-99aa-c252c706acce"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1944,
+        "current_rows": 1944,
+        "ingestion_run_id": "4fb1ab4a-0289-45a7-b7ad-7906d6c1bad0"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 665,
+        "current_rows": 665,
+        "ingestion_run_id": "17c0a4be-05ff-43d2-ba44-f3a50b0ad32b"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 614,
+        "current_rows": 20,
+        "ingestion_run_id": "61391129-2173-45cd-8691-e2c2d8886187"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 2765,
+        "current_rows": 2765,
+        "ingestion_run_id": "5d012b56-cc1a-4a89-9da8-64e238dded78"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 981,
+        "current_rows": 978,
+        "ingestion_run_id": "ec77deb2-589f-4612-b77d-90dddefe2cda"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1009,
+        "current_rows": 1009,
+        "ingestion_run_id": "785f95fb-53c3-477c-9b6a-eccec0ae96f7"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 2344,
+        "current_rows": 2344,
+        "ingestion_run_id": "0407cde1-7ad2-4d68-b0cb-eda36f494b63"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 519,
+        "current_rows": 519,
+        "ingestion_run_id": "477cdc29-a5e0-4bc0-b1ad-ad8f4855c9dd"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 675,
+        "current_rows": 675,
+        "ingestion_run_id": "be2ef734-5719-41bc-a251-17095e063428"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 2014,
+        "current_rows": 2014,
+        "ingestion_run_id": "4e2eb9f1-4160-4119-a917-87dc157335d0"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 678,
+        "current_rows": 676,
+        "ingestion_run_id": "91cc1e19-00e5-4239-b6c6-b7553bb005ce"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 562,
+        "current_rows": 562,
+        "ingestion_run_id": "d126dc08-b551-4000-aa0e-4eadeebca040"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 770,
+        "current_rows": 770,
+        "ingestion_run_id": "96518624-b7b3-43ba-ae38-3fa5b18297ca"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 3405,
+        "current_rows": 3402,
+        "ingestion_run_id": "4eea1a7d-654c-48ed-a7e6-a65f27725a49"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1042,
+        "current_rows": 1042,
+        "ingestion_run_id": "b2e29dab-b7aa-4352-84ac-a307957fe47a"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1888,
+        "current_rows": 1888,
+        "ingestion_run_id": "000467a5-6e30-4be8-9305-8eb1e66dfed5"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 566,
+        "current_rows": 566,
+        "ingestion_run_id": "dfb1869d-a1dc-4ab8-b6d5-981bd65c6d41"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 1143,
+        "current_rows": 1143,
+        "ingestion_run_id": "01f7a63b-93af-4689-a7ff-4406b87bf281"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 647,
+        "current_rows": 647,
+        "ingestion_run_id": "fa3c82a6-ebb5-4544-a989-b4df8da5f8cf"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 206,
+        "current_rows": 0,
+        "ingestion_run_id": "a7aeb526-d47e-4f1e-8aee-df1a113e0213"
+      },
+      {
+        "dataset": "canonical_sale_item",
+        "versions": 466,
+        "current_rows": 463,
+        "ingestion_run_id": "3cf25dbb-a3a4-4d51-a636-6094977f3dd6"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3190,
+        "current_rows": 167,
+        "ingestion_run_id": "b86b241b-8cca-4628-8c0f-c295baf72ba7"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3046,
+        "current_rows": 95,
+        "ingestion_run_id": "ad2cfce1-e06b-40da-8d08-f9a1fee669a4"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3012,
+        "current_rows": 159,
+        "ingestion_run_id": "1907afdf-9bf0-4a07-bd05-c6f549f433da"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3105,
+        "current_rows": 151,
+        "ingestion_run_id": "8b4cfaf5-e69b-42c0-a45a-e17a0a3d9dad"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3150,
+        "current_rows": 161,
+        "ingestion_run_id": "436ab86b-f668-4e4c-b7e3-f4b64d7f9004"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2756,
+        "current_rows": 74,
+        "ingestion_run_id": "e0a30c6e-2875-4358-9db1-a7ae11e61d2b"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2638,
+        "current_rows": 11,
+        "ingestion_run_id": "fc11c9be-b3c8-4c5d-8244-807fc8e81def"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3220,
+        "current_rows": 224,
+        "ingestion_run_id": "9510b4ed-b367-4586-b361-dc6aee1abe08"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3031,
+        "current_rows": 226,
+        "ingestion_run_id": "f7b2e911-210d-4882-be76-49fcd5cf2a48"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3238,
+        "current_rows": 223,
+        "ingestion_run_id": "007119df-b9b2-410d-9e1e-984ad5b9e0dc"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2862,
+        "current_rows": 206,
+        "ingestion_run_id": "ef6fd72a-ba8e-4545-bc81-481fa9d1ce70"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3636,
+        "current_rows": 219,
+        "ingestion_run_id": "689d52e7-f926-4eb7-a40b-6ed06f6224b3"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2934,
+        "current_rows": 21,
+        "ingestion_run_id": "f51ff7cb-6eb8-4c17-97ea-013f00210286"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 1762,
+        "current_rows": 0,
+        "ingestion_run_id": "c9530244-3ed0-44bf-8f39-ff4904b1a0a0"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2774,
+        "current_rows": 123,
+        "ingestion_run_id": "e9b1ffa4-7a36-49c2-9819-ccca558ba002"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3047,
+        "current_rows": 128,
+        "ingestion_run_id": "8c9015ee-f157-4ba4-97bc-8200e0384d32"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2784,
+        "current_rows": 145,
+        "ingestion_run_id": "a6d80ac2-c9f1-4ca8-9b37-8e946011898b"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3153,
+        "current_rows": 226,
+        "ingestion_run_id": "d3b3cb29-47e3-46f7-8d38-48d541bee02f"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3032,
+        "current_rows": 154,
+        "ingestion_run_id": "ce190dc9-4b39-403e-ac63-8151f267dbcd"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2962,
+        "current_rows": 152,
+        "ingestion_run_id": "2f8af6ee-a2b8-4fe3-a551-2aeca11f4ec8"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3052,
+        "current_rows": 169,
+        "ingestion_run_id": "20a2af8e-cf78-463a-b8eb-d9dad32d5bcd"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2723,
+        "current_rows": 92,
+        "ingestion_run_id": "188a8c6d-f8c8-48b0-af8c-ab0e0a9a743f"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3245,
+        "current_rows": 285,
+        "ingestion_run_id": "cc8dd81a-22c4-4556-a40f-d0b3cae09540"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3079,
+        "current_rows": 118,
+        "ingestion_run_id": "8be83187-285f-43e4-bd2c-cc4d53b30dfe"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3161,
+        "current_rows": 202,
+        "ingestion_run_id": "74ce0158-36c2-4a9f-adf1-66051acc7706"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2753,
+        "current_rows": 23,
+        "ingestion_run_id": "94fb403d-155d-4d3b-8542-506413249ba5"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 12188,
+        "current_rows": 6993,
+        "ingestion_run_id": "a80834a2-b477-44bf-afcf-ea90ddb39bb9"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 3061,
+        "current_rows": 129,
+        "ingestion_run_id": "3eb979ed-afe8-472e-85d1-921e9f472989"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2484,
+        "current_rows": 18,
+        "ingestion_run_id": "682faa54-6eb5-4ffd-adf3-f1ce4c852d4f"
+      },
+      {
+        "dataset": "source_product_sale_fact",
+        "versions": 2857,
+        "current_rows": 209,
+        "ingestion_run_id": "60b06bcb-a26a-4d3d-9460-6e6f6c329395"
+      }
+    ],
+    "section": "lineage"
+  },
+  {
+    "data": [
+      {
+        "columns": [
+          "id",
+          "logical_entity_id",
+          "trading_date",
+          "source_system",
+          "source_record_ref",
+          "raw_record_id",
+          "total_sales",
+          "gst_total",
+          "net_total",
+          "valid_from",
+          "valid_to",
+          "recorded_at",
+          "superseded_at"
+        ],
+        "table_name": "canonical_daily_sales"
+      },
+      {
+        "columns": [
+          "id",
+          "logical_entity_id",
+          "source_system",
+          "source_record_ref",
+          "raw_record_id",
+          "reservation_at",
+          "party_size",
+          "status",
+          "table_name",
+          "source_channel",
+          "party_name",
+          "valid_from",
+          "valid_to",
+          "recorded_at",
+          "superseded_at",
+          "created_at",
+          "cancelled_at",
+          "no_show_at",
+          "seated_at",
+          "finished_at",
+          "last_updated_at",
+          "total_actual_duration_minutes",
+          "table_type",
+          "dining_area_assigned",
+          "dining_area_booked",
+          "dining_area_id_assigned",
+          "dining_area_id_booked",
+          "wait_staff",
+          "created_by",
+          "turn_time_setting",
+          "reservation_type",
+          "occasion",
+          "reservation_status",
+          "online_waitlist",
+          "is_flex_reso",
+          "quoted_wait_time",
+          "total_wait_time",
+          "online_channel",
+          "partner",
+          "campaign_type",
+          "campaign_details",
+          "referrer_name",
+          "referrer_business",
+          "restref_source",
+          "restref_campaign_name",
+          "restref_id",
+          "guest_first_name",
+          "guest_last_name",
+          "guest_nickname",
+          "guest_email",
+          "guest_phone",
+          "company",
+          "marketing_opt_in",
+          "birthday",
+          "anniversary",
+          "first_visit_date",
+          "recent_visit_date",
+          "upcoming_visits",
+          "completed_visits",
+          "cancelled_count",
+          "no_show_count",
+          "lifetime_spend",
+          "lifetime_per_cover_spend",
+          "guest_id",
+          "experience_title",
+          "experience_type",
+          "experience_type_enum",
+          "experience_price_type",
+          "prepayment_method",
+          "prepayment_status",
+          "vendor_payout_status",
+          "currency",
+          "experience_price",
+          "experience_subtotal",
+          "addons_subtotal",
+          "service_charges",
+          "prepaid_experience_tip",
+          "prepaid_experience_vat",
+          "prepaid_experience_total_paid",
+          "experience_total_sales",
+          "experience_total_sales_with_tip",
+          "prepayment_required_total",
+          "prepayment_paid_total",
+          "pos_check_ids",
+          "pos_subtotal",
+          "pos_tax",
+          "pos_service_charges",
+          "pos_tip",
+          "pos_paid",
+          "pos_due",
+          "total_tips",
+          "total_vat",
+          "total_income",
+          "total_income_with_tip",
+          "total_revenue",
+          "total_revenue_with_tip",
+          "total_revenue_without_tip",
+          "pos_spend",
+          "pos_refund",
+          "pos_revenue",
+          "refund_amount",
+          "vendor_payout_amount",
+          "guest_requests",
+          "visit_notes",
+          "reservation_tags",
+          "guest_tags"
+        ],
+        "table_name": "canonical_reservation"
+      },
+      {
+        "columns": [
+          "id",
+          "logical_entity_id",
+          "source_system",
+          "source_record_ref",
+          "raw_record_id",
+          "counted_date",
+          "product_name_key",
+          "quantity_on_hand",
+          "valid_from",
+          "valid_to",
+          "recorded_at",
+          "superseded_at",
+          "stocktake_id",
+          "line_id",
+          "stock_id",
+          "stock_code",
+          "unit_of_measurement_name",
+          "unit_cost",
+          "line_value",
+          "supplier_name",
+          "area_name",
+          "recipe_id",
+          "header_version_id"
+        ],
+        "table_name": "canonical_stock_count"
+      },
+      {
+        "columns": [
+          "id",
+          "logical_entity_id",
+          "source_system",
+          "source_record_ref",
+          "raw_record_id",
+          "wastage_date",
+          "product_name_key",
+          "quantity",
+          "reason",
+          "valid_from",
+          "valid_to",
+          "recorded_at",
+          "superseded_at",
+          "wastage_record_id",
+          "line_id",
+          "cost",
+          "supplier_name",
+          "unit_of_measurement_name",
+          "unit_size",
+          "recipe_id"
+        ],
+        "table_name": "canonical_wastage"
+      },
+      {
+        "columns": [
+          "trading_date",
+          "purchases",
+          "wastage",
+          "stock_on_hand",
+          "resolution_type",
+          "authoritative_source",
+          "has_conflict",
+          "resolved_at"
+        ],
+        "table_name": "resolved_inventory_day"
+      }
+    ],
+    "section": "schema"
+  }
+]

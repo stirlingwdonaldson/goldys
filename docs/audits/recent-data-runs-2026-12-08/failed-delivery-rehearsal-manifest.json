@@ -1,0 +1,65 @@
+[
+  {
+    "rawId": "007f48a6-7b3a-474b-bcc2-67393fe069dd",
+    "sha256": "8a7c56bf911c020ee7989a51d7f8f4c534b81bf4a423a05f5607d39eca07650b",
+    "source": "CTB_INVOICES",
+    "invoices": 40,
+    "lines": 175,
+    "accepted": 40,
+    "held": 0,
+    "acceptedLines": 175
+  },
+  {
+    "rawId": "02fe1b59-8478-41aa-92d0-696bfc7ec435",
+    "sha256": "2a6e7cbdec051401ce97b5e087374c4b1198f877a962ae0ed5b61c7f9fb94194",
+    "source": "CTB_INVOICES",
+    "invoices": 2,
+    "lines": 9,
+    "accepted": 1,
+    "held": 1,
+    "acceptedLines": 3,
+    "holdType": "INVOICE_IDENTITY_WITHHELD"
+  },
+  {
+    "rawId": "21eb1197-8cd8-4501-80ab-868f5ff12f92",
+    "sha256": "c305450c1974ef205b14ec24e186a34c8eb5e70d207c17c1c859d36bd3d2f132",
+    "source": "LIGHTSPEED_SALE_ITEMS",
+    "failureType": "UNSAFE_REPORT_GRAIN"
+  },
+  {
+    "rawId": "6da96df9-efa4-4dba-b9a3-95a3ebecfd63",
+    "sha256": "ee4ff3e55e5e4b9e8367f47a2ccbc7d362a837d2d6bd3e9d06be4bbf229f8ea1",
+    "source": "LIGHTSPEED_SALE_ITEMS",
+    "failureType": "UNSAFE_REPORT_GRAIN"
+  },
+  {
+    "rawId": "6f1724d7-d58e-40be-83e7-4c13d18c2dc0",
+    "sha256": "c4804e549376c28abedb28dc6c3cd4df05210f955a034209fccd96ba09c1e57e",
+    "source": "LIGHTSPEED_SALE_ITEMS",
+    "failureType": "CONNECTOR_SCHEMA_MISMATCH"
+  },
+  {
+    "rawId": "7da8ca80-428e-4dd0-ba52-04dc6172b7e7",
+    "sha256": "1fba768f536c2d503a89de2cf0a238df04911edb841c683434666bc2b7754687",
+    "source": "LIGHTSPEED_SALE_ITEMS",
+    "failureType": "UNSAFE_REPORT_GRAIN"
+  },
+  {
+    "rawId": "8cf65ff6-cc01-4d48-8200-5c3e18730751",
+    "sha256": "7c963f264473a38eb6e0bf82b1a96b11e6c4d7b41046b82ad7b1b694dbe96ed9",
+    "source": "LIGHTSPEED_SALE_ITEMS",
+    "failureType": "UNSAFE_REPORT_GRAIN"
+  },
+  {
+    "rawId": "9f07d341-9eb4-484a-82fc-ca87a63624c8",
+    "sha256": "780810ba1b8ac899c8457843c9a00964470ce5c5a8653cd265b3c894e50efa31",
+    "source": "LIGHTSPEED_SALE_ITEMS",
+    "failureType": "UNSAFE_REPORT_GRAIN"
+  },
+  {
+    "rawId": "f6683207-59c6-4ad1-867a-f8be0af96564",
+    "sha256": "b5206f624895604e71b57956d3b56f5e0c4663ebee9fcc05eb6c4c66aeb63636",
+    "source": "LIGHTSPEED_SALE_ITEMS",
+    "failureType": "UNSAFE_REPORT_GRAIN"
+  }
+]
