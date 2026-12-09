@@ -162,6 +162,7 @@ The composer uses one round send/stop control: empty while working shows Stop;
 typing a follow-up restores Send. Empty Enter never stops work. Waiting and running
 states use staggered dots with reduced-motion support. Recorded providers have local
 brand marks and model labels; unknown historical providers remain explicitly unknown.
+Attachments open from the composer’s plus control; disabled environments and first-question limits are explicit. Upload feedback survives closing and reopening the popover. Saved native Pi totals and estimated context usage appear below the composer; old or unknown accounting remains unavailable, including context usage after compaction until another response.
 Investigation history shows the saved question, date and state. Owner-authorised
 archive recovery is read-only and offers a new-chat action; files and model-context
 reuse keep their existing access checks.

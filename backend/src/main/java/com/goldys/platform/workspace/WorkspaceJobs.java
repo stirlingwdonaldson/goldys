@@ -23,7 +23,8 @@ public class WorkspaceJobs {
       String prompt,
       long revision,
       List<WorkspaceHistory.Message> messages,
-      boolean readOnly) {
+      boolean readOnly,
+      WorkspaceUsage usage) {
     public Job(
         UUID id,
         UUID threadId,
@@ -31,7 +32,7 @@ public class WorkspaceJobs {
         String prompt,
         long revision,
         List<WorkspaceHistory.Message> messages) {
-      this(id, threadId, state, prompt, revision, messages, false);
+      this(id, threadId, state, prompt, revision, messages, false, null);
     }
   }
 
@@ -157,6 +158,7 @@ public class WorkspaceJobs {
     UUID threadId = threadId(id);
     ThreadRow thread = thread(threadId);
     boolean historical = requireHistoryRead(owner, thread, allowRecovery);
+    JsonNode snapshot = parse(thread.snapshot());
     interruptExpired(threadId);
     String state =
         jdbc.queryForObject("select state from workspace_job where id=?", String.class, id);
@@ -166,8 +168,9 @@ public class WorkspaceJobs {
         state,
         jdbc.queryForObject("select prompt from workspace_job where id=?", String.class, id),
         thread.revision(),
-        WorkspaceHistory.project(parse(thread.snapshot()), json),
-        historical);
+        WorkspaceHistory.project(snapshot, json),
+        historical,
+        WorkspaceUsage.from(snapshot));
   }
 
   @Transactional

@@ -7,6 +7,7 @@ test("waiting feedback, provider identity and recovered archives remain accessib
   const job: WorkspaceJob = {
     id: "10000000-0000-4000-8000-000000000001", threadId: "20000000-0000-4000-8000-000000000001",
     prompt: "Compare weekly sales", state: "QUEUED", revision: 0, messages: [], readOnly: false,
+    usage: { sessionTokens: 12480, contextTokens: 12480, contextWindow: 1000000 },
   };
   await page.addInitScript(() => localStorage.setItem("goldys-demo-mode", "false"));
   await page.route("**/monitoring**", route => route.fulfill({ status: 204 }));
@@ -22,7 +23,22 @@ test("waiting feedback, provider identity and recovered archives remain accessib
   await expect(page.getByText(job.prompt, { exact: true })).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Stop investigation", exact: true })).toBeEnabled();
   await page.getByLabel("Queue a follow-up", { exact: true }).press("Enter");
-  await page.screenshot({ path: "/tmp/goldys-conversation-waiting.png" });
+  await expect(page.getByText("12,480", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add attachments" }).click();
+  if (process.env.NEXT_PUBLIC_WORKSPACE_FILES_ENABLED === "false") {
+    await expect(page.getByText("Attachments are unavailable in this environment.")).toBeVisible();
+    await expect(page.getByLabel("Upload a file")).toHaveCount(0);
+  } else {
+    await expect(page.getByLabel("Upload a file")).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Add attachments" })).toBeFocused();
+  await page.screenshot({ path: "/tmp/ask-composer-desktop.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("button", { name: "Add attachments" })).toBeInViewport();
+  await expect(page.getByText("12,480", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: "/tmp/ask-composer-mobile.png" });
   job.state = "COMPLETED";
   job.messages = [
     { id: "question", role: "user", text: job.prompt, reporting: null },

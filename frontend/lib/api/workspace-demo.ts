@@ -13,6 +13,7 @@ export function createWorkspaceDemo(): WorkspaceApi {
   const example: WorkspaceJob = {
     id: "10000000-0000-4000-8000-000000000001", threadId: "20000000-0000-4000-8000-000000000001",
     prompt: "Demo: compare weekly sales", state: "INTERRUPTED", revision: 1, readOnly: false,
+    usage: { sessionTokens: 12480, contextTokens: 12480, contextWindow: 1000000 },
     messages: [{ id: "demo-result", role: "tool", text: "", draft: {
       title: "Demo weekly sales", description: "A reusable sales query, not a saved result.", dashboardId: null,
       filters: { dateRange: null, comparison: null, dimensions: [] },

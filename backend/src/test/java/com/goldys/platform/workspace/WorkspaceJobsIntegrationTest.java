@@ -105,6 +105,21 @@ class WorkspaceJobsIntegrationTest {
   }
 
   @Test
+  void savedNativeUsageSurvivesPublicationAndKeepsOwnerAccess() {
+    var job = submit(UUID.randomUUID(), UUID.randomUUID());
+    var claim = jobs.claim();
+    var saved = (com.fasterxml.jackson.databind.node.ObjectNode) snapshot();
+    saved.put("sessionTokens", 1500);
+    saved.set(
+        "contextUsage", json.createObjectNode().putNull("tokens").put("contextWindow", 1000000));
+    jobs.publish(job.id(), claim.fence(), 0, saved, true);
+    assertThat(jobs.read(owner, job.id()).usage())
+        .isEqualTo(new WorkspaceUsage(1500L, null, 1000000L));
+    assertThatThrownBy(() -> jobs.read(account("OWNER"), job.id()))
+        .isInstanceOf(AccessDeniedException.class);
+  }
+
+  @Test
   void operationalHealthDetectsStallsWithoutChangingJobsOrExposingContent() {
     assertThat(jobs.health()).isEqualTo(new WorkspaceJobs.Health(true, false, false));
     var job = submit(UUID.randomUUID(), UUID.randomUUID());

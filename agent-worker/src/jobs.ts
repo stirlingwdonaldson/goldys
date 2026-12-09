@@ -49,7 +49,7 @@ export async function runClaim(claim: Claim, host: JobHost, session: AgentSessio
   };
 
   const persist = (completed: boolean) => {
-    const state = snapshot(session.sessionManager);
+    const state = snapshot(session.sessionManager, session.getContextUsage(), session.getSessionStats().tokens.total);
     publications = publications.then(async () => {
       if (stopped) return;
       await host.publish(claim, revision, state, completed);
@@ -84,9 +84,7 @@ export async function runClaim(claim: Claim, host: JobHost, session: AgentSessio
       clearInterval(timer);
       await heartbeatRequest;
       if (failure) throw failure;
-
-
-      const next = await host.settle(claim, revision, snapshot(session.sessionManager));
+      const next = await host.settle(claim, revision, snapshot(session.sessionManager, session.getContextUsage(), session.getSessionStats().tokens.total));
       revision++;
       if (failure) throw failure;
       prompt = next?.prompt ?? null;

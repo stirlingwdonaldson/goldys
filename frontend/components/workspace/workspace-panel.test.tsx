@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { WorkspacePanel } from "./workspace-panel";
 import { ApiError } from "@/lib/api/errors";
 import type { WorkspaceApi, WorkspaceJob } from "@/lib/api/workspace";
@@ -27,6 +27,55 @@ function mount(api: WorkspaceApi, id: string | null = job.id, existing?: QueryCl
 }
 
 describe("persisted workspace", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("opens attachments from the composer and shows recorded session usage", async () => {
+    vi.stubEnv("NEXT_PUBLIC_WORKSPACE_FILES_ENABLED", "true");
+    const api = adapter();
+    vi.mocked(api.getWorkspaceJob).mockResolvedValue({ ...job, usage: { sessionTokens: 12480, contextTokens: 12480, contextWindow: 1000000 } });
+    mount(api);
+    await screen.findByText("12,480");
+    expect(screen.getByText("Context 1% used")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add attachments" }));
+    const input = await screen.findByLabelText("Upload a file");
+    const file = new File(["sales"], "sales.csv", { type: "text/csv" });
+    fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() => expect(api.uploadWorkspaceFile).toHaveBeenCalledWith(job.id, file));
+    expect(api.enqueueWorkspaceFollowUp).not.toHaveBeenCalled();
+  });
+  it("retains upload failure feedback when attachments close before completion", async () => {
+    vi.stubEnv("NEXT_PUBLIC_WORKSPACE_FILES_ENABLED", "true");
+    const api = adapter();
+    let fail!: (error: Error) => void;
+    vi.mocked(api.uploadWorkspaceFile).mockReturnValue(new Promise((_resolve, reject) => { fail = reject; }));
+    mount(api);
+    await screen.findByText("Saved private output");
+    const attachments = screen.getByRole("button", { name: "Add attachments" });
+    fireEvent.click(attachments);
+    fireEvent.change(await screen.findByLabelText("Upload a file"), { target: { files: [new File(["sales"], "sales.csv")] } });
+    await screen.findByText("Updating files…");
+    fireEvent.click(attachments);
+    await act(async () => fail(new Error("Upload unavailable. Try again.")));
+    fireEvent.click(attachments);
+    expect(await screen.findByText("Upload unavailable. Try again.")).toBeInTheDocument();
+    expect(api.uploadWorkspaceFile).toHaveBeenCalledTimes(1);
+  });
+  it("explains first-message attachment availability and leaves missing usage unknown", () => {
+    vi.stubEnv("NEXT_PUBLIC_WORKSPACE_FILES_ENABLED", "true");
+    mount(adapter(), null);
+    expect(screen.getAllByText(/Unavailable/)).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Add attachments" }));
+    expect(screen.getByText(/Send your first question/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Upload a file")).not.toBeInTheDocument();
+  });
+  it("explains disabled attachments without requesting private files", async () => {
+    vi.stubEnv("NEXT_PUBLIC_WORKSPACE_FILES_ENABLED", "false");
+    const api = adapter();
+    mount(api);
+    await screen.findByText("Saved private output");
+    fireEvent.click(screen.getByRole("button", { name: "Add attachments" }));
+    expect(screen.getByText("Attachments are unavailable in this environment.")).toBeInTheDocument();
+    expect(api.listWorkspaceFiles).not.toHaveBeenCalled();
+  });
   it("renders recovered history read-only without requesting private files", async () => {
     const api = adapter();
     vi.mocked(api.getWorkspaceJob).mockResolvedValue({ ...job, readOnly: true, state: "INTERRUPTED" });
