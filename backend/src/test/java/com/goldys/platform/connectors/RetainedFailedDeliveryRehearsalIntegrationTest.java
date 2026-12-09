@@ -53,6 +53,8 @@ class RetainedFailedDeliveryRehearsalIntegrationTest {
       String source = entry.required("source").asText();
       try {
         long afterFirst = -1;
+        String firstBusinessState = null;
+        UUID firstInvoiceRaw = null;
         for (int attempt = 0; attempt < 2; attempt++) {
           if (source.equals("CTB_INVOICES")) {
             long before = businessVersions();
@@ -70,6 +72,7 @@ class RetainedFailedDeliveryRehearsalIntegrationTest {
                     "UTF-8",
                     "ctb-invoices");
             var result = invoices.processRetained(bytes, raw);
+            if (attempt == 0) firstInvoiceRaw = raw;
             assertThat(result.acceptedInvoices()).isEqualTo(entry.required("accepted").asInt());
             assertThat(result.acceptedLines()).isEqualTo(entry.required("acceptedLines").asInt());
             assertThat(result.holds()).hasSize(entry.required("held").asInt());
@@ -83,6 +86,24 @@ class RetainedFailedDeliveryRehearsalIntegrationTest {
                                   hold.failureType().equals(entry.required("holdType").asText())))
                   .isTrue();
             }
+            assertThat(
+                    jdbc.queryForObject(
+                        "select sum(total_amount) from canonical_invoice where raw_record_id=?",
+                        java.math.BigDecimal.class,
+                        firstInvoiceRaw))
+                .isEqualByComparingTo(entry.required("acceptedHeaderIncTax").asText());
+            assertThat(
+                    jdbc.queryForObject(
+                        "select sum(amount_ex_tax) from canonical_invoice where raw_record_id=?",
+                        java.math.BigDecimal.class,
+                        firstInvoiceRaw))
+                .isEqualByComparingTo(entry.required("acceptedHeaderExTax").asText());
+            assertThat(
+                    jdbc.queryForObject(
+                        "select sum(line_total) from canonical_invoice_line where raw_record_id=?",
+                        java.math.BigDecimal.class,
+                        firstInvoiceRaw))
+                .isEqualByComparingTo(entry.required("acceptedLineExTax").asText());
             assertThat(businessVersions() - before)
                 .isEqualTo(attempt == 0 ? result.acceptedInvoices() + result.acceptedLines() : 0);
             assertThat(
@@ -110,8 +131,13 @@ class RetainedFailedDeliveryRehearsalIntegrationTest {
             fail("Unsupported rehearsal source");
           }
           long versions = businessVersions();
-          if (attempt == 0) afterFirst = versions;
-          else assertThat(versions).isEqualTo(afterFirst);
+          if (attempt == 0) {
+            afterFirst = versions;
+            firstBusinessState = businessState();
+          } else {
+            assertThat(versions).isEqualTo(afterFirst);
+            assertThat(businessState()).isEqualTo(firstBusinessState);
+          }
         }
         System.out.println(
             "Retained delivery " + original + ": two guarded attempts verified; source=" + source);
@@ -120,6 +146,17 @@ class RetainedFailedDeliveryRehearsalIntegrationTest {
             "Retained delivery " + original + " failed: " + failure.getClass().getSimpleName());
       }
     }
+  }
+
+  private String businessState() {
+    return jdbc.queryForObject(
+        """
+        select jsonb_build_object(
+          'headers', (select jsonb_agg(to_jsonb(c) order by id) from canonical_invoice c),
+          'lines', (select jsonb_agg(to_jsonb(c) order by id) from canonical_invoice_line c),
+          'sales', (select jsonb_agg(to_jsonb(c) order by id) from canonical_sale_item c))::text
+        """,
+        String.class);
   }
 
   private long businessVersions() {

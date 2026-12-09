@@ -4,6 +4,13 @@ Recovery uses the existing incident-resolution and source-specific recovery serv
 Historical FAILED/PARTIAL statuses remain immutable evidence; successful processing,
 canonical/resolved parity and source completeness are separate checks.
 
+## Continuation, 9 December 2026
+
+The [current accounting](../audits/failed-run-recovery-2026-12-09/README.md) covers
+1,542 failed/partial runs, including every original run. It separates checked
+invoice parity, qualifications, holds and blockers; no new production recovery
+was performed. Use its expanded rehearsal manifest for the current test.
+
 ## Investigation, 8 December 2026
 
 An enforced read-only production snapshot at 05:31 UTC found 1,538 failed/partial
@@ -83,6 +90,9 @@ Only CTB invoice CSV and Lightspeed sale-item envelope routes are supported.
 The manifest is an array of entries containing `rawId`, `sha256` and `source`.
 For `CTB_INVOICES`, include independently measured `invoices`, `lines`, `accepted`,
 `acceptedLines` and `held` counts, plus `holdType` when holds are expected.
+Also supply independently measured `acceptedHeaderIncTax`, `acceptedHeaderExTax`
+and `acceptedLineExTax` decimal strings. The repeat attempt must preserve the
+complete canonical business-row snapshot, including history and provenance.
 For `LIGHTSPEED_SALE_ITEMS`, include the expected `failureType`.
 The harness verifies hashes and bounded sizes, invokes ordinary retained invoice
 processing or sale-item ingestion twice, checks expected guards and ensures the

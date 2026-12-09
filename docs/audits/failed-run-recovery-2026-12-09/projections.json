@@ -1,0 +1,355 @@
+[
+  {
+    "data": [
+      {
+        "read_only": "on",
+        "captured_at": "2026-12-09T13:18:06.017625+11:00",
+        "default_read_only": "on"
+      }
+    ],
+    "section": "snapshot"
+  },
+  {
+    "data": [
+      {
+        "days": 225,
+        "differing": 0,
+        "orphan_resolved": 0,
+        "missing_resolved": 0,
+        "unexpected_inventory_amounts": 0
+      }
+    ],
+    "section": "purchases"
+  },
+  {
+    "data": [
+      {
+        "days": 248,
+        "differing": 0,
+        "missing_canonical": 0,
+        "outside_latest_capture": 0
+      }
+    ],
+    "section": "latest_revenue"
+  },
+  {
+    "data": [
+      {
+        "days": 20,
+        "differing": 0,
+        "conflict_days": 0,
+        "resolution_type": "rule",
+        "authoritative_source": "CTB",
+        "missing_selected_source": 0
+      },
+      {
+        "days": 185,
+        "differing": 0,
+        "conflict_days": 0,
+        "resolution_type": "single",
+        "authoritative_source": "CTB",
+        "missing_selected_source": 0
+      },
+      {
+        "days": 2,
+        "differing": 0,
+        "conflict_days": 0,
+        "resolution_type": "override",
+        "authoritative_source": "LIGHTSPEED",
+        "missing_selected_source": 0
+      },
+      {
+        "days": 41,
+        "differing": 0,
+        "conflict_days": 0,
+        "resolution_type": "rule",
+        "authoritative_source": "LIGHTSPEED",
+        "missing_selected_source": 0
+      },
+      {
+        "days": 1664,
+        "differing": 0,
+        "conflict_days": 0,
+        "resolution_type": "single",
+        "authoritative_source": "LIGHTSPEED",
+        "missing_selected_source": 0
+      },
+      {
+        "days": 89,
+        "differing": 0,
+        "conflict_days": 0,
+        "resolution_type": "single",
+        "authoritative_source": "LIGHTSPEED_PAYMENTS",
+        "missing_selected_source": 0
+      }
+    ],
+    "section": "daily_sales"
+  },
+  {
+    "data": [
+      {
+        "id": "17818371-8b4e-44de-84b9-3f07d238e3ff",
+        "status": "HELD",
+        "parent_id": 16,
+        "manifest_sha256": "251138b4c92edd76f1f686df8fc8aafc60661b024038b90f9ca76b8c6772d1f9",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "1ee615aa-4652-493a-835c-d069b323b97e",
+        "status": "HELD",
+        "parent_id": 33,
+        "manifest_sha256": "4b35aa578cc96c2626311448d80c561f5ba78bea6f3104c513378ca9ddd31f0c",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "21a866e7-53f8-4cd7-b3ce-b0669726a6c2",
+        "status": "HELD",
+        "parent_id": 27,
+        "manifest_sha256": "15118c022537a8e92f99c248b4dccb9aec1db174d0818e9dd7595f49729ffa64",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "279df4a8-6304-4577-9be9-d6f4150adc52",
+        "status": "HELD",
+        "parent_id": 23,
+        "manifest_sha256": "2ff246a571776c4ca2fa7321069750c1a39d47802c303fa7c4806ec59e3cd5d7",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "320593cd-9027-47f7-b564-68d670ed07b5",
+        "status": "HELD",
+        "parent_id": 44,
+        "manifest_sha256": "9c7c7398b3c6a5578dd74e3a11a882350eeb20fe0b931c697f5ef603661b8d7d",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "33730e9a-347c-4b3b-bccc-53cb9a573a7c",
+        "status": "HELD",
+        "parent_id": 39,
+        "manifest_sha256": "8693bbb32b7e78fb43dc184eda6487bfd5423fe7b93755934bc5231c0d1c5598",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "3a333e65-2ab3-4249-9f74-412bc0178cc9",
+        "status": "HELD",
+        "parent_id": 37,
+        "manifest_sha256": "86d3d9acd90f85de322f3e695dd512f6686face6d274a1611a0d7421d18444ac",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "3d556d9d-a8be-40c6-8bf3-d9cd5783b35c",
+        "status": "HELD",
+        "parent_id": 42,
+        "manifest_sha256": "7fed9d6a264854a8e1f279c2efe3f64f59fe0cb18de274b5c87329539138943f",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "401a5228-b465-4fb3-8081-64c0868f5b52",
+        "status": "HELD",
+        "parent_id": 46,
+        "manifest_sha256": "762fbafc478a750dd1be136fe10dc6bed926c27a6505ae7fa2d59456b6040298",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "4e69234a-e954-457f-ab0b-995e43cbe550",
+        "status": "HELD",
+        "parent_id": 19,
+        "manifest_sha256": "230d9e1e06d6f12a075f74b6fc7d0d9bd174392e3da3b6e2a0540aa0f2db502a",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "50f4582d-6e80-44c0-8e87-1661ef0a9d13",
+        "status": "HELD",
+        "parent_id": 12,
+        "manifest_sha256": "870581823782cc03fbed1eefb3ec1dc257b5b4249adfc6c4cfec104accaf077a",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "5512b14a-00c6-453e-a98b-afb1c0b19e89",
+        "status": "HELD",
+        "parent_id": 38,
+        "manifest_sha256": "067fed3f8c3375999e73378cf277cc935e7424a93902841730415d75704b3f40",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "5a54fb13-df03-4fd5-80e8-ea0cd4de7c86",
+        "status": "HELD",
+        "parent_id": 45,
+        "manifest_sha256": "8bfa41b6b01fad5dbeda9bc7b74406dc7d2ccdb136931643c1a3af037a71c5b7",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "5b5f5b2f-ca40-41a7-ba6d-e0162e0cbf21",
+        "status": "HELD",
+        "parent_id": 25,
+        "manifest_sha256": "0d9e10c0945befd66d85cddce0bc2005becafc2f8d953d1d85af3926ac541575",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "727b49d2-1950-4cc1-a76b-35b00f88893a",
+        "status": "HELD",
+        "parent_id": 34,
+        "manifest_sha256": "6835abcfb3dc882635a250b202895a00c8a1b8de24b6390b0d05bc373bbcbeef",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "74ba2d04-55fa-474a-83d5-e7447f33ed65",
+        "status": "HELD",
+        "parent_id": 18,
+        "manifest_sha256": "535c500904bfd6362a6eedfdd8f2a288bfae79e217ebaa3a9a5d712ae25207be",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "7de90b10-db37-443f-b019-61cef10db9e6",
+        "status": "HELD",
+        "parent_id": 36,
+        "manifest_sha256": "cb162ae36072a4520409a6323d534edd37b542285a7a1ae051c789c02d32384c",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "80dbfef3-da97-40ff-82c7-23c9da7a5ab2",
+        "status": "HELD",
+        "parent_id": 17,
+        "manifest_sha256": "a38034e480b77a15dc53211563b1fee5a7f0a63a4c680dd22339f44c68e08e6b",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "83b3458e-ff2e-4e19-883a-22b3a80bbc6f",
+        "status": "HELD",
+        "parent_id": 20,
+        "manifest_sha256": "f2ee71ac30c442374614f21c17e14ac88b3f1bff84ba450453856cbe61807c5e",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "8c6e8619-1413-45c4-b6c0-9c4492356829",
+        "status": "HELD",
+        "parent_id": 8,
+        "manifest_sha256": "38eabe981ccf81d3fd18310086d85d90b1d9c29b97c727cd8367f094739f1583",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "977a550b-61b1-4ba6-9b2a-5330e6090af8",
+        "status": "HELD",
+        "parent_id": 21,
+        "manifest_sha256": "9bf47e6c8e6b7ba849107f693ff63e45205803c5b5cf66de11c30d2021d01a8b",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "9ade95ee-3828-4f79-8177-4aa27a5dc41a",
+        "status": "HELD",
+        "parent_id": 41,
+        "manifest_sha256": "7c62ceb990039e510c08ddfcfac579304d051fa242d2a7a81d183ca05c3869c0",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "a2bb445c-bede-47f1-9b3f-5d247a98442a",
+        "status": "HELD",
+        "parent_id": 15,
+        "manifest_sha256": "44bdb4eb162a8cf081491dc7974754c5e4d247f2efe2f2f0471d7acc4746f630",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "a692b401-8a5b-41e4-bd77-4822635646dd",
+        "status": "HELD",
+        "parent_id": 10,
+        "manifest_sha256": "7d37e8b7b394ac89bf922e5d66da6492982274417f876dba550aa8aaf0a68e46",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "b7d3324c-b85b-4e1d-be11-5c02bf6949a8",
+        "status": "HELD",
+        "parent_id": 7,
+        "manifest_sha256": "f185c9926dcb40b8c37c9e17e9c77702ea697157ed9ea8468ba94477453d3b6a",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "c7bcb698-c14d-4e1a-abc3-1d4288a2ca10",
+        "status": "HELD",
+        "parent_id": 13,
+        "manifest_sha256": "fe02b07d50a6c2a222441b8890c275d54e6cabb5743bcf0ab30f40438ff5f6d8",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "d242376f-5348-4c8b-9e94-91f0ca1a1119",
+        "status": "HELD",
+        "parent_id": 32,
+        "manifest_sha256": "8af8adaff012dc6116f9fd6691daac04e899ba365214c76aba681280eda5d10e",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "d264dcee-ee30-4b98-9cba-2f847fe6ad87",
+        "status": "HELD",
+        "parent_id": 28,
+        "manifest_sha256": "6318368fa80a849528149c360d8d2cf28460985c1394069d43830fd622bda866",
+        "observation_kind": "COUNT"
+      },
+      {
+        "id": "eb7d124b-3d60-4ef3-853b-27b40a3ddf1c",
+        "status": "HELD",
+        "parent_id": 40,
+        "manifest_sha256": "95b504d3706dd8a7f73a60c48aa67aff900b484db0c5c6c1eb2f823a7288b06c",
+        "observation_kind": "COUNT"
+      }
+    ],
+    "section": "held_previews"
+  },
+  {
+    "data": [
+      {
+        "columns": [
+          "capture_id",
+          "trading_date",
+          "canonical_version_id"
+        ],
+        "table_name": "ctb_revenue_publication"
+      },
+      {
+        "columns": [
+          "id",
+          "trading_date",
+          "service_period",
+          "overridden_covers",
+          "reason",
+          "actor_email",
+          "recorded_at",
+          "superseded_at"
+        ],
+        "table_name": "reservation_override"
+      },
+      {
+        "columns": [
+          "trading_date",
+          "department",
+          "scheduled_hours",
+          "actual_hours",
+          "scheduled_cost",
+          "actual_cost",
+          "resolution_type",
+          "authoritative_source",
+          "has_conflict",
+          "resolved_at"
+        ],
+        "table_name": "resolved_labour_day"
+      },
+      {
+        "columns": [
+          "trading_date",
+          "service_period",
+          "bookings",
+          "attended",
+          "covers",
+          "cancelled",
+          "no_shows",
+          "walk_ins",
+          "resolution_type",
+          "authoritative_source",
+          "has_conflict",
+          "resolved_at",
+          "booked_covers"
+        ],
+        "table_name": "resolved_reservation_day"
+      }
+    ],
+    "section": "publication_schema"
+  }
+]
