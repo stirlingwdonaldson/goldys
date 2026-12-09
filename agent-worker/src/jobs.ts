@@ -84,8 +84,6 @@ export async function runClaim(claim: Claim, host: JobHost, session: AgentSessio
       clearInterval(timer);
       await heartbeatRequest;
       if (failure) throw failure;
-      // Spring atomically completes or takes a durable command. Pi owns every turn in
-      // this same native session; pending commands are not a second transcript.
       const next = await host.settle(claim, revision, snapshot(session.sessionManager, session.getContextUsage(), session.getSessionStats().tokens.total));
       revision++;
       if (failure) throw failure;

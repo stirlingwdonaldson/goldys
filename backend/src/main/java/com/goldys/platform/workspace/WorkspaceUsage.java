@@ -2,7 +2,6 @@ package com.goldys.platform.workspace;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-/** Display-only accounting; Pi owns context projection, model limits and compaction semantics. */
 public record WorkspaceUsage(Long sessionTokens, Long contextTokens, Long contextWindow) {
   static WorkspaceUsage from(JsonNode snapshot) {
     if (snapshot == null) return new WorkspaceUsage(null, null, null);

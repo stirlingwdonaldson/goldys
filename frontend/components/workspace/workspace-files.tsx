@@ -42,7 +42,6 @@ function WorkspaceFiles({ api, jobId, action }: { api: WorkspaceApi; jobId: stri
 }
 
 export function WorkspaceAttachments({ api, jobId, disabled }: { api: WorkspaceApi; jobId?: string; disabled: boolean }) {
-  // Keep mutation feedback alive when the popover closes during an upload.
   const action = useFileAction(jobId);
   let content;
   if (process.env.NEXT_PUBLIC_WORKSPACE_FILES_ENABLED === "false") content = <p className="text-sm text-muted-foreground">Attachments are unavailable in this environment.</p>;

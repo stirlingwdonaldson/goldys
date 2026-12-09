@@ -13,11 +13,9 @@ export interface NativeSnapshot {
   contextUsage?: { tokens: number | null; contextWindow: number };
 }
 
-/** Spring owns durable bytes; Pi alone interprets the native conversation tree. */
 export function snapshot(manager: SessionManager, contextUsage?: NativeSnapshot["contextUsage"], sessionTokens?: number): NativeSnapshot {
   const header = manager.getHeader();
   if (!header) throw new Error('Pi session has no header');
-  // Detach cumulative event objects before an asynchronous persistence call.
   return structuredClone({ piVersion: PI_VERSION, entries: [header, ...manager.getEntries()], leafId: manager.getLeafId(), ...(sessionTokens !== undefined ? { sessionTokens } : {}), ...(contextUsage ? { contextUsage: { tokens: contextUsage.tokens, contextWindow: contextUsage.contextWindow } } : {}) });
 }
 
