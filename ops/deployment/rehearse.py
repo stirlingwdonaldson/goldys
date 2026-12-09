@@ -63,7 +63,7 @@ def main():
             for revision in [3, 2, 1, 0, 3]:
                 b.update(bundles[revision], str(external / 'synthetic.env'), ['app'])
                 cid = b.run(['docker', 'ps', '-q', '--filter', 'label=com.docker.compose.project=' + project]).decode().strip()
-                actual = b.run(['docker', 'exec', cid, '/bin/busybox', 'printenv', 'REVISION']).decode().strip()
+                actual = b.run(['docker', 'exec', cid, '/bin/busybox', 'sh', '-c', 'printf "%s" "$REVISION"']).decode().strip()
                 b.require(actual == str(revision), 'Wrong rollback revision')
                 b.require(b.run(['docker', 'exec', cid, '/bin/busybox', 'cat', '/asset']) == b'synthetic asset', 'Bind path changed')
                 b.run(['docker', 'exec', cid, '/bin/busybox', 'true'])

@@ -29,6 +29,12 @@ jobs:
           fi
       - run: python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
       - run: python3 ops/agents/check.py
+      - name: Synthetic Compose parser diagnostics
+        run: |
+          docker compose version
+          env -i PATH="$PATH" docker compose --env-file /dev/null -p synthetic-bundle \
+            --project-directory "$PWD" -f docker-compose.prod.yml config \
+            --no-interpolate --no-env-resolution --format json > /dev/null
       - name: Durable deployment bundle regressions
         run: python3 -m unittest discover -s ops/deployment -p 'test_*.py' -v
       - name: Sandbox artifact policy regressions
