@@ -8,7 +8,6 @@ import { Card } from "@/components/ui/card";
 import { Sparkline } from "./sparkline";
 
 export interface StatDelta {
-
   label: string;
   direction: "up" | "down" | "flat";
 

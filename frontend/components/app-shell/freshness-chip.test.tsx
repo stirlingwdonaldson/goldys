@@ -30,7 +30,6 @@ it("does not count an unrecorded success as a completed run", () => {
   expect(screen.getByRole("link")).toHaveAccessibleName(/No collection runs recorded. 0 of 1/);
 });
 
-
 it("counts a recorded coverage-only run without claiming complete source coverage", () => {
   status.connectors = [{ source: "LIGHTSPEED", connectorName: "mapping", status: "partial", lastRunAt: "2026-11-30T00:00:00Z", failureCount: 1, runnable: false,
     failure: { type: "RECEIPT_EVIDENCE_UNVERIFIED", message: "Unverified", at: "2026-11-30T00:00:00Z" } }];

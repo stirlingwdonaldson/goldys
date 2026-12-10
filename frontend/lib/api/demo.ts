@@ -1003,7 +1003,6 @@ function setDemoOpenTable(patch: Partial<OpenTableSessionState>) {
 function demoOpenTableSignedIn() {
   setDemoOpenTable({ state: "SYNCING", detail: "Signed in. Syncing; you can close this page" });
   setTimeout(() => {
-
     const opentable = connectorStatuses.find((c) => c.source === "OPENTABLE");
     if (opentable) {
       opentable.lastRunAt = new Date().toISOString();
@@ -1130,7 +1129,6 @@ const DEMO_SALES: SalesTrendPoint[] = [
   { date: "2026-10-05", total: 9880.28 },
 ];
 function demoDashboardRange(from: string | undefined, to: string | undefined, days: number) {
-
   const end = to ?? "2026-10-05";
   const start = new Date(`${end}T00:00:00Z`);
   start.setUTCDate(start.getUTCDate() - days + 1);
@@ -1356,7 +1354,6 @@ export const demoApi: Api = {
 
   async retryInvoiceFiles(): Promise<void> {
     await delay(300);
-
   },
 
   async uploadLightspeedReceiptCsv() {

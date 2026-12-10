@@ -98,7 +98,6 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-
     label: "Administration",
     collapsible: true,
     items: [

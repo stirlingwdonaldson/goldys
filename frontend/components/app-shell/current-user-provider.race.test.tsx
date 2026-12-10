@@ -66,7 +66,6 @@ it.each([
   expect(result.current).toMatchObject({ status, user: null });
 });
 
-
 it("checks once when a visible tab returns, coalesces events, and expires on 401", async () => {
   const check = deferred<CurrentUser>();
   const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");

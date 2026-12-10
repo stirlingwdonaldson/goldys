@@ -52,7 +52,6 @@ export interface LaidOutGraph {
 const EMPTY_GRAPH: ColumnGraph = { columns: [], edges: [] };
 
 interface FlowCanvasProps {
-
   graph?: ColumnGraph;
 
   ariaLabel: string;
@@ -118,7 +117,6 @@ function FlowCanvasInner({
       className="overflow-hidden rounded-lg border bg-muted/30"
       style={{ height }}
       onKeyDownCapture={(event) => {
-
         if (event.key !== "Enter" && event.key !== " ") return;
         const element = (event.target as HTMLElement).closest(
           ".react-flow__node",

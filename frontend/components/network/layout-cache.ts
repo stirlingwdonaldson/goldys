@@ -18,7 +18,6 @@ export function writePositions(graphKey: string, graph: NetworkGraph, positions:
   try {
     window.localStorage.setItem(positionCacheKey(graphKey, graph), JSON.stringify(positions));
   } catch {
-
   }
 }
 

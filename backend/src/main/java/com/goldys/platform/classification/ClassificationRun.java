@@ -99,12 +99,6 @@ class ClassificationRun {
     this.finishedAt = Objects.requireNonNull(now, "now");
   }
 
-  public void markPartial(String message, Instant now) {
-    this.status = ClassificationRunStatus.PARTIAL;
-    this.errorMessage = Objects.requireNonNull(message, "message");
-    this.finishedAt = Objects.requireNonNull(now, "now");
-  }
-
   public UUID id() {
     return id;
   }

@@ -1,13 +1,9 @@
 import { fetchApi } from "./client";
-import type { CurrentUser, HealthResponse } from "./types";
+import type { CurrentUser } from "./types";
 import { currentUserSchema } from "./auth-schema";
 
 export async function getCurrentUser(options?: { signal?: AbortSignal }): Promise<CurrentUser> {
   return fetchApi<CurrentUser>("/api/me", { signal: options?.signal }, { schema: currentUserSchema });
-}
-
-export async function getHealth(): Promise<HealthResponse> {
-  return fetchApi<HealthResponse>("/api/health");
 }
 
 export interface LoginInput {

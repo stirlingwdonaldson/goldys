@@ -48,7 +48,6 @@ const state = vi.hoisted(() => {
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...await importOriginal<typeof import("@tanstack/react-query")>(),
   useQuery: ({ queryFn: fetcher }: { queryFn: (context: unknown) => unknown }) => {
-
     const data = fetcher(state.readApi);
     return { data, isPending: false, error: null, refetch: async () => {} };
   },
@@ -163,7 +162,6 @@ describe("ProductsPage", () => {
   });
 
   it("renders the taxonomy empty state when there are no categories yet", () => {
-
     state.taxonomy = [];
     state.assignments = assignments;
     state.points = points;

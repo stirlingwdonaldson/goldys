@@ -24,4 +24,6 @@ data/
 
 
 !forecast-service/data/
+
+.scratch/
 !frontend/app/(app)/data/

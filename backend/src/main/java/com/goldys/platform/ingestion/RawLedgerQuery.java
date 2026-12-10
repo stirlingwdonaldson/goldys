@@ -29,10 +29,6 @@ public class RawLedgerQuery {
         .toList();
   }
 
-  public List<UUID> rawRecordIdsForFetcher(String fetcherIdentity) {
-    return rawRecords.findIdsByFetcherIdentity(fetcherIdentity);
-  }
-
   public byte[] payloadBytes(UUID id) {
     return rawRecords.findById(id).map(RawRecord::payloadBytes).orElse(null);
   }
@@ -180,19 +176,6 @@ public class RawLedgerQuery {
         .orElseThrow(() -> new IllegalArgumentException("Raw response was not stored"));
   }
 
-  public List<RawPayload> rawPayloadsForFetcher(String sourceSystem, String fetcherIdentity) {
-    return rawRecords.findBySourceSystemAndFetcherIdentity(sourceSystem, fetcherIdentity).stream()
-        .map(r -> new RawPayload(r.id(), r.payloadBytes()))
-        .toList();
-  }
-
-  public List<RawPayloadWithRef> rawPayloadsForFetcherWithRef(
-      String sourceSystem, String fetcherIdentity) {
-    return rawRecords.findBySourceSystemAndFetcherIdentity(sourceSystem, fetcherIdentity).stream()
-        .map(r -> new RawPayloadWithRef(r.id(), r.payloadBytes(), r.sourceRecordRef()))
-        .toList();
-  }
-
   public List<RawRecordRef> rawRecordRefsForFetcher(String sourceSystem, String fetcherIdentity) {
     return rawRecords
         .findRefsBySourceSystemAndFetcherIdentity(sourceSystem, fetcherIdentity)
@@ -216,8 +199,6 @@ public class RawLedgerQuery {
   public record StoredDigest(UUID id, String sha256) {}
 
   public record RawPayload(UUID id, byte[] bytes) {}
-
-  public record RawPayloadWithRef(UUID id, byte[] bytes, String sourceRecordRef) {}
 
   public record RawRecordRef(UUID id, String sourceRecordRef, Instant fetchedAt) {}
 }

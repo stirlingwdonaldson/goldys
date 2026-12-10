@@ -72,7 +72,6 @@ it("scrubs the url in an HTTP breadcrumb's data", () => {
   expect(scrubbed?.data?.method).toBe("POST");
 });
 
-
 it("drops private filter values from events and spans", async () => {
   const event: Sentry.ErrorEvent = { type: undefined, request: { url: "https://host/data?source=person%40example.invalid&from=2026-10-01&token=secret", query_string: "fetcher=private-name" } };
   const result = await beforeSend(event, {});

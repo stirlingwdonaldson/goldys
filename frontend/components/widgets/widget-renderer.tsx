@@ -59,7 +59,6 @@ function renderWidget(widget: WidgetSpec) {
     case "table": return <TableWidgetView widget={widget} />;
     case "ranked-list": return <RankedListWidgetView widget={widget} />;
     default: {
-
       const unsupported: never = widget;
       return <p className="text-sm text-muted-foreground">Unsupported widget type: {(unsupported as { type: string }).type}</p>;
     }
