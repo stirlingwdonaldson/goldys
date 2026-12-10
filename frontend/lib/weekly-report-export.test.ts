@@ -69,7 +69,6 @@ describe("weekly Excel snapshot", () => {
   });
 
   it.each(["complete", "mixed_two_weeks", "empty", "cost_tax_withdrawn"])("exports the backend response baseline without recalculating %s", scenario => {
-
     const report = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../backend/src/test/resources/weekly-report-output", `${scenario}.json`), "utf8")) as WeeklyReport;
     const before = JSON.stringify(report);
     const files = entries(weeklyReportWorkbook(report));

@@ -20,14 +20,12 @@ describe("negativeTrendSignal", () => {
   });
 
   it("reports down when the negative share falls", () => {
-
     expect(
       negativeTrendSignal([bucket("2026-09-29", 1, 1, 1), bucket("2026-10-06", 4, 1, 1)]),
     ).toBe("down");
   });
 
   it("reports up when the negative share rises", () => {
-
     expect(
       negativeTrendSignal([bucket("2026-09-29", 4, 1, 1), bucket("2026-10-06", 1, 1, 1)]),
     ).toBe("up");

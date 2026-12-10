@@ -1,7 +1,6 @@
 
 
 export interface DisplaySettings {
-
   textFade: number;
 
   nodeSize: number;
@@ -10,7 +9,6 @@ export interface DisplaySettings {
 }
 
 export interface ForceSettings {
-
   center: number;
 
   repel: number;
@@ -67,7 +65,6 @@ export function writeSettings(key: string, settings: GraphSettings): void {
   try {
     window.localStorage.setItem(`graph-settings:${key}`, JSON.stringify(settings));
   } catch {
-
   }
 }
 

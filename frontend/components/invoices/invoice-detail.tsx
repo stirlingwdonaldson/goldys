@@ -348,7 +348,6 @@ export function InvoiceDetailBody({
   const lines = <InvoiceLinesTable invoice={invoice} flags={flags} previous={previous} />;
 
   if (layout === "page") {
-
     if (!invoice.hasPdf && !invoice.invoiceId) {
       return (
         <div className="flex max-w-4xl flex-col gap-5">

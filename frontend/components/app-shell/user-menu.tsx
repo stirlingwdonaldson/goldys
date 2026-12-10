@@ -23,7 +23,6 @@ function initials(name: string): string {
 }
 
 function SignedInUser({ user, signingOut, onSignOut }: { user: CurrentUser; signingOut: boolean; onSignOut: () => void }) {
-
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   return (

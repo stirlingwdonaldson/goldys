@@ -4,7 +4,6 @@ export type RuleStrategy = "priority" | "manual" | "custom";
 export type CustomLogic = "flag" | "highest" | "lowest" | "newest";
 
 export const ENTITY_TYPES = ["daily_sales", "product_sales"] as const;
-export type EntityType = (typeof ENTITY_TYPES)[number];
 
 export const SOURCES = ["LIGHTSPEED", "CTB"] as const;
 

@@ -102,14 +102,6 @@ public class PaymentImportIssues {
         > 0;
   }
 
-  public List<RowRejection> recordedRows(UUID rawId) {
-    return jdbc.query(
-        "select row_number, reason, payment_date from ingestion_payment_rejection where payload_sha256=? order by row_number",
-        (rs, n) ->
-            new RowRejection(rs.getLong(1), rs.getString(2), rs.getObject(3, LocalDate.class)),
-        reportHash(rawId, "lightspeed-payments"));
-  }
-
   @Transactional(propagation = Propagation.MANDATORY)
   public void resolve(UUID originalRawId, UUID correctionRawId) {
     String hash = reportHash(originalRawId, "lightspeed-payments");

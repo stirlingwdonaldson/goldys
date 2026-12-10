@@ -4,7 +4,6 @@ import { Lock } from "lucide-react";
 import { IconTile } from "@/components/ui/icon-tile";
 
 interface PermissionDeniedProps {
-
   subject?: string;
   message?: string;
 }

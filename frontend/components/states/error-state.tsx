@@ -26,7 +26,6 @@ export function ErrorState({
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-
     }
   }
 

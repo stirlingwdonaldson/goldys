@@ -61,7 +61,6 @@ export function ObservationList({ from: initialFrom, to: initialTo, apiOverride 
   </div>;
 }
 
-
 function decimal(value: number | null, places = 2) {
   return value === null ? "Unknown" : value.toLocaleString("en-AU", { maximumFractionDigits: places });
 }

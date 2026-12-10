@@ -46,7 +46,6 @@ function freshnessText(trust: TrustSummary): string {
 }
 
 interface TrustIndicatorProps {
-
   trust: TrustSummary;
 
   value?: number | null;

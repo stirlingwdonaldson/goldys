@@ -64,8 +64,8 @@ class CtbRecipeRefreshRunnerIntegrationTest {
             call ->
                 response(
                     call.getArgument(1).equals("NUTRITION") ? "{\"data\":{}}" : "{\"data\":[]}"));
-    var refresh = new CtbRecipeRefresh(ingest, new CtbRecipeDefinitionParser(), raw, 0, 10, 10);
-    refresh.setSections(sections);
+    var refresh =
+        new CtbRecipeRefresh(ingest, sections, new CtbRecipeDefinitionParser(), raw, 0, 10, 10);
     SourceConnector connector =
         new SourceConnector() {
           public String sourceSystem() {
