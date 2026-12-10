@@ -215,7 +215,8 @@ class LightspeedPaymentValidationIntegrationTest {
                 .replace(",2026-09-19,", ",2026-09-20,"),
             rows[3]);
 
-    service.ingest(envelope(nextDay + "\n"));
+    byte[] delivery = envelope(nextDay + "\n");
+    service.ingest(delivery);
     UUID raw = latestRaw();
 
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
@@ -243,7 +244,7 @@ class LightspeedPaymentValidationIntegrationTest {
                 + " existing facts kept; raw record "
                 + raw);
 
-    service.ingest(envelope(nextDay + "\n"));
+    service.ingest(delivery);
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
         .isEqualTo(3);
     assertThat(issues.coverageAll().unresolvedRows()).isEqualTo(1);
