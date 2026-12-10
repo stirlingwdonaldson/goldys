@@ -29,8 +29,11 @@ skills remain available. Use [independent review](../agents.md) for review routi
   `metadata["opencode/autoinvoke"]` to `"false"`. Use the host skill loader, or read
   the named skill's `SKILL.md` directly when no loader exists. Never assume a
   Claude-only tool exists.
-- Tracker: [GitHub](issue-tracker.md). Domain vocabulary/decisions: [domain docs](domain.md).
+- Tracker: [Linear](issue-tracker.md). Domain vocabulary/decisions: [domain docs](domain.md).
   Repository PRD/SRS are reference authority; issues hold progress and decisions.
+- Owner direction on 10 December 2026 makes Linear primary. The tracker reference
+  overrides GitHub-specific tracker/API wording in pinned skills; preserve their
+  planning and approval rules. Upstream files and provenance hashes remain unchanged.
 - `AGENTS.md`, architecture invariants and source evidence govern local work.
   Use real PostgreSQL 16/Testcontainers; preserve connector ports and meaningful
   regression tests. Current design and accessibility govern prototypes.
@@ -94,3 +97,13 @@ not application runtime tests or Claude/OpenCode discovery results.
 The local [`delete-comment`](../../.claude/skills/delete-comment/SKILL.md) skill
 classifies comments, moves decisions to ADRs and shrinks the comment baseline.
 Its static inventory is checked alongside the six recipes and pinned Matt skills.
+
+
+On 10 December 2026, a fresh read-only Codex reviewer exercised the Linear tracker
+transition against the edited guidance and pinned skills: resume from historical
+GitHub #249, publish one explicitly authorized settled brief, and unavailable
+Linear. It selected the Linear map, preserved existing publication/production
+limits, and kept the unavailable-tracker fallback in conversation. A minor frontier
+ordering ambiguity was resolved with creation-time/identifier ordering. This was
+static scenario reasoning and local diff inspection, not live API execution or a
+host-registration check. Pinned skill files and hashes were unchanged.

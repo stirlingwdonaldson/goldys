@@ -11,4 +11,4 @@ Manager permissions and customer-balance reporting remain undecided.
 
 Update a definition in place when approved meaning changes. Record an ADR only
 for a real tradeoff that is hard to reverse and surprising without context.
-Implementation status belongs in GitHub issues and the short app-state summary.
+Implementation status belongs in Linear issues and the short app-state summary.

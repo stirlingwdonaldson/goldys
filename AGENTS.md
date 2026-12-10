@@ -9,7 +9,7 @@ Data flows raw ledger → bitemporal canonical → reconciliation → resolved p
 
 - Scope/outcomes: `docs/prd.md`. Behaviour/acceptance: `docs/srs.md`.
 - Implementation overview: `docs/app-state.md`; code establishes current capability,
-  not operational acceptance. Outstanding work: GitHub issues, indexed by `docs/roadmap.md`.
+  not operational acceptance. Outstanding work: Linear issues, indexed by `docs/roadmap.md`.
 - Backend work: read `.claude/rules/architecture-invariants.md` and the relevant
   `docs/architecture/current-state.md` section. `docs/system-context.md` owns architecture.
 - Source work: read the relevant `docs/connectors/source-access.md` and
@@ -35,6 +35,8 @@ Skills live in `.claude/skills/`; `.agents/skills` links to the same source for 
 If a host has no skill-loading tool, read the named `SKILL.md` and its relevant
 references directly. Tracker and domain configuration: `docs/agents/issue-tracker.md`
 and `docs/agents/domain.md`; pinned upstream provenance: `docs/agents/skills.md`.
+Tracker selection and native issue operations follow `docs/agents/issue-tracker.md`,
+including when a pinned skill still names GitHub. GitHub remains the code/PR host.
 
 Keep the six Goldy's recipes: `new-connector`, `add-domain`, `add-metric`,
 `add-reporting-tool`, `add-migration`, `frontend-api-method`. Use the matching recipe
