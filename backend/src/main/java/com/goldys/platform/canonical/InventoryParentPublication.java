@@ -114,7 +114,11 @@ class InventoryParentPublication {
         || plan.pages().stream().distinct().count() != plan.pages().size()
         || plan.members().size() > 50000) throw invalid();
     var retained = transactions.execute(status -> retain(plan));
-    if (retained.knownHold()) return;
+    if (retained.knownHold())
+      throw new ConnectorFetchException(
+          "INVENTORY_PARENT_CAPTURE_HELD",
+          "Inventory parent capture unchanged and still held; review retained capture "
+              + retained.id());
     UUID id = retained.id();
     try {
       String result = transactions.execute(status -> apply(id, plan, write));

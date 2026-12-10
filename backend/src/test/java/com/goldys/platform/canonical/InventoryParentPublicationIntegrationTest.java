@@ -117,15 +117,16 @@ class InventoryParentPublicationIntegrationTest {
   }
 
   @Test
-  void unchangedRecaptureOfAHeldParentCreatesNoNewCaptureOrFailure() throws Exception {
+  void unchangedRecaptureOfAHeldParentReusesTheHeldCapture() throws Exception {
     var prior = stock(38, 1, 3, 0);
     publication.stocktake(prior.header(), prior.lines(), prior.pages());
     var held = stock(38, 3, fixtureLines(1, 2), 1);
     assertThatThrownBy(() -> publication.stocktake(held.header(), held.lines(), held.pages()))
         .hasFieldOrPropertyWithValue("failureType", "INVENTORY_PARENT_CAPTURE_HELD");
     var same = stock(38, 5, fixtureLines(1, 2), 1);
-    publication.stocktake(same.header(), same.lines(), same.pages());
-    publication.stocktake(same.header(), same.lines(), same.pages());
+    for (int i = 0; i < 2; i++)
+      assertThatThrownBy(() -> publication.stocktake(same.header(), same.lines(), same.pages()))
+          .hasMessageContaining("unchanged and still held");
     assertThat(total("inventory_parent_capture")).isEqualTo(2);
     assertThat(
             jdbc.queryForObject(
