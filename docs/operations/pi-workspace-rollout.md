@@ -130,6 +130,14 @@ is a failed check, never an empty vulnerability result. The [dated local scan](p
 and 27 remaining lower/unknown-severity findings, without accepting them. Current
 scans and the separate-VM deployment rehearsal remain release gates. Updating the pinned base requires repeating the build and acceptance checks.
 
+The pinned Bun 1.4.2 distroless base ships `libc6` 2.41-12+deb13u3, which the scan
+rejects for CVE-2026-136270. No published Bun distroless tag carried the fix on
+10 December 2026, so the Dockerfile's `libc` stage installs Debian's patched `libc6`
+from `trixie-security`, fails the build below 2.41-12+deb13u6, and copies the package's
+files and its dpkg record into the runtime. The existing `runtime-check` stage runs the
+worker tests on the patched runtime. Remove the stage when the pinned base is updated
+to one that ships `libc6` at or above that version.
+
 ## Historical same-domain preparation — before deployment on 16 November 2026
 
 The production profile now connects the existing login/session and user ownership
