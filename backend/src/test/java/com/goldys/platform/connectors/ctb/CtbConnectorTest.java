@@ -722,6 +722,47 @@ class CtbConnectorTest {
         .hasSize(mode.equals("short-first") || mode.equals("missing-total") ? 1 : 2);
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+  void repeatedUnlinkedSentinelIsAcceptedUnlessItsContentsConflict(boolean conflict) {
+    CtbClient client = emptyClient();
+    String sentinel =
+        "{\"saleItemRecipeId\":-1,\"saleItemStockCode\":\"STOCK-9\","
+            + "\"saleItemStockDescription\":\"Chips\",\"recipeId\":-1,\"isRecipeActive\":false}";
+    String json =
+        "{\"data\":["
+            + sentinel
+            + ","
+            + (conflict ? sentinel.replace("STOCK-9", "STOCK-8") : sentinel)
+            + ",{\"saleItemRecipeId\":9001,\"saleItemStockCode\":\"STOCK-1\",\"recipeId\":627,"
+            + "\"isRecipeActive\":true}]}";
+    when(client.searchDistinctSaleItemsForLinking(anyInt(), anyInt()))
+        .thenReturn(new CtbClient.CtbPage(json, 3));
+    SaleRecipeLinkIngest ingest = mock(SaleRecipeLinkIngest.class);
+    CtbConnector connector =
+        connector(
+            client,
+            emptyRevenueParser(),
+            emptySaleItemParser(),
+            new CtbSaleRecipeLinkParser(),
+            ingest);
+
+    if (conflict) {
+      assertThatThrownBy(() -> connector.fetch(null, payload -> UUID.randomUUID()))
+          .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_SCHEMA_MISMATCH")
+          .hasMessageContaining("ctb-sale-recipe-links");
+      verify(ingest, never()).recordAll(anyList());
+      return;
+    }
+    connector.fetch(null, payload -> UUID.randomUUID());
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<List<SaleRecipeLinkInput>> captor = ArgumentCaptor.forClass((Class) List.class);
+    verify(ingest).recordAll(captor.capture());
+    assertThat(captor.getValue())
+        .extracting(SaleRecipeLinkInput::saleItemRecipeId)
+        .containsExactly(9001);
+  }
+
   @Test
   void saleRecipeLinksAreCanonicalized() {
     CtbClient client = emptyClient();

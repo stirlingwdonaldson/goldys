@@ -7,11 +7,13 @@ Across the four-day retained sample, 113 negative IDs occur against multiple sto
 codes. They cannot safely identify enduring canonical recipe links.
 
 Accept exactly this negative-ID/unlinked shape as an observation. Count it in page
-population and duplicate checks, retain its authoritative raw bytes, and keep source
+population, retain its authoritative raw bytes, and keep source
 product mapping keyed by stock code. After all pages validate, publish only positive
 link IDs through the existing transaction. Zero, overflow, fractional/string IDs and
-negative IDs claiming an assigned/active recipe remain failures. No skipped row can
-make a short page complete, and no earlier page publishes before later validation.
+negative IDs claiming an assigned/active recipe remain failures. Duplicate identity
+checks apply to positive IDs; a repeated negative ID fails only when its stock code or
+description differs (amended 11 December 2026 after the 8 December batch rejection).
+No skipped row can make a short page complete, and no earlier page publishes before later validation.
 
 Existing negative canonical rows remain historical evidence; this fix neither
 reassigns them nor carries their product IDs to another item. Their negative recipe

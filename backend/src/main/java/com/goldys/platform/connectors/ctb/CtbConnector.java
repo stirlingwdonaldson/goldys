@@ -22,7 +22,9 @@ import com.goldys.platform.ingestion.port.SourceConnector;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -331,6 +333,7 @@ public class CtbConnector implements SourceConnector {
     int pages = 0;
     int total = -1;
     var identities = new HashSet<Integer>();
+    Map<Integer, List<String>> unlinked = new HashMap<>();
     while (pages < MAX_PAGES) {
       CtbClient.CtbPage page = client.searchDistinctSaleItemsForLinking(start, PAGE_SIZE);
       UUID rawId = page.persist(sink, "ctb-sale-recipe-links", null);
@@ -339,7 +342,12 @@ public class CtbConnector implements SourceConnector {
       if (advertised < 0
           || (total >= 0 && advertised != total)
           || links.size() != Math.min(PAGE_SIZE, advertised - start)
-          || links.stream().anyMatch(link -> !identities.add(link.saleItemRecipeId()))) {
+          || links.stream()
+              .anyMatch(
+                  link ->
+                      link.saleItemRecipeId() > 0
+                          ? !identities.add(link.saleItemRecipeId())
+                          : conflictingUnlinked(unlinked, link))) {
         throw new ConnectorFetchException(
             "CONNECTOR_SCHEMA_MISMATCH",
             "Incomplete or inconsistent CTB sale-recipe links; raw record " + rawId,
@@ -370,6 +378,13 @@ public class CtbConnector implements SourceConnector {
                 link.rawRecordId()));
       }
     }
+  }
+
+  private static boolean conflictingUnlinked(
+      Map<Integer, List<String>> seen, SaleRecipeLinkInput link) {
+    var observed = Arrays.asList(link.saleItemStockCode(), link.saleItemStockDescription());
+    var prior = seen.putIfAbsent(link.saleItemRecipeId(), observed);
+    return prior != null && !prior.equals(observed);
   }
 
   private void pullWastage(IngestionSink sink, Map<String, ConnectorFetchException> failures) {
