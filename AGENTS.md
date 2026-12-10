@@ -64,8 +64,8 @@ Production safeguards and architecture invariants always bind.
 
 ## Verification and project constraints
 
-Backend: Java 25; committed Gradle **9.5.0** wrapper in `backend/`. From `backend/`, iterate
-with `./gradlew fastTest` or focused tests; before finishing backend changes run
+Backend: Java 25; committed Gradle **9.5.0** wrapper, run from `backend/`. Iterate with
+`./gradlew fastTest` or focused tests; before finishing backend changes run
 `./gradlew test spotlessCheck`.
 Integration tests use PostgreSQL 16/Testcontainers, never an in-memory substitute.
 Run Spotless on edited Java; extend architecture checks for new packages/domains.

@@ -40,8 +40,8 @@ working; resolve at most one non-research ticket per session. Grilling requires
 the human; do not answer on their behalf. On resolution, comment, close and add a
 short named link to Decisions so far; graduate newly sharp questions and blockers.
 
-Refresh host skill discovery after changing checkouts.
-
 ```bash
 gh api --paginate repos/stirlingwdonaldson/goldys/issues/249/sub_issues --jq '.[] | if .issue_dependencies_summary.blocked_by == null then error("Dependency summary unavailable; inspect native blockers") else select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | {number, title, type: [.labels[].name | select(startswith("wayfinder:"))][0]} end'
 ```
+
+Refresh host skill discovery after changing checkouts.

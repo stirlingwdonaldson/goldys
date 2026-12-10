@@ -69,7 +69,7 @@ under time pressure. Paths below are relative to
   surfaces as an explicit "not permitted", never a silently filtered or partial
   result. Discovery listings (datasets, fields, relationships, metric
   descriptions) may omit entries via `PermissionService.isAllowed`, and a response
-  may carry an `isAllowed` capability flag; an explicit selection still calls
+  may carry a capability flag computed with `isAllowed`; an explicit selection still calls
   `require` (`docs/contracts/ai-tool-boundary.md`, `DESCRIBE_METRICS`).
 - Seed new resources for `ALL × OWNER` only. BOH/FOH-specific grants wait on the
   stakeholder field-to-role mapping (open question in `docs/prd.md`). Don't

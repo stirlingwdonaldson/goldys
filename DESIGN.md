@@ -24,7 +24,8 @@ approved spec first.
   denials are first-class visible states. A missing value is never rendered as 0.
 - **Status vs identity colours.** Status pills (`success`, `conflict`, `missing`,
   `info`, `failed`) carry state; source tiles (Lightspeed violet, CTB teal, OpenTable
-  magenta, Tanda blue via the `source-deputy` token) carry identity only. Conflicts are orange, never gold.
+  magenta, Tanda blue via the `source-deputy` token) carry identity only. Conflicts
+  are orange, never gold.
 - **Desktop-first, light mode only**, Goldy's components built on shadcn/ui and Radix,
   Geist type, `tabular-nums` on every figure, en-AU formatting via
   `frontend/lib/format.ts`.
