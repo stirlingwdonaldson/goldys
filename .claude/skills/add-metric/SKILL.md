@@ -29,9 +29,8 @@ anywhere else.
    `MetricCatalog.FORMULAS`; evaluation, trust and permission traversal share that
    definition. Bespoke reads use `SPECIAL_CONSTITUENTS`. Update `RELATED` when useful.
 4. **Execute it.**
-   - Base metric: add it to the domain's executor (`SalesMetricExecutor`,
-     `ReservationMetricExecutor`, `LabourMetricExecutor`, `InventoryMetricExecutor`,
-     `ProductMetricExecutor`) and its `ids()`. It reads a resolved projection through
+   - Base metric: add it to the domain's `*MetricExecutor` in `semantic/catalog/`
+     and its `ids()`. It reads a resolved projection through
      the domain's semantic query, never canonical.
    - Derived metric: ratio/difference evaluation uses the registered formula. Add a
      case to `DerivedMetricExecutor` only for a bespoke read. Return null (shown as
