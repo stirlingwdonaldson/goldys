@@ -790,10 +790,6 @@ public class DatasetRegistry {
     return List.copyOf(relationships.values());
   }
 
-  public List<RelationshipDescriptor> relationshipsFrom(String datasetId) {
-    return relationships.values().stream().filter(r -> r.from().equals(datasetId)).toList();
-  }
-
   private static FieldDescriptor f(
       String name, String column, FieldType type, String unit, boolean nullable, FieldKind kind) {
     return new FieldDescriptor(name, column, type, unit, nullable, kind, null);

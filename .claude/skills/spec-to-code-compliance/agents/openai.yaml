@@ -1,0 +1,5 @@
+interface:
+  display_name: "Spec to Code Compliance"
+  short_description: "Check code against its specifying docs"
+policy:
+  allow_implicit_invocation: false

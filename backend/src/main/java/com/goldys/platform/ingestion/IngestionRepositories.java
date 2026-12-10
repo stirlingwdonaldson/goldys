@@ -190,17 +190,9 @@ interface RawRecordRepository
 
   List<RawRecord> findBySourceSystemAndContentType(String sourceSystem, String contentType);
 
-  @org.springframework.data.jpa.repository.Query(
-      "select r from RawRecord r where r.sourceSystem = :sourceSystem and r.fetcherIdentity = :fetcherIdentity order by r.fetchedAt asc, r.id asc")
-  List<RawRecord> findBySourceSystemAndFetcherIdentity(String sourceSystem, String fetcherIdentity);
-
   Optional<RawRecordDigest>
       findFirstBySourceSystemAndFetcherIdentityAndSourceRecordRefOrderByFetchedAtDesc(
           String sourceSystem, String fetcherIdentity, String sourceRecordRef);
-
-  @Query(
-      "select r.id from RawRecord r where r.fetcherIdentity = :fetcherIdentity order by r.fetchedAt")
-  List<UUID> findIdsByFetcherIdentity(@Param("fetcherIdentity") String fetcherIdentity);
 
   @Query(
       """

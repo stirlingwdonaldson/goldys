@@ -64,20 +64,6 @@ public final class CdpConnection implements AutoCloseable {
     }
   }
 
-  public void post(String method, ObjectNode params) {
-    if (!open.get()) {
-      return;
-    }
-    ObjectNode message = json.createObjectNode();
-    message.put("id", nextId.getAndIncrement());
-    message.put("method", method);
-    message.set("params", params == null ? json.createObjectNode() : params);
-    try {
-      transport.send(json.writeValueAsString(message));
-    } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
-    }
-  }
-
   public Runnable on(String method, Consumer<JsonNode> listener) {
     List<Consumer<JsonNode>> forMethod =
         listeners.computeIfAbsent(method, m -> new CopyOnWriteArrayList<>());

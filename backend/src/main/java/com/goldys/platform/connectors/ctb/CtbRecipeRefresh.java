@@ -1,6 +1,7 @@
 package com.goldys.platform.connectors.ctb;
 
 import com.goldys.platform.canonical.RecipeDefinitionIngest;
+import com.goldys.platform.canonical.RecipeSectionIngest;
 import com.goldys.platform.ingestion.FetchMethod;
 import com.goldys.platform.ingestion.RawLedgerQuery;
 import com.goldys.platform.ingestion.port.*;
@@ -32,14 +33,8 @@ public class CtbRecipeRefresh {
   static final String USAGES = "ctb-recipe-usages";
   static final String FOLDERS = "ctb-recipe-folder-tree";
   private final RecipeDefinitionIngest ingest;
-  private com.goldys.platform.canonical.RecipeSectionIngest sections;
+  private final RecipeSectionIngest sections;
   private final CtbRecipeSectionParser sectionParser = new CtbRecipeSectionParser();
-
-  @org.springframework.beans.factory.annotation.Autowired
-  public void setSections(com.goldys.platform.canonical.RecipeSectionIngest sections) {
-    this.sections = sections;
-  }
-
   private final CtbRecipeDefinitionParser parser;
   private final RawLedgerQuery raw;
   private final long delayMillis;
@@ -48,6 +43,7 @@ public class CtbRecipeRefresh {
 
   public CtbRecipeRefresh(
       RecipeDefinitionIngest ingest,
+      RecipeSectionIngest sections,
       CtbRecipeDefinitionParser parser,
       RawLedgerQuery raw,
       @org.springframework.beans.factory.annotation.Value("${ctb.recipes.delay-millis:250}")
@@ -59,6 +55,7 @@ public class CtbRecipeRefresh {
     if (delayMillis < 0 || maxRecipes < 1 || maxFolders < 1)
       throw new IllegalArgumentException("Invalid recipe refresh limits");
     this.ingest = ingest;
+    this.sections = sections;
     this.parser = parser;
     this.raw = raw;
     this.delayMillis = delayMillis;
@@ -77,15 +74,14 @@ public class CtbRecipeRefresh {
     }
     Captured list = capture(client::getRecipeList, "ctb-recipes", "recipe-refresh-list", sink);
     recordSection(0, "LIST", list, "/RecipeBook/GetAllRecipes");
-    if (sections != null)
-      optional(
-          client,
-          0,
-          "EQUIPMENT_OPTIONS",
-          client::getRecipeEquipmentOptions,
-          sink,
-          failures,
-          retainedRawIds);
+    optional(
+        client,
+        0,
+        "EQUIPMENT_OPTIONS",
+        client::getRecipeEquipmentOptions,
+        sink,
+        failures,
+        retainedRawIds);
     Set<Integer> ids = new LinkedHashSet<>();
     for (var row : CtbRecipeDefinitionParser.array(list.bytes()))
       ids.add(CtbRecipeDefinitionParser.requiredInt(row, "recipeId"));
@@ -99,16 +95,15 @@ public class CtbRecipeRefresh {
         failures.add("recipe:" + id + ":" + e.failureType());
         retainedRawIds.addAll(e.retainedRawIds());
       }
-      if (sections != null)
-        for (String section : SECTIONS)
-          optional(
-              client,
-              id,
-              section,
-              () -> client.getRecipeSection(id, section),
-              sink,
-              failures,
-              retainedRawIds);
+      for (String section : SECTIONS)
+        optional(
+            client,
+            id,
+            section,
+            () -> client.getRecipeSection(id, section),
+            sink,
+            failures,
+            retainedRawIds);
     }
     if (!failures.isEmpty())
       throw new ConnectorFetchException(
@@ -162,9 +157,8 @@ public class CtbRecipeRefresh {
   }
 
   private void recordSection(int id, String section, Captured page, String endpoint) {
-    if (sections != null)
-      sections.record(
-          sectionParser.parse(id, section, page.bytes(), raw.recipeEvidence(page.id(), endpoint)));
+    sections.record(
+        sectionParser.parse(id, section, page.bytes(), raw.recipeEvidence(page.id(), endpoint)));
   }
 
   static String sectionEndpoint(String section) {
@@ -214,15 +208,9 @@ public class CtbRecipeRefresh {
 
   private void failure(
       int recipeId, String section, Captured page, String endpoint, String message) {
-    if (sections != null)
-      sections.record(
-          new com.goldys.platform.semantic.RecipeSection(
-              recipeId,
-              section,
-              false,
-              message,
-              List.of(),
-              raw.recipeEvidence(page.id(), endpoint)));
+    sections.record(
+        new com.goldys.platform.semantic.RecipeSection(
+            recipeId, section, false, message, List.of(), raw.recipeEvidence(page.id(), endpoint)));
   }
 
   private void checkStatus(Captured page) {

@@ -19,10 +19,8 @@ import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import com.goldys.platform.ingestion.port.FetchedPayload;
 import com.goldys.platform.ingestion.port.IngestionSink;
 import com.goldys.platform.ingestion.port.SourceConnector;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -541,18 +539,9 @@ public class CtbConnector implements SourceConnector {
   }
 
   private LocalDate watermarkDate(String watermark) {
-    if (watermark != null && !watermark.isBlank()) {
-      try {
-        return LocalDate.parse(watermark);
-      } catch (DateTimeParseException e) {
-      }
-    }
+    if (watermark != null && !watermark.isBlank()) return LocalDate.parse(watermark);
     return venueClock.today();
   }
 
   private record SaleItemPage(List<CtbSaleItem> items, UUID rawId) {}
-
-  private static BigDecimal nz(BigDecimal v) {
-    return v == null ? BigDecimal.ZERO : v;
-  }
 }

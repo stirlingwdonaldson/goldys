@@ -19,10 +19,12 @@ is unavailable, perform the same review in-session and disclose that it was not 
 | `code-reviewer` | [Code review](../.opencode/agents/code-reviewer.md) | Correctness, readability, architecture, security and performance |
 | `security-auditor` | [Security review](../.opencode/agents/security-auditor.md) | Exploitable risks on the changed trust boundary |
 | `test-engineer` | [Test review](../.opencode/agents/test-engineer.md) | Coverage gaps and proposed regression cases |
+| `silent-failure-hunter` | [Failure review](../.opencode/agents/silent-failure-hunter.md) | Swallowed errors, false success, missing shown as zero, invisible fallbacks |
 
 Start with the code reviewer. Add security or test specialists in parallel when
-the change warrants those perspectives, or when explicitly requested. Keep the
-configured model unless the user requests an override.
+the change warrants those perspectives, or when explicitly requested. Add the failure
+reviewer when a change touches error handling, fallbacks, ingestion outcomes or
+reporting qualification. Keep the configured model unless the user requests an override.
 
 ## Review contract
 
