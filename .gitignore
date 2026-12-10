@@ -24,3 +24,4 @@ data/
 
 
 !forecast-service/data/
+!frontend/app/(app)/data/
