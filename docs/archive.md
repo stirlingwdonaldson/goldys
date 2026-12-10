@@ -23,4 +23,4 @@ Removed implementation plans remain recoverable from Goldy's Git history at
 
 Dated agent-skill results (Codex and OpenCode skill discovery on 4 November 2026 and the
 30 November 2026 read-only workflow exercise) were removed from `docs/agents/skills.md`
-and remain recoverable from Git history at `f2ad7d6d`.
+and remain recoverable from Git history at `7154d142`.
