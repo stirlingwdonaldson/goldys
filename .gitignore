@@ -24,3 +24,5 @@ data/
 
 
 !forecast-service/data/
+
+.scratch/

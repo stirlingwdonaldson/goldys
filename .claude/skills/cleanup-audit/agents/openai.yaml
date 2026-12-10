@@ -1,0 +1,5 @@
+interface:
+  display_name: "Cleanup Audit"
+  short_description: "Audit docs, guidance and code for cleanup"
+policy:
+  allow_implicit_invocation: false
