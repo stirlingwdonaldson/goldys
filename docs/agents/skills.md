@@ -94,3 +94,29 @@ not application runtime tests or Claude/OpenCode discovery results.
 The local [`delete-comment`](../../.claude/skills/delete-comment/SKILL.md) skill
 classifies comments, moves decisions to ADRs and shrinks the comment baseline.
 Its static inventory is checked alongside the six recipes and pinned Matt skills.
+
+## Cleanup audits
+
+Run [`cleanup-audit`](../../.claude/skills/cleanup-audit/SKILL.md) by name for a read-only
+sweep of agent guidance, docs, backend and frontend; it ends in a git-ignored decision
+ledger under `.scratch/`, and fixes follow as small themed PRs. It composes existing
+lenses rather than adding a workflow: `writing-for-agents`, `delete-comment`,
+`improve-codebase-architecture`, and the two adapted additions below. Both local
+skills are explicit-only and checked with the rest of the inventory.
+
+- [`spec-to-code-compliance`](../../.claude/skills/spec-to-code-compliance/SKILL.md)
+  is adapted from [Trail of Bits skills](https://github.com/trailofbits/skills/tree/149d7b21f4067765b82e67029730b42d228ef4b4/plugins/spec-to-code-compliance)
+  at `149d7b2`. The Claude-only workflow script, slash command and smart-contract
+  examples were replaced by host-neutral delegation and Goldy's authority order and
+  severity. The adapted files remain under [CC BY-SA 4.0](trailofbits-skills.LICENSE).
+- [`silent-failure-hunter`](../../.opencode/agents/silent-failure-hunter.md) is a review
+  persona adapted from Anthropic's [`pr-review-toolkit`](https://github.com/anthropics/claude-plugins-official/tree/4e594c24ccc40b701c7e2966896132f353cb8503/plugins/pr-review-toolkit)
+  at `4e594c2` under [Apache-2.0](anthropic-plugins.LICENSE). Anthropic-specific logging,
+  Sentry and model settings were replaced with Goldy's missing-versus-zero, evidence and
+  qualification rules.
+
+Considered and not adopted: Anthropic's `comment-analyzer` (covered by `delete-comment`
+and the comment ratchet), Matt's upstream `code-review` (overlaps [independent review](../agents.md)),
+and Matt's in-progress `perfect-docs` (targets library documentation sites). Both
+third-party sources were scanned with `ripwire --scan-skills` before adaptation: Trail of
+Bits clean; Anthropic warned only on `model:` frontmatter, which was dropped.

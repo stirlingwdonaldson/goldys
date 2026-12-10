@@ -8,7 +8,7 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-LOCAL_SKILLS = {'delete-comment'}
+LOCAL_SKILLS = {'cleanup-audit', 'delete-comment', 'spec-to-code-compliance'}
 RECIPES = {
     'new-connector', 'add-domain', 'add-metric', 'add-reporting-tool',
     'add-migration', 'frontend-api-method',
@@ -99,7 +99,7 @@ def check_skills(root):
         errors.append('.agents/skills must link to .claude/skills')
     discovered = {p.parent.name for p in base.glob('*/SKILL.md')}
     if discovered != set(lock['skills']) | RECIPES | LOCAL_SKILLS:
-        errors.append(f'Skill inventory differs: {sorted(discovered ^ (set(lock["skills"]) | RECIPES))}')
+        errors.append(f'Skill inventory differs: {sorted(discovered ^ (set(lock["skills"]) | RECIPES | LOCAL_SKILLS))}')
     for name in sorted(discovered):
         text = (base / name / 'SKILL.md').read_text()
         parts = text.split('---', 2)
