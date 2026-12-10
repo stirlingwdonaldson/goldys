@@ -1,8 +1,19 @@
 # Failed-run recovery
 
 Recovery uses the existing incident-resolution and source-specific recovery services.
-Historical FAILED/PARTIAL statuses remain immutable evidence; successful processing,
-canonical/resolved parity and source completeness are separate checks.
+Successful processing, canonical/resolved parity and source completeness are separate checks.
+
+## Run notes, 11 December 2026
+
+Holds and qualifications no longer fail runs ([decision](../decisions/2026-12-11-run-notes.md)).
+V142 marks those historical rows as notes and completes the runs whose only problems were
+notes. A production dry run (read-only, 11 December) found 719 such runs: 510 invoice
+holds, 16 SFTP wrapper polls, 143 Lightspeed qualification runs and 5 stocktake holds.
+The remaining 892 FAILED/PARTIAL runs keep their status: 794 pre-classification invoice
+attempts (5–13 November) that the incident-resolution proof can close, 61 CTB daily pulls,
+14 rejected Lightspeed reports, 2 payment imports stopped by the 10 December register
+rename, 2 interrupted runs and 1 detail backfill. Recover the payment imports with the
+bounded payment retry for raw `3a15367c-f116-4f5a-a1bd-c8af272db54d`.
 
 ## Evidence follow-up, 9 December 2026
 

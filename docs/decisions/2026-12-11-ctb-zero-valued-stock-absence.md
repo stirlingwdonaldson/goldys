@@ -21,8 +21,9 @@ Owner decision, 11 December 2026:
   is a held membership/ordering hold with the same content digest (header fields and
   detail-page payload SHA-256 values, not raw record IDs) and canonical facts for that
   parent have not changed since the hold, a new observation is linked to that capture in
-  `inventory_parent_capture_observation`. No new capture or hold failure is created. New
-  or changed held content still raises `INVENTORY_PARENT_CAPTURE_HELD`. Retryable
+  `inventory_parent_capture_observation`. No new capture is created; the run still records
+  the hold as a run note. New or changed held content raises `INVENTORY_PARENT_CAPTURE_HELD`
+  against a new capture. Retryable
   publication failures are never reused this way.
 
 Under this policy 28 of the 29 parents held on 9 December publish on their next complete
