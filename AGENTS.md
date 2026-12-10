@@ -29,7 +29,7 @@ Matt Pocock is the primary planning workflow. Clear fixes proceed directly; use
 `grill-with-docs` for unresolved product/design decisions, `wayfinder` for uncertainty
 spanning sessions, and `to-spec`/`to-tickets` for bounded issue briefs and slices.
 `codebase-design` and `improve-codebase-architecture` support consequential interface
-changes and deliberate architecture surveys. Superpowers is no longer the default.
+changes and deliberate architecture surveys.
 
 Skills live in `.claude/skills/`; `.agents/skills` links to the same source for Codex.
 If a host has no skill-loading tool, read the named `SKILL.md` and its relevant
@@ -52,8 +52,6 @@ for callers, fixtures, config and exports. State consequential assumptions and a
 verifiable success condition; ask about unresolved business decisions, not facts
 you can inspect. Reuse house patterns, then platform/standard-library facilities,
 then installed dependencies. Avoid speculative abstractions and unrelated cleanup.
-These also retain the distinct Karpathy-inspired assumption/scope/verification
-principles (attribution in `docs/agents/skills.md`).
 
 Finish the whole requested behaviour with the smallest maintainable change. Shared
 UI components needed for the current task are part of that change, even on first use;
@@ -66,8 +64,9 @@ Production safeguards and architecture invariants always bind.
 
 ## Verification and project constraints
 
-Backend: Java 25; committed Gradle **9.5.0** wrapper. Iterate with `./gradlew fastTest`
-or focused tests; before finishing backend changes run `./gradlew test spotlessCheck`.
+Backend: Java 25; committed Gradle **9.5.0** wrapper in `backend/`. From `backend/`, iterate
+with `./gradlew fastTest` or focused tests; before finishing backend changes run
+`./gradlew test spotlessCheck`.
 Integration tests use PostgreSQL 16/Testcontainers, never an in-memory substitute.
 Run Spotless on edited Java; extend architecture checks for new packages/domains.
 
