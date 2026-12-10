@@ -77,6 +77,7 @@ actually being built:
 | Role/permission admin (future) | Requirement 3 | Not scheduled yet; deferred design |
 | Resolution rules | Requirement 8 (Phase 2) | Source-priority rules per field, with audit history; changes trigger recompute |
 | Data explorer | Requirement 6 | Raw / canonical / resolved browsing with server-side paging; raw payload detail; relational query builder with shared shadcn controls and result table |
+| Entity map | — | Conceptual 3D map of the documented business entities and their principal relationships; dark canvas with hairline links, search, focus card and a plain entity index for keyboard and mobile use. Not physical schema or live data |
 | Logs | Requirement 6 | Ingestion run and failure log viewer |
 | Ask Goldy's / Conversations | Requirement 9 (Phase 2) | Chat over the fixed reporting-tool set; answers render through the shared widget registry; threads persist |
 | Custom dashboards | Requirement 9 (Phase 2) | Saved widget documents (query config only, re-rendered live), templates, sharing, revisions |
@@ -199,6 +200,13 @@ from earlier drafts still hold:
   `aria-hidden`; the same nodes are always in the DOM as `NetworkList`, which is
   the only view on a phone. Cap what the backend sends (top-N, per-node edge
   limits): a graph everyone can read beats a complete hairball.
+- **Conceptual entity map — 3D constellation.** The Entity map renders the
+  documented domain model with `react-force-graph-3d`: an ink canvas, dim gold
+  hairlines and small group-coloured nodes. Orbit, zoom and pan are always
+  available; selecting a node lights its direct connections and opens the same
+  focus-card pattern as the 2D network. The canvas is `aria-hidden`; an entity
+  index below it lists every node and is the primary view on a phone. It is a
+  conceptual model, never physical schema or live data, and the page says so.
 
 ### Information hints, actions and detail panels
 
