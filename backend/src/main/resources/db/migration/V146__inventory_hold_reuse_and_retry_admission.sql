@@ -10,3 +10,6 @@ CREATE TABLE inventory_parent_capture_observation (
 );
 CREATE INDEX idx_inventory_parent_capture_observation_raw
     ON inventory_parent_capture_observation(first_raw_id);
+ALTER TABLE scheduled_admission_event DROP CONSTRAINT scheduled_admission_event_trigger_kind_check;
+ALTER TABLE scheduled_admission_event ADD CONSTRAINT scheduled_admission_event_trigger_kind_check
+    CHECK (trigger_kind IN ('CRON','STARTUP','MANUAL','RETRY'));

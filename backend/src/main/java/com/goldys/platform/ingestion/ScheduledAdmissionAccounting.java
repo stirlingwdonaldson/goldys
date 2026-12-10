@@ -25,7 +25,8 @@ public class ScheduledAdmissionAccounting {
   public enum Trigger {
     CRON,
     STARTUP,
-    MANUAL
+    MANUAL,
+    RETRY
   }
 
   private final JdbcTemplate jdbc;
