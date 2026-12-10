@@ -73,8 +73,13 @@ public class CtbSftpPull {
   }
 
   private void process(SftpDrop.SftpFile file, UUID pollId) {
-    String failureType = "SFTP_DOWNLOAD_FAILED";
+    String failureType = "SFTP_RETRY_CHECK_FAILED";
     try {
+      if (recovery.parkedWithoutRetry("sftp:" + file.path(), file.size())) {
+        ingestion.recordSftpDeferred(pollId);
+        return;
+      }
+      failureType = "SFTP_DOWNLOAD_FAILED";
       byte[] bytes = drop.download(file.path());
       ingestion.recordSftpAcquired(pollId);
       boolean csv = file.filename().toLowerCase().endsWith(".csv");
@@ -108,7 +113,7 @@ public class CtbSftpPull {
                                   new SftpDeliveryRecovery.OccurrenceHold(
                                       h.exportPosition(), h.lineCount(), h.failureType()))
                           .toList(),
-                      result.holds().isEmpty() ? null : "INVOICE_WITHHELD");
+                      result.holds().isEmpty() ? null : SftpDeliveryRecovery.INVOICE_WITHHELD);
                 }
                 try {
                   boolean enriched = pdfEnrichment.enrich(bytes, file.filename(), retained.rawId());
@@ -133,7 +138,12 @@ public class CtbSftpPull {
       switch (outcome) {
         case COMPLETE -> ingestion.recordSftpProcessed(pollId);
         case DEFERRED -> ingestion.recordSftpDeferred(pollId);
-        case HELD, FAILED -> recordPollFailure(pollId, "SFTP_PROCESSING_INCOMPLETE");
+        case HELD ->
+            ingestion.recordSftpPollNote(
+                pollId,
+                "SFTP_DELIVERY_HELD",
+                "SFTP delivery retained and held for review; see the delivery recovery evidence");
+        case FAILED -> recordPollFailure(pollId, "SFTP_PROCESSING_INCOMPLETE");
       }
     } catch (RuntimeException failure) {
       recordPollFailure(pollId, failureType);

@@ -54,6 +54,10 @@ public class IngestionService {
         CLOCK.instant());
   }
 
+  void recordSftpPollNote(UUID id, String type, String detail) {
+    runs.recordQualification(id, type, detail, CLOCK.instant());
+  }
+
   void recordSftpDeferred(UUID id) {
     jdbcTemplate.update(
         "update ingestion_run set deferred_count=deferred_count+1 where id=? and status='RUNNING'",

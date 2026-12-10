@@ -46,6 +46,7 @@ final class IngestionDiagnostics {
           "LEGACY_SALE_ITEM_REPLAY_WITHHELD" ->
           "SOURCE_REPORT_WITHHELD";
       case "TANDA_PUBLICATION_HELD",
+          "SFTP_DELIVERY_HELD",
           "CTB_REVENUE_CAPTURE_HELD",
           "INVENTORY_PARENT_CAPTURE_HELD",
           "INVENTORY_REPLAY_WITHHELD" ->
@@ -87,6 +88,8 @@ final class IngestionDiagnostics {
           "Source schema rejected; inspect authorized retained evidence before retrying";
       case "TANDA_PUBLICATION_HELD" ->
           "Prior facts preserved; review retained capture before publication";
+      case "SFTP_DELIVERY_HELD" ->
+          "SFTP delivery retained and held; review its delivery recovery evidence";
       default ->
           "Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying";
     };

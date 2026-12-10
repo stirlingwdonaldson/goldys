@@ -30,10 +30,11 @@ class SftpDeliveryRecoveryIntegrationTest {
   @Autowired PlatformTransactionManager manager;
 
   @Test
-  void heldRealExportKeepsAcceptedSiblingAndRestartDoesNotReopenIt() throws Exception {
+  void heldRealExportIsAcknowledgedKeepsHoldVisibleAndRestartDoesNotReopenIt() throws Exception {
     byte[] bytes =
         Files.readAllBytes(Path.of("src/test/resources/fixtures/ctb/invoice-identity-hold.csv"));
     String ref = reference();
+    AtomicInteger acked = new AtomicInteger();
     var first =
         recovery.processDelivery(
             poll(),
@@ -66,12 +67,31 @@ class SftpDeliveryRecoveryIntegrationTest {
                       .toList(),
                   "INVOICE_WITHHELD");
             },
-            () -> fail("Held export must not be acknowledged"));
-    assertThat(first).isEqualTo(SftpDeliveryRecovery.Outcome.HELD);
+            acked::incrementAndGet);
+    assertThat(first).isEqualTo(SftpDeliveryRecovery.Outcome.COMPLETE);
+    assertThat(acked).hasValue(1);
     var row = row(ref);
+    assertThat(row.state()).isEqualTo("COMPLETE");
+    assertThat(row.failureType()).isEqualTo("INVOICE_WITHHELD");
+    assertThat(recovery.detail(row.id()).holds()).hasSize(1);
+    assertThat(
+            jdbc.queryForList(
+                "select failure_type from ingestion_failure where ingestion_run_id=?",
+                String.class,
+                row.childRunId()))
+        .containsExactly("INVOICE_IDENTITY_WITHHELD");
     assertThat(
             jdbc.queryForObject(
-                "select held_lines from sftp_delivery_attempt where delivery_id=?",
+                "select outcome from ingestion_stage where ingestion_run_id=? and stage='CANONICALIZED'",
+                String.class,
+                row.childRunId()))
+        .isEqualTo("SUCCESS");
+    jdbc.update("update ingestion_run set status='SUCCESS' where id=?", row.childRunId());
+    assertThat(ingestion.outstandingSftpRuns())
+        .anySatisfy(held -> assertThat(held.evidence().runId()).isEqualTo(row.childRunId()));
+    assertThat(
+            jdbc.queryForObject(
+                "select held_lines from sftp_delivery_attempt where delivery_id=? and phase='PROCESS'",
                 Integer.class,
                 row.id()))
         .isEqualTo(6);
@@ -92,7 +112,8 @@ class SftpDeliveryRecoveryIntegrationTest {
                 },
                 () -> {}))
         .isEqualTo(SftpDeliveryRecovery.Outcome.DEFERRED);
-    assertThat(row(ref).attemptCount()).isEqualTo(1);
+    assertThat(row(ref).attemptCount()).isEqualTo(2);
+    assertThat(acked).hasValue(1);
     assertThatThrownBy(
             () ->
                 jdbc.update(
@@ -239,7 +260,7 @@ class SftpDeliveryRecoveryIntegrationTest {
   }
 
   @Test
-  void upgradeBootstrapsKnownExactHoldWithoutNewRawCapture() {
+  void upgradeBootstrapsKnownExactHoldAndAcknowledgesWithoutNewRawCapture() {
     String ref = reference();
     byte[] bytes = {4};
     UUID raw =
@@ -254,18 +275,23 @@ class SftpDeliveryRecoveryIntegrationTest {
             ref);
     ingestion.recordQualification(raw, "INVOICE_IDENTITY_WITHHELD", "Identity requires review");
     ingestion.recordStage(raw, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
-    recovery.processDelivery(
-        poll(),
-        ref,
-        true,
-        bytes,
-        r -> {
-          throw new AssertionError("Upgraded hold replayed");
-        },
-        () -> {});
-    assertThat(row(ref).state()).isEqualTo("HELD");
+    AtomicInteger acked = new AtomicInteger();
+    assertThat(
+            recovery.processDelivery(
+                poll(),
+                ref,
+                true,
+                bytes,
+                r -> {
+                  throw new AssertionError("Upgraded hold replayed");
+                },
+                acked::incrementAndGet))
+        .isEqualTo(SftpDeliveryRecovery.Outcome.COMPLETE);
+    assertThat(acked).hasValue(1);
+    assertThat(row(ref).state()).isEqualTo("COMPLETE");
+    assertThat(row(ref).failureType()).isEqualTo("INVOICE_WITHHELD");
     assertThat(row(ref).rawId()).isEqualTo(raw);
-    assertThat(row(ref).attemptCount()).isZero();
+    assertThat(row(ref).attemptCount()).isEqualTo(1);
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from raw_record where source_record_ref=?", Integer.class, ref))
@@ -326,7 +352,7 @@ class SftpDeliveryRecoveryIntegrationTest {
                 java.time.Instant.parse("2030-01-01T00:00:00Z"), java.time.ZoneOffset.UTC));
     new CtbSftpPull(drop, ingestion, csv, null, first).pull();
     var original = row("sftp:" + path);
-    assertThat(original.state()).isEqualTo("HELD");
+    assertThat(original.state()).isEqualTo("COMPLETE");
     int versions =
         jdbc.queryForObject(
             "select count(*) from canonical_invoice_line where invoice_number='INV-WINE'",
@@ -368,9 +394,9 @@ class SftpDeliveryRecoveryIntegrationTest {
                 Integer.class,
                 "sftp:" + path))
         .isEqualTo(2);
-    assertThat(recovery.detail(original.id()).delivery().state()).isEqualTo("HELD");
+    assertThat(recovery.detail(original.id()).delivery().state()).isEqualTo("COMPLETE");
     org.mockito.Mockito.verify(drop).markProcessed(otherPath);
-    org.mockito.Mockito.verify(drop, org.mockito.Mockito.never()).markProcessed(path);
+    org.mockito.Mockito.verify(drop, org.mockito.Mockito.times(2)).markProcessed(path);
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from canonical_invoice where invoice_number=? and superseded_at is null",
@@ -401,7 +427,7 @@ class SftpDeliveryRecoveryIntegrationTest {
     byte[] bytes =
         Files.readAllBytes(Path.of("src/test/resources/fixtures/ctb/invoice-identity-hold.csv"));
     String path = UUID.randomUUID() + ".csv";
-    var file = new SftpDrop.SftpFile(path, path);
+    var file = new SftpDrop.SftpFile(path, path, bytes.length);
     var drop = org.mockito.Mockito.mock(SftpDrop.class);
     org.mockito.Mockito.when(drop.list()).thenReturn(List.of(file));
     org.mockito.Mockito.when(drop.download(path)).thenReturn(bytes);
@@ -442,7 +468,41 @@ class SftpDeliveryRecoveryIntegrationTest {
     new CtbSftpPull(drop, ingestion, csv, null, new SftpDeliveryRecovery(jdbc, ingestion, manager))
         .pullNow();
     assertThat(row("sftp:" + path).attemptCount()).isEqualTo(1);
+    org.mockito.Mockito.verify(drop).download(path);
     org.mockito.Mockito.verify(drop, org.mockito.Mockito.never()).markProcessed(path);
+  }
+
+  @Test
+  void newFileRepeatingHeldOccurrenceIsAcknowledgedWithoutNewFailure() throws Exception {
+    byte[] bytes =
+        Files.readAllBytes(Path.of("src/test/resources/fixtures/ctb/invoice-identity-hold.csv"));
+    String firstPath = UUID.randomUUID() + ".csv";
+    String repeatPath = UUID.randomUUID() + ".csv";
+    var drop = org.mockito.Mockito.mock(SftpDrop.class);
+    org.mockito.Mockito.when(drop.list())
+        .thenReturn(List.of(new SftpDrop.SftpFile(firstPath, firstPath, bytes.length)))
+        .thenReturn(List.of(new SftpDrop.SftpFile(repeatPath, repeatPath, bytes.length)));
+    org.mockito.Mockito.when(drop.download(org.mockito.ArgumentMatchers.anyString()))
+        .thenReturn(bytes);
+    new CtbSftpPull(drop, ingestion, csv, null, recovery).pull();
+    new CtbSftpPull(drop, ingestion, csv, null, recovery).pull();
+    var repeat = row("sftp:" + repeatPath);
+    assertThat(repeat.state()).isEqualTo("COMPLETE");
+    assertThat(repeat.failureType()).isEqualTo("INVOICE_WITHHELD");
+    org.mockito.Mockito.verify(drop).markProcessed(firstPath);
+    org.mockito.Mockito.verify(drop).markProcessed(repeatPath);
+    assertThat(
+            jdbc.queryForList(
+                "select failure_type from ingestion_failure where ingestion_run_id=?",
+                String.class,
+                repeat.childRunId()))
+        .containsOnly("INVOICE_IDENTITY_WITHHELD");
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_failure failure join sftp_delivery_attempt attempt on attempt.parent_poll_run_id=failure.ingestion_run_id where attempt.delivery_id=?",
+                Integer.class,
+                repeat.id()))
+        .isZero();
   }
 
   private UUID poll() {
