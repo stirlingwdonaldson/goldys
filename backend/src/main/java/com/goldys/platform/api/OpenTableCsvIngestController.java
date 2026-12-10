@@ -29,14 +29,14 @@ public class OpenTableCsvIngestController {
 
   @PostMapping("/opentable")
   ResponseEntity<Void> opentable(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestHeader(value = "X-Webhook-Token", required = false) String token,
       @RequestParam(value = "token", required = false) String queryToken) {
     String provided = StringUtils.hasText(token) ? token : queryToken;
     if (!tokenValid(provided)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    ingestService.ingest(body);
+    ingestService.ingest(body == null ? new byte[0] : body);
     return ResponseEntity.accepted().build();
   }
 
