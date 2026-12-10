@@ -15,6 +15,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
+  String COMPANION_RUN =
+      " (r.source_system='LIGHTSPEED' and r.connector_name in ('lightspeed-receipt-mapping-scope','lightspeed-sales-feed-scope'))";
+
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select r from IngestionRun r where r.id = :id")
   Optional<IngestionRun> findByIdForUpdate(UUID id);
@@ -98,7 +101,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
               and original.fetcher_identity='ctb-invoices'
               and attempt.status in ('FAILED','PARTIAL')
               and (newer.fetched_at,newer.id)>(original.fetched_at,original.id))
-          and not (r.source_system='LIGHTSPEED' and r.connector_name in ('lightspeed-receipt-mapping-scope','lightspeed-sales-feed-scope'))
+          and not """
+              + COMPANION_RUN
+              + """
           and not exists (select 1 from ingestion_incident_resolution resolution where resolution.failed_run_id=r.id)
           and (not exists (select 1 from ingestion_failure x where x.ingestion_run_id=r.id)
             or exists (select 1 from ingestion_failure x where x.ingestion_run_id=r.id
@@ -131,7 +136,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
           """
       with page as (
         select r.* from ingestion_run r
-        where r.status in ('FAILED','PARTIAL')
+        where r.status in ('FAILED','PARTIAL') and not """
+              + COMPANION_RUN
+              + """
           and (cast(:source as text) is null or r.source_system=:source)
           and (cast(:connector as text) is null or r.connector_name=:connector)
         order by r.started_at desc,r.id desc limit 26 offset :offset
@@ -164,8 +171,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
 
   @Query(
       value =
-          "select avg(extract(epoch from (completed_at - started_at))) from ingestion_run "
-              + "where status in ('FAILED', 'PARTIAL') and completed_at is not null",
+          "select avg(extract(epoch from (completed_at - started_at))) from ingestion_run r "
+              + "where status in ('FAILED', 'PARTIAL') and completed_at is not null and not "
+              + COMPANION_RUN,
       nativeQuery = true)
   Double avgFailedDurationSeconds();
 }

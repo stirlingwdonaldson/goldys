@@ -172,6 +172,9 @@ public class IngestionIncidentService {
           (select count(*) from raw_record raw where raw.ingestion_run_id=r.id) raw_count,
           (select recovery_run_id from ingestion_incident_resolution i where i.failed_run_id=r.id) recovery_run_id
         from ingestion_run r where r.status in ('FAILED','PARTIAL') and r.started_at<=?
+          and not """
+                + IngestionRunRepository.COMPANION_RUN
+                + """
           and (cast(? as uuid) is null or r.id>cast(? as uuid))
         order by r.id limit ?
         """,

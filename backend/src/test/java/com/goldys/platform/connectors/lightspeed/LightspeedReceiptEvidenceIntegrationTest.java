@@ -207,6 +207,19 @@ class LightspeedReceiptEvidenceIntegrationTest {
                 LocalDate.class,
                 result.rawId()))
         .isEqualTo(LocalDate.parse("2026-10-28"));
+    UUID scopeRaw =
+        jdbc.queryForObject(
+            "select raw_id from ingestion_companion_evidence where parent_raw_id=?",
+            UUID.class,
+            result.rawId());
+    assertThat(
+            jdbc.queryForObject(
+                "select fetch_method from raw_record where id=?", String.class, scopeRaw))
+        .isEqualTo("FILE_EXPORT");
+    String notes =
+        "select count(*) from ingestion_failure where failure_type='RECEIPT_EVIDENCE_UNVERIFIED' and ingestion_run_id=(select ingestion_run_id from raw_record where id=?)";
+    assertThat(jdbc.queryForObject(notes, Long.class, result.rawId())).isEqualTo(1);
+    assertThat(jdbc.queryForObject(notes, Long.class, scopeRaw)).isZero();
   }
 
   @Test

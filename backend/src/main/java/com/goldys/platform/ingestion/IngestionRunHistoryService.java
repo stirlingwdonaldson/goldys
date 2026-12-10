@@ -32,6 +32,8 @@ public class IngestionRunHistoryService {
   static final int MAX_DAYS = 365;
   static final int RECENT_RUNS = 100;
   static final int RECENT_FAILURES = 200;
+  private static final String IN_WINDOW =
+      " r.started_at>=? and r.started_at<=? and not " + IngestionRunRepository.COMPANION_RUN;
 
   private final JdbcTemplate jdbc;
   private final PermissionService permissions;
@@ -69,7 +71,7 @@ public class IngestionRunHistoryService {
   private long totalRuns(Instant from, Instant to) {
     Long count =
         jdbc.queryForObject(
-            "select count(*) from ingestion_run where started_at>=? and started_at<=?",
+            "select count(*) from ingestion_run r where " + IN_WINDOW,
             Long.class,
             ts(from),
             ts(to));
@@ -82,7 +84,10 @@ public class IngestionRunHistoryService {
         """
         select r.source_system,r.connector_name,max(f.occurred_at) last_failure_at
         from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
-        where r.started_at>=? and r.started_at<=? and not f.note
+        where """
+            + IN_WINDOW
+            + """
+        and not f.note
         group by r.source_system,r.connector_name
         """,
         (RowCallbackHandler)
@@ -102,11 +107,13 @@ public class IngestionRunHistoryService {
           count(*) filter (where status='NO_NEW_DATA') no_new_data,
           count(*) filter (where status='RUNNING') running,
           count(*) filter (where status in ('SUCCESS','NO_NEW_DATA') and exists (
-            select 1 from ingestion_failure n where n.ingestion_run_id=ingestion_run.id and n.note)) with_notes,
+            select 1 from ingestion_failure n where n.ingestion_run_id=r.id and n.note)) with_notes,
           max(started_at) last_run_at,
           avg(extract(epoch from (completed_at-started_at))) filter (where completed_at is not null) mean_duration_seconds,
           avg(extract(epoch from (completed_at-started_at))) filter (where completed_at is not null and status in ('FAILED','PARTIAL')) mean_failure_duration_seconds
-        from ingestion_run where started_at>=? and started_at<=?
+        from ingestion_run r where """
+            + IN_WINDOW
+            + """
         group by source_system,connector_name
         order by source_system,connector_name
         """,
@@ -139,7 +146,9 @@ public class IngestionRunHistoryService {
         select r.source_system,r.connector_name,rr.fetcher_identity dataset,
           count(distinct r.id) observed_runs,count(*) records,max(rr.fetched_at) last_delivered_at
         from raw_record rr join ingestion_run r on r.id=rr.ingestion_run_id
-        where r.started_at>=? and r.started_at<=?
+        where """
+            + IN_WINDOW
+            + """
         group by r.source_system,r.connector_name,rr.fetcher_identity
         """,
         (RowCallbackHandler)
@@ -203,7 +212,10 @@ public class IngestionRunHistoryService {
           (array_agg(f.detail order by f.occurred_at desc,f.id desc)
             filter (where f.detail is not null))[1] example
         from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
-        where r.started_at>=? and r.started_at<=? and f.note=?
+        where """
+            + IN_WINDOW
+            + """
+        and f.note=?
         group by r.source_system,r.connector_name,f.failure_type
         order by last_at desc
         """,
@@ -238,7 +250,9 @@ public class IngestionRunHistoryService {
     jdbc.query(
         """
         select to_char((started_at at time zone 'UTC')::date,'YYYY-MM-DD') run_day,status,count(*) run_count
-        from ingestion_run where started_at>=? and started_at<=?
+        from ingestion_run r where """
+            + IN_WINDOW
+            + """
         group by 1,2 order by 1
         """,
         (RowCallbackHandler)
@@ -269,7 +283,9 @@ public class IngestionRunHistoryService {
             """
             select id,source_system,connector_name,status,started_at,completed_at,
               fetched_count,persisted_count,failure_summary
-            from ingestion_run where started_at>=? and started_at<=?
+            from ingestion_run r where """
+                + IN_WINDOW
+                + """
             order by started_at desc,id desc limit ?
             """,
             (rs, n) ->
@@ -368,7 +384,10 @@ public class IngestionRunHistoryService {
           array(select coalesce(scope.value->>'scope','UNSCOPED')
                 from jsonb_array_elements(coalesce(f.failure_scopes,'[]'::jsonb)) scope(value)) datasets
         from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
-        where r.started_at>=? and r.started_at<=? and not f.note
+        where """
+                + IN_WINDOW
+                + """
+        and not f.note
         order by f.occurred_at desc,f.id desc limit ?
         """,
             (rs, n) ->
@@ -392,7 +411,9 @@ public class IngestionRunHistoryService {
   private boolean recentRunsTruncated(Instant from, Instant to) {
     Long count =
         jdbc.queryForObject(
-            "select count(*) from (select 1 from ingestion_run where started_at>=? and started_at<=? limit ?) x",
+            "select count(*) from (select 1 from ingestion_run r where "
+                + IN_WINDOW
+                + " limit ?) x",
             Long.class,
             ts(from),
             ts(to),
@@ -406,7 +427,10 @@ public class IngestionRunHistoryService {
             """
             select count(*) from (
               select 1 from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
-              where r.started_at>=? and r.started_at<=? and not f.note limit ?
+              where """
+                + IN_WINDOW
+                + """
+               and not f.note limit ?
             ) x
             """,
             Long.class,
@@ -424,7 +448,10 @@ public class IngestionRunHistoryService {
           count(distinct r.id) failed_runs,count(*) failure_count,max(f.occurred_at) last_failure_at
         from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
         left join lateral jsonb_array_elements(coalesce(f.failure_scopes,'[]'::jsonb)) scope(value) on true
-        where r.started_at>=? and r.started_at<=? and f.note=?
+        where """
+            + IN_WINDOW
+            + """
+        and f.note=?
         group by r.source_system,r.connector_name,f.failure_type,dataset
         """,
         (rs, n) ->

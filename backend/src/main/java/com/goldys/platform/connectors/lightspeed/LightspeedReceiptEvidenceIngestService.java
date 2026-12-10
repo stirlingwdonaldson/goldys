@@ -31,7 +31,7 @@ public class LightspeedReceiptEvidenceIngestService {
     UUID rawId =
         ingestion.ingestPushForProcessing(
             "LIGHTSPEED", dataset, FetchMethod.MANUAL, "text/csv", bytes, "UTF-8", dataset);
-    return process(rawId, bytes, scope, mapping);
+    return process(rawId, bytes, scope, mapping, FetchMethod.MANUAL);
   }
 
   public ImportResult ingestMappingWebhook(byte[] body, long siteNumber, String siteName) {
@@ -55,11 +55,15 @@ public class LightspeedReceiptEvidenceIngestService {
           rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED, e);
       throw e;
     }
-    return process(rawId, csv, scope, true);
+    return process(rawId, csv, scope, true, FetchMethod.FILE_EXPORT);
   }
 
   private ImportResult process(
-      UUID rawId, byte[] bytes, ReceiptImportScope scope, boolean mapping) {
+      UUID rawId,
+      byte[] bytes,
+      ReceiptImportScope scope,
+      boolean mapping,
+      FetchMethod fetchMethod) {
     String dataset = mapping ? "lightspeed-receipt-mapping" : "lightspeed-sales-feed";
     List<ReceiptMappingInput> mappings;
     List<SaleTransactionInput> transactions;
@@ -73,7 +77,7 @@ public class LightspeedReceiptEvidenceIngestService {
           ingestion.ingestPush(
               "LIGHTSPEED",
               dataset + "-scope",
-              FetchMethod.MANUAL,
+              fetchMethod,
               "application/json",
               scopeBytes,
               StandardCharsets.UTF_8.name(),
@@ -117,10 +121,6 @@ public class LightspeedReceiptEvidenceIngestService {
         rawId,
         "RECEIPT_EVIDENCE_UNVERIFIED",
         "Export population, source timezone and line-to-transaction identity remain unverified; omissions never delete prior observations.");
-    ingestion.recordQualification(
-        scopeRawId,
-        "RECEIPT_EVIDENCE_UNVERIFIED",
-        "Scope accompanies a qualified receipt import; it does not certify export completeness.");
     return new ImportResult(rawId, rows, "SOURCE_COVERAGE_UNVERIFIED");
   }
 
