@@ -150,6 +150,9 @@ jobs:
           distribution: temurin
           java-version: "25"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
       - name: Package backend with checkout provenance
         working-directory: backend
         run: ./gradlew clean bootJar --no-daemon
