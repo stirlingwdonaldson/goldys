@@ -150,6 +150,9 @@ jobs:
           distribution: temurin
           java-version: "25"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
       - name: Package backend with checkout provenance
         working-directory: backend
         run: ./gradlew clean bootJar --no-daemon
@@ -185,6 +188,7 @@ jobs:
           docker save --output "$RUNNER_TEMP/pi-worker.tar" goldys-agent-worker:ci
           docker save --output "$RUNNER_TEMP/pi-bridge.tar" goldys-pi-bridge:verification
           mkdir -p "$RUNNER_TEMP/pi-trivy-cache"
+          failed=0
           for image in pi-worker pi-bridge; do
           docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges \
             --pids-limit=64 --memory=1g --cpus=1 --user "$(id -u):$(id -g)" \
@@ -193,5 +197,6 @@ jobs:
             --mount "type=bind,src=$RUNNER_TEMP/pi-trivy-cache,dst=/cache" \
             aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
             image --input /image.tar --cache-dir /cache --scanners vuln \
-            --severity HIGH,CRITICAL --exit-code 1
+            --severity HIGH,CRITICAL --exit-code 1 || { echo "::error::$image failed the vulnerability scan"; failed=1; }
           done
+          exit "$failed"
