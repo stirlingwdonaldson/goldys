@@ -29,7 +29,6 @@ export function ShellStatusProvider({ children }: { children: ReactNode }) {
   const reloadConnectors = connectors.refetch;
 
   const value: ShellStatus = {
-
     openConflicts: summary.data?.openConflicts ?? null,
     connectors: connectors.data ?? null,
     refresh: () => {

@@ -146,5 +146,4 @@ describe("workspace dashboard drafts", () => {
     expect(update).toHaveBeenCalledWith("existing", expect.objectContaining({ widgets: job.messages[0].draft!.widgets }));
     expect(save).not.toHaveBeenCalled();
   });
-
 });

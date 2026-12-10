@@ -18,7 +18,6 @@ export function IncompleteNoticesProvider({ children }: { children: ReactNode })
     try {
       setShowIncompleteState(window.localStorage.getItem(STORAGE_KEY) === "true");
     } catch {
-
     }
   }, []);
 
@@ -27,7 +26,6 @@ export function IncompleteNoticesProvider({ children }: { children: ReactNode })
     try {
       window.localStorage.setItem(STORAGE_KEY, String(value));
     } catch {
-
     }
   }
 

@@ -44,7 +44,6 @@ export const PLATFORM_GROUP_SETS: NetworkGroupSet[] = [
 ];
 
 interface PlatformMapViewProps {
-
   initialFocusId?: string;
 
   initialLocal?: boolean;

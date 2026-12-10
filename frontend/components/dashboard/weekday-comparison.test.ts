@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { weekOnWeek } from "./business-kpi-grid";
 
 describe("date-only same-weekday comparisons", () => {
-
   for (const [latest, prior, adjacent] of [
     ["2026-11-15", "2026-11-08", "2026-11-07"],
     ["2026-07-12", "2026-07-05", "2026-07-04"],

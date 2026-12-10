@@ -146,7 +146,6 @@ function worksheet(sheet: WorkbookSheet): string {
 }
 
 function workbookStyles(): string {
-
   const formats = [
     [0, 0, 0], [1, 2, 0], [0, 0, 4], [0, 0, 10],
     [2, 2, 0], [3, 0, 0], [0, 4, 0], [0, 4, 4],

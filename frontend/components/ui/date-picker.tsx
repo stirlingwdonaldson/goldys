@@ -20,7 +20,6 @@ export function toIsoDate(date: Date): string {
 }
 
 interface DatePickerProps {
-
   value: string;
   onChange: (value: string) => void;
   id?: string;

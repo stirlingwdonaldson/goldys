@@ -62,7 +62,6 @@ export function SuggestionsPanel({
                 placeholder="Group (optional)"
                 className="h-8 w-40"
                 onBlur={(event) => {
-
                   onUpdate(suggestion.id, { groupName: event.target.value.trim() });
                 }}
               />

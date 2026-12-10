@@ -3,7 +3,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { RuleEditor } from "./rule-editor";
 
-
 vi.mock("@/components/ui/select", () => ({
   Select: ({value, onValueChange, children}: {value:string;onValueChange:(value:string)=>void;children:ReactNode}) =>
     <select value={value} onChange={event => onValueChange(event.target.value)}>{children}</select>,

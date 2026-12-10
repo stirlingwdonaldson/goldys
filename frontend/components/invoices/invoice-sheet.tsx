@@ -16,7 +16,6 @@ import {
 } from "./invoice-detail";
 
 interface InvoiceSheetProps {
-
   invoiceNumber: string | null;
 
   order: string[];

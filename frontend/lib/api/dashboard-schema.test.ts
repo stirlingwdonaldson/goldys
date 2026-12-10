@@ -25,7 +25,6 @@ describe("dashboard wire contracts", () => {
   });
 });
 
-
 it("round-trips plain text blocks and rejects queries hidden in notes", () => {
   const note = {id:"note",renderType:"text",content:"<script>plain text</script>",queries:[],layout:{w:12,h:1}};
   expect(savedWidgetSchema.parse(note)).toEqual(note);

@@ -1,7 +1,6 @@
 
 
 export interface Look {
-
   color: string;
   size: number;
 }
@@ -47,7 +46,6 @@ export class VisualTween {
     if (to === null) return target;
     const motion = this.motions.get(key);
     if (motion === undefined) {
-
       this.motions.set(key, { from: to, to, fromSize: target.size, toSize: target.size, start: Number.NEGATIVE_INFINITY });
       return target;
     }

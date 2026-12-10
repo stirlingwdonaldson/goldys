@@ -18,7 +18,6 @@ const ToggleGroup = React.forwardRef<
   React.ElementRef<typeof ToggleGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Root> &
     VariantProps<typeof toggleVariants> & {
-
       attached?: boolean
     }
 >(({ className, variant, size, attached = false, children, ...props }, ref) => (

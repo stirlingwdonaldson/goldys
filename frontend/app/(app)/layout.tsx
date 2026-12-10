@@ -8,7 +8,6 @@ import { IncompleteNoticesProvider } from "@/lib/incomplete-notices";
 import { DemoModeProvider } from "@/lib/demo-mode";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-
   const sidebarOpen = (await cookies()).get("sidebar_state")?.value !== "false";
   return (
     <CurrentUserProvider>

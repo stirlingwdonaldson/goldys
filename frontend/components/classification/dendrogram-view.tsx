@@ -21,7 +21,6 @@ import {
 export type DendroAction = "rename" | "merge" | "split";
 
 export interface DendroSelection {
-
   node: DendrogramNode;
 
   leaves: DendrogramNode[];

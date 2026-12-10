@@ -11,7 +11,6 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 
 export function isIncompleteNotice(notice: string) {
-
   const message = notice.trim().replace(/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+:\s*/i, "");
   return /^(no attributed line detail;|incomplete(?:\b|:)|partial coverage\b|\d+ day\(s\) unresolved\b|ratio unavailable: missing inputs\b|no shared coverage for\b|unreconciled:|missing inputs\b)/i.test(message);
 }

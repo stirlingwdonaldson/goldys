@@ -123,7 +123,6 @@ export function layoutDendrogram(
     if (cached) return cached;
     const node = byId.get(id);
     if (!node) {
-
       return { total: 1, settled: 0, unassigned: 1, categoryIds: new Set(), minX: DENDRO_LEFT_PAD, maxX: DENDRO_LEFT_PAD };
     }
     const kids = children.get(id) ?? [];

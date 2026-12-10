@@ -63,7 +63,6 @@ export async function POST(request: Request): Promise<Response> {
       headers: { "X-Sentry-Tunnel": "upstream" },
     });
   } catch {
-
     return new Response(null, { status: 202, headers: { "X-Sentry-Tunnel": "unreachable" } });
   }
 }

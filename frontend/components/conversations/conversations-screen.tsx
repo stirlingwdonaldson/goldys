@@ -40,7 +40,6 @@ function sortThreads(list: ConversationThreadSummary[]): ConversationThreadSumma
 }
 
 export function ConversationsScreen({ api }: { api: Api }) {
-
   const list = useQuery({
     queryKey: ["listThreads"], queryFn: ({ signal }) => api.listThreads({ signal }),
     refetchOnMount: "always", staleTime: 0, gcTime: 0, retry: false,
@@ -254,7 +253,6 @@ interface ThreadTranscriptProps {
 }
 
 function ThreadTranscript({ api, threadId, onBack }: ThreadTranscriptProps) {
-
   const thread = useQuery({
     queryKey: ["getThread", threadId], queryFn: ({ signal }) => api.getThread(threadId, { signal }),
     refetchOnMount: "always", staleTime: 0, gcTime: 0, retry: false,

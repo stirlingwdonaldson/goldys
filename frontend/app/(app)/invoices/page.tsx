@@ -132,7 +132,6 @@ function InvoicesContent() {
   function openInvoice(invoiceNumber: string) {
     if (!selected) invoiceTrigger.current = `invoice-${encodeURIComponent(invoiceNumber)}`;
     if (selected) {
-
       setSelected(invoiceNumber, "replace");
     } else {
       pushedInvoice.current = true;

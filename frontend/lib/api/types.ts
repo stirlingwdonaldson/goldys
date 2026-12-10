@@ -61,7 +61,6 @@ export type ConnectorRunStatus =
   | "never_run";
 
 export interface ActivityPoint {
-
   date: string;
 
   clean: number;
@@ -351,7 +350,6 @@ export interface LatestSales {
 }
 
 export interface RecipeCosting {
-
   folderId?: number | null;
   capturedAt?: string | null;
   costSource?: string;
@@ -675,7 +673,6 @@ export interface WidgetLayout {
 }
 
 export interface SavedWidget {
-
   content?: string | null;
   id: string;
   renderType: string;
@@ -865,7 +862,6 @@ export interface SaleCosting {
 }
 
 export interface SaleItemRow {
-
   saleClosedTenMinuteTime?: string | null;
   adjustment?: SaleAdjustment | null;
   tradingDate: string;
@@ -896,7 +892,6 @@ export interface PaymentImportQualification {
   hasUndatedRows: boolean;
   notices: string[];
 }
-
 
 export interface PaymentMix {
   tradingDate: string;
@@ -960,7 +955,6 @@ export interface ForecastMetric {
 }
 
 export interface ForecastSeriesPoint {
-
   date: string;
 
   median: number | null;
@@ -969,7 +963,6 @@ export interface ForecastSeriesPoint {
 }
 
 export interface ForecastDayRow extends ForecastSeriesPoint {
-
   food: number | null;
 
   bev: number | null;
@@ -1003,7 +996,6 @@ export interface ForecastImportanceRow {
 }
 
 export interface BacktestRow {
-
   date: string | null;
 
   day: string | null;
@@ -1083,7 +1075,6 @@ export interface CreateForecastInput {
 }
 
 export interface ForecastComparisonPoint {
-
   date: string;
   predictedMedian: number;
   actual: number | null;
