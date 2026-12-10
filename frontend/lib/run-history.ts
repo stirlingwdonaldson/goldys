@@ -1,18 +1,15 @@
 import type { ConnectorRunStatus, RunHistoryConnectorSummary, RunHistoryStatus } from "./api/types";
 
-/** Map the history endpoint's recorded status onto the connector-status vocabulary. */
 export function historyStatusToConnectorStatus(status: RunHistoryStatus): ConnectorRunStatus {
   return status.toLowerCase() as ConnectorRunStatus;
 }
 
-/** Exact dataset identities collapse to one delivery family (dates and source ids are windows). */
 export function datasetKey(dataset: string): string {
   const withoutDetail = dataset.split("#")[0];
   const separator = withoutDetail.indexOf(":");
   return separator > 0 ? withoutDetail.slice(0, separator) : withoutDetail;
 }
 
-/** A short operator-facing name for a raw fetcher identity or failure scope. */
 export function datasetLabel(dataset: string): string {
   if (dataset === "UNSCOPED") return "Not attributed";
   switch (datasetKey(dataset)) {
@@ -79,7 +76,6 @@ export function datasetLabel(dataset: string): string {
   }
 }
 
-/** "42s", "7m", "1.4h"; null when no completed run has a duration. */
 export function formatDurationSeconds(seconds: number | null): string {
   if (seconds == null || !Number.isFinite(seconds)) return "—";
   if (seconds < 60) return `${Math.round(seconds)}s`;
@@ -100,7 +96,6 @@ export interface RunHistoryPlatformSummary {
   meanFailureDurationSeconds: number | null;
 }
 
-/** Roll connector rows up to one row per source so the page can show platform-level breakdowns. */
 export function aggregatePlatforms(connectors: RunHistoryConnectorSummary[]): RunHistoryPlatformSummary[] {
   const platforms = new Map<string, RunHistoryPlatformSummary & { weightedFailureSeconds: number; failureRuns: number }>();
   for (const c of connectors) {

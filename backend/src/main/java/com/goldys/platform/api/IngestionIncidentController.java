@@ -26,7 +26,6 @@ public class IngestionIncidentController {
     this.users = users;
   }
 
-  /** Aggregated connector-run history for the Data health screen. */
   @GetMapping("/history")
   IngestionRunHistory runHistory(
       @RequestParam(defaultValue = "30") int days,

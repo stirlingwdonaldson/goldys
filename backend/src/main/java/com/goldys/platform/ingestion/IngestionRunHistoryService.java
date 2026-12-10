@@ -27,7 +27,6 @@ import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Aggregated, bounded run history for the Data health screen. */
 @Service
 public class IngestionRunHistoryService {
   static final int MAX_DAYS = 365;

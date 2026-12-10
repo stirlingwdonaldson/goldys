@@ -98,7 +98,6 @@ export interface IngestionRunEvidence {
   acquired: number; processed: number | null; deferred: number | null;
 }
 
-/** Recorded uppercase run outcomes used by the history endpoint. */
 export type RunHistoryStatus = "SUCCESS" | "PARTIAL" | "FAILED" | "NO_NEW_DATA" | "RUNNING";
 
 export interface RunHistoryConnectorSummary {
@@ -175,7 +174,6 @@ export interface RunHistoryFailureEvent {
   datasets: string[];
 }
 
-/** Aggregated connector-run history for the Data health screen. */
 export interface ConnectorRunHistory {
   from: string;
   to: string;

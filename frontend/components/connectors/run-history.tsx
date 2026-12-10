@@ -28,7 +28,6 @@ import type {
 
 const RANGES = [7, 30, 90] as const;
 
-/** Detailed run-history breakdowns for the Data health screen. */
 export function ConnectorRunHistory() {
   const api = useApi();
   const [days, setDays] = useState<number>(30);

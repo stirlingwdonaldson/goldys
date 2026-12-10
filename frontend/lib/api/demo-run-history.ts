@@ -52,7 +52,6 @@ const CHANNELS: {
   { source: "TANDA", connectorName: "tanda-api", offsetMinutes: 360, datasets: ["tanda-api"] },
 ];
 
-/** Deterministic demo history covering successes, partials, failures, datasets and quiet runs. */
 export function demoRunHistory(days: number): ConnectorRunHistory {
   const to = new Date();
   const from = new Date(to.getTime() - days * 86_400_000);

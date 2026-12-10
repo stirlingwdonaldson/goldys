@@ -4,12 +4,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Bounded operator view of connector-run history for the Data health screen.
- *
- * <p>Breakdowns are aggregated over the requested window. Recent runs and failures stay detailed
- * but capped so a long window cannot return an unbounded payload.
- */
 public record IngestionRunHistory(
     Instant from,
     Instant to,
@@ -38,11 +32,6 @@ public record IngestionRunHistory(
       Double meanDurationSeconds,
       Double meanFailureDurationSeconds) {}
 
-  /**
-   * One observed delivery dataset and any failures attributed to it. {@code dataset} is the raw
-   * fetcher identity where observed and the failure scope where only a failure names it (for
-   * example {@code ctb-wastage} or {@code ctb-stocktakes}).
-   */
   public record DatasetSummary(
       String source,
       String connectorName,

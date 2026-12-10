@@ -56,7 +56,6 @@ describe("aggregatePlatforms", () => {
     ]);
     const ctb = platforms.find((p) => p.source === "CTB");
     expect(ctb).toMatchObject({ total: 14, success: 10, partial: 2, failed: 1, noNewData: 1, lastFailureAt: "2026-12-09T10:00:00Z" });
-    // CTB has one failing run, so its 60s mean remains 60s after weighting.
     expect(ctb?.meanFailureDurationSeconds).toBe(60);
     expect(platforms.find((p) => p.source === "TANDA")?.meanFailureDurationSeconds).toBe(120);
   });
