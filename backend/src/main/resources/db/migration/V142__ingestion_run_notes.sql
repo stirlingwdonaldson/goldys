@@ -1,5 +1,3 @@
--- Holds, qualifications and coverage gaps are notes: retained evidence that never makes a run
--- PARTIAL or FAILED. Genuine fetch/processing failures keep note = false.
 ALTER TABLE ingestion_failure ADD COLUMN note boolean NOT NULL DEFAULT false;
 
 UPDATE ingestion_failure SET note = true
@@ -15,7 +13,6 @@ WHERE failure_type IN (
   'PDF_ENRICHMENT_INCOMPLETE',
   'SFTP_DELIVERY_HELD');
 
--- The CANONICALIZED stage failure written alongside a classified invoice hold restated that hold.
 UPDATE ingestion_failure f SET note = true
 WHERE f.failure_type = 'PROCESSING_CANONICALIZED_FAILED'
   AND EXISTS (
@@ -23,7 +20,6 @@ WHERE f.failure_type = 'PROCESSING_CANONICALIZED_FAILED'
     WHERE h.ingestion_run_id = f.ingestion_run_id
       AND h.failure_type IN ('INVOICE_IDENTITY_WITHHELD', 'INVOICE_REVISION_WITHHELD'));
 
--- SFTP poll wrappers failed only because their child invoice delivery was held.
 UPDATE ingestion_failure f SET note = true
 FROM ingestion_run w
 WHERE f.ingestion_run_id = w.id
@@ -43,7 +39,6 @@ WHERE f.ingestion_run_id = w.id
       AND o.failure_type NOT IN (
         'INVOICE_IDENTITY_WITHHELD', 'INVOICE_REVISION_WITHHELD', 'PROCESSING_CANONICALIZED_FAILED'));
 
--- Runs whose recorded problems are all notes completed; their notes stay attached.
 UPDATE ingestion_run r
 SET status = CASE
       WHEN r.persisted_count > 0 OR coalesce(r.processed_count, 0) > 0 THEN 'SUCCESS'

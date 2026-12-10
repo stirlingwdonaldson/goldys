@@ -83,8 +83,6 @@ public class IngestionService {
     runs.completePoll(id, CLOCK.instant());
   }
 
-  // shortcut: one ceiling for every pull connector; make it per-connector if a fetch legitimately
-  // needs longer than the slowest observed OpenTable backfill.
   static final java.time.Duration MAX_RUN_DURATION = java.time.Duration.ofHours(2);
 
   private final ScheduledAdmissionAccounting accounting;
