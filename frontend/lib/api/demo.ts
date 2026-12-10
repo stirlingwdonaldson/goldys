@@ -1325,11 +1325,36 @@ export const demoApi: Api = {
     await delay(300, options?.signal);
     const lightspeed = runId === "demo-current-qualified" || runId === "demo-old-parse";
     const qualified = runId === "demo-current-qualified";
+    const failures = lightspeed
+      ? qualified
+        ? [{ type: "SALE_ITEM_METADATA_UNOBSERVED", message: "Receipt numbers are absent from some retained lines.", at: "2026-12-04T00:00:01Z", scopes: [] }]
+        : [
+            { type: "PROCESSING_PARSED_FAILED", message: "Two sale-item windows could not be parsed.", at: "2026-12-04T00:00:01Z", scopes: [
+              { scope: "sale-items:2026-12-01", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: ["00000000-0000-0000-0000-000000000001"] },
+              { scope: "sale-items:2026-12-02", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: ["00000000-0000-0000-0000-000000000002"] },
+            ] },
+          ]
+      : [
+          { type: "INVOICE_IDENTITY_WITHHELD", message: "Invoice 1 of 2 held for source identity review. Other invoices processed.", at: "2026-12-04T00:00:01Z", scopes: [
+            { scope: "invoice:DEMO-1", failureType: "INVOICE_IDENTITY_WITHHELD", retainedRawIds: ["00000000-0000-0000-0000-000000000003"] },
+            { scope: "invoice:DEMO-2", failureType: "INVOICE_IDENTITY_WITHHELD", retainedRawIds: [] },
+          ] },
+        ];
     return { runId, source: lightspeed ? "LIGHTSPEED" : "CTB", connectorName: lightspeed ? "lightspeed-sale-items" : "ctb-invoices", recordedStatus: "PARTIAL", startedAt: "2026-12-04T00:00:00Z",
-      reasons: [{ type: lightspeed ? qualified ? "SALE_ITEM_METADATA_UNOBSERVED" : "PROCESSING_PARSED_FAILED" : "INVOICE_IDENTITY_WITHHELD",
-        message: lightspeed ? qualified ? "Receipt numbers are absent from some retained lines." : "No retained exception diagnostics establish the cause." : "Invoice 1 of 2 held for source identity review. Other invoices processed.", at: "2026-12-04T00:00:01Z" }],
-      stages: qualified ? [{ stage: "CANONICALIZED", outcome: "SUCCESS", at: "2026-12-04T00:00:01Z" }] : [],
-      rawRecords: [{ rawId: "00000000-0000-0000-0000-000000000001", sha256: "0".repeat(64), deliveryRef: null, parentRawId: null }],
+      reasons: failures.map((failure) => ({ type: failure.type, message: failure.message, at: failure.at })),
+      failures,
+      stages: qualified
+        ? [
+            { stage: "PARSED", outcome: "SUCCESS", dataset: "lightspeed-sale-items", at: "2026-12-04T00:00:01Z" },
+            { stage: "CANONICALIZED", outcome: "SUCCESS", dataset: "lightspeed-sale-items", at: "2026-12-04T00:00:02Z" },
+          ]
+        : lightspeed
+          ? [{ stage: "PARSED", outcome: "FAILED", dataset: "sale-items:2026-12-01", at: "2026-12-04T00:00:01Z" }]
+          : [
+              { stage: "PARSED", outcome: "SUCCESS", dataset: "ctb-invoices", at: "2026-12-04T00:00:01Z" },
+              { stage: "CANONICALIZED", outcome: "FAILED", dataset: "ctb-invoices", at: "2026-12-04T00:00:02Z" },
+            ],
+      rawRecords: [{ rawId: "00000000-0000-0000-0000-000000000001", sha256: "0".repeat(64), deliveryRef: "sale-items:2026-12-01", fetcherIdentity: lightspeed ? "lightspeed-sale-items" : "ctb-invoices", parentRawId: null }],
       moreRawRecords: false, companionRunIds: [], recoveryRunId: null, acquired: 1, processed: 0, deferred: 0 };
   },
 
