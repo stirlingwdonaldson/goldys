@@ -5,8 +5,11 @@ are published. One transaction publishes the header, its present native members 
 parent receipt. Wastage uses the same bounded parent receipt and atomic present-line
 publication. Raw bytes are retained before interpretation and survive publication failure.
 
-A missing prior current member or changed observation date holds the whole parent.
-This includes partial omissions and empty captures after known members. No omission
+A missing valued prior stock member, a missing wastage line, a changed member date or a
+moved stocktake header date holds the whole parent. This includes partial omissions and
+empty captures after valued members. An absent stock member whose quantity and line value
+are both null or zero stays current and is counted in the capture qualification
+([decision](../decisions/2026-12-11-ctb-zero-valued-stock-absence.md)). No omission
 retires a fact or creates zero. A first empty capture records delivery evidence and
 creates no count/waste facts. Native signed stock line IDs, including recipe IDs,
 remain unchanged; wastage retains its existing positive line identity contract.
@@ -23,7 +26,10 @@ back header and members together; the same complete manifest can retry a transie
 publication failure after ordering and membership checks. Repeating a published
 manifest does not manufacture versions or overwrite a later correction. The [retained parent recovery operator](ctb-inventory-capture-recovery.md) provides
 bounded exact-capture preview/apply and actor audit evidence after a restart. Other hold
-reasons require evidence review. The source run/failure remains visible through
+reasons require evidence review. A recapture with the same content digest as the latest
+held capture, while canonical facts are unchanged, is recorded in
+`inventory_parent_capture_observation` against that hold instead of creating another
+held capture and failure. The source run/failure remains visible through
 connector health and retained failure history; a later unrelated success is not closure.
 
 The opt-in `app.stock-wastage-canonicalize=true` individual-page replay is now withheld

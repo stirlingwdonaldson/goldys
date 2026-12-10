@@ -70,7 +70,7 @@ class InventoryParentPublicationIntegrationTest {
   void partialOrEmptyStockCaptureCannotChangeHeaderOrAnyPriorMember() throws Exception {
     var prior = stock(38, 1, 3, 0);
     publication.stocktake(prior.header(), prior.lines(), prior.pages());
-    var partial = stock(38, 3, 2, 1);
+    var partial = stock(38, 3, fixtureLines(1, 2), 1);
     assertThatThrownBy(
             () -> publication.stocktake(partial.header(), partial.lines(), partial.pages()))
         .hasMessageContaining("capture held");
@@ -85,6 +85,60 @@ class InventoryParentPublicationIntegrationTest {
             jdbc.queryForObject(
                 "select count(*) from inventory_parent_capture where status='HELD'", Integer.class))
         .isEqualTo(2);
+  }
+
+  @Test
+  void absentZeroValuedMemberPublishesWithoutWithdrawalAndAbsentValuedMemberHolds()
+      throws Exception {
+    var prior = stock(38, 1, 3, 0);
+    publication.stocktake(prior.header(), prior.lines(), prior.pages());
+    var withoutZero = stock(38, 3, fixtureLines(0, 1), 1);
+    publication.stocktake(withoutZero.header(), withoutZero.lines(), withoutZero.pages());
+    assertThat(current("canonical_stock_count")).isEqualTo(3);
+    assertThat(
+            jdbc.queryForObject(
+                "select raw_record_id from canonical_stock_count where superseded_at is null and line_id=?",
+                UUID.class,
+                prior.lines().get(2).lineId()))
+        .isEqualTo(prior.lines().get(2).rawRecordId());
+    assertThat(
+            jdbc.queryForObject(
+                "select qualification from inventory_parent_capture where first_raw_id=?",
+                String.class,
+                withoutZero.pages().getFirst()))
+        .contains("1 absent zero-valued prior members left current");
+    var withoutValued = stock(38, 5, fixtureLines(1, 2), 1);
+    assertThatThrownBy(
+            () ->
+                publication.stocktake(
+                    withoutValued.header(), withoutValued.lines(), withoutValued.pages()))
+        .hasMessageContaining("capture held");
+    assertThat(current("canonical_stock_count")).isEqualTo(3);
+  }
+
+  @Test
+  void unchangedRecaptureOfAHeldParentCreatesNoNewCaptureOrFailure() throws Exception {
+    var prior = stock(38, 1, 3, 0);
+    publication.stocktake(prior.header(), prior.lines(), prior.pages());
+    var held = stock(38, 3, fixtureLines(1, 2), 1);
+    assertThatThrownBy(() -> publication.stocktake(held.header(), held.lines(), held.pages()))
+        .hasFieldOrPropertyWithValue("failureType", "INVENTORY_PARENT_CAPTURE_HELD");
+    var same = stock(38, 5, fixtureLines(1, 2), 1);
+    publication.stocktake(same.header(), same.lines(), same.pages());
+    publication.stocktake(same.header(), same.lines(), same.pages());
+    assertThat(total("inventory_parent_capture")).isEqualTo(2);
+    assertThat(
+            jdbc.queryForObject(
+                "select capture_id from inventory_parent_capture_observation", UUID.class))
+        .isEqualTo(
+            jdbc.queryForObject(
+                "select id from inventory_parent_capture where status='HELD'", UUID.class));
+    var changed = stock(38, 7, fixtureLines(1, 2), 0);
+    assertThatThrownBy(
+            () -> publication.stocktake(changed.header(), changed.lines(), changed.pages()))
+        .hasFieldOrPropertyWithValue("failureType", "INVENTORY_PARENT_CAPTURE_HELD");
+    assertThat(total("inventory_parent_capture")).isEqualTo(3);
+    assertThat(current("canonical_stock_count")).isEqualTo(3);
   }
 
   @Test
@@ -464,6 +518,18 @@ class InventoryParentPublicationIntegrationTest {
 
   private long total(String table) {
     return jdbc.queryForObject("select count(*) from " + table, Long.class);
+  }
+
+  private long current(String table) {
+    return jdbc.queryForObject(
+        "select count(*) from " + table + " where superseded_at is null", Long.class);
+  }
+
+  private ArrayNode fixtureLines(int... keep) throws Exception {
+    var data = (ArrayNode) JSON.readTree(resource("/ctb/weekly-stocktake-lines.json")).path("data");
+    var kept = JSON.createArrayNode();
+    for (int index : keep) kept.add(data.get(index));
+    return kept;
   }
 
   private StockCapture stock(int parent, int hour, int size, int variant) throws Exception {
