@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.goldys.platform.canonical.RecipeDefinitionIngest;
+import com.goldys.platform.canonical.RecipeSectionIngest;
 import com.goldys.platform.ingestion.RawLedgerQuery;
 import com.goldys.platform.ingestion.port.*;
 import com.goldys.platform.semantic.RecipeDefinition;
@@ -33,11 +34,19 @@ class CtbRecipeRefreshTest {
     when(client.getRecipeDefinition(696)).thenReturn(response(text("third_696_header.json")));
     when(client.getRecipeDirectStocks(696)).thenReturn(response(text("third_696_stocks.json")));
     when(client.getRecipeUsages(696)).thenReturn(response(text("third_696_usages.json")));
+    when(client.getRecipeEquipmentOptions()).thenReturn(response("{\"data\":[],\"totalCount\":0}"));
+    when(client.getRecipeSection(anyInt(), anyString()))
+        .thenAnswer(
+            call ->
+                response(
+                    call.getArgument(1).equals("NUTRITION") ? "{\"data\":{}}" : "{\"data\":[]}"));
     Instant captured = Instant.parse("2026-10-23T01:00:00Z");
     when(raw.rawRecordRef(any()))
         .thenAnswer(call -> new RawLedgerQuery.RawRecordRef(call.getArgument(0), null, captured));
     List<FetchedPayload> stored = new ArrayList<>();
-    var refresh = new CtbRecipeRefresh(ingest, new CtbRecipeDefinitionParser(), raw, 0, 10, 10);
+    var sections = mock(RecipeSectionIngest.class);
+    var refresh =
+        new CtbRecipeRefresh(ingest, sections, new CtbRecipeDefinitionParser(), raw, 0, 10, 10);
     assertThatThrownBy(
             () ->
                 refresh.fetch(
@@ -54,6 +63,7 @@ class CtbRecipeRefreshTest {
     assertThat(definition.getValue().header().recipeId()).isEqualTo(696);
     assertThat(definition.getValue().observedAt()).isEqualTo(captured);
     verify(client, never()).getRecipeUsages(651);
+    verify(sections, atLeastOnce()).record(any());
   }
 
   @Test
