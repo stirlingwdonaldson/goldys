@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ops/agents/format_java.py"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/ops/agents/format_java.py"
           }
         ]
       }
