@@ -207,6 +207,86 @@ class PushProcessingIntegrationTest {
     assertThat(status(rawId)).isEqualTo(IngestionStatus.PARTIAL);
   }
 
+  @Test
+  void identicalRedeliveryDoesNotStartASecondProcessingRun() throws Exception {
+    byte[] bytes = ("redelivery-" + java.util.UUID.randomUUID()).getBytes(StandardCharsets.UTF_8);
+    var inFlight = delivery(bytes);
+    assertThat(inFlight).isPresent();
+    assertThat(delivery(bytes)).isEmpty();
+    ingestion.recordProcessingStage(
+        inFlight.orElseThrow(), IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
+    assertThat(delivery(bytes)).isEmpty();
+    assertThat(deliveries(bytes)).isEqualTo(1);
+    assertThat(
+            ingestion.ingestDeliveryForProcessing(
+                "LIGHTSPEED",
+                "delivery-other",
+                FetchMethod.FILE_EXPORT,
+                "application/json",
+                bytes,
+                "UTF-8",
+                "delivery-other"))
+        .isPresent();
+  }
+
+  @Test
+  void concurrentIdenticalDeliveriesAdmitOneProcessingRun() throws Exception {
+    byte[] bytes = ("concurrent-" + java.util.UUID.randomUUID()).getBytes(StandardCharsets.UTF_8);
+    var pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+    try {
+      var start = new java.util.concurrent.CountDownLatch(1);
+      var attempts =
+          new java.util.ArrayList<
+              java.util.concurrent.Future<java.util.Optional<java.util.UUID>>>();
+      for (int i = 0; i < 4; i++)
+        attempts.add(
+            pool.submit(
+                () -> {
+                  start.await();
+                  return delivery(bytes);
+                }));
+      start.countDown();
+      int admitted = 0;
+      for (var attempt : attempts)
+        if (attempt.get(30, java.util.concurrent.TimeUnit.SECONDS).isPresent()) admitted++;
+      assertThat(admitted).isEqualTo(1);
+      assertThat(deliveries(bytes)).isEqualTo(1);
+    } finally {
+      pool.shutdownNow();
+    }
+  }
+
+  @Test
+  void redeliveryAfterAFailedProcessingStageMayRetry() {
+    byte[] bytes = ("retry-" + java.util.UUID.randomUUID()).getBytes(StandardCharsets.UTF_8);
+    var first = delivery(bytes).orElseThrow();
+    ingestion.recordProcessingStage(
+        first,
+        IngestionStageKind.PARSED,
+        IngestionStageOutcome.FAILED,
+        new IllegalStateException("database unavailable"));
+    assertThat(delivery(bytes)).isPresent();
+    assertThat(deliveries(bytes)).isEqualTo(2);
+  }
+
+  private java.util.Optional<java.util.UUID> delivery(byte[] bytes) {
+    return ingestion.ingestDeliveryForProcessing(
+        "LIGHTSPEED",
+        "delivery-test",
+        FetchMethod.FILE_EXPORT,
+        "application/json",
+        bytes,
+        "UTF-8",
+        "delivery-test");
+  }
+
+  private long deliveries(byte[] bytes) {
+    return jdbc.queryForObject(
+        "select count(*) from raw_record where fetcher_identity='delivery-test' and payload_sha256=?",
+        Long.class,
+        RawPayloadService.sha256Hex(bytes));
+  }
+
   private java.util.UUID pending(String connector) {
     return ingestion.ingestPushForProcessing(
         "LIGHTSPEED",

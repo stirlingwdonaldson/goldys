@@ -17,9 +17,9 @@ class LightspeedIngestServiceTest {
     var ingestion = mock(IngestionService.class);
     var canonical = mock(CanonicalDailySalesIngest.class);
     UUID raw = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(
+    when(ingestion.ingestDeliveryForProcessing(
             anyString(), anyString(), any(), anyString(), any(), anyString(), anyString()))
-        .thenReturn(raw);
+        .thenReturn(java.util.Optional.of(raw));
     doThrow(new IllegalStateException("database unavailable")).when(canonical).record(any());
     byte[] body =
         new ObjectMapper()

@@ -220,6 +220,8 @@ class LightspeedReceiptEvidenceIntegrationTest {
         "select count(*) from ingestion_failure where failure_type='RECEIPT_EVIDENCE_UNVERIFIED' and ingestion_run_id=(select ingestion_run_id from raw_record where id=?)";
     assertThat(jdbc.queryForObject(notes, Long.class, result.rawId())).isEqualTo(1);
     assertThat(jdbc.queryForObject(notes, Long.class, scopeRaw)).isZero();
+    assertThat(service.ingestMappingWebhook(body, 96181, "Goldy’s Tavern").qualification())
+        .isEqualTo("DUPLICATE_DELIVERY");
   }
 
   @Test

@@ -191,7 +191,9 @@ class LightspeedHeadlineSalesIntegrationTest {
   }
 
   private byte[] envelope(String csv) throws Exception {
-    return new ObjectMapper().writeValueAsBytes(Map.of("attachment", Map.of("data", csv)));
+    return new ObjectMapper()
+        .writeValueAsBytes(
+            Map.of("attachment", Map.of("data", csv), "delivery", UUID.randomUUID().toString()));
   }
 
   private UUID latestRaw() {

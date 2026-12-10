@@ -18,10 +18,21 @@ import org.mockito.Mockito;
 class LightspeedAllSalesIngestServiceTest {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final java.util.UUID RAW = java.util.UUID.randomUUID();
 
   @Test
   void missingTaxPreservesGrossButCannotFabricateExclusiveRevenue() throws Exception {
     IngestionService ingestion = Mockito.mock(IngestionService.class);
+    org.mockito.Mockito.when(
+            ingestion.ingestDeliveryForProcessing(
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any()))
+        .thenReturn(java.util.Optional.of(RAW));
     CanonicalDailySalesIngest canonical = Mockito.mock(CanonicalDailySalesIngest.class);
     var service =
         new LightspeedAllSalesIngestService(
@@ -42,6 +53,16 @@ class LightspeedAllSalesIngestServiceTest {
   @Test
   void malformedAttachmentRecordsAProcessingFailureAfterRawReceipt() {
     IngestionService ingestion = Mockito.mock(IngestionService.class);
+    org.mockito.Mockito.when(
+            ingestion.ingestDeliveryForProcessing(
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any()))
+        .thenReturn(java.util.Optional.of(RAW));
     var service =
         new LightspeedAllSalesIngestService(
             ingestion,
@@ -52,7 +73,7 @@ class LightspeedAllSalesIngestServiceTest {
         .isInstanceOf(com.goldys.platform.ingestion.port.ConnectorFetchException.class);
     verify(ingestion)
         .recordProcessingStage(
-            org.mockito.ArgumentMatchers.isNull(),
+            org.mockito.ArgumentMatchers.eq(RAW),
             org.mockito.ArgumentMatchers.eq(
                 com.goldys.platform.ingestion.IngestionStageKind.PARSED),
             org.mockito.ArgumentMatchers.eq(
@@ -63,6 +84,16 @@ class LightspeedAllSalesIngestServiceTest {
   @Test
   void persistsRawAndAggregatesPerSaleDate() throws Exception {
     IngestionService ingestion = Mockito.mock(IngestionService.class);
+    org.mockito.Mockito.when(
+            ingestion.ingestDeliveryForProcessing(
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any()))
+        .thenReturn(java.util.Optional.of(RAW));
     CanonicalDailySalesIngest canonical = Mockito.mock(CanonicalDailySalesIngest.class);
     LightspeedAllSalesIngestService service =
         new LightspeedAllSalesIngestService(
@@ -80,7 +111,7 @@ class LightspeedAllSalesIngestServiceTest {
     service.ingest(body);
 
     verify(ingestion)
-        .ingestPushForProcessing(
+        .ingestDeliveryForProcessing(
             "LIGHTSPEED",
             "lightspeed-all-sales",
             FetchMethod.FILE_EXPORT,

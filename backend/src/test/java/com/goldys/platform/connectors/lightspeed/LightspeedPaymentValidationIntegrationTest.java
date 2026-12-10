@@ -123,7 +123,8 @@ class LightspeedPaymentValidationIntegrationTest {
         .isInstanceOf(com.goldys.platform.semantic.ProjectionPendingException.class);
     projection.flushPendingDates();
 
-    UUID correction = recovery.recover(original, envelope(csv));
+    byte[] corrected = envelope(csv);
+    UUID correction = recovery.recover(original, corrected);
     assertThat(status(correction)).isEqualTo("SUCCESS");
     assertThat(status(original)).isEqualTo("SUCCESS");
     assertThat(issues.unresolvedRows(original)).isEmpty();
@@ -132,7 +133,7 @@ class LightspeedPaymentValidationIntegrationTest {
                 .map(d -> d.amount())
                 .reduce(BigDecimal.ZERO, BigDecimal::add))
         .isEqualByComparingTo("295.50");
-    recovery.recover(original, envelope(csv));
+    recovery.recover(original, corrected);
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
         .isEqualTo(3);
   }
@@ -437,7 +438,9 @@ class LightspeedPaymentValidationIntegrationTest {
   }
 
   private byte[] envelope(String csv) throws Exception {
-    return new ObjectMapper().writeValueAsBytes(Map.of("attachment", Map.of("data", csv)));
+    return new ObjectMapper()
+        .writeValueAsBytes(
+            Map.of("attachment", Map.of("data", csv), "delivery", UUID.randomUUID().toString()));
   }
 
   private UUID latestRaw() {

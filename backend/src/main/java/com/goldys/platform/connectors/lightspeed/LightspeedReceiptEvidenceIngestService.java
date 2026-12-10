@@ -36,8 +36,8 @@ public class LightspeedReceiptEvidenceIngestService {
 
   public ImportResult ingestMappingWebhook(byte[] body, long siteNumber, String siteName) {
     String dataset = "lightspeed-receipt-mapping";
-    UUID rawId =
-        ingestion.ingestPushForProcessing(
+    var delivery =
+        ingestion.ingestDeliveryForProcessing(
             "LIGHTSPEED",
             dataset,
             FetchMethod.FILE_EXPORT,
@@ -45,6 +45,8 @@ public class LightspeedReceiptEvidenceIngestService {
             body,
             "UTF-8",
             dataset);
+    if (delivery.isEmpty()) return new ImportResult(null, 0, "DUPLICATE_DELIVERY");
+    UUID rawId = delivery.get();
     byte[] csv;
     ReceiptImportScope scope;
     try {

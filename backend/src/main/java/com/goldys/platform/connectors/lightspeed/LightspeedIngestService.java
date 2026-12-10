@@ -28,8 +28,8 @@ public class LightspeedIngestService {
   }
 
   public void ingest(byte[] body) {
-    UUID rawId =
-        ingestion.ingestPushForProcessing(
+    var delivery =
+        ingestion.ingestDeliveryForProcessing(
             "LIGHTSPEED",
             "lightspeed-insights",
             FetchMethod.FILE_EXPORT,
@@ -37,6 +37,8 @@ public class LightspeedIngestService {
             body,
             StandardCharsets.UTF_8.name(),
             "lightspeed-insights");
+    if (delivery.isEmpty()) return;
+    UUID rawId = delivery.get();
     parseAndRecord(body, rawId);
   }
 

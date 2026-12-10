@@ -68,8 +68,8 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void uniqueButMultipliedSaleNumberReportIsHeldAfterRawPersistence() throws Exception {
     var raw = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(raw);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(raw));
     var realParser = new LightspeedSaleItemCsvParser();
     byte[] csv =
         java.nio.file.Files.readAllBytes(
@@ -111,8 +111,8 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void verifiedAdjustmentsAreNotAppliedTwiceAndRefundSignsArePreserved() throws Exception {
     var raw = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(raw);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(raw));
     String csv =
         java.nio.file.Files.readString(
             java.nio.file.Path.of(
@@ -149,14 +149,14 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void persistsRawThenParsesAndCanonicalizes() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parse(any())).thenReturn(List.of(item()));
 
     service().ingest(body());
 
     verify(ingestion)
-        .ingestPushForProcessing(
+        .ingestDeliveryForProcessing(
             eq("LIGHTSPEED"),
             eq("lightspeed-sale-items"),
             eq(FetchMethod.FILE_EXPORT),
@@ -176,8 +176,8 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void recordsEmptyParseWithoutFabricatingCanonicalRows() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parse(any())).thenReturn(List.of());
 
     service().ingest(body());
@@ -194,8 +194,8 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void recordsParseFailure() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parse(any())).thenThrow(new RuntimeException("boom"));
 
     assertThatThrownBy(() -> service().ingest(body())).isInstanceOf(RuntimeException.class);
@@ -213,8 +213,8 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void extractsAttachmentDataBeyondDefaultJacksonStringLimit() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parse(any())).thenReturn(List.of());
 
     String large = "x".repeat(21 * 1024 * 1024);
@@ -242,8 +242,8 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void refusesConflictingComponentsBeforeCanonicalWritesButKeepsRecoveryPreview() throws Exception {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     String csv =
         "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Sales Data Product Quantity,Sales Data Total Inc Tax,Sales Adjustments Adjustment Reason\n"
             + "L1,2026-10-21,1,20,discount\nL1,2026-10-21,1,20,surcharge\n";
@@ -268,6 +268,8 @@ class LightspeedSaleItemIngestServiceTest {
 
   @Test
   void identicalTenderJoinsAreCanonicalizedOnlyOnce() {
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(UUID.randomUUID()));
     when(parser.parse(any())).thenReturn(List.of(item(), item()));
     service().ingest(body());
     verify(canonical).record(any());
@@ -275,8 +277,8 @@ class LightspeedSaleItemIngestServiceTest {
 
   @Test
   void receiptNumbersFromTheMappingFeedAreNotQualifiedOnSaleItemRuns() {
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(UUID.randomUUID());
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(UUID.randomUUID()));
     when(parser.parse(any())).thenReturn(List.of(item(null, "Example Staff")));
     service().ingest(body());
     verify(ingestion, never()).recordQualification(any(), any(), any());
@@ -286,8 +288,8 @@ class LightspeedSaleItemIngestServiceTest {
   @Test
   void unobservedStaffNameRemainsANote() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parse(any())).thenReturn(List.of(item(null, null)));
     service().ingest(body());
     verify(ingestion)
@@ -296,5 +298,15 @@ class LightspeedSaleItemIngestServiceTest {
             eq("SALE_ITEM_METADATA_UNOBSERVED"),
             eq(
                 "Delivery has 1 lines without staff name; prior values are retained where available, otherwise unknown."));
+  }
+
+  @Test
+  void redeliveredPayloadIsNotProcessedAgain() {
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.empty());
+    service().ingest(body());
+    verify(parser, never()).parse(any());
+    verify(ingestion, never()).recordProcessingStage(any(), any(), any());
+    verify(canonical, never()).record(any());
   }
 }

@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -26,6 +27,7 @@ public class IngestionService {
   private static final Clock CLOCK = Clock.systemUTC();
 
   private static final String PDF_ENRICHMENT_CONNECTOR = "ctb-invoice-pdf";
+  private static final Duration REDELIVERY_WINDOW = Duration.ofMinutes(10);
 
   UUID startSftpPoll() {
     return startSftpPoll(ScheduledAdmissionAccounting.Trigger.MANUAL);
@@ -287,6 +289,77 @@ public class IngestionService {
         fetcherIdentity,
         null,
         true);
+  }
+
+  public Optional<UUID> ingestDeliveryForProcessing(
+      String sourceSystem,
+      String connectorName,
+      FetchMethod fetchMethod,
+      String contentType,
+      byte[] bytes,
+      String characterEncoding,
+      String fetcherIdentity) {
+    UUID[] started = new UUID[1];
+    try {
+      return transactionTemplate.execute(
+          status -> {
+            lockDelivery(sourceSystem, connectorName);
+            if (redelivered(sourceSystem, connectorName, fetcherIdentity, bytes))
+              return Optional.empty();
+            started[0] = runs.start(sourceSystem, connectorName, null, CLOCK.instant());
+            runs.recordFetched(started[0]);
+            return Optional.of(
+                payloads.persist(
+                    started[0],
+                    sourceSystem,
+                    fetchMethod,
+                    contentType,
+                    bytes,
+                    characterEncoding,
+                    fetcherIdentity,
+                    null));
+          });
+    } catch (RuntimeException e) {
+      if (started[0] != null) {
+        runs.recordException(started[0], "UNEXPECTED", e, CLOCK.instant());
+        IngestionFailureReporter.reportUnexpected(started[0], sourceSystem, e);
+        runs.complete(started[0], null, CLOCK.instant());
+      }
+      throw e;
+    }
+  }
+
+  private void lockDelivery(String sourceSystem, String connectorName) {
+    jdbcTemplate.execute(
+        (Connection con) -> {
+          try (PreparedStatement ps =
+              con.prepareStatement("SELECT pg_advisory_xact_lock(hashtext(?))")) {
+            ps.setString(1, "delivery:" + sourceSystem + ":" + connectorName);
+            ps.execute();
+          }
+          return null;
+        });
+  }
+
+  private boolean redelivered(
+      String sourceSystem, String connectorName, String fetcherIdentity, byte[] bytes) {
+    return Boolean.TRUE.equals(
+        jdbcTemplate.queryForObject(
+            """
+            select exists(
+              select 1 from raw_record raw join ingestion_run run on run.id=raw.ingestion_run_id
+              where raw.source_system=? and raw.fetcher_identity=? and run.connector_name=?
+                and raw.fetched_at>=? and raw.payload_sha256=? and raw.payload_bytes=?
+                and not exists (select 1 from ingestion_stage stage
+                  where stage.ingestion_run_id=run.id and stage.outcome='FAILED'))
+            """,
+            Boolean.class,
+            sourceSystem,
+            fetcherIdentity,
+            connectorName,
+            java.sql.Timestamp.from(CLOCK.instant().minus(REDELIVERY_WINDOW)),
+            RawPayloadService.sha256Hex(bytes),
+            bytes));
   }
 
   private UUID ingestPush(

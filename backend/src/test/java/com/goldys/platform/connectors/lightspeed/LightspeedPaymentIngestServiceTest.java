@@ -84,14 +84,14 @@ class LightspeedPaymentIngestServiceTest {
   @Test
   void persistsRawThenParsesAndCanonicalizes() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parseReport(any())).thenReturn(report(List.of(payment())));
 
     service().ingest(body());
 
     verify(ingestion)
-        .ingestPushForProcessing(
+        .ingestDeliveryForProcessing(
             eq("LIGHTSPEED"),
             eq("lightspeed-payments"),
             eq(FetchMethod.FILE_EXPORT),
@@ -111,8 +111,8 @@ class LightspeedPaymentIngestServiceTest {
   @Test
   void retainsRawAndQuarantinesBadRowBeforePublishingValidPayments() throws Exception {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     String csv =
         Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"))
             .replace("SP-101 0920000002", "");
@@ -125,7 +125,7 @@ class LightspeedPaymentIngestServiceTest {
     realParserService.ingest(envelope);
 
     verify(ingestion)
-        .ingestPushForProcessing(any(), any(), any(), any(), eq(envelope), any(), any());
+        .ingestDeliveryForProcessing(any(), any(), any(), any(), eq(envelope), any(), any());
     var order = inOrder(issues, canonical);
     order
         .verify(issues)
@@ -144,8 +144,8 @@ class LightspeedPaymentIngestServiceTest {
   @Test
   void recordsEmptyParseWithoutFabricatingCanonicalRows() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parseReport(any())).thenReturn(report(List.of()));
 
     service().ingest(body());
@@ -162,8 +162,8 @@ class LightspeedPaymentIngestServiceTest {
   @Test
   void recordsParseFailure() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parseReport(any())).thenThrow(new RuntimeException("boom"));
 
     assertThatThrownBy(() -> service().ingest(body())).isInstanceOf(RuntimeException.class);
@@ -181,8 +181,8 @@ class LightspeedPaymentIngestServiceTest {
   @Test
   void publicationFailureRetainsWholeReportQualificationForExplicitRetry() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parseReport(any())).thenReturn(report(List.of(payment())));
     doThrow(new IllegalStateException("Storage unavailable")).when(canonical).record(any());
 
@@ -213,8 +213,8 @@ class LightspeedPaymentIngestServiceTest {
   @Test
   void rejectsEvenIdenticalRepeatedRowsWithoutGuessingWhetherTheyAreSeparatePayments() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parseReport(any()))
         .thenThrow(new ConnectorFetchException("UNSAFE_PAYMENT_GRAIN", "Duplicate identity"));
     assertThatThrownBy(() -> service().ingest(body()))

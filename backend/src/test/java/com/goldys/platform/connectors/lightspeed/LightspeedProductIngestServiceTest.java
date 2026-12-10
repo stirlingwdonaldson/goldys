@@ -33,15 +33,15 @@ class LightspeedProductIngestServiceTest {
   void retainsRawBeforeRecordingFailedParseAndNeverClaimsCanonicalPublication(String input) {
     byte[] bytes = input.getBytes(StandardCharsets.UTF_8);
     UUID raw = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(raw);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(raw));
     assertThatThrownBy(() -> new LightspeedProductIngestService(ingestion).ingest(bytes))
         .isInstanceOf(ConnectorFetchException.class)
         .hasFieldOrPropertyWithValue("failureType", "UNVERIFIED_PRODUCT_REPORT_SCOPE");
     var order = inOrder(ingestion);
     order
         .verify(ingestion)
-        .ingestPushForProcessing(
+        .ingestDeliveryForProcessing(
             "LIGHTSPEED",
             "lightspeed-products",
             FetchMethod.FILE_EXPORT,
@@ -61,7 +61,7 @@ class LightspeedProductIngestServiceTest {
 
   @Test
   void rawPersistenceFailureCannotProduceFalseProcessingEvidence() {
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
         .thenThrow(new IllegalStateException("Raw store unavailable"));
     assertThatThrownBy(() -> new LightspeedProductIngestService(ingestion).ingest(new byte[] {1}))
         .hasMessage("Raw store unavailable");

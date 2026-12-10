@@ -38,15 +38,30 @@ public class LightspeedSaleItemIngestService {
   }
 
   private void ingest(byte[] body, boolean csv) {
-    UUID rawId =
-        ingestion.ingestPushForProcessing(
-            "LIGHTSPEED",
-            "lightspeed-sale-items",
-            csv ? FetchMethod.MANUAL : FetchMethod.FILE_EXPORT,
-            csv ? "text/csv" : "application/json",
-            body,
-            StandardCharsets.UTF_8.name(),
-            "lightspeed-sale-items");
+    UUID rawId;
+    if (csv) {
+      rawId =
+          ingestion.ingestPushForProcessing(
+              "LIGHTSPEED",
+              "lightspeed-sale-items",
+              FetchMethod.MANUAL,
+              "text/csv",
+              body,
+              StandardCharsets.UTF_8.name(),
+              "lightspeed-sale-items");
+    } else {
+      var delivery =
+          ingestion.ingestDeliveryForProcessing(
+              "LIGHTSPEED",
+              "lightspeed-sale-items",
+              FetchMethod.FILE_EXPORT,
+              "application/json",
+              body,
+              StandardCharsets.UTF_8.name(),
+              "lightspeed-sale-items");
+      if (delivery.isEmpty()) return;
+      rawId = delivery.get();
+    }
 
     List<LightspeedSaleItem> items;
     try {
