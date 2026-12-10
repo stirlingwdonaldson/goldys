@@ -70,7 +70,7 @@ public class IngestionIncidentService {
     var raw =
         jdbc.query(
             """
-        select r.id,r.payload_sha256,r.source_record_ref,
+        select r.id,r.payload_sha256,r.source_record_ref,r.fetcher_identity,
           (select parent_raw_id from ingestion_companion_evidence c where c.raw_id=r.id) parent_raw_id
         from raw_record r where r.ingestion_run_id=? order by r.fetched_at,r.id limit 101
         """,
@@ -79,6 +79,7 @@ public class IngestionIncidentService {
                     rs.getObject("id", UUID.class),
                     rs.getString("payload_sha256"),
                     rs.getString("source_record_ref"),
+                    rs.getString("fetcher_identity"),
                     rs.getObject("parent_raw_id", UUID.class)),
             runId);
     var companions =
@@ -100,35 +101,32 @@ public class IngestionIncidentService {
         jdbc.queryForMap(
             "select fetched_count,processed_count,deferred_count from ingestion_run where id=?",
             runId);
+    var failureRows = failures.findByIngestionRunIdOrderByOccurredAtAsc(runId);
+    var reasons =
+        failureRows.stream().limit(100).map(IngestionIncidentService::failureDetail).toList();
+    var failureEvidence =
+        failureRows.stream()
+            .limit(100)
+            .map(
+                f -> {
+                  FailureDetail detail = failureDetail(f);
+                  return new FailureEvidence(
+                      detail.type(), detail.message(), detail.at(), f.failureScopes());
+                })
+            .toList();
     return new RunEvidence(
         run.id(),
         run.sourceSystem(),
         run.connectorName(),
         run.status().name(),
         run.startedAt(),
-        failures.findByIngestionRunIdOrderByOccurredAtAsc(runId).stream()
-            .limit(100)
-            .map(
-                f -> {
-                  boolean actionable =
-                      IngestionService.isCoverage(f.failureType())
-                          || f.failureType().equals("INVOICE_IDENTITY_WITHHELD")
-                          || f.failureType().equals("INVOICE_REVISION_WITHHELD");
-                  String type =
-                      actionable
-                              || f.failureType()
-                                  .matches("PROCESSING_(PARSED|CANONICALIZED|ENRICHED)_FAILED")
-                          ? f.failureType()
-                          : IngestionDiagnostics.historicalType(f.failureType());
-                  return new FailureDetail(
-                      type,
-                      actionable ? f.detail() : IngestionDiagnostics.detail(f.failureType()),
-                      f.occurredAt(),
-                      null);
-                })
-            .toList(),
+        reasons,
+        failureEvidence,
         stages.findByIngestionRunId(runId).stream()
-            .map(s -> new StageEvidence(s.stage().name(), s.outcome().name(), s.occurredAt()))
+            .map(
+                s ->
+                    new StageEvidence(
+                        s.stage().name(), s.outcome().name(), s.dataset(), s.occurredAt()))
             .toList(),
         raw.stream().limit(100).toList(),
         raw.size() > 100,
@@ -137,6 +135,25 @@ public class IngestionIncidentService {
         ((Number) counts.get("fetched_count")).intValue(),
         nullableCount(counts.get("processed_count")),
         nullableCount(counts.get("deferred_count")));
+  }
+
+  private static FailureDetail failureDetail(IngestionFailure failure) {
+    boolean actionable =
+        IngestionService.isCoverage(failure.failureType())
+            || failure.failureType().equals("INVOICE_IDENTITY_WITHHELD")
+            || failure.failureType().equals("INVOICE_REVISION_WITHHELD");
+    String type =
+        actionable
+                || failure
+                    .failureType()
+                    .matches("PROCESSING_(PARSED|CANONICALIZED|ENRICHED)_FAILED")
+            ? failure.failureType()
+            : IngestionDiagnostics.historicalType(failure.failureType());
+    return new FailureDetail(
+        type,
+        actionable ? failure.detail() : IngestionDiagnostics.detail(failure.failureType()),
+        failure.occurredAt(),
+        null);
   }
 
   @Transactional(readOnly = true, timeout = 30)
@@ -261,9 +278,16 @@ public class IngestionIncidentService {
     return value == null ? null : ((Number) value).intValue();
   }
 
-  public record RawEvidence(UUID rawId, String sha256, String deliveryRef, UUID parentRawId) {}
+  public record RawEvidence(
+      UUID rawId, String sha256, String deliveryRef, String fetcherIdentity, UUID parentRawId) {}
 
-  public record StageEvidence(String stage, String outcome, Instant at) {}
+  public record StageEvidence(String stage, String outcome, String dataset, Instant at) {}
+
+  public record FailureEvidence(
+      String type,
+      String message,
+      Instant at,
+      List<com.goldys.platform.ingestion.port.ConnectorFailureScope> scopes) {}
 
   public record RunEvidence(
       UUID runId,
@@ -272,6 +296,7 @@ public class IngestionIncidentService {
       String recordedStatus,
       Instant startedAt,
       List<FailureDetail> reasons,
+      List<FailureEvidence> failures,
       List<StageEvidence> stages,
       List<RawEvidence> rawRecords,
       boolean moreRawRecords,

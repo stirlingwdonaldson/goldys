@@ -38,7 +38,19 @@ class IngestionIncidentIntegrationTest {
         .singleElement()
         .satisfies(q -> assertThat(q.message()).contains("2165"));
     assertThat(health.evidence().unresolvedRuns()).isZero();
-    assertThat(incidents.evidence(OWNER, run(raw)).recordedStatus()).isEqualTo("PARTIAL");
+    var evidence = incidents.evidence(OWNER, run(raw));
+    assertThat(evidence.recordedStatus()).isEqualTo("PARTIAL");
+    assertThat(evidence.stages())
+        .extracting(IngestionIncidentService.StageEvidence::dataset)
+        .containsOnly(name);
+    assertThat(evidence.rawRecords().getFirst().fetcherIdentity()).isEqualTo(name);
+    assertThat(evidence.failures())
+        .singleElement()
+        .satisfies(
+            failure -> {
+              assertThat(failure.type()).isEqualTo("SALE_ITEM_METADATA_UNOBSERVED");
+              assertThat(failure.scopes()).isEmpty();
+            });
   }
 
   @Test
