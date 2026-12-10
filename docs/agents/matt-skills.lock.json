@@ -68,7 +68,7 @@
       },
       "installed_files": {
         "HTML-REPORT.md": "581e8bb5a521e46bbda8ca7e19b15948bed882187108092ebb90c62513b77528",
-        "SKILL.md": "0edaaf301bcd755bda40cf241aac684676d0fb9be1ef0592cf6eaf9c8cd78763",
+        "SKILL.md": "aed55ac797734dbec7f2d1359cb0ad9b0ccd5d09336d4039db8fa280123c1513",
         "agents/openai.yaml": "c8cb20f68ebf0edb4e497bc11ae5fcaa196004e661cd189015b04f4109ced7f1"
       }
     },
@@ -81,7 +81,7 @@
       },
       "installed_files": {
         "LOGIC.md": "d4ae424dbd541c2d35e488c36d6ea37d74d7e066b166c16fce80b7e37ba8c2d0",
-        "SKILL.md": "367f97e9cd7c6383e747ffe4dc16478613e9febbc6ef0cccb85debf9a746fe5d",
+        "SKILL.md": "8cf684707d24c0f11d5db4c9d4e09bba492ce67a6f603e4752c2aaee6b6ff598",
         "UI.md": "b222d42d3bd1b2201022dcf12dba017c118084e3cad69ea516751642276924b1",
         "agents/openai.yaml": "5af65e43ab41a350436697b81e27b7f848d36782043b73c322bb2c9fa9cc55dc"
       }
