@@ -141,7 +141,6 @@ export function OpenTableSyncDialog({
 
   const send = useCallback(
     (input: OpenTableInput) => {
-
       api.sendOpenTableInput(input).catch(() => {});
     },
     [api],
@@ -175,7 +174,6 @@ export function OpenTableSyncDialog({
   }
 
   async function close(signOut: boolean) {
-
     if (signOut || session?.state === "LOGIN_REQUIRED") {
       await api.endOpenTableSession(signOut).catch(() => {});
     }

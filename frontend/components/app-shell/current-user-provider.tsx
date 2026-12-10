@@ -69,7 +69,6 @@ function useSessionChecks(status: AuthStatus, clear: () => void, generation: Ref
       document.removeEventListener("visibilitychange", checkSession);
     };
   }, [status, clear, generation]);
-
 }
 
 export function CurrentUserProvider({ children }: { children: ReactNode }) {

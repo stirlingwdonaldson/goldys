@@ -3,7 +3,6 @@ import type { Api, DashboardDocument, SaveDashboardInput } from "@/lib/api/types
 
 export function dashboardWrites(api: Pick<Api, "saveDashboard" | "updateDashboard" | "restoreDashboardRevision" | "createDashboardFromTemplate" | "toggleDashboardPin" | "deleteDashboard">, cache: QueryClient) {
   async function cancelReads(id: string) {
-
     await Promise.all([
       ["listDashboards"], ["getDashboard", id], ["renderDashboard", id], ["listDashboardRevisions", id],
     ].map(queryKey => cache.cancelQueries({ queryKey })));

@@ -1038,7 +1038,9 @@ The small workbook writer emits literal text and numeric cells; OOXML itself als
 - **FE-0793 (original line 36):** Formats a metric value for display; sales metrics are money, everything else a plain number.
 - **FE-0794 (original line 45):** One resolved value's lineage as a graph: each source's reported value → how it was resolved → the value the screens show. The source the resolution chose is drawn in the resolution's colour; a source with no value is dashed. Raw records are not drawn as nodes because the API doesn't say which source each raw record came from — they're listed separately as evidence.
 
-## `frontend/components/trust/provenance-panel.tsx`
+## `frontend/components/trust/provenance-panel.tsx` (removed 2026-12-10)
+
+The component was removed as unused on 2026-12-10; this entry is historical.
 
 - **FE-0798 (original line 15):** Progressive-disclosure provenance detail: a collapsed link that, when expanded, fetches and draws the per-source → resolution → resolved-value graph for one metric on one date. Nothing is fetched until the operator asks to see it.
 

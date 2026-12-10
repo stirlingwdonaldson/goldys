@@ -57,7 +57,6 @@ function isAuthRedirect(path: string, response: Response): boolean {
 }
 
 export async function readApiResponse<T>(path: string, response: Response, options: ResponseOptions<T>): Promise<unknown> {
-
   if (typeof window !== "undefined" && path !== "/api/me" && path !== "/api/auth/login" &&
       (response.status === 401 || (response.redirected && isAuthRedirect(path, response)))) {
     window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));

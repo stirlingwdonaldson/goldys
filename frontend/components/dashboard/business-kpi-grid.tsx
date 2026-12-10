@@ -9,7 +9,6 @@ import { isOwner } from "@/lib/roles";
 import type { CoversToday, FoodCost, SalesTrendPoint, TopSeller } from "@/lib/api";
 
 interface BusinessKpiGridProps {
-
   seniority?: string;
 
   latestSales?: { date: string | null; total: number | null } | null;
@@ -83,7 +82,6 @@ export function BusinessKpiGrid({
           delta={weekOnWeek(latestSales, salesTrend)}
           spark={salesTrend.length > 1 ? salesTrend.map((p) => toNumber(p.total)) : undefined}
           footer={
-
             unavailableDays > 0 ? (
               <Badge variant="conflict" className="max-w-full whitespace-normal">
                 {unavailableDays} {unavailableDays === 1 ? "day" : "days"} unavailable

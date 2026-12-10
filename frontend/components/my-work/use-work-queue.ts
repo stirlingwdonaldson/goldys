@@ -15,7 +15,6 @@ export interface WorkQueueResult {
 }
 
 export async function loadWorkQueue(api: Api, signal?: AbortSignal, connectorsRead = () => api.listConnectorStatuses({ signal })): Promise<WorkQueueResult> {
-
   const [daily, product, connectors, flags, recompute] = await Promise.allSettled([
     api.listReconciliationExceptions(0, 200, { signal }),
     api.listProductExceptions(0, 200, { signal }),
@@ -65,7 +64,6 @@ export function useFocus(): [Focus, (f: Focus) => void] {
       const v = window.localStorage.getItem(FOCUS_KEY);
       if (v && (FOCUS_VALUES as string[]).includes(v)) setStored(v as Focus);
     } catch {
-
     }
   }, []);
 
@@ -74,7 +72,6 @@ export function useFocus(): [Focus, (f: Focus) => void] {
     try {
       window.localStorage.setItem(FOCUS_KEY, f);
     } catch {
-
     }
   }, []);
 

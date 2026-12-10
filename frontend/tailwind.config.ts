@@ -17,7 +17,6 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-
         sans: ["var(--font-geist-sans)", ...fontFamily.sans],
         mono: ["var(--font-geist-mono)", ...fontFamily.mono],
       },
@@ -122,7 +121,6 @@ const config: Config = {
         kpi: ["1.6875rem", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "600" }],
       },
       boxShadow: {
-
         panel: "0 1px 2px rgba(23,23,26,0.04), 0 4px 16px rgba(23,23,26,0.04)",
         sheet: "-12px 0 32px rgba(23,23,26,0.08)",
       },

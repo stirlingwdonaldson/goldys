@@ -50,7 +50,6 @@ type TableState = {
 const retainedStates = new Map<string, TableState>();
 
 interface DataTableProps<TData, TValue> {
-
   stateKey?: string;
   columns: ColumnDef<TData, TValue>[];
   data: TData[];

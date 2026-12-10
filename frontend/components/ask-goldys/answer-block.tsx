@@ -229,7 +229,6 @@ export function AnswerBlock({ summary, answer, error, api, onRetry }: AnswerBloc
                       {t.tool} — {t.description}
                     </span>
                     {trust ? (
-
                       <TrustIndicator trust={trust} value={trust.state === "NOT_RECEIVED" ? null : 1} />
                     ) : null}
                   </div>

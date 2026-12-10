@@ -29,7 +29,6 @@ type Section = "raw" | "canonical" | "resolved" | "query";
 
 const emptyPage = (): DataPage<GenericRow> => ({ items: [], total: 0, page: 0, size: DEFAULT_PAGE_SIZE });
 
-
 export default function DataPage() {
   return (
     <Suspense fallback={<LoadingState rows={4} />}>

@@ -13,7 +13,6 @@ import { NeedsDecisionBand } from "./needs-decision-band";
 const PREVIEW = 4;
 
 interface AttentionPanelProps {
-
   items: WorkItem[] | null;
   loading: boolean;
 

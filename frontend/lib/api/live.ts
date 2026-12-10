@@ -181,7 +181,6 @@ export const liveApi: Api = {
         { responseType: "void" },
       );
     } catch (e) {
-
       if (isApiError(e) && e.status === 409) return;
       throw e;
     }
@@ -433,7 +432,6 @@ export const liveApi: Api = {
   getCategoryEmbeddingSpace: (options?: { signal?: AbortSignal }) =>
     fetchApi<ProductPoint[]>("/api/products/categories/embedding-space", { signal: options?.signal }),
   getCategoryAssignments: (status?: string, options?: { signal?: AbortSignal }) => {
-
     const q = status ? `?status=${encodeURIComponent(status)}` : "";
     return fetchApi<AssignmentRow[]>(`/api/products/categories/assignments${q}`, { signal: options?.signal });
   },
@@ -495,7 +493,6 @@ export const liveApi: Api = {
   getReviewSources: (from: string, to: string, options?: { signal?: AbortSignal }) =>
     fetchApi<SourceSummary[]>(`/api/reviews/sources?from=${from}&to=${to}`, { signal: options?.signal }),
   getReviews: (filter: ReviewFilter, options?: { signal?: AbortSignal }) => {
-
     const q = new URLSearchParams();
     if (filter.from) q.set("from", filter.from);
     if (filter.to) q.set("to", filter.to);

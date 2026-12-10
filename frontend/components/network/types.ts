@@ -20,7 +20,6 @@ export const NETWORK_KINDS: readonly NetworkKind[] = [
 ];
 
 export interface NetworkNode {
-
   id: string;
   kind: NetworkKind;
   label: string;

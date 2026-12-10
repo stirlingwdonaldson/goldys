@@ -30,7 +30,6 @@ it("shows permission denial without run details", async () => {
   expect(screen.queryByText(/Recorded outcome:/)).not.toBeInTheDocument();
 });
 
-
 it("renders absent historical poll counters as not recorded", async () => {
   window.history.replaceState(null, "", "/logs?run=legacy");
   getIngestionRun.mockResolvedValue({ runId: "legacy", source: "CTB", connectorName: "ctb-sftp", recordedStatus: "SUCCESS", startedAt: "2026-12-04T00:00:00Z",

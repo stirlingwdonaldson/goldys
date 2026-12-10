@@ -104,7 +104,6 @@ function decisionItems(input: WorkQueueInput): WorkItem[] {
     focus: ["venue", "foh"],
   }));
   const product = (input.productExceptions ?? []).map<WorkItem>((ex) => {
-
     const date = ex.id.split(":")[0];
     return {
       id: `product:${ex.id}`,
