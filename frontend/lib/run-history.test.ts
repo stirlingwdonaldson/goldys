@@ -39,6 +39,7 @@ function connector(overrides: Partial<RunHistoryConnectorSummary> & { source: st
     failed: 0,
     noNewData: 0,
     running: 0,
+    withNotes: 0,
     lastRunAt: null,
     lastFailureAt: null,
     meanDurationSeconds: null,

@@ -54,7 +54,7 @@ class IngestionRunConcurrencyIntegrationTest {
     var controlledFailures = mock(IngestionFailureRepository.class, delegatesTo(failures));
     doAnswer(
             call -> {
-              long count = failures.countByIngestionRunId(call.getArgument(0));
+              long count = failures.countByIngestionRunIdAndNoteFalse(call.getArgument(0));
               if (pauseOnce.compareAndSet(true, false)) {
                 counted.countDown();
                 assertThat(release.await(10, TimeUnit.SECONDS)).isTrue();
@@ -62,7 +62,7 @@ class IngestionRunConcurrencyIntegrationTest {
               return count;
             })
         .when(controlledFailures)
-        .countByIngestionRunId(any());
+        .countByIngestionRunIdAndNoteFalse(any());
     var completing =
         new IngestionRunService(
             runs,

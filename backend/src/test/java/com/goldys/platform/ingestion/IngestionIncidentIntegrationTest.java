@@ -21,7 +21,7 @@ class IngestionIncidentIntegrationTest {
   @Autowired JdbcTemplate jdbc;
 
   @Test
-  void qualifiedProcessingIsSuccessfulWithoutRewritingOriginalEvidence() {
+  void qualifiedProcessingIsSuccessfulAndKeepsItsNote() {
     String name = "qualified-" + UUID.randomUUID();
     UUID raw = capture(name, new byte[] {1});
     ingestion.recordProcessingStage(raw, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
@@ -33,13 +33,13 @@ class IngestionIncidentIntegrationTest {
         "2165 lines without receipt numbers; 0 without staff names");
     var health = health(name);
     assertThat(health.status()).isEqualTo("SUCCESS");
-    assertThat(health.evidence().recordedStatus()).isEqualTo("PARTIAL");
+    assertThat(health.evidence().recordedStatus()).isEqualTo("SUCCESS");
     assertThat(health.evidence().qualifications())
         .singleElement()
         .satisfies(q -> assertThat(q.message()).contains("2165"));
     assertThat(health.evidence().unresolvedRuns()).isZero();
     var evidence = incidents.evidence(OWNER, run(raw));
-    assertThat(evidence.recordedStatus()).isEqualTo("PARTIAL");
+    assertThat(evidence.recordedStatus()).isEqualTo("SUCCESS");
     assertThat(evidence.stages())
         .extracting(IngestionIncidentService.StageEvidence::dataset)
         .containsOnly(name);

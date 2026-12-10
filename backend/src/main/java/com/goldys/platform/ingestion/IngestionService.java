@@ -77,6 +77,10 @@ public class IngestionService {
     runs.completePoll(id, CLOCK.instant());
   }
 
+  // shortcut: one ceiling for every pull connector; make it per-connector if a fetch legitimately
+  // needs longer than the slowest observed OpenTable backfill.
+  static final java.time.Duration MAX_RUN_DURATION = java.time.Duration.ofHours(2);
+
   private final ScheduledAdmissionAccounting accounting;
   private final IngestionRunService runs;
   private final RawPayloadService payloads;
@@ -175,6 +179,11 @@ public class IngestionService {
           var active =
               runRepository.findFirstBySourceSystemAndConnectorNameAndStatusOrderByStartedAtAsc(
                   sourceSystem, connector.connectorName(), IngestionStatus.RUNNING);
+          if (active.isPresent()
+              && active.get().startedAt().isBefore(CLOCK.instant().minus(MAX_RUN_DURATION))) {
+            runs.timeOut(active.get().id(), CLOCK.instant());
+            active = java.util.Optional.empty();
+          }
           if (active.isPresent() && active.get().status() == IngestionStatus.RUNNING) {
             if (onComplete != null) {
               onComplete.accept(null);
@@ -439,19 +448,10 @@ public class IngestionService {
               var failures = failureRepository.findByIngestionRunIdOrderByOccurredAtAsc(r.id());
               var qualifications =
                   failures.stream()
-                      .filter(f -> isCoverage(f.failureType()))
+                      .filter(IngestionFailure::note)
                       .map(
                           f -> new FailureDetail(f.failureType(), f.detail(), f.occurredAt(), null))
                       .toList();
-              boolean qualifiedSuccess =
-                  r.status() == IngestionStatus.PARTIAL
-                      && !failures.isEmpty()
-                      && failures.stream().allMatch(f -> isCoverage(f.failureType()))
-                      && stages.findByIngestionRunId(r.id()).stream()
-                          .anyMatch(
-                              stage ->
-                                  stage.stage() == IngestionStageKind.CANONICALIZED
-                                      && stage.outcome() == IngestionStageOutcome.SUCCESS);
               var incident = incidents.get(new ConnectorKey(r.sourceSystem(), r.connectorName()));
               var deliveries =
                   held.stream()
@@ -467,10 +467,10 @@ public class IngestionService {
               return new IngestionRunSummary(
                   r.sourceSystem(),
                   r.connectorName(),
-                  qualifiedSuccess ? "SUCCESS" : summary.status(),
+                  summary.status(),
                   r.startedAt(),
-                  qualifiedSuccess ? null : summary.failureSummary(),
-                  qualifiedSuccess ? null : summary.failure(),
+                  summary.failureSummary(),
+                  summary.failure(),
                   new IngestionRunSummary.HealthEvidence(
                       r.id(),
                       r.status().name(),
@@ -487,11 +487,6 @@ public class IngestionService {
     return source.equals("LIGHTSPEED")
         && (connector.equals("lightspeed-receipt-mapping-scope")
             || connector.equals("lightspeed-sales-feed-scope"));
-  }
-
-  static boolean isCoverage(String type) {
-    return type.equals("SALE_ITEM_METADATA_UNOBSERVED")
-        || type.equals("RECEIPT_EVIDENCE_UNVERIFIED");
   }
 
   public RetainedFailureEvidence.Page retainedFailureEvidence(
@@ -561,20 +556,8 @@ public class IngestionService {
       return null;
     }
     IngestionFailure latest =
-        runFailures.stream()
-            .filter(f -> !isCoverage(f.failureType()))
-            .reduce((a, b) -> b)
-            .orElse(runFailures.getLast());
-    if (latest.failureType().equals("PROCESSING_CANONICALIZED_FAILED")) {
-      latest =
-          runFailures.stream()
-              .filter(
-                  f ->
-                      f.failureType().equals("INVOICE_IDENTITY_WITHHELD")
-                          || f.failureType().equals("INVOICE_REVISION_WITHHELD"))
-              .reduce((a, b) -> b)
-              .orElse(latest);
-    }
+        runFailures.stream().filter(f -> !f.note()).reduce((a, b) -> b).orElse(null);
+    if (latest == null) return null;
     return new FailureDetail(
         latest.failureType(), latest.detail(), latest.occurredAt(), latest.stackTrace());
   }

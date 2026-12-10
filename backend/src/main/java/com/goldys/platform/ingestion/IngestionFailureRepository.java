@@ -8,4 +8,6 @@ interface IngestionFailureRepository extends JpaRepository<IngestionFailure, UUI
   List<IngestionFailure> findByIngestionRunIdOrderByOccurredAtAsc(UUID ingestionRunId);
 
   long countByIngestionRunId(UUID ingestionRunId);
+
+  long countByIngestionRunIdAndNoteFalse(UUID ingestionRunId);
 }

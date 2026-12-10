@@ -110,6 +110,7 @@ export interface RunHistoryConnectorSummary {
   failed: number;
   noNewData: number;
   running: number;
+  withNotes: number;
   lastRunAt: string | null;
   lastFailureAt: string | null;
   meanDurationSeconds: number | null;
@@ -162,6 +163,7 @@ export interface RunHistoryRun {
   failureSummary: string | null;
   datasets: { dataset: string; records: number; firstFetchedAt: string; lastFetchedAt: string }[];
   failures: { type: string; message: string | null; at: string }[];
+  notes: { type: string; message: string | null; at: string }[];
 }
 
 export interface RunHistoryFailureEvent {
@@ -183,6 +185,7 @@ export interface ConnectorRunHistory {
   connectors: RunHistoryConnectorSummary[];
   datasets: RunHistoryDatasetSummary[];
   failureCauses: RunHistoryFailureCause[];
+  noteCauses: RunHistoryFailureCause[];
   daily: RunHistoryDay[];
   recentRuns: RunHistoryRun[];
   recentFailures: RunHistoryFailureEvent[];

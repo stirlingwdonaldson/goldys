@@ -139,7 +139,7 @@ public class IngestionIncidentService {
 
   private static FailureDetail failureDetail(IngestionFailure failure) {
     boolean actionable =
-        IngestionService.isCoverage(failure.failureType())
+        failure.note()
             || failure.failureType().equals("INVOICE_IDENTITY_WITHHELD")
             || failure.failureType().equals("INVOICE_REVISION_WITHHELD");
     String type =
