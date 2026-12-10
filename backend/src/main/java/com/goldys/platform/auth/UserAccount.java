@@ -118,11 +118,6 @@ class UserAccount {
     this.updatedAt = now;
   }
 
-  void clearMustChangePassword(Instant now) {
-    this.mustChangePassword = false;
-    this.updatedAt = now;
-  }
-
   Instant createdAt() {
     return createdAt;
   }

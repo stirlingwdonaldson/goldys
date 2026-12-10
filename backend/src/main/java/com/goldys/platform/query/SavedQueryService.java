@@ -109,10 +109,6 @@ public class SavedQueryService {
     return queries.run(role, fromJson(query.planJson()));
   }
 
-  public String titleById(UUID id) {
-    return repository.findById(id).map(SavedQuery::title).orElse("");
-  }
-
   private SavedQuery requireOwned(String email, UUID id) {
     return repository
         .findByIdAndCreatedBy(id, email)
