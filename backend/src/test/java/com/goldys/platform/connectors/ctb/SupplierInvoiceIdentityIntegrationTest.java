@@ -96,7 +96,7 @@ class SupplierInvoiceIdentityIntegrationTest {
         .isEqualTo(2);
     assertThat(
             jdbc.queryForObject(
-                "select count(*) from ingestion_run r join raw_record raw on raw.ingestion_run_id=r.id where raw.source_record_ref=? and r.status='PARTIAL'",
+                "select count(*) from ingestion_run r join raw_record raw on raw.ingestion_run_id=r.id where raw.source_record_ref=? and r.status='SUCCESS'",
                 Integer.class,
                 ref))
         .isEqualTo(2);
@@ -450,7 +450,7 @@ class SupplierInvoiceIdentityIntegrationTest {
               mixed);
       assertThat(
               jdbc.queryForObject("select status from ingestion_run where id=?", String.class, run))
-          .isEqualTo("PARTIAL");
+          .isEqualTo("SUCCESS");
       assertThat(
               jdbc.queryForList(
                   "select detail from ingestion_failure where ingestion_run_id=? and failure_type='INVOICE_REVISION_WITHHELD'",

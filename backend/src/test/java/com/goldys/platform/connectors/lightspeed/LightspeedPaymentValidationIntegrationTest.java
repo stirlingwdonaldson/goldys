@@ -102,7 +102,7 @@ class LightspeedPaymentValidationIntegrationTest {
   }
 
   @Test
-  void malformedRowPublishesGoodRowsWithDurablePartialStatusAndCanBeCorrectedIdempotently()
+  void malformedRowPublishesGoodRowsWithADurableNoteAndCanBeCorrectedIdempotently()
       throws Exception {
     String csv = fixture();
     byte[] bad = envelope(csv.replace("SP-101 0920000002", ""));
@@ -112,7 +112,7 @@ class LightspeedPaymentValidationIntegrationTest {
     assertThat(ledger.payloadBytes(original)).containsExactly(bad);
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
         .isEqualTo(2);
-    assertThat(status(original)).isEqualTo("PARTIAL");
+    assertThat(status(original)).isEqualTo("SUCCESS");
     assertThat(issues.unresolvedRows(original))
         .containsExactly(
             new PaymentImportIssues.RowRejection(
@@ -125,7 +125,7 @@ class LightspeedPaymentValidationIntegrationTest {
 
     UUID correction = recovery.recover(original, envelope(csv));
     assertThat(status(correction)).isEqualTo("SUCCESS");
-    assertThat(status(original)).isEqualTo("PARTIAL");
+    assertThat(status(original)).isEqualTo("SUCCESS");
     assertThat(issues.unresolvedRows(original)).isEmpty();
     assertThat(
             metrics.dailyMix(LocalDate.parse("2026-09-19"), LocalDate.parse("2026-09-20")).stream()

@@ -434,7 +434,27 @@ public class IngestionService {
   }
 
   public List<IngestionRunSummary> outstandingSftpRuns() {
-    return runRepository.outstandingSftpRuns().stream().map(this::toSummary).toList();
+    return runRepository.outstandingSftpRuns().stream()
+        .map(
+            run -> {
+              var summary = toSummary(run);
+              var hold = latestEntry(run.id(), true);
+              boolean preferHold =
+                  hold != null
+                      && (summary.failure() == null
+                          || summary.failure().type().equals("PROCESSING_CANONICALIZED_FAILED"));
+              return !preferHold
+                  ? summary
+                  : new IngestionRunSummary(
+                      summary.sourceSystem(),
+                      summary.connectorName(),
+                      summary.status(),
+                      summary.startedAt(),
+                      summary.failureSummary(),
+                      hold,
+                      summary.evidence());
+            })
+        .toList();
   }
 
   public List<IngestionRunSummary> connectorHealthRuns() {
@@ -554,13 +574,15 @@ public class IngestionService {
   }
 
   private FailureDetail latestFailure(UUID runId) {
-    List<IngestionFailure> runFailures =
-        failureRepository.findByIngestionRunIdOrderByOccurredAtAsc(runId);
-    if (runFailures.isEmpty()) {
-      return null;
-    }
+    return latestEntry(runId, false);
+  }
+
+  private FailureDetail latestEntry(UUID runId, boolean note) {
     IngestionFailure latest =
-        runFailures.stream().filter(f -> !f.note()).reduce((a, b) -> b).orElse(null);
+        failureRepository.findByIngestionRunIdOrderByOccurredAtAsc(runId).stream()
+            .filter(f -> f.note() == note)
+            .reduce((a, b) -> b)
+            .orElse(null);
     if (latest == null) return null;
     return new FailureDetail(
         latest.failureType(), latest.detail(), latest.occurredAt(), latest.stackTrace());
