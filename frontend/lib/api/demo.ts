@@ -116,6 +116,7 @@ import type {
   SaveQueryInput,
 } from "./types";
 import { demoPlatformMap } from "./demo-platform-map";
+import { demoRunHistory } from "./demo-run-history";
 
 const delay = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
   if (signal?.aborted) { reject(signal.reason); return; }
@@ -1340,6 +1341,11 @@ export const demoApi: Api = {
   async listConnectorStatuses(options?: { signal?: AbortSignal }): Promise<ConnectorStatus[]> {
     await delay(400, options?.signal);
     return connectorStatuses;
+  },
+
+  async getConnectorRunHistory(days, options) {
+    await delay(400, options?.signal);
+    return demoRunHistory(days);
   },
 
   async runConnector(source: string): Promise<ConnectorStatus> {

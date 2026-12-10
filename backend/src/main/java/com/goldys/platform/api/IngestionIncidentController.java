@@ -3,6 +3,8 @@ package com.goldys.platform.api;
 import com.goldys.platform.auth.AccountUserDetails;
 import com.goldys.platform.auth.CurrentUserService;
 import com.goldys.platform.ingestion.IngestionIncidentService;
+import com.goldys.platform.ingestion.IngestionRunHistory;
+import com.goldys.platform.ingestion.IngestionRunHistoryService;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,11 +14,24 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/connectors/runs")
 public class IngestionIncidentController {
   private final IngestionIncidentService incidents;
+  private final IngestionRunHistoryService history;
   private final CurrentUserService users;
 
-  public IngestionIncidentController(IngestionIncidentService incidents, CurrentUserService users) {
+  public IngestionIncidentController(
+      IngestionIncidentService incidents,
+      IngestionRunHistoryService history,
+      CurrentUserService users) {
     this.incidents = incidents;
+    this.history = history;
     this.users = users;
+  }
+
+  /** Aggregated connector-run history for the Data health screen. */
+  @GetMapping("/history")
+  IngestionRunHistory runHistory(
+      @RequestParam(defaultValue = "30") int days,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return history.history(users.roleOf(user), days);
   }
 
   @GetMapping

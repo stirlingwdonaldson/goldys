@@ -1,6 +1,7 @@
 "use client";
 
 import { ConnectorIncidentSummary } from "@/components/connectors/connector-incident-summary";
+import { ConnectorRunHistory } from "@/components/connectors/run-history";
 
 import { invalidateBusinessReads } from "@/lib/query/invalidation";
 
@@ -27,7 +28,6 @@ import { LightspeedReceiptImport } from "@/components/connectors/lightspeed-rece
 import { OpenTableSyncDialog } from "@/components/connectors/opentable-sync-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { StatCard } from "@/components/data-display/stat-card";
-import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { PipelineMap } from "@/components/pipeline/pipeline-map";
 import { DependenciesSection } from "@/components/platform-map/dependencies-section";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,6 @@ export default function DataHealthPage() {
   const uploadMutation = useMutation({ mutationFn: ({ connectorName, file }: { connectorName: string; file: File }) => api.uploadConnectorCsv(connectorName, file) });
   const connectors = useQuery({ queryKey: ["listConnectorStatuses"], queryFn: ({ signal }) => queryApi.listConnectorStatuses({ signal }) });
   const summary = useQuery({ queryKey: ["getDashboardSummary"], queryFn: ({ signal }) => queryApi.getDashboardSummary({ signal }) });
-  const activity = useQuery({ queryKey: ["getDashboardActivity", undefined, undefined], queryFn: ({ signal }) => queryApi.getDashboardActivity(undefined, undefined, { signal }) });
   const [running, setRunning] = useState<string | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
   const [uploadTarget, setUploadTarget] = useState<string | null>(null);
@@ -237,6 +236,8 @@ export default function DataHealthPage() {
           )}
         </section>
 
+        <ConnectorRunHistory />
+
         <Section
           title="How data flows"
           description="Each source lands in the raw ledger, becomes canonical entities, then resolves into the figures your screens show. Select a step to open it."
@@ -246,16 +247,6 @@ export default function DataHealthPage() {
         </Section>
 
         <DependenciesSection />
-
-        <section className="flex flex-col gap-3">
-          {activity.isPending ? (
-            <Skeleton className="h-40 w-full rounded-xl" />
-          ) : activity.error ? (
-            <InlineError>Couldn&apos;t load run activity. Refresh the page to try again.</InlineError>
-          ) : (
-            <ActivityChart title="Run activity · last 14 days" points={activity.data ?? []} />
-          )}
-        </section>
       </div>
       {syncDialog}
       </>}

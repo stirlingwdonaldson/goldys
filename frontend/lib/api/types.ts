@@ -98,6 +98,99 @@ export interface IngestionRunEvidence {
   acquired: number; processed: number | null; deferred: number | null;
 }
 
+/** Recorded uppercase run outcomes used by the history endpoint. */
+export type RunHistoryStatus = "SUCCESS" | "PARTIAL" | "FAILED" | "NO_NEW_DATA" | "RUNNING";
+
+export interface RunHistoryConnectorSummary {
+  source: string;
+  connectorName: string;
+  total: number;
+  success: number;
+  partial: number;
+  failed: number;
+  noNewData: number;
+  running: number;
+  lastRunAt: string | null;
+  lastFailureAt: string | null;
+  meanDurationSeconds: number | null;
+  meanFailureDurationSeconds: number | null;
+}
+
+export interface RunHistoryDatasetSummary {
+  source: string;
+  connectorName: string;
+  dataset: string;
+  observedRuns: number;
+  records: number;
+  lastDeliveredAt: string | null;
+  failedRuns: number;
+  failureCount: number;
+  lastFailureAt: string | null;
+  failureTypes: string[];
+}
+
+export interface RunHistoryFailureCause {
+  source: string;
+  connectorName: string;
+  failureType: string;
+  count: number;
+  firstAt: string;
+  lastAt: string;
+  example: string | null;
+  datasets: string[];
+}
+
+export interface RunHistoryDay {
+  date: string;
+  success: number;
+  partial: number;
+  failed: number;
+  noNewData: number;
+  running: number;
+}
+
+export interface RunHistoryRun {
+  runId: string;
+  source: string;
+  connectorName: string;
+  status: RunHistoryStatus;
+  startedAt: string;
+  completedAt: string | null;
+  durationSeconds: number | null;
+  fetchedCount: number;
+  persistedCount: number;
+  failureSummary: string | null;
+  datasets: { dataset: string; records: number; firstFetchedAt: string; lastFetchedAt: string }[];
+  failures: { type: string; message: string | null; at: string }[];
+}
+
+export interface RunHistoryFailureEvent {
+  runId: string;
+  source: string;
+  connectorName: string;
+  runStatus: RunHistoryStatus;
+  failureType: string;
+  message: string | null;
+  at: string;
+  datasets: string[];
+}
+
+/** Aggregated connector-run history for the Data health screen. */
+export interface ConnectorRunHistory {
+  from: string;
+  to: string;
+  days: number;
+  totalRuns: number;
+  connectors: RunHistoryConnectorSummary[];
+  datasets: RunHistoryDatasetSummary[];
+  failureCauses: RunHistoryFailureCause[];
+  daily: RunHistoryDay[];
+  recentRuns: RunHistoryRun[];
+  recentFailures: RunHistoryFailureEvent[];
+  recentRunsTruncated: boolean;
+  recentFailuresTruncated: boolean;
+}
+
 export interface ConnectorStatus {
   source: string;
   connectorName: string;
@@ -1251,6 +1344,7 @@ export interface Api extends WorkspaceApi {
   getIngestionRun(runId: string, options?: { signal?: AbortSignal }): Promise<IngestionRunEvidence>;
   listConnectorFailures(page: number, options?: { signal?: AbortSignal }): Promise<{ items: ConnectorFailureEvidence[]; hasMore: boolean }>;
   listConnectorStatuses(options?: { signal?: AbortSignal }): Promise<ConnectorStatus[]>;
+  getConnectorRunHistory(days: number, options?: { signal?: AbortSignal }): Promise<ConnectorRunHistory>;
   runConnector(source: string): Promise<ConnectorStatus>;
   retryInvoiceFiles(): Promise<void>;
 
