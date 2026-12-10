@@ -1,4 +1,4 @@
-export { LIST_PAGE_SIZES as EXPLORER_PAGE_SIZES, listPage as explorerPage, listUrl as explorerUrl } from "@/lib/list-url";
+export { listPage as explorerPage, listUrl as explorerUrl } from "@/lib/list-url";
 
 export function validRawTime(value: string | null) {
   return value && /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value)) ? value : "";
