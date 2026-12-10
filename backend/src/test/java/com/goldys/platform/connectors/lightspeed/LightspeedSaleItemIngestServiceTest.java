@@ -40,10 +40,14 @@ class LightspeedSaleItemIngestServiceTest {
   }
 
   private static LightspeedSaleItem item() {
+    return item("SP-100 0919000001", "Example Staff");
+  }
+
+  private static LightspeedSaleItem item(String saleNumber, String staffName) {
     return new LightspeedSaleItem(
         "LI-1",
         LocalDate.parse("2026-09-19"),
-        "SP-100 0919000001",
+        saleNumber,
         "Burger",
         "P-100",
         "SKU100",
@@ -55,7 +59,7 @@ class LightspeedSaleItemIngestServiceTest {
         new BigDecimal("5.00"),
         "Dine in",
         "Sale",
-        "Example Staff",
+        staffName,
         "Goldy's Main Bar",
         "12",
         null);
@@ -267,5 +271,30 @@ class LightspeedSaleItemIngestServiceTest {
     when(parser.parse(any())).thenReturn(List.of(item(), item()));
     service().ingest(body());
     verify(canonical).record(any());
+  }
+
+  @Test
+  void receiptNumbersFromTheMappingFeedAreNotQualifiedOnSaleItemRuns() {
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(UUID.randomUUID());
+    when(parser.parse(any())).thenReturn(List.of(item(null, "Example Staff")));
+    service().ingest(body());
+    verify(ingestion, never()).recordQualification(any(), any(), any());
+    verify(canonical).record(any());
+  }
+
+  @Test
+  void unobservedStaffNameRemainsANote() {
+    UUID rawId = UUID.randomUUID();
+    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(rawId);
+    when(parser.parse(any())).thenReturn(List.of(item(null, null)));
+    service().ingest(body());
+    verify(ingestion)
+        .recordQualification(
+            eq(rawId),
+            eq("SALE_ITEM_METADATA_UNOBSERVED"),
+            eq(
+                "Delivery has 1 lines without staff name; prior values are retained where available, otherwise unknown."));
   }
 }
