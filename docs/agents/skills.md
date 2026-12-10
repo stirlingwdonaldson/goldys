@@ -1,25 +1,13 @@
 # Agent skills
 
-Matt Pocock is the default planning workflow; Ponytail is the smallest-complete-change
-implementation baseline. Clear fixes proceed directly. Use `grill-with-docs` for
-unresolved decisions, `wayfinder` for multi-session uncertainty, `to-spec` for an
-issue brief, and `to-tickets` for ready end-to-end slices. Use `grill-me` for a
-discussion without persistent repo documentation. `codebase-design` and
-`improve-codebase-architecture` support deliberate module/interface work.
+Skill routing and supported hosts live in [`AGENTS.md`](../../AGENTS.md). Use `grill-me`
+for a discussion without persistent repo documentation. Existing host-installed skills
+remain available.
 
 The 12 Matt skills and dependencies are pinned to
 [`4ae2317`](https://github.com/mattpocock/skills/tree/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d).
 `matt-skills.lock.json` records upstream and installed file hashes; the adjacent
-licence preserves attribution. The six existing Goldy's recipes remain.
-
-## Routing and supported hosts
-
-Codex is primary; Claude Code and OpenCode retain compatible shared instructions.
-Use the six project recipes for their named changes and the selected Matt workflow
-for planning. Load global specialists when explicitly requested or when they solve
-a concrete task need. Choose one lead workflow for overlapping design/navigation
-skills; add another only for a distinct unresolved need. Existing host-installed
-skills remain available. Use [independent review](../agents.md) for review routing.
+licence preserves attribution.
 
 ## Local integration
 
@@ -40,15 +28,14 @@ skills remain available. Use [independent review](../agents.md) for review routi
 - Upstream skill-tool wording, ADR paths, database/test examples and verbose spec
   advice were adapted to these conventions. No upstream hooks or executables were
   installed. Supporting references stay available on demand.
+- The local [`delete-comment`](../../.claude/skills/delete-comment/SKILL.md) skill
+  classifies comments, moves decisions to ADRs and shrinks the comment baseline.
 
 Superpowers was removed from default project wiring; historical designs remain
-accessible. No global skills/plugins were uninstalled. Codex `skills/list`
-discovered all 18 project skills without errors on 4 November 2026. An initialized
-temporary OpenCode 2.0.12 server's `skill.list` registered all 18, with the six
-explicit-only workflows excluded from automatic invocation and the other 12 still
-available. Explicit-only content and shared nested dependencies remained registered;
-no model turn was executed. Claude runtime discovery remains unverified. Restart
-the host if changes do not appear after updating the checkout.
+accessible. No global skills/plugins were uninstalled. `ops/agents/check.py` holds
+the current skill inventory and invocation policies; runtime discovery is shown only
+by the host smoke checks below. Restart the host if changes do not appear after
+updating the checkout.
 
 Ponytail attribution: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail).
 The root retains distinct assumptions/scope/verification guidance from the
@@ -79,21 +66,9 @@ CI; it is not a claim of reliable behaviour across all models or hosts.
 
 Host smoke checks are separate: after a host upgrade, inspect its native skill
 listing for the project inventory and explicit-only policy, then run a harmless
-explicit invocation. Record host version and observed result; do not upgrade the
-historical discovery notes above to a runtime guarantee based on static checks.
-
-
-On 30 November 2026, a fresh read-only Codex agent exercised the frontend API,
-settled-brief and prototype-handoff cases above against the repaired guidance.
-It selected the current query/cancellation patterns, drafted the settled brief
-without another confirmation, and kept prototype acceptance separate from
-implementation/publication. An independent read-only review found and verified a
-fix to zero-category counting in the checker. These are bounded workflow exercises,
-not application runtime tests or Claude/OpenCode discovery results.
-
-The local [`delete-comment`](../../.claude/skills/delete-comment/SKILL.md) skill
-classifies comments, moves decisions to ADRs and shrinks the comment baseline.
-Its static inventory is checked alongside the six recipes and pinned Matt skills.
+explicit invocation. Record host version and observed result; static checks are
+not a runtime guarantee. Past discovery and exercise results are listed in the
+[archive](../archive.md).
 
 ## Cleanup audits
 
@@ -101,7 +76,7 @@ Run [`cleanup-audit`](../../.claude/skills/cleanup-audit/SKILL.md) by name for a
 sweep of agent guidance, docs, backend and frontend; it ends in a git-ignored decision
 ledger under `.scratch/`, and fixes follow as small themed PRs. It composes existing
 lenses rather than adding a workflow: `writing-for-agents`, `delete-comment`,
-`improve-codebase-architecture`, and the two adapted additions below. Both local
+`codebase-design`, and the two adapted additions below. Both local
 skills are explicit-only and checked with the rest of the inventory.
 
 - [`spec-to-code-compliance`](../../.claude/skills/spec-to-code-compliance/SKILL.md)
