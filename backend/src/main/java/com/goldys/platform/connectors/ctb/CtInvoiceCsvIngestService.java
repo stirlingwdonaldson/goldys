@@ -180,9 +180,12 @@ public class CtInvoiceCsvIngestService {
           convergePdfLinesAfterCsvIngest(identity.logicalEntityId(), invoice.invoiceNumber());
       }
       if (!holds.isEmpty()) {
+        int accepted = invoices.size() - holds.size();
         ingestion.recordStage(
-            rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
-        return new ProcessingResult(invoices.size() - holds.size(), acceptedLines, holds);
+            rawId,
+            IngestionStageKind.CANONICALIZED,
+            accepted == 0 ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
+        return new ProcessingResult(accepted, acceptedLines, holds);
       }
     } catch (RuntimeException e) {
       RuntimeException classified =

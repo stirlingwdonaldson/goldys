@@ -50,7 +50,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
             from raw_record raw join ingestion_run attempt on attempt.id=raw.ingestion_run_id
             where raw.source_system='CTB' and raw.source_record_ref like 'sftp:%'
               and raw.fetcher_identity in ('ctb-invoices','ctb-sftp')
-              and attempt.status in ('PARTIAL','FAILED')
+              and (attempt.status in ('PARTIAL','FAILED') or exists (
+                select 1 from ingestion_failure hold where hold.ingestion_run_id=attempt.id
+                  and hold.failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD')))
               and not exists (select 1 from ingestion_incident_resolution resolution where resolution.failed_run_id=attempt.id)
               and not exists (
                 select 1 from raw_record newer
@@ -62,6 +64,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
                   and newer.payload_sha256=raw.payload_sha256
                   and newer.fetched_at>raw.fetched_at and success.status='SUCCESS'
                   and stage.stage in ('CANONICALIZED','ENRICHED') and stage.outcome='SUCCESS'
+                  and not exists (
+                    select 1 from ingestion_failure hold where hold.ingestion_run_id=success.id
+                      and hold.failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD'))
                   and not exists (
                     select 1 from ingestion_failure failure where failure.ingestion_run_id=attempt.id
                       and failure.failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED')

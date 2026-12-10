@@ -100,6 +100,17 @@ class SupplierInvoiceIdentityIntegrationTest {
                 Integer.class,
                 ref))
         .isEqualTo(2);
+    assertThat(
+            jdbc.queryForList(
+                "select distinct stage.outcome from ingestion_stage stage join raw_record raw on raw.ingestion_run_id=stage.ingestion_run_id where raw.source_record_ref=? and stage.stage='CANONICALIZED'",
+                String.class,
+                ref))
+        .containsExactly("SUCCESS");
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_failure f join raw_record r on r.ingestion_run_id=f.ingestion_run_id where r.source_record_ref=? and f.failure_type like 'PROCESSING_%'",
+                Integer.class, ref))
+        .isZero();
   }
 
   @Test
