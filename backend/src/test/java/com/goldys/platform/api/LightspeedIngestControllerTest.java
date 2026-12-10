@@ -1,6 +1,9 @@
 package com.goldys.platform.api;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.goldys.platform.connectors.lightspeed.LightspeedAllSalesIngestService;
@@ -10,6 +13,7 @@ import com.goldys.platform.connectors.lightspeed.LightspeedPaymentIngestService;
 import com.goldys.platform.connectors.lightspeed.LightspeedProductIngestService;
 import com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestService;
 import com.goldys.platform.connectors.lightspeed.LightspeedZReportIngestService;
+import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -156,5 +160,37 @@ class LightspeedIngestControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}"))
         .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void retainedClassifiedRejectionIsAcceptedSoTheSchedulerDoesNotRedeliver() throws Exception {
+    doThrow(new ConnectorFetchException("UNSAFE_REPORT_GRAIN", "Unsafe join"))
+        .when(saleItemIngestService)
+        .ingest(any());
+    mvc.perform(
+            post("/api/ingest/lightspeed-sale-items?token=test-token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+        .andExpect(status().isAccepted())
+        .andExpect(jsonPath("$.code").value("UNSAFE_REPORT_GRAIN"));
+    doThrow(new ConnectorFetchException("CONNECTOR_SCHEMA_MISMATCH", "Missing amount"))
+        .when(paymentIngestService)
+        .ingest(any());
+    mvc.perform(
+            post("/api/ingest/lightspeed-payments?token=test-token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+        .andExpect(status().isAccepted())
+        .andExpect(jsonPath("$.code").value("CONNECTOR_SCHEMA_MISMATCH"));
+  }
+
+  @Test
+  void unclassifiedFailureKeepsItsErrorStatus() throws Exception {
+    doThrow(new IllegalArgumentException("bad")).when(deletedSaleIngestService).ingest(any());
+    mvc.perform(
+            post("/api/ingest/lightspeed-deleted-sales?token=test-token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+        .andExpect(status().isBadRequest());
   }
 }

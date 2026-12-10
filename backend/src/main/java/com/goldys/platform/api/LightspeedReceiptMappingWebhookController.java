@@ -1,6 +1,8 @@
 package com.goldys.platform.api;
 
 import com.goldys.platform.connectors.lightspeed.LightspeedReceiptEvidenceIngestService;
+import com.goldys.platform.ingestion.port.ConnectorFetchException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,5 +36,11 @@ public class LightspeedReceiptMappingWebhookController {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     service.ingestMappingWebhook(body, siteNumber, siteName);
     return ResponseEntity.accepted().build();
+  }
+
+  @ExceptionHandler(ConnectorFetchException.class)
+  ResponseEntity<ApiErrorResponse> rejectedAfterRetention(
+      ConnectorFetchException rejection, HttpServletRequest request) {
+    return RetainedDeliveryRejection.accepted(rejection, request);
   }
 }

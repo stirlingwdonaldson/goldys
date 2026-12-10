@@ -7,12 +7,15 @@ import com.goldys.platform.connectors.lightspeed.LightspeedPaymentIngestService;
 import com.goldys.platform.connectors.lightspeed.LightspeedProductIngestService;
 import com.goldys.platform.connectors.lightspeed.LightspeedSaleItemIngestService;
 import com.goldys.platform.connectors.lightspeed.LightspeedZReportIngestService;
+import com.goldys.platform.ingestion.port.ConnectorFetchException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -140,6 +143,12 @@ public class LightspeedIngestController {
     }
     allSalesIngestService.ingest(body);
     return ResponseEntity.accepted().build();
+  }
+
+  @ExceptionHandler(ConnectorFetchException.class)
+  ResponseEntity<ApiErrorResponse> rejectedAfterRetention(
+      ConnectorFetchException rejection, HttpServletRequest request) {
+    return RetainedDeliveryRejection.accepted(rejection, request);
   }
 
   private boolean tokenValid(String token) {

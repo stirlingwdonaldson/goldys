@@ -26,4 +26,18 @@ class LightspeedReceiptMappingWebhookControllerTest {
         .isEqualTo(202);
     verify(service).ingestMappingWebhook(bytes, 96181, "site");
   }
+
+  @Test
+  void retainedClassifiedRejectionIsAccepted() {
+    var controller =
+        new LightspeedReceiptMappingWebhookController(
+            mock(LightspeedReceiptEvidenceIngestService.class), "test-token");
+    var response =
+        controller.rejectedAfterRetention(
+            new com.goldys.platform.ingestion.port.ConnectorFetchException(
+                "CONNECTOR_SCHEMA_MISMATCH", "Missing column"),
+            new org.springframework.mock.web.MockHttpServletRequest());
+    assertThat(response.getStatusCode().value()).isEqualTo(202);
+    assertThat(response.getBody().code()).isEqualTo("CONNECTOR_SCHEMA_MISMATCH");
+  }
 }
