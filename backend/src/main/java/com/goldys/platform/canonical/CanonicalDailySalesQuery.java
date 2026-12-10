@@ -3,7 +3,6 @@ package com.goldys.platform.canonical;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -31,10 +30,6 @@ public class CanonicalDailySalesQuery {
     LocalDate lower = from != null ? from : LocalDate.of(1, 1, 1);
     LocalDate upper = to != null ? to : LocalDate.of(9999, 12, 31);
     return repository.findCurrentBetween(lower, upper).stream().map(this::toView).toList();
-  }
-
-  public Optional<LocalDate> latestTradingDate() {
-    return repository.findLatestTradingDate();
   }
 
   public List<UUID> rawRecordIdsForDate(LocalDate date) {
