@@ -109,7 +109,7 @@ accounting. For both lifecycles, raw bytes remain authoritative and survive fail
   replay remains held where those guarantees are absent; sorting old payloads
   alone cannot prevent artificial canonical history. See the
   [legacy replay holds](../../../docs/operations/legacy-canonical-replay-holds.md).
-- `./gradlew test spotlessCheck` passes.
+- `./gradlew test spotlessCheck` passes from `backend/`.
 - `docs/connectors/source-access.md` describes the access path, and
   `docs/connectors/matching-and-identity.md` describes identity for any new
   canonical entity.

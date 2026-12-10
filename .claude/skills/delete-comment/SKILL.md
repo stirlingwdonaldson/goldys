@@ -1,6 +1,6 @@
 ---
 name: delete-comment
-description: Classify and remove code comments, preserve decisions in ADRs, and shrink the comment lint baseline. Use for comment cleanup or an explicit /delete-comment request.
+description: Classify and remove code comments, preserve decisions in ADRs, and shrink the comment lint baseline. Use for comment cleanup or when delete-comment is requested by name.
 ---
 
 Read [the comment policy](../../../docs/operations/comment-policy.md) for scope,

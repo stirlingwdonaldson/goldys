@@ -43,5 +43,6 @@ composite answer (several metrics in one table, a status summary).
 
 A `<Name>ToolTest` (copy `GetReservationSummaryToolTest`), plus coverage in
 `ToolDispatcherTest` for the permission denial, and `ToolToMetricQueriesTest` if it
-implements `toMetricQueries`. `reporting` may depend only on `semantic` and `auth`;
-`ArchitectureBoundariesTest` will fail otherwise.
+implements `toMetricQueries`. `ArchitectureBoundariesTest` fails if `reporting` depends
+on `canonical`, `reconciliation`, `classification` or the OpenTable `session`/`cdp`
+connectors; read business data through `semantic`.

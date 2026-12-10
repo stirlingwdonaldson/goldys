@@ -20,3 +20,7 @@ owns its read-only SQL helper. Neither depends on the archive repository.
 
 Removed implementation plans remain recoverable from Goldy's Git history at
 `b2377f97`; they were not added to the archive.
+
+Dated agent-skill results (Codex and OpenCode skill discovery on 4 November 2026 and the
+30 November 2026 read-only workflow exercise) were removed from `docs/agents/skills.md`
+and remain recoverable from Git history at `7154d142`.

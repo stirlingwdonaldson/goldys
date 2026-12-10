@@ -65,8 +65,12 @@ under time pressure. Paths below are relative to
   an existing `Permission` row, only adding new rows.
 - Do not encode `OWNER > MANAGER > STAFF` as an ordinal shortcut. Owner access
   comes from explicit rows (seeded as `ALL × OWNER`), not a hardcoded bypass.
-- A denied check throws `AccessDeniedException`, which surfaces as an explicit
-  "not permitted", never a silently filtered or partial result.
+- A denied `require` on a data request throws `AccessDeniedException`, which
+  surfaces as an explicit "not permitted", never a silently filtered or partial
+  result. Discovery listings (datasets, fields, relationships, metric
+  descriptions) may omit entries via `PermissionService.isAllowed`, and a response
+  may carry a capability flag computed with `isAllowed`; an explicit selection still calls
+  `require` (`docs/contracts/ai-tool-boundary.md`, `DESCRIBE_METRICS`).
 - Seed new resources for `ALL × OWNER` only. BOH/FOH-specific grants wait on the
   stakeholder field-to-role mapping (open question in `docs/prd.md`). Don't
   guess them.

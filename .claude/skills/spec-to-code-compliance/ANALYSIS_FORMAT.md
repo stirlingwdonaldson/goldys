@@ -3,6 +3,12 @@
 One file per requirement, named after its ID. Adapted from Trail of Bits
 `spec-to-code-compliance` (CC BY-SA 4.0).
 
+The ID is the document's own requirement ID (`ACC-001`, `BR-003`: letters, a hyphen,
+three digits, as indexed in `docs/requirements/dispositions.md`). A requirement without
+one takes `<doc>-<n>` from its file name and step-1 order, such as `app-state-3`. Run as
+a `cleanup-audit` lens, each divergence also becomes one ledger row with its own
+`<area>-<n>` ID; the requirement ID goes in that row's Location.
+
 ```markdown
 ## ACC-001: <the requirement in a few words>
 

@@ -1,6 +1,6 @@
 # Independent review
 
-Codex is the primary host. Claude Code and OpenCode use the same review contract.
+Codex, Claude Code and OpenCode use the same review contract.
 For a requested review, or a substantial or sensitive change (permissions, money,
 raw evidence, migrations or agent authorization), use a fresh-context reviewer when
 available. Routine small fixes use focused checks without mandatory fan-out.

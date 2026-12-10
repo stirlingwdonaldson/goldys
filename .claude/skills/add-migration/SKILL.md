@@ -33,6 +33,6 @@ Hibernate runs with `ddl-auto: validate`. Entities must match what migrations cr
 
 ## Verify
 
-`./gradlew test --tests '*DatabaseMigrationTest'` applies every migration to an empty
-PostgreSQL 16 container, and the integration suite validates entities against the
-result. Run the full `./gradlew test` before pushing.
+From `backend/`, `./gradlew test --tests '*DatabaseMigrationTest'` applies every
+migration to an empty PostgreSQL 16 container, and the integration suite validates
+entities against the result. Run the full `./gradlew test` before pushing.
