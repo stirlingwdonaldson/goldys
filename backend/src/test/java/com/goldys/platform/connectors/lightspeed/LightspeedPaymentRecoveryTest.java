@@ -21,10 +21,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 
 class LightspeedPaymentRecoveryTest {
@@ -40,12 +40,11 @@ class LightspeedPaymentRecoveryTest {
     when(budget.transaction(eq(manager), eq(false), anyInt())).thenReturn(write);
     doAnswer(
             invocation -> {
-              Consumer<TransactionStatus> callback = invocation.getArgument(0);
-              callback.accept(mock(TransactionStatus.class));
-              return null;
+              TransactionCallback<?> callback = invocation.getArgument(0);
+              return callback.doInTransaction(mock(TransactionStatus.class));
             })
         .when(write)
-        .executeWithoutResult(any());
+        .execute(any());
     var payments =
         new LightspeedPaymentIngestService(
             ingestion, canonical, new LightspeedPaymentCsvParser(), issues);

@@ -15,7 +15,7 @@ public class CanonicalPaymentIngest {
     service.record(input);
   }
 
-  public void recordMissing(List<PaymentInput> inputs) {
-    service.recordMissing(inputs);
+  public List<PaymentRevisionHold> recordMissing(List<PaymentInput> inputs) {
+    return service.recordMissing(inputs);
   }
 }

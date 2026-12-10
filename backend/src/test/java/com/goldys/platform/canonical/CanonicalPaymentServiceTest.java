@@ -82,7 +82,7 @@ class CanonicalPaymentServiceTest {
   }
 
   @Test
-  void insertOnlyRecoveryHoldsConflictingCurrentFact() {
+  void insertOnlyRecoverySkipsAndReportsConflictingCurrentFact() {
     var existing =
         CanonicalPayment.create(
             UUID.randomUUID(),
@@ -92,14 +92,82 @@ class CanonicalPaymentServiceTest {
             Instant.parse("2026-10-10T00:00:00Z"),
             Instant.parse("2026-10-10T00:00:00Z"),
             input(new BigDecimal("250")));
+    var missing = withRegister(input(new BigDecimal("10")), "BAR_3", "BAR 3");
+    when(repository.lockCurrentPayment(REF, "LIGHTSPEED")).thenReturn(Optional.of(existing));
+    when(repository.lockCurrentPayment("SP-1|Tyro|BAR_3|2025-07-05", "LIGHTSPEED"))
+        .thenReturn(Optional.empty());
+
+    var held = service.recordMissing(List.of(input(new BigDecimal("222")), missing));
+
+    assertThat(held).containsExactly(new PaymentRevisionHold(DATE, List.of("amount", "tendered")));
+    assertThat(held.getFirst().financial()).isTrue();
+    verify(repository, times(1)).save(any(CanonicalPayment.class));
+    assertThat(existing.supersededAt()).isNull();
+  }
+
+  @Test
+  void recoveryBatchStillRejectsDuplicateIdentity() {
+    when(repository.lockCurrentPayment(REF, "LIGHTSPEED")).thenReturn(Optional.empty());
+    var row = input(new BigDecimal("1"));
+
+    assertThatThrownBy(() -> service.recordMissing(List.of(row, row)))
+        .hasMessage("Duplicate payment identity in recovery batch");
+    verify(repository, never()).save(any(CanonicalPayment.class));
+  }
+
+  @Test
+  void metadataOnlyRevisionIsHeldWithFieldNamesOnly() {
+    var existing =
+        CanonicalPayment.create(
+            UUID.randomUUID(),
+            "LIGHTSPEED",
+            REF,
+            RAW,
+            Instant.parse("2026-10-10T00:00:00Z"),
+            Instant.parse("2026-10-10T00:00:00Z"),
+            input(new BigDecimal("222")));
     when(repository.lockCurrentPayment(REF, "LIGHTSPEED")).thenReturn(Optional.of(existing));
 
-    assertThatThrownBy(() -> service.recordMissing(List.of(input(new BigDecimal("222")))))
-        .hasMessage("Payment recovery conflicts with an existing fact");
-
+    assertThatThrownBy(
+            () ->
+                service.recordAt(
+                    withRegister(input(new BigDecimal("222")), "BAR_2", "BAR 2"),
+                    Instant.parse("2026-10-11T00:00:00Z")))
+        .isInstanceOfSatisfying(
+            PaymentRevisionHeldException.class,
+            held -> {
+              assertThat(held.hold().changedFields()).containsExactly("register_name");
+              assertThat(held.hold().financial()).isFalse();
+              assertThat(held.getMessage()).doesNotContain("BAR 2");
+            });
     verify(repository, never()).save(any(CanonicalPayment.class));
-    verify(repository, never()).saveAndFlush(any(CanonicalPayment.class));
     assertThat(existing.supersededAt()).isNull();
+  }
+
+  private static PaymentInput withRegister(PaymentInput in, String code, String name) {
+    return new PaymentInput(
+        in.sourceSystem(),
+        in.tradingDate(),
+        in.saleNumber(),
+        in.paymentTypeCode(),
+        in.paymentTypeName(),
+        in.paymentSourceType(),
+        in.lspayPaymentMode(),
+        in.clearingAccount(),
+        in.amount(),
+        in.tip(),
+        in.tendered(),
+        in.surcharge(),
+        in.paymentCount(),
+        in.tipCount(),
+        in.reconciled(),
+        code,
+        name,
+        in.staffName(),
+        in.staffCode(),
+        in.siteId(),
+        in.customerName(),
+        in.rawRecordId());
   }
 
   @Test

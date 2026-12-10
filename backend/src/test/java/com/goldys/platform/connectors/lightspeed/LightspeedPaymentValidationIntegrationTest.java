@@ -170,7 +170,7 @@ class LightspeedPaymentValidationIntegrationTest {
   }
 
   @Test
-  void conflictingNewerPaymentRollsBackWholeRecoveryAndKeepsQuarantine() throws Exception {
+  void recoveryInsertsMissingRowsAndSkipsAndReportsConflictingNewerPayment() throws Exception {
     String csv = fixture();
     service.ingest(
         envelope(csv.replace(",222,55.5,", ",bad,55.5,").replace(",36.50,36.50,", ",bad,36.50,")));
@@ -179,13 +179,78 @@ class LightspeedPaymentValidationIntegrationTest {
     service.ingest(
         envelope(rows[0] + "\n" + rows[3].replace(",36.50,36.50,", ",40,36.50,") + "\n"));
 
-    assertThatThrownBy(() -> recovery.recover(original, envelope(csv)))
-        .hasMessage("Payment recovery conflicts with an existing fact");
+    UUID correction = recovery.recover(original, envelope(csv));
+
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
-        .isEqualTo(2);
-    assertThat(issues.unresolvedRows(original)).hasSize(2);
+        .isEqualTo(3);
     assertThat(jdbc.queryForObject("select sum(amount) from canonical_payment", BigDecimal.class))
-        .isEqualByComparingTo("77");
+        .isEqualByComparingTo("299");
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from canonical_payment where superseded_at is not null",
+                Long.class))
+        .isZero();
+    assertThat(issues.unresolvedRows(original)).isEmpty();
+    assertThat(stages(correction)).contains("CANONICALIZED:SUCCESS");
+    assertThat(notes(correction))
+        .singleElement()
+        .asString()
+        .startsWith("1 changed payment rows held (1 financial, 0 metadata-only; fields: amount)")
+        .contains("existing facts kept");
+  }
+
+  @Test
+  void registerRenameHoldsChangedRowsWhileNewRowsPublish() throws Exception {
+    String csv = fixture();
+    String[] rows = csv.split("\n");
+    service.ingest(envelope(rows[0] + "\n" + rows[1].replace(",BAR.2,", ",Bar 3,") + "\n"));
+    String nextDay =
+        String.join(
+            "\n",
+            rows[0],
+            rows[1].replace(",BAR.2,", ",BAR 3,"),
+            rows[2]
+                .replace("SP-100 0919000001", "SP-102 0920000003")
+                .replace(",2026-09-19,", ",2026-09-20,"),
+            rows[3]);
+
+    service.ingest(envelope(nextDay + "\n"));
+    UUID raw = latestRaw();
+
+    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+        .isEqualTo(3);
+    assertThat(
+            jdbc.queryForObject(
+                "select register_name from canonical_payment where sale_number='SP-100 0919000001'",
+                String.class))
+        .isEqualTo("Bar 3");
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from canonical_payment where superseded_at is not null",
+                Long.class))
+        .isZero();
+    assertThat(stages(raw))
+        .contains("CANONICALIZED:SUCCESS")
+        .doesNotContain("CANONICALIZED:FAILED");
+    assertThat(issues.unresolvedRows(raw))
+        .containsExactly(
+            new PaymentImportIssues.RowRejection(
+                2, "PAYMENT_REVISION_HELD", LocalDate.parse("2026-09-19")));
+    assertThat(notes(raw))
+        .containsExactly(
+            "1 changed payment rows held (0 financial, 1 metadata-only; fields: register_name);"
+                + " existing facts kept; raw record "
+                + raw);
+
+    service.ingest(envelope(nextDay + "\n"));
+    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+        .isEqualTo(3);
+    assertThat(issues.coverageAll().unresolvedRows()).isEqualTo(1);
+
+    recovery.retry(raw);
+    assertThat(issues.unresolvedRows(raw)).isEmpty();
+    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+        .isEqualTo(3);
   }
 
   @Test
@@ -240,11 +305,18 @@ class LightspeedPaymentValidationIntegrationTest {
     byte[] original = envelope(fixture());
     service.ingest(original);
     byte[] changed = envelope(fixture().replace("Example Staff", "Changed Staff"));
-    assertThatThrownBy(() -> service.ingest(changed)).hasMessageContaining("conflicts");
+    service.ingest(changed);
     assertThat(ledger.payloadBytes(latestRaw())).containsExactly(changed);
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
         .isEqualTo(3);
-    assertThat(issues.coverageAll().hasUndatedRows()).isTrue();
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from canonical_payment where staff_name='Example Staff'",
+                Long.class))
+        .isEqualTo(3);
+    assertThat(issues.coverageAll().hasUndatedRows()).isFalse();
+    assertThat(issues.coverageAll().unresolvedRows()).isEqualTo(3);
+    assertThat(notes(latestRaw())).singleElement().asString().contains("fields: staff_name)");
   }
 
   @Test
@@ -316,6 +388,20 @@ class LightspeedPaymentValidationIntegrationTest {
         "lightspeed-payments");
   }
 
+  private java.util.List<String> stages(UUID rawId) {
+    return jdbc.queryForList(
+        "select stage || ':' || outcome from ingestion_stage where ingestion_run_id=(select ingestion_run_id from raw_record where id=?)",
+        String.class,
+        rawId);
+  }
+
+  private java.util.List<String> notes(UUID rawId) {
+    return jdbc.queryForList(
+        "select detail from ingestion_failure where failure_type='PAYMENT_REVISION_HELD' and ingestion_run_id=(select ingestion_run_id from raw_record where id=?)",
+        String.class,
+        rawId);
+  }
+
   private String fixture() throws Exception {
     return Files.readString(Path.of("src/test/resources/fixtures/lightspeed/payments_sample.csv"));
   }
@@ -335,7 +421,7 @@ class LightspeedPaymentValidationIntegrationTest {
     byte[] b = envelope(header + "2026-11-11,replay-test,200,Reconciled\n");
     service.ingest(a);
     UUID oldRaw = latestRaw();
-    assertThatThrownBy(() -> service.ingest(b)).hasMessageContaining("conflicts");
+    service.ingest(b);
     service.ingest(a);
     for (int attempt = 0; attempt < 2; attempt++) {
       assertThatThrownBy(() -> service.backfill(new RawLedgerQuery.RawPayload(oldRaw, a)))
