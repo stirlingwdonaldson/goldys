@@ -148,6 +148,13 @@ export const liveApi: Api = {
     fetchApi<ReconciliationRecord>(`/api/reconciliation/products/${date}/${product}`, { signal: options?.signal }),
   getIngestionRun: (runId, options) => fetchApi(`/api/connectors/runs/${encodeURIComponent(runId)}`, { signal: options?.signal }),
   getConnectorRunHistory: (days, options) => fetchApi<import("./types").ConnectorRunHistory>(`/api/connectors/runs/history?days=${days}`, { signal: options?.signal }),
+  getDataCompleteness: (range, options) => {
+    const params = new URLSearchParams();
+    if (range.from) params.set("from", range.from);
+    if (range.to) params.set("to", range.to);
+    const query = params.toString();
+    return fetchApi<import("./types").DataCompleteness>(`/api/data-completeness${query ? `?${query}` : ""}`, { signal: options?.signal });
+  },
   listConnectorFailures: (page, options) => fetchApi(`/api/connectors/failures?page=${page}`, { signal: options?.signal }),
   listConnectorStatuses: (options?: { signal?: AbortSignal }) => fetchApi<ConnectorStatus[]>("/api/connectors", { signal: options?.signal }),
   runConnector: (source: string) =>

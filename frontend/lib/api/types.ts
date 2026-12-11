@@ -68,6 +68,15 @@ export interface ActivityPoint {
   failed: number;
 }
 
+export type FailureClass = "FALSE_FLAG" | "NEEDS_REVIEW" | "RECOVERABLE" | "NON_RECOVERABLE";
+
+export interface ClassifiedFailure {
+  type: string;
+  message: string | null;
+  at: string;
+  failureClass?: FailureClass | null;
+}
+
 export interface ConnectorFailureScope {
   scope: string;
   failureType: string;
@@ -91,8 +100,8 @@ export interface ConnectorFailureEvidence {
 
 export interface IngestionRunEvidence {
   runId: string; source: string; connectorName: string; recordedStatus: string; startedAt: string;
-  reasons: { type: string; message: string | null; at: string }[];
-  failures: { type: string; message: string | null; at: string; scopes: ConnectorFailureScope[]; note: boolean }[];
+  reasons: (ClassifiedFailure & { stackTrace?: string | null })[];
+  failures: (ClassifiedFailure & { scopes: ConnectorFailureScope[]; note: boolean })[];
   stages: { stage: string; outcome: string; dataset: string; at: string }[];
   rawRecords: { rawId: string; sha256: string; deliveryRef: string | null; fetcherIdentity: string; parentRawId: string | null }[];
   moreRawRecords: boolean; companionRunIds: string[]; recoveryRunId: string | null;
@@ -139,6 +148,7 @@ export interface RunHistoryFailureCause {
   lastAt: string;
   example: string | null;
   datasets: string[];
+  failureClass: FailureClass | null;
 }
 
 export interface RunHistoryDay {
@@ -162,9 +172,13 @@ export interface RunHistoryRun {
   persistedCount: number;
   failureSummary: string | null;
   datasets: { dataset: string; records: number; firstFetchedAt: string; lastFetchedAt: string }[];
-  failures: { type: string; message: string | null; at: string }[];
-  notes: { type: string; message: string | null; at: string }[];
+  failures: ClassifiedFailure[];
+  notes: ClassifiedFailure[];
+  closedByRunId: string | null;
+  closureBasis: ClosureBasis | null;
 }
+
+export type ClosureBasis = "BYTE_IDENTITY" | "COVERAGE";
 
 export interface RunHistoryFailureEvent {
   runId: string;
@@ -175,6 +189,8 @@ export interface RunHistoryFailureEvent {
   message: string | null;
   at: string;
   datasets: string[];
+  failureClass: FailureClass | null;
+  closedByRunId: string | null;
 }
 
 export interface ConnectorRunHistory {
@@ -200,15 +216,75 @@ export interface ConnectorStatus {
   status: ConnectorRunStatus;
   failureCount: number;
 
-  failure?: { type: string; message: string | null; at: string; stackTrace?: string | null } | null;
+  failure?: (ClassifiedFailure & { stackTrace?: string | null }) | null;
 
   runnable: boolean;
   evidence?: {
     runId: string; recordedStatus: string;
-    qualifications: { type: string; message: string | null; at: string }[];
+    qualifications: ClassifiedFailure[];
     unresolvedRuns: number; oldestUnresolvedRunId: string | null; oldestFailureAt: string | null;
     heldDeliveries: { runId: string; reason: NonNullable<ConnectorStatus["failure"]> | null }[];
   } | null;
+}
+
+export type CompletenessDayStatus =
+  | "COMPLETE"
+  | "EMPTY"
+  | "NEEDS_REVIEW"
+  | "FAILED"
+  | "MISSING"
+  | "IN_PROGRESS"
+  | "NOT_EXPECTED";
+
+export interface CompletenessIssue {
+  type: string;
+  failureClass: FailureClass;
+  connectorName: string;
+  runs: number;
+  latestRunId: string | null;
+}
+
+export interface CompletenessSourceDay {
+  source: string;
+  date: string;
+  status: CompletenessDayStatus;
+  reason: string;
+  runs: number;
+  landed: number;
+  published: { dataset: string; records: number; expected: boolean; missing: boolean }[];
+  held: CompletenessIssue[];
+  failed: CompletenessIssue[];
+  recoveredFailures: number;
+}
+
+export interface SourceFreshness {
+  source: string;
+  lastRunAt: string | null;
+  lastSuccessAt: string | null;
+  expectedEveryMinutes: number;
+  stale: boolean;
+  signInNeeded: boolean;
+  capturedThrough: string | null;
+}
+
+export interface SalesAgreementDay {
+  date: string;
+  lightspeed: number | null;
+  lightspeedBasis: "LIGHTSPEED" | "LIGHTSPEED_PAYMENTS" | null;
+  ctb: number | null;
+  difference: number | null;
+  tolerance: number | null;
+  conflict: boolean;
+}
+
+export interface DataCompleteness {
+  from: string;
+  to: string;
+  timezone: string;
+  generatedAt: string;
+  sources: SourceFreshness[];
+  days: CompletenessSourceDay[];
+  salesAgreement: SalesAgreementDay[];
 }
 
 export type OpenTableSessionStateName =
@@ -1347,6 +1423,7 @@ export interface Api extends WorkspaceApi {
   listConnectorFailures(page: number, options?: { signal?: AbortSignal }): Promise<{ items: ConnectorFailureEvidence[]; hasMore: boolean }>;
   listConnectorStatuses(options?: { signal?: AbortSignal }): Promise<ConnectorStatus[]>;
   getConnectorRunHistory(days: number, options?: { signal?: AbortSignal }): Promise<ConnectorRunHistory>;
+  getDataCompleteness(range: { from?: string; to?: string }, options?: { signal?: AbortSignal }): Promise<DataCompleteness>;
   runConnector(source: string): Promise<ConnectorStatus>;
   retryInvoiceFiles(): Promise<void>;
 

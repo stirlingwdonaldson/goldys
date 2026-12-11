@@ -119,6 +119,9 @@ export function connectorIssue(type: string): { title: string; guidance: string;
   switch (type) {
     case "TANDA_MAPPING_PENDING":
       return { title: "Tanda reporting awaits validation", qualification: true, guidance: "Source evidence is retained. Validate shift identity, breaks, costs and team mappings before publishing labour figures." };
+    case "OPENTABLE_SIGN_IN_NEEDED":
+      return { title: "OpenTable sign-in needed", qualification: false,
+        guidance: "The saved OpenTable session has expired. Sign in from Data health with Sync OpenTable; run a FULL sync after a lapse of more than 60 days. Reservations after the last successful capture stay missing until then." };
     case "TANDA_NOT_CONFIGURED":
     case "TANDA_TOKEN_FILE":
       return { title: "Connect Tanda", qualification: false, guidance: "Use the hidden token prompt in ops/tanda-token.py, configure TANDA_TOKEN_FILE, then run Tanda again." };

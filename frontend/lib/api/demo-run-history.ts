@@ -1,6 +1,7 @@
 import { datasetKey } from "@/lib/run-history";
 import type {
   ConnectorRunHistory,
+  FailureClass,
   RunHistoryConnectorSummary,
   RunHistoryDatasetSummary,
   RunHistoryDay,
@@ -52,6 +53,21 @@ const CHANNELS: {
   { source: "TANDA", connectorName: "tanda-api", offsetMinutes: 360, datasets: ["tanda-api"] },
 ];
 
+function demoFailureClass(type: string, note: boolean): FailureClass {
+  if (note) return type === "SALE_ITEM_METADATA_UNOBSERVED" ? "FALSE_FLAG" : "NEEDS_REVIEW";
+  return "RECOVERABLE";
+}
+
+function closeByLaterSuccess(runs: DemoRun[]) {
+  for (const failed of runs) {
+    if (failed.status !== "FAILED" || failed.failures[0]?.type !== "CONNECTOR_AUTH_FAILED") continue;
+    const recovery = runs.find((run) => run.connectorName === failed.connectorName && run.status === "SUCCESS" && run.startedAt > failed.startedAt);
+    if (!recovery) continue;
+    failed.closedByRunId = recovery.runId;
+    failed.closureBasis = "COVERAGE";
+  }
+}
+
 export function demoRunHistory(days: number): ConnectorRunHistory {
   const to = new Date();
   const from = new Date(to.getTime() - days * 86_400_000);
@@ -99,13 +115,16 @@ export function demoRunHistory(days: number): ConnectorRunHistory {
         persistedCount: outcome.status === "FAILED" ? 0 : records,
         failureSummary: failure ? "1 failure(s) recorded" : null,
         datasets,
-        failures: failure && !outcome.note ? [{ type: failure.type, message: failure.message, at: failure.at }] : [],
-        notes: failure && outcome.note ? [{ type: failure.type, message: failure.message, at: failure.at }] : [],
+        failures: failure && !outcome.note ? [{ type: failure.type, message: failure.message, at: failure.at, failureClass: demoFailureClass(failure.type, false) }] : [],
+        notes: failure && outcome.note ? [{ type: failure.type, message: failure.message, at: failure.at, failureClass: demoFailureClass(failure.type, true) }] : [],
+        closedByRunId: null,
+        closureBasis: null,
         scopes: failure && !outcome.note ? failure.datasets.map((dataset) => ({ dataset, type: failure.type })) : [],
       });
     }
   }
 
+  closeByLaterSuccess(runs);
   const sorted = [...runs].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   const publicRuns: RunHistoryRun[] = sorted.slice(0, 100).map((run) => {
     const { scopes, ...publicRun } = run;
@@ -124,6 +143,8 @@ export function demoRunHistory(days: number): ConnectorRunHistory {
             message: f.message,
             at: f.at,
             datasets: run.scopes.map((s) => s.dataset),
+            failureClass: f.failureClass ?? null,
+            closedByRunId: run.closedByRunId,
           }))
         : [],
     )
@@ -325,6 +346,7 @@ function failureCauses(runs: DemoRun[], entries: (run: DemoRun) => RunHistoryRun
           lastAt: failure.at,
           example: failure.message,
           datasets: [],
+          failureClass: failure.failureClass ?? null,
         },
         datasets: new Set<string>(),
       };
