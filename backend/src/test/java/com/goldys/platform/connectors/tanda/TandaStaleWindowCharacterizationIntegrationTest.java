@@ -30,6 +30,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
     properties = {
       "app.scheduling.ctb.enabled=false",
       "tanda.sync-enabled=false",
+      "tanda.coverage-start=2026-11-01",
       "ctb.sftp.enabled=false",
       "app.ctb-detail-backfill=false",
       "app.source-product-sale-fact-backfill=false",
@@ -63,7 +64,7 @@ class TandaStaleWindowCharacterizationIntegrationTest {
   @BeforeEach
   void clean() {
     jdbc.update(
-        "truncate table tanda_labour_capture_member, tanda_labour_capture_page, tanda_labour_capture, canonical_labour_entry, resolved_labour_day");
+        "truncate table tanda_labour_capture_withdrawal, tanda_labour_capture_member, tanda_labour_capture_page, tanda_labour_capture, canonical_labour_entry, resolved_labour_day");
   }
 
   @Test
@@ -121,7 +122,7 @@ class TandaStaleWindowCharacterizationIntegrationTest {
   }
 
   @Test
-  void staleAndNewerAbsenceBothPreservePublishedMembership() throws Exception {
+  void staleCaptureHoldsButNewerCompleteCaptureWithdrawsAbsentFact() throws Exception {
     ArrayNode rows = fixture();
     var present = worked(mapped(rows));
     ArrayNode absent = rows.deepCopy();
@@ -130,9 +131,31 @@ class TandaStaleWindowCharacterizationIntegrationTest {
     UUID full = capture(rows, FROM, TO);
     publication.publish(full);
     held(stale, "newer capture");
-    UUID unprovenWithdrawal = capture(absent, FROM, TO);
-    held(unprovenWithdrawal, "withdrawal authority");
-    assertThat(currentCost(present.sourceRecordRef())).isEqualByComparingTo(present.actualCost());
+    assertThat(count("select count(*) from canonical_labour_entry where superseded_at is null"))
+        .isEqualTo(229);
+    UUID withdrawal = capture(absent, FROM, TO);
+    publication.publish(withdrawal);
+    assertThat(
+            count(
+                "select count(*) from canonical_labour_entry where source_record_ref=? and superseded_at is null",
+                present.sourceRecordRef()))
+        .isZero();
+    assertThat(
+            count(
+                "select count(*) from tanda_labour_capture_withdrawal where capture_id=? and source_record_ref=?",
+                withdrawal,
+                present.sourceRecordRef()))
+        .isEqualTo(1);
+    assertThat(count("select count(*) from canonical_labour_entry where superseded_at is null"))
+        .isEqualTo(228);
+  }
+
+  @Test
+  void absentFactOutsideTheCaptureWindowIsNotWithdrawn() throws Exception {
+    ArrayNode rows = fixture();
+    publication.publish(capture(rows, FROM, TO));
+    publication.publish(capture(rows, LocalDate.parse("2026-11-26"), TO));
+    assertThat(count("select count(*) from tanda_labour_capture_withdrawal")).isZero();
     assertThat(count("select count(*) from canonical_labour_entry where superseded_at is null"))
         .isEqualTo(229);
   }
@@ -286,8 +309,7 @@ class TandaStaleWindowCharacterizationIntegrationTest {
 
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
-  void disjointWindowCannotReuseKnownOrUnknownNativeTeamsHistoricalLabel(boolean legacy)
-      throws Exception {
+  void disjointWindowCannotReuseKnownNativeTeamsHistoricalLabel(boolean legacy) throws Exception {
     ArrayNode first = fixture();
     var original = worked(mapped(first));
     publication.publish(capture(first, FROM, TO));
@@ -319,7 +341,9 @@ class TandaStaleWindowCharacterizationIntegrationTest {
           r.put("department_id", otherTeam);
           r.put("updated_at", r.path("updated_at").asLong() + 100);
         });
-    held(capture(second, TO.plusDays(1), TO.plusDays(1)), "collide across dates");
+    UUID next = capture(second, TO.plusDays(1), TO.plusDays(1));
+    if (legacy) publication.publish(next);
+    else held(next, "collide across dates");
     assertThat(currentCost(original.sourceRecordRef())).isEqualByComparingTo(original.actualCost());
   }
 
@@ -356,7 +380,8 @@ class TandaStaleWindowCharacterizationIntegrationTest {
   }
 
   @Test
-  void legacyStateAndPublicFacadeBypassesFailClosedWithoutInventingRevision() throws Exception {
+  void publicFacadeBypassesFailClosedAndLegacyStateIsSupersededByVerifiedCapture()
+      throws Exception {
     ArrayNode rows = fixture();
     var fact = worked(mapped(rows));
     assertThatThrownBy(() -> ingest.record(fact)).hasMessageContaining("verified capture");
@@ -369,19 +394,18 @@ class TandaStaleWindowCharacterizationIntegrationTest {
     jdbc.update(
         "update canonical_labour_entry set source_updated_at=null,native_team_id=null,team_updated_at=null where source_record_ref=?",
         fact.sourceRecordRef());
-    UUID next = capture(rows, FROM, TO);
-    held(next, "Legacy facts");
+    publication.publish(capture(rows, FROM, TO));
     assertThat(
             count(
                 "select count(*) from canonical_labour_entry where source_record_ref=?",
                 fact.sourceRecordRef()))
-        .isEqualTo(1);
+        .isEqualTo(2);
     assertThat(
             jdbc.queryForObject(
-                "select source_updated_at from canonical_labour_entry where source_record_ref=?",
+                "select source_updated_at from canonical_labour_entry where source_record_ref=? and superseded_at is null",
                 java.sql.Timestamp.class,
                 fact.sourceRecordRef()))
-        .isNull();
+        .isNotNull();
   }
 
   @Test

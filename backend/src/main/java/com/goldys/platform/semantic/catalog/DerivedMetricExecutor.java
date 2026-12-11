@@ -20,6 +20,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class DerivedMetricExecutor implements MetricExecutor {
   private static final int SCALE = 4;
+  static final Set<String> FOH_TEAMS = Set.of("1. FOH Managers", "2. Bar", "3. Floor", "4. Bussy");
+  static final Set<String> BOH_TEAMS = Set.of("5. Kitchen Managers", "6. Kitchen", "7. KP");
 
   private final Map<MetricId, MetricExecutor> base;
   private final LabourMetricsQuery labour;
@@ -95,8 +97,8 @@ public class DerivedMetricExecutor implements MetricExecutor {
               List.of(
                   "Food cost % withdrawn: invoice purchases are not COGS; valuation evidence is required"),
               provenance(query));
-      case LABOUR_FOH_PERCENT -> departmentPercent(query, "FOH");
-      case LABOUR_BOH_PERCENT -> departmentPercent(query, "BOH");
+      case LABOUR_FOH_PERCENT -> departmentPercent(query, FOH_TEAMS);
+      case LABOUR_BOH_PERCENT -> departmentPercent(query, BOH_TEAMS);
       case PRODUCT_TOP_SELLERS -> topSellers(query);
       default -> throw new IllegalArgumentException("Not a derived metric: " + query.metric());
     };
@@ -186,23 +188,24 @@ public class DerivedMetricExecutor implements MetricExecutor {
         provenance(query));
   }
 
-  private TimeSeriesResult departmentPercent(MetricQuery query, String department) {
+  private TimeSeriesResult departmentPercent(MetricQuery query, Set<String> teams) {
     List<String> notices = new ArrayList<>();
     LocalDate from = query.range().from();
     LocalDate to = query.range().to();
     Map<LocalDate, BigDecimal> deptCost = new LinkedHashMap<>();
-    Map<LocalDate, Boolean> unresolved = new HashMap<>();
+    int incomplete = 0;
     for (LabourMetric m : labour.dailyLabour(from, to)) {
-      if (!department.equals(m.department())) {
+      if (!teams.contains(m.department())) {
         continue;
       }
-      if (m.actualCost() == null) {
-        unresolved.put(m.date(), true);
-        deptCost.remove(m.date());
-      } else if (!unresolved.getOrDefault(m.date(), false)) {
-        deptCost.merge(m.date(), m.actualCost(), BigDecimal::add);
-      }
+      incomplete += m.incompleteShifts();
+      if (m.actualCost() != null) deptCost.merge(m.date(), m.actualCost(), BigDecimal::add);
     }
+    if (incomplete > 0)
+      notices.add(
+          "Known totals: "
+              + incomplete
+              + " shift(s) with no start, clock-off or cost are not included");
     List<Aligned> aligned =
         align(deptCost, daySeries(query, MetricId.SALES_GROSS, notices), from, to, query.grain());
     List<MetricPoint> points = new ArrayList<>();

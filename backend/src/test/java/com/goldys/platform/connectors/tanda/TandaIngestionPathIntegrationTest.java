@@ -57,27 +57,33 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
                 "select actual_cost from resolved_labour_day"
                     + " where trading_date='2026-11-26' and department='Kitchen'",
                 java.math.BigDecimal.class))
-        .isNull();
+        .isEqualByComparingTo("50");
+    assertThat(
+            count(
+                "select incomplete_shift_count from resolved_labour_day"
+                    + " where trading_date='2026-11-26' and department='Kitchen'"))
+        .isEqualTo(1);
     assertThat(statusForTanda().path("status").asText()).isEqualTo("success");
     mvc.perform(get("/api/connectors")).andExpect(status().isUnauthorized());
   }
 
   @Test
-  void legacyV127FactsHoldFreshCapturePreserveFactsAndSurfaceAHoldNote() throws Exception {
+  void legacyV127FactsAreAnAcceptedBaselineThatAFreshCaptureSupersedes() throws Exception {
     assertThat(runCapture()).isEqualTo("SUCCESS");
     jdbc.update(
         "update canonical_labour_entry set source_updated_at=null, native_team_id=null,"
             + " team_updated_at=null");
-    List<String> priorFacts = snapshot("canonical_labour_entry");
-    List<String> priorProjection = snapshot("resolved_labour_day");
 
     assertThat(runCapture()).isEqualTo("SUCCESS");
 
-    assertCapture("HELD");
-    assertThat(snapshot("canonical_labour_entry")).isEqualTo(priorFacts);
-    assertThat(snapshot("resolved_labour_day")).isEqualTo(priorProjection);
-    assertThat(count("select count(*) from tanda_labour_capture_member")).isEqualTo(3);
-    assertHeldStatus();
+    assertThat(
+            count(
+                "select count(*) from canonical_labour_entry where superseded_at is null"
+                    + " and source_updated_at is not null and native_team_id is not null"))
+        .isEqualTo(3);
+    assertThat(count("select count(*) from canonical_labour_entry where superseded_at is not null"))
+        .isEqualTo(3);
+    assertThat(count("select count(*) from tanda_labour_capture_member")).isEqualTo(6);
   }
 }
 
@@ -132,7 +138,7 @@ abstract class TandaIngestionPathSupport {
   @BeforeEach
   void prepareIsolatedTransportAndOwner() throws Exception {
     jdbc.update(
-        "truncate table tanda_labour_capture_member, tanda_labour_capture_page,"
+        "truncate table tanda_labour_capture_withdrawal, tanda_labour_capture_member, tanda_labour_capture_page,"
             + " tanda_labour_capture, canonical_labour_entry, resolved_labour_day");
     Path token = directory.resolve("synthetic-token");
     Files.writeString(token, "test-only-no-vendor-access");
@@ -187,7 +193,7 @@ abstract class TandaIngestionPathSupport {
                 "select status from tanda_labour_capture where id=?", String.class, capture))
         .isEqualTo(expectedStatus);
     assertThat(count("select count(*) from tanda_labour_capture_page where capture_id=?", capture))
-        .isEqualTo(8);
+        .isEqualTo(7);
     assertThat(
             count(
                 "select count(*) from tanda_labour_capture_page p join raw_record r on r.id=p.raw_record_id"
@@ -195,7 +201,7 @@ abstract class TandaIngestionPathSupport {
                     + " and r.ingestion_run_id=c.ingestion_run_id and r.payload_bytes is not null"
                     + " and r.payload_sha256=p.payload_sha256",
                 capture))
-        .isEqualTo(8);
+        .isEqualTo(7);
     jdbc.query(
         "select r.source_record_ref, r.payload_bytes from tanda_labour_capture_page p"
             + " join raw_record r on r.id=p.raw_record_id where p.capture_id=?",
@@ -251,10 +257,10 @@ abstract class TandaIngestionPathSupport {
     else if (path.startsWith("schedules?") && !path.contains("from=2026-11-26&")) rows = "[]";
     else if (path.startsWith("schedules?"))
       rows =
-          "[{\"id\":10,\"user_id\":3,\"department_id\":2,\"start\":1795654800,\"finish\":1795662000,\"breaks\":[],\"automatic_break_length\":0,\"cost\":50,\"updated_at\":1795654400}]";
+          "[{\"id\":10,\"user_id\":3,\"department_id\":2,\"start\":1795654800,\"finish\":1795662000,\"breaks\":[],\"automatic_break_length\":0,\"cost\":50,\"updated_at\":1795654400,\"last_published_at\":1795654400}]";
     else if (path.startsWith("timesheets/on/"))
       rows =
-          "[{\"id\":20,\"shifts\":[{\"id\":21,\"user_id\":3,\"department_id\":2,\"date\":\"2026-11-26\",\"start\":1795654800,\"finish\":1795662000,\"breaks\":[],\"break_length\":0,\"cost\":50,\"updated_at\":1795654400},{\"id\":22,\"user_id\":4,\"department_id\":2,\"date\":\"2026-11-26\",\"start\":1795654800,\"finish\":null,\"breaks\":[],\"cost\":0,\"updated_at\":1795654400}]}]";
+          "[{\"id\":20,\"shifts\":[{\"id\":21,\"user_id\":3,\"department_id\":2,\"date\":\"2026-11-26\",\"start\":1795654800,\"finish\":1795662000,\"breaks\":[],\"break_length\":0,\"cost\":50,\"updated_at\":1795654400,\"status\":\"APPROVED\",\"leave_request_id\":null},{\"id\":22,\"user_id\":4,\"department_id\":2,\"date\":\"2026-11-26\",\"start\":1795654800,\"finish\":null,\"breaks\":[],\"cost\":0,\"updated_at\":1795654400,\"status\":\"APPROVED\",\"leave_request_id\":null}]}]";
     else if (path.startsWith("users?") || path.startsWith("leave?")) rows = "[]";
     else throw new AssertionError("Unexpected vendor request " + path);
     return rows.getBytes(StandardCharsets.UTF_8);

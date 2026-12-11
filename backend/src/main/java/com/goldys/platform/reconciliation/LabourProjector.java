@@ -21,14 +21,18 @@ public class LabourProjector {
   private final CanonicalLabourQuery labour;
   private final LabourOverrideRepository overrides;
   private final ResolvedLabourDayRepository resolved;
+  private final LocalDate tandaCoverageStart;
 
   public LabourProjector(
       CanonicalLabourQuery labour,
       LabourOverrideRepository overrides,
-      ResolvedLabourDayRepository resolved) {
+      ResolvedLabourDayRepository resolved,
+      @org.springframework.beans.factory.annotation.Value("${tanda.coverage-start:2026-11-23}")
+          String tandaCoverageStart) {
     this.labour = labour;
     this.overrides = overrides;
     this.resolved = resolved;
+    this.tandaCoverageStart = LocalDate.parse(tandaCoverageStart);
   }
 
   @Transactional
@@ -56,6 +60,7 @@ public class LabourProjector {
 
     Map<Key, Mutable> buckets = new HashMap<>();
     for (LabourView v : labour.currentLabourForDates(dates)) {
+      if ("TANDA".equals(v.sourceSystem()) && v.labourDate().isBefore(tandaCoverageStart)) continue;
       buckets.computeIfAbsent(new Key(v.labourDate(), v.department()), k -> new Mutable()).add(v);
     }
 
@@ -75,29 +80,31 @@ public class LabourProjector {
       if (overridden != null) {
         rows.add(
             new ResolvedLabourDay(
-                key.date(),
-                key.department(),
-                m.scheduledHours(),
-                overridden,
-                m.scheduledCost(),
-                m.actualCost(),
-                "override",
-                "manual",
-                false,
-                now));
+                    key.date(),
+                    key.department(),
+                    m.scheduledHours(),
+                    overridden,
+                    m.scheduledCost(),
+                    m.actualCost(),
+                    "override",
+                    "manual",
+                    false,
+                    now)
+                .incomplete(m.incompleteShifts, m.incompleteRosters));
       } else {
         rows.add(
             new ResolvedLabourDay(
-                key.date(),
-                key.department(),
-                m.scheduledHours(),
-                m.actualHours(),
-                m.scheduledCost(),
-                m.actualCost(),
-                "single",
-                String.join(",", m.sources),
-                false,
-                now));
+                    key.date(),
+                    key.department(),
+                    m.scheduledHours(),
+                    m.actualHours(),
+                    m.scheduledCost(),
+                    m.actualCost(),
+                    "single",
+                    String.join(",", m.sources),
+                    false,
+                    now)
+                .incomplete(m.incompleteShifts, m.incompleteRosters));
       }
     }
     resolved.saveAll(rows);
@@ -111,16 +118,33 @@ public class LabourProjector {
     final Amount scheduledCost = new Amount();
     final Amount actualCost = new Amount();
     final Set<String> sources = new java.util.TreeSet<>();
+    int incompleteShifts;
+    int incompleteRosters;
 
     void add(LabourView v) {
       sources.add(v.sourceSystem());
-      if (v.measure() != com.goldys.platform.canonical.LabourMeasure.WORKED) {
-        scheduled.add(v.scheduledHours());
-        scheduledCost.add(v.scheduledCost());
-      }
-      if (v.measure() != com.goldys.platform.canonical.LabourMeasure.ROSTER) {
-        actual.add(v.actualHours());
-        actualCost.add(v.actualCost());
+      switch (v.measure()) {
+        case ROSTER -> {
+          if (v.scheduledHours() == null || v.scheduledCost() == null) incompleteRosters++;
+          scheduled.add(v.scheduledHours());
+          scheduledCost.add(v.scheduledCost());
+        }
+        case WORKED -> {
+          if (v.actualHours() == null || v.actualCost() == null) incompleteShifts++;
+          actual.add(v.actualHours());
+          actualCost.add(v.actualCost());
+        }
+        case LEAVE -> {
+          if (v.actualCost() == null) incompleteShifts++;
+          actualCost.add(v.actualCost());
+        }
+        case COMBINED -> {
+          if (v.actualHours() == null || v.actualCost() == null) incompleteShifts++;
+          scheduled.add(v.scheduledHours());
+          scheduledCost.add(v.scheduledCost());
+          actual.add(v.actualHours());
+          actualCost.add(v.actualCost());
+        }
       }
     }
 
@@ -143,17 +167,16 @@ public class LabourProjector {
 
   private static final class Amount {
     BigDecimal total = BigDecimal.ZERO;
-    boolean seen;
-    boolean unknown;
+    boolean known;
 
     void add(BigDecimal value) {
-      seen = true;
-      if (value == null) unknown = true;
-      else total = total.add(value);
+      if (value == null) return;
+      known = true;
+      total = total.add(value);
     }
 
     BigDecimal value() {
-      return !seen || unknown ? null : total;
+      return known ? total : null;
     }
   }
 }

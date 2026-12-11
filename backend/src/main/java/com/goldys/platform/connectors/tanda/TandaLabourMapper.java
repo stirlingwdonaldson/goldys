@@ -34,10 +34,14 @@ final class TandaLabourMapper {
         throw invalid("Observation date missing or invalid");
       }
       if (date.isBefore(from) || date.isAfter(to)) continue;
+      if (roster ? draftRoster(row) : pendingShift(row)) continue;
       JsonNode team = teams.get(id(row, "department_id"));
       if (team == null) throw invalid("Observation references an unknown team");
-      BigDecimal hours = hours(row, start, finish, roster);
-      BigDecimal cost = hours == null ? null : decimal(row, "cost");
+      boolean leave = !roster && leave(row);
+      BigDecimal hours = leave ? null : hours(row, start, finish, roster);
+      BigDecimal cost = hours == null && !leave ? null : decimal(row, "cost");
+      LabourMeasure measure =
+          roster ? LabourMeasure.ROSTER : leave ? LabourMeasure.LEAVE : LabourMeasure.WORKED;
       inputs.add(
           new LabourInput(
               "TANDA",
@@ -52,12 +56,31 @@ final class TandaLabourMapper {
               start,
               finish,
               entry.getValue().rawId(),
-              roster ? LabourMeasure.ROSTER : LabourMeasure.WORKED,
+              measure,
               revision(row),
               "tanda:team:" + id(team, "id"),
               revision(team)));
     }
     return List.copyOf(inputs);
+  }
+
+  private static boolean draftRoster(JsonNode row) {
+    if (!row.has("last_published_at")) throw invalid("Roster publication state missing");
+    return row.path("last_published_at").isNull();
+  }
+
+  private static boolean pendingShift(JsonNode row) {
+    return switch (row.path("status").asText("")) {
+      case "APPROVED" -> false;
+      case "PENDING" -> true;
+      default -> throw invalid("Shift approval status missing or unknown");
+    };
+  }
+
+  private static boolean leave(JsonNode row) {
+    JsonNode value = row.path("leave_request_id");
+    if (value.isMissingNode()) throw invalid("Shift leave reference missing");
+    return !value.isNull();
   }
 
   private Map<Long, JsonNode> teams(List<Page> pages) {

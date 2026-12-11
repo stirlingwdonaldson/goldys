@@ -87,7 +87,7 @@ class LabourMetricExecutorTest {
   }
 
   @Test
-  void flagsADayMissingWhenAnyDepartmentIsUnresolved() {
+  void reportsKnownDayTotalAndCountsIncompleteShifts() {
     LabourMetricsQuery q = mock(LabourMetricsQuery.class);
     when(q.dailyLabour(SEP_13, SEP_13))
         .thenReturn(
@@ -109,7 +109,9 @@ class LabourMetricExecutorTest {
                     new BigDecimal("100.00"),
                     null,
                     "agreed",
-                    false)));
+                    false,
+                    2,
+                    0)));
 
     LabourMetricExecutor executor = new LabourMetricExecutor(q, new MetricCatalog());
     MetricResult result =
@@ -122,11 +124,29 @@ class LabourMetricExecutorTest {
                 null));
 
     TimeSeriesResult ts = (TimeSeriesResult) result;
+    assertThat(ts.series().get(0).points().get(0).value()).isEqualByComparingTo("100.00");
+    assertThat(ts.notices()).anySatisfy(note -> assertThat(note).contains("2 shift(s)"));
+    assertThat(ts.provenance().missingPeriods()).isEmpty();
+  }
+
+  @Test
+  void dayWithNoKnownValueStaysUnresolved() {
+    LabourMetricsQuery q = mock(LabourMetricsQuery.class);
+    when(q.dailyLabour(SEP_13, SEP_13))
+        .thenReturn(
+            List.of(new LabourMetric(SEP_13, "BOH", null, null, null, null, "TANDA", false, 1, 0)));
+    TimeSeriesResult ts =
+        (TimeSeriesResult)
+            new LabourMetricExecutor(q, new MetricCatalog())
+                .evaluate(
+                    new MetricQuery(
+                        MetricId.LABOUR_COST,
+                        new TimeRange(SEP_13, SEP_13, Calendar.CALENDAR),
+                        TimeGrain.DAY,
+                        Set.of(),
+                        null));
     assertThat(ts.series().get(0).points().get(0).value()).isNull();
     assertThat(ts.series().get(0).points().get(0).status()).isEqualTo(MissingDataStatus.UNRESOLVED);
-    assertThat(ts.notices())
-        .anySatisfy(
-            note -> assertThat(note).contains("Incomplete subtotal", "1 unresolved day(s)"));
     assertThat(ts.provenance().missingPeriods()).containsExactly(SEP_13);
   }
 }

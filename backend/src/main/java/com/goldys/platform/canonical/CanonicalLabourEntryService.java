@@ -158,6 +158,18 @@ class CanonicalLabourEntryService {
         .filter(e -> refs.contains(e.sourceRecordRef()))
         .forEach(e -> dates.add(e.labourDate()));
     Instant now = CLOCK.instant();
+    for (var existing : absentFromWindow(receipt, refs, current)) {
+      existing.supersede(now);
+      repository.saveAndFlush(existing);
+      dates.add(existing.labourDate());
+      jdbc.update(
+          "insert into tanda_labour_capture_withdrawal(capture_id,source_record_ref,canonical_entry_id,labour_date,measure) values (?,?,?,?,?)",
+          capture,
+          existing.sourceRecordRef(),
+          existing.id(),
+          existing.labourDate(),
+          existing.measure().name());
+    }
     var published = new java.util.ArrayList<PublishedFact>();
     for (var input : inputs) {
       var saved = recordAt(input, now);
@@ -220,25 +232,15 @@ class CanonicalLabourEntryService {
           || input.nativeTeamId() == null
           || input.teamUpdatedAt() == null
           || input.labourDate().isBefore(from)
-          || input
-              .labourDate()
-              .isAfter(input.measure() == LabourMeasure.WORKED ? workedTo : rosterTo)
+          || input.labourDate().isAfter(input.measure().timesheet() ? workedTo : rosterTo)
           || byRef.put(input.sourceRecordRef(), input) != null)
         return "Invalid or unordered source observations";
       if (!pages.contains(input.rawRecordId())) return "Fact is outside the retained page proof";
     }
     for (var existing : current) {
       var input = byRef.get(existing.sourceRecordRef());
-      if (input == null) {
-        var to = existing.measure() == LabourMeasure.WORKED ? workedTo : rosterTo;
-        if (!existing.labourDate().isBefore(from) && !existing.labourDate().isAfter(to))
-          return "Absent membership has no withdrawal authority";
-        continue;
-      }
-      if (existing.sourceUpdatedAt() == null
-          || existing.nativeTeamId() == null
-          || existing.teamUpdatedAt() == null)
-        return "Legacy facts have no source revision ordering";
+      if (input == null) continue;
+      if (legacy(existing)) continue;
       int revision = input.sourceUpdatedAt().compareTo(existing.sourceUpdatedAt());
       if (revision < 0) return "Source revision is older than the published fact";
       if (revision == 0 && !existing.sameObservation(input))
@@ -268,6 +270,7 @@ class CanonicalLabourEntryService {
     for (var existing : existingTeams) {
       String label = (String) existing[0];
       String teamId = (String) existing[1];
+      if (teamId == null) continue;
       if (labels.containsKey(label) && !labels.get(label).equals(teamId))
         return "Native team labels collide across dates or legacy identity is unknown";
       var incoming = teams.get(teamId);
@@ -279,6 +282,28 @@ class CanonicalLabourEntryService {
         return "Team metadata is stale or conflicting across dates";
     }
     return null;
+  }
+
+  private static boolean legacy(CanonicalLabourEntry existing) {
+    return existing.sourceUpdatedAt() == null
+        || existing.nativeTeamId() == null
+        || existing.teamUpdatedAt() == null;
+  }
+
+  private static java.util.List<CanonicalLabourEntry> absentFromWindow(
+      java.util.Map<String, Object> receipt,
+      java.util.Set<String> refs,
+      java.util.List<CanonicalLabourEntry> current) {
+    var from = ((java.sql.Date) receipt.get("from_date")).toLocalDate();
+    var workedTo = ((java.sql.Date) receipt.get("worked_to")).toLocalDate();
+    var rosterTo = ((java.sql.Date) receipt.get("roster_to")).toLocalDate();
+    return current.stream()
+        .filter(e -> !refs.contains(e.sourceRecordRef()))
+        .filter(
+            e ->
+                !e.labourDate().isBefore(from)
+                    && !e.labourDate().isAfter(e.measure().timesheet() ? workedTo : rosterTo))
+        .toList();
   }
 
   private record TeamEvidence(String label, Instant revision) {}

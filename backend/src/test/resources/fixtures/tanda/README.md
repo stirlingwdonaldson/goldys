@@ -13,3 +13,9 @@ This proves field availability in this sample, not globally monotonic vendor rev
 deleted-member semantics or a coherent multi-request snapshot. Publication regression
 tests construct synthetic request/page controls around these observations; they are
 not retained real-account capture receipts and do not authorize historical publication.
+
+On 11 December 2026 the fixture gained the publication and approval fields the mapper now
+reads: `last_published_at` on every roster (set to its `updated_at`, i.e. published) and
+`status: "APPROVED"` with `leave_request_id: null` on every shift. Real captures carry all
+three keys (26 Nov-2 Dec production evidence); tests mutate them to cover drafts, PENDING
+shifts and paid leave.
