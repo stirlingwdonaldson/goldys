@@ -441,9 +441,10 @@ class ConversationalEvalTest {
     UUID recordId = UUID.randomUUID();
     jdbc.update(
         "insert into ingestion_run (id, source_system, connector_name, status, started_at, fetched_count, persisted_count) "
-            + "values (?, ?, 'test', 'SUCCESS', now(), 1, 1)",
+            + "values (?, ?, ?, 'SUCCESS', now(), 1, 1)",
         runId,
-        source);
+        source,
+        "OPENTABLE".equals(source) ? "opentable-api" : "test");
     jdbc.update(
         "insert into raw_record (id, ingestion_run_id, source_system, fetch_method, content_type, payload_bytes, payload_sha256, payload_byte_length, fetcher_identity, fetched_at) "
             + "values (?, ?, ?, 'FILE_EXPORT', 'text/csv', ?, ?, ?, 'test', now())",
