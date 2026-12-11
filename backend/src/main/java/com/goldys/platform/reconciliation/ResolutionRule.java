@@ -35,6 +35,9 @@ class ResolutionRule {
   @Column(name = "agreement_tolerance", updatable = false, precision = 14, scale = 4)
   private java.math.BigDecimal agreementTolerance;
 
+  @Column(name = "agreement_tolerance_percent", updatable = false, precision = 7, scale = 4)
+  private java.math.BigDecimal agreementTolerancePercent;
+
   @Column(name = "actor_email", nullable = false, updatable = false)
   private String actorEmail;
 
@@ -92,6 +95,34 @@ class ResolutionRule {
         create(entityType, fieldKey, strategy, customLogic, sourcePriority, actorEmail, recordedAt);
     rule.agreementTolerance = agreementTolerance;
     return rule;
+  }
+
+  static ResolutionRule create(
+      String entityType,
+      String fieldKey,
+      String strategy,
+      String customLogic,
+      List<String> sourcePriority,
+      String actorEmail,
+      Instant recordedAt,
+      java.math.BigDecimal agreementTolerance,
+      java.math.BigDecimal agreementTolerancePercent) {
+    ResolutionRule rule =
+        create(
+            entityType,
+            fieldKey,
+            strategy,
+            customLogic,
+            sourcePriority,
+            actorEmail,
+            recordedAt,
+            agreementTolerance);
+    rule.agreementTolerancePercent = agreementTolerancePercent;
+    return rule;
+  }
+
+  java.math.BigDecimal agreementTolerancePercent() {
+    return agreementTolerancePercent;
   }
 
   java.math.BigDecimal agreementTolerance() {

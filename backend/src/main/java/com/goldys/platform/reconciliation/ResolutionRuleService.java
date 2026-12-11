@@ -75,7 +75,8 @@ public class ResolutionRuleService {
                 now,
                 input.agreementTolerance() != null
                     ? input.agreementTolerance()
-                    : current.map(ResolutionRule::agreementTolerance).orElse(null)));
+                    : current.map(ResolutionRule::agreementTolerance).orElse(null),
+                current.map(ResolutionRule::agreementTolerancePercent).orElse(null)));
     if ("daily_sales".equals(input.entityType())) {
       projector.recomputeAll();
     }
@@ -174,7 +175,8 @@ public class ResolutionRuleService {
         r.customLogic(),
         r.recordedAt(),
         r.actorEmail(),
-        r.agreementTolerance());
+        r.agreementTolerance(),
+        r.agreementTolerancePercent());
   }
 
   public record RuleInput(

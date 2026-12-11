@@ -582,6 +582,16 @@ facts are reused. Raw evidence retains adjustment measures and the original enve
 rules and overrides continue to choose the resolved source. No historical date cleanup or receipt
 identity inference is automatic. See [the runbook](../operations/lightspeed-headline-sales.md).
 
+### Lightspeed daily-sales source and legacy retraction (11 December 2026)
+
+Identity is unchanged: `(source_system, trading_date)` under the trading-date logical UUID.
+Insights facts whose raw `lightspeed-insights` payload has a `Reconciliation Date` column are
+keyed by reconciliation date, not sale-closed date (25 facts, 26 Sep-31 Oct 2026). The owner
+correction supersedes them without a successor and records `LIGHTSPEED_PAYMENTS` facts (current
+payment total per trading date, GST at 1/11) for any day in the range without a sale-closed
+headline fact. Re-running is idempotent; changed payment totals supersede. See
+[the decision](../decisions/2026-12-11-daily-sales-source.md).
+
 ### CTB uncoded free modifiers (2 November 2026)
 
 The latest inspected partial pull contains 12,795 sale rows, including seven uncoded

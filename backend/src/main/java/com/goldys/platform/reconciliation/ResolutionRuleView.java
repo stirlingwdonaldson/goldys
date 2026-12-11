@@ -13,7 +13,31 @@ public record ResolutionRuleView(
     String customLogic,
     Instant updatedAt,
     String updatedBy,
-    java.math.BigDecimal agreementTolerance) {
+    java.math.BigDecimal agreementTolerance,
+    java.math.BigDecimal agreementTolerancePercent) {
+  public ResolutionRuleView(
+      UUID id,
+      String entityType,
+      String fieldKey,
+      String strategy,
+      List<String> sourcePriority,
+      String customLogic,
+      Instant updatedAt,
+      String updatedBy,
+      java.math.BigDecimal agreementTolerance) {
+    this(
+        id,
+        entityType,
+        fieldKey,
+        strategy,
+        sourcePriority,
+        customLogic,
+        updatedAt,
+        updatedBy,
+        agreementTolerance,
+        null);
+  }
+
   public ResolutionRuleView(
       UUID id,
       String entityType,
@@ -32,6 +56,7 @@ public record ResolutionRuleView(
         customLogic,
         updatedAt,
         updatedBy,
-        new java.math.BigDecimal("0.01"));
+        new java.math.BigDecimal("0.01"),
+        null);
   }
 }

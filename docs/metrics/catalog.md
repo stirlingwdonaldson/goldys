@@ -7,7 +7,7 @@ data is unresolved ("display + note": a figure always shows when any resolved da
 
 | ID | Name | Definition | Formula | Unit | Source | Dimensions | Grains | Permission | Missing-data |
 |---|---|---|---|---|---|---|---|---|---|
-| `sales.gross` | Gross sales | Resolved gross sales incl. GST | totalSales | AUD | resolved_daily_sales | — | day, week, month | reconciliation.sales | displays resolved sum; unresolved days noted |
+| `sales.gross` | Gross sales | Resolved gross sales incl. GST; Lightspeed authoritative, CTB fallback, CASH OUT excluded ([decision](../decisions/2026-12-11-daily-sales-source.md)) | totalSales | AUD | resolved_daily_sales | — | day, week, month | reconciliation.sales | displays resolved sum; unresolved days noted |
 | `sales.net` | Net sales | Resolved net sales = gross − GST | netTotal | AUD | resolved_daily_sales | — | day, week, month | reconciliation.sales | displays resolved sum; unresolved days noted |
 | `sales.gst` | GST | Resolved GST | gstTotal | AUD | resolved_daily_sales | — | day, week, month | reconciliation.sales | displays resolved sum; unresolved days noted |
 | `sales.food` | Food sales | Resolved food sales (product group "Food") | food | AUD | resolved_product_sales | — | day, week, month | reconciliation.sales | sum of food-group product sales; approximate (see below) |
