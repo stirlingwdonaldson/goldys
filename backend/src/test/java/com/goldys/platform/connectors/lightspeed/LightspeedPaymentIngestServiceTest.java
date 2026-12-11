@@ -1,5 +1,6 @@
 package com.goldys.platform.connectors.lightspeed;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -191,7 +192,9 @@ class LightspeedPaymentIngestServiceTest {
     verify(issues)
         .recordRejections(
             rawId,
-            List.of(new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_FAILED", null)));
+            List.of(
+                new PaymentImportIssues.RowRejection(
+                    2, "PAYMENT_PUBLICATION_FAILED", LocalDate.parse("2026-09-19"))));
     verify(ingestion)
         .recordProcessingStage(
             eq(rawId),
@@ -206,7 +209,7 @@ class LightspeedPaymentIngestServiceTest {
     assertThatThrownBy(() -> service().backfill(new RawLedgerQuery.RawPayload(rawId, body())))
         .hasFieldOrPropertyWithValue("failureType", "PAYMENT_REPLAY_WITHHELD");
     verify(canonical, never()).record(any());
-    verify(canonical, never()).recordMissing(any());
+    verify(canonical, never()).recordMissing(any(), any());
     verify(parser, never()).parseReport(any());
   }
 
@@ -221,6 +224,44 @@ class LightspeedPaymentIngestServiceTest {
         .hasFieldOrPropertyWithValue("failureType", "UNSAFE_PAYMENT_GRAIN");
 
     verify(canonical, never()).record(any());
-    verify(canonical, never()).recordMissing(any());
+    verify(canonical, never()).recordMissing(any(), any());
+  }
+
+  @Test
+  void publicationFailureIsScopedToEachReportedPaymentDate() {
+    var later =
+        new LightspeedPayment(
+            LocalDate.parse("2026-09-21"),
+            "SP-101",
+            "Cash",
+            "Cash",
+            "0",
+            null,
+            null,
+            BigDecimal.TEN,
+            BigDecimal.ZERO,
+            BigDecimal.TEN,
+            BigDecimal.ZERO,
+            1,
+            0,
+            "Reconciled",
+            "BAR_2",
+            "BAR 2",
+            null,
+            null,
+            "96181",
+            null);
+
+    assertThat(
+            LightspeedPaymentIngestService.publicationFailures(
+                report(List.of(later, payment(), payment()))))
+        .containsExactly(
+            new PaymentImportIssues.RowRejection(
+                3, "PAYMENT_PUBLICATION_FAILED", LocalDate.parse("2026-09-19")),
+            new PaymentImportIssues.RowRejection(
+                2, "PAYMENT_PUBLICATION_FAILED", LocalDate.parse("2026-09-21")));
+    assertThat(LightspeedPaymentIngestService.publicationFailures(report(List.of())))
+        .containsExactly(
+            new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_FAILED", null));
   }
 }

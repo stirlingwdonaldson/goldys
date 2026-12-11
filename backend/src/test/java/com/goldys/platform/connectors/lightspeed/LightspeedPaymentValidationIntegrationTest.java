@@ -201,7 +201,7 @@ class LightspeedPaymentValidationIntegrationTest {
   }
 
   @Test
-  void registerRenameHoldsChangedRowsWhileNewRowsPublish() throws Exception {
+  void registerRenameTakesTheNewNameWhileNewRowsPublish() throws Exception {
     String csv = fixture();
     String[] rows = csv.split("\n");
     service.ingest(envelope(rows[0] + "\n" + rows[1].replace(",BAR.2,", ",Bar 3,") + "\n"));
@@ -219,40 +219,58 @@ class LightspeedPaymentValidationIntegrationTest {
     service.ingest(delivery);
     UUID raw = latestRaw();
 
-    assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from canonical_payment where superseded_at is null", Long.class))
         .isEqualTo(3);
     assertThat(
-            jdbc.queryForObject(
-                "select register_name from canonical_payment where sale_number='SP-100 0919000001'",
+            jdbc.queryForList(
+                "select register_name from canonical_payment where sale_number='SP-100 0919000001' order by recorded_at",
                 String.class))
-        .isEqualTo("Bar 3");
+        .containsExactly("Bar 3", "BAR 3");
     assertThat(
             jdbc.queryForObject(
-                "select count(*) from canonical_payment where superseded_at is not null",
-                Long.class))
-        .isZero();
+                "select register_name from canonical_payment where sale_number='SP-100 0919000001' and superseded_at is null",
+                String.class))
+        .isEqualTo("BAR 3");
     assertThat(stages(raw))
         .contains("CANONICALIZED:SUCCESS")
         .doesNotContain("CANONICALIZED:FAILED");
-    assertThat(issues.unresolvedRows(raw))
-        .containsExactly(
-            new PaymentImportIssues.RowRejection(
-                2, "PAYMENT_REVISION_HELD", LocalDate.parse("2026-09-19")));
-    assertThat(notes(raw))
-        .containsExactly(
-            "1 changed payment rows held (0 financial, 1 metadata-only; fields: register_name);"
-                + " existing facts kept; raw record "
-                + raw);
+    assertThat(issues.unresolvedRows(raw)).isEmpty();
+    assertThat(notes(raw)).isEmpty();
 
     service.ingest(delivery);
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
-        .isEqualTo(3);
-    assertThat(issues.coverageAll().unresolvedRows()).isEqualTo(1);
+        .isEqualTo(4);
+    assertThat(issues.coverageAll().unresolvedRows()).isZero();
+  }
 
-    recovery.retry(raw);
-    assertThat(issues.unresolvedRows(raw)).isEmpty();
+  @Test
+  void recoveringAnOlderDeliveryAfterANewerRenameKeepsTheNewerName() throws Exception {
+    String csv = fixture();
+    service.ingest(envelope(csv.replace(",BAR.2,", ",Bar 3,").replace("SP-101 0920000002", "")));
+    UUID older = latestRaw();
+    service.ingest(envelope(csv.replace(",BAR.2,", ",BAR 3,")));
+
+    UUID correction = recovery.recover(older, envelope(csv.replace(",BAR.2,", ",Bar 3,")));
+
+    assertThat(
+            jdbc.queryForList(
+                "select distinct register_name from canonical_payment where sale_number='SP-100 0919000001' and superseded_at is null",
+                String.class))
+        .containsExactly("BAR 3");
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))
-        .isEqualTo(3);
+        .isEqualTo(5);
+    assertThat(issues.unresolvedRows(older)).isEmpty();
+    assertThat(notes(correction)).isEmpty();
+    assertThat(stages(correction)).contains("CANONICALIZED:SUCCESS");
+
+    service.ingest(envelope(csv.replace(",BAR.2,", ",BAR 4,")));
+    assertThat(
+            jdbc.queryForList(
+                "select distinct register_name from canonical_payment where sale_number='SP-100 0919000001' and superseded_at is null",
+                String.class))
+        .containsExactly("BAR 4");
   }
 
   @Test
@@ -283,19 +301,17 @@ class LightspeedPaymentValidationIntegrationTest {
   }
 
   @Test
-  void resolvedHashDoesNotHideNewUnfinishedAttemptAndRetryIsIdempotent() throws Exception {
+  void publishedBytesCloseALaterUnfinishedAttemptAndRetryIsIdempotent() throws Exception {
     byte[] body = envelope(fixture());
     UUID first = capture(body);
     recovery.retry(first);
     recovery.retry(first);
     UUID second = capture(body);
-    assertThat(issues.coverageAll().hasUndatedRows()).isTrue();
-    assertThat(issues.unresolvedRows(second))
-        .containsExactly(
-            new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_PENDING", null));
+    assertThat(issues.coverageAll().hasUndatedRows()).isFalse();
+    assertThat(issues.unresolvedRows(second)).isEmpty();
     assertThat(issues.outstanding(100))
         .extracting(PaymentImportIssues.HeldReport::rawId)
-        .contains(second);
+        .doesNotContain(first, second);
     recovery.retry(second);
     assertThat(issues.coverageAll().unresolvedRows()).isZero();
     assertThat(jdbc.queryForObject("select count(*) from canonical_payment", Long.class))

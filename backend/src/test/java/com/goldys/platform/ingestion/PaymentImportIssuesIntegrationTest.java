@@ -31,6 +31,18 @@ class PaymentImportIssuesIntegrationTest {
   @AfterEach
   void clean() {
     jdbc.update("truncate ingestion_payment_resolution, ingestion_payment_rejection");
+    jdbc.update(
+        """
+        insert into ingestion_stage
+          (id, ingestion_run_id, source_system, dataset, stage, outcome, occurred_at)
+        select gen_random_uuid(), raw.ingestion_run_id, 'LIGHTSPEED', 'lightspeed-payments',
+               'CANONICALIZED', 'SUCCESS', now()
+        from raw_record raw
+        where raw.fetcher_identity = 'lightspeed-payments'
+          and not exists (select 1 from ingestion_stage s
+                          where s.ingestion_run_id = raw.ingestion_run_id
+                            and s.stage = 'CANONICALIZED' and s.outcome = 'SUCCESS')
+        """);
   }
 
   @Test
@@ -115,5 +127,64 @@ class PaymentImportIssuesIntegrationTest {
       ingestion.recordProcessingStage(
           id, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
     return id;
+  }
+
+  @Test
+  void pendingPublicationIsKeyedByReportBytes() {
+    UUID unpublished = pendingRaw(paymentReport("never published"));
+    UUID duplicate = pendingRaw(paymentReport("never published"));
+    UUID published = pendingRaw(paymentReport("published elsewhere"));
+    raw(paymentReport("published elsewhere"), "lightspeed-payments");
+
+    assertThat(issues.outstanding(10))
+        .containsExactly(new PaymentImportIssues.HeldReport(unpublished, 1));
+    assertThat(issues.unresolvedRows(duplicate))
+        .containsExactly(
+            new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_PENDING", null));
+    assertThat(issues.unresolvedRows(published)).isEmpty();
+    assertThat(issues.coverageAll().unresolvedRows()).isEqualTo(1);
+
+    UUID correction = raw("retried bytes", "lightspeed-payments-correction");
+    new TransactionTemplate(transactions)
+        .executeWithoutResult(s -> issues.resolve(duplicate, correction));
+    assertThat(issues.coverageAll().unresolvedRows()).isZero();
+  }
+
+  @Test
+  void misroutedDeletedOrdersReportIsNotAPaymentHold() {
+    pendingRaw(
+        "{\"attachment\":{\"data\":\"Deleted Orders Order Opened Date,Sales Data Sale Number\\n\"}}");
+
+    assertThat(issues.coverageAll().unresolvedRows()).isZero();
+  }
+
+  @Test
+  void datedPublicationFailureQualifiesOnlyItsDates() {
+    UUID failed = pendingRaw(paymentReport("publication failed"));
+    issues.recordRejections(
+        failed,
+        List.of(new PaymentImportIssues.RowRejection(2, "PAYMENT_PUBLICATION_FAILED", DAY)));
+
+    var other = issues.coverage(DAY.plusDays(3), DAY.plusDays(3));
+    assertThat(other.unresolvedRows()).isZero();
+    assertThat(other.hasUndatedRows()).isFalse();
+    assertThat(issues.coverage(DAY, DAY).affectedDates()).containsExactly(DAY);
+  }
+
+  private static String paymentReport(String marker) {
+    return "{\"attachment\":{\"data\":\"Payments Sale Number,Payment Data Created Date\\n"
+        + marker
+        + "\"}}";
+  }
+
+  private UUID pendingRaw(String text) {
+    return ingestion.ingestPush(
+        "LIGHTSPEED",
+        "lightspeed-payments",
+        FetchMethod.FILE_EXPORT,
+        "application/json",
+        text.getBytes(StandardCharsets.UTF_8),
+        "UTF-8",
+        "lightspeed-payments");
   }
 }

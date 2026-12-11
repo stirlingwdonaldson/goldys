@@ -94,7 +94,8 @@ public class LightspeedPaymentRecovery {
                 budget.enter();
                 var revisions =
                     canonical.recordMissing(
-                        LightspeedPaymentIngestService.inputs(correction.payments(), correctionId));
+                        LightspeedPaymentIngestService.inputs(correction.payments(), correctionId),
+                        originalRawId);
                 issues.resolve(originalRawId, correctionId);
                 ingestion.recordProcessingStage(
                     originalRawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
