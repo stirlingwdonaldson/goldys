@@ -65,7 +65,9 @@ either proof (`POST /api/connectors/runs/{id}/resolution`), and close every prov
 failure with `POST /api/connectors/runs/close-proven?dryRun=` through
 `ops/recovery/platform-close-proven-failures.sh`. No data changes; a failure without a proof stays
 open as a known gap. The November `ctb-invoices` runs close only where the byte proof holds
-(expected: the 344 runs on payload 8a7c56bf; the 450 on 2a6e7cbd stay open behind the identity
+(measured read-only on 11 Dec: 806 runs on payload 8a7c56bf, being the 344 PARTIAL runs plus
+462 SUCCESS hold companions whose `INVOICE_REVISION_WITHHELD` note is settled by the same bytes'
+later publication. 0 of the 450 runs on 2a6e7cbd qualify; they stay open behind the identity
 hold).
 
 The byte proof first finds the clean single-payload recovery runs, joins failed payloads to
