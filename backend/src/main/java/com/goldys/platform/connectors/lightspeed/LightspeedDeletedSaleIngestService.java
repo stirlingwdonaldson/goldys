@@ -5,7 +5,7 @@ import com.goldys.platform.canonical.DeletedSaleInput;
 import com.goldys.platform.ingestion.FetchMethod;
 import com.goldys.platform.ingestion.IngestionProcessing;
 import com.goldys.platform.ingestion.IngestionService;
-import com.goldys.platform.util.Nulls;
+import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
@@ -43,7 +43,7 @@ public class LightspeedDeletedSaleIngestService {
     UUID rawId = delivery.get();
 
     List<LightspeedDeletedSale> deletedSales =
-        processing.parse(rawId, () -> parser.parse(LightspeedEnvelope.csv(body)));
+        processing.parse(rawId, () -> requireTotals(parser.parse(LightspeedEnvelope.csv(body))));
 
     processing.canonicalize(
         rawId,
@@ -56,9 +56,9 @@ public class LightspeedDeletedSaleIngestService {
                   d.saleNumber(),
                   d.orderType(),
                   d.note(),
-                  Nulls.zeroIfNull(d.totalIncTax()),
-                  Nulls.zeroIfNull(d.totalExTax()),
-                  Nulls.zeroIfNull(d.totalTax()),
+                  d.totalIncTax(),
+                  d.totalExTax(),
+                  d.totalTax(),
                   d.totalCost(),
                   d.openedRegisterCode(),
                   d.openedRegisterName(),
@@ -73,5 +73,14 @@ public class LightspeedDeletedSaleIngestService {
                   d.customerName(),
                   rawId));
         });
+  }
+
+  private static List<LightspeedDeletedSale> requireTotals(List<LightspeedDeletedSale> rows) {
+    for (LightspeedDeletedSale row : rows) {
+      if (row.totalIncTax() == null || row.totalExTax() == null || row.totalTax() == null)
+        throw new ConnectorFetchException(
+            "CONNECTOR_SCHEMA_MISMATCH", "Deleted-sale total is missing; totals stay unknown");
+    }
+    return rows;
   }
 }
