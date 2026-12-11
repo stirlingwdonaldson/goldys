@@ -26,6 +26,7 @@ import org.slf4j.LoggerFactory;
 
 public class OpenTableApiConnector implements SourceConnector {
   public static final String FULL = "FULL";
+  public static final String SIGN_IN_NEEDED = "OPENTABLE_SIGN_IN_NEEDED";
 
   static final int RESERVATION_LIMIT = 1000;
   static final int REVIEW_PAGE_SIZE = 25;
@@ -89,8 +90,9 @@ public class OpenTableApiConnector implements SourceConnector {
   public void fetch(String watermark, IngestionSink sink) {
     if (!client.isAuthenticated()) {
       throw new ConnectorFetchException(
-          "CONNECTOR_AUTH_FAILED",
-          "Not signed in to OpenTable; sign in from Data health → Sync OpenTable");
+          SIGN_IN_NEEDED,
+          "OpenTable sign-in needed; reservations after the last capture stay missing until"
+              + " someone signs in from Data health → Sync OpenTable");
     }
     boolean full = FULL.equalsIgnoreCase(watermark);
     LocalDate today = venueClock.today();

@@ -25,6 +25,13 @@ public class OpenTableSessionService {
     FULL
   }
 
+  public enum ScheduledOutcome {
+    SYNC_STARTED,
+    SIGN_IN_NEEDED,
+    BROWSER_UNAVAILABLE,
+    BUSY
+  }
+
   public record Snapshot(State state, Mode mode, String runStatus, String detail, Instant at) {}
 
   public interface Viewer {
@@ -41,6 +48,8 @@ public class OpenTableSessionService {
   }
 
   private static final Logger log = LoggerFactory.getLogger(OpenTableSessionService.class);
+  static final String SIGN_IN_NEEDED =
+      "OpenTable sign-in needed: the daily sync found the saved session has expired";
 
   private final OpenTableBrowser browser;
   private final SyncLauncher launcher;
@@ -103,6 +112,45 @@ public class OpenTableSessionService {
       schedulePollLocked();
     }
     return snapshot();
+  }
+
+  public ScheduledOutcome runScheduled() {
+    synchronized (this) {
+      if (state == State.SYNCING || state == State.LOGIN_REQUIRED) {
+        return ScheduledOutcome.BUSY;
+      }
+      mode = Mode.INCREMENTAL;
+      runStatus = null;
+      detail = null;
+    }
+    ScheduledOutcome outcome;
+    try {
+      outcome =
+          browser.resumeSavedSession()
+              ? ScheduledOutcome.SYNC_STARTED
+              : ScheduledOutcome.SIGN_IN_NEEDED;
+    } catch (CdpException e) {
+      log.warn("The OpenTable browser is unavailable for the daily sync: {}", e.getMessage());
+      outcome = ScheduledOutcome.BROWSER_UNAVAILABLE;
+    }
+    if (outcome == ScheduledOutcome.SYNC_STARTED) {
+      beginSync();
+      return outcome;
+    }
+    parkQuietly();
+    synchronized (this) {
+      detail =
+          outcome == ScheduledOutcome.SIGN_IN_NEEDED
+              ? SIGN_IN_NEEDED
+              : "The OpenTable browser is unavailable";
+      transition(State.DISCONNECTED);
+    }
+    try {
+      launcher.launch(null, status -> {});
+    } catch (RuntimeException e) {
+      log.warn("Could not record the OpenTable sign-in-needed run", e);
+    }
+    return outcome;
   }
 
   public void attach(Viewer next) {
