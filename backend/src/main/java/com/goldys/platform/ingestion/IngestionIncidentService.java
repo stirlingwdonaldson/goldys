@@ -114,7 +114,7 @@ public class IngestionIncidentService {
                 f -> {
                   FailureDetail detail = failureDetail(f);
                   return new FailureEvidence(
-                      detail.type(), detail.message(), detail.at(), f.failureScopes());
+                      detail.type(), detail.message(), detail.at(), f.failureScopes(), f.note());
                 })
             .toList();
     return new RunEvidence(
@@ -293,7 +293,8 @@ public class IngestionIncidentService {
       String type,
       String message,
       Instant at,
-      List<com.goldys.platform.ingestion.port.ConnectorFailureScope> scopes) {}
+      List<com.goldys.platform.ingestion.port.ConnectorFailureScope> scopes,
+      boolean note) {}
 
   public record RunEvidence(
       UUID runId,

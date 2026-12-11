@@ -1327,20 +1327,20 @@ export const demoApi: Api = {
     const qualified = runId === "demo-current-qualified";
     const failures = lightspeed
       ? qualified
-        ? [{ type: "SALE_ITEM_METADATA_UNOBSERVED", message: "Receipt numbers are absent from some retained lines.", at: "2026-12-04T00:00:01Z", scopes: [] }]
+        ? [{ type: "SALE_ITEM_METADATA_UNOBSERVED", message: "Receipt numbers are absent from some retained lines.", at: "2026-12-04T00:00:01Z", scopes: [], note: true }]
         : [
             { type: "PROCESSING_PARSED_FAILED", message: "Two sale-item windows could not be parsed.", at: "2026-12-04T00:00:01Z", scopes: [
               { scope: "sale-items:2026-12-01", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: ["00000000-0000-0000-0000-000000000001"] },
               { scope: "sale-items:2026-12-02", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: ["00000000-0000-0000-0000-000000000002"] },
-            ] },
+            ], note: false },
           ]
       : [
           { type: "INVOICE_IDENTITY_WITHHELD", message: "Invoice 1 of 2 held for source identity review. Other invoices processed.", at: "2026-12-04T00:00:01Z", scopes: [
             { scope: "invoice:DEMO-1", failureType: "INVOICE_IDENTITY_WITHHELD", retainedRawIds: ["00000000-0000-0000-0000-000000000003"] },
             { scope: "invoice:DEMO-2", failureType: "INVOICE_IDENTITY_WITHHELD", retainedRawIds: [] },
-          ] },
+          ], note: true },
         ];
-    return { runId, source: lightspeed ? "LIGHTSPEED" : "CTB", connectorName: lightspeed ? "lightspeed-sale-items" : "ctb-invoices", recordedStatus: "PARTIAL", startedAt: "2026-12-04T00:00:00Z",
+    return { runId, source: lightspeed ? "LIGHTSPEED" : "CTB", connectorName: lightspeed ? "lightspeed-sale-items" : "ctb-invoices", recordedStatus: runId === "demo-old-parse" ? "PARTIAL" : "SUCCESS", startedAt: "2026-12-04T00:00:00Z",
       reasons: failures.map((failure) => ({ type: failure.type, message: failure.message, at: failure.at })),
       failures,
       stages: qualified

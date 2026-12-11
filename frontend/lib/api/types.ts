@@ -92,7 +92,7 @@ export interface ConnectorFailureEvidence {
 export interface IngestionRunEvidence {
   runId: string; source: string; connectorName: string; recordedStatus: string; startedAt: string;
   reasons: { type: string; message: string | null; at: string }[];
-  failures: { type: string; message: string | null; at: string; scopes: ConnectorFailureScope[] }[];
+  failures: { type: string; message: string | null; at: string; scopes: ConnectorFailureScope[]; note: boolean }[];
   stages: { stage: string; outcome: string; dataset: string; at: string }[];
   rawRecords: { rawId: string; sha256: string; deliveryRef: string | null; fetcherIdentity: string; parentRawId: string | null }[];
   moreRawRecords: boolean; companionRunIds: string[]; recoveryRunId: string | null;

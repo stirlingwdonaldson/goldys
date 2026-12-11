@@ -11,7 +11,7 @@ it("loads the requested run, shows missing evidence and keeps companion and reco
   window.history.replaceState(null, "", "/logs?failurePage=2&run=held");
   getIngestionRun.mockResolvedValue({ runId: "held", source: "CTB", connectorName: "ctb-invoices", recordedStatus: "PARTIAL", startedAt: "2026-12-04T00:00:00Z",
     reasons: [{ type: "INVOICE_IDENTITY_WITHHELD", message: "Invoice 1 of 2 withheld", at: "2026-12-04T00:00:01Z" }],
-    failures: [{ type: "INVOICE_IDENTITY_WITHHELD", message: "Invoice 1 of 2 withheld", at: "2026-12-04T00:00:01Z", scopes: [] }],
+    failures: [{ type: "INVOICE_IDENTITY_WITHHELD", message: "Invoice 1 of 2 withheld", at: "2026-12-04T00:00:01Z", scopes: [], note: true }],
     stages: [{ stage: "CANONICALIZED", outcome: "FAILED", dataset: "ctb-invoices", at: "2026-12-04T00:00:01Z" }], rawRecords: [], moreRawRecords: false,
     companionRunIds: ["scope"], recoveryRunId: "recovery", acquired: 1, processed: 0, deferred: 0 });
   render(<IngestionRunSheet />);
