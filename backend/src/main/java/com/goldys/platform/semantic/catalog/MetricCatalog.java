@@ -125,7 +125,7 @@ public class MetricCatalog {
                     DAY_WEEK_MONTH,
                     Set.of(),
                     "reconciliation.sales",
-                    "Gross includes GST. Trading policy: Australia/Melbourne closing plus 30 minutes inclusive (Mon–Sat 01:30 next day, Sun 23:00); date-only source reports retain supplied attribution until close-time evidence is available"),
+                    "Gross includes GST. Lightspeed (POS) is authoritative; CTB is used only for days without Lightspeed data, and gaps above max($50, 1%) are flagged. CASH OUT lines are excluded. Trading policy: Australia/Melbourne closing plus 30 minutes inclusive (Mon–Sat 01:30 next day, Sun 23:00); date-only source reports retain supplied attribution until close-time evidence is available"),
                 base(
                     MetricId.SALES_NET,
                     "Net sales",
@@ -136,7 +136,7 @@ public class MetricCatalog {
                     DAY_WEEK_MONTH,
                     Set.of(),
                     "reconciliation.sales",
-                    "Excludes evidenced GST. Trading policy: Australia/Melbourne closing plus 30 minutes inclusive (Mon–Sat 01:30 next day, Sun 23:00); date-only source reports cannot be reattributed without close times"),
+                    "Excludes evidenced GST. Same source policy as gross sales; CASH OUT lines are excluded. Trading policy: Australia/Melbourne closing plus 30 minutes inclusive (Mon–Sat 01:30 next day, Sun 23:00); date-only source reports cannot be reattributed without close times"),
                 base(
                     MetricId.SALES_GST,
                     "GST",
