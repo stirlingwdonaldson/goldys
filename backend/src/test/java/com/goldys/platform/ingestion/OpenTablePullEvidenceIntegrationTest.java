@@ -210,6 +210,32 @@ class OpenTablePullEvidenceIntegrationTest {
                 : path.endsWith("/menus") ? "{\"data\":{\"menus\":[]}}" : "{\"data\":[]}");
   }
 
+  @Test
+  void anExpiredSessionRecordsSignInNeededAndNeverCountsAsACapture() throws Exception {
+    var browser = new FakeOpenTableBrowser();
+    var connector = connector(browser);
+    browser.authenticated = false;
+    var complete = new CompletableFuture<IngestionStatus>();
+
+    UUID run = runner.run(connector, null, complete::complete);
+
+    assertThat(complete.get(30, TimeUnit.SECONDS)).isEqualTo(IngestionStatus.NO_NEW_DATA);
+    assertThat(
+            jdbc.queryForList(
+                "select failure_type || ':' || note || ':' || detail from ingestion_failure"
+                    + " where ingestion_run_id=?",
+                String.class,
+                run))
+        .singleElement()
+        .asString()
+        .startsWith(OpenTableApiConnector.SIGN_IN_NEEDED + ":true:OpenTable sign-in needed");
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from raw_record where ingestion_run_id=?", Long.class, run))
+        .isZero();
+    assertThat(browser.requests).isEmpty();
+  }
+
   private UUID run(OpenTableApiConnector connector, IngestionStatus expected) throws Exception {
     var complete = new CompletableFuture<IngestionStatus>();
     UUID run = runner.run(connector, null, complete::complete);

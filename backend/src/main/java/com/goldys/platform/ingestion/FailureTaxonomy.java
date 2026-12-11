@@ -40,6 +40,7 @@ public final class FailureTaxonomy {
           Map.entry("SFTP_PROCESSING_FAILED", FailureClass.NEEDS_REVIEW),
           Map.entry("CTB_REVENUE_CAPTURE_HELD", FailureClass.NEEDS_REVIEW),
           Map.entry("TANDA_PUBLICATION_HELD", FailureClass.NEEDS_REVIEW),
+          Map.entry("OPENTABLE_SIGN_IN_NEEDED", FailureClass.NEEDS_REVIEW),
           Map.entry("PROCESSING_PARSED_FAILED", FailureClass.RECOVERABLE),
           Map.entry("PROCESSING_CANONICALIZED_FAILED", FailureClass.RECOVERABLE),
           Map.entry("PROCESSING_ENRICHED_FAILED", FailureClass.RECOVERABLE),

@@ -7,6 +7,8 @@ public interface OpenTableBrowser {
 
   boolean isAuthenticated();
 
+  boolean resumeSavedSession();
+
   void startScreencast(Consumer<ScreencastFrame> onFrame);
 
   void stopScreencast();

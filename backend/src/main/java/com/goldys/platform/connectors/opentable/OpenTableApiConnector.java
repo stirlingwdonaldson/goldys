@@ -15,6 +15,7 @@ import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import com.goldys.platform.ingestion.port.FetchedPayload;
 import com.goldys.platform.ingestion.port.IngestionSink;
 import com.goldys.platform.ingestion.port.SourceConnector;
+import com.goldys.platform.semantic.OpenTableCaptureWindow;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -26,13 +27,13 @@ import org.slf4j.LoggerFactory;
 
 public class OpenTableApiConnector implements SourceConnector {
   public static final String FULL = "FULL";
+  public static final String SIGN_IN_NEEDED = "OPENTABLE_SIGN_IN_NEEDED";
 
   static final int RESERVATION_LIMIT = 1000;
   static final int REVIEW_PAGE_SIZE = 25;
   static final int MENU_PAGE_SIZE = 100;
   private static final int MAX_REVIEW_PAGES = 400;
   private static final int MAX_MENU_PAGES = 100;
-  private static final int INCREMENTAL_PAST_DAYS = 60;
   private static final int INCREMENTAL_REVIEW_DAYS = 120;
   private static final int FUTURE_MONTHS = 18;
 
@@ -89,8 +90,9 @@ public class OpenTableApiConnector implements SourceConnector {
   public void fetch(String watermark, IngestionSink sink) {
     if (!client.isAuthenticated()) {
       throw new ConnectorFetchException(
-          "CONNECTOR_AUTH_FAILED",
-          "Not signed in to OpenTable; sign in from Data health → Sync OpenTable");
+          SIGN_IN_NEEDED,
+          "OpenTable sign-in needed; reservations after the last capture stay missing until"
+              + " someone signs in from Data health → Sync OpenTable");
     }
     boolean full = FULL.equalsIgnoreCase(watermark);
     LocalDate today = venueClock.today();
@@ -106,7 +108,8 @@ public class OpenTableApiConnector implements SourceConnector {
   }
 
   private void pullReservations(boolean full, LocalDate today, IngestionSink sink) {
-    LocalDate from = halfMonthStart(full ? backfillFrom : today.minusDays(INCREMENTAL_PAST_DAYS));
+    LocalDate from =
+        full ? halfMonthStart(backfillFrom) : OpenTableCaptureWindow.incrementalFrom(today);
     LocalDate to = halfMonthEnd(today.plusMonths(FUTURE_MONTHS));
     LocalDate start = from;
     while (!start.isAfter(to)) {
@@ -117,7 +120,7 @@ public class OpenTableApiConnector implements SourceConnector {
   }
 
   static LocalDate halfMonthStart(LocalDate date) {
-    return date.getDayOfMonth() <= 15 ? date.withDayOfMonth(1) : date.withDayOfMonth(16);
+    return OpenTableCaptureWindow.halfMonthStart(date);
   }
 
   static LocalDate halfMonthEnd(LocalDate date) {

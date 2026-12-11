@@ -151,6 +151,58 @@ class OpenTableSessionServiceTest {
   }
 
   @Test
+  void dailySyncReusesTheSavedSessionAndParksAfterTheRun() {
+    browser.authenticated = true;
+
+    assertThat(session.runScheduled())
+        .isEqualTo(OpenTableSessionService.ScheduledOutcome.SYNC_STARTED);
+
+    assertThat(browser.resumes).isEqualTo(1);
+    assertThat(browser.screencast).isNull();
+    assertThat(session.snapshot().state()).isEqualTo(State.SYNCING);
+    assertThat(launchedWatermarks).containsExactly((String) null);
+    runCompletion.accept("SUCCESS");
+    assertThat(session.snapshot().state()).isEqualTo(State.DONE);
+    assertThat(browser.parks).isEqualTo(1);
+  }
+
+  @Test
+  void dailySyncWithAnExpiredSessionRecordsSignInNeededWithoutOpeningTheLogin() {
+    browser.authenticated = false;
+
+    assertThat(session.runScheduled())
+        .isEqualTo(OpenTableSessionService.ScheduledOutcome.SIGN_IN_NEEDED);
+
+    assertThat(launchedWatermarks).containsExactly((String) null);
+    assertThat(browser.screencast).isNull();
+    assertThat(browser.parks).isEqualTo(1);
+    Snapshot s = session.snapshot();
+    assertThat(s.state()).isEqualTo(State.DISCONNECTED);
+    assertThat(s.detail()).isEqualTo(OpenTableSessionService.SIGN_IN_NEEDED);
+  }
+
+  @Test
+  void dailySyncWithTheBrowserDownStillRecordsARun() {
+    browser.unavailable = true;
+
+    assertThat(session.runScheduled())
+        .isEqualTo(OpenTableSessionService.ScheduledOutcome.BROWSER_UNAVAILABLE);
+
+    assertThat(launchedWatermarks).containsExactly((String) null);
+  }
+
+  @Test
+  void dailySyncLeavesAnOwnerSignInAlone() {
+    session.start(Mode.INCREMENTAL);
+
+    assertThat(session.runScheduled()).isEqualTo(OpenTableSessionService.ScheduledOutcome.BUSY);
+
+    assertThat(browser.resumes).isZero();
+    assertThat(launchedWatermarks).isEmpty();
+    assertThat(session.snapshot().state()).isEqualTo(State.LOGIN_REQUIRED);
+  }
+
+  @Test
   void alreadySignedInSyncsWithoutShowingTheLogin() {
     browser.authenticated = true;
 

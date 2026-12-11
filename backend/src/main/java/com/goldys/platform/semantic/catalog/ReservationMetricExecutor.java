@@ -37,7 +37,7 @@ public class ReservationMetricExecutor implements MetricExecutor {
     Function<ReservationSummary, Long> pick =
         switch (query.metric()) {
           case RESERVATIONS_BOOKINGS -> ReservationSummary::bookings;
-          case RESERVATIONS_EXPECTED_BOOKINGS -> s -> s.bookings() - s.cancelled() - s.walkIns();
+          case RESERVATIONS_EXPECTED_BOOKINGS -> ReservationSummary::expectedBookings;
           case RESERVATIONS_ATTENDED -> ReservationSummary::attended;
           case RESERVATIONS_COVERS -> ReservationSummary::covers;
           case RESERVATIONS_BOOKED_COVERS -> ReservationSummary::bookedCovers;
@@ -49,7 +49,10 @@ public class ReservationMetricExecutor implements MetricExecutor {
     Map<LocalDate, BigDecimal> byDay = new LinkedHashMap<>();
     for (ReservationSummary s :
         reservations.dailySummaries(query.range().from(), query.range().to())) {
-      byDay.put(s.date(), BigDecimal.valueOf(pick.apply(s)));
+      Long value = pick.apply(s);
+      if (value != null) {
+        byDay.put(s.date(), BigDecimal.valueOf(value));
+      }
     }
     GrainAggregator.Bucket bucket =
         GrainAggregator.sum(byDay, query.range().from(), query.range().to(), query.grain());

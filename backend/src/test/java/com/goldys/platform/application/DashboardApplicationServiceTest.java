@@ -178,6 +178,46 @@ class DashboardApplicationServiceTest {
   }
 
   @Test
+  void coversTodayStaysMissingUntilTheDayIsCaptured() {
+    when(salesMetrics.openConflicts()).thenReturn(0L);
+    when(productMetrics.openConflicts()).thenReturn(0L);
+    when(ingestion.health()).thenReturn(new IngestionHealth(92, "42m avg"));
+    when(overrideUsage.usage()).thenReturn(new OverrideUsage(0, "never"));
+    when(salesMetrics.latestTradingDay()).thenReturn(Optional.empty());
+    when(metrics.query(any()))
+        .thenReturn(
+            new TimeSeriesResult(
+                MetricId.SALES_GROSS, List.of(), List.of(), provenance(MetricId.SALES_GROSS)));
+    when(ingestion.activity(anyInt())).thenReturn(List.of());
+    when(productMetrics.qualifiedTopSellers(any(), any(), eq(5)))
+        .thenReturn(
+            new ProductRanking(
+                List.of(),
+                new MetricCoverage(SEP_13.minusDays(29), SEP_13, List.of(), List.of(), List.of()),
+                List.of()));
+    when(reservationReporting.summary(eq(OWNER), any()))
+        .thenReturn(
+            Optional.of(
+                new ReservationSummary(SEP_13, 12, 0, 0, 1, 0, 0, 40L, null, null, null)
+                    .withOutcomesMissing()));
+    when(inventoryReporting.summary(eq(OWNER), any(), any()))
+        .thenReturn(
+            new InventoryReportingService.InventorySummary(
+                "2026-08-14",
+                "2026-09-12",
+                new BigDecimal("5000"),
+                new BigDecimal("120"),
+                new BigDecimal("0.3125"),
+                List.of("Incomplete subtotal: purchases has absent dates")));
+
+    var bootstrap = service.bootstrap(OWNER);
+
+    assertThat(bootstrap.coversToday().covers()).isNull();
+    assertThat(bootstrap.coversToday().noShows()).isNull();
+    assertThat(bootstrap.coversToday().bookings()).isEqualTo(12L);
+  }
+
+  @Test
   void bootstrapComposesCoversTodayAndFoodCost() {
     when(salesMetrics.openConflicts()).thenReturn(0L);
     when(productMetrics.openConflicts()).thenReturn(0L);

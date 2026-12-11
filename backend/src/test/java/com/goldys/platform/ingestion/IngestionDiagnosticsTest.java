@@ -47,5 +47,10 @@ class IngestionDiagnosticsTest {
         .isEqualTo("SOURCE_AUTHENTICATION_FAILED");
     assertThat(IngestionDiagnostics.historicalType("CONNECTOR_SCHEMA_MISMATCH"))
         .isEqualTo("CONNECTOR_SCHEMA_MISMATCH");
+    assertThat(IngestionDiagnostics.historicalType("OPENTABLE_SIGN_IN_NEEDED"))
+        .isEqualTo("SOURCE_SIGN_IN_NEEDED");
+    assertThat(IngestionDiagnostics.detail("OPENTABLE_SIGN_IN_NEEDED"))
+        .startsWith("OpenTable sign-in needed");
+    assertThat(IngestionFailure.isNoteType("OPENTABLE_SIGN_IN_NEEDED")).isTrue();
   }
 }

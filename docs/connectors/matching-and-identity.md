@@ -31,6 +31,10 @@ so a second source can be added later without re-deriving these decisions.
   reservation whose `primarySource` is `walkin` becomes `WALK_IN`, so `ReservationProjector` keeps
   counting walk-ins (it counts them as attended too). Unknown categories pass through upper-cased
   and count as bookings only.
+- **Outcome capture:** a day's outcome counts are read as missing (null) until a successful
+  OpenTable API capture refetched the day after it ended, because a `BOOKED` row only becomes
+  `COMPLETED`/`NO_SHOW` at the next capture
+  ([decision](../decisions/2026-12-11-opentable-daily.md)).
 - **Reservation time:** `visitDate` is venue-local wall time with no offset, interpreted in
   `opentable.timezone`.
 - **Matching strategy:** deterministic single source; no cross-source matching. Covers are derived
