@@ -21,21 +21,42 @@ public class SourceCaptureService implements SourceCaptureQuery {
 
   @Override
   public Optional<Instant> lastSuccessfulCapture(String sourceSystem, Set<String> connectorNames) {
-    List<Object> args = new ArrayList<>();
-    args.add(sourceSystem);
-    args.addAll(connectorNames);
-    String connectorFilter =
-        connectorNames.isEmpty()
+    Timestamp latest =
+        jdbc.queryForObject(
+            "SELECT max(started_at) FROM ingestion_run WHERE " + filter(connectorNames),
+            Timestamp.class,
+            args(sourceSystem, connectorNames));
+    return Optional.ofNullable(latest).map(Timestamp::toInstant);
+  }
+
+  // shortcut: reads every successful run (about 365 a year for a daily sync); keep only runs
+  // that extend coverage if this grows.
+  @Override
+  public List<Capture> successfulCaptures(String sourceSystem, Set<String> connectorNames) {
+    return jdbc.query(
+        "SELECT started_at, input_watermark FROM ingestion_run WHERE "
+            + filter(connectorNames)
+            + " ORDER BY started_at",
+        (rs, i) ->
+            new Capture(
+                rs.getTimestamp("started_at").toInstant(),
+                "FULL".equalsIgnoreCase(rs.getString("input_watermark"))),
+        args(sourceSystem, connectorNames));
+  }
+
+  private static String filter(Set<String> connectorNames) {
+    return "source_system=? AND status='SUCCESS'"
+        + (connectorNames.isEmpty()
             ? ""
             : " AND connector_name IN ("
                 + String.join(",", Collections.nCopies(connectorNames.size(), "?"))
-                + ")";
-    Timestamp latest =
-        jdbc.queryForObject(
-            "SELECT max(started_at) FROM ingestion_run WHERE source_system=? AND status='SUCCESS'"
-                + connectorFilter,
-            Timestamp.class,
-            args.toArray());
-    return Optional.ofNullable(latest).map(Timestamp::toInstant);
+                + ")");
+  }
+
+  private static Object[] args(String sourceSystem, Set<String> connectorNames) {
+    List<Object> args = new ArrayList<>();
+    args.add(sourceSystem);
+    args.addAll(connectorNames);
+    return args.toArray();
   }
 }

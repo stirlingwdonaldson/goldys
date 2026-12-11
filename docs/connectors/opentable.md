@@ -38,7 +38,9 @@ opens **Data health → OpenTable → Sync OpenTable**, picks *Recent and upcomi
   and changes nothing else; an owner signs in from the dialog. It never keeps the session alive
   and never interrupts a sign-in that is in progress.
 - **Uncaptured days are missing.** A day's covers, attended, no-shows and walk-ins count only once
-  a successful capture has started on a later venue date. Until then they are null, not 0.
+  a successful API capture refetched the day after it ended. Until then they are null, not 0.
+  Days a sign-in lapse left beyond the 60-day incremental window need a FULL sync; a reservations
+  CSV upload settles nothing.
   Data health reports reservations as STALE when the last successful capture is more than 36 hours
   old. See [the decision](../decisions/2026-12-11-opentable-daily.md).
 

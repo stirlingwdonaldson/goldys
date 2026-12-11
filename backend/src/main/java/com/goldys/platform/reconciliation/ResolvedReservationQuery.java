@@ -55,13 +55,13 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
       t.hasConflict |= r.hasConflict();
       t.allOverridden &= overridden(r);
     }
-    LocalDate settled = outcomesSettledThrough();
+    ReservationSettlement settled = settlement();
     return byDate.entrySet().stream()
         .map(
             e ->
                 new CoversMetric(
                     e.getKey(),
-                    settled(e.getKey(), settled) || e.getValue().allOverridden
+                    settled.settles(e.getKey()) || e.getValue().allOverridden
                         ? Long.valueOf(e.getValue().covers)
                         : null,
                     e.getValue().source,
@@ -75,7 +75,7 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
     if (rows.isEmpty()) {
       return Optional.empty();
     }
-    return Optional.of(summarize(date, rows, outcomesSettledThrough()));
+    return Optional.of(summarize(date, rows, settlement()));
   }
 
   @Override
@@ -84,7 +84,7 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
     for (ResolvedReservationDay r : rows(from, to)) {
       byDate.computeIfAbsent(r.tradingDate(), k -> new ArrayList<>()).add(r);
     }
-    LocalDate settled = outcomesSettledThrough();
+    ReservationSettlement settled = settlement();
     return byDate.entrySet().stream()
         .map(e -> summarize(e.getKey(), e.getValue(), settled))
         .toList();
@@ -92,7 +92,7 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
 
   @Override
   public List<ServicePeriodCovers> coversByServicePeriod(LocalDate from, LocalDate to) {
-    LocalDate settled = outcomesSettledThrough();
+    ReservationSettlement settled = settlement();
     return rows(from, to).stream()
         .sorted(
             Comparator.comparing(ResolvedReservationDay::tradingDate)
@@ -102,7 +102,7 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
                 new ServicePeriodCovers(
                     r.tradingDate(),
                     r.servicePeriod(),
-                    settled(r.tradingDate(), settled) || overridden(r)
+                    settled.settles(r.tradingDate()) || overridden(r)
                         ? Long.valueOf(r.covers())
                         : null))
         .toList();
@@ -116,10 +116,10 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
   public PeriodComparison comparePeriods(Period a, Period b) {
     long coversA = sumCovers(a.from(), a.to());
     long coversB = sumCovers(b.from(), b.to());
-    LocalDate settled = outcomesSettledThrough();
-    if (!settled(a.to(), settled) || !settled(b.to(), settled)) {
+    ReservationSettlement settled = settlement();
+    if (!settled.settlesAll(a.from(), a.to()) || !settled.settlesAll(b.from(), b.to())) {
       throw new IllegalStateException(
-          "Reservation outcomes after " + settled + " have not been captured from OpenTable");
+          "Reservation outcomes in these periods have not all been captured from OpenTable");
     }
     return new PeriodComparison(coversA, coversB, ratioDelta(coversB - coversA, coversA));
   }
@@ -127,7 +127,7 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
   @Override
   public Optional<BigDecimal> noShowRate(LocalDate from, LocalDate to) {
     List<ResolvedReservationDay> rows = rows(from, to);
-    if (!settled(to, outcomesSettledThrough())) {
+    if (!settlement().settlesAll(from, to)) {
       return Optional.empty();
     }
     long bookings = 0, noShows = 0;
@@ -141,7 +141,7 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
   @Override
   public Optional<BigDecimal> bookingToCoverConversion(LocalDate from, LocalDate to) {
     List<ResolvedReservationDay> rows = rows(from, to);
-    if (!settled(to, outcomesSettledThrough())) {
+    if (!settlement().settlesAll(from, to)) {
       return Optional.empty();
     }
     long bookings = 0, attended = 0;
@@ -165,19 +165,14 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
     return repository.findByTradingDateBetweenOrderByTradingDateAscServicePeriodAsc(from, to);
   }
 
-  private LocalDate outcomesSettledThrough() {
-    return captures
-        .lastSuccessfulCapture(OPENTABLE, SourceCaptureQuery.OPENTABLE_RESERVATION_CONNECTORS)
-        .map(at -> LocalDate.ofInstant(at, zone).minusDays(1))
-        .orElse(LocalDate.MIN);
-  }
-
-  private static boolean settled(LocalDate date, LocalDate settledThrough) {
-    return !date.isAfter(settledThrough);
+  private ReservationSettlement settlement() {
+    return ReservationSettlement.of(
+        captures.successfulCaptures(OPENTABLE, SourceCaptureQuery.OPENTABLE_CAPTURE_CONNECTORS),
+        zone);
   }
 
   private static ReservationSummary summarize(
-      LocalDate date, List<ResolvedReservationDay> rows, LocalDate settledThrough) {
+      LocalDate date, List<ResolvedReservationDay> rows, ReservationSettlement settled) {
     long bookings = 0, attended = 0, covers = 0, cancelled = 0, noShows = 0, walkIns = 0;
     long bookedCovers = 0;
     for (ResolvedReservationDay r : rows) {
@@ -202,7 +197,7 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
             ratio(covers, attended),
             ratio(noShows, bookings - cancelled - walkIns),
             ratio(attended, bookings));
-    if (settled(date, settledThrough)) {
+    if (settled.settles(date)) {
       return summary;
     }
     return summary.withOutcomesMissing(

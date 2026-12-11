@@ -28,16 +28,57 @@ class ResolvedReservationQueryIntegrationTest {
   @BeforeEach
   void clean() {
     jdbc.update("truncate table resolved_reservation_day");
+    // Only this class's synthetic future runs; a FULL run would otherwise settle every test's days.
+    jdbc.update(
+        "delete from ingestion_run where source_system='OPENTABLE' and started_at > '2090-01-01'");
+    captureRun("opentable-api", "SUCCESS", "2099-01-01T02:00:00Z", "FULL");
     captureRun("opentable-api", "SUCCESS", "2099-03-11T02:00:00Z");
   }
 
   private void captureRun(String connector, String status, String startedAt) {
+    captureRun(connector, status, startedAt, null);
+  }
+
+  private void captureRun(String connector, String status, String startedAt, String watermark) {
     jdbc.update(
-        "insert into ingestion_run(id,source_system,connector_name,status,started_at)"
-            + " values(gen_random_uuid(),'OPENTABLE',?,?,?::timestamptz)",
+        "insert into ingestion_run(id,source_system,connector_name,status,started_at,"
+            + "input_watermark) values(gen_random_uuid(),'OPENTABLE',?,?,?::timestamptz,?)",
         connector,
         status,
-        startedAt);
+        startedAt,
+        watermark);
+  }
+
+  @Test
+  void daysNoCaptureRefetchedStayMissingUntilAFullSync() {
+    LocalDate beforeLapse = LocalDate.of(2101, 3, 10);
+    LocalDate inLapse = LocalDate.of(2101, 3, 20);
+    LocalDate afterLapse = LocalDate.of(2101, 6, 1);
+    captureRun("opentable-api", "SUCCESS", "2101-03-11T02:00:00Z");
+    // 101 days later: the incremental window only reaches back to 16 April.
+    captureRun("opentable-api", "SUCCESS", "2101-06-20T02:00:00Z");
+    repository.save(day(beforeLapse, "DINNER", 5, 5, 12, 0, 0, 0));
+    repository.save(day(inLapse, "DINNER", 6, 0, 0, 0, 0, 0));
+    repository.save(day(afterLapse, "DINNER", 7, 7, 20, 0, 0, 0));
+
+    assertThat(query.dailyCovers(beforeLapse, afterLapse))
+        .extracting(CoversMetric::covers)
+        .containsExactly(12L, null, 20L);
+    assertThat(query.bookingToCoverConversion(beforeLapse, afterLapse)).isEmpty();
+    assertThat(query.bookingToCoverConversion(afterLapse, afterLapse)).isPresent();
+
+    captureRun("opentable-api", "SUCCESS", "2101-06-21T02:00:00Z", "FULL");
+    assertThat(query.summary(inLapse).orElseThrow().covers()).isZero();
+    assertThat(query.bookingToCoverConversion(beforeLapse, afterLapse)).isPresent();
+  }
+
+  @Test
+  void aReservationsCsvUploadSettlesNothing() {
+    LocalDate d = LocalDate.of(2103, 4, 1);
+    captureRun("opentable-reservations", "SUCCESS", "2103-05-01T02:00:00Z");
+    repository.save(day(d, "DINNER", 6, 0, 0, 0, 0, 0));
+
+    assertThat(query.summary(d).orElseThrow().covers()).isNull();
   }
 
   @Test

@@ -1,5 +1,6 @@
 package com.goldys.platform.connectors.opentable;
 
+import com.goldys.platform.semantic.OpenTableCaptureWindow;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -33,7 +34,6 @@ public class OpenTableApiConnector implements SourceConnector {
   static final int MENU_PAGE_SIZE = 100;
   private static final int MAX_REVIEW_PAGES = 400;
   private static final int MAX_MENU_PAGES = 100;
-  private static final int INCREMENTAL_PAST_DAYS = 60;
   private static final int INCREMENTAL_REVIEW_DAYS = 120;
   private static final int FUTURE_MONTHS = 18;
 
@@ -108,7 +108,10 @@ public class OpenTableApiConnector implements SourceConnector {
   }
 
   private void pullReservations(boolean full, LocalDate today, IngestionSink sink) {
-    LocalDate from = halfMonthStart(full ? backfillFrom : today.minusDays(INCREMENTAL_PAST_DAYS));
+    LocalDate from =
+        full
+            ? halfMonthStart(backfillFrom)
+            : OpenTableCaptureWindow.incrementalFrom(today);
     LocalDate to = halfMonthEnd(today.plusMonths(FUTURE_MONTHS));
     LocalDate start = from;
     while (!start.isAfter(to)) {
@@ -119,7 +122,7 @@ public class OpenTableApiConnector implements SourceConnector {
   }
 
   static LocalDate halfMonthStart(LocalDate date) {
-    return date.getDayOfMonth() <= 15 ? date.withDayOfMonth(1) : date.withDayOfMonth(16);
+    return OpenTableCaptureWindow.halfMonthStart(date);
   }
 
   static LocalDate halfMonthEnd(LocalDate date) {

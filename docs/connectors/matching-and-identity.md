@@ -32,7 +32,7 @@ so a second source can be added later without re-deriving these decisions.
   counting walk-ins (it counts them as attended too). Unknown categories pass through upper-cased
   and count as bookings only.
 - **Outcome capture:** a day's outcome counts are read as missing (null) until a successful
-  OpenTable capture started on a later venue date, because a `BOOKED` row only becomes
+  OpenTable API capture refetched the day after it ended, because a `BOOKED` row only becomes
   `COMPLETED`/`NO_SHOW` at the next capture
   ([decision](../decisions/2026-12-11-opentable-daily.md)).
 - **Reservation time:** `visitDate` is venue-local wall time with no offset, interpreted in

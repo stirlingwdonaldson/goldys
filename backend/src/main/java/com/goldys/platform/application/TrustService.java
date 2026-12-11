@@ -61,7 +61,7 @@ public class TrustService implements TrustQuery {
           new RecencyPolicy(
               Duration.ofHours(36),
               "OPENTABLE",
-              SourceCaptureQuery.OPENTABLE_RESERVATION_CONNECTORS),
+              SourceCaptureQuery.OPENTABLE_CAPTURE_CONNECTORS),
           "resolved_labour_day",
           new RecencyPolicy(Duration.ofHours(3), "TANDA", Set.of()));
 
@@ -84,7 +84,19 @@ public class TrustService implements TrustQuery {
         dailySales,
         dailyOverrides,
         rules,
-        (source, connectorNames) -> Optional.empty(),
+        new SourceCaptureQuery() {
+          @Override
+          public Optional<java.time.Instant> lastSuccessfulCapture(
+              String source, Set<String> connectorNames) {
+            return Optional.empty();
+          }
+
+          @Override
+          public java.util.List<Capture> successfulCaptures(
+              String source, Set<String> connectorNames) {
+            return java.util.List.of();
+          }
+        },
         VenueClock.system(ZoneOffset.UTC));
   }
 
