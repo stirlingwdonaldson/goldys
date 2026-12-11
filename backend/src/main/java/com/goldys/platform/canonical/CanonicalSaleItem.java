@@ -119,6 +119,57 @@ class CanonicalSaleItem extends BitemporalEntity {
     this.totalTax = tax;
   }
 
+  static CanonicalSaleItem dividedMeasures(
+      CanonicalSaleItem previous, int divisor, UUID rawId, Instant at) {
+    var successor =
+        new CanonicalSaleItem(
+            previous,
+            divide(previous.quantitySold, divisor),
+            divide(previous.amount, divisor),
+            divide(previous.totalTax, divisor),
+            rawId,
+            at);
+    successor.costIncTax = divide(previous.costIncTax, divisor);
+    var adjusted = previous.adjustment;
+    if (adjusted != null)
+      successor.adjustment =
+          new com.goldys.platform.semantic.SaleAdjustment(
+              divide(adjusted.finalExTax(), divisor),
+              divide(adjusted.grossIncTax(), divisor),
+              divide(adjusted.grossExTax(), divisor),
+              divide(adjusted.amountIncTax(), divisor),
+              divide(adjusted.amountExTax(), divisor),
+              adjusted.type(),
+              adjusted.reason(),
+              adjusted.level(),
+              adjusted.promotion());
+    return successor;
+  }
+
+  private static BigDecimal divide(BigDecimal value, int divisor) {
+    return value == null ? null : value.divide(BigDecimal.valueOf(divisor));
+  }
+
+  static boolean dividesExactly(SaleItemInput fact, int divisor) {
+    try {
+      for (BigDecimal value :
+          java.util.Arrays.asList(
+              fact.quantitySold(), fact.amount(), fact.totalTax(), fact.costIncTax()))
+        divide(value, divisor);
+      if (fact.adjustment() != null)
+        for (BigDecimal value :
+            java.util.Arrays.asList(
+                fact.adjustment().finalExTax(),
+                fact.adjustment().grossIncTax(),
+                fact.adjustment().grossExTax(),
+                fact.adjustment().amountIncTax(),
+                fact.adjustment().amountExTax())) divide(value, divisor);
+      return true;
+    } catch (ArithmeticException inexact) {
+      return false;
+    }
+  }
+
   SaleItemInput repairInput() {
     return new SaleItemInput(
         sourceSystem(),

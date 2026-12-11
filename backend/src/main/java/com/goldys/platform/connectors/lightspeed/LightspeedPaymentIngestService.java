@@ -99,9 +99,7 @@ public class LightspeedPaymentIngestService {
     try {
       recordHoldingRevisions(report, inputs(report.payments(), rawId), rawId);
     } catch (RuntimeException e) {
-      issues.recordRejections(
-          rawId,
-          List.of(new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_FAILED", null)));
+      issues.recordRejections(rawId, publicationFailures(report));
       ingestion.recordProcessingStage(
           rawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED, e);
       throw e;
@@ -135,6 +133,22 @@ public class LightspeedPaymentIngestService {
         rawId,
         "PAYMENT_REVISION_HELD",
         PaymentRevisionHold.summary(revisions) + "; existing facts kept; raw record " + rawId);
+  }
+
+  static List<PaymentImportIssues.RowRejection> publicationFailures(
+      LightspeedPaymentCsvParser.Report report) {
+    var firstRowByDate = new java.util.TreeMap<java.time.LocalDate, Long>();
+    for (int index = 0; index < report.payments().size(); index++)
+      firstRowByDate.putIfAbsent(
+          report.payments().get(index).createdDate(), report.acceptedRowNumbers().get(index));
+    if (firstRowByDate.isEmpty())
+      return List.of(new PaymentImportIssues.RowRejection(0, "PAYMENT_PUBLICATION_FAILED", null));
+    return firstRowByDate.entrySet().stream()
+        .map(
+            day ->
+                new PaymentImportIssues.RowRejection(
+                    day.getValue(), "PAYMENT_PUBLICATION_FAILED", day.getKey()))
+        .toList();
   }
 
   public void backfill(RawLedgerQuery.RawPayload payload) {

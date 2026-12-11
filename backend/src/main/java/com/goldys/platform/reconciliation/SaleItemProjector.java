@@ -88,8 +88,8 @@ public class SaleItemProjector {
     BigDecimal amount = BigDecimal.ZERO;
 
     void add(SaleItemView v) {
-      quantity = quantity.add(v.quantitySold() == null ? BigDecimal.ZERO : v.quantitySold());
-      amount = amount.add(v.amount() == null ? BigDecimal.ZERO : v.amount());
+      quantity = quantity.add(MissingValues.require(v.quantitySold(), "sale-item quantity"));
+      amount = amount.add(MissingValues.require(v.amount(), "sale-item amount"));
     }
   }
 }
