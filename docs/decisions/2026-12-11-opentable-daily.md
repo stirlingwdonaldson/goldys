@@ -7,8 +7,10 @@ appeared anywhere, because `TrustService` never produced STALE.
 
 Owner decision, 11 December 2026: OpenTable syncs once a day using the saved sign-in. When the
 session has expired, record "sign-in needed" for review, and report reservations for dates after
-the last successful capture as missing, not 0. There is no keep-alive. Staleness thresholds are
-36 hours for OpenTable and 3 hours for Tanda.
+the last successful capture as missing, not 0. There is no keep-alive. Tanda syncs hourly.
+
+The owner did not set staleness thresholds. The 36 h (OpenTable) and 3 h (Tanda) limits below are
+defaults derived from those sync frequencies and are open for owner confirmation.
 
 ## Daily sync
 
@@ -28,18 +30,26 @@ the last successful capture as missing, not 0. There is no keep-alive. Staleness
 - No keep-alive: the browser is parked after every attempt, exactly as for a manual sync. A daily
   visit only keeps the session alive if OpenTable's own cookies outlast a day. The absolute session
   ceiling is still unobserved (see `docs/connectors/opentable.md`).
-- `OPENTABLE_SIGN_IN_NEEDED` is a NEEDS_REVIEW note in the owner's taxonomy. It is only a note once
-  `IngestionFailure.NOTE_TYPES` lists it. Until then the run ends FAILED, which is visible but
-  overstates the problem. Either way, the run is never `SUCCESS`, so it never counts as a capture.
+- `OPENTABLE_SIGN_IN_NEEDED` is a NEEDS_REVIEW note (`IngestionFailure.NOTE_TYPES`), not a
+  failure. The run persists nothing, so it ends `NO_NEW_DATA`: never `SUCCESS`, so never a capture,
+  and never FAILED, so Data health does not report a source failure. Once the last capture is more
+  than 36 h old, reservations read STALE instead. The note's detail reads "OpenTable sign-in needed".
 
 ## Uncaptured outcomes are missing
 
-- A trading day's outcomes are settled once a successful capture **started on a later venue date**.
-  Outcomes are covers, attended, no-shows, walk-ins and the ratios built on them. A successful
-  capture is an `OPENTABLE` run with status `SUCCESS` from `opentable-api` or the reservations CSV
-  drop (`opentable-reservations`). This is stricter than "dates after the capture date": a capture
-  taken during a day only sees the guests seated so far. Under the looser rule, the 05:30 sync would
-  report today as 0 all day, which is the dashboard's misleading 0.
+- A trading day's outcomes are settled only once a successful capture **refetched it after the day
+  ended**. Outcomes are covers, attended, no-shows, walk-ins and the ratios built on them. A
+  capture is an `OPENTABLE` `opentable-api` run with status `SUCCESS`, started on venue date S. It
+  settles the days before S that it refetched: all of them for a FULL run (`input_watermark`
+  `FULL`), and from `OpenTableCaptureWindow.incrementalFrom(S + 1)` for an incremental run (the
+  half-month start 60 days back; S + 1 because the connector reads "today" just after the run
+  starts). The settled days are the union of those spans.
+  - A capture taken during a day only sees the guests seated so far, so the capture day itself is
+    never settled. Otherwise the 05:30 sync would report today as 0 all day.
+  - After a sign-in lapse longer than the incremental window, the first daily sync does not refetch
+    the oldest lapse days. They stay missing until a FULL sync (Data health, Sync OpenTable, full).
+  - The reservations CSV drop (`opentable-reservations`) settles nothing, and does not count for
+    recency: an upload can hold any date range, and its run does not record which.
 - The rule is applied when the data is read, in `ResolvedReservationQuery`, and not stored in
   `resolved_reservation_day`. Each later capture settles earlier days without re-projecting them.
   The projection stays disposable.
@@ -49,21 +59,22 @@ the last successful capture as missing, not 0. There is no keep-alive. Staleness
   that includes unsettled days are refused.
 - With no successful capture at all, nothing is settled.
 
-## Adopted recency
+## Recency defaults (pending owner confirmation)
 
-`docs/decisions/0003-backend-comment-decisions.md` recorded recency policies as unadopted. The
-owner has now adopted two of them. `TrustService` reports STALE when the last successful capture is
-older than:
+`docs/decisions/0003-backend-comment-decisions.md` recorded recency policies as unadopted. The owner
+set the sync frequencies (OpenTable daily, Tanda hourly) but not staleness thresholds. These
+defaults follow from the frequencies, allowing one missed-run margin, and are open for owner
+confirmation. `TrustService` reports STALE when the last successful capture is older than:
 
-| Domain | Source | Max age |
-|---|---|---|
-| `resolved_reservation_day` | `OPENTABLE` (`opentable-api`, `opentable-reservations`) | 36 h |
-| `resolved_labour_day` | `TANDA` (any connector) | 3 h |
+| Domain | Source | Max age | Derived from |
+|---|---|---|---|
+| `resolved_reservation_day` | `OPENTABLE` (`opentable-api`) | 36 h | daily sync + 12 h |
+| `resolved_labour_day` | `TANDA` (any connector) | 3 h | hourly sync + 2 h |
 
 A connector whose latest run FAILED or PARTIAL still reports SOURCE_FAILURE first. With no
-successful capture at all, the domain is STALE. All other domains keep UNKNOWN until the owner
-adopts a policy for them. These two thresholds live in code, not in `app.freshness.thresholds`,
-because they are owner decisions and not tuning. The reported threshold is the adopted value.
+successful capture at all, the domain is STALE. All other domains keep UNKNOWN. The two values live
+in code (`TrustService.SYNC_DERIVED_RECENCY`), not in `app.freshness.thresholds`, because they are
+tied to the sync frequency; change both together.
 
 Shortcut: a PARTIAL OpenTable run that did fetch every reservation window still does not count as
 a capture. Count it only if reservation-scope success becomes recorded separately from reviews and

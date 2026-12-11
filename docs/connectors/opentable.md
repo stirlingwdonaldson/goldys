@@ -42,7 +42,7 @@ opens **Data health → OpenTable → Sync OpenTable**, picks *Recent and upcomi
   Days a sign-in lapse left beyond the 60-day incremental window need a FULL sync; a reservations
   CSV upload settles nothing.
   Data health reports reservations as STALE when the last successful capture is more than 36 hours
-  old. See [the decision](../decisions/2026-12-11-opentable-daily.md).
+  old, a default derived from the daily sync that awaits owner confirmation. See [the decision](../decisions/2026-12-11-opentable-daily.md).
 
 ### What the run pulls
 
