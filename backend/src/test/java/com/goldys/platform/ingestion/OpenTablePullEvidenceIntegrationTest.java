@@ -219,13 +219,17 @@ class OpenTablePullEvidenceIntegrationTest {
 
     UUID run = runner.run(connector, null, complete::complete);
 
-    assertThat(complete.get(30, TimeUnit.SECONDS)).isNotEqualTo(IngestionStatus.SUCCESS);
+    // A NEEDS_REVIEW note, not a failure; NO_NEW_DATA is never a capture either.
+    assertThat(complete.get(30, TimeUnit.SECONDS)).isEqualTo(IngestionStatus.NO_NEW_DATA);
     assertThat(
             jdbc.queryForList(
-                "select failure_type from ingestion_failure where ingestion_run_id=?",
+                "select failure_type || ':' || note || ':' || detail from ingestion_failure"
+                    + " where ingestion_run_id=?",
                 String.class,
                 run))
-        .containsExactly(OpenTableApiConnector.SIGN_IN_NEEDED);
+        .singleElement()
+        .asString()
+        .startsWith(OpenTableApiConnector.SIGN_IN_NEEDED + ":true:OpenTable sign-in needed");
     assertThat(
             jdbc.queryForObject(
                 "select count(*) from raw_record where ingestion_run_id=?", Long.class, run))

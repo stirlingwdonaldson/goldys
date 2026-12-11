@@ -22,6 +22,7 @@ final class IngestionDiagnostics {
           "TANDA_NOT_CONFIGURED",
           "TANDA_TOKEN_FILE" ->
           "SOURCE_AUTHENTICATION_FAILED";
+      case "OPENTABLE_SIGN_IN_NEEDED" -> "SOURCE_SIGN_IN_NEEDED";
       case "CONNECTOR_PERMISSION_DENIED", "TANDA_ACCESS_DENIED" -> "SOURCE_ACCESS_DENIED";
       case "CONNECTOR_SCHEMA_MISMATCH", "SCHEMA_MISMATCH", "TANDA_SCHEMA_MISMATCH" ->
           "CONNECTOR_SCHEMA_MISMATCH";
@@ -81,6 +82,8 @@ final class IngestionDiagnostics {
           "TANDA_NOT_CONFIGURED",
           "TANDA_TOKEN_FILE" ->
           "Source authentication failed; check connector credentials/configuration without sharing their values";
+      case "OPENTABLE_SIGN_IN_NEEDED" ->
+          "OpenTable sign-in needed; reservation outcomes after the last capture stay missing until someone signs in from Data health, Sync OpenTable";
       case "CONNECTOR_PERMISSION_DENIED", "TANDA_ACCESS_DENIED" ->
           "Source access denied; check connector account permissions";
       case "TANDA_RATE_LIMITED" -> "Source rate limited; retry according to connector backoff";
