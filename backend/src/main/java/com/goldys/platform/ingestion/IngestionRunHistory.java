@@ -12,6 +12,7 @@ public record IngestionRunHistory(
     List<ConnectorSummary> connectors,
     List<DatasetSummary> datasets,
     List<FailureCause> failureCauses,
+    List<FailureCause> noteCauses,
     List<DayOutcome> daily,
     List<Run> recentRuns,
     List<FailureEvent> recentFailures,
@@ -27,6 +28,7 @@ public record IngestionRunHistory(
       long failed,
       long noNewData,
       long running,
+      long withNotes,
       Instant lastRunAt,
       Instant lastFailureAt,
       Double meanDurationSeconds,
@@ -69,7 +71,8 @@ public record IngestionRunHistory(
       long persistedCount,
       String failureSummary,
       List<RunDataset> datasets,
-      List<RunFailure> failures) {}
+      List<RunFailure> failures,
+      List<RunFailure> notes) {}
 
   public record RunDataset(
       String dataset, long records, Instant firstFetchedAt, Instant lastFetchedAt) {}

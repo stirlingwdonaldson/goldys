@@ -56,6 +56,15 @@ class CtbSaleRecipeLinkParserTest {
   }
 
   @Test
+  void repeatedUnlinkedSentinelRowsAreBothObserved() {
+    String row = "{\"saleItemRecipeId\":-1,\"recipeId\":-1,\"isRecipeActive\":false}";
+    var rows =
+        parser.parse(
+            ("{\"data\":[" + row + "," + row + "]}").getBytes(StandardCharsets.UTF_8), RAW);
+    assertThat(rows).hasSize(2).extracting(SaleRecipeLinkInput::saleItemRecipeId).containsOnly(-1);
+  }
+
+  @Test
   void parsesLinkFields() {
     byte[] json =
         ("{\"data\":[{\"saleItemRecipeId\":9001,\"saleItemStockCode\":\"STOCK-1\","

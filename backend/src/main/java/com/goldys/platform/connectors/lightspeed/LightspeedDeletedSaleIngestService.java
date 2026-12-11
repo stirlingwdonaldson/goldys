@@ -30,8 +30,8 @@ public class LightspeedDeletedSaleIngestService {
   }
 
   public void ingest(byte[] body) {
-    UUID rawId =
-        ingestion.ingestPushForProcessing(
+    var delivery =
+        ingestion.ingestDeliveryForProcessing(
             "LIGHTSPEED",
             "lightspeed-deleted-sales",
             FetchMethod.FILE_EXPORT,
@@ -39,6 +39,8 @@ public class LightspeedDeletedSaleIngestService {
             body,
             StandardCharsets.UTF_8.name(),
             "lightspeed-deleted-sales");
+    if (delivery.isEmpty()) return;
+    UUID rawId = delivery.get();
 
     List<LightspeedDeletedSale> deletedSales =
         processing.parse(rawId, () -> parser.parse(LightspeedEnvelope.csv(body)));

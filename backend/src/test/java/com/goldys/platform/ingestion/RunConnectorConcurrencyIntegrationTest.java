@@ -58,14 +58,17 @@ class RunConnectorConcurrencyIntegrationTest {
 
   @BeforeEach
   void clean() {
+    jdbc.update(
+        "delete from ingestion_failure where ingestion_run_id in (select id from ingestion_run where source_system = ?)",
+        SOURCE);
     jdbc.update("delete from ingestion_run where source_system = ?", SOURCE);
   }
 
   @Test
-  void olderRunningPullCannotBeMaskedByNewerCompletedPollEvenWhenStale() {
+  void olderRunningPullCannotBeMaskedByNewerCompletedPoll() {
     var active = java.util.UUID.randomUUID();
     jdbc.update(
-        "insert into ingestion_run(id,source_system,connector_name,status,started_at,fetched_count,persisted_count) values (?,?,'test-connector','RUNNING',now()-interval '2 days',0,0)",
+        "insert into ingestion_run(id,source_system,connector_name,status,started_at,fetched_count,persisted_count) values (?,?,'test-connector','RUNNING',now()-interval '30 minutes',0,0)",
         active,
         SOURCE);
     jdbc.update(
@@ -79,6 +82,26 @@ class RunConnectorConcurrencyIntegrationTest {
             jdbc.queryForObject(
                 "select count(*) from ingestion_run where source_system=?", Long.class, SOURCE))
         .isEqualTo(2);
+  }
+
+  @Test
+  void runStuckPastTheCeilingIsClosedAndANewRunStarts() {
+    var stuck = java.util.UUID.randomUUID();
+    jdbc.update(
+        "insert into ingestion_run(id,source_system,connector_name,status,started_at,fetched_count,persisted_count) values (?,?,'test-connector','RUNNING',now()-interval '2 days',0,0)",
+        stuck,
+        SOURCE);
+    var result = ingestion.runConnector(SOURCE);
+    assertThat(result.evidence().runId()).isNotEqualTo(stuck);
+    assertThat(
+            jdbc.queryForObject(
+                "select failure_type from ingestion_failure where ingestion_run_id=?",
+                String.class,
+                stuck))
+        .isEqualTo("RUN_TIMED_OUT");
+    assertThat(
+            jdbc.queryForObject("select status from ingestion_run where id=?", String.class, stuck))
+        .isEqualTo("FAILED");
   }
 
   @Test

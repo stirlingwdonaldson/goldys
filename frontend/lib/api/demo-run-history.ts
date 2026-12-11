@@ -99,8 +99,9 @@ export function demoRunHistory(days: number): ConnectorRunHistory {
         persistedCount: outcome.status === "FAILED" ? 0 : records,
         failureSummary: failure ? "1 failure(s) recorded" : null,
         datasets,
-        failures: failure ? [{ type: failure.type, message: failure.message, at: failure.at }] : [],
-        scopes: failure ? failure.datasets.map((dataset) => ({ dataset, type: failure.type })) : [],
+        failures: failure && !outcome.note ? [{ type: failure.type, message: failure.message, at: failure.at }] : [],
+        notes: failure && outcome.note ? [{ type: failure.type, message: failure.message, at: failure.at }] : [],
+        scopes: failure && !outcome.note ? failure.datasets.map((dataset) => ({ dataset, type: failure.type })) : [],
       });
     }
   }
@@ -135,7 +136,8 @@ export function demoRunHistory(days: number): ConnectorRunHistory {
     totalRuns: runs.length,
     connectors: connectorSummaries(runs),
     datasets: datasetSummaries(runs),
-    failureCauses: failureCauses(runs),
+    failureCauses: failureCauses(runs, (run) => run.failures),
+    noteCauses: failureCauses(runs, (run) => run.notes),
     daily: dailyOutcomes(runs, days, to),
     recentRuns: publicRuns,
     recentFailures,
@@ -147,7 +149,7 @@ export function demoRunHistory(days: number): ConnectorRunHistory {
 function outcomeFor(
   connector: string,
   day: number,
-): { status: RunHistoryStatus; failedDatasets: string[]; failureType: string | null } | null {
+): { status: RunHistoryStatus; failedDatasets: string[]; failureType: string | null; note?: boolean } | null {
   switch (connector) {
     case "ctb-revenue":
       if (day % 17 === 0) return { status: "FAILED", failedDatasets: ["ctb-wastage", "ctb-stocktakes"], failureType: "CONNECTOR_FETCH_FAILED" };
@@ -158,7 +160,7 @@ function outcomeFor(
       if (day % 5 === 0) return { status: "NO_NEW_DATA", failedDatasets: [], failureType: null };
       return { status: "SUCCESS", failedDatasets: [], failureType: null };
     case "lightspeed-sale-items":
-      if (day % 9 === 0) return { status: "PARTIAL", failedDatasets: [], failureType: "SALE_ITEM_METADATA_UNOBSERVED" };
+      if (day % 9 === 0) return { status: "SUCCESS", failedDatasets: [], failureType: "SALE_ITEM_METADATA_UNOBSERVED", note: true };
       return { status: "SUCCESS", failedDatasets: [], failureType: null };
     case "opentable-reservations":
       if (day % 10 === 0) return { status: "FAILED", failedDatasets: [], failureType: "CONNECTOR_AUTH_FAILED" };
@@ -184,7 +186,7 @@ function failureMessage(type: string, datasets: string[]): string {
     case "SFTP_DOWNLOAD_FAILED":
       return "Could not download the invoice file from the SFTP drop";
     case "SALE_ITEM_METADATA_UNOBSERVED":
-      return "Receipt numbers are absent from some retained sale lines";
+      return "Staff names are absent from some retained sale lines";
     case "CONNECTOR_AUTH_FAILED":
       return "OpenTable sign-in was rejected";
     case "TANDA_TOKEN_REJECTED":
@@ -210,6 +212,7 @@ function connectorSummaries(runs: DemoRun[]): RunHistoryConnectorSummary[] {
         failed: 0,
         noNewData: 0,
         running: 0,
+        withNotes: 0,
         lastRunAt: null,
         lastFailureAt: null,
         meanDurationSeconds: null,
@@ -224,6 +227,7 @@ function connectorSummaries(runs: DemoRun[]): RunHistoryConnectorSummary[] {
     else if (run.status === "FAILED") entry.summary.failed += 1;
     else if (run.status === "NO_NEW_DATA") entry.summary.noNewData += 1;
     else entry.summary.running += 1;
+    if (run.notes.length > 0 && (run.status === "SUCCESS" || run.status === "NO_NEW_DATA")) entry.summary.withNotes += 1;
     if (!entry.summary.lastRunAt || run.startedAt > entry.summary.lastRunAt) entry.summary.lastRunAt = run.startedAt;
     if ((run.status === "FAILED" || run.status === "PARTIAL") && run.failures[0]) {
       if (!entry.summary.lastFailureAt || run.failures[0].at > entry.summary.lastFailureAt) {
@@ -306,10 +310,10 @@ function datasetSummaries(runs: DemoRun[]): RunHistoryDatasetSummary[] {
   }));
 }
 
-function failureCauses(runs: DemoRun[]): RunHistoryFailureCause[] {
+function failureCauses(runs: DemoRun[], entries: (run: DemoRun) => RunHistoryRun["failures"]): RunHistoryFailureCause[] {
   const map = new Map<string, { cause: RunHistoryFailureCause; datasets: Set<string> }>();
   for (const run of runs) {
-    for (const failure of run.failures) {
+    for (const failure of entries(run)) {
       const key = `${run.source}|${run.connectorName}|${failure.type}`;
       const entry = map.get(key) ?? {
         cause: {

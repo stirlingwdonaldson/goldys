@@ -24,11 +24,14 @@ public class IngestionIncidentService {
           and recovered.fetcher_identity=original.fetcher_identity
           and recovered.payload_sha256=original.payload_sha256
           and recovered.payload_bytes=original.payload_bytes
-        where failed.id=? and failed.status in ('FAILED','PARTIAL')
+        where failed.id=?
           and (select count(*) from raw_record where ingestion_run_id=failed.id)=1
           and (select count(*) from raw_record where ingestion_run_id=success.id)=1
           and exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
-            and failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED'))
+            and failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED',
+              'INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD'))
+          and (failed.status in ('FAILED','PARTIAL') or exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
+            and failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD')))
           and not exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
             and failure_type not in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED',
               'INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD','SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
@@ -111,7 +114,7 @@ public class IngestionIncidentService {
                 f -> {
                   FailureDetail detail = failureDetail(f);
                   return new FailureEvidence(
-                      detail.type(), detail.message(), detail.at(), f.failureScopes());
+                      detail.type(), detail.message(), detail.at(), f.failureScopes(), f.note());
                 })
             .toList();
     return new RunEvidence(
@@ -139,7 +142,7 @@ public class IngestionIncidentService {
 
   private static FailureDetail failureDetail(IngestionFailure failure) {
     boolean actionable =
-        IngestionService.isCoverage(failure.failureType())
+        failure.note()
             || failure.failureType().equals("INVOICE_IDENTITY_WITHHELD")
             || failure.failureType().equals("INVOICE_REVISION_WITHHELD");
     String type =
@@ -169,6 +172,9 @@ public class IngestionIncidentService {
           (select count(*) from raw_record raw where raw.ingestion_run_id=r.id) raw_count,
           (select recovery_run_id from ingestion_incident_resolution i where i.failed_run_id=r.id) recovery_run_id
         from ingestion_run r where r.status in ('FAILED','PARTIAL') and r.started_at<=?
+          and not """
+                + IngestionRunRepository.COMPANION_RUN
+                + """
           and (cast(? as uuid) is null or r.id>cast(? as uuid))
         order by r.id limit ?
         """,
@@ -287,7 +293,8 @@ public class IngestionIncidentService {
       String type,
       String message,
       Instant at,
-      List<com.goldys.platform.ingestion.port.ConnectorFailureScope> scopes) {}
+      List<com.goldys.platform.ingestion.port.ConnectorFailureScope> scopes,
+      boolean note) {}
 
   public record RunEvidence(
       UUID runId,

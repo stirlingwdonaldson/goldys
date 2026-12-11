@@ -15,6 +15,13 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  lifecycle:
+    timeout-per-shutdown-phase: 5m
+  task:
+    execution:
+      shutdown:
+        await-termination: true
+        await-termination-period: 5m
   servlet:
     multipart:
       max-file-size: 2GB
@@ -32,6 +39,7 @@ spring:
 
 server:
   port: 8080
+  shutdown: graceful
   tomcat:
     max-swallow-size: -1
     max-http-form-post-size: -1

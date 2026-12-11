@@ -40,10 +40,11 @@ class CanonicalPaymentService {
 
     if (current.isPresent()) {
       CanonicalPayment existing = current.get();
-      if (existing.sameFact(input)) {
+      List<String> changed = existing.changedFields(input);
+      if (changed.isEmpty()) {
         return existing;
       }
-      throw new IllegalStateException("Payment observation conflicts with an existing fact");
+      throw new PaymentRevisionHeldException(new PaymentRevisionHold(input.tradingDate(), changed));
     }
 
     return repository.save(
@@ -58,8 +59,9 @@ class CanonicalPaymentService {
   }
 
   @Transactional
-  void recordMissing(List<PaymentInput> inputs) {
+  List<PaymentRevisionHold> recordMissing(List<PaymentInput> inputs) {
     var missing = new ArrayList<PaymentInput>();
+    var held = new ArrayList<PaymentRevisionHold>();
     var keys = new HashSet<String>();
     for (PaymentInput input : inputs) {
       String ref = referenceFor(input);
@@ -67,8 +69,8 @@ class CanonicalPaymentService {
         throw new IllegalArgumentException("Duplicate payment identity in recovery batch");
       var current = repository.lockCurrentPayment(ref, input.sourceSystem());
       if (current.isPresent()) {
-        if (!current.get().sameFact(input))
-          throw new IllegalStateException("Payment recovery conflicts with an existing fact");
+        List<String> changed = current.get().changedFields(input);
+        if (!changed.isEmpty()) held.add(new PaymentRevisionHold(input.tradingDate(), changed));
       } else {
         missing.add(input);
       }
@@ -85,6 +87,7 @@ class CanonicalPaymentService {
     publisher.publishEvent(
         new PaymentRecoveryRecorded(
             inputs.stream().map(PaymentInput::tradingDate).distinct().toList()));
+    return held;
   }
 
   private static String referenceFor(PaymentInput input) {

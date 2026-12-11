@@ -92,7 +92,7 @@ export interface ConnectorFailureEvidence {
 export interface IngestionRunEvidence {
   runId: string; source: string; connectorName: string; recordedStatus: string; startedAt: string;
   reasons: { type: string; message: string | null; at: string }[];
-  failures: { type: string; message: string | null; at: string; scopes: ConnectorFailureScope[] }[];
+  failures: { type: string; message: string | null; at: string; scopes: ConnectorFailureScope[]; note: boolean }[];
   stages: { stage: string; outcome: string; dataset: string; at: string }[];
   rawRecords: { rawId: string; sha256: string; deliveryRef: string | null; fetcherIdentity: string; parentRawId: string | null }[];
   moreRawRecords: boolean; companionRunIds: string[]; recoveryRunId: string | null;
@@ -110,6 +110,7 @@ export interface RunHistoryConnectorSummary {
   failed: number;
   noNewData: number;
   running: number;
+  withNotes: number;
   lastRunAt: string | null;
   lastFailureAt: string | null;
   meanDurationSeconds: number | null;
@@ -162,6 +163,7 @@ export interface RunHistoryRun {
   failureSummary: string | null;
   datasets: { dataset: string; records: number; firstFetchedAt: string; lastFetchedAt: string }[];
   failures: { type: string; message: string | null; at: string }[];
+  notes: { type: string; message: string | null; at: string }[];
 }
 
 export interface RunHistoryFailureEvent {
@@ -183,6 +185,7 @@ export interface ConnectorRunHistory {
   connectors: RunHistoryConnectorSummary[];
   datasets: RunHistoryDatasetSummary[];
   failureCauses: RunHistoryFailureCause[];
+  noteCauses: RunHistoryFailureCause[];
   daily: RunHistoryDay[];
   recentRuns: RunHistoryRun[];
   recentFailures: RunHistoryFailureEvent[];

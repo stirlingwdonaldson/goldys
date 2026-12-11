@@ -85,6 +85,24 @@ class IngestionRunHistoryIntegrationTest {
   }
 
   @Test
+  void companionScopeRunsStayOutOfRunHistory() {
+    UUID companion = insertRun("LIGHTSPEED", "lightspeed-receipt-mapping-scope", "PARTIAL", 2);
+    jdbc.update(
+        "insert into ingestion_failure(id,ingestion_run_id,source_system,failure_type,detail,occurred_at) values (?,?,'LIGHTSPEED','RECEIPT_EVIDENCE_UNVERIFIED','companion',now())",
+        UUID.randomUUID(),
+        companion);
+
+    IngestionRunHistory result = history.history(OWNER, 7);
+
+    assertThat(result.connectors())
+        .noneMatch(c -> c.connectorName().equals("lightspeed-receipt-mapping-scope"));
+    assertThat(result.recentRuns()).noneMatch(r -> r.runId().equals(companion));
+    assertThat(result.recentFailures()).noneMatch(f -> f.runId().equals(companion));
+    assertThat(result.failureCauses())
+        .noneMatch(f -> f.connectorName().equals("lightspeed-receipt-mapping-scope"));
+  }
+
+  @Test
   void nonOwnerCannotReadRunHistory() {
     var staff = new UserRole(new DepartmentCode("FOH"), new SeniorityCode("STAFF"));
     org.assertj.core.api.Assertions.assertThatThrownBy(() -> history.history(staff, 7))
@@ -101,13 +119,17 @@ class IngestionRunHistoryIntegrationTest {
   }
 
   private UUID insertRun(String connector, String status, int secondsAgo) {
+    return insertRun("CTB", connector, status, secondsAgo);
+  }
+
+  private UUID insertRun(String source, String connector, String status, int secondsAgo) {
     UUID id = UUID.randomUUID();
     Instant started = Instant.now().minusSeconds(secondsAgo);
     Instant completed = started.plusSeconds(360L);
     jdbc.update(
         "insert into ingestion_run(id,source_system,connector_name,status,started_at,completed_at,fetched_count,persisted_count,failure_summary) values (?,?,?,?,?,?,?,?,?)",
         id,
-        "CTB",
+        source,
         connector,
         status,
         Timestamp.from(started),

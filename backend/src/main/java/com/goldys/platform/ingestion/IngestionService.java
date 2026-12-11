@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -26,6 +27,7 @@ public class IngestionService {
   private static final Clock CLOCK = Clock.systemUTC();
 
   private static final String PDF_ENRICHMENT_CONNECTOR = "ctb-invoice-pdf";
+  private static final Duration REDELIVERY_WINDOW = Duration.ofMinutes(10);
 
   UUID startSftpPoll() {
     return startSftpPoll(ScheduledAdmissionAccounting.Trigger.MANUAL);
@@ -54,6 +56,10 @@ public class IngestionService {
         CLOCK.instant());
   }
 
+  void recordSftpPollNote(UUID id, String type, String detail) {
+    runs.recordQualification(id, type, detail, CLOCK.instant());
+  }
+
   void recordSftpDeferred(UUID id) {
     jdbcTemplate.update(
         "update ingestion_run set deferred_count=deferred_count+1 where id=? and status='RUNNING'",
@@ -76,6 +82,8 @@ public class IngestionService {
   void completeSftpPoll(UUID id) {
     runs.completePoll(id, CLOCK.instant());
   }
+
+  static final java.time.Duration MAX_RUN_DURATION = java.time.Duration.ofHours(2);
 
   private final ScheduledAdmissionAccounting accounting;
   private final IngestionRunService runs;
@@ -175,6 +183,11 @@ public class IngestionService {
           var active =
               runRepository.findFirstBySourceSystemAndConnectorNameAndStatusOrderByStartedAtAsc(
                   sourceSystem, connector.connectorName(), IngestionStatus.RUNNING);
+          if (active.isPresent()
+              && active.get().startedAt().isBefore(CLOCK.instant().minus(MAX_RUN_DURATION))) {
+            runs.timeOut(active.get().id(), CLOCK.instant());
+            active = java.util.Optional.empty();
+          }
           if (active.isPresent() && active.get().status() == IngestionStatus.RUNNING) {
             if (onComplete != null) {
               onComplete.accept(null);
@@ -274,6 +287,77 @@ public class IngestionService {
         fetcherIdentity,
         null,
         true);
+  }
+
+  public Optional<UUID> ingestDeliveryForProcessing(
+      String sourceSystem,
+      String connectorName,
+      FetchMethod fetchMethod,
+      String contentType,
+      byte[] bytes,
+      String characterEncoding,
+      String fetcherIdentity) {
+    UUID[] started = new UUID[1];
+    try {
+      return transactionTemplate.execute(
+          status -> {
+            lockDelivery(sourceSystem, connectorName);
+            if (redelivered(sourceSystem, connectorName, fetcherIdentity, bytes))
+              return Optional.empty();
+            started[0] = runs.start(sourceSystem, connectorName, null, CLOCK.instant());
+            runs.recordFetched(started[0]);
+            return Optional.of(
+                payloads.persist(
+                    started[0],
+                    sourceSystem,
+                    fetchMethod,
+                    contentType,
+                    bytes,
+                    characterEncoding,
+                    fetcherIdentity,
+                    null));
+          });
+    } catch (RuntimeException e) {
+      if (started[0] != null) {
+        runs.recordException(started[0], "UNEXPECTED", e, CLOCK.instant());
+        IngestionFailureReporter.reportUnexpected(started[0], sourceSystem, e);
+        runs.complete(started[0], null, CLOCK.instant());
+      }
+      throw e;
+    }
+  }
+
+  private void lockDelivery(String sourceSystem, String connectorName) {
+    jdbcTemplate.execute(
+        (Connection con) -> {
+          try (PreparedStatement ps =
+              con.prepareStatement("SELECT pg_advisory_xact_lock(hashtext(?))")) {
+            ps.setString(1, "delivery:" + sourceSystem + ":" + connectorName);
+            ps.execute();
+          }
+          return null;
+        });
+  }
+
+  private boolean redelivered(
+      String sourceSystem, String connectorName, String fetcherIdentity, byte[] bytes) {
+    return Boolean.TRUE.equals(
+        jdbcTemplate.queryForObject(
+            """
+            select exists(
+              select 1 from raw_record raw join ingestion_run run on run.id=raw.ingestion_run_id
+              where raw.source_system=? and raw.fetcher_identity=? and run.connector_name=?
+                and raw.fetched_at>=? and raw.payload_sha256=? and raw.payload_bytes=?
+                and not exists (select 1 from ingestion_stage stage
+                  where stage.ingestion_run_id=run.id and stage.outcome='FAILED'))
+            """,
+            Boolean.class,
+            sourceSystem,
+            fetcherIdentity,
+            connectorName,
+            java.sql.Timestamp.from(CLOCK.instant().minus(REDELIVERY_WINDOW)),
+            RawPayloadService.sha256Hex(bytes),
+            bytes));
   }
 
   private UUID ingestPush(
@@ -421,7 +505,27 @@ public class IngestionService {
   }
 
   public List<IngestionRunSummary> outstandingSftpRuns() {
-    return runRepository.outstandingSftpRuns().stream().map(this::toSummary).toList();
+    return runRepository.outstandingSftpRuns().stream()
+        .map(
+            run -> {
+              var summary = toSummary(run);
+              var hold = latestEntry(run.id(), true);
+              boolean preferHold =
+                  hold != null
+                      && (summary.failure() == null
+                          || summary.failure().type().equals("PROCESSING_CANONICALIZED_FAILED"));
+              return !preferHold
+                  ? summary
+                  : new IngestionRunSummary(
+                      summary.sourceSystem(),
+                      summary.connectorName(),
+                      summary.status(),
+                      summary.startedAt(),
+                      summary.failureSummary(),
+                      hold,
+                      summary.evidence());
+            })
+        .toList();
   }
 
   public List<IngestionRunSummary> connectorHealthRuns() {
@@ -439,19 +543,10 @@ public class IngestionService {
               var failures = failureRepository.findByIngestionRunIdOrderByOccurredAtAsc(r.id());
               var qualifications =
                   failures.stream()
-                      .filter(f -> isCoverage(f.failureType()))
+                      .filter(IngestionFailure::note)
                       .map(
                           f -> new FailureDetail(f.failureType(), f.detail(), f.occurredAt(), null))
                       .toList();
-              boolean qualifiedSuccess =
-                  r.status() == IngestionStatus.PARTIAL
-                      && !failures.isEmpty()
-                      && failures.stream().allMatch(f -> isCoverage(f.failureType()))
-                      && stages.findByIngestionRunId(r.id()).stream()
-                          .anyMatch(
-                              stage ->
-                                  stage.stage() == IngestionStageKind.CANONICALIZED
-                                      && stage.outcome() == IngestionStageOutcome.SUCCESS);
               var incident = incidents.get(new ConnectorKey(r.sourceSystem(), r.connectorName()));
               var deliveries =
                   held.stream()
@@ -467,10 +562,10 @@ public class IngestionService {
               return new IngestionRunSummary(
                   r.sourceSystem(),
                   r.connectorName(),
-                  qualifiedSuccess ? "SUCCESS" : summary.status(),
+                  summary.status(),
                   r.startedAt(),
-                  qualifiedSuccess ? null : summary.failureSummary(),
-                  qualifiedSuccess ? null : summary.failure(),
+                  summary.failureSummary(),
+                  summary.failure(),
                   new IngestionRunSummary.HealthEvidence(
                       r.id(),
                       r.status().name(),
@@ -487,11 +582,6 @@ public class IngestionService {
     return source.equals("LIGHTSPEED")
         && (connector.equals("lightspeed-receipt-mapping-scope")
             || connector.equals("lightspeed-sales-feed-scope"));
-  }
-
-  static boolean isCoverage(String type) {
-    return type.equals("SALE_ITEM_METADATA_UNOBSERVED")
-        || type.equals("RECEIPT_EVIDENCE_UNVERIFIED");
   }
 
   public RetainedFailureEvidence.Page retainedFailureEvidence(
@@ -555,26 +645,16 @@ public class IngestionService {
   }
 
   private FailureDetail latestFailure(UUID runId) {
-    List<IngestionFailure> runFailures =
-        failureRepository.findByIngestionRunIdOrderByOccurredAtAsc(runId);
-    if (runFailures.isEmpty()) {
-      return null;
-    }
+    return latestEntry(runId, false);
+  }
+
+  private FailureDetail latestEntry(UUID runId, boolean note) {
     IngestionFailure latest =
-        runFailures.stream()
-            .filter(f -> !isCoverage(f.failureType()))
+        failureRepository.findByIngestionRunIdOrderByOccurredAtAsc(runId).stream()
+            .filter(f -> f.note() == note)
             .reduce((a, b) -> b)
-            .orElse(runFailures.getLast());
-    if (latest.failureType().equals("PROCESSING_CANONICALIZED_FAILED")) {
-      latest =
-          runFailures.stream()
-              .filter(
-                  f ->
-                      f.failureType().equals("INVOICE_IDENTITY_WITHHELD")
-                          || f.failureType().equals("INVOICE_REVISION_WITHHELD"))
-              .reduce((a, b) -> b)
-              .orElse(latest);
-    }
+            .orElse(null);
+    if (latest == null) return null;
     return new FailureDetail(
         latest.failureType(), latest.detail(), latest.occurredAt(), latest.stackTrace());
   }

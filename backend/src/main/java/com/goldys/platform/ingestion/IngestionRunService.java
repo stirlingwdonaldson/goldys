@@ -78,7 +78,7 @@ class IngestionRunService {
   @Transactional
   void recordException(UUID runId, String type, Throwable failure, Instant at) {
     IngestionRun run = require(runId);
-    failures.save(
+    IngestionFailure recorded =
         IngestionFailure.record(
                 runId,
                 run.sourceSystem(),
@@ -97,7 +97,15 @@ class IngestionRunService {
             .withScopes(
                 failure instanceof ConnectorFetchException fetch
                     ? fetch.failureScopes()
-                    : java.util.List.of()));
+                    : java.util.List.of());
+    failures.save(onlyHolds(type, failure) ? recorded.asNote() : recorded);
+  }
+
+  private static boolean onlyHolds(String type, Throwable failure) {
+    if (!(failure instanceof ConnectorFetchException fetch)) return false;
+    if (fetch.failureScopes().isEmpty()) return IngestionFailure.isNoteType(type);
+    return fetch.failureScopes().stream()
+        .allMatch(scope -> IngestionFailure.isNoteType(scope.failureType()));
   }
 
   private void recordProcessingFailure(
@@ -161,9 +169,8 @@ class IngestionRunService {
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   void recordQualification(UUID runId, String type, String detail, Instant at) {
     IngestionRun run = require(runId);
-    failures.save(IngestionFailure.record(runId, run.sourceSystem(), type, detail, null, at));
-    run.qualify(detail);
-    runs.save(run);
+    failures.save(
+        IngestionFailure.record(runId, run.sourceSystem(), type, detail, null, at).asNote());
   }
 
   @Transactional
@@ -172,7 +179,7 @@ class IngestionRunService {
     if (run.status() != IngestionStatus.RUNNING) {
       return run.status();
     }
-    long failureCount = failures.countByIngestionRunId(ingestionRunId);
+    long failureCount = failures.countByIngestionRunIdAndNoteFalse(ingestionRunId);
 
     IngestionStatus status;
     if (run.persistedCount() == 0 && failureCount > 0) {
@@ -195,7 +202,7 @@ class IngestionRunService {
   IngestionStatus completePoll(UUID id, Instant at) {
     IngestionRun run = require(id);
     if (run.status() != IngestionStatus.RUNNING) return run.status();
-    long failuresCount = failures.countByIngestionRunId(id);
+    long failuresCount = failures.countByIngestionRunIdAndNoteFalse(id);
     IngestionStatus status =
         failuresCount > 0
             ? (run.fetchedCount() > 0 ? IngestionStatus.PARTIAL : IngestionStatus.FAILED)
@@ -204,6 +211,21 @@ class IngestionRunService {
         status, null, failuresCount == 0 ? null : failuresCount + " failure(s) recorded", at);
     runs.save(run);
     return status;
+  }
+
+  @Transactional
+  void timeOut(UUID runId, Instant now) {
+    IngestionRun run = require(runId);
+    if (run.status() != IngestionStatus.RUNNING) return;
+    failures.save(
+        IngestionFailure.record(
+            runId,
+            run.sourceSystem(),
+            "RUN_TIMED_OUT",
+            "Run exceeded " + IngestionService.MAX_RUN_DURATION + " and was closed",
+            null,
+            now));
+    complete(runId, null, now);
   }
 
   @Transactional

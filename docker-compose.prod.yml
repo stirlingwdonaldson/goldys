@@ -72,6 +72,7 @@ services:
   backend:
     build:
       context: ./backend
+    stop_grace_period: 6m
     environment:
       SPRING_PROFILES_ACTIVE: prod
 

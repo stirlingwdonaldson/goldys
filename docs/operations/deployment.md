@@ -353,6 +353,10 @@ What is reported, and what is deliberately not:
   `IngestionFailure` ledger stays the record of truth; Sentry is the alert.
 - The CTB 4am pull checks in to the `ctb-scheduled-pull` cron monitor, created
   automatically on first run, so a pull that fails, hangs or never runs alerts.
+  If that pull fails with only `CONNECTOR_FETCH_FAILED` (connection, timeout or HTTP
+  error, including during login) and persisted no payloads, one `RETRY` admission runs
+  after `app.scheduling.ctb.outage-retry-delay` (default 20 minutes), at most once per
+  venue day per process. Credential rejection (`CONNECTOR_AUTH_FAILED`) never retries.
 - Request traces for both apps, linked browser → Next.js → Spring.
 - Every error response carries `X-Correlation-ID`, also tagged on the Sentry event.
 - Never sent: request/response bodies (uploads, webhooks), cookies, user details,

@@ -15,6 +15,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
+  String COMPANION_RUN =
+      " (r.source_system='LIGHTSPEED' and r.connector_name in ('lightspeed-receipt-mapping-scope','lightspeed-sales-feed-scope'))";
+
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select r from IngestionRun r where r.id = :id")
   Optional<IngestionRun> findByIdForUpdate(UUID id);
@@ -50,7 +53,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
             from raw_record raw join ingestion_run attempt on attempt.id=raw.ingestion_run_id
             where raw.source_system='CTB' and raw.source_record_ref like 'sftp:%'
               and raw.fetcher_identity in ('ctb-invoices','ctb-sftp')
-              and attempt.status in ('PARTIAL','FAILED')
+              and (attempt.status in ('PARTIAL','FAILED') or exists (
+                select 1 from ingestion_failure hold where hold.ingestion_run_id=attempt.id
+                  and hold.failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD')))
               and not exists (select 1 from ingestion_incident_resolution resolution where resolution.failed_run_id=attempt.id)
               and not exists (
                 select 1 from raw_record newer
@@ -62,6 +67,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
                   and newer.payload_sha256=raw.payload_sha256
                   and newer.fetched_at>raw.fetched_at and success.status='SUCCESS'
                   and stage.stage in ('CANONICALIZED','ENRICHED') and stage.outcome='SUCCESS'
+                  and not exists (
+                    select 1 from ingestion_failure hold where hold.ingestion_run_id=success.id
+                      and hold.failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD'))
                   and not exists (
                     select 1 from ingestion_failure failure where failure.ingestion_run_id=attempt.id
                       and failure.failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED')
@@ -93,7 +101,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
               and original.fetcher_identity='ctb-invoices'
               and attempt.status in ('FAILED','PARTIAL')
               and (newer.fetched_at,newer.id)>(original.fetched_at,original.id))
-          and not (r.source_system='LIGHTSPEED' and r.connector_name in ('lightspeed-receipt-mapping-scope','lightspeed-sales-feed-scope'))
+          and not """
+              + COMPANION_RUN
+              + """
           and not exists (select 1 from ingestion_incident_resolution resolution where resolution.failed_run_id=r.id)
           and (not exists (select 1 from ingestion_failure x where x.ingestion_run_id=r.id)
             or exists (select 1 from ingestion_failure x where x.ingestion_run_id=r.id
@@ -126,7 +136,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
           """
       with page as (
         select r.* from ingestion_run r
-        where r.status in ('FAILED','PARTIAL')
+        where r.status in ('FAILED','PARTIAL') and not """
+              + COMPANION_RUN
+              + """
           and (cast(:source as text) is null or r.source_system=:source)
           and (cast(:connector as text) is null or r.connector_name=:connector)
         order by r.started_at desc,r.id desc limit 26 offset :offset
@@ -159,8 +171,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
 
   @Query(
       value =
-          "select avg(extract(epoch from (completed_at - started_at))) from ingestion_run "
-              + "where status in ('FAILED', 'PARTIAL') and completed_at is not null",
+          "select avg(extract(epoch from (completed_at - started_at))) from ingestion_run r "
+              + "where status in ('FAILED', 'PARTIAL') and completed_at is not null and not "
+              + COMPANION_RUN,
       nativeQuery = true)
   Double avgFailedDurationSeconds();
 }

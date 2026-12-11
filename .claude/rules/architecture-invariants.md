@@ -23,7 +23,10 @@ under time pressure. Paths below are relative to
 - Rows are never updated or deleted. A database trigger
   (`raw_record_append_only`) rejects mutation; a correction is a new row.
 - Connector failures are recorded as `IngestionFailure` rows on an
-  `IngestionRun` with status `FAILED` or `PARTIAL`, never silence. `failureType`
+  `IngestionRun` with status `FAILED` or `PARTIAL`, never silence. Holds,
+  qualifications and coverage gaps are the same rows with `note = true`: kept
+  as evidence on a completed run, never a failure
+  ([decision](../../docs/decisions/2026-12-11-run-notes.md)). `failureType`
   is a plain string on purpose (new connectors can report unanticipated failure
   modes without a schema change), so don't tighten it to an enum without
   checking whether that constraint is still wanted.

@@ -63,6 +63,28 @@ class CtbSftpPullTest {
         .thenReturn(SftpDeliveryRecovery.Outcome.HELD);
     new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment, recovery).pull();
     verify(ingestion).recordSftpPollFailure(poll, "SFTP_DOWNLOAD_FAILED");
+    verify(ingestion).recordSftpPollNote(eq(poll), eq("SFTP_DELIVERY_HELD"), anyString());
+    verify(ingestion, never()).recordSftpPollFailure(poll, "SFTP_PROCESSING_INCOMPLETE");
+    verify(ingestion).completeSftpPoll(poll);
+  }
+
+  @Test
+  void parkedUnchangedDeliveryIsDeferredWithoutDownloadWhileChangedFileIsAdmitted() {
+    UUID poll = UUID.randomUUID();
+    when(ingestion.startSftpPoll(any())).thenReturn(poll);
+    when(drop.list())
+        .thenReturn(
+            List.of(
+                new SftpDrop.SftpFile("held.csv", "held.csv", 10),
+                new SftpDrop.SftpFile("changed.csv", "changed.csv", 11)));
+    when(recovery.parkedWithoutRetry("sftp:held.csv", 10)).thenReturn(true);
+    when(recovery.parkedWithoutRetry("sftp:changed.csv", 11)).thenReturn(false);
+    when(drop.download("changed.csv")).thenReturn(new byte[] {3});
+    when(recovery.processDelivery(eq(poll), eq("sftp:changed.csv"), eq(true), any(), any(), any()))
+        .thenReturn(SftpDeliveryRecovery.Outcome.FAILED);
+    new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment, recovery).pull();
+    verify(drop, never()).download("held.csv");
+    verify(ingestion).recordSftpDeferred(poll);
     verify(ingestion).recordSftpPollFailure(poll, "SFTP_PROCESSING_INCOMPLETE");
     verify(ingestion).completeSftpPoll(poll);
   }

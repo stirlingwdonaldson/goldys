@@ -32,6 +32,8 @@ public class IngestionRunHistoryService {
   static final int MAX_DAYS = 365;
   static final int RECENT_RUNS = 100;
   static final int RECENT_FAILURES = 200;
+  private static final String IN_WINDOW =
+      " r.started_at>=? and r.started_at<=? and not " + IngestionRunRepository.COMPANION_RUN;
 
   private final JdbcTemplate jdbc;
   private final PermissionService permissions;
@@ -57,7 +59,8 @@ public class IngestionRunHistoryService {
         totalRuns(from, to),
         connectors(from, to),
         datasets(from, to),
-        failureCauses(from, to),
+        causes(from, to, false),
+        causes(from, to, true),
         daily(from, to),
         recentRuns(from, to),
         recentFailures(from, to),
@@ -68,7 +71,7 @@ public class IngestionRunHistoryService {
   private long totalRuns(Instant from, Instant to) {
     Long count =
         jdbc.queryForObject(
-            "select count(*) from ingestion_run where started_at>=? and started_at<=?",
+            "select count(*) from ingestion_run r where " + IN_WINDOW,
             Long.class,
             ts(from),
             ts(to));
@@ -81,7 +84,10 @@ public class IngestionRunHistoryService {
         """
         select r.source_system,r.connector_name,max(f.occurred_at) last_failure_at
         from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
-        where r.started_at>=? and r.started_at<=?
+        where """
+            + IN_WINDOW
+            + """
+        and not f.note
         group by r.source_system,r.connector_name
         """,
         (RowCallbackHandler)
@@ -100,10 +106,14 @@ public class IngestionRunHistoryService {
           count(*) filter (where status='FAILED') failed,
           count(*) filter (where status='NO_NEW_DATA') no_new_data,
           count(*) filter (where status='RUNNING') running,
+          count(*) filter (where status in ('SUCCESS','NO_NEW_DATA') and exists (
+            select 1 from ingestion_failure n where n.ingestion_run_id=r.id and n.note)) with_notes,
           max(started_at) last_run_at,
           avg(extract(epoch from (completed_at-started_at))) filter (where completed_at is not null) mean_duration_seconds,
           avg(extract(epoch from (completed_at-started_at))) filter (where completed_at is not null and status in ('FAILED','PARTIAL')) mean_failure_duration_seconds
-        from ingestion_run where started_at>=? and started_at<=?
+        from ingestion_run r where """
+            + IN_WINDOW
+            + """
         group by source_system,connector_name
         order by source_system,connector_name
         """,
@@ -119,6 +129,7 @@ public class IngestionRunHistoryService {
               rs.getLong("failed"),
               rs.getLong("no_new_data"),
               rs.getLong("running"),
+              rs.getLong("with_notes"),
               rs.getTimestamp("last_run_at").toInstant(),
               lastFailures.get(new ConnectorKey(source, connector)),
               nullableDouble(rs, "mean_duration_seconds"),
@@ -135,7 +146,9 @@ public class IngestionRunHistoryService {
         select r.source_system,r.connector_name,rr.fetcher_identity dataset,
           count(distinct r.id) observed_runs,count(*) records,max(rr.fetched_at) last_delivered_at
         from raw_record rr join ingestion_run r on r.id=rr.ingestion_run_id
-        where r.started_at>=? and r.started_at<=?
+        where """
+            + IN_WINDOW
+            + """
         group by r.source_system,r.connector_name,rr.fetcher_identity
         """,
         (RowCallbackHandler)
@@ -154,7 +167,7 @@ public class IngestionRunHistoryService {
         ts(from),
         ts(to));
 
-    for (FailureScopeRow row : failureScopeRows(from, to)) {
+    for (FailureScopeRow row : scopeRows(from, to, false)) {
       DatasetBuilder b =
           builders.computeIfAbsent(
               new DatasetKey(row.source(), row.connectorName(), row.dataset()),
@@ -182,9 +195,9 @@ public class IngestionRunHistoryService {
         .toList();
   }
 
-  private List<IngestionRunHistory.FailureCause> failureCauses(Instant from, Instant to) {
+  private List<IngestionRunHistory.FailureCause> causes(Instant from, Instant to, boolean notes) {
     Map<CauseKey, Set<String>> causeDatasets = new LinkedHashMap<>();
-    for (FailureScopeRow row : failureScopeRows(from, to)) {
+    for (FailureScopeRow row : scopeRows(from, to, notes)) {
       causeDatasets
           .computeIfAbsent(
               new CauseKey(row.source(), row.connectorName(), row.failureType()),
@@ -199,7 +212,10 @@ public class IngestionRunHistoryService {
           (array_agg(f.detail order by f.occurred_at desc,f.id desc)
             filter (where f.detail is not null))[1] example
         from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
-        where r.started_at>=? and r.started_at<=?
+        where """
+            + IN_WINDOW
+            + """
+        and f.note=?
         group by r.source_system,r.connector_name,f.failure_type
         order by last_at desc
         """,
@@ -220,7 +236,8 @@ public class IngestionRunHistoryService {
                       new CauseKey(source, connector, type), Collections.emptySet())));
         },
         ts(from),
-        ts(to));
+        ts(to),
+        notes);
   }
 
   private List<IngestionRunHistory.DayOutcome> daily(Instant from, Instant to) {
@@ -233,7 +250,9 @@ public class IngestionRunHistoryService {
     jdbc.query(
         """
         select to_char((started_at at time zone 'UTC')::date,'YYYY-MM-DD') run_day,status,count(*) run_count
-        from ingestion_run where started_at>=? and started_at<=?
+        from ingestion_run r where """
+            + IN_WINDOW
+            + """
         group by 1,2 order by 1
         """,
         (RowCallbackHandler)
@@ -264,7 +283,9 @@ public class IngestionRunHistoryService {
             """
             select id,source_system,connector_name,status,started_at,completed_at,
               fetched_count,persisted_count,failure_summary
-            from ingestion_run where started_at>=? and started_at<=?
+            from ingestion_run r where """
+                + IN_WINDOW
+                + """
             order by started_at desc,id desc limit ?
             """,
             (rs, n) ->
@@ -285,7 +306,8 @@ public class IngestionRunHistoryService {
 
     List<UUID> ids = rows.stream().limit(RECENT_RUNS).map(RunRow::id).toList();
     Map<UUID, List<IngestionRunHistory.RunDataset>> runDatasets = runDatasets(ids);
-    Map<UUID, List<IngestionRunHistory.RunFailure>> runFailures = runFailures(ids);
+    Map<UUID, List<IngestionRunHistory.RunFailure>> runFailures = runFailures(ids, false);
+    Map<UUID, List<IngestionRunHistory.RunFailure>> runNotes = runFailures(ids, true);
 
     return rows.stream()
         .limit(RECENT_RUNS)
@@ -303,7 +325,8 @@ public class IngestionRunHistoryService {
                     row.persistedCount(),
                     row.failureSummary(),
                     runDatasets.getOrDefault(row.id(), List.of()),
-                    runFailures.getOrDefault(row.id(), List.of())))
+                    runFailures.getOrDefault(row.id(), List.of()),
+                    runNotes.getOrDefault(row.id(), List.of())))
         .toList();
   }
 
@@ -329,13 +352,14 @@ public class IngestionRunHistoryService {
     return result;
   }
 
-  private Map<UUID, List<IngestionRunHistory.RunFailure>> runFailures(List<UUID> runIds) {
+  private Map<UUID, List<IngestionRunHistory.RunFailure>> runFailures(
+      List<UUID> runIds, boolean notes) {
     Map<UUID, List<IngestionRunHistory.RunFailure>> result = new HashMap<>();
     jdbc.query(
         "select ingestion_run_id,failure_type,detail,occurred_at from ingestion_failure "
             + "where ingestion_run_id in ("
             + placeholders(runIds.size())
-            + ") order by occurred_at,id",
+            + ") and note=? order by occurred_at,id",
         (RowCallbackHandler)
             rs ->
                 result
@@ -346,7 +370,8 @@ public class IngestionRunHistoryService {
                             rs.getString("failure_type"),
                             rs.getString("detail"),
                             rs.getTimestamp("occurred_at").toInstant())),
-        runIds.toArray());
+        java.util.stream.Stream.concat(runIds.stream(), java.util.stream.Stream.of(notes))
+            .toArray());
     return result;
   }
 
@@ -359,7 +384,10 @@ public class IngestionRunHistoryService {
           array(select coalesce(scope.value->>'scope','UNSCOPED')
                 from jsonb_array_elements(coalesce(f.failure_scopes,'[]'::jsonb)) scope(value)) datasets
         from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
-        where r.started_at>=? and r.started_at<=?
+        where """
+                + IN_WINDOW
+                + """
+        and not f.note
         order by f.occurred_at desc,f.id desc limit ?
         """,
             (rs, n) ->
@@ -383,7 +411,9 @@ public class IngestionRunHistoryService {
   private boolean recentRunsTruncated(Instant from, Instant to) {
     Long count =
         jdbc.queryForObject(
-            "select count(*) from (select 1 from ingestion_run where started_at>=? and started_at<=? limit ?) x",
+            "select count(*) from (select 1 from ingestion_run r where "
+                + IN_WINDOW
+                + " limit ?) x",
             Long.class,
             ts(from),
             ts(to),
@@ -397,7 +427,10 @@ public class IngestionRunHistoryService {
             """
             select count(*) from (
               select 1 from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
-              where r.started_at>=? and r.started_at<=? limit ?
+              where """
+                + IN_WINDOW
+                + """
+               and not f.note limit ?
             ) x
             """,
             Long.class,
@@ -407,7 +440,7 @@ public class IngestionRunHistoryService {
     return count != null && count > RECENT_FAILURES;
   }
 
-  private List<FailureScopeRow> failureScopeRows(Instant from, Instant to) {
+  private List<FailureScopeRow> scopeRows(Instant from, Instant to, boolean notes) {
     return jdbc.query(
         """
         select r.source_system,r.connector_name,f.failure_type,
@@ -415,7 +448,10 @@ public class IngestionRunHistoryService {
           count(distinct r.id) failed_runs,count(*) failure_count,max(f.occurred_at) last_failure_at
         from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
         left join lateral jsonb_array_elements(coalesce(f.failure_scopes,'[]'::jsonb)) scope(value) on true
-        where r.started_at>=? and r.started_at<=?
+        where """
+            + IN_WINDOW
+            + """
+        and f.note=?
         group by r.source_system,r.connector_name,f.failure_type,dataset
         """,
         (rs, n) ->
@@ -428,7 +464,8 @@ public class IngestionRunHistoryService {
                 rs.getLong("failure_count"),
                 rs.getTimestamp("last_failure_at").toInstant()),
         ts(from),
-        ts(to));
+        ts(to),
+        notes);
   }
 
   private static Timestamp ts(Instant instant) {

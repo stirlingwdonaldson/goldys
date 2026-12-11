@@ -64,14 +64,14 @@ class LightspeedDeletedSaleIngestServiceTest {
   @Test
   void persistsRawThenParsesAndCanonicalizes() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parse(any())).thenReturn(List.of(deletedSale()));
 
     service().ingest(body());
 
     verify(ingestion)
-        .ingestPushForProcessing(
+        .ingestDeliveryForProcessing(
             eq("LIGHTSPEED"),
             eq("lightspeed-deleted-sales"),
             eq(FetchMethod.FILE_EXPORT),
@@ -91,8 +91,8 @@ class LightspeedDeletedSaleIngestServiceTest {
   @Test
   void recordsEmptyParseWithoutFabricatingCanonicalRows() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parse(any())).thenReturn(List.of());
 
     service().ingest(body());
@@ -109,8 +109,8 @@ class LightspeedDeletedSaleIngestServiceTest {
   @Test
   void recordsParseFailure() {
     UUID rawId = UUID.randomUUID();
-    when(ingestion.ingestPushForProcessing(any(), any(), any(), any(), any(), any(), any()))
-        .thenReturn(rawId);
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
     when(parser.parse(any())).thenThrow(new RuntimeException("boom"));
 
     assertThatThrownBy(() -> service().ingest(body())).isInstanceOf(RuntimeException.class);

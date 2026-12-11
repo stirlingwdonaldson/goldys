@@ -1,6 +1,7 @@
 package com.goldys.platform.connectors.lightspeed;
 
 import com.goldys.platform.canonical.CanonicalPaymentIngest;
+import com.goldys.platform.canonical.PaymentRevisionHold;
 import com.goldys.platform.ingestion.FetchMethod;
 import com.goldys.platform.ingestion.IngestionService;
 import com.goldys.platform.ingestion.IngestionStageKind;
@@ -10,6 +11,7 @@ import com.goldys.platform.ingestion.PaymentRecoveryLimits;
 import com.goldys.platform.ingestion.RawLedgerQuery;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -84,21 +86,32 @@ public class LightspeedPaymentRecovery {
     }
     ingestion.recordProcessingStage(
         correctionId, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
+    List<PaymentRevisionHold> held;
     try {
-      write.executeWithoutResult(
-          status -> {
-            budget.enter();
-            canonical.recordMissing(
-                LightspeedPaymentIngestService.inputs(correction.payments(), correctionId));
-            issues.resolve(originalRawId, correctionId);
-            ingestion.recordProcessingStage(
-                originalRawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
-          });
+      held =
+          write.execute(
+              status -> {
+                budget.enter();
+                var revisions =
+                    canonical.recordMissing(
+                        LightspeedPaymentIngestService.inputs(correction.payments(), correctionId));
+                issues.resolve(originalRawId, correctionId);
+                ingestion.recordProcessingStage(
+                    originalRawId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
+                return revisions;
+              });
     } catch (RuntimeException failure) {
       ingestion.recordProcessingStage(
           correctionId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED, failure);
       throw failure;
     }
+    if (!held.isEmpty())
+      ingestion.recordQualification(
+          correctionId,
+          "PAYMENT_REVISION_HELD",
+          PaymentRevisionHold.summary(held)
+              + "; existing facts kept; recovered from raw record "
+              + originalRawId);
     ingestion.recordProcessingStage(
         correctionId, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
     return correctionId;

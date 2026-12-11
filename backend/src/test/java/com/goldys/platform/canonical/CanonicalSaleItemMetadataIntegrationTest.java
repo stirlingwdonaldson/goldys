@@ -115,7 +115,7 @@ class CanonicalSaleItemMetadataIntegrationTest {
                 "select status from ingestion_run where id=(select ingestion_run_id from raw_record where id=?)",
                 String.class,
                 rawId))
-        .isEqualTo("PARTIAL");
+        .isEqualTo("SUCCESS");
     assertThat(
             jdbc.queryForObject(
                 "select outcome from ingestion_stage where ingestion_run_id=(select ingestion_run_id from raw_record where id=?) and stage='CANONICALIZED'",

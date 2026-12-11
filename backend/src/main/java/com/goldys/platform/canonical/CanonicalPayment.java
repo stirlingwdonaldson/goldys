@@ -6,6 +6,8 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -162,26 +164,42 @@ class CanonicalPayment extends BitemporalEntity {
   }
 
   boolean sameFact(PaymentInput input) {
-    return Objects.equals(tradingDate, input.tradingDate())
-        && Objects.equals(saleNumber, input.saleNumber())
-        && Objects.equals(paymentTypeCode, input.paymentTypeCode())
-        && Objects.equals(paymentTypeName, input.paymentTypeName())
-        && Objects.equals(paymentSourceType, input.paymentSourceType())
-        && Objects.equals(lspayPaymentMode, input.lspayPaymentMode())
-        && Objects.equals(clearingAccount, input.clearingAccount())
-        && sameAmount(amount, input.amount())
-        && sameAmount(tip, input.tip())
-        && sameAmount(tendered, input.tendered())
-        && sameAmount(surcharge, input.surcharge())
-        && paymentCount == input.paymentCount()
-        && tipCount == input.tipCount()
-        && Objects.equals(reconciled, input.reconciled())
-        && Objects.equals(registerCode, input.registerCode())
-        && Objects.equals(registerName, input.registerName())
-        && Objects.equals(staffName, input.staffName())
-        && Objects.equals(staffCode, input.staffCode())
-        && Objects.equals(siteId, input.siteId())
-        && Objects.equals(customerName, input.customerName());
+    return changedFields(input).isEmpty();
+  }
+
+  List<String> changedFields(PaymentInput input) {
+    var changed = new ArrayList<String>();
+    differs(changed, "trading_date", !Objects.equals(tradingDate, input.tradingDate()));
+    differs(changed, "sale_number", !Objects.equals(saleNumber, input.saleNumber()));
+    differs(
+        changed, "payment_type_code", !Objects.equals(paymentTypeCode, input.paymentTypeCode()));
+    differs(
+        changed, "payment_type_name", !Objects.equals(paymentTypeName, input.paymentTypeName()));
+    differs(
+        changed,
+        "payment_source_type",
+        !Objects.equals(paymentSourceType, input.paymentSourceType()));
+    differs(
+        changed, "lspay_payment_mode", !Objects.equals(lspayPaymentMode, input.lspayPaymentMode()));
+    differs(changed, "clearing_account", !Objects.equals(clearingAccount, input.clearingAccount()));
+    differs(changed, "amount", !sameAmount(amount, input.amount()));
+    differs(changed, "tip", !sameAmount(tip, input.tip()));
+    differs(changed, "tendered", !sameAmount(tendered, input.tendered()));
+    differs(changed, "surcharge", !sameAmount(surcharge, input.surcharge()));
+    differs(changed, "payment_count", !Objects.equals(paymentCount, input.paymentCount()));
+    differs(changed, "tip_count", !Objects.equals(tipCount, input.tipCount()));
+    differs(changed, "reconciled", !Objects.equals(reconciled, input.reconciled()));
+    differs(changed, "register_code", !Objects.equals(registerCode, input.registerCode()));
+    differs(changed, "register_name", !Objects.equals(registerName, input.registerName()));
+    differs(changed, "staff_name", !Objects.equals(staffName, input.staffName()));
+    differs(changed, "staff_code", !Objects.equals(staffCode, input.staffCode()));
+    differs(changed, "site_id", !Objects.equals(siteId, input.siteId()));
+    differs(changed, "customer_name", !Objects.equals(customerName, input.customerName()));
+    return changed;
+  }
+
+  private static void differs(List<String> changed, String field, boolean differs) {
+    if (differs) changed.add(field);
   }
 
   private static boolean sameAmount(BigDecimal a, BigDecimal b) {

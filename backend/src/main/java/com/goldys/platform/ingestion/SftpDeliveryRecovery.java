@@ -14,6 +14,20 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class SftpDeliveryRecovery {
+  static final String INVOICE_WITHHELD = "INVOICE_WITHHELD";
+  private static final String ACKNOWLEDGEABLE_HOLD =
+      """
+      delivery.state='HELD' and delivery.failure_type='INVOICE_WITHHELD' and not delivery.manual_authorized
+      and delivery.raw_id is not null
+      and exists(select 1 from ingestion_failure hold where hold.ingestion_run_id=delivery.child_run_id
+        and hold.failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD'))
+      and not exists(select 1 from ingestion_failure other where other.ingestion_run_id=delivery.child_run_id
+        and other.failure_type not in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD','PROCESSING_CANONICALIZED_FAILED'))
+      and not exists(select 1 from sftp_delivery_attempt failed where failed.delivery_id=delivery.id
+        and failed.phase='PROCESS' and failed.outcome is distinct from 'HELD'
+        and failed.ordinal=(select max(latest.ordinal) from sftp_delivery_attempt latest
+          where latest.delivery_id=delivery.id and latest.phase='PROCESS'))
+      """;
   private final JdbcTemplate jdbc;
   private final IngestionService ingestion;
   private final TransactionTemplate transactions;
@@ -89,7 +103,8 @@ public class SftpDeliveryRecovery {
       } catch (RuntimeException uncertainCompletion) {
         return Outcome.FAILED;
       }
-      if (result.failureType() != null) return Outcome.HELD;
+      if (result.failureType() != null && !result.failureType().equals(INVOICE_WITHHELD))
+        return Outcome.HELD;
     } catch (RuntimeException failure) {
       finishFailure(claim, failure);
       return Outcome.FAILED;
@@ -101,17 +116,19 @@ public class SftpDeliveryRecovery {
   private Claim admit(UUID poll, String ref, boolean csv, byte[] bytes) {
     String kind = csv ? "CSV" : "PDF";
     String digest = RawPayloadService.sha256Hex(bytes);
-    jdbc.update(
-        """
+    int inserted =
+        jdbc.update(
+            """
         insert into sftp_delivery_recovery(id,source_system,processing_kind,delivery_ref,payload_sha256,state)
         values (?,'CTB',?,?,?,'READY') on conflict do nothing
         """,
-        UUID.randomUUID(),
-        kind,
-        ref,
-        digest);
-    jdbc.update(
-        """
+            UUID.randomUUID(),
+            kind,
+            ref,
+            digest);
+    if (inserted == 1)
+      jdbc.update(
+          """
         update sftp_delivery_recovery delivery set state='HELD',failure_type='INVOICE_WITHHELD',
         raw_id=original.id,child_run_id=original.ingestion_run_id,original_raw_id=original.id,original_run_id=original.ingestion_run_id,version=version+1
         from raw_record original
@@ -131,11 +148,13 @@ public class SftpDeliveryRecovery {
           and not exists(select 1 from raw_record newer join ingestion_run success on success.id=newer.ingestion_run_id
             where newer.source_system=original.source_system and newer.source_record_ref=original.source_record_ref
               and newer.payload_sha256=original.payload_sha256 and newer.fetched_at>original.fetched_at
-              and success.status='SUCCESS')
+              and success.status='SUCCESS'
+              and not exists(select 1 from ingestion_failure hold where hold.ingestion_run_id=success.id
+                and hold.failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD')))
         """,
-        kind,
-        ref,
-        digest);
+          kind,
+          ref,
+          digest);
     DeliveryEvidence row =
         jdbc.query(
                 """
@@ -147,6 +166,13 @@ public class SftpDeliveryRecovery {
                 ref,
                 digest)
             .getFirst();
+    if (row.state().equals("HELD")
+        && INVOICE_WITHHELD.equals(row.failureType())
+        && jdbc.update(
+                "update sftp_delivery_recovery delivery set state='ACK_PENDING',processing_complete=true,version=version+1 where delivery.id=? and "
+                    + ACKNOWLEDGEABLE_HOLD,
+                row.id())
+            == 1) return admit(poll, ref, csv, bytes);
     boolean ack =
         Boolean.TRUE.equals(
             jdbc.queryForObject(
@@ -166,7 +192,7 @@ public class SftpDeliveryRecovery {
     int retries = row.automaticRetries();
     if (!row.manualAuthorized()
         && !row.state().equals("READY")
-        && !(ack && row.failureType() == null)) {
+        && !(ack && (row.failureType() == null || row.failureType().equals(INVOICE_WITHHELD)))) {
       if (retries >= 3) {
         jdbc.update(
             "update sftp_delivery_recovery set state='EXHAUSTED',version=version+1 where id=?",
@@ -227,10 +253,14 @@ public class SftpDeliveryRecovery {
         """
         update sftp_delivery_recovery set state=?,failure_type=?,processing_complete=?,automatic_retries=0,version=version+1 where id=?
         """,
-        result.failureType() == null ? "ACK_PENDING" : "HELD",
+        processed(result) ? "ACK_PENDING" : "HELD",
         result.failureType(),
-        result.failureType() == null,
+        processed(result),
         claim.deliveryId());
+  }
+
+  private static boolean processed(ProcessingResult result) {
+    return result.failureType() == null || result.failureType().equals(INVOICE_WITHHELD);
   }
 
   private Outcome acknowledge(Claim claim, Runnable acknowledge) {
@@ -243,7 +273,15 @@ public class SftpDeliveryRecovery {
                 java.sql.Timestamp.from(clock.instant()),
                 claim.attemptId());
             jdbc.update(
-                "update sftp_delivery_recovery set state='COMPLETE',failure_type=null,version=version+1 where id=?",
+                """
+                update sftp_delivery_recovery delivery set state='COMPLETE',version=version+1,
+                failure_type=case when exists(select 1 from sftp_delivery_occurrence_hold hold
+                    join sftp_delivery_attempt attempt on attempt.id=hold.attempt_id where attempt.delivery_id=delivery.id)
+                  or exists(select 1 from ingestion_failure hold where hold.ingestion_run_id=delivery.child_run_id
+                    and hold.failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD'))
+                  then 'INVOICE_WITHHELD' end
+                where id=?
+                """,
                 claim.deliveryId());
           });
       return Outcome.COMPLETE;
@@ -266,13 +304,14 @@ public class SftpDeliveryRecovery {
                   claim.deliveryId());
           for (OccurrenceHold hold : knownHolds) recordHold(claim.attemptId(), hold);
           boolean permanentHold =
-              !knownHolds.isEmpty()
-                  || Boolean.TRUE.equals(
-                      jdbc.queryForObject(
-                          "select exists(select 1 from sftp_delivery_recovery delivery join ingestion_failure failure on failure.ingestion_run_id=delivery.child_run_id where delivery.id=? and failure.failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD')) or exists(select 1 from sftp_delivery_occurrence_hold where attempt_id=?)",
-                          Boolean.class,
-                          claim.deliveryId(),
-                          claim.attemptId()));
+              !claim.acknowledgement()
+                  && (!knownHolds.isEmpty()
+                      || Boolean.TRUE.equals(
+                          jdbc.queryForObject(
+                              "select exists(select 1 from sftp_delivery_recovery delivery join ingestion_failure failure on failure.ingestion_run_id=delivery.child_run_id where delivery.id=? and failure.failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD')) or exists(select 1 from sftp_delivery_occurrence_hold where attempt_id=?)",
+                              Boolean.class,
+                              claim.deliveryId(),
+                              claim.attemptId())));
           String type =
               permanentHold
                   ? "INVOICE_WITHHELD"
@@ -340,6 +379,24 @@ public class SftpDeliveryRecovery {
           || cause instanceof java.net.SocketTimeoutException
           || cause instanceof java.net.ConnectException) return true;
     return false;
+  }
+
+  public boolean parkedWithoutRetry(String deliveryRef, long size) {
+    if (size < 0) return false;
+    String sql =
+        """
+        select delivery.state in ('HELD','EXHAUSTED') and not delivery.manual_authorized
+          and raw.payload_byte_length=? and not (%s)
+        from sftp_delivery_recovery delivery join raw_record raw on raw.id=delivery.raw_id
+        where delivery.source_system='CTB' and delivery.delivery_ref=?
+        order by (select max(attempt.started_at) from sftp_delivery_attempt attempt
+          where attempt.delivery_id=delivery.id) desc nulls last, delivery.id
+        limit 1
+        """
+            .formatted(ACKNOWLEDGEABLE_HOLD);
+    return jdbc.query(sql, (rs, n) -> rs.getBoolean(1), size, deliveryRef).stream()
+        .findFirst()
+        .orElse(false);
   }
 
   public void authorizeRetry(UUID actor, UUID delivery, long expectedVersion, String reason) {

@@ -26,7 +26,7 @@ The payment webhook retains its original envelope before validation. Duplicate C
 
 Null type/register codes normalize to empty strings, exactly as in canonical identity. Two rows with that key are ambiguous even if other fields match. The entire delivery fails with `UNSAFE_PAYMENT_GRAIN`; original bytes and a failed PARSED stage remain available in data health. This also prevents unsafe retained reports from being replayed through the payment backfill path.
 
-One source row can legitimately contain several payments: its amount is already the grouped total and payment_count is metadata. Different tender types, registers and dates remain independent. Valid repeated deliveries are still idempotent. A differing existing fact, including metadata, is refused: these date-only reports carry no verified revision authority. The conflicting raw delivery and failed publication qualification remain available; arrival order cannot replace an accepted fact. The new guard does not sum ambiguous rows, change existing keys, overwrite previous facts to force agreement, or correct old payment history. Unexpected database/publication failures retain the existing failed-stage behavior; this is not a new whole-import transaction guarantee.
+One source row can legitimately contain several payments: its amount is already the grouped total and payment_count is metadata. Different tender types, registers and dates remain independent. Valid repeated deliveries are still idempotent. A differing existing fact, including metadata, is never superseded: these date-only reports carry no verified revision authority. The differing row is held row-locally (`PAYMENT_REVISION_HELD` with its record number and observed date) while new rows in the same delivery are recorded and identical rows stay idempotent; CANONICALIZED still succeeds. One `PAYMENT_REVISION_HELD` run note counts the held rows, splits financial (amount, tip, tendered, surcharge, counts, reconciled) from metadata-only changes and lists the differing field names without values. Arrival order cannot replace an accepted fact. The new guard does not sum ambiguous rows, change existing keys, overwrite previous facts to force agreement, or correct old payment history. Unexpected database/publication failures retain the existing failed-stage behavior; this is not a new whole-import transaction guarantee.
 
 ### Partial imports and explicit recovery
 
@@ -62,9 +62,9 @@ An authenticated operator with explicit `connectors` WRITE permission can use:
 
 A correction must preserve record count/order and every already accepted payment value, and fix
 all rejected rows in place. Corrected bytes are retained first. Recovery inserts missing facts, accepts identical existing
-facts, and refuses differing existing facts. Canonical publication, synchronous reporting refresh
+facts, and skips differing existing facts, reporting them in a `PAYMENT_REVISION_HELD` note on the correction run; a duplicate identity within the batch still fails it. Canonical publication, synchronous reporting refresh
 and hold resolution plus the original completion stage share one transaction, so any failure retains the
-hold and rolls back the batch. Repeating the same correction is idempotent. A different correction
+hold and rolls back the batch. Repeating the same correction is idempotent. Retrying a delivery whose only issues are revision holds acknowledges them: missing rows are inserted, the held rows keep their existing facts and the report's holds resolve. A different correction
 cannot replace an already accepted correction. No report replacement or historical overwrite is
 inferred from dates, matching totals, a later unrelated delivery, or row absence.
 

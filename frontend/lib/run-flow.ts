@@ -80,11 +80,11 @@ function shortText(message: string | null, fallback: string): string {
 export function buildRunProblems(evidence: IngestionRunEvidence): RunProblem[] {
   const failures = evidence.failures.length
     ? evidence.failures
-    : evidence.reasons.map((reason) => ({ ...reason, scopes: [] }));
+    : evidence.reasons.map((reason) => ({ ...reason, scopes: [], note: false }));
   const problems: RunProblem[] = [];
   for (const failure of failures) {
     const stepId = failureStep(failure.type);
-    const severity = failureSeverity(failure.type);
+    const severity = failure.note ? "warn" : failureSeverity(failure.type);
     if (failure.scopes.length === 0) {
       problems.push({
         id: problemId(failure.type, failure.at, "Not attributed", problems.length),

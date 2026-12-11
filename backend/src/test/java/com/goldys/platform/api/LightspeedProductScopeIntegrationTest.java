@@ -72,7 +72,7 @@ class LightspeedProductScopeIntegrationTest {
                 .header("X-Webhook-Token", "product-scope-test-token")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body))
-        .andExpect(status().isBadRequest())
+        .andExpect(status().isAccepted())
         .andExpect(jsonPath("$.code").value("UNVERIFIED_PRODUCT_REPORT_SCOPE"))
         .andExpect(
             jsonPath("$.message")
@@ -136,7 +136,7 @@ class LightspeedProductScopeIntegrationTest {
                     .param("token", "product-scope-test-token")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(bytes))
-            .andExpect(status().isBadRequest())
+            .andExpect(status().isAccepted())
             .andExpect(jsonPath("$.code").value("UNVERIFIED_PRODUCT_REPORT_SCOPE"))
             .andReturn();
     assertThat(response.getResponse().getContentAsString())

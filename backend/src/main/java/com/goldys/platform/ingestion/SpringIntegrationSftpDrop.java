@@ -41,7 +41,11 @@ public class SpringIntegrationSftpDrop {
               List<SftpFile> out = new ArrayList<>();
               for (var entry : session.list(base)) {
                 if (!entry.getAttributes().isDirectory()) {
-                  out.add(new SftpFile(path(base, entry.getFilename()), entry.getFilename()));
+                  out.add(
+                      new SftpFile(
+                          path(base, entry.getFilename()),
+                          entry.getFilename(),
+                          entry.getAttributes().getSize()));
                 }
               }
               return out;

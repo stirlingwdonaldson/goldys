@@ -153,6 +153,51 @@ class CtInvoiceCsvIngestServiceTest {
   }
 
   @Test
+  void classifiedHoldsRecordOneQualificationAndCanonicalizeSiblingsWithoutStageFailure() {
+    org.mockito.Mockito.reset(canonical);
+    UUID raw = UUID.randomUUID();
+    when(canonical.recordCsv(any(InvoiceInput.class), anyList(), eq(false)))
+        .thenThrow(new com.goldys.platform.canonical.InvoiceIdentityWithheldException())
+        .thenReturn(new InvoiceIdentity(INVOICE_ID, "BRUNO::TEST", UUID.randomUUID(), "BRUNO"));
+    byte[] csv =
+        ("Invoice,Supplier,Date,StockCode,StockDescription,LineQuantity,LineTotalExTax\n"
+                + "Unknown,Bruno's,2026-09-20,STK-7,Beer,1 EACH,120.00\n"
+                + "INV-2,Bruno's,2026-09-21,STK-8,Chips,2 EACH,10.00\n")
+            .getBytes(StandardCharsets.UTF_8);
+
+    var result = service().processRetained(csv, raw);
+
+    assertThat(result.acceptedInvoices()).isEqualTo(1);
+    assertThat(result.holds())
+        .containsExactly(
+            new CtInvoiceCsvIngestService.OccurrenceHold(1, 1, "INVOICE_IDENTITY_WITHHELD"));
+    verify(ingestion).recordQualification(eq(raw), eq("INVOICE_IDENTITY_WITHHELD"), any());
+    verify(ingestion)
+        .recordStage(raw, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
+    verify(ingestion, never())
+        .recordStage(raw, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.FAILED);
+  }
+
+  @Test
+  void onlyHeldInvoicesRecordAnEmptyCanonicalStage() {
+    org.mockito.Mockito.reset(canonical);
+    UUID raw = UUID.randomUUID();
+    when(canonical.recordCsv(any(InvoiceInput.class), anyList(), eq(false)))
+        .thenThrow(new com.goldys.platform.canonical.InvoiceRevisionWithheldException());
+    byte[] csv =
+        ("Invoice,Supplier,Date,StockCode,StockDescription,LineQuantity,LineTotalExTax\n"
+                + "INV-1,Bruno's,2026-09-20,STK-7,Beer,1 EACH,120.00\n")
+            .getBytes(StandardCharsets.UTF_8);
+
+    var result = service().processRetained(csv, raw);
+
+    assertThat(result.acceptedInvoices()).isZero();
+    verify(ingestion).recordQualification(eq(raw), eq("INVOICE_REVISION_WITHHELD"), any());
+    verify(ingestion)
+        .recordStage(raw, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.EMPTY);
+  }
+
+  @Test
   void persistsThePdfFilename() {
     when(ingestion.ingestPush(any(), any(), any(), any(), any(), any(), any()))
         .thenReturn(UUID.randomUUID());

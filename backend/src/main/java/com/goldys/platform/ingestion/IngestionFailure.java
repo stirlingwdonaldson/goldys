@@ -46,6 +46,35 @@ class IngestionFailure {
   @Column(name = "occurred_at", nullable = false, updatable = false)
   private Instant occurredAt;
 
+  @Column(name = "note", nullable = false, updatable = false)
+  private boolean note;
+
+  private static final java.util.Set<String> NOTE_TYPES =
+      java.util.Set.of(
+          "SALE_ITEM_METADATA_UNOBSERVED",
+          "RECEIPT_EVIDENCE_UNVERIFIED",
+          "INVOICE_IDENTITY_WITHHELD",
+          "INVOICE_REVISION_WITHHELD",
+          "INVENTORY_PARENT_CAPTURE_HELD",
+          "PAYMENT_ROWS_QUARANTINED",
+          "PAYMENT_REVISION_HELD",
+          "DAILY_SALES_EMPTY_UNVERIFIED",
+          "PDF_ENRICHMENT_INCOMPLETE",
+          "SFTP_DELIVERY_HELD");
+
+  static boolean isNoteType(String failureType) {
+    return NOTE_TYPES.contains(failureType);
+  }
+
+  IngestionFailure asNote() {
+    this.note = true;
+    return this;
+  }
+
+  boolean note() {
+    return note;
+  }
+
   protected IngestionFailure() {}
 
   private IngestionFailure(

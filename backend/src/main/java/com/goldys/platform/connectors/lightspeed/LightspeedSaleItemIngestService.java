@@ -38,15 +38,30 @@ public class LightspeedSaleItemIngestService {
   }
 
   private void ingest(byte[] body, boolean csv) {
-    UUID rawId =
-        ingestion.ingestPushForProcessing(
-            "LIGHTSPEED",
-            "lightspeed-sale-items",
-            csv ? FetchMethod.MANUAL : FetchMethod.FILE_EXPORT,
-            csv ? "text/csv" : "application/json",
-            body,
-            StandardCharsets.UTF_8.name(),
-            "lightspeed-sale-items");
+    UUID rawId;
+    if (csv) {
+      rawId =
+          ingestion.ingestPushForProcessing(
+              "LIGHTSPEED",
+              "lightspeed-sale-items",
+              FetchMethod.MANUAL,
+              "text/csv",
+              body,
+              StandardCharsets.UTF_8.name(),
+              "lightspeed-sale-items");
+    } else {
+      var delivery =
+          ingestion.ingestDeliveryForProcessing(
+              "LIGHTSPEED",
+              "lightspeed-sale-items",
+              FetchMethod.FILE_EXPORT,
+              "application/json",
+              body,
+              StandardCharsets.UTF_8.name(),
+              "lightspeed-sale-items");
+      if (delivery.isEmpty()) return;
+      rawId = delivery.get();
+    }
 
     List<LightspeedSaleItem> items;
     try {
@@ -61,20 +76,15 @@ public class LightspeedSaleItemIngestService {
         IngestionStageKind.PARSED,
         items.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
 
-    long missingReceipts =
-        items.stream().filter(it -> it.saleNumber() == null || it.saleNumber().isBlank()).count();
     long missingStaff =
         items.stream().filter(it -> it.staffName() == null || it.staffName().isBlank()).count();
-    if (missingReceipts > 0 || missingStaff > 0) {
+    if (missingStaff > 0) {
       ingestion.recordQualification(
           rawId,
           "SALE_ITEM_METADATA_UNOBSERVED",
           "Delivery has "
-              + missingReceipts
-              + " lines without receipt number and "
               + missingStaff
-              + " without staff name; prior values are retained where available, otherwise unknown."
-              + " Receipt-specific coverage remains unverified.");
+              + " lines without staff name; prior values are retained where available, otherwise unknown.");
     }
 
     try {

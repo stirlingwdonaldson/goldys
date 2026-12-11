@@ -34,12 +34,26 @@ describe("buildRunProblems", () => {
           { scope: "ctb-wastage", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: ["raw-1"] },
           { scope: "ctb-stocktakes", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: [] },
         ],
+        note: false,
       }],
     }));
     expect(problems).toHaveLength(2);
     expect(problems[0]).toMatchObject({ stepId: "canonicalize", scope: "ctb-wastage", severity: "fail" });
     expect(problems[0].retainedRawIds).toEqual(["raw-1"]);
     expect(problems[1].scope).toBe("ctb-stocktakes");
+  });
+
+  it("shows a hold recorded as a run note as a warning, not a failure", () => {
+    const problems = buildRunProblems(evidence({
+      failures: [{
+        type: "INVOICE_IDENTITY_WITHHELD",
+        message: "Invoice 1 of 2 held for source identity review.",
+        at: "2026-12-10T00:01:00Z",
+        scopes: [],
+        note: true,
+      }],
+    }));
+    expect(problems).toEqual([expect.objectContaining({ failureType: "INVOICE_IDENTITY_WITHHELD", severity: "warn" })]);
   });
 
   it("keeps an unscoped failure visible instead of dropping it", () => {
@@ -58,6 +72,7 @@ describe("buildRunSteps", () => {
         message: "Header mismatch",
         at: "2026-12-10T00:01:00Z",
         scopes: [{ scope: "sale-items:2026-12-09", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: [] }],
+        note: false,
       }],
       stages: [
         { stage: "PARSED", outcome: "FAILED", dataset: "sale-items:2026-12-09", at: "2026-12-10T00:01:00Z" },

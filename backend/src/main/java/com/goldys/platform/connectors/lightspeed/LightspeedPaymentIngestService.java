@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.goldys.platform.canonical.CanonicalPaymentIngest;
 import com.goldys.platform.canonical.PaymentInput;
+import com.goldys.platform.canonical.PaymentRevisionHeldException;
+import com.goldys.platform.canonical.PaymentRevisionHold;
 import com.goldys.platform.ingestion.FetchMethod;
 import com.goldys.platform.ingestion.IngestionService;
 import com.goldys.platform.ingestion.IngestionStageKind;
@@ -16,6 +18,7 @@ import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -47,8 +50,8 @@ public class LightspeedPaymentIngestService {
   }
 
   public void ingest(byte[] body) {
-    UUID rawId =
-        ingestion.ingestPushForProcessing(
+    var delivery =
+        ingestion.ingestDeliveryForProcessing(
             "LIGHTSPEED",
             "lightspeed-payments",
             FetchMethod.FILE_EXPORT,
@@ -56,6 +59,8 @@ public class LightspeedPaymentIngestService {
             body,
             StandardCharsets.UTF_8.name(),
             "lightspeed-payments");
+    if (delivery.isEmpty()) return;
+    UUID rawId = delivery.get();
 
     process(body, rawId);
   }
@@ -92,8 +97,7 @@ public class LightspeedPaymentIngestService {
         report.payments().isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
 
     try {
-      List<PaymentInput> inputs = inputs(report.payments(), rawId);
-      inputs.forEach(canonical::record);
+      recordHoldingRevisions(report, inputs(report.payments(), rawId), rawId);
     } catch (RuntimeException e) {
       issues.recordRejections(
           rawId,
@@ -106,6 +110,31 @@ public class LightspeedPaymentIngestService {
         rawId,
         IngestionStageKind.CANONICALIZED,
         report.payments().isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
+  }
+
+  private void recordHoldingRevisions(
+      LightspeedPaymentCsvParser.Report report, List<PaymentInput> inputs, UUID rawId) {
+    var rows = new ArrayList<PaymentImportIssues.RowRejection>();
+    var revisions = new ArrayList<PaymentRevisionHold>();
+    for (int index = 0; index < inputs.size(); index++) {
+      PaymentInput input = inputs.get(index);
+      try {
+        canonical.record(input);
+      } catch (PaymentRevisionHeldException held) {
+        revisions.add(held.hold());
+        rows.add(
+            new PaymentImportIssues.RowRejection(
+                report.acceptedRowNumbers().get(index),
+                "PAYMENT_REVISION_HELD",
+                input.tradingDate()));
+      }
+    }
+    if (rows.isEmpty()) return;
+    issues.recordRejections(rawId, rows);
+    ingestion.recordQualification(
+        rawId,
+        "PAYMENT_REVISION_HELD",
+        PaymentRevisionHold.summary(revisions) + "; existing facts kept; raw record " + rawId);
   }
 
   public void backfill(RawLedgerQuery.RawPayload payload) {

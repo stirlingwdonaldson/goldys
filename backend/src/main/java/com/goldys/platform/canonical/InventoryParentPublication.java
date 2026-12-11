@@ -1,11 +1,15 @@
 package com.goldys.platform.canonical;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
@@ -22,6 +26,8 @@ class InventoryParentPublication {
   private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
   private static final String RETRYABLE =
       "Publication failed; retained parent capture can be retried";
+  private static final String OBSERVED =
+      "Observed members only; source completeness and absence semantics remain unverified";
   private final JdbcTemplate jdbc;
   private final CanonicalStocktakeService headers;
   private final CanonicalStockCountService counts;
@@ -61,6 +67,8 @@ class InventoryParentPublication {
             header.stocktakeId(),
             rawPages,
             header.rawRecordId(),
+            header.stocktakeDate(),
+            headerContent(header),
             members,
             fingerprint(List.of(header, lines, rawPages)));
     publish(
@@ -88,6 +96,8 @@ class InventoryParentPublication {
             parent,
             rawPages,
             null,
+            null,
+            null,
             members,
             fingerprint(List.of(parent, lines, rawPages)));
     publish(plan, () -> waste.recordAll(lines));
@@ -103,7 +113,13 @@ class InventoryParentPublication {
         || plan.pages().size() > 250
         || plan.pages().stream().distinct().count() != plan.pages().size()
         || plan.members().size() > 50000) throw invalid();
-    UUID id = transactions.execute(status -> retain(plan));
+    var retained = transactions.execute(status -> retain(plan));
+    if (retained.knownHold())
+      throw new ConnectorFetchException(
+          "INVENTORY_PARENT_CAPTURE_HELD",
+          "Inventory parent capture unchanged and still held; review retained capture "
+              + retained.id());
+    UUID id = retained.id();
     try {
       String result = transactions.execute(status -> apply(id, plan, write));
       if (result.equals("HELD"))
@@ -121,7 +137,7 @@ class InventoryParentPublication {
     }
   }
 
-  private UUID retain(Plan plan) {
+  private Retained retain(Plan plan) {
     lock(plan);
     var previous =
         jdbc.query(
@@ -137,17 +153,26 @@ class InventoryParentPublication {
           "update inventory_parent_capture set status='CAPTURED',qualification=null where id=? and status='HELD' and qualification=?",
           prior.getKey(),
           RETRYABLE);
-      return prior.getKey();
+      return new Retained(prior.getKey(), false);
     }
+    var observed =
+        jdbc.queryForList(
+            "select o.capture_id from inventory_parent_capture_observation o join inventory_parent_capture c on c.id=o.capture_id where o.first_raw_id=? and c.observation_kind=? and c.parent_id=?",
+            UUID.class,
+            plan.pages().getFirst(),
+            plan.kind(),
+            plan.parent());
+    if (!observed.isEmpty()) return new Retained(observed.getFirst(), true);
     UUID run = null;
     Instant from = null;
     Instant to = null;
+    List<String> payloads = new ArrayList<>();
     String fetcher = plan.kind().equals("COUNT") ? "ctb-stocktake-detail" : "ctb-wastage-detail";
     String ref = parentRef(plan);
     for (UUID raw : plan.pages()) {
       var evidence =
           jdbc.queryForMap(
-              "select r.ingestion_run_id,r.fetched_at,i.started_at from raw_record r join ingestion_run i on i.id=r.ingestion_run_id where r.id=? and r.source_system='CTB' and r.fetcher_identity=? and r.source_record_ref=?",
+              "select r.ingestion_run_id,r.fetched_at,i.started_at,r.payload_sha256 from raw_record r join ingestion_run i on i.id=r.ingestion_run_id where r.id=? and r.source_system='CTB' and r.fetcher_identity=? and r.source_record_ref=?",
               raw,
               fetcher,
               ref);
@@ -160,6 +185,7 @@ class InventoryParentPublication {
       run = pageRun;
       from = started;
       to = fetched;
+      payloads.add((String) evidence.get("payload_sha256"));
     }
     if (plan.header() != null) {
       Integer header =
@@ -172,9 +198,21 @@ class InventoryParentPublication {
               utc(to));
       if (header == null || header != 1) throw invalid();
     }
+    String content =
+        fingerprint(Arrays.asList(plan.kind(), plan.parent(), plan.headerContent(), payloads));
+    var known = unchangedHold(plan, content, from);
+    if (known != null) {
+      jdbc.update(
+          "insert into inventory_parent_capture_observation(capture_id,ingestion_run_id,first_raw_id,observed_to) values (?,?,?,?)",
+          known,
+          run,
+          plan.pages().getFirst(),
+          utc(to));
+      return new Retained(known, true);
+    }
     UUID id = UUID.randomUUID();
     jdbc.update(
-        "insert into inventory_parent_capture(id,source_system,observation_kind,parent_id,ingestion_run_id,first_raw_id,header_raw_id,captured_from,captured_to,manifest_sha256,status) values (?,'CTB',?,?,?,?,?,?,?,?,'CAPTURED')",
+        "insert into inventory_parent_capture(id,source_system,observation_kind,parent_id,ingestion_run_id,first_raw_id,header_raw_id,captured_from,captured_to,manifest_sha256,status,content_sha256) values (?,'CTB',?,?,?,?,?,?,?,?,'CAPTURED',?)",
         id,
         plan.kind(),
         plan.parent(),
@@ -183,11 +221,50 @@ class InventoryParentPublication {
         plan.header(),
         utc(from),
         utc(to),
-        plan.digest());
+        plan.digest(),
+        content);
     for (int p = 0; p < plan.pages().size(); p++)
       jdbc.update(
           "insert into inventory_parent_capture_page values (?,?,?)", id, p, plan.pages().get(p));
-    return id;
+    return new Retained(id, false);
+  }
+
+  private UUID unchangedHold(Plan plan, String content, Instant observedFrom) {
+    var latest =
+        jdbc.query(
+            "select id,captured_to,held_at from inventory_parent_capture where source_system='CTB' and observation_kind=? and parent_id=? and status='HELD' and held_at is not null and content_sha256=? and qualification is distinct from ? and not exists(select 1 from inventory_parent_capture newer where newer.source_system='CTB' and newer.observation_kind=? and newer.parent_id=? and newer.captured_to>inventory_parent_capture.captured_to) order by captured_to desc limit 1",
+            (rs, n) ->
+                new HeldCapture(
+                    rs.getObject(1, UUID.class),
+                    rs.getTimestamp(2).toInstant(),
+                    rs.getTimestamp(3).toInstant()),
+            plan.kind(),
+            plan.parent(),
+            content,
+            RETRYABLE,
+            plan.kind(),
+            plan.parent());
+    if (latest.isEmpty() || !latest.getFirst().capturedTo().isBefore(observedFrom)) return null;
+    String table = plan.kind().equals("COUNT") ? "canonical_stock_count" : "canonical_wastage";
+    String parentColumn = plan.kind().equals("COUNT") ? "stocktake_id" : "wastage_record_id";
+    var since = utc(latest.getFirst().heldAt());
+    boolean changed =
+        Boolean.TRUE.equals(
+            jdbc.queryForObject(
+                "select exists(select 1 from "
+                    + table
+                    + " where source_system='CTB' and "
+                    + parentColumn
+                    + "=? and (recorded_at>? or superseded_at>?)) or exists(select 1 from canonical_stocktake where ?='COUNT' and source_system='CTB' and source_record_ref=? and (recorded_at>? or superseded_at>?))",
+                Boolean.class,
+                plan.parent(),
+                since,
+                since,
+                plan.kind(),
+                parentRef(plan),
+                since,
+                since));
+    return changed ? null : latest.getFirst().id();
   }
 
   private String apply(UUID id, Plan plan, Runnable write) {
@@ -217,35 +294,67 @@ class InventoryParentPublication {
                 parentRef(plan)));
     if (legacyLater)
       return hold(id, "Existing inventory evidence is newer or capture order is ambiguous");
-    String table = plan.kind().equals("COUNT") ? "canonical_stock_count" : "canonical_wastage";
-    String parentColumn = plan.kind().equals("COUNT") ? "stocktake_id" : "wastage_record_id";
-    String dateColumn = plan.kind().equals("COUNT") ? "counted_date" : "wastage_date";
+    boolean count = plan.kind().equals("COUNT");
+    String table = count ? "canonical_stock_count" : "canonical_wastage";
+    String parentColumn = count ? "stocktake_id" : "wastage_record_id";
+    String dateColumn = count ? "counted_date" : "wastage_date";
+    String measures = count ? "quantity_on_hand,line_value" : "null::numeric,null::numeric";
+    if (count) {
+      var headerDates =
+          jdbc.queryForList(
+              "select stocktake_date from canonical_stocktake where source_system='CTB' and source_record_ref=? and superseded_at is null",
+              LocalDate.class,
+              parentRef(plan));
+      if (!headerDates.isEmpty() && !headerDates.getFirst().equals(plan.date()))
+        return hold(id, "Stocktake header date moved; absence authority is unverified");
+    }
     var current =
         jdbc.query(
             "select line_id,"
                 + dateColumn
+                + ","
+                + measures
                 + " from "
                 + table
                 + " where source_system='CTB' and "
                 + parentColumn
                 + "=? and superseded_at is null",
-            (rs, n) -> Map.entry(rs.getInt(1), rs.getObject(2, LocalDate.class)),
+            (rs, n) ->
+                new Member(
+                    rs.getInt(1),
+                    rs.getObject(2, LocalDate.class),
+                    rs.getBigDecimal(3),
+                    rs.getBigDecimal(4)),
             plan.parent());
-    for (var member : current)
-      if (!member.getValue().equals(plan.members().get(member.getKey())))
+    int absentZero = 0;
+    for (var member : current) {
+      var observedDate = plan.members().get(member.line());
+      if (observedDate == null && count && member.zeroValued()) {
+        absentZero++;
+        continue;
+      }
+      if (!member.date().equals(observedDate))
         return hold(
             id,
             "Prior native inventory member is missing or moved; absence authority is unverified");
+    }
     write.run();
     jdbc.update(
-        "update inventory_parent_capture set status='PUBLISHED',qualification='Observed members only; source completeness and absence semantics remain unverified' where id=?",
+        "update inventory_parent_capture set status='PUBLISHED',qualification=? where id=?",
+        absentZero == 0
+            ? OBSERVED
+            : "Observed members only; "
+                + absentZero
+                + " absent zero-valued prior members left current; absence semantics remain unverified",
         id);
     return "PUBLISHED";
   }
 
   private String hold(UUID id, String reason) {
     jdbc.update(
-        "update inventory_parent_capture set status='HELD',qualification=? where id=?", reason, id);
+        "update inventory_parent_capture set status='HELD',qualification=?,held_at=clock_timestamp() where id=?",
+        reason,
+        id);
     return "HELD";
   }
 
@@ -274,6 +383,12 @@ class InventoryParentPublication {
     }
   }
 
+  private static ObjectNode headerContent(StocktakeInput header) {
+    ObjectNode content = JSON.valueToTree(header);
+    content.remove("rawRecordId");
+    return content;
+  }
+
   private static IllegalArgumentException invalid() {
     return new IllegalArgumentException("Invalid retained inventory parent capture");
   }
@@ -283,6 +398,18 @@ class InventoryParentPublication {
       int parent,
       List<UUID> pages,
       UUID header,
+      LocalDate date,
+      ObjectNode headerContent,
       Map<Integer, LocalDate> members,
       String digest) {}
+
+  private record Retained(UUID id, boolean knownHold) {}
+
+  private record HeldCapture(UUID id, Instant capturedTo, Instant heldAt) {}
+
+  private record Member(int line, LocalDate date, BigDecimal quantity, BigDecimal value) {
+    boolean zeroValued() {
+      return (quantity == null || quantity.signum() == 0) && (value == null || value.signum() == 0);
+    }
+  }
 }

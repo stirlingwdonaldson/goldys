@@ -128,7 +128,7 @@ class OpenTablePullEvidenceIntegrationTest {
           }
           return fallback(path);
         };
-    UUID run = run(connector(browser), IngestionStatus.PARTIAL);
+    UUID run = run(connector(browser), IngestionStatus.SUCCESS);
     var truncated =
         jdbc.queryForList(
             "select detail from ingestion_failure where ingestion_run_id=? and failure_type='CONNECTOR_TRUNCATED'",
