@@ -13,6 +13,7 @@ import { SourceLabel } from "@/components/sources/source-tile";
 import { ConnectorStatusBadge } from "@/components/connectors/connector-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { RunDayHeatmaps } from "./run-day-heatmaps";
 import { WidgetRenderer } from "@/components/widgets/widget-renderer";
 import type { BarChartWidget } from "@/components/widgets/types";
 import { EMPTY, formatDateTime, formatNumber, formatPercent } from "@/lib/format";
@@ -87,6 +88,8 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
         {data.recentRunsTruncated ? `latest ${data.recentRuns.length} runs shown in detail` : "all runs shown in detail"}
         {data.recentFailuresTruncated ? ` · latest ${data.recentFailures.length} failures listed` : ""}
       </p>
+
+      <RunDayHeatmaps daily={data.sourceDaily} />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Run outcomes">
         <StatCard label="Total runs" value={formatNumber(data.totalRuns)} hint={`${formatNumber(running)} still running`} icon={Activity} />

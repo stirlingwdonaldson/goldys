@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Service;
@@ -37,10 +39,15 @@ public class IngestionRunHistoryService {
 
   private final JdbcTemplate jdbc;
   private final PermissionService permissions;
+  private final ZoneId venueZone;
 
-  public IngestionRunHistoryService(JdbcTemplate jdbc, PermissionService permissions) {
+  public IngestionRunHistoryService(
+      JdbcTemplate jdbc,
+      PermissionService permissions,
+      @Value("${app.venue.timezone:Australia/Melbourne}") String venueZone) {
     this.jdbc = jdbc;
     this.permissions = permissions;
+    this.venueZone = ZoneId.of(venueZone);
   }
 
   @Transactional(readOnly = true, timeout = 30)
@@ -65,7 +72,8 @@ public class IngestionRunHistoryService {
         recentRuns(from, to),
         recentFailures(from, to),
         recentRunsTruncated(from, to),
-        recentFailuresTruncated(from, to));
+        recentFailuresTruncated(from, to),
+        sourceDaily(from, to));
   }
 
   private long totalRuns(Instant from, Instant to) {
@@ -275,6 +283,46 @@ public class IngestionRunHistoryService {
                     e.getValue().noNewData,
                     e.getValue().running))
         .toList();
+  }
+
+  private IngestionRunHistory.SourceDaily sourceDaily(Instant from, Instant to) {
+    Map<List<String>, DayBuilder> cells = new LinkedHashMap<>();
+    jdbc.query(
+        """
+        select r.source_system source,
+               to_char((r.started_at at time zone ?)::date,'YYYY-MM-DD') run_day,
+               r.status, count(*) run_count
+        from ingestion_run r where """
+            + IN_WINDOW
+            + """
+        group by 1,2,3 order by 1,2
+        """,
+        (RowCallbackHandler)
+            rs ->
+                cells
+                    .computeIfAbsent(
+                        List.of(rs.getString("source"), rs.getString("run_day")),
+                        key -> new DayBuilder())
+                    .add(rs.getString("status"), rs.getLong("run_count")),
+        venueZone.getId(),
+        ts(from),
+        ts(to));
+    return new IngestionRunHistory.SourceDaily(
+        venueZone.getId(),
+        from.atZone(venueZone).toLocalDate().toString(),
+        to.atZone(venueZone).toLocalDate().toString(),
+        cells.entrySet().stream()
+            .map(
+                e ->
+                    new IngestionRunHistory.SourceDay(
+                        e.getKey().get(0),
+                        e.getKey().get(1),
+                        e.getValue().success,
+                        e.getValue().partial,
+                        e.getValue().failed,
+                        e.getValue().noNewData,
+                        e.getValue().running))
+            .toList());
   }
 
   private List<IngestionRunHistory.Run> recentRuns(Instant from, Instant to) {

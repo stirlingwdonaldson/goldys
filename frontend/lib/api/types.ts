@@ -191,6 +191,24 @@ export interface ConnectorRunHistory {
   recentFailures: RunHistoryFailureEvent[];
   recentRunsTruncated: boolean;
   recentFailuresTruncated: boolean;
+  sourceDaily: RunHistorySourceDaily;
+}
+
+export interface RunHistorySourceDay {
+  source: string;
+  date: string;
+  success: number;
+  partial: number;
+  failed: number;
+  noNewData: number;
+  running: number;
+}
+
+export interface RunHistorySourceDaily {
+  zone: string;
+  firstDate: string;
+  lastDate: string;
+  days: RunHistorySourceDay[];
 }
 
 export interface ConnectorStatus {

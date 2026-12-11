@@ -17,7 +17,19 @@ public record IngestionRunHistory(
     List<Run> recentRuns,
     List<FailureEvent> recentFailures,
     boolean recentRunsTruncated,
-    boolean recentFailuresTruncated) {
+    boolean recentFailuresTruncated,
+    SourceDaily sourceDaily) {
+
+  public record SourceDaily(String zone, String firstDate, String lastDate, List<SourceDay> days) {}
+
+  public record SourceDay(
+      String source,
+      String date,
+      long success,
+      long partial,
+      long failed,
+      long noNewData,
+      long running) {}
 
   public record ConnectorSummary(
       String source,

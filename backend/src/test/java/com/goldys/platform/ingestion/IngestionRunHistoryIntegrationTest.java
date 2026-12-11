@@ -8,6 +8,9 @@ import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.support.PostgresContainerConfiguration;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -85,6 +88,35 @@ class IngestionRunHistoryIntegrationTest {
   }
 
   @Test
+  void sourceDailyBucketsRunsByVenueDateNotUtcDate() {
+    Instant started =
+        Instant.now()
+            .minus(3, ChronoUnit.DAYS)
+            .truncatedTo(ChronoUnit.DAYS)
+            .plusSeconds(14 * 3600 + 1800);
+    String utcDate = started.atZone(ZoneOffset.UTC).toLocalDate().toString();
+    String venueDate = started.atZone(ZoneId.of("Australia/Melbourne")).toLocalDate().toString();
+    assertThat(venueDate).isNotEqualTo(utcDate);
+    var before = history.history(OWNER, 7).sourceDaily();
+
+    insertRun("CTB", "history-zone-" + UUID.randomUUID(), "FAILED", started);
+
+    var after = history.history(OWNER, 7).sourceDaily();
+    assertThat(after.zone()).isEqualTo("Australia/Melbourne");
+    assertThat(failedOn(after, venueDate)).isEqualTo(failedOn(before, venueDate) + 1);
+    assertThat(failedOn(after, utcDate)).isEqualTo(failedOn(before, utcDate));
+    assertThat(after.firstDate()).isLessThan(venueDate);
+    assertThat(after.lastDate()).isGreaterThan(venueDate);
+  }
+
+  private static long failedOn(IngestionRunHistory.SourceDaily daily, String date) {
+    return daily.days().stream()
+        .filter(day -> day.source().equals("CTB") && day.date().equals(date))
+        .mapToLong(IngestionRunHistory.SourceDay::failed)
+        .sum();
+  }
+
+  @Test
   void companionScopeRunsStayOutOfRunHistory() {
     UUID companion = insertRun("LIGHTSPEED", "lightspeed-receipt-mapping-scope", "PARTIAL", 2);
     jdbc.update(
@@ -123,8 +155,11 @@ class IngestionRunHistoryIntegrationTest {
   }
 
   private UUID insertRun(String source, String connector, String status, int secondsAgo) {
+    return insertRun(source, connector, status, Instant.now().minusSeconds(secondsAgo));
+  }
+
+  private UUID insertRun(String source, String connector, String status, Instant started) {
     UUID id = UUID.randomUUID();
-    Instant started = Instant.now().minusSeconds(secondsAgo);
     Instant completed = started.plusSeconds(360L);
     jdbc.update(
         "insert into ingestion_run(id,source_system,connector_name,status,started_at,completed_at,fetched_count,persisted_count,failure_summary) values (?,?,?,?,?,?,?,?,?)",

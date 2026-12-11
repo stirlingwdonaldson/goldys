@@ -7,6 +7,8 @@ import type {
   RunHistoryFailureCause,
   RunHistoryFailureEvent,
   RunHistoryRun,
+  RunHistorySourceDaily,
+  RunHistorySourceDay,
   RunHistoryStatus,
 } from "./types";
 
@@ -143,6 +145,7 @@ export function demoRunHistory(days: number): ConnectorRunHistory {
     recentFailures,
     recentRunsTruncated: sorted.length > 100,
     recentFailuresTruncated: recentFailures.length >= 200,
+    sourceDaily: sourceDaily(runs, from, to),
   };
 }
 
@@ -338,6 +341,25 @@ function failureCauses(runs: DemoRun[], entries: (run: DemoRun) => RunHistoryRun
   return [...map.values()]
     .map(({ cause, datasets }) => ({ ...cause, datasets: [...datasets].sort() }))
     .sort((a, b) => b.lastAt.localeCompare(a.lastAt));
+}
+
+const VENUE_ZONE = "Australia/Melbourne";
+const venueDate = new Intl.DateTimeFormat("en-CA", { timeZone: VENUE_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+
+function sourceDaily(runs: DemoRun[], from: Date, to: Date): RunHistorySourceDaily {
+  const cells = new Map<string, RunHistorySourceDay>();
+  for (const run of runs) {
+    const date = venueDate.format(new Date(run.startedAt));
+    const key = `${run.source}|${date}`;
+    const cell = cells.get(key) ?? { source: run.source, date, success: 0, partial: 0, failed: 0, noNewData: 0, running: 0 };
+    if (run.status === "SUCCESS") cell.success += 1;
+    else if (run.status === "PARTIAL") cell.partial += 1;
+    else if (run.status === "FAILED") cell.failed += 1;
+    else if (run.status === "NO_NEW_DATA") cell.noNewData += 1;
+    else cell.running += 1;
+    cells.set(key, cell);
+  }
+  return { zone: VENUE_ZONE, firstDate: venueDate.format(from), lastDate: venueDate.format(to), days: [...cells.values()].sort((a, b) => a.source.localeCompare(b.source) || a.date.localeCompare(b.date)) };
 }
 
 function dailyOutcomes(runs: DemoRun[], days: number, to: Date): RunHistoryDay[] {
