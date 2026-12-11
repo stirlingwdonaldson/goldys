@@ -86,3 +86,14 @@ The frontend now renders the taxonomy fields from the platform-taxonomy slice: `
 the data health failure, qualifications, run-history causes, failures, notes and run evidence, and
 `closedByRunId` / `closureBasis` as an open or closed gap. The `POST /api/connectors/runs/close-proven`
 endpoint has no UI. The owner runs it through `ops/recovery/platform-close-proven-failures.sh`.
+
+## Migration order
+
+V156 is this slice's assigned Flyway version. It is higher than every sibling slice's migration
+(V146 daily sales and rf-ctb, V148–V149 Lightspeed identity, V151 Tanda labour, V154 CTB
+invoices), and Flyway runs without `outOfOrder`. If V156 reaches a database first, Flyway
+refuses to start on those lower versions ("resolved migration not applied"). So this slice
+merges and deploys after every V146–V155 slice. If that order cannot hold, renumber V156 to
+the next free version above the highest applied one before merging. V156 only inserts a
+permission row, so renumbering it is safe until it has been applied. The two V146
+migrations clash with each other, and those slices have to sort that out between them.
