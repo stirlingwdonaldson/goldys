@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.goldys.platform.canonical.CanonicalDailySalesIngest;
 import com.goldys.platform.canonical.DailySalesInput;
 import com.goldys.platform.canonical.LightspeedDailySalesCorrection;
+import com.goldys.platform.canonical.SaleItemRecorded;
 import com.goldys.platform.support.PostgresContainerConfiguration;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -13,12 +14,15 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest
 @Import(PostgresContainerConfiguration.class)
@@ -38,6 +42,8 @@ class LightspeedDailySalesCorrectionIntegrationTest {
   @Autowired ResolvedDailySalesRepository resolved;
   @Autowired ResolutionRuleRepository rules;
   @Autowired DailySalesProjectionListener listener;
+  @Autowired ApplicationEventPublisher events;
+  @Autowired TransactionTemplate transactions;
 
   @BeforeEach
   void clean() {
@@ -106,8 +112,14 @@ class LightspeedDailySalesCorrectionIntegrationTest {
                 legacyRaw))
         .isEqualTo(1);
 
-    saleItem(OCT_22, "Cash Out ", "7.00", paymentRaw);
-    listener.on(new com.goldys.platform.canonical.SaleItemRecorded(OCT_22));
+    transactions.executeWithoutResult(
+        status -> {
+          saleItem(OCT_22, "Cash Out ", "7.00", paymentRaw);
+          events.publishEvent(new SaleItemRecorded(OCT_22));
+          CompletableFuture.runAsync(listener::flushSaleItemDates).join();
+          assertThat(resolved.findById(OCT_22).orElseThrow().totalSales())
+              .isEqualByComparingTo("13337.41");
+        });
     listener.flushSaleItemDates();
     assertThat(resolved.findById(OCT_22).orElseThrow().totalSales())
         .isEqualByComparingTo("13330.41");

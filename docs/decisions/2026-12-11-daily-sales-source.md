@@ -32,8 +32,11 @@ Headline Insights, payments and sale items all include CASH OUT lines (equal to 
 The projector subtracts current Lightspeed `CASH OUT` sale lines (case- and space-insensitive)
 from `LIGHTSPEED` and `LIGHTSPEED_PAYMENTS` totals per trading date. A CASH OUT line with an
 unknown amount makes the Lightspeed total unknown, so the day falls to CTB and is flagged.
-Sale-item changes queue the date for a daily-sales recompute every five seconds; startup
-rebuilds every date, which covers a queue lost on restart.
+Sale-item changes queue the date for a daily-sales recompute every five seconds. The date is
+queued only after the writer's transaction commits, because the flush runs on the scheduler
+thread and would otherwise read pre-commit sale items during batch writes (the 2025 recovery,
+split-tender corrections) and drop the date. Startup rebuilds every date, which covers a queue
+lost on restart.
 
 Shortcut: 2025 sale items are about 97% missing, so 2025 CASH OUT is under-deducted
 (observed $52). The approved 2025 sale-item recovery corrects it on its next recompute.
