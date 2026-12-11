@@ -28,7 +28,6 @@ class ResolvedReservationQueryIntegrationTest {
   @BeforeEach
   void clean() {
     jdbc.update("truncate table resolved_reservation_day");
-    // Only this class's synthetic future runs; a FULL run would otherwise settle every test's days.
     jdbc.update(
         "delete from ingestion_run where source_system='OPENTABLE' and started_at > '2090-01-01'");
     captureRun("opentable-api", "SUCCESS", "2099-01-01T02:00:00Z", "FULL");
@@ -55,7 +54,6 @@ class ResolvedReservationQueryIntegrationTest {
     LocalDate inLapse = LocalDate.of(2101, 3, 20);
     LocalDate afterLapse = LocalDate.of(2101, 6, 1);
     captureRun("opentable-api", "SUCCESS", "2101-03-11T02:00:00Z");
-    // 101 days later: the incremental window only reaches back to 16 April.
     captureRun("opentable-api", "SUCCESS", "2101-06-20T02:00:00Z");
     repository.save(day(beforeLapse, "DINNER", 5, 5, 12, 0, 0, 0));
     repository.save(day(inLapse, "DINNER", 6, 0, 0, 0, 0, 0));

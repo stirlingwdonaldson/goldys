@@ -8,13 +8,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * The trading days whose reservation outcomes a successful OpenTable API capture refetched after
- * the day ended. A capture started on venue date S settles the days it refetched before S: every
- * earlier day for FULL, and from {@link OpenTableCaptureWindow#incrementalFrom} otherwise. Days no
- * capture refetched, such as a sign-in lapse longer than the incremental window, stay unsettled
- * until a FULL sync.
- */
 record ReservationSettlement(List<Span> spans) {
   record Span(LocalDate from, LocalDate through) {}
 
@@ -22,8 +15,6 @@ record ReservationSettlement(List<Span> spans) {
     List<Span> raw = new ArrayList<>();
     for (Capture capture : captures) {
       LocalDate started = LocalDate.ofInstant(capture.startedAt(), zone);
-      // The connector reads "today" moments after the run starts, possibly past midnight, so
-      // assume the later date: its window starts no earlier.
       LocalDate from =
           capture.full()
               ? LocalDate.MIN

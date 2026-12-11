@@ -55,8 +55,6 @@ public class TrustService implements TrustQuery {
 
   private record RecencyPolicy(Duration maxAge, String source, Set<String> connectors) {}
 
-  // Not owner-set thresholds: derived from the owner-set sync frequency (daily plus 12 h slack,
-  // hourly plus 2 h slack). Pending owner confirmation; see docs/decisions/2026-12-11-opentable-daily.md.
   private static final Map<String, RecencyPolicy> SYNC_DERIVED_RECENCY =
       Map.of(
           "resolved_reservation_day",

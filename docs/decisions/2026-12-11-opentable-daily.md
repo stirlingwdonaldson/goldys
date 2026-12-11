@@ -79,3 +79,8 @@ tied to the sync frequency; change both together.
 Shortcut: a PARTIAL OpenTable run that did fetch every reservation window still does not count as
 a capture. Count it only if reservation-scope success becomes recorded separately from reviews and
 menus.
+
+Shortcut: `SourceCaptureService.successfulCaptures` reads every successful `opentable-api` run
+(about 365 a year with the daily sync) on each reservation read. Keep only runs that extend
+coverage if that grows slow. The incremental window rule lives in `semantic.OpenTableCaptureWindow`
+so the connector's pull and the settlement read cannot drift apart.

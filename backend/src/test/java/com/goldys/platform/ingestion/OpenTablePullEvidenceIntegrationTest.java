@@ -219,7 +219,6 @@ class OpenTablePullEvidenceIntegrationTest {
 
     UUID run = runner.run(connector, null, complete::complete);
 
-    // A NEEDS_REVIEW note, not a failure; NO_NEW_DATA is never a capture either.
     assertThat(complete.get(30, TimeUnit.SECONDS)).isEqualTo(IngestionStatus.NO_NEW_DATA);
     assertThat(
             jdbc.queryForList(

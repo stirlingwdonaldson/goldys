@@ -29,8 +29,6 @@ public class SourceCaptureService implements SourceCaptureQuery {
     return Optional.ofNullable(latest).map(Timestamp::toInstant);
   }
 
-  // shortcut: reads every successful run (about 365 a year for a daily sync); keep only runs
-  // that extend coverage if this grows.
   @Override
   public List<Capture> successfulCaptures(String sourceSystem, Set<String> connectorNames) {
     return jdbc.query(

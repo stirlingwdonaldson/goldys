@@ -6,10 +6,6 @@ import java.util.Optional;
 import java.util.Set;
 
 public interface SourceCaptureQuery {
-  /**
-   * Only the API connector counts: its runs record whether they were FULL, so the refetched window
-   * is known. A reservations CSV drop can hold any date range, so it settles and freshens nothing.
-   */
   Set<String> OPENTABLE_CAPTURE_CONNECTORS = Set.of("opentable-api");
 
   record Capture(Instant startedAt, boolean full) {}

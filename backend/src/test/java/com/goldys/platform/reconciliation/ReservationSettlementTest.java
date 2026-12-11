@@ -18,7 +18,7 @@ class ReservationSettlementTest {
     var settlement =
         ReservationSettlement.of(
             List.of(
-                capture("2026-12-01T19:00:00Z", false), // 2 Dec venue time
+                capture("2026-12-01T19:00:00Z", false),
                 capture("2026-12-02T19:00:00Z", false)),
             MELBOURNE);
 
