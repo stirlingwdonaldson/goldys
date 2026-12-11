@@ -65,7 +65,8 @@ class FailureTaxonomyTest {
           "SOURCE_PROCESSING_FAILED",
           "SOURCE_REPORT_WITHHELD",
           "SOURCE_PUBLICATION_HELD",
-          "SOURCE_IDENTITY_WITHHELD");
+          "SOURCE_IDENTITY_WITHHELD",
+          "SOURCE_SIGN_IN_NEEDED");
 
   @Test
   void everyFailureTypeRaisedInMainCodeIsClassified() throws IOException {
