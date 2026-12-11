@@ -107,6 +107,16 @@ public class CanonicalInvoiceQuery {
     return repository.currentByLogicalId(id).map(CanonicalInvoiceQuery::toView);
   }
 
+  public Optional<InvoiceMetadataView> uniqueCurrentInvoiceForPdfFilename(String filename) {
+    if (filename == null) {
+      return Optional.empty();
+    }
+    List<CanonicalInvoice> matches = repository.currentByPdfFilename(filename);
+    return matches.stream().map(CanonicalInvoice::logicalEntityId).distinct().count() == 1
+        ? Optional.of(toView(matches.getFirst()))
+        : Optional.empty();
+  }
+
   public boolean hasUniqueCurrentPdfFilename(String filename) {
     return filename != null && repository.currentInvoiceCountForPdfFilename(filename) == 1;
   }
