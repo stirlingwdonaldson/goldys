@@ -1,4 +1,4 @@
-import type { IngestionRunEvidence } from "./api/types";
+import type { FailureClass, IngestionRunEvidence } from "./api/types";
 
 export type RunFlowTone = "ok" | "warn" | "fail" | "missing" | "info" | "neutral";
 
@@ -16,6 +16,7 @@ export interface RunProblem {
   stepId: RunStepId;
   scope: string;
   failureType: string;
+  failureClass: FailureClass | null;
   message: string | null;
   at: string;
   severity: "fail" | "warn";
@@ -91,6 +92,7 @@ export function buildRunProblems(evidence: IngestionRunEvidence): RunProblem[] {
         stepId,
         scope: "Not attributed",
         failureType: failure.type,
+        failureClass: failure.failureClass ?? null,
         message: failure.message,
         at: failure.at,
         severity,
@@ -105,6 +107,7 @@ export function buildRunProblems(evidence: IngestionRunEvidence): RunProblem[] {
         stepId,
         scope: scope.scope,
         failureType: scope.failureType,
+        failureClass: failure.failureClass ?? null,
         message: failure.message,
         at: failure.at,
         severity,

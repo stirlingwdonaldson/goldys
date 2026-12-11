@@ -2,6 +2,8 @@
 
 import { ConnectorIncidentSummary } from "@/components/connectors/connector-incident-summary";
 import { ConnectorRunHistory } from "@/components/connectors/run-history";
+import { DataCompletenessSection } from "@/components/connectors/data-completeness-section";
+import { FailureClassBadge } from "@/components/connectors/failure-class-badge";
 
 import { invalidateBusinessReads } from "@/lib/query/invalidation";
 
@@ -161,6 +163,8 @@ export default function DataHealthPage() {
           }
           description="When each source last delivered data, and what to do when one stops."
         />
+
+        <DataCompletenessSection />
 
         <LightspeedReceiptImport />
 
@@ -353,8 +357,9 @@ function ConnectorCard({
         <Alert key={connector.connectorName} variant={issue.qualification ? "default" : "destructive"}
           className={cn("border-0", issue.qualification ? "bg-status-conflict-soft" : "bg-destructive-soft")}>
           <AlertTriangle aria-hidden="true" />
-          <AlertTitle className="text-foreground">
+          <AlertTitle className="flex flex-wrap items-center gap-2 text-foreground">
             {issue.title}
+            <FailureClassBadge failureClass={failure.failureClass} />
           </AlertTitle>
           <AlertDescription className="text-muted-foreground">
             <p>{failure.message ?? "The source didn't say why."}</p>
@@ -376,7 +381,7 @@ function ConnectorCard({
               const failure = connector.failure!;
               const issue = connectorIssue(failure.type);
               return <li key={`${connector.connectorName}-${failure.type}`} className="space-y-1">
-                <p className="font-medium">{issue.title}</p>
+                <p className="flex flex-wrap items-center gap-2 font-medium">{issue.title} <FailureClassBadge failureClass={failure.failureClass} /></p>
                 <p className="text-muted-foreground">{failure.message}</p>
                 <p className="text-muted-foreground">{issue.guidance}</p>
                 <p className="text-xs text-muted-foreground">{connector.connectorName} · {formatDateTime(failure.at)} · <Link href={connector.evidence ? `/logs?run=${encodeURIComponent(connector.evidence.runId)}` : "/logs"} className="underline underline-offset-2">View run details</Link></p>
