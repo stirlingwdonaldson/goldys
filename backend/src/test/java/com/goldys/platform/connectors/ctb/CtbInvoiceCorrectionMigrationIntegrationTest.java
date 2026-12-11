@@ -53,20 +53,101 @@ class CtbInvoiceCorrectionMigrationIntegrationTest {
     jdbc.update(
         "insert into canonical_supplier (id, logical_entity_id, source_system, source_record_ref, name, valid_from, recorded_at, raw_record_id) values (gen_random_uuid(), gen_random_uuid(), 'CTB', 'name:dog street', 'Dog Street', now(), now(), ?)",
         raw);
-    header(DOG_STREET_HEADER, MERGED_ID, "Unknown", "Dog Street", "Unknown", "2026-09-11", "275", true);
-    header(GARAGISTE_HEADER, MERGED_ID, "Unknown", "Garagiste Vintners", "Unknown", "2026-07-07", "203.76", false);
-    line(CHICKEN_TWISTS, "Unknown:1", "Unknown", "2026-09-11", "chicken twists 50 pieces", "200", null, true);
+    header(
+        DOG_STREET_HEADER,
+        MERGED_ID,
+        "Unknown",
+        "Dog Street",
+        "Unknown",
+        "2026-09-11",
+        "275",
+        true);
+    header(
+        GARAGISTE_HEADER,
+        MERGED_ID,
+        "Unknown",
+        "Garagiste Vintners",
+        "Unknown",
+        "2026-07-07",
+        "203.76",
+        false);
+    line(
+        CHICKEN_TWISTS,
+        "Unknown:1",
+        "Unknown",
+        "2026-09-11",
+        "chicken twists 50 pieces",
+        "200",
+        null,
+        true);
     line(ROO_POPS, "Unknown:2", "Unknown", "2026-09-11", "roo pops 50 pieces", "75", null, false);
-    line(UUID.randomUUID().toString(), "Unknown:1b", "Unknown", "2026-07-07", "2023 cotier serene", "203.76", null, false);
+    line(
+        UUID.randomUUID().toString(),
+        "Unknown:1b",
+        "Unknown",
+        "2026-07-07",
+        "2023 cotier serene",
+        "203.76",
+        null,
+        false);
     String coles = UUID.randomUUID().toString();
-    header(coles, UUID.randomUUID().toString(), "274758141", "Coles", "274758141", "1989-10-01", "24.82", false);
-    line(UUID.randomUUID().toString(), "274758141:1", "274758141", "1989-10-01", "freddo", "50", null, false);
-    line(UUID.randomUUID().toString(), "274758141:11", "274758141", "1989-10-01", "adjustment", "-25.18", null, false);
+    header(
+        coles,
+        UUID.randomUUID().toString(),
+        "274758141",
+        "Coles",
+        "274758141",
+        "1989-10-01",
+        "24.82",
+        false);
+    line(
+        UUID.randomUUID().toString(),
+        "274758141:1",
+        "274758141",
+        "1989-10-01",
+        "freddo",
+        "50",
+        null,
+        false);
+    line(
+        UUID.randomUUID().toString(),
+        "274758141:11",
+        "274758141",
+        "1989-10-01",
+        "adjustment",
+        "-25.18",
+        null,
+        false);
     UUID sophie = UUID.randomUUID();
-    header(UUID.randomUUID().toString(), sophie.toString(), "name:sophie drodge::# 00226", "Sophie Drodge", "# 00226", "1989-10-01", "275", false);
-    line(UUID.randomUUID().toString(), "name:sophie drodge::# 00226:x", "# 00226", "1989-10-01", "adjustment", "275", sophie, false);
-    header(UUID.randomUUID().toString(), UUID.randomUUID().toString(), "name:cub::1", "CUB", "1", "2026-11-01", "10", false);
-    line(UUID.randomUUID().toString(), "name:cub::1:x", "1", "2026-11-01", "keg", "10", null, false);
+    header(
+        UUID.randomUUID().toString(),
+        sophie.toString(),
+        "name:sophie drodge::# 00226",
+        "Sophie Drodge",
+        "# 00226",
+        "1989-10-01",
+        "275",
+        false);
+    line(
+        UUID.randomUUID().toString(),
+        "name:sophie drodge::# 00226:x",
+        "# 00226",
+        "1989-10-01",
+        "adjustment",
+        "275",
+        sophie,
+        false);
+    header(
+        UUID.randomUUID().toString(),
+        UUID.randomUUID().toString(),
+        "name:cub::1",
+        "CUB",
+        "1",
+        "2026-11-01",
+        "10",
+        false);
+    line(
+        UUID.randomUUID().toString(), "name:cub::1:x", "1", "2026-11-01", "keg", "10", null, false);
   }
 
   @Test
@@ -154,7 +235,16 @@ class CtbInvoiceCorrectionMigrationIntegrationTest {
       boolean superseded) {
     jdbc.update(
         "insert into canonical_invoice (id, logical_entity_id, source_system, source_record_ref, raw_record_id, supplier_name, invoice_number, invoice_date, total_amount, amount_ex_tax, valid_from, recorded_at, superseded_at) values (?::uuid, ?::uuid, 'CTB', ?, ?, ?, ?, ?::date, ?::numeric, ?::numeric, now(), now(), case when ? then now() end)",
-        id, logicalId, ref, raw, supplier, number, date, amount, amount, superseded);
+        id,
+        logicalId,
+        ref,
+        raw,
+        supplier,
+        number,
+        date,
+        amount,
+        amount,
+        superseded);
   }
 
   private void line(
@@ -168,6 +258,14 @@ class CtbInvoiceCorrectionMigrationIntegrationTest {
       boolean superseded) {
     jdbc.update(
         "insert into canonical_invoice_line (id, logical_entity_id, source_system, source_record_ref, raw_record_id, invoice_number, invoice_date, product_name_key, line_total, invoice_logical_id, valid_from, recorded_at, superseded_at) values (?::uuid, gen_random_uuid(), 'CTB', ?, ?, ?, ?::date, ?, ?::numeric, ?, now(), now(), case when ? then now() end)",
-        id, ref, raw, number, date, product, total, invoiceId, superseded);
+        id,
+        ref,
+        raw,
+        number,
+        date,
+        product,
+        total,
+        invoiceId,
+        superseded);
   }
 }

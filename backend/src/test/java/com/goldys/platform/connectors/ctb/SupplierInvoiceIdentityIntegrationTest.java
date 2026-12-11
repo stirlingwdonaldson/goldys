@@ -131,7 +131,15 @@ class SupplierInvoiceIdentityIntegrationTest {
             () ->
                 csvIngest.ingest(
                     csv(
-                        row("# 00226", "Sophie Drodge", "", "1/10/1989", "", "Adjustment", "1", "275"),
+                        row(
+                            "# 00226",
+                            "Sophie Drodge",
+                            "",
+                            "1/10/1989",
+                            "",
+                            "Adjustment",
+                            "1",
+                            "275"),
                         row("FUT-1", "Supplier", "SUP", farFuture, "A", "Item", "1", "10"),
                         row("REAL-1", "Supplier", "SUP", "2026-11-20", "B", "Item", "1", "20"))))
         .isInstanceOf(ConnectorFetchException.class);
