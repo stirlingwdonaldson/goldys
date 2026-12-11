@@ -81,5 +81,6 @@ ingest rejects missing quantity or amount, so none exists today (0 of 1,551,795 
 
 A live sale-item report without quantity, total inc tax or total tax is rejected by name
 before any write. Other reviewed columns that are missing are named in a run note rather
-than silently nulled. The 2025 history exports have only nine columns and use the
+than silently nulled (`SALE_ITEM_COLUMNS_UNOBSERVED`, a `NEEDS_REVIEW` note in
+`FailureTaxonomy`: those fields are unknown for the delivery). The 2025 history exports have only nine columns and use the
 manifest path, which keeps its own contract.
