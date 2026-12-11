@@ -384,6 +384,25 @@ class IngestionIncidentIntegrationTest {
   }
 
   @Test
+  void repeatedFailedDeliveryOfAnyConnectorCountsOnce() {
+    String connector = "repeat-" + UUID.randomUUID();
+    byte[] bytes = UUID.randomUUID().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    for (int i = 0; i < 3; i++) {
+      UUID raw =
+          ingestion.ingestPushForProcessing(
+              "LIGHTSPEED",
+              connector,
+              FetchMethod.FILE_EXPORT,
+              "text/csv",
+              bytes,
+              "UTF-8",
+              connector);
+      ingestion.recordProcessingStage(raw, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED);
+    }
+    assertThat(health(connector).evidence().unresolvedRuns()).isEqualTo(1);
+  }
+
+  @Test
   void companionEvidenceIsLinkedButNotAnIndependentConnector() {
     UUID parent = capture("lightspeed-receipt-mapping", new byte[] {3});
     UUID companion = capture("lightspeed-receipt-mapping-scope", new byte[] {4});
