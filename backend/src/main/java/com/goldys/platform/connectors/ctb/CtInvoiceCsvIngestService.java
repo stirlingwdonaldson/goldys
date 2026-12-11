@@ -159,6 +159,13 @@ public class CtInvoiceCsvIngestService {
                   + ". Other invoices continue; retained raw record: "
                   + rawId);
           recordHold.accept(holds.getLast());
+          if (e instanceof com.goldys.platform.canonical.InvoicePlaceholderHeldException held)
+            flags.flag(
+                InvoiceIngestFlagType.INVOICE_HELD_FOR_REVIEW,
+                invoice.invoiceNumber(),
+                firstPdfFilename(invoice),
+                null,
+                invoice.supplierName() + ": " + held.reason());
           continue;
         }
         acceptedLines += invoice.lines().size();
