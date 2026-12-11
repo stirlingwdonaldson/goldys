@@ -109,12 +109,23 @@ so a second source can be added later without re-deriving these decisions.
 ## Invoice metadata (`canonical_invoice`)
 
 - **Source:** CTB Custom Invoice Export CSV. The AJAX invoice feed remains raw-only.
-- **Invalid identity:** the observed CTB placeholder `Unknown` (case-insensitive),
-  blank or absent invoice numbers cannot establish a CSV invoice identity. The
-  invoice is held with raw evidence retained, even before a collision occurs.
-  Expected legacy supplier/line-parent ambiguities also hold only that invoice;
-  unrelated invoices in the file continue. Historical dates alone are not rejected
-  or corrected by inference. See the [recovery procedure](../operations/ingestion-recovery-2026-11-25.md).
+- **Invalid identity:** placeholder invoice numbers (the observed CTB `Unknown`, plus `N/A`,
+  `NA`, `None`, `Null`, `TBA`, `TBC`, blank, or a value with no letter or digit; case-insensitive)
+  cannot establish a CSV invoice identity. Invoice dates before 2020-01-01 or more than 60 days
+  after the Melbourne processing date (the observed placeholder is `1/10/1989`) are held the same
+  way (owner decision, 11 December 2026). The invoice is held with raw evidence retained, recorded
+  as an `INVOICE_IDENTITY_WITHHELD` run note and an `INVOICE_HELD_FOR_REVIEW` flag; no date is
+  corrected by inference. Expected legacy supplier/line-parent ambiguities also hold only that
+  invoice; unrelated invoices in the file continue. See the
+  [recovery procedure](../operations/ingestion-recovery-2026-11-25.md) and the
+  [11 December review](../decisions/2026-12-11-ctb-invoice-review.md).
+- **Legacy merge repair (V154):** the legacy bare-number id for `Unknown` held Dog Street's
+  11 Sep invoice and Garagiste's 7 Jul invoice. Dog Street's invoice now has its own scoped id
+  (`name:dog street::Unknown`) with both lines; Garagiste keeps the legacy id. `INV-4416` is
+  one supplier under two name spellings and stays merged. The two current 1989-dated invoices
+  were superseded and flagged by the same migration. The two current `Unknown` invoices stay
+  published but are flagged `INVOICE_HELD_FOR_REVIEW` (identity needs review); withdrawing them
+  is an open owner decision.
 - **Source identity:** supplier source code (fallback `name:<normalised supplier name>` when no
   code exists), followed by `::` and invoice number. A fallback name is visible and unverified;
   no cross-supplier alias or rename is inferred from it. Different known supplier codes remain
@@ -132,7 +143,9 @@ so a second source can be added later without re-deriving these decisions.
   not authorize completion. This is not a number-only orphan repair.
 - **Invoice/PDF and legacy routes:** the evidence link still carries invoice number. Number-only
   reads, enrichment, notes and recovery explicitly reject ambiguous numbers instead of selecting
-  the first supplier. CSV/PDF convergence uses the parent invoice logical ID. A future
+  the first supplier. When the number is ambiguous but the PDF filename is the `PDF` value of
+  exactly one current invoice, the PDF is linked to and enriches that invoice by logical id;
+  PDF annotations and gap recovery remain number-keyed and are skipped on that path. CSV/PDF convergence uses the parent invoice logical ID. A future
   supplier-qualified document-viewer route is separate work; no source document is assigned by guess.
 
 ## Invoice line (`canonical_invoice_line`)

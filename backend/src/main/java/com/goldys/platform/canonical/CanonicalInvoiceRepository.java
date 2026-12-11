@@ -50,6 +50,10 @@ interface CanonicalInvoiceRepository extends BitemporalRepository<CanonicalInvoi
   List<CanonicalInvoice> findAllCurrent();
 
   @Query(
+      "select i from CanonicalInvoice i where i.pdfFilename = :filename and i.supersededAt is null")
+  List<CanonicalInvoice> currentByPdfFilename(String filename);
+
+  @Query(
       "select distinct i.logicalEntityId from CanonicalInvoice i where i.invoiceNumber = :number")
   List<UUID> allLogicalIdsByInvoiceNumber(String number);
 
