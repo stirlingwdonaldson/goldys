@@ -92,3 +92,21 @@ FROM (VALUES
 ) AS v(source_id, ref, logical_id)
 JOIN canonical_invoice_line l ON l.id = v.source_id
 WHERE EXISTS (SELECT 1 FROM guard);
+
+INSERT INTO invoice_ingest_flag (id, flag_type, invoice_number, pdf_filename, stock_code, detail, occurred_at)
+SELECT gen_random_uuid(), 'INVOICE_HELD_FOR_REVIEW', i.invoice_number, i.pdf_filename, NULL,
+       coalesce(i.supplier_name, 'Unknown supplier') || ': invoice number ''' || i.invoice_number
+           || ''' is a placeholder; the invoice is still published but its identity needs review',
+       now()
+FROM canonical_invoice i
+WHERE i.source_system = 'CTB'
+  AND i.superseded_at IS NULL
+  AND i.valid_to IS NULL
+  AND (lower(btrim(i.invoice_number)) IN ('unknown', 'n/a', 'na', 'none', 'null', 'tba', 'tbc', '')
+       OR i.invoice_number !~ '[[:alnum:]]')
+  AND NOT EXISTS (SELECT 1 FROM invoice_ingest_flag f
+                  WHERE f.flag_type = 'INVOICE_HELD_FOR_REVIEW'
+                    AND f.invoice_number = i.invoice_number
+                    AND f.detail = coalesce(i.supplier_name, 'Unknown supplier') || ': invoice number '''
+                        || i.invoice_number
+                        || ''' is a placeholder; the invoice is still published but its identity needs review');

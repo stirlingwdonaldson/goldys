@@ -123,7 +123,9 @@ so a second source can be added later without re-deriving these decisions.
   11 Sep invoice and Garagiste's 7 Jul invoice. Dog Street's invoice now has its own scoped id
   (`name:dog street::Unknown`) with both lines; Garagiste keeps the legacy id. `INV-4416` is
   one supplier under two name spellings and stays merged. The two current 1989-dated invoices
-  were superseded and flagged by the same migration.
+  were superseded and flagged by the same migration. The two current `Unknown` invoices stay
+  published but are flagged `INVOICE_HELD_FOR_REVIEW` (identity needs review); withdrawing them
+  is an open owner decision.
 - **Source identity:** supplier source code (fallback `name:<normalised supplier name>` when no
   code exists), followed by `::` and invoice number. A fallback name is visible and unverified;
   no cross-supplier alias or rename is inferred from it. Different known supplier codes remain

@@ -187,6 +187,8 @@ class CtbInvoiceCorrectionMigrationIntegrationTest {
                 String.class))
         .containsExactly(
             "Coles: invoice date 1989-10-01 is before 2020-01-01 (placeholder)",
+            "Dog Street: invoice number 'Unknown' is a placeholder; the invoice is still published but its identity needs review",
+            "Garagiste Vintners: invoice number 'Unknown' is a placeholder; the invoice is still published but its identity needs review",
             "Sophie Drodge: invoice date 1989-10-01 is before 2020-01-01 (placeholder)");
   }
 

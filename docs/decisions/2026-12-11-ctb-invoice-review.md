@@ -43,9 +43,14 @@ migration are checked against the Java derivation in
 `CtbInvoiceCorrectionMigrationIntegrationTest`. Each block is guarded by the exact production
 state, so a rerun, or any other database, changes nothing.
 
-These two `Unknown` invoices stay current even though a new `Unknown` would be held. The owner
-asked for the split, not a hold. `INV-4416` is one supplier under two name spellings with an
-identical invoice, so it stays merged.
+The owner's rule holds placeholder numbers for review, so V154 also raises an
+`INVOICE_HELD_FOR_REVIEW` flag for each current placeholder-numbered invoice (Dog Street $275 and
+Garagiste $203.76). Its wording says the invoice is still published but its identity needs review.
+They stay current because superseding them would drop $478.76 of real July and September
+purchases with no release path to restore them. Whether to keep them published or withdraw them is
+an open owner decision, not settled here. A later re-ingest of an export containing them records a
+hold note for the new copy only; the published rows stay as they are. `INV-4416` is one supplier
+under two name spellings with an identical invoice, so it stays merged.
 
 ## A filename that names one invoice beats a shared number
 
