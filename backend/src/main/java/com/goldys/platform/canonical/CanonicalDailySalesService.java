@@ -66,6 +66,22 @@ class CanonicalDailySalesService {
             input.netTotal()));
   }
 
+  @Transactional
+  void retract(UUID expectedVersion, LocalDate tradingDate, String sourceSystem, Instant at) {
+    writeLock.acquire();
+    CanonicalDailySales current =
+        repository
+            .lockCurrentDailySale(tradingDate, sourceSystem)
+            .filter(fact -> fact.id().equals(expectedVersion))
+            .orElseThrow(
+                () ->
+                    new IllegalStateException(
+                        "Daily-sales retraction no longer matches the reviewed version"));
+    current.supersede(at);
+    repository.saveAndFlush(current);
+    publisher.publishEvent(new DailySalesRecorded(tradingDate));
+  }
+
   private static UUID logicalIdFor(LocalDate date) {
     return UUID.nameUUIDFromBytes(("daily-sales:" + date).getBytes(StandardCharsets.UTF_8));
   }
