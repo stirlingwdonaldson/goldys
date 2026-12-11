@@ -187,6 +187,25 @@ class ArchitectureBoundariesTest {
           .resideInAPackage("..reconciliation..");
 
   @ArchTest
+  static final ArchRule dataCompletenessImplementedInReconciliation =
+      classes()
+          .that()
+          .implement(com.goldys.platform.semantic.DataCompletenessQuery.class)
+          .should()
+          .resideInAPackage("..reconciliation..");
+
+  @ArchTest
+  static final ArchRule dataCompletenessReadsThroughSemantic =
+      noClasses()
+          .that()
+          .haveFullyQualifiedName("com.goldys.platform.application.DataCompletenessService")
+          .or()
+          .haveFullyQualifiedName("com.goldys.platform.api.DataCompletenessController")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("..canonical..", "..reconciliation..", "..ingestion..");
+
+  @ArchTest
   static final ArchRule labourControllerDoesNotReadCanonical =
       noClasses()
           .that()
