@@ -1,11 +1,14 @@
 package com.goldys.platform.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.goldys.platform.canonical.CanonicalDailySalesQuery;
 import com.goldys.platform.config.FreshnessProperties;
+import com.goldys.platform.config.VenueClock;
 import com.goldys.platform.reconciliation.DailySalesOverrideService;
 import com.goldys.platform.reconciliation.ResolutionRuleService;
 import com.goldys.platform.semantic.ConnectorHealth;
@@ -13,6 +16,7 @@ import com.goldys.platform.semantic.ConnectorHealthQuery;
 import com.goldys.platform.semantic.FreshnessState;
 import com.goldys.platform.semantic.ResolutionState;
 import com.goldys.platform.semantic.ResolutionStateQuery;
+import com.goldys.platform.semantic.SourceCaptureQuery;
 import com.goldys.platform.semantic.TrustState;
 import com.goldys.platform.semantic.TrustSummary;
 import com.goldys.platform.semantic.catalog.Calendar;
@@ -22,8 +26,10 @@ import com.goldys.platform.semantic.catalog.TimeRange;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class TrustServiceTest {
@@ -183,6 +189,91 @@ class TrustServiceTest {
 
     assertThat(summary.freshness()).isEqualTo(FreshnessState.UNKNOWN);
     assertThat(summary.lastIngestionAt()).isEqualTo(staleAt);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "RESERVATIONS_COVERS,OPENTABLE,35,FRESH",
+    "RESERVATIONS_COVERS,OPENTABLE,37,STALE",
+    "LABOUR_ACTUAL_HOURS,TANDA,2,FRESH",
+    "LABOUR_ACTUAL_HOURS,TANDA,4,STALE"
+  })
+  void adoptedRecencyPoliciesMarkOldCapturesStale(
+      MetricId metric, String source, long hoursSinceCapture, FreshnessState expected) {
+    LocalDate day = LocalDate.of(2026, 12, 1);
+    TimeRange range = range(day);
+    Instant now = Instant.parse("2026-12-11T00:00:00Z");
+    Instant capturedAt = now.minus(Duration.ofHours(hoursSinceCapture));
+    SourceCaptureQuery captures = mock(SourceCaptureQuery.class);
+    when(captures.lastSuccessfulCapture(eq(source), any())).thenReturn(Optional.of(capturedAt));
+
+    TrustSummary summary =
+        recencyService(metric, range, source, "NO_NEW_DATA", captures, now).trustFor(metric, range);
+
+    assertThat(summary.freshness()).isEqualTo(expected);
+  }
+
+  @Test
+  void adoptedRecencyWithoutAnySuccessfulCaptureIsStale() {
+    LocalDate day = LocalDate.of(2026, 12, 1);
+    TimeRange range = range(day);
+    SourceCaptureQuery captures = mock(SourceCaptureQuery.class);
+    when(captures.lastSuccessfulCapture(any(), any())).thenReturn(Optional.empty());
+
+    TrustSummary summary =
+        recencyService(
+                MetricId.RESERVATIONS_COVERS,
+                range,
+                "OPENTABLE",
+                "SUCCESS",
+                captures,
+                Instant.parse("2026-12-11T00:00:00Z"))
+            .trustFor(MetricId.RESERVATIONS_COVERS, range);
+
+    assertThat(summary.freshness()).isEqualTo(FreshnessState.STALE);
+    assertThat(summary.threshold()).isEqualTo(Duration.ofHours(36));
+  }
+
+  @Test
+  void sourceFailureOutranksAdoptedRecency() {
+    LocalDate day = LocalDate.of(2026, 12, 1);
+    TimeRange range = range(day);
+    Instant now = Instant.parse("2026-12-11T00:00:00Z");
+    SourceCaptureQuery captures = mock(SourceCaptureQuery.class);
+    when(captures.lastSuccessfulCapture(any(), any())).thenReturn(Optional.of(now));
+
+    TrustSummary summary =
+        recencyService(MetricId.RESERVATIONS_COVERS, range, "OPENTABLE", "FAILED", captures, now)
+            .trustFor(MetricId.RESERVATIONS_COVERS, range);
+
+    assertThat(summary.freshness()).isEqualTo(FreshnessState.SOURCE_FAILURE);
+  }
+
+  private TrustService recencyService(
+      MetricId metric,
+      TimeRange range,
+      String source,
+      String latestRunStatus,
+      SourceCaptureQuery captures,
+      Instant now) {
+    ResolutionStateQuery resolution = mock(ResolutionStateQuery.class);
+    when(resolution.states(metric, range.from(), range.to()))
+        .thenReturn(List.of(state(range.from(), "single", source)));
+    ConnectorHealthQuery connectors = mock(ConnectorHealthQuery.class);
+    when(connectors.health())
+        .thenReturn(List.of(new ConnectorHealth(source, "api", now, latestRunStatus)));
+    String domain = catalog.definition(metric).sourceDomain();
+    return new TrustService(
+        resolution,
+        connectors,
+        new FreshnessProperties(
+            Map.of(domain, Duration.ofDays(1)), Map.of(domain, List.of(source))),
+        catalog,
+        mock(CanonicalDailySalesQuery.class),
+        mock(DailySalesOverrideService.class),
+        mock(ResolutionRuleService.class),
+        captures,
+        VenueClock.fixed(ZoneOffset.UTC, now));
   }
 
   @Test

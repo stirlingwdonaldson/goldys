@@ -32,6 +32,7 @@ public class DailySalesProjector {
   private final ReconciliationExceptionRowRepository exceptions;
   private final OperationalMetrics metrics;
   private final DailySalesWriteLock writeLock;
+  private final ExcludedSaleCategoryTotals excluded;
 
   public DailySalesProjector(
       CanonicalDailySalesQuery dailySales,
@@ -40,7 +41,9 @@ public class DailySalesProjector {
       ResolvedDailySalesRepository resolved,
       ReconciliationExceptionRowRepository exceptions,
       OperationalMetrics metrics,
-      DailySalesWriteLock writeLock) {
+      DailySalesWriteLock writeLock,
+      ExcludedSaleCategoryTotals excluded) {
+    this.excluded = excluded;
     this.dailySales = dailySales;
     this.overrides = overrides;
     this.rules = rules;
@@ -81,12 +84,15 @@ public class DailySalesProjector {
       return;
     }
     Map<LocalDate, List<SourceTotal>> byDate = new HashMap<>();
+    Map<LocalDate, ExcludedSaleCategoryTotals.Excluded> excludedByDate = excluded.forDates(dates);
     for (DailySalesView v : dailySales.currentDailySalesForDates(dates)) {
       byDate
           .computeIfAbsent(v.tradingDate(), k -> new ArrayList<>())
           .add(
-              new SourceTotal(
-                  v.sourceSystem(), v.totalSales(), v.gstTotal(), v.netTotal(), v.recordedAt()));
+              ExcludedSaleCategoryTotals.exclude(
+                  new SourceTotal(
+                      v.sourceSystem(), v.totalSales(), v.gstTotal(), v.netTotal(), v.recordedAt()),
+                  excludedByDate.get(v.tradingDate())));
     }
     Map<LocalDate, String> overrideByDate = new HashMap<>();
     for (DailySalesOverride o : overrides.findCurrentByDates(dates)) {
@@ -120,6 +126,10 @@ public class DailySalesProjector {
               r.appliedTolerance()));
     }
     resolved.saveAll(rows);
+    List<LocalDate> unresolved = dates.stream().filter(d -> !results.containsKey(d)).toList();
+    if (!unresolved.isEmpty()) {
+      resolved.deleteAllByIdInBatch(unresolved);
+    }
 
     reconcileExceptions(dates, results, now);
   }
@@ -144,9 +154,9 @@ public class DailySalesProjector {
         if (existingRow == null) {
           toInsert.add(
               new ReconciliationExceptionRow(
-                  ENTITY_TYPE, key, FIELD_KEY, date, r.resolutionType(), now));
-        } else if (!r.resolutionType().equals(existingRow.status())) {
-          existingRow.changeStatus(r.resolutionType());
+                  ENTITY_TYPE, key, FIELD_KEY, date, r.exceptionStatus(), now));
+        } else if (!r.exceptionStatus().equals(existingRow.status())) {
+          existingRow.changeStatus(r.exceptionStatus());
         }
       } else if (existingRow != null) {
         toDelete.add(existingRow);

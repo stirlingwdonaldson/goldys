@@ -106,6 +106,36 @@ public class CanonicalSaleItemRepair {
     publisher.publishEvent(new SaleItemRecorded(previous.tradingDate()));
   }
 
+  @Transactional(readOnly = true)
+  public List<SplitTenderLine> splitTenderLines() {
+    return jdbc.query(
+        SPLIT_TENDER_LINES,
+        (rs, n) ->
+            new SplitTenderLine(
+                rs.getString(1),
+                rs.getObject(2, UUID.class),
+                rs.getString(3),
+                rs.getObject(4, LocalDate.class),
+                rs.getInt(5),
+                rs.getObject(6, UUID.class)));
+  }
+
+  public static boolean dividesExactly(Snapshot snapshot, int divisor) {
+    return CanonicalSaleItem.dividesExactly(snapshot.fact(), divisor);
+  }
+
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void divideSplitTenderMeasures(Snapshot expected, int divisor, UUID rawId) {
+    if (divisor < 2) throw new IllegalArgumentException("Split-tender divisor must be at least 2");
+    CanonicalSaleItem previous = lockedExpected(expected);
+    Instant now = Instant.now();
+    CanonicalSaleItem successor = CanonicalSaleItem.dividedMeasures(previous, divisor, rawId, now);
+    previous.supersede(now);
+    repository.saveAndFlush(previous);
+    repository.save(successor);
+    publisher.publishEvent(new SaleItemRecorded(previous.tradingDate()));
+  }
+
   @Transactional(propagation = Propagation.MANDATORY)
   public List<Snapshot> persistedSnapshot(String source, Collection<String> refs) {
     entities.flush();
@@ -200,6 +230,65 @@ public class CanonicalSaleItemRepair {
   }
 
   public record Version(Snapshot snapshot, Instant supersededAt) {}
+
+  public record SplitTenderLine(
+      String receiptLineId,
+      UUID versionId,
+      String saleNumber,
+      LocalDate tradingDate,
+      int divisor,
+      UUID sourceRawId) {}
+
+  private static final String SPLIT_TENDER_LINES =
+      """
+      with sales as (
+        select sale_number, sum(amount) as amount
+        from canonical_sale_item
+        where superseded_at is null and source_system = 'LIGHTSPEED' and sale_number is not null
+        group by sale_number
+      ), paid as (
+        select sale_number, sum(amount) as amount, sum(payment_count) as payments
+        from canonical_payment
+        where superseded_at is null and source_system = 'LIGHTSPEED'
+        group by sale_number
+      ), multiplied as (
+        select sales.sale_number, paid.payments::int as divisor
+        from sales join paid on paid.sale_number = sales.sale_number
+        where paid.amount > 0
+          and paid.payments >= 2
+          and sales.amount = paid.amount * paid.payments
+      ), lines as (
+        select item.source_record_ref, item.id, item.sale_number, item.trading_date,
+               multiplied.divisor, item.raw_record_id, item.quantity_sold, item.amount,
+               item.total_tax, item.sold_price_inc_tax, item.cost_inc_tax
+        from canonical_sale_item item
+        join multiplied on multiplied.sale_number = item.sale_number
+        where item.superseded_at is null and item.source_system = 'LIGHTSPEED'
+      ), joined_sources as (
+        select raw.id
+        from raw_record raw
+        where raw.id in (select raw_record_id from lines)
+          and (position(convert_to('Saleline Payments Sale Number', 'UTF8')
+                        in substring(raw.payload_bytes from 1 for 65536)) > 0
+               or position(convert_to('Payment Data ', 'UTF8')
+                           in substring(raw.payload_bytes from 1 for 65536)) > 0)
+      ), eligible as (
+        select sale_number from lines
+        group by sale_number
+        having bool_and(raw_record_id in (select id from joined_sources)
+                        and quantity_sold is not null and amount is not null
+                        and mod(quantity_sold * 1000000, divisor) = 0
+                        and mod(amount * 100, divisor) = 0
+                        and mod(coalesce(total_tax, 0) * 1000000, divisor) = 0
+                        and sold_price_inc_tax is not null
+                        and sold_price_inc_tax * divisor = amount
+                        and mod(coalesce(cost_inc_tax, 0) * 1000000, divisor) = 0)
+      )
+      select source_record_ref, id, sale_number, trading_date, divisor, raw_record_id
+      from lines
+      where sale_number in (select sale_number from eligible)
+      order by sale_number, source_record_ref
+      """;
 
   public record Snapshot(
       UUID versionId,

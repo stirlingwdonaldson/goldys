@@ -3,6 +3,7 @@ package com.goldys.platform.application;
 import com.goldys.platform.canonical.CanonicalDailySalesQuery;
 import com.goldys.platform.canonical.DailySalesView;
 import com.goldys.platform.config.FreshnessProperties;
+import com.goldys.platform.config.VenueClock;
 import com.goldys.platform.reconciliation.DailySalesOverrideService;
 import com.goldys.platform.reconciliation.ResolutionRuleService;
 import com.goldys.platform.semantic.ConnectorHealth;
@@ -12,6 +13,7 @@ import com.goldys.platform.semantic.Provenance;
 import com.goldys.platform.semantic.ResolutionDetail;
 import com.goldys.platform.semantic.ResolutionState;
 import com.goldys.platform.semantic.ResolutionStateQuery;
+import com.goldys.platform.semantic.SourceCaptureQuery;
 import com.goldys.platform.semantic.SourceValue;
 import com.goldys.platform.semantic.TrustQuery;
 import com.goldys.platform.semantic.TrustState;
@@ -24,12 +26,16 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
@@ -44,6 +50,18 @@ public class TrustService implements TrustQuery {
   private final CanonicalDailySalesQuery dailySales;
   private final DailySalesOverrideService dailyOverrides;
   private final ResolutionRuleService rules;
+  private final SourceCaptureQuery captures;
+  private final VenueClock clock;
+
+  private record RecencyPolicy(Duration maxAge, String source, Set<String> connectors) {}
+
+  private static final Map<String, RecencyPolicy> SYNC_DERIVED_RECENCY =
+      Map.of(
+          "resolved_reservation_day",
+          new RecencyPolicy(
+              Duration.ofHours(36), "OPENTABLE", SourceCaptureQuery.OPENTABLE_CAPTURE_CONNECTORS),
+          "resolved_labour_day",
+          new RecencyPolicy(Duration.ofHours(3), "TANDA", Set.of()));
 
   private static final String SALES_ENTITY_TYPE = "daily_sales";
   private static final String SALES_FIELD_KEY = "daily_sales";
@@ -56,6 +74,41 @@ public class TrustService implements TrustQuery {
       CanonicalDailySalesQuery dailySales,
       DailySalesOverrideService dailyOverrides,
       ResolutionRuleService rules) {
+    this(
+        resolution,
+        connectors,
+        freshness,
+        catalog,
+        dailySales,
+        dailyOverrides,
+        rules,
+        new SourceCaptureQuery() {
+          @Override
+          public Optional<java.time.Instant> lastSuccessfulCapture(
+              String source, Set<String> connectorNames) {
+            return Optional.empty();
+          }
+
+          @Override
+          public java.util.List<Capture> successfulCaptures(
+              String source, Set<String> connectorNames) {
+            return java.util.List.of();
+          }
+        },
+        VenueClock.system(ZoneOffset.UTC));
+  }
+
+  @Autowired
+  public TrustService(
+      ResolutionStateQuery resolution,
+      ConnectorHealthQuery connectors,
+      FreshnessProperties freshness,
+      MetricCatalog catalog,
+      CanonicalDailySalesQuery dailySales,
+      DailySalesOverrideService dailyOverrides,
+      ResolutionRuleService rules,
+      SourceCaptureQuery captures,
+      VenueClock clock) {
     this.resolution = resolution;
     this.connectors = connectors;
     this.freshness = freshness;
@@ -63,6 +116,8 @@ public class TrustService implements TrustQuery {
     this.dailySales = dailySales;
     this.dailyOverrides = dailyOverrides;
     this.rules = rules;
+    this.captures = captures;
+    this.clock = clock;
   }
 
   @Override
@@ -72,10 +127,14 @@ public class TrustService implements TrustQuery {
     }
     List<ResolutionState> states = resolution.states(metric, range.from(), range.to());
     String domain = catalog.definition(metric).sourceDomain();
-    Duration threshold = freshness.thresholds().getOrDefault(domain, Duration.ofDays(1));
+    RecencyPolicy recency = SYNC_DERIVED_RECENCY.get(domain);
+    Duration threshold =
+        recency != null
+            ? recency.maxAge()
+            : freshness.thresholds().getOrDefault(domain, Duration.ofDays(1));
     List<String> sources = freshness.sources().getOrDefault(domain, List.of());
     TrustState state = aggregate(states, range);
-    FreshnessState fresh = freshnessState(states, connectors.health(), sources, threshold);
+    FreshnessState fresh = freshnessState(states, connectors.health(), sources, recency);
     String authoritative = states.isEmpty() ? null : states.getFirst().authoritativeSource();
     if (authoritative != null) {
       String candidate = authoritative;
@@ -250,11 +309,11 @@ public class TrustService implements TrustQuery {
     return a.ordinal() >= b.ordinal() ? a : b;
   }
 
-  private static FreshnessState freshnessState(
+  private FreshnessState freshnessState(
       List<ResolutionState> states,
       List<ConnectorHealth> health,
       List<String> sources,
-      Duration threshold) {
+      RecencyPolicy recency) {
     if (states.isEmpty()) return FreshnessState.UNKNOWN;
     List<ConnectorHealth> domainHealth =
         health.stream().filter(c -> sources.contains(c.source())).toList();
@@ -263,7 +322,13 @@ public class TrustService implements TrustQuery {
         .anyMatch(c -> "FAILED".equals(c.status()) || "PARTIAL".equals(c.status()))) {
       return FreshnessState.SOURCE_FAILURE;
     }
-    return FreshnessState.UNKNOWN;
+    if (recency == null) return FreshnessState.UNKNOWN;
+    Instant oldestFresh = clock.clock().instant().minus(recency.maxAge());
+    return captures
+        .lastSuccessfulCapture(recency.source(), recency.connectors())
+        .filter(capturedAt -> !capturedAt.isBefore(oldestFresh))
+        .map(capturedAt -> FreshnessState.FRESH)
+        .orElse(FreshnessState.STALE);
   }
 
   private static Instant lastIngestionFor(List<String> sources, List<ConnectorHealth> health) {

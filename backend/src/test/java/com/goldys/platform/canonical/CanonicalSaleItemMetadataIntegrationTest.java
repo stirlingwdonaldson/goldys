@@ -39,8 +39,8 @@ class CanonicalSaleItemMetadataIntegrationTest {
   void timingSurvivesRedeliveryOmissionCorrectionAndResolvedReads() {
     String ref = UUID.randomUUID().toString();
     String header =
-        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Sales Data Product Quantity,Sales Data Total Inc Tax,Sales Data Sale Closed Minute 10\n";
-    String row = ref + ",2026-11-02,1,10,";
+        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Sales Data Product Quantity,Sales Data Total Inc Tax,Sales Data Total Tax,Sales Data Sale Closed Minute 10\n";
+    String row = ref + ",2026-11-02,1,10,1,";
     java.util.function.Consumer<String> send =
         time ->
             webhook.ingestCsv(
@@ -210,15 +210,15 @@ class CanonicalSaleItemMetadataIntegrationTest {
   void committedDateCorrectionRemovesOldBucketAndMatchesFullRebuild() {
     String ref = UUID.randomUUID().toString();
     String header =
-        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Products POS Category Name,Sales Data Product Quantity,Sales Data Total Inc Tax\n";
+        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Products POS Category Name,Sales Data Product Quantity,Sales Data Total Inc Tax,Sales Data Total Tax\n";
     String category = "date-correction-" + ref;
     webhook.ingestCsv(
-        (header + ref + ",2026-11-01," + category + ",1,10\n")
+        (header + ref + ",2026-11-01," + category + ",1,10,1\n")
             .getBytes(java.nio.charset.StandardCharsets.UTF_8));
     projectionListener.flushPendingDates();
     assertThat(projected(category)).hasSize(1);
     webhook.ingestCsv(
-        (header + ref + ",2026-11-02," + category + ",1,20\n")
+        (header + ref + ",2026-11-02," + category + ",1,20,2\n")
             .getBytes(java.nio.charset.StandardCharsets.UTF_8));
     projectionListener.flushPendingDates();
     var incremental = projected(category);

@@ -69,7 +69,7 @@ class LightspeedPaymentRecoveryTest {
             new PaymentRecoveryLimits(8388608, 2, 30));
     assertThatThrownBy(() -> smaller.recover(original, body))
         .hasMessage("Payment correction exceeds configured row limit");
-    verify(canonical, never()).recordMissing(any());
+    verify(canonical, never()).recordMissing(any(), any());
 
     var larger =
         new LightspeedPaymentRecovery(
@@ -83,7 +83,7 @@ class LightspeedPaymentRecoveryTest {
             new PaymentRecoveryLimits(8388608, 3, 60));
     assertThat(larger.recover(original, body)).isEqualTo(correction);
     verify(budget).transaction(manager, false, 60);
-    verify(canonical).recordMissing(any());
+    verify(canonical).recordMissing(any(), any());
     verify(issues).resolve(original, correction);
   }
 

@@ -122,7 +122,7 @@ class OpenTableApiConnectorTest {
     assertThatThrownBy(() -> connector.fetch(null, this::sink))
         .isInstanceOfSatisfying(
             ConnectorFetchException.class,
-            e -> assertThat(e.failureType()).isEqualTo("CONNECTOR_AUTH_FAILED"));
+            e -> assertThat(e.failureType()).isEqualTo("OPENTABLE_SIGN_IN_NEEDED"));
     assertThat(browser.requests).isEmpty();
   }
 

@@ -26,17 +26,31 @@ public class PaymentImportIssues {
         where raw.source_system='LIGHTSPEED'
           and raw.fetcher_identity='lightspeed-payments'
           and raw.content_type='application/json'
-          and not exists (select 1 from ingestion_stage stage
-                          where stage.ingestion_run_id=raw.ingestion_run_id
-                            and stage.dataset='lightspeed-payments'
+          and not exists (select 1 from raw_record published
+                          join ingestion_stage stage
+                            on stage.ingestion_run_id=published.ingestion_run_id
+                          where published.payload_sha256=raw.payload_sha256
+                            and published.source_system='LIGHTSPEED'
+                            and stage.dataset in ('lightspeed-payments',
+                                                  'lightspeed-payments-correction')
                             and stage.stage='CANONICALIZED'
                             and stage.outcome in ('SUCCESS', 'EMPTY'))
+          and not exists (select 1 from ingestion_payment_resolution s
+                          where s.payload_sha256=raw.payload_sha256)
+          and not exists (select 1 from ingestion_payment_rejection r
+                          where r.payload_sha256=raw.payload_sha256
+                            and (r.payment_date is null
+                                 or r.reason in ('PAYMENT_PUBLICATION_FAILED',
+                                                 'PAYMENT_REPORT_WITHHELD')))
+          and not (position(convert_to('Deleted Orders Order Opened Date', 'UTF8')
+                            in substring(raw.payload_bytes from 1 for 65536)) > 0
+                   and position(convert_to('Payments Sale Number', 'UTF8')
+                                in substring(raw.payload_bytes from 1 for 65536)) = 0)
       ), holds as (
         select * from unresolved
         union all
-        select * from pending p
-        where not exists (select 1 from unresolved r
-                          where r.raw_record_id=p.raw_record_id and r.payment_date is null)
+        (select distinct on (payload_sha256) * from pending
+         order by payload_sha256, recorded_at, raw_record_id)
       )
       """;
 
@@ -111,7 +125,11 @@ public class PaymentImportIssues {
 
   private boolean pending(UUID rawId) {
     return jdbc.queryForObject(
-            HOLDS + "select count(*) from pending where raw_record_id=?", Long.class, rawId)
+            HOLDS
+                + "select count(*) from pending where payload_sha256="
+                + "(select payload_sha256 from raw_record where id=?)",
+            Long.class,
+            rawId)
         > 0;
   }
 

@@ -36,7 +36,6 @@ public final class TandaCapturePlan {
     var requests = new ArrayList<Request>();
     requests.add(new Request("locations", "locations", false));
     requests.add(new Request("departments", "departments", true));
-    requests.add(new Request("users?show_inactive=true&show_wages=true", "users", true));
     for (LocalDate start = from; !start.isAfter(rosterTo); start = start.plusDays(7)) {
       LocalDate end = start.plusDays(6);
       if (end.isAfter(rosterTo)) end = rosterTo;

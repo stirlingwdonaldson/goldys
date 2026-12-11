@@ -489,9 +489,27 @@ class DerivedMetricExecutorTest {
         .thenReturn(
             List.of(
                 new LabourMetric(
-                    SEP_13, "FOH", null, null, null, new BigDecimal("1500.00"), "agreed", false),
+                    SEP_13, "2. Bar", null, null, null, new BigDecimal("1000.00"), "agreed", false),
                 new LabourMetric(
-                    SEP_13, "BOH", null, null, null, new BigDecimal("500.00"), "agreed", false)));
+                    SEP_13,
+                    "3. Floor",
+                    null,
+                    null,
+                    null,
+                    new BigDecimal("500.00"),
+                    "agreed",
+                    false),
+                new LabourMetric(
+                    SEP_13,
+                    "6. Kitchen",
+                    null,
+                    null,
+                    null,
+                    new BigDecimal("500.00"),
+                    "agreed",
+                    false),
+                new LabourMetric(
+                    SEP_13, "Admin", null, null, null, new BigDecimal("300.00"), "agreed", false)));
 
     TimeSeriesResult ts =
         (TimeSeriesResult)
@@ -518,9 +536,27 @@ class DerivedMetricExecutorTest {
         .thenReturn(
             List.of(
                 new LabourMetric(
-                    SEP_13, "FOH", null, null, null, new BigDecimal("1500.00"), "agreed", false),
+                    SEP_13, "2. Bar", null, null, null, new BigDecimal("1000.00"), "agreed", false),
                 new LabourMetric(
-                    SEP_13, "BOH", null, null, null, new BigDecimal("500.00"), "agreed", false)));
+                    SEP_13,
+                    "3. Floor",
+                    null,
+                    null,
+                    null,
+                    new BigDecimal("500.00"),
+                    "agreed",
+                    false),
+                new LabourMetric(
+                    SEP_13,
+                    "6. Kitchen",
+                    null,
+                    null,
+                    null,
+                    new BigDecimal("500.00"),
+                    "agreed",
+                    false),
+                new LabourMetric(
+                    SEP_13, "Admin", null, null, null, new BigDecimal("300.00"), "agreed", false)));
 
     TimeSeriesResult ts =
         (TimeSeriesResult)
@@ -534,6 +570,44 @@ class DerivedMetricExecutorTest {
                         null));
 
     assertThat(ts.series().get(0).points().get(0).value()).isEqualByComparingTo("0.1000");
+  }
+
+  @Test
+  void fohPercentUsesKnownTeamCostAndCountsIncompleteShifts() {
+    when(sales.dailySales(SEP_13, SEP_13))
+        .thenReturn(
+            List.of(
+                new DailySalesMetric(
+                    SEP_13, new BigDecimal("5000.00"), null, null, "agreed", false)));
+    when(labour.dailyLabour(SEP_13, SEP_13))
+        .thenReturn(
+            List.of(
+                new LabourMetric(
+                    SEP_13,
+                    "1. FOH Managers",
+                    null,
+                    null,
+                    null,
+                    new BigDecimal("500.00"),
+                    "TANDA",
+                    false,
+                    1,
+                    0),
+                new LabourMetric(SEP_13, "2. Bar", null, null, null, null, "TANDA", false, 2, 0)));
+
+    TimeSeriesResult ts =
+        (TimeSeriesResult)
+            executor()
+                .evaluate(
+                    new MetricQuery(
+                        MetricId.LABOUR_FOH_PERCENT,
+                        new TimeRange(SEP_13, SEP_13, Calendar.CALENDAR),
+                        TimeGrain.DAY,
+                        Set.of(),
+                        null));
+
+    assertThat(ts.series().get(0).points().get(0).value()).isEqualByComparingTo("0.1000");
+    assertThat(ts.notices()).anySatisfy(n -> assertThat(n).contains("3 shift(s)"));
   }
 
   @Test

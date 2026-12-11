@@ -38,7 +38,67 @@ public class CanonicalInvoiceLineEnrichment {
       BigDecimal taxRate,
       Boolean incGst) {
     invoices.requireUnambiguousNumber(invoiceNumber);
-    List<CanonicalInvoiceLine> lines = repository.lockCurrentByInvoiceNumber(invoiceNumber);
+    return enrichAmong(
+        repository.lockCurrentByInvoiceNumber(invoiceNumber),
+        stockCode,
+        description,
+        uom,
+        unitQuantity,
+        packSize,
+        wetAmount,
+        quantity,
+        amountExTax,
+        amountIncTax,
+        gstAmount,
+        taxRate,
+        incGst);
+  }
+
+  @Transactional
+  public EnrichmentResult enrichForInvoice(
+      java.util.UUID invoiceId,
+      String stockCode,
+      String description,
+      String uom,
+      BigDecimal unitQuantity,
+      BigDecimal packSize,
+      BigDecimal wetAmount,
+      BigDecimal quantity,
+      BigDecimal amountExTax,
+      BigDecimal amountIncTax,
+      BigDecimal gstAmount,
+      BigDecimal taxRate,
+      Boolean incGst) {
+    return enrichAmong(
+        repository.lockCurrentByInvoiceId(invoiceId),
+        stockCode,
+        description,
+        uom,
+        unitQuantity,
+        packSize,
+        wetAmount,
+        quantity,
+        amountExTax,
+        amountIncTax,
+        gstAmount,
+        taxRate,
+        incGst);
+  }
+
+  private EnrichmentResult enrichAmong(
+      List<CanonicalInvoiceLine> lines,
+      String stockCode,
+      String description,
+      String uom,
+      BigDecimal unitQuantity,
+      BigDecimal packSize,
+      BigDecimal wetAmount,
+      BigDecimal quantity,
+      BigDecimal amountExTax,
+      BigDecimal amountIncTax,
+      BigDecimal gstAmount,
+      BigDecimal taxRate,
+      Boolean incGst) {
     InvoiceLineMatcher.Selection selection =
         InvoiceLineMatcher.select(stockCode, description, quantity, amountExTax, candidates(lines));
     return switch (selection.result()) {

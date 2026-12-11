@@ -1,5 +1,6 @@
 package com.goldys.platform.reconciliation;
 
+import com.goldys.platform.config.VenueClock;
 import com.goldys.platform.semantic.CoversMetric;
 import com.goldys.platform.semantic.Period;
 import com.goldys.platform.semantic.PeriodComparison;
@@ -7,9 +8,11 @@ import com.goldys.platform.semantic.ProjectionReadinessQuery;
 import com.goldys.platform.semantic.ReservationMetricsQuery;
 import com.goldys.platform.semantic.ReservationSummary;
 import com.goldys.platform.semantic.ServicePeriodCovers;
+import com.goldys.platform.semantic.SourceCaptureQuery;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -24,15 +27,23 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class ResolvedReservationQuery implements ReservationMetricsQuery {
   private static final int SCALE = 4;
+  private static final String OPENTABLE = "OPENTABLE";
 
   private final ProjectionReadinessQuery readiness;
 
   private final ResolvedReservationDayRepository repository;
+  private final SourceCaptureQuery captures;
+  private final ZoneId zone;
 
   public ResolvedReservationQuery(
-      ResolvedReservationDayRepository repository, ProjectionReadinessQuery readiness) {
+      ResolvedReservationDayRepository repository,
+      ProjectionReadinessQuery readiness,
+      SourceCaptureQuery captures,
+      VenueClock venueClock) {
     this.repository = repository;
     this.readiness = readiness;
+    this.captures = captures;
+    this.zone = venueClock.zone();
   }
 
   @Override
@@ -42,12 +53,19 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
       Total t = byDate.computeIfAbsent(r.tradingDate(), k -> new Total(r.authoritativeSource()));
       t.covers += r.covers();
       t.hasConflict |= r.hasConflict();
+      t.allOverridden &= overridden(r);
     }
+    ReservationSettlement settled = settlement();
     return byDate.entrySet().stream()
         .map(
             e ->
                 new CoversMetric(
-                    e.getKey(), e.getValue().covers, e.getValue().source, e.getValue().hasConflict))
+                    e.getKey(),
+                    settled.settles(e.getKey()) || e.getValue().allOverridden
+                        ? Long.valueOf(e.getValue().covers)
+                        : null,
+                    e.getValue().source,
+                    e.getValue().hasConflict))
         .toList();
   }
 
@@ -57,7 +75,7 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
     if (rows.isEmpty()) {
       return Optional.empty();
     }
-    return Optional.of(summarize(date, rows));
+    return Optional.of(summarize(date, rows, settlement()));
   }
 
   @Override
@@ -66,16 +84,27 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
     for (ResolvedReservationDay r : rows(from, to)) {
       byDate.computeIfAbsent(r.tradingDate(), k -> new ArrayList<>()).add(r);
     }
-    return byDate.entrySet().stream().map(e -> summarize(e.getKey(), e.getValue())).toList();
+    ReservationSettlement settled = settlement();
+    return byDate.entrySet().stream()
+        .map(e -> summarize(e.getKey(), e.getValue(), settled))
+        .toList();
   }
 
   @Override
   public List<ServicePeriodCovers> coversByServicePeriod(LocalDate from, LocalDate to) {
+    ReservationSettlement settled = settlement();
     return rows(from, to).stream()
         .sorted(
             Comparator.comparing(ResolvedReservationDay::tradingDate)
                 .thenComparingInt(r -> periodRank(r.servicePeriod())))
-        .map(r -> new ServicePeriodCovers(r.tradingDate(), r.servicePeriod(), r.covers()))
+        .map(
+            r ->
+                new ServicePeriodCovers(
+                    r.tradingDate(),
+                    r.servicePeriod(),
+                    settled.settles(r.tradingDate()) || overridden(r)
+                        ? Long.valueOf(r.covers())
+                        : null))
         .toList();
   }
 
@@ -87,13 +116,22 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
   public PeriodComparison comparePeriods(Period a, Period b) {
     long coversA = sumCovers(a.from(), a.to());
     long coversB = sumCovers(b.from(), b.to());
+    ReservationSettlement settled = settlement();
+    if (!settled.settlesAll(a.from(), a.to()) || !settled.settlesAll(b.from(), b.to())) {
+      throw new IllegalStateException(
+          "Reservation outcomes in these periods have not all been captured from OpenTable");
+    }
     return new PeriodComparison(coversA, coversB, ratioDelta(coversB - coversA, coversA));
   }
 
   @Override
   public Optional<BigDecimal> noShowRate(LocalDate from, LocalDate to) {
+    List<ResolvedReservationDay> rows = rows(from, to);
+    if (!settlement().settlesAll(from, to)) {
+      return Optional.empty();
+    }
     long bookings = 0, noShows = 0;
-    for (ResolvedReservationDay r : rows(from, to)) {
+    for (ResolvedReservationDay r : rows) {
       bookings += r.bookings() - r.cancelled() - r.walkIns();
       noShows += r.noShows();
     }
@@ -102,8 +140,12 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
 
   @Override
   public Optional<BigDecimal> bookingToCoverConversion(LocalDate from, LocalDate to) {
+    List<ResolvedReservationDay> rows = rows(from, to);
+    if (!settlement().settlesAll(from, to)) {
+      return Optional.empty();
+    }
     long bookings = 0, attended = 0;
-    for (ResolvedReservationDay r : rows(from, to)) {
+    for (ResolvedReservationDay r : rows) {
       bookings += r.bookings();
       attended += r.attended();
     }
@@ -123,7 +165,14 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
     return repository.findByTradingDateBetweenOrderByTradingDateAscServicePeriodAsc(from, to);
   }
 
-  private static ReservationSummary summarize(LocalDate date, List<ResolvedReservationDay> rows) {
+  private ReservationSettlement settlement() {
+    return ReservationSettlement.of(
+        captures.successfulCaptures(OPENTABLE, SourceCaptureQuery.OPENTABLE_CAPTURE_CONNECTORS),
+        zone);
+  }
+
+  private static ReservationSummary summarize(
+      LocalDate date, List<ResolvedReservationDay> rows, ReservationSettlement settled) {
     long bookings = 0, attended = 0, covers = 0, cancelled = 0, noShows = 0, walkIns = 0;
     long bookedCovers = 0;
     for (ResolvedReservationDay r : rows) {
@@ -135,18 +184,28 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
       walkIns += r.walkIns();
       bookedCovers += r.bookedCovers();
     }
-    return new ReservationSummary(
-        date,
-        bookings,
-        attended,
-        covers,
-        cancelled,
-        noShows,
-        walkIns,
-        bookedCovers,
-        ratio(covers, attended),
-        ratio(noShows, bookings - cancelled - walkIns),
-        ratio(attended, bookings));
+    ReservationSummary summary =
+        new ReservationSummary(
+            date,
+            bookings,
+            attended,
+            covers,
+            cancelled,
+            noShows,
+            walkIns,
+            bookedCovers,
+            ratio(covers, attended),
+            ratio(noShows, bookings - cancelled - walkIns),
+            ratio(attended, bookings));
+    if (settled.settles(date)) {
+      return summary;
+    }
+    return summary.withOutcomesMissing(
+        rows.stream().allMatch(ResolvedReservationQuery::overridden) ? covers : null);
+  }
+
+  private static boolean overridden(ResolvedReservationDay row) {
+    return "override".equals(row.resolutionType());
   }
 
   private static BigDecimal ratio(long numerator, long denominator) {
@@ -167,6 +226,7 @@ public class ResolvedReservationQuery implements ReservationMetricsQuery {
   private static final class Total {
     long covers;
     boolean hasConflict;
+    boolean allOverridden = true;
     String source;
 
     Total(String source) {

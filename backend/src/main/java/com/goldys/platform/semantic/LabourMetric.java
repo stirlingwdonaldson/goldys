@@ -11,4 +11,28 @@ public record LabourMetric(
     BigDecimal scheduledCost,
     BigDecimal actualCost,
     String authoritativeSource,
-    boolean hasConflict) {}
+    boolean hasConflict,
+    int incompleteShifts,
+    int incompleteRosters) {
+  public LabourMetric(
+      LocalDate date,
+      String department,
+      BigDecimal scheduledHours,
+      BigDecimal actualHours,
+      BigDecimal scheduledCost,
+      BigDecimal actualCost,
+      String authoritativeSource,
+      boolean hasConflict) {
+    this(
+        date,
+        department,
+        scheduledHours,
+        actualHours,
+        scheduledCost,
+        actualCost,
+        authoritativeSource,
+        hasConflict,
+        0,
+        0);
+  }
+}

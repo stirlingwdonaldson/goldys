@@ -117,6 +117,7 @@ import type {
 } from "./types";
 import { demoPlatformMap } from "./demo-platform-map";
 import { demoRunHistory } from "./demo-run-history";
+import { demoDataCompleteness } from "./demo-data-completeness";
 
 const delay = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
   if (signal?.aborted) { reject(signal.reason); return; }
@@ -189,7 +190,7 @@ const records: Record<string, ReconciliationRecord> = {
 
 const connectorStatuses: ConnectorStatus[] = [
   { source: "LIGHTSPEED", connectorName: "lightspeed-sale-items", lastRunAt: "2026-12-04T00:00:00Z", status: "success", failureCount: 0, runnable: false,
-    evidence: { runId: "demo-current-qualified", recordedStatus: "PARTIAL", qualifications: [{ type: "SALE_ITEM_METADATA_UNOBSERVED", message: "Receipt numbers are absent from some retained lines.", at: "2026-12-04T00:00:01Z" }], unresolvedRuns: 1, oldestUnresolvedRunId: "demo-old-parse", oldestFailureAt: "2026-10-28T00:00:00Z", heldDeliveries: [] } },
+    evidence: { runId: "demo-current-qualified", recordedStatus: "PARTIAL", qualifications: [{ type: "SALE_ITEM_METADATA_UNOBSERVED", message: "Receipt numbers are absent from some retained lines.", at: "2026-12-04T00:00:01Z", failureClass: "FALSE_FLAG" }], unresolvedRuns: 1, oldestUnresolvedRunId: "demo-old-parse", oldestFailureAt: "2026-10-28T00:00:00Z", heldDeliveries: [] } },
   { source: "LIGHTSPEED", connectorName: "lightspeed-insights", lastRunAt: "2026-09-20T09:05:00Z", status: "success", failureCount: 0, runnable: false },
   { source: "LIGHTSPEED", connectorName: "lightspeed-product-catalog", lastRunAt: "2026-09-19T08:00:00Z", status: "success", failureCount: 0, runnable: false },
   { source: "CTB", connectorName: "ctb-revenue", lastRunAt: "2026-09-20T09:00:00Z", status: "partial", failureCount: 1, runnable: true },
@@ -1327,21 +1328,21 @@ export const demoApi: Api = {
     const qualified = runId === "demo-current-qualified";
     const failures = lightspeed
       ? qualified
-        ? [{ type: "SALE_ITEM_METADATA_UNOBSERVED", message: "Receipt numbers are absent from some retained lines.", at: "2026-12-04T00:00:01Z", scopes: [], note: true }]
+        ? [{ type: "SALE_ITEM_METADATA_UNOBSERVED", message: "Receipt numbers are absent from some retained lines.", at: "2026-12-04T00:00:01Z", scopes: [], note: true, failureClass: "FALSE_FLAG" as const }]
         : [
             { type: "PROCESSING_PARSED_FAILED", message: "Two sale-item windows could not be parsed.", at: "2026-12-04T00:00:01Z", scopes: [
               { scope: "sale-items:2026-12-01", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: ["00000000-0000-0000-0000-000000000001"] },
               { scope: "sale-items:2026-12-02", failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: ["00000000-0000-0000-0000-000000000002"] },
-            ], note: false },
+            ], note: false, failureClass: "RECOVERABLE" as const },
           ]
       : [
           { type: "INVOICE_IDENTITY_WITHHELD", message: "Invoice 1 of 2 held for source identity review. Other invoices processed.", at: "2026-12-04T00:00:01Z", scopes: [
             { scope: "invoice:DEMO-1", failureType: "INVOICE_IDENTITY_WITHHELD", retainedRawIds: ["00000000-0000-0000-0000-000000000003"] },
             { scope: "invoice:DEMO-2", failureType: "INVOICE_IDENTITY_WITHHELD", retainedRawIds: [] },
-          ], note: true },
+          ], note: true, failureClass: "NEEDS_REVIEW" as const },
         ];
     return { runId, source: lightspeed ? "LIGHTSPEED" : "CTB", connectorName: lightspeed ? "lightspeed-sale-items" : "ctb-invoices", recordedStatus: runId === "demo-old-parse" ? "PARTIAL" : "SUCCESS", startedAt: "2026-12-04T00:00:00Z",
-      reasons: failures.map((failure) => ({ type: failure.type, message: failure.message, at: failure.at })),
+      reasons: failures.map((failure) => ({ type: failure.type, message: failure.message, at: failure.at, failureClass: failure.failureClass })),
       failures,
       stages: qualified
         ? [
@@ -1371,6 +1372,11 @@ export const demoApi: Api = {
   async getConnectorRunHistory(days, options) {
     await delay(400, options?.signal);
     return demoRunHistory(days);
+  },
+
+  async getDataCompleteness(range, options) {
+    await delay(300, options?.signal);
+    return demoDataCompleteness(range);
   },
 
   async runConnector(source: string): Promise<ConnectorStatus> {

@@ -95,8 +95,14 @@ class CtbScheduledPullTest {
     IngestionService ingestion = mock(IngestionService.class);
     JdbcTemplate jdbc = mock(JdbcTemplate.class);
     TaskScheduler scheduler = mock(TaskScheduler.class);
-    when(jdbc.queryForObject(CtbScheduledPull.ZERO_EVIDENCE_TRANSPORT_FAILURE, Boolean.class))
+    when(jdbc.queryForObject(
+            eq(CtbScheduledPull.RETRYABLE_TRANSPORT_FAILURE),
+            eq(Boolean.class),
+            any(Object[].class)))
         .thenReturn(true);
+    when(jdbc.queryForObject(
+            eq(CtbScheduledPull.RETRIED_SINCE), eq(Boolean.class), any(Object[].class)))
+        .thenReturn(false);
     completeWith(ingestion, IngestionStatus.FAILED);
     var pull = pull(ingestion, jdbc, scheduler);
     Instant before = Instant.now();
@@ -119,18 +125,49 @@ class CtbScheduledPullTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"FAILED,false", "PARTIAL,true", "SUCCESS,true"})
-  void onlyZeroEvidenceTransportFailuresRetry(IngestionStatus status, boolean eligible) {
+  @CsvSource({
+    "FAILED,false,false",
+    "PARTIAL,false,false",
+    "SUCCESS,true,false",
+    "FAILED,true,true",
+    "PARTIAL,true,true"
+  })
+  void onlyRetryableTransportFailuresNotYetRetriedTodayRetry(
+      IngestionStatus status, boolean eligible, boolean alreadyRetried) {
     IngestionService ingestion = mock(IngestionService.class);
     JdbcTemplate jdbc = mock(JdbcTemplate.class);
     TaskScheduler scheduler = mock(TaskScheduler.class);
-    when(jdbc.queryForObject(CtbScheduledPull.ZERO_EVIDENCE_TRANSPORT_FAILURE, Boolean.class))
+    when(jdbc.queryForObject(
+            eq(CtbScheduledPull.RETRYABLE_TRANSPORT_FAILURE),
+            eq(Boolean.class),
+            any(Object[].class)))
         .thenReturn(eligible);
+    when(jdbc.queryForObject(
+            eq(CtbScheduledPull.RETRIED_SINCE), eq(Boolean.class), any(Object[].class)))
+        .thenReturn(alreadyRetried);
     completeWith(ingestion, status);
 
     pull(ingestion, jdbc, scheduler).pullCtb();
 
     verify(scheduler, never()).schedule(any(Runnable.class), any(Instant.class));
+  }
+
+  @Test
+  void startupSchedulesARetryLostToARestart() {
+    JdbcTemplate jdbc = mock(JdbcTemplate.class);
+    TaskScheduler scheduler = mock(TaskScheduler.class);
+    when(jdbc.queryForObject(
+            eq(CtbScheduledPull.RETRYABLE_TRANSPORT_FAILURE),
+            eq(Boolean.class),
+            any(Object[].class)))
+        .thenReturn(true);
+    when(jdbc.queryForObject(
+            eq(CtbScheduledPull.RETRIED_SINCE), eq(Boolean.class), any(Object[].class)))
+        .thenReturn(false);
+
+    pull(mock(IngestionService.class), jdbc, scheduler).resumePendingRetry();
+
+    verify(scheduler, times(1)).schedule(any(Runnable.class), any(Instant.class));
   }
 
   @Test

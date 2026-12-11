@@ -11,6 +11,8 @@ import { StatCard } from "@/components/data-display/stat-card";
 import { DataTable } from "@/components/data-table/data-table";
 import { SourceLabel } from "@/components/sources/source-tile";
 import { ConnectorStatusBadge } from "@/components/connectors/connector-status-badge";
+import { FailureClassBadge } from "@/components/connectors/failure-class-badge";
+import { FAILURE_CLASS } from "@/lib/data-completeness";
 import { Badge } from "@/components/ui/badge";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { RunDayHeatmaps } from "./run-day-heatmaps";
@@ -19,6 +21,8 @@ import type { BarChartWidget } from "@/components/widgets/types";
 import { EMPTY, formatDateTime, formatNumber, formatPercent } from "@/lib/format";
 import { aggregatePlatforms, datasetKey, datasetLabel, formatDurationSeconds, historyStatusToConnectorStatus, type RunHistoryPlatformSummary } from "@/lib/run-history";
 import type {
+  ClassifiedFailure,
+  ClosureBasis,
   ConnectorRunHistory,
   RunHistoryConnectorSummary,
   RunHistoryDatasetSummary,
@@ -205,6 +209,7 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
             { accessorKey: "source", header: "Platform", cell: ({ row }) => <SourceLabel source={row.original.source} /> },
             { accessorKey: "connectorName", header: "Connector" },
             { accessorKey: "failureType", header: "Cause", cell: ({ row }) => <Badge variant="failed">{row.original.failureType}</Badge> },
+            { accessorKey: "failureClass", header: "Class", cell: ({ row }) => <FailureClassBadge failureClass={row.original.failureClass} /> },
             { accessorKey: "count", header: "Occurrences", cell: ({ row }) => <span className="tabular-nums">{formatNumber(row.original.count)}</span> },
             { accessorKey: "firstAt", header: "First", cell: ({ row }) => timeCell(row.original.firstAt) },
             { accessorKey: "lastAt", header: "Last", cell: ({ row }) => timeCell(row.original.lastAt) },
@@ -229,6 +234,7 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
             { accessorKey: "source", header: "Platform", cell: ({ row }) => <SourceLabel source={row.original.source} /> },
             { accessorKey: "connectorName", header: "Connector" },
             { accessorKey: "failureType", header: "Note", cell: ({ row }) => <Badge variant="info">{row.original.failureType}</Badge> },
+            { accessorKey: "failureClass", header: "Class", cell: ({ row }) => <FailureClassBadge failureClass={row.original.failureClass} /> },
             { accessorKey: "count", header: "Occurrences", cell: ({ row }) => <span className="tabular-nums">{formatNumber(row.original.count)}</span> },
             { accessorKey: "firstAt", header: "First", cell: ({ row }) => timeCell(row.original.firstAt) },
             { accessorKey: "lastAt", header: "Last", cell: ({ row }) => timeCell(row.original.lastAt) },
@@ -253,6 +259,8 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
             { accessorKey: "connectorName", header: "Connector" },
             { accessorKey: "runStatus", header: "Run", cell: ({ row }) => <ConnectorStatusBadge status={historyStatusToConnectorStatus(row.original.runStatus)} /> },
             { accessorKey: "failureType", header: "Cause", cell: ({ row }) => <Badge variant="failed">{row.original.failureType}</Badge> },
+            { accessorKey: "failureClass", header: "Class", cell: ({ row }) => <FailureClassBadge failureClass={row.original.failureClass} /> },
+            { accessorKey: "closedByRunId", header: "Gap", cell: ({ row }) => <ClosureCell closedByRunId={row.original.closedByRunId} /> },
             { accessorKey: "datasets", header: "Dataset", cell: ({ row }) => <DatasetBadges datasets={row.original.datasets} /> },
             { accessorKey: "message", header: "Message", cell: ({ row }) => <span className="block max-w-md whitespace-normal text-xs text-muted-foreground" title={row.original.message ?? undefined}>{row.original.message ?? EMPTY}</span> },
             { id: "runLink", header: "", cell: ({ row }) => <Link className="underline underline-offset-2" href={`/logs?run=${encodeURIComponent(row.original.runId)}`}>Open run</Link> },
@@ -278,8 +286,9 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
             { accessorKey: "fetchedCount", header: "Fetched", cell: ({ row }) => <span className="tabular-nums">{formatNumber(row.original.fetchedCount)}</span> },
             { accessorKey: "persistedCount", header: "Persisted", cell: ({ row }) => <span className="tabular-nums">{formatNumber(row.original.persistedCount)}</span> },
             { accessorKey: "datasets", header: "Datasets", cell: ({ row }) => <DatasetBadges datasets={row.original.datasets.map((d) => d.dataset)} /> },
-            { accessorKey: "failures", header: "Failure", cell: ({ row }) => row.original.failures.length > 0 ? <div className="flex max-w-56 flex-wrap gap-1">{row.original.failures.map((f, index) => <Badge key={`${f.type}-${index}`} variant="failed" title={f.message ?? undefined}>{f.type}</Badge>)}</div> : <span className="text-muted-foreground">{EMPTY}</span> },
-            { accessorKey: "notes", header: "Notes", cell: ({ row }) => row.original.notes.length > 0 ? <div className="flex max-w-56 flex-wrap gap-1">{row.original.notes.map((n, index) => <Badge key={`${n.type}-${index}`} variant="info" title={n.message ?? undefined}>{n.type}</Badge>)}</div> : <span className="text-muted-foreground">{EMPTY}</span> },
+            { accessorKey: "failures", header: "Failure", cell: ({ row }) => row.original.failures.length > 0 ? <div className="flex max-w-56 flex-wrap gap-1">{row.original.failures.map((f, index) => <Badge key={`${f.type}-${index}`} variant="failed" title={classifiedTitle(f)}>{f.type}</Badge>)}</div> : <span className="text-muted-foreground">{EMPTY}</span> },
+            { accessorKey: "notes", header: "Notes", cell: ({ row }) => row.original.notes.length > 0 ? <div className="flex max-w-56 flex-wrap gap-1">{row.original.notes.map((n, index) => <Badge key={`${n.type}-${index}`} variant="info" title={classifiedTitle(n)}>{n.type}</Badge>)}</div> : <span className="text-muted-foreground">{EMPTY}</span> },
+            { accessorKey: "closedByRunId", header: "Gap", cell: ({ row }) => row.original.failures.length > 0 ? <ClosureCell closedByRunId={row.original.closedByRunId} basis={row.original.closureBasis} /> : <span className="text-muted-foreground">{EMPTY}</span> },
             { id: "runLink", header: "", cell: ({ row }) => <Link className="underline underline-offset-2" href={`/logs?run=${encodeURIComponent(row.original.runId)}`}>Open run</Link> },
           ]}
         />
@@ -287,6 +296,24 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
       </Section>
     </>
   );
+}
+
+function classifiedTitle(entry: ClassifiedFailure): string | undefined {
+  const label = entry.failureClass ? FAILURE_CLASS[entry.failureClass].label : null;
+  return [label, entry.message].filter(Boolean).join(" · ") || undefined;
+}
+
+const CLOSURE_BASIS: Record<ClosureBasis, string> = {
+  BYTE_IDENTITY: "same bytes published",
+  COVERAGE: "same source, scope and day covered",
+};
+
+function ClosureCell({ closedByRunId, basis }: { closedByRunId: string | null; basis?: ClosureBasis | null }) {
+  if (!closedByRunId) return <Badge variant="failed">Open gap</Badge>;
+  return <span className="flex flex-col gap-0.5">
+    <Link className="text-xs underline underline-offset-2" href={`/logs?run=${encodeURIComponent(closedByRunId)}`}>Closed by later run</Link>
+    {basis ? <span className="text-2xs text-muted-foreground">{CLOSURE_BASIS[basis]}</span> : null}
+  </span>;
 }
 
 function RunOutcomeChart({ data }: { data: ConnectorRunHistory }) {

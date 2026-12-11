@@ -7,7 +7,7 @@ data is unresolved ("display + note": a figure always shows when any resolved da
 
 | ID | Name | Definition | Formula | Unit | Source | Dimensions | Grains | Permission | Missing-data |
 |---|---|---|---|---|---|---|---|---|---|
-| `sales.gross` | Gross sales | Resolved gross sales incl. GST | totalSales | AUD | resolved_daily_sales | — | day, week, month | reconciliation.sales | displays resolved sum; unresolved days noted |
+| `sales.gross` | Gross sales | Resolved gross sales incl. GST; Lightspeed authoritative, CTB fallback, CASH OUT excluded ([decision](../decisions/2026-12-11-daily-sales-source.md)) | totalSales | AUD | resolved_daily_sales | — | day, week, month | reconciliation.sales | displays resolved sum; unresolved days noted |
 | `sales.net` | Net sales | Resolved net sales = gross − GST | netTotal | AUD | resolved_daily_sales | — | day, week, month | reconciliation.sales | displays resolved sum; unresolved days noted |
 | `sales.gst` | GST | Resolved GST | gstTotal | AUD | resolved_daily_sales | — | day, week, month | reconciliation.sales | displays resolved sum; unresolved days noted |
 | `sales.food` | Food sales | Resolved food sales (product group "Food") | food | AUD | resolved_product_sales | — | day, week, month | reconciliation.sales | sum of food-group product sales; approximate (see below) |
@@ -19,7 +19,7 @@ data is unresolved ("display + note": a figure always shows when any resolved da
 | `reservations.no_shows` | No-shows | Resolved no-shows | noShows | count | resolved_reservation_day | service_period | day, week, month | reservations.metrics | sum |
 | `labour.scheduled_hours` | Scheduled hours | Resolved scheduled hours | scheduledHours | hours | resolved_labour_day | department | day, week, month | labour.hours | sum of non-null |
 | `labour.actual_hours` | Actual hours | Resolved actual hours | actualHours | hours | resolved_labour_day | department | day, week, month | labour.hours | sum of non-null |
-| `labour.cost` | Labour cost | Resolved actual cost | actualCost | AUD | resolved_labour_day | department | day, week, month | labour.cost | displays resolved sum; unknown-cost days noted |
+| `labour.cost` | Labour cost | Resolved actual cost | actualCost | AUD | resolved_labour_day | department | day, week, month | labour.cost | known total; shifts with unknown cost counted in a notice |
 | `inventory.purchases` | Invoice purchases | Resolved purchases | purchases | AUD | resolved_inventory_day | — | day, week, month | inventory.cost | sum of non-null |
 | `inventory.wastage` | Wastage | Resolved wastage | wastage | AUD | resolved_inventory_day | — | day, week, month | inventory.cost | null when no wastage data at all |
 | `inventory.stock_on_hand` | Closing stock | Resolved stock-on-hand | stockOnHand | AUD | resolved_inventory_day | — | day | inventory.cost | daily snapshot; period summaries unsupported |
@@ -39,8 +39,8 @@ data is unresolved ("display + note": a figure always shows when any resolved da
 | `labour.hours_per_cover` | Hours per cover | labour.actual_hours ÷ reservations.covers | labour.actual_hours ÷ reservations.covers | hours/cover | derived | — | day, week, month | labour.hours | null when covers = 0 |
 | `labour.cost_per_cover` | Cost per cover | labour.cost ÷ reservations.covers | labour.cost ÷ reservations.covers | AUD/cover | derived | — | day, week, month | labour.cost | null when covers = 0 or cost unknown |
 | `labour.hours_variance` | Hours variance | labour.scheduled_hours − labour.actual_hours | labour.scheduled_hours − labour.actual_hours | hours | derived | — | day, week, month | labour.hours | — |
-| `labour.foh_percent` | FOH labour cost % | FOH labour.cost ÷ sales.gross | FOH labour.cost ÷ sales.gross | % | derived | — | day, week, month | labour.cost | null when gross = 0/unresolved or FOH cost unknown |
-| `labour.boh_percent` | BOH labour cost % | BOH labour.cost ÷ sales.gross | BOH labour.cost ÷ sales.gross | % | derived | — | day, week, month | labour.cost | null when gross = 0/unresolved or BOH cost unknown |
+| `labour.foh_percent` | FOH labour cost % | FOH labour.cost ÷ sales.gross | FOH labour.cost ÷ sales.gross | % | derived | — | day, week, month | labour.cost | FOH = Tanda teams 1. FOH Managers, 2. Bar, 3. Floor, 4. Bussy; null when gross = 0/unresolved or no FOH cost is known |
+| `labour.boh_percent` | BOH labour cost % | BOH labour.cost ÷ sales.gross | BOH labour.cost ÷ sales.gross | % | derived | — | day, week, month | labour.cost | BOH = Tanda teams 5. Kitchen Managers, 6. Kitchen, 7. KP (Admin in neither); null when gross = 0/unresolved or no BOH cost is known |
 | `inventory.food_cost_percent` | Food cost % (unavailable) | Unavailable pending valuation evidence | Compatibility ID; no executable purchases/COGS ratio | % | derived | — | day, week, month | inventory.cost | always unavailable pending validated valuation evidence |
 | `product.top_sellers` | Top sellers | ranked product list by summed resolved amount | ranked product list by summed resolved amount | list | derived | — | day, week, month | reconciliation.sales | items with unresolved days flagged, summing resolved rows only |
 

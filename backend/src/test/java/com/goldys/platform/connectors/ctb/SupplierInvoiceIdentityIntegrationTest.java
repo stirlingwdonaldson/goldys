@@ -125,6 +125,46 @@ class SupplierInvoiceIdentityIntegrationTest {
   }
 
   @Test
+  void implausibleInvoiceDatesAreHeldForReviewWhileTheRestOfTheFileLands() {
+    String farFuture = java.time.LocalDate.now().plusDays(120).toString();
+    assertThatThrownBy(
+            () ->
+                csvIngest.ingest(
+                    csv(
+                        row(
+                            "# 00226",
+                            "Sophie Drodge",
+                            "",
+                            "1/10/1989",
+                            "",
+                            "Adjustment",
+                            "1",
+                            "275"),
+                        row("FUT-1", "Supplier", "SUP", farFuture, "A", "Item", "1", "10"),
+                        row("REAL-1", "Supplier", "SUP", "2026-11-20", "B", "Item", "1", "20"))))
+        .isInstanceOf(ConnectorFetchException.class);
+
+    assertThat(
+            jdbc.queryForList(
+                "select invoice_number from canonical_invoice where superseded_at is null",
+                String.class))
+        .containsExactly("REAL-1");
+    assertThat(currentLineCount()).isEqualTo(1);
+    assertThat(
+            jdbc.queryForList(
+                "select invoice_number || ' ' || detail from invoice_ingest_flag where flag_type='INVOICE_HELD_FOR_REVIEW' order by invoice_number",
+                String.class))
+        .containsExactly(
+            "# 00226 Sophie Drodge: invoice date 1989-10-01 is before 2020-01-01 (placeholder)",
+            "FUT-1 Supplier: invoice date " + farFuture + " is more than 60 days ahead");
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_failure where failure_type='INVOICE_IDENTITY_WITHHELD' and note and detail like '%Invoice held for review: invoice date%'",
+                Integer.class))
+        .isEqualTo(2);
+  }
+
+  @Test
   void twoSuppliersSharingAnInvoiceNumberAreDistinct() {
     csvIngest.ingest(
         csv(

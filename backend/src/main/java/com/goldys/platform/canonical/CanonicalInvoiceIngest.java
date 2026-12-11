@@ -1,11 +1,16 @@
 package com.goldys.platform.canonical;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CanonicalInvoiceIngest {
+  private static final Clock VENUE_CLOCK = Clock.system(ZoneId.of("Australia/Melbourne"));
+
   private final CanonicalInvoiceService service;
 
   private final CanonicalInvoiceLineService lines;
@@ -23,10 +28,11 @@ public class CanonicalInvoiceIngest {
   @Transactional
   public InvoiceIdentity recordCsv(
       InvoiceInput header, List<InvoiceLineInput> inputs, boolean completeSnapshot) {
-    if (header.invoiceNumber() == null
-        || header.invoiceNumber().isBlank()
-        || header.invoiceNumber().trim().equalsIgnoreCase("unknown")) {
-      throw new InvoiceIdentityWithheldException();
+    var holdReason =
+        InvoicePlausibility.holdReason(
+            header.invoiceNumber(), header.invoiceDate(), LocalDate.now(VENUE_CLOCK));
+    if (holdReason.isPresent()) {
+      throw new InvoicePlaceholderHeldException(holdReason.get());
     }
     var observation = service.recordCsvHeader(header);
     InvoiceIdentity identity = observation.identity();

@@ -9,7 +9,8 @@ The GET-only `tanda-api` connector retains source bytes through `ConnectorRunner
 then proves the bounded request/page capture before publishing canonical roster and
 worked-shift observations. The labour projector supplies semantic reporting and the
 Staff & labour page, including daily Tanda team figures and the next 14 days of rosters.
-The page preserves the seven native teams; there is no FOH/BOH regrouping.
+The page preserves the native teams; FOH/BOH % group them by the owner mapping of 11 December 2026
+([decision](../decisions/2026-12-11-tanda-labour.md)).
 
 Real-account access was validated on 26 November 2026. A representative capture
 contained 223 roster observations and 6 unique shifts inside the validation window:
@@ -48,11 +49,14 @@ the configured path, but replacing a token at the same path is read on the next 
 ## Capture contract and limits
 
 - Fixed HTTPS origin, bearer header, GET only, no redirects, connection/request timeouts.
-- Locations; paged teams; active/inactive staff with wages; schedules including cost
+- Locations; paged teams; schedules including cost
   and award interpretation; leave including inactive staff; timesheets with costs,
   oncosts, award interpretation and variance. Timesheet reads explicitly request
   `skip_status_update=true` to avoid Tanda's incidental status update behaviour.
-- Default window: 30 calendar days ending today in Australia/Melbourne. Rosters and
+- No staff (`users`) request since 11 December 2026: nothing reads it and it carried
+  bank, tax and date-of-birth fields. Copies retained before then are unchanged.
+- Default window: 30 calendar days ending today in Australia/Melbourne, never starting
+  before `TANDA_COVERAGE_START` (default 2026-11-23). Rosters and
   leave also include the next 14 days. `TANDA_HISTORY_DAYS` accepts 1–366. This is
   not an all-history backfill, incremental cursor, payroll export or live roster feed.
 - Pay-period timesheet envelopes are fetched for each date; repeated envelopes remain
@@ -71,8 +75,9 @@ the configured path, but replacing a token at the same path is read on the next 
   scope rather than treating an oversized window as empty or complete.
 - Raw bytes are persisted before array-shape inspection. Each record retains endpoint,
   query dates and page as source reference. Errors omit source bodies and credentials.
-- Manual capture remains available. `TANDA_SYNC_ENABLED=true` adds startup and hourly
-  refresh; disabled by default. The runner prevents overlapping runs.
+- Manual capture remains available. Startup and hourly refresh (`0 15 * * * *`) are on
+  by default since 11 December 2026; `TANDA_SYNC_ENABLED=false` turns them off. The
+  runner prevents overlapping runs.
 
 ## Rollout and rollback
 
@@ -121,22 +126,17 @@ a disposable database and obtain exact production approval first.
   atomically. Every raw page's immutable `fetched_at` must be at or after the durable
   capture start, checked during retention and publication; unused legacy pages cannot
   be relabelled as a new capture. Request completion establishes transport evidence only.
-- **Operational consequence:** any absent prior in-window member, empty result,
-  missing timestamp, stale revision, equal-revision conflict or legacy unordered
-  fact holds the **entire capture**. The previous published figures remain visible;
-  new valid corrections in that held capture also wait. Raw pages survive and the
-  runner records a visible failed/partial ingestion with `TANDA_PUBLICATION_HELD`.
-  In particular, ordinary rolling refresh may remain held after a legitimate source
-  deletion or when existing pre-V128 facts are encountered. Deployment needs an
-  operator decision about that loss of refresh; it does not authorize a bootstrap.
-- Absence is never deletion authority: neither the retained samples nor page
-  termination prove a coherent vendor snapshot, deleted membership or completeness
-  of payroll. A later capture start alone cannot order a changed source fact.
-  Numeric `updated_at` is separately present on roster and worked observations in
-  the existing sample (223/223 rosters, 11/11 unique whole-pay-period shifts); these
-  observed timestamps are used conservatively, without claiming a globally monotonic
-  vendor revision guarantee. Equal changed observations are rejected, including
-  conflicts inside repeated pay-period envelopes.
+- **Operational consequence:** an empty result, missing timestamp, stale revision or
+  equal-revision conflict holds the **entire capture**. The previous published figures
+  remain visible; new valid corrections in that held capture also wait. Raw pages survive
+  and the runner records a visible failed/partial ingestion with `TANDA_PUBLICATION_HELD`.
+- **Withdrawal (11 December 2026):** a prior fact inside the window of a complete,
+  verified capture but absent from it is superseded and recorded in
+  `tanda_labour_capture_withdrawal`. Source deletions, unpublished rosters and shifts
+  returning to PENDING therefore stop counting on the next capture. Facts outside the
+  window are untouched. Numeric `updated_at` orders observations conservatively, without
+  claiming a globally monotonic vendor revision guarantee. Equal changed observations are
+  rejected, including conflicts inside repeated pay-period envelopes.
 - Capture generations are allocated durably **before** requests. Retrying a receipt
   reuses its original identity and order. An older generation cannot publish after
   any newer generation, even for a disjoint window: this deliberately conservative
@@ -146,13 +146,15 @@ a disposable database and obtain exact production approval first.
   verified vendor account identity. Switching accounts/locations needs a reviewed
   identity migration.
 - Present, newer source observations may move dates/teams; both dates reproject.
-  Legacy facts retain null revisions/native IDs; unchanged bootstrap also holds
-  rather than manufacturing ordering or raw provenance. Direct Tanda `record` and
-  unreceipted `synchronize` calls reject publication.
-- The source includes pending shifts and explicit zero costs. These remain qualified
-  observations; zero cost does not prove payroll completeness. Missing-day coverage and
-  ratio qualifications remain in the semantic layer. FOH/BOH ratios remain unavailable
-  when there are no source teams with those exact names.
+  Pre-V128 facts (null revisions/native IDs) are an accepted baseline: a verified
+  capture supersedes them without manufacturing ordering for the legacy rows. Direct
+  Tanda `record` and unreceipted `synchronize` calls reject publication.
+- PENDING shifts and unpublished draft rosters are not mapped; any other or missing
+  status/publication/leave field fails validation. Paid leave (`leave_request_id`) is a
+  `LEAVE` observation with its source cost and no worked hours. Explicit zero costs remain
+  qualified; zero cost does not prove payroll completeness. Department-days report known
+  totals plus counts of observations with unknown hours or cost, and Tanda facts before the
+  coverage start are not projected.
 
 Still outside this delivery: individual payroll/award advice, leave balances,
 availability, qualifications and staffing-adequacy recommendations. Weekly reporting

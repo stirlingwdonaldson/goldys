@@ -143,7 +143,7 @@ class LightspeedSaleItemRecoveryIntegrationTest {
     String csv =
         tree.path("attachment").path("data").asText()
             + prefix
-            + "-1,2025-01-02,Product,Food,2,20\n";
+            + "-1,2025-01-02,Product,Food,2,20,0\n";
     UUID raw = store(mapper.writeValueAsBytes(Map.of("attachment", Map.of("data", csv))));
     var preview = runner(raw, true, 2).recover();
     assertThat(preview.conflictingKeys()).isEqualTo(1);
@@ -183,12 +183,12 @@ class LightspeedSaleItemRecoveryIntegrationTest {
 
   private byte[] body(String prefix, String amount, boolean second) throws Exception {
     String csv =
-        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Products Product Name,Products POS Category Name,Sales Data Product Quantity,Sales Data Total Inc Tax\n"
+        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Products Product Name,Products POS Category Name,Sales Data Product Quantity,Sales Data Total Inc Tax,Sales Data Total Tax\n"
             + prefix
             + "-1,2025-01-02,Product,Food,1,"
             + amount
-            + "\n"
-            + (second ? prefix + "-2,2025-01-02,Product,Food,1,5\n" : "");
+            + ",0\n"
+            + (second ? prefix + "-2,2025-01-02,Product,Food,1,5,0\n" : "");
     return new ObjectMapper().writeValueAsBytes(Map.of("attachment", Map.of("data", csv)));
   }
 }

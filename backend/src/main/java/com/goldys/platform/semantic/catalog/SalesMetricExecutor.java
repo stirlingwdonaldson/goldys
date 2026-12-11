@@ -40,6 +40,13 @@ public class SalesMetricExecutor implements MetricExecutor {
     Map<LocalDate, BigDecimal> byDay = new LinkedHashMap<>();
     for (DailySalesMetric m : sales.dailySales(query.range().from(), query.range().to())) {
       byDay.put(m.tradingDate(), pick.apply(m));
+      if (m.hasConflict() && m.grossSales() != null) {
+        toleranceNotices.add(
+            m.tradingDate()
+                + ": sources differ beyond the agreed tolerance; retained "
+                + m.authoritativeSource()
+                + " amounts, flagged for review.");
+      }
       if (m.appliedTolerance() != null) {
         toleranceNotices.add(
             m.tradingDate()

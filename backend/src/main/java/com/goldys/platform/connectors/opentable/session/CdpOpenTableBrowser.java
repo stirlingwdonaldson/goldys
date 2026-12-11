@@ -110,6 +110,27 @@ public final class CdpOpenTableBrowser implements OpenTableBrowser {
   }
 
   @Override
+  public boolean resumeSavedSession() {
+    navigateToGuestCenter();
+    long deadline = System.nanoTime() + NAVIGATION_WAIT.toNanos();
+    while (System.nanoTime() < deadline) {
+      try {
+        JsonNode state =
+            evaluate("({ origin: location.origin, ready: document.readyState })", COMMAND_TIMEOUT);
+        if (GUESTCENTER.equals(state.path("origin").asText())
+            && "complete".equals(state.path("ready").asText())) {
+          return isAuthenticated();
+        }
+      } catch (CdpException navigationInProgress) {
+        sleep(Duration.ofMillis(500));
+        continue;
+      }
+      sleep(Duration.ofMillis(500));
+    }
+    return false;
+  }
+
+  @Override
   public synchronized void startScreencast(Consumer<ScreencastFrame> onFrame) {
     stopScreencast();
     onFrame.accept(captureFrame());

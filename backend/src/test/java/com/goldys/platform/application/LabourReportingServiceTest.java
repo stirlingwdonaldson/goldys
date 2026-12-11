@@ -101,6 +101,11 @@ class LabourReportingServiceTest {
     assertThat(summary.labourCostPerCover()).isEqualByComparingTo(new BigDecimal("1.1290"));
     assertThat(summary.fohLabourCostPercent()).isEqualByComparingTo(new BigDecimal("0.0200"));
     assertThat(summary.bohLabourCostPercent()).isEqualByComparingTo(new BigDecimal("0.0150"));
+    assertThat(summary.notices())
+        .anyMatch(n -> n.contains("pending shifts and unpublished draft rosters are excluded"))
+        .anyMatch(n -> n.startsWith("FOH/BOH % use the owner's team mapping"))
+        .noneMatch(n -> n.contains("pending shifts may be included"))
+        .noneMatch(n -> n.contains("without FOH/BOH regrouping"));
 
     verify(permissions).require(OWNER, new ResourceKey("labour.hours"), PermissionAction.READ);
     verify(permissions).require(OWNER, new ResourceKey("labour.cost"), PermissionAction.READ);

@@ -5,4 +5,8 @@ public class InvoiceIdentityWithheldException extends IllegalArgumentException {
     super(
         "Invoice identity withheld: placeholder number or ambiguous supplier/line parentage requires review");
   }
+
+  protected InvoiceIdentityWithheldException(String message) {
+    super(message);
+  }
 }

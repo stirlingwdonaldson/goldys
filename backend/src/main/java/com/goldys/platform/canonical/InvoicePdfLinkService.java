@@ -39,6 +39,21 @@ public class InvoicePdfLinkService {
     repository.save(link);
   }
 
+  @Transactional
+  public void linkToInvoice(
+      UUID invoiceId,
+      String invoiceNumber,
+      UUID pdfRawRecordId,
+      String pdfFilename,
+      InvoicePdfLinkSource source) {
+    if (repository.existsById(pdfRawRecordId)) {
+      return;
+    }
+    repository.save(
+        InvoicePdfLink.scoped(
+            invoiceId, pdfRawRecordId, invoiceNumber, pdfFilename, source, CLOCK.instant()));
+  }
+
   public boolean isLinked(UUID pdfRawRecordId) {
     return repository.existsById(pdfRawRecordId);
   }

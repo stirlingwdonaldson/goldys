@@ -137,11 +137,119 @@ class DailySalesResolverTest {
   }
 
   @Test
-  void overrideForUnknownSourceDoesNotNpe() {
+  void overrideNamingAnAbsentSourceFallsBackToTheRule() {
     Optional<DailySalesResolver.Result> r =
         DailySalesResolver.resolve(
             List.of(st("CTB", "20990.83")), Optional.of("LIGHTSPEED"), Optional.empty());
-    assertThat(r).isEmpty();
+    assertThat(r).isPresent();
+    assertThat(r.get().resolutionType()).isEqualTo("single");
+    assertThat(r.get().authoritativeSource()).isEqualTo("CTB");
+
+    var retracted =
+        DailySalesResolver.resolve(
+                List.of(st("LIGHTSPEED_PAYMENTS", "21766.75"), st("CTB", "21700.00")),
+                Optional.of("LIGHTSPEED"),
+                Optional.of(lightspeedAuthoritative()))
+            .orElseThrow();
+    assertThat(retracted.authoritativeSource()).isEqualTo("LIGHTSPEED_PAYMENTS");
+    assertThat(retracted.hasConflict()).isFalse();
+  }
+
+  @Test
+  void lightspeedIsAuthoritativeAndGapsAboveToleranceAreFlaggedNotNulled() {
+    var rule = lightspeedAuthoritative();
+    var within =
+        DailySalesResolver.resolve(
+                List.of(st("CTB", "57666.55"), st("LIGHTSPEED", "57200.00")),
+                Optional.empty(),
+                Optional.of(rule))
+            .orElseThrow();
+    assertThat(within.authoritativeSource()).isEqualTo("LIGHTSPEED");
+    assertThat(within.totalSales()).isEqualByComparingTo("57200.00");
+    assertThat(within.resolutionType()).isEqualTo("rule");
+    assertThat(within.hasConflict()).isFalse();
+
+    var beyond =
+        DailySalesResolver.resolve(
+                List.of(st("CTB", "57666.55"), st("LIGHTSPEED", "54545.99")),
+                Optional.empty(),
+                Optional.of(rule))
+            .orElseThrow();
+    assertThat(beyond.authoritativeSource()).isEqualTo("LIGHTSPEED");
+    assertThat(beyond.totalSales()).isEqualByComparingTo("54545.99");
+    assertThat(beyond.hasConflict()).isTrue();
+    assertThat(beyond.exceptionStatus()).isEqualTo("conflict");
+
+    var smallDay =
+        DailySalesResolver.resolve(
+                List.of(st("LIGHTSPEED", "1000.00"), st("CTB", "1049.00")),
+                Optional.empty(),
+                Optional.of(rule))
+            .orElseThrow();
+    assertThat(smallDay.hasConflict()).isFalse();
+    assertThat(
+            DailySalesResolver.resolve(
+                    List.of(st("LIGHTSPEED", "1000.00"), st("CTB", "1050.01")),
+                    Optional.empty(),
+                    Optional.of(rule))
+                .orElseThrow()
+                .hasConflict())
+        .isTrue();
+  }
+
+  @Test
+  void derivedLightspeedBeatsCtbAndCtbIsOnlyAFallback() {
+    var rule = lightspeedAuthoritative();
+    var derived =
+        DailySalesResolver.resolve(
+                List.of(st("CTB", "14000.00"), st("LIGHTSPEED_PAYMENTS", "15752.89")),
+                Optional.empty(),
+                Optional.of(rule))
+            .orElseThrow();
+    assertThat(derived.authoritativeSource()).isEqualTo("LIGHTSPEED_PAYMENTS");
+    assertThat(derived.hasConflict()).isTrue();
+
+    var headline =
+        DailySalesResolver.resolve(
+                List.of(
+                    st("LIGHTSPEED_PAYMENTS", "100.00"),
+                    st("LIGHTSPEED", "100.00"),
+                    st("CTB", "100.00")),
+                Optional.empty(),
+                Optional.of(rule))
+            .orElseThrow();
+    assertThat(headline.authoritativeSource()).isEqualTo("LIGHTSPEED");
+
+    var unknownLightspeed =
+        DailySalesResolver.resolve(
+                List.of(
+                    new SourceTotal("LIGHTSPEED", null, null, null, Instant.EPOCH),
+                    st("CTB", "100.00")),
+                Optional.empty(),
+                Optional.of(rule))
+            .orElseThrow();
+    assertThat(unknownLightspeed.authoritativeSource()).isEqualTo("CTB");
+    assertThat(unknownLightspeed.hasConflict()).isTrue();
+
+    var ctbOnly =
+        DailySalesResolver.resolve(
+                List.of(st("CTB", "100.00")), Optional.empty(), Optional.of(rule))
+            .orElseThrow();
+    assertThat(ctbOnly.resolutionType()).isEqualTo("single");
+    assertThat(ctbOnly.hasConflict()).isFalse();
+  }
+
+  private static ResolutionRule lightspeedAuthoritative() {
+    return ResolutionRule.create(
+        "daily_sales",
+        "daily_sales",
+        "priority",
+        null,
+        List.of("LIGHTSPEED", "LIGHTSPEED_PAYMENTS", "CTB"),
+        "owner-decision-2026-12-11",
+        Instant.EPOCH,
+        new BigDecimal("50"),
+        new BigDecimal("1"));
   }
 
   @Test

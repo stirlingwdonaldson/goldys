@@ -13,53 +13,23 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class IngestionIncidentService {
-  private static final String RECOVERY_PROOF =
-      """
-        select success.id recovery_run_id,original.id failed_raw_id,recovered.id recovery_raw_id
-        from ingestion_run failed join raw_record original on original.ingestion_run_id=failed.id
-        join ingestion_run success on success.source_system=failed.source_system
-          and success.connector_name=failed.connector_name and success.status in ('SUCCESS','PARTIAL')
-          and success.started_at>failed.started_at and success.completed_at is not null
-        join raw_record recovered on recovered.ingestion_run_id=success.id
-          and recovered.fetcher_identity=original.fetcher_identity
-          and recovered.payload_sha256=original.payload_sha256
-          and recovered.payload_bytes=original.payload_bytes
-        where failed.id=?
-          and (select count(*) from raw_record where ingestion_run_id=failed.id)=1
-          and (select count(*) from raw_record where ingestion_run_id=success.id)=1
-          and exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
-            and failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED',
-              'INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD'))
-          and (failed.status in ('FAILED','PARTIAL') or exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
-            and failure_type in ('INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD')))
-          and not exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
-            and failure_type not in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED',
-              'INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD','SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
-          and not exists (
-            select 1 from ingestion_failure failure where failure.ingestion_run_id=failed.id
-              and failure.failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED')
-              and not exists (select 1 from ingestion_stage repaired where repaired.ingestion_run_id=success.id
-                and failure.failure_type='PROCESSING_' || repaired.stage || '_FAILED' and repaired.outcome='SUCCESS'))
-          and not exists (select 1 from ingestion_failure where ingestion_run_id=success.id
-            and failure_type not in ('SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
-          and not exists (select 1 from ingestion_stage where ingestion_run_id=success.id and outcome='FAILED')
-          and exists (select 1 from ingestion_stage where ingestion_run_id=success.id
-            and stage in ('CANONICALIZED','ENRICHED') and outcome='SUCCESS')
-        """;
 
   private final JdbcTemplate jdbc;
   private final IngestionRunRepository runs;
   private final IngestionFailureRepository failures;
   private final IngestionStageRepository stages;
   private final PermissionService permissions;
+  private final IncidentClosure closure;
 
-  public IngestionIncidentService(
+  IngestionIncidentService(
       JdbcTemplate jdbc,
       IngestionRunRepository runs,
       IngestionFailureRepository failures,
       IngestionStageRepository stages,
-      PermissionService permissions) {
+      PermissionService permissions,
+      IncidentClosure closure) {
     this.jdbc = jdbc;
+    this.closure = closure;
     this.runs = runs;
     this.failures = failures;
     this.stages = stages;
@@ -106,15 +76,20 @@ public class IngestionIncidentService {
             runId);
     var failureRows = failures.findByIngestionRunIdOrderByOccurredAtAsc(runId);
     var reasons =
-        failureRows.stream().limit(100).map(IngestionIncidentService::failureDetail).toList();
+        failureRows.stream().limit(100).map(f -> failureDetail(f, run.connectorName())).toList();
     var failureEvidence =
         failureRows.stream()
             .limit(100)
             .map(
                 f -> {
-                  FailureDetail detail = failureDetail(f);
+                  FailureDetail detail = failureDetail(f, run.connectorName());
                   return new FailureEvidence(
-                      detail.type(), detail.message(), detail.at(), f.failureScopes(), f.note());
+                      detail.type(),
+                      detail.message(),
+                      detail.at(),
+                      f.failureScopes(),
+                      f.note(),
+                      detail.failureClass());
                 })
             .toList();
     return new RunEvidence(
@@ -140,7 +115,7 @@ public class IngestionIncidentService {
         nullableCount(counts.get("deferred_count")));
   }
 
-  private static FailureDetail failureDetail(IngestionFailure failure) {
+  private static FailureDetail failureDetail(IngestionFailure failure, String connectorName) {
     boolean actionable =
         failure.note()
             || failure.failureType().equals("INVOICE_IDENTITY_WITHHELD")
@@ -156,7 +131,8 @@ public class IngestionIncidentService {
         type,
         actionable ? failure.detail() : IngestionDiagnostics.detail(failure.failureType()),
         failure.occurredAt(),
-        null);
+        null,
+        FailureTaxonomy.classify(failure.failureType(), connectorName, failure.note()).name());
   }
 
   @Transactional(readOnly = true, timeout = 30)
@@ -204,21 +180,32 @@ public class IngestionIncidentService {
       throw new IllegalArgumentException("Unknown run");
     var rows =
         jdbc.query(
-            RECOVERY_PROOF
-                + """
-         and (cast(? as uuid) is null or success.id>cast(? as uuid))
-         order by success.id limit ?
-        """,
+            IncidentClosure.recoveryProof(
+                    " and failed.id=? and (cast(? as uuid) is null or success.id>cast(? as uuid))")
+                + " order by proof.recovery_run_id limit ?",
             (rs, n) ->
                 new RecoveryCandidate(
                     rs.getObject("recovery_run_id", UUID.class),
                     rs.getObject("failed_raw_id", UUID.class),
-                    rs.getObject("recovery_raw_id", UUID.class)),
+                    rs.getObject("recovery_raw_id", UUID.class),
+                    IncidentClosure.BYTE_IDENTITY),
             failedRun,
             after,
             after,
             limit + 1);
     var visible = rows.stream().limit(limit).toList();
+    if (after == null && rows.size() <= limit) {
+      var covered =
+          closure.coverageCandidates(failedRun).stream()
+              .map(
+                  c ->
+                      new RecoveryCandidate(
+                          c.recoveryRunId(), null, null, IncidentClosure.COVERAGE))
+              .limit(limit - visible.size())
+              .toList();
+      return new RecoveryPage(
+          java.util.stream.Stream.concat(visible.stream(), covered.stream()).toList(), null);
+    }
     return new RecoveryPage(
         visible, rows.size() > limit ? visible.getLast().recoveryRunId() : null);
   }
@@ -239,7 +226,8 @@ public class IngestionIncidentService {
 
   public record FailurePage(Instant through, List<FailedRun> runs, UUID nextAfter) {}
 
-  public record RecoveryCandidate(UUID recoveryRunId, UUID failedRawId, UUID recoveryRawId) {}
+  public record RecoveryCandidate(
+      UUID recoveryRunId, UUID failedRawId, UUID recoveryRawId, String basis) {}
 
   public record RecoveryPage(List<RecoveryCandidate> candidates, UUID nextAfter) {}
 
@@ -256,29 +244,33 @@ public class IngestionIncidentService {
             id ->
                 runs.findByIdForUpdate(id)
                     .orElseThrow(() -> new IllegalArgumentException("Unknown run")));
-    var proof =
-        jdbc.query(
-            RECOVERY_PROOF + " and success.id=?",
-            (rs, n) ->
-                List.of(
-                    rs.getObject("failed_raw_id", UUID.class),
-                    rs.getObject("recovery_raw_id", UUID.class)),
-            failedRun,
-            recoveryRun);
-    if (proof.size() != 1)
+    boolean alreadyResolved =
+        Boolean.TRUE.equals(
+            jdbc.queryForObject(
+                "select exists(select 1 from ingestion_incident_resolution where failed_run_id=?)",
+                Boolean.class,
+                failedRun));
+    if (!alreadyResolved && !closure.close(failedRun, recoveryRun, actor))
       throw new IllegalArgumentException(
-          "Recovery must prove successful processing of the exact retained payload; unrelated, partial or unscoped recovery is not sufficient");
-    jdbc.update(
-        """
-        insert into ingestion_incident_resolution(failed_run_id,recovery_run_id,failed_raw_id,recovery_raw_id,actor_id)
-        values (?,?,?,?,?) on conflict (failed_run_id) do nothing
-        """,
-        failedRun,
-        recoveryRun,
-        proof.getFirst().get(0),
-        proof.getFirst().get(1),
-        actor);
+          "Recovery must prove successful processing of the exact retained payload, or a later successful run of the same connector, scope and venue day; unrelated, partial or unscoped recovery is not sufficient");
   }
+
+  @Transactional
+  public ClosureSummary closeProvenFailures(UserRole role, boolean dryRun) {
+    permissions.require(
+        role, new ResourceKey("ingestion.incident-resolution"), PermissionAction.WRITE);
+    var closures = closure.closeAllProven(dryRun);
+    var byConnector = new java.util.TreeMap<String, Long>();
+    for (var c : closures) {
+      String connector =
+          runs.findById(c.failedRunId()).map(IngestionRun::connectorName).orElse("unknown");
+      byConnector.merge(connector + ":" + c.basis(), 1L, Long::sum);
+    }
+    return new ClosureSummary(dryRun, closures.size(), byConnector);
+  }
+
+  public record ClosureSummary(
+      boolean dryRun, int closedRuns, java.util.Map<String, Long> byConnectorAndBasis) {}
 
   private static Integer nullableCount(Object value) {
     return value == null ? null : ((Number) value).intValue();
@@ -294,7 +286,8 @@ public class IngestionIncidentService {
       String message,
       Instant at,
       List<com.goldys.platform.ingestion.port.ConnectorFailureScope> scopes,
-      boolean note) {}
+      boolean note,
+      String failureClass) {}
 
   public record RunEvidence(
       UUID runId,

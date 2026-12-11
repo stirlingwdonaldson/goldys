@@ -15,26 +15,48 @@ final class DailySalesResolver {
       BigDecimal totalSales,
       BigDecimal gst,
       BigDecimal net,
-      BigDecimal appliedTolerance) {
+      BigDecimal appliedTolerance,
+      boolean flagged) {
     Result(String type, String source, BigDecimal totalSales, BigDecimal gst, BigDecimal net) {
-      this(type, source, totalSales, gst, net, null);
+      this(type, source, totalSales, gst, net, null, false);
+    }
+
+    Result(
+        String type,
+        String source,
+        BigDecimal totalSales,
+        BigDecimal gst,
+        BigDecimal net,
+        BigDecimal appliedTolerance) {
+      this(type, source, totalSales, gst, net, appliedTolerance, false);
     }
 
     boolean hasConflict() {
-      return "conflict".equals(resolutionType);
+      return flagged || "conflict".equals(resolutionType);
+    }
+
+    String exceptionStatus() {
+      return flagged ? "conflict" : resolutionType;
     }
   }
 
   static Optional<Result> resolve(
       List<SourceTotal> sources, Optional<String> overrideSource, Optional<ResolutionRule> rule) {
     if (overrideSource.isPresent()) {
-      return sources.stream()
-          .filter(s -> s.sourceSystem().equals(overrideSource.get()))
-          .findFirst()
-          .map(s -> result("override", s.sourceSystem(), s));
+      Optional<Result> pinned =
+          sources.stream()
+              .filter(s -> s.sourceSystem().equals(overrideSource.get()))
+              .findFirst()
+              .map(s -> result("override", s.sourceSystem(), s));
+      if (pinned.isPresent()) {
+        return pinned;
+      }
     }
     if (sources.isEmpty()) {
       return Optional.empty();
+    }
+    if (sources.size() > 1 && rule.filter(DailySalesResolver::authoritative).isPresent()) {
+      return Optional.of(authoritative(sources, rule.get()));
     }
     BigDecimal tolerance = rule.map(ResolutionRule::agreementTolerance).orElse(ONE_CENT);
     String status = classify(sources, tolerance);
@@ -73,6 +95,47 @@ final class DailySalesResolver {
       }
     }
     return Optional.of(new Result(status, null, null, null, null));
+  }
+
+  private static boolean authoritative(ResolutionRule rule) {
+    return "priority".equals(rule.strategy())
+        && rule.agreementTolerancePercent() != null
+        && rule.sourcePriority() != null;
+  }
+
+  private static Result authoritative(List<SourceTotal> sources, ResolutionRule rule) {
+    Optional<SourceTotal> chosen =
+        rule.sourcePriority().stream()
+            .flatMap(
+                name ->
+                    sources.stream()
+                        .filter(s -> s.sourceSystem().equals(name) && s.totalSales() != null))
+            .findFirst();
+    if (chosen.isEmpty()) {
+      return new Result("conflict", null, null, null, null);
+    }
+    SourceTotal c = chosen.get();
+    BigDecimal tolerance = gapTolerance(rule, c.totalSales());
+    boolean flagged =
+        sources.stream()
+            .filter(s -> s != c)
+            .anyMatch(
+                s ->
+                    s.totalSales() == null
+                        || s.totalSales().subtract(c.totalSales()).abs().compareTo(tolerance) > 0);
+    return new Result(
+        "rule", c.sourceSystem(), c.totalSales(), c.gstTotal(), c.netTotal(), null, flagged);
+  }
+
+  static BigDecimal gapTolerance(ResolutionRule rule, BigDecimal authoritativeTotal) {
+    BigDecimal floor =
+        rule.agreementTolerance() == null ? BigDecimal.ZERO : rule.agreementTolerance();
+    BigDecimal share =
+        authoritativeTotal
+            .abs()
+            .multiply(rule.agreementTolerancePercent())
+            .divide(new BigDecimal("100"), 4, java.math.RoundingMode.HALF_UP);
+    return floor.max(share);
   }
 
   private static Result result(String type, String source, SourceTotal s) {

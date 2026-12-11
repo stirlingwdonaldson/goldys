@@ -56,6 +56,10 @@ public class IngestionService {
         CLOCK.instant());
   }
 
+  void recordSftpPollFailure(UUID id, String type, Throwable failure) {
+    runs.recordException(id, type, failure, CLOCK.instant());
+  }
+
   void recordSftpPollNote(UUID id, String type, String detail) {
     runs.recordQualification(id, type, detail, CLOCK.instant());
   }
@@ -509,7 +513,7 @@ public class IngestionService {
         .map(
             run -> {
               var summary = toSummary(run);
-              var hold = latestEntry(run.id(), true);
+              var hold = latestEntry(run, true);
               boolean preferHold =
                   hold != null
                       && (summary.failure() == null
@@ -544,8 +548,7 @@ public class IngestionService {
               var qualifications =
                   failures.stream()
                       .filter(IngestionFailure::note)
-                      .map(
-                          f -> new FailureDetail(f.failureType(), f.detail(), f.occurredAt(), null))
+                      .map(f -> FailureDetail.of(f, r.connectorName(), null))
                       .toList();
               var incident = incidents.get(new ConnectorKey(r.sourceSystem(), r.connectorName()));
               var deliveries =
@@ -639,24 +642,19 @@ public class IngestionService {
         run.status().name(),
         run.startedAt(),
         run.failureSummary(),
-        latestFailure(run.id()),
+        latestEntry(run, false),
         new IngestionRunSummary.HealthEvidence(
             run.id(), run.status().name(), List.of(), 0, null, null, List.of()));
   }
 
-  private FailureDetail latestFailure(UUID runId) {
-    return latestEntry(runId, false);
-  }
-
-  private FailureDetail latestEntry(UUID runId, boolean note) {
+  private FailureDetail latestEntry(IngestionRun run, boolean note) {
     IngestionFailure latest =
-        failureRepository.findByIngestionRunIdOrderByOccurredAtAsc(runId).stream()
+        failureRepository.findByIngestionRunIdOrderByOccurredAtAsc(run.id()).stream()
             .filter(f -> f.note() == note)
             .reduce((a, b) -> b)
             .orElse(null);
     if (latest == null) return null;
-    return new FailureDetail(
-        latest.failureType(), latest.detail(), latest.occurredAt(), latest.stackTrace());
+    return FailureDetail.of(latest, run.connectorName(), latest.stackTrace());
   }
 
   public IngestionHealth health() {

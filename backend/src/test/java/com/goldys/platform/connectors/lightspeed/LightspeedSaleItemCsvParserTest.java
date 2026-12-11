@@ -79,6 +79,7 @@ class LightspeedSaleItemCsvParserTest {
   @org.junit.jupiter.params.provider.ValueSource(
       strings = {
         "Saleline Payments Sale Number",
+        "Payments Sale Number",
         "Payment Data Payment Type Code",
         "Product Salelines Product ID"
       })
@@ -198,5 +199,37 @@ class LightspeedSaleItemCsvParserTest {
             + " rows -> "
             + distinct
             + " distinct receipt lines; zero failures");
+  }
+
+  @Test
+  void liveReportMissingAMoneyOrQuantityColumnIsRejectedByName() {
+    byte[] csv =
+        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Sales Data Product Quantity,Sales Data Total Tax\nL1,2026-12-10,1,1\n"
+            .getBytes(StandardCharsets.UTF_8);
+
+    assertThatThrownBy(() -> new LightspeedSaleItemCsvParser().requireLiveReportColumns(csv))
+        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_SCHEMA_MISMATCH")
+        .hasMessageContaining("Sales Data Total Inc Tax");
+  }
+
+  @Test
+  void currentSafeReportHeaderObservesEveryReviewedColumn() {
+    var header = new java.util.ArrayList<>(LightspeedSaleItemCsvParser.REQUIRED_LIVE_COLUMNS);
+    header.addAll(LightspeedSaleItemCsvParser.REVIEWED_LIVE_COLUMNS);
+    header.add("Products Product Number");
+    byte[] csv = (String.join(",", header) + "\n").getBytes(StandardCharsets.UTF_8);
+
+    assertThat(new LightspeedSaleItemCsvParser().requireLiveReportColumns(csv)).isEmpty();
+  }
+
+  @Test
+  void absentReviewedColumnsAreNamedInsteadOfSilentlyNulled() {
+    byte[] csv =
+        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Sales Data Product Quantity,Sales Data Total Inc Tax,Sales Data Total Tax\nL1,2026-12-10,1,10,1\n"
+            .getBytes(StandardCharsets.UTF_8);
+
+    assertThat(new LightspeedSaleItemCsvParser().requireLiveReportColumns(csv))
+        .contains("Products POS Category Name", "Register Closed Register Name")
+        .doesNotContain("Saleline Payments Sale Number");
   }
 }

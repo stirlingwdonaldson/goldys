@@ -2,7 +2,6 @@ package com.goldys.platform.reconciliation;
 
 import com.goldys.platform.canonical.CanonicalDeletedSaleQuery;
 import com.goldys.platform.canonical.DeletedSaleView;
-import com.goldys.platform.util.Nulls;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -79,8 +78,8 @@ public class DeletedSaleProjector {
 
     void add(DeletedSaleView v) {
       count++;
-      totalIncTax = totalIncTax.add(Nulls.zeroIfNull(v.totalIncTax()));
-      totalTax = totalTax.add(Nulls.zeroIfNull(v.totalTax()));
+      totalIncTax = totalIncTax.add(MissingValues.require(v.totalIncTax(), "deleted-sale total"));
+      totalTax = totalTax.add(MissingValues.require(v.totalTax(), "deleted-sale tax"));
     }
   }
 }

@@ -15,6 +15,7 @@ public class FakeOpenTableBrowser implements OpenTableBrowser {
   public int navigations;
   public int signOuts;
   public int parks;
+  public int resumes;
   public Consumer<ScreencastFrame> screencast;
 
   public int failScreencasts;
@@ -40,6 +41,13 @@ public class FakeOpenTableBrowser implements OpenTableBrowser {
   @Override
   public boolean isAuthenticated() {
     guard();
+    return authenticated;
+  }
+
+  @Override
+  public boolean resumeSavedSession() {
+    guard();
+    resumes++;
     return authenticated;
   }
 

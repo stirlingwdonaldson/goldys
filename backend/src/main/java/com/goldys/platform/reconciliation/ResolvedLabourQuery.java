@@ -22,26 +22,17 @@ public class ResolvedLabourQuery implements LabourMetricsQuery {
 
   @Override
   public BigDecimal scheduledHours(LocalDate from, LocalDate to) {
-    return sumHours(rows(from, to).stream().map(ResolvedLabourDay::scheduledHours).toList());
+    return sumKnown(rows(from, to).stream().map(ResolvedLabourDay::scheduledHours).toList());
   }
 
   @Override
   public BigDecimal actualHours(LocalDate from, LocalDate to) {
-    return sumHours(rows(from, to).stream().map(ResolvedLabourDay::actualHours).toList());
+    return sumKnown(rows(from, to).stream().map(ResolvedLabourDay::actualHours).toList());
   }
 
   @Override
   public BigDecimal labourCost(LocalDate from, LocalDate to) {
-    BigDecimal total = BigDecimal.ZERO;
-    var days = rows(from, to);
-    if (days.isEmpty()) return null;
-    for (ResolvedLabourDay r : days) {
-      if (r.actualCost() == null) {
-        return null;
-      }
-      total = total.add(r.actualCost());
-    }
-    return total;
+    return sumKnown(rows(from, to).stream().map(ResolvedLabourDay::actualCost).toList());
   }
 
   @Override
@@ -64,16 +55,14 @@ public class ResolvedLabourQuery implements LabourMetricsQuery {
         r.scheduledCost(),
         r.actualCost(),
         r.authoritativeSource(),
-        r.hasConflict());
+        r.hasConflict(),
+        r.incompleteShiftCount(),
+        r.incompleteRosterCount());
   }
 
-  private static BigDecimal sumHours(List<BigDecimal> values) {
-    if (values.isEmpty()) return null;
-    BigDecimal total = BigDecimal.ZERO;
-    for (BigDecimal v : values) {
-      if (v == null) return null;
-      total = total.add(v);
-    }
+  private static BigDecimal sumKnown(List<BigDecimal> values) {
+    BigDecimal total = null;
+    for (BigDecimal v : values) if (v != null) total = total == null ? v : total.add(v);
     return total;
   }
 }

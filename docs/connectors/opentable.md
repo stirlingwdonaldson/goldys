@@ -6,7 +6,8 @@ endpoints and quirks, never credentials. Design record:
 
 ## Current path: assisted sign-in + JSON API pull
 
-An owner opens **Data health → OpenTable → Sync OpenTable**, picks *Recent and upcoming* or
+A daily scheduled sync reuses the saved sign-in (below). To sign in or pull history, an owner
+opens **Data health → OpenTable → Sync OpenTable**, picks *Recent and upcoming* or
 *Full history*, and signs in to GuestCenter in a live view of a browser running on the VM (the
 `opentable-browser` sidecar). The backend notices the sign-in, closes the view and starts an
 `OPENTABLE` / `opentable-api` ingestion run on its own; the owner can close the tab.
@@ -30,6 +31,18 @@ An owner opens **Data health → OpenTable → Sync OpenTable**, picks *Recent a
   lapses on OpenTable's own timeouts. Whether a later sync still needs a login depends on how
   long OpenTable's (HttpOnly) cookies last. The live view handles either case.
 - **Sign out** in the dialog clears the OpenTable login from the sidecar's profile volume.
+- **Daily sync.** `OpenTableDailySync` runs at 05:30 venue time (`opentable.daily-sync.cron`,
+  `-` turns it off) whenever the API is enabled. It opens GuestCenter without a live view, reuses
+  the saved session if one is still valid, runs the *Recent and upcoming* sync and parks the
+  browser. If the session has expired, it records a run with the `OPENTABLE_SIGN_IN_NEEDED` note
+  and changes nothing else; an owner signs in from the dialog. It never keeps the session alive
+  and never interrupts a sign-in that is in progress.
+- **Uncaptured days are missing.** A day's covers, attended, no-shows and walk-ins count only once
+  a successful API capture refetched the day after it ended. Until then they are null, not 0.
+  Days a sign-in lapse left beyond the 60-day incremental window need a FULL sync; a reservations
+  CSV upload settles nothing.
+  Data health reports reservations as STALE when the last successful capture is more than 36 hours
+  old, a default derived from the daily sync that awaits owner confirmation. See [the decision](../decisions/2026-12-11-opentable-daily.md).
 
 ### What the run pulls
 

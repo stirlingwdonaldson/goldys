@@ -141,6 +141,8 @@ opentable:
   timezone: ${app.venue.timezone:Australia/Melbourne}
 tanda:
   token-file: ${TANDA_TOKEN_FILE:}
-  sync-enabled: ${TANDA_SYNC_ENABLED:false}
+  sync-enabled: ${TANDA_SYNC_ENABLED:true}
+  sync-cron: ${TANDA_SYNC_CRON:0 15 * * * *}
   history-days: ${TANDA_HISTORY_DAYS:30}
+  coverage-start: ${TANDA_COVERAGE_START:2026-11-23}
   publication-enabled: ${TANDA_PUBLICATION_ENABLED:true}

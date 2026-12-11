@@ -22,6 +22,7 @@ final class IngestionDiagnostics {
           "TANDA_NOT_CONFIGURED",
           "TANDA_TOKEN_FILE" ->
           "SOURCE_AUTHENTICATION_FAILED";
+      case "OPENTABLE_SIGN_IN_NEEDED" -> "SOURCE_SIGN_IN_NEEDED";
       case "CONNECTOR_PERMISSION_DENIED", "TANDA_ACCESS_DENIED" -> "SOURCE_ACCESS_DENIED";
       case "CONNECTOR_SCHEMA_MISMATCH", "SCHEMA_MISMATCH", "TANDA_SCHEMA_MISMATCH" ->
           "CONNECTOR_SCHEMA_MISMATCH";
@@ -81,6 +82,8 @@ final class IngestionDiagnostics {
           "TANDA_NOT_CONFIGURED",
           "TANDA_TOKEN_FILE" ->
           "Source authentication failed; check connector credentials/configuration without sharing their values";
+      case "OPENTABLE_SIGN_IN_NEEDED" ->
+          "OpenTable sign-in needed; reservation outcomes after the last capture stay missing until someone signs in from Data health, Sync OpenTable";
       case "CONNECTOR_PERMISSION_DENIED", "TANDA_ACCESS_DENIED" ->
           "Source access denied; check connector account permissions";
       case "TANDA_RATE_LIMITED" -> "Source rate limited; retry according to connector backoff";
@@ -93,6 +96,21 @@ final class IngestionDiagnostics {
       default ->
           "Ingestion failed; inspect this run's retained evidence and message-free stack frames before retrying";
     };
+  }
+
+  static String cause(Throwable failure) {
+    if (failure == null) return null;
+    var chain = new java.util.ArrayList<String>();
+    var seen =
+        java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Throwable, Boolean>());
+    for (Throwable cause = failure;
+        cause != null && seen.add(cause) && chain.size() < 6;
+        cause = cause.getCause())
+      chain.add(
+          cause instanceof com.goldys.platform.ingestion.port.ConnectorFetchException fetch
+              ? cause.getClass().getName() + "(" + type(fetch.failureType()) + ")"
+              : cause.getClass().getName());
+    return "cause " + String.join(" <- ", chain);
   }
 
   static String frames(Throwable failure) {

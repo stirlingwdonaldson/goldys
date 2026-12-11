@@ -3,7 +3,9 @@ package com.goldys.platform.reconciliation;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.goldys.platform.canonical.CanonicalPaymentIngest;
+import com.goldys.platform.canonical.CanonicalSaleItemIngest;
 import com.goldys.platform.canonical.PaymentInput;
+import com.goldys.platform.canonical.SaleItemInput;
 import com.goldys.platform.semantic.PaymentMetricsQuery;
 import com.goldys.platform.semantic.PaymentMix;
 import com.goldys.platform.support.PostgresContainerConfiguration;
@@ -24,6 +26,7 @@ class PaymentProjectorIntegrationTest {
 
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalPaymentIngest ingest;
+  @Autowired CanonicalSaleItemIngest saleItems;
   @Autowired PaymentProjectionListener projections;
   @Autowired PaymentMetricsQuery query;
 
@@ -31,6 +34,62 @@ class PaymentProjectorIntegrationTest {
   void clean() {
     jdbc.update("truncate table canonical_payment");
     jdbc.update("truncate table resolved_payment_day");
+  }
+
+  @Test
+  void prepaidPaymentIsReportedOnTheDayItsSaleClosed() {
+    LocalDate closed = LocalDate.of(2026, 11, 14);
+    LocalDate created = LocalDate.of(2026, 11, 15);
+    String sale = "SP-29 " + UUID.randomUUID();
+    recordLine(closed, sale);
+    recordPayment(created, sale, "Prepaid Functions", "2600", "0", 1);
+    recordPayment(created, "SP-30", "Cash", "40", "0", 1);
+
+    projections.flushPendingDates();
+
+    assertThat(query.dailyMix(closed, closed))
+        .singleElement()
+        .satisfies(
+            m -> {
+              assertThat(m.paymentTypeName()).isEqualTo("Prepaid Functions");
+              assertThat(m.amount()).isEqualByComparingTo("2600");
+              assertThat(m.count()).isEqualTo(1);
+            });
+    assertThat(query.dailyMix(created, created))
+        .singleElement()
+        .satisfies(m -> assertThat(m.paymentTypeName()).isEqualTo("Cash"));
+  }
+
+  @Test
+  void prepaidPaymentStaysOnItsCreatedDayWithoutUnambiguousCloseEvidence() {
+    LocalDate created = LocalDate.of(2026, 11, 15);
+    String sale = "SP-31 " + UUID.randomUUID();
+    recordLine(LocalDate.of(2026, 11, 13), sale);
+    recordLine(LocalDate.of(2026, 11, 14), sale);
+    recordPayment(created, sale, "Prepaid Functions", "500", "0", 1);
+    recordPayment(created, "SP-32", "Deposit", "100", "0", 1);
+
+    projections.flushPendingDates();
+
+    assertThat(query.dailyMix(created, created))
+        .extracting(PaymentMix::paymentTypeName)
+        .containsExactlyInAnyOrder("Prepaid Functions", "Deposit");
+  }
+
+  @Test
+  void linkedDatesFollowEveryMovedPaymentInTheChain() {
+    LocalDate d1 = LocalDate.of(2026, 9, 1);
+    LocalDate d2 = LocalDate.of(2026, 9, 2);
+    LocalDate d3 = LocalDate.of(2026, 9, 3);
+    var moved =
+        List.of(
+            new PrepaidPaymentDates.Moved(
+                d2, d1, "Prepaid Functions", BigDecimal.ONE, BigDecimal.ZERO, 1),
+            new PrepaidPaymentDates.Moved(
+                d3, d2, "Prepaid Functions", BigDecimal.ONE, BigDecimal.ZERO, 1));
+
+    assertThat(PaymentProjector.linkedDates(java.util.Set.of(d3), moved))
+        .containsExactlyInAnyOrder(d1, d2, d3);
   }
 
   @Test
@@ -84,6 +143,32 @@ class PaymentProjectorIntegrationTest {
             "96181",
             null,
             rawRecord()));
+  }
+
+  private void recordLine(LocalDate closed, String sale) {
+    saleItems.record(
+        new SaleItemInput(
+            "LIGHTSPEED",
+            "prepaid-line-" + UUID.randomUUID(),
+            closed,
+            sale,
+            "Function package",
+            null,
+            null,
+            "X- FUNCTIONS",
+            BigDecimal.ONE,
+            BigDecimal.TEN,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            rawRecord(),
+            null,
+            96181L));
   }
 
   private UUID rawRecord() {

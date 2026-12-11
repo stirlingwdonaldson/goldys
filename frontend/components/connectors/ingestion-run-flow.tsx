@@ -32,6 +32,7 @@ import { connectorIssue } from "@/lib/sources";
 import { buildRunSteps, type RunProblem, type RunStep, type RunStepId, type RunStepLog } from "@/lib/run-flow";
 import type { IngestionRunEvidence } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
+import { FailureClassBadge } from "@/components/connectors/failure-class-badge";
 
 const STEP_ICON: Record<RunStepId, LucideIcon> = {
   fetch: Plug,
@@ -247,7 +248,7 @@ function ProblemDialog({ problem, onOpenChange }: { problem: RunProblem | null; 
               <DialogDescription>{guidance.title}</DialogDescription>
             </DialogHeader>
             <div className="space-y-3 text-sm">
-              <p className="font-mono text-destructive">{problem.failureType}</p>
+              <p className="flex flex-wrap items-center gap-2"><span className="font-mono text-destructive">{problem.failureType}</span><FailureClassBadge failureClass={problem.failureClass} /></p>
               <p>{problem.message ?? "No further operator detail was recorded."}</p>
               <p className="text-muted-foreground">{guidance.guidance}</p>
               <p className="text-xs text-muted-foreground">Recorded {formatDateTime(problem.at)}</p>

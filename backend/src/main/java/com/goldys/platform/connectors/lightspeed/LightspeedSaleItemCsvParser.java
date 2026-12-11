@@ -19,6 +19,37 @@ import org.springframework.stereotype.Component;
 @Component
 public class LightspeedSaleItemCsvParser {
 
+  static final List<String> REQUIRED_LIVE_COLUMNS =
+      List.of(
+          "Sales Data Receipt Line ID",
+          "Sales Data Sale Closed Date",
+          "Sales Data Product Quantity",
+          "Sales Data Total Inc Tax",
+          "Sales Data Total Tax");
+
+  static final List<String> REVIEWED_LIVE_COLUMNS =
+      List.of(
+          "Products Product Name",
+          "Products POS Category Name",
+          "Sales Data Total Ex Tax",
+          "Advanced Dimensions Sold Price Inc Tax",
+          "Sales Data Cost Inc Tax",
+          "Sales Data Order Type",
+          "Sales Data Sale Type",
+          "Staff Sale Closed Staff Name",
+          "Register Closed Register Name",
+          "Tables Table Number",
+          "Site Numeric ID",
+          "Sales Data Sale Closed Minute 10",
+          "Sales Adjustments Gross Sale Inc Tax",
+          "Sales Adjustments Gross Sale Ex Tax",
+          "Sales Adjustments Total Adjustment Amount Inc Tax",
+          "Sales Adjustments Total Adjustment Amount Ex Tax",
+          "Sales Adjustments Adjustment Type",
+          "Sales Adjustments Adjustment Reason",
+          "Sales Adjustments Adjustment Level",
+          "Sales Adjustments Promotion Name");
+
   public List<LightspeedSaleItem> parse(byte[] csv) {
     List<CSVRecord> records = readAll(csv);
     if (records.isEmpty()) {
@@ -71,20 +102,37 @@ public class LightspeedSaleItemCsvParser {
   }
 
   void requireReceiptLineGrain(byte[] csv) {
+    for (String name : header(csv)) {
+      if (name.startsWith("Saleline Payments ")
+          || name.startsWith("Payments ")
+          || name.startsWith("Payment Data ")
+          || name.equals("Product Salelines Product ID"))
+        throw new ConnectorFetchException(
+            "UNSAFE_REPORT_GRAIN",
+            "Sale-item report includes an unsafe payment/product join; retain raw evidence and review the source report");
+    }
+  }
+
+  List<String> requireLiveReportColumns(byte[] csv) {
+    List<String> header = header(csv);
+    List<String> missing =
+        REQUIRED_LIVE_COLUMNS.stream().filter(name -> !header.contains(name)).toList();
+    if (!missing.isEmpty())
+      throw new ConnectorFetchException(
+          "CONNECTOR_SCHEMA_MISMATCH",
+          "Sale-item report is missing required columns: " + String.join(", ", missing));
+    return REVIEWED_LIVE_COLUMNS.stream().filter(name -> !header.contains(name)).toList();
+  }
+
+  private static List<String> header(byte[] csv) {
     try (var in = new InputStreamReader(new ByteArrayInputStream(csv), StandardCharsets.UTF_8);
         var records = CSVFormat.DEFAULT.parse(in)) {
       var rows = records.iterator();
-      if (!rows.hasNext()) return;
-      for (String column : rows.next()) {
-        String name = column.trim();
-        if (name.startsWith("Saleline Payments ")
-            || name.startsWith("Payment Data ")
-            || name.equals("Product Salelines Product ID"))
-          throw new ConnectorFetchException(
-              "UNSAFE_REPORT_GRAIN",
-              "Sale-item report includes an unsafe payment/product join; retain raw evidence and review the source report");
-      }
-    } catch (IOException e) {
+      if (!rows.hasNext()) return List.of();
+      List<String> names = new ArrayList<>();
+      for (String column : rows.next()) names.add(column.trim());
+      return names;
+    } catch (IOException | UncheckedIOException e) {
       throw new ConnectorFetchException("CONNECTOR_SCHEMA_MISMATCH", "Malformed sale-item CSV", e);
     }
   }

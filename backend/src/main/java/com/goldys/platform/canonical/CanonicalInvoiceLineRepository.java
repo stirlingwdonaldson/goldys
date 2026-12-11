@@ -55,4 +55,9 @@ interface CanonicalInvoiceLineRepository extends BitemporalRepository<CanonicalI
   @Query(
       "select l from CanonicalInvoiceLine l where l.invoiceLogicalId = :invoiceId and l.supersededAt is null")
   List<CanonicalInvoiceLine> findCurrentByInvoiceId(UUID invoiceId);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query(
+      "select l from CanonicalInvoiceLine l where l.invoiceLogicalId = :invoiceId and l.supersededAt is null")
+  List<CanonicalInvoiceLine> lockCurrentByInvoiceId(UUID invoiceId);
 }

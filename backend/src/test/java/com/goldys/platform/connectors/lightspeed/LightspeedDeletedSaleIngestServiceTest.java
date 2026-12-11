@@ -124,4 +124,43 @@ class LightspeedDeletedSaleIngestServiceTest {
     verify(ingestion, never())
         .recordProcessingStage(any(), eq(IngestionStageKind.CANONICALIZED), any());
   }
+
+  @Test
+  void missingTotalIsRejectedInsteadOfRecordedAsZero() {
+    UUID rawId = UUID.randomUUID();
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
+    var sale = deletedSale();
+    when(parser.parse(any()))
+        .thenReturn(
+            List.of(
+                new LightspeedDeletedSale(
+                    sale.saleOpenedDate(),
+                    sale.saleNumber(),
+                    sale.orderType(),
+                    sale.note(),
+                    null,
+                    sale.totalExTax(),
+                    sale.totalTax(),
+                    sale.totalCost(),
+                    sale.openedRegisterCode(),
+                    sale.openedRegisterName(),
+                    sale.deletedRegisterCode(),
+                    sale.deletedRegisterName(),
+                    sale.staffName(),
+                    sale.staffCode(),
+                    sale.deletedByStaffName(),
+                    sale.deletedByStaffCode(),
+                    sale.tableNumber(),
+                    sale.siteId(),
+                    sale.customerName())));
+
+    assertThatThrownBy(() -> service().ingest(body()))
+        .hasFieldOrPropertyWithValue("failureType", "CONNECTOR_SCHEMA_MISMATCH");
+
+    verify(ingestion)
+        .recordProcessingStage(
+            eq(rawId), eq(IngestionStageKind.PARSED), eq(IngestionStageOutcome.FAILED), any());
+    verify(canonical, never()).record(any());
+  }
 }

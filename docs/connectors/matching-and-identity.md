@@ -31,6 +31,10 @@ so a second source can be added later without re-deriving these decisions.
   reservation whose `primarySource` is `walkin` becomes `WALK_IN`, so `ReservationProjector` keeps
   counting walk-ins (it counts them as attended too). Unknown categories pass through upper-cased
   and count as bookings only.
+- **Outcome capture:** a day's outcome counts are read as missing (null) until a successful
+  OpenTable API capture refetched the day after it ended, because a `BOOKED` row only becomes
+  `COMPLETED`/`NO_SHOW` at the next capture
+  ([decision](../decisions/2026-12-11-opentable-daily.md)).
 - **Reservation time:** `visitDate` is venue-local wall time with no offset, interpreted in
   `opentable.timezone`.
 - **Matching strategy:** deterministic single source; no cross-source matching. Covers are derived
@@ -83,23 +87,29 @@ so a second source can be added later without re-deriving these decisions.
 - **Source:** `TANDA` replaces Deputy. Existing historical identities are unchanged.
 - **Logical/source identity:** `tanda:schedule:<id>` and `tanda:shift:<id>`, derived
   from verified source IDs, never names or pay-period array positions.
-- **Measures:** roster and worked observations are separate. A missing counterpart
-  does not contribute a fabricated zero. Unknown hours/cost propagate within each
-  measure. Team names remain Tanda's native names; no FOH/BOH regrouping.
+- **Measures:** roster, worked and paid-leave (`LEAVE`, cost without hours) observations
+  are separate. A missing counterpart does not contribute a fabricated zero. Department-days
+  hold known totals and count observations with unknown hours or cost. PENDING shifts and
+  unpublished draft rosters are not mapped. Team names remain Tanda's native names;
+  FOH/BOH % group them by the owner's mapping (11 December 2026).
 - **Refresh:** the Tanda retained-page verifier binds request/window, raw hashes,
   source/run, capture-start generation and native location scope into durable V128
-  receipts. Present facts and published membership commit atomically under one
-  installation lock; corrections/moves reproject old/new dates. Unproven absence,
-  empty membership, stale/equal-conflicting or missing revisions and legacy unordered
-  state hold the whole capture and preserve existing publication. Absence never
-  withdraws facts. Older generations hold after any newer publication, conservatively
-  including disjoint windows. Direct unreceipted Tanda writes reject.
+  receipts. Present facts, published membership and withdrawals commit atomically under one
+  installation lock; corrections/moves reproject old/new dates. A prior fact inside the
+  window of a complete verified capture but absent from it is withdrawn and recorded in
+  `tanda_labour_capture_withdrawal`. Empty membership and stale/equal-conflicting or
+  missing revisions hold the whole capture. Older generations hold after any newer
+  publication, conservatively including disjoint windows. Direct unreceipted Tanda writes
+  reject. Capture and projection start at the coverage start (23 November 2026).
+- **Legacy baseline:** pre-V128 facts (null revision or native team) were accepted as the
+  baseline on 11 December 2026. Any verified capture supersedes them, and their labels are
+  not treated as colliding team identities. Nullable legacy fields are never backfilled.
 - **Native teams/revisions:** immutable canonical versions retain `native_team_id`,
   observation `source_updated_at` and `team_updated_at` separately from the native
   display label. A label rename needs a newer observed team timestamp; colliding
-  native labels hold across all current dates while reporting uses label keys. Nullable legacy fields
-  are never backfilled from capture time. These sample-observed timestamps do not
-  establish globally monotonic vendor revisions or source snapshot completeness.
+  native labels between known native teams hold across all current dates while reporting
+  uses label keys. These sample-observed timestamps do not establish globally monotonic
+  vendor revisions. ([decision](../decisions/2026-12-11-tanda-labour.md))
 - **Matching strategy:** deterministic single source; repeated timesheet envelopes
   deduplicate by shift ID and latest source update timestamp.
 - **Manual resolution:** `LabourOverrideService.save(...)` replaces actual hours for
@@ -109,12 +119,23 @@ so a second source can be added later without re-deriving these decisions.
 ## Invoice metadata (`canonical_invoice`)
 
 - **Source:** CTB Custom Invoice Export CSV. The AJAX invoice feed remains raw-only.
-- **Invalid identity:** the observed CTB placeholder `Unknown` (case-insensitive),
-  blank or absent invoice numbers cannot establish a CSV invoice identity. The
-  invoice is held with raw evidence retained, even before a collision occurs.
-  Expected legacy supplier/line-parent ambiguities also hold only that invoice;
-  unrelated invoices in the file continue. Historical dates alone are not rejected
-  or corrected by inference. See the [recovery procedure](../operations/ingestion-recovery-2026-11-25.md).
+- **Invalid identity:** placeholder invoice numbers (the observed CTB `Unknown`, plus `N/A`,
+  `NA`, `None`, `Null`, `TBA`, `TBC`, blank, or a value with no letter or digit; case-insensitive)
+  cannot establish a CSV invoice identity. Invoice dates before 2020-01-01 or more than 60 days
+  after the Melbourne processing date (the observed placeholder is `1/10/1989`) are held the same
+  way (owner decision, 11 December 2026). The invoice is held with raw evidence retained, recorded
+  as an `INVOICE_IDENTITY_WITHHELD` run note and an `INVOICE_HELD_FOR_REVIEW` flag; no date is
+  corrected by inference. Expected legacy supplier/line-parent ambiguities also hold only that
+  invoice; unrelated invoices in the file continue. See the
+  [recovery procedure](../operations/ingestion-recovery-2026-11-25.md) and the
+  [11 December review](../decisions/2026-12-11-ctb-invoice-review.md).
+- **Legacy merge repair (V154):** the legacy bare-number id for `Unknown` held Dog Street's
+  11 Sep invoice and Garagiste's 7 Jul invoice. Dog Street's invoice now has its own scoped id
+  (`name:dog street::Unknown`) with both lines; Garagiste keeps the legacy id. `INV-4416` is
+  one supplier under two name spellings and stays merged. The two current 1989-dated invoices
+  were superseded and flagged by the same migration. The two current `Unknown` invoices stay
+  published but are flagged `INVOICE_HELD_FOR_REVIEW` (identity needs review); withdrawing them
+  is an open owner decision.
 - **Source identity:** supplier source code (fallback `name:<normalised supplier name>` when no
   code exists), followed by `::` and invoice number. A fallback name is visible and unverified;
   no cross-supplier alias or rename is inferred from it. Different known supplier codes remain
@@ -132,7 +153,9 @@ so a second source can be added later without re-deriving these decisions.
   not authorize completion. This is not a number-only orphan repair.
 - **Invoice/PDF and legacy routes:** the evidence link still carries invoice number. Number-only
   reads, enrichment, notes and recovery explicitly reject ambiguous numbers instead of selecting
-  the first supplier. CSV/PDF convergence uses the parent invoice logical ID. A future
+  the first supplier. When the number is ambiguous but the PDF filename is the `PDF` value of
+  exactly one current invoice, the PDF is linked to and enriches that invoice by logical id;
+  PDF annotations and gap recovery remain number-keyed and are skipped on that path. CSV/PDF convergence uses the parent invoice logical ID. A future
   supplier-qualified document-viewer route is separate work; no source document is assigned by guess.
 
 ## Invoice line (`canonical_invoice_line`)
@@ -294,7 +317,10 @@ retry safe. No historical repair or production replay is run by this code change
 - **Source identity:** `(source_system = LIGHTSPEED, source_record_ref = sale_number + "|" + payment_type_code + "|" + register_code + "|" + trading_date)`. Composite because Lightspeed exposes no payment id and a single sale can be split across several tenders (same `sale_number`, different `payment_type_code`/register). Provisional — prefer a payment id if Lightspeed ever exposes one.
 - **Matching strategy:** deterministic single source; no cross-source matching.
 - **Confidence:** n/a (single source).
-- **Observation authority:** date-only exports have no verified revision authority. Identical facts are idempotent; every differing fact (including metadata) is held without supersession. The hold is row-local: the delivery's other rows still publish, and the held row is recorded as a `PAYMENT_REVISION_HELD` import issue plus a run note naming the differing fields (financial vs metadata-only).
+- **Observation authority:** date-only exports have no verified revision authority. Identical facts are idempotent; every differing fact (including metadata) is held without supersession, with one exception. The hold is row-local: the delivery's other rows still publish, and the held row is recorded as a `PAYMENT_REVISION_HELD` import issue plus a run note naming the differing fields (financial vs metadata-only).
+- **Register rename (owner decision, 11 December 2026):** when `register_name` is the only differing field, the register code (part of the identity) is unchanged and the payment is superseded with the new name instead of held. Ordinary deliveries and insert-only retries both apply this rule, but only when the incoming report was first observed no earlier than the report behind the current version (a retry counts from the original delivery), so replaying an older report never restores an older name. A changed register code is a different identity. See [the decision](../decisions/2026-12-11-lightspeed-identity.md).
+- **Trading date for prepaid and deposit tenders (owner decision, 11 December 2026):** canonical identity keeps the payment-created date. The resolved payment projection reports a payment whose type name starts with `Prepaid` or contains `Deposit` on its sale's closed date, when sale-item lines or receipt-mapping claims give exactly one closed date for that sale number. Otherwise it stays on its created date.
+- **Coverage warning:** an unpublished delivery is pending until a delivery or correction with the same bytes (`payload_sha256`) has been published or resolved. Deleted-orders reports posted to the payments endpoint are not payment holds. A publication failure is recorded once per payment date in the report, so it qualifies only those dates.
 - **Manual resolution path:** bounded insert-only retry/correction; see the operational contract below.
 - **Report validation:** repeated sale/type/register/created-date keys in one delivery are held with `UNSAFE_PAYMENT_GRAIN` before any canonical writes, including identical rows. Null type/register codes normalize to empty strings as in canonical identity. Amount is already grouped; payment_count is not a multiplier. See [comparison and release behavior](../operations/sales-payment-comparison.md). Row-local malformed records are quarantined with immutable raw lineage while valid records proceed; partial totals remain qualified until an explicit linked, insert-only correction succeeds. See the same operational contract for bounded retry and correction endpoints.
 
@@ -314,8 +340,11 @@ retry safe. No historical repair or production replay is run by this code change
 - **Source identity:** `(source_system = LIGHTSPEED, source_record_ref = receipt line id)` — `salelines.id` is unique.
 - **Matching strategy:** deterministic single source; no cross-source matching.
 - **Confidence:** n/a (single source).
-- **Manual resolution path:** not yet wired.
+- **Manual resolution path:** bounded insert-only history recovery, and the split-tender correction below.
 - **Important:** the report must be scheduled **without** the `Product Salelines → Product ID` field; that join silently drops ~92% of rows (see the 2026-10-10 design spec).
+- **Report contract (11 December 2026):** a live delivery (webhook or manual CSV) without receipt line ID, sale-closed date, product quantity, total inc tax or total tax is rejected before any write. Other reviewed columns that are absent are named in a `SALE_ITEM_COLUMNS_UNOBSERVED` run note. Any `Saleline Payments`, `Payments`, `Payment Data` or `Product Salelines Product ID` column rejects the report as `UNSAFE_REPORT_GRAIN`.
+- **Register:** sale items carry the register name only; the report has no register code in canonical storage. On re-observation a line takes the current name, as payments now do for the same register code.
+- **Split-tender correction (11 December 2026):** payment-joined reports multiplied quantity, amount, tax, cost and adjustment measures by the sale's payment count, but not the sold price. A sale is corrected only when its line total equals its payment total times its payment count (at least 2), every line came from a retained payment-joined report, and each line's sold price times that count equals its amount. The successor version divides those measures and references the persisted correction plan.
 
 ## Source product-sale fact (`source_product_sale_fact`)
 
@@ -581,6 +610,16 @@ this input rejects any other site rather than combining venues. Changed facts su
 facts are reused. Raw evidence retains adjustment measures and the original envelope. Reconciliation
 rules and overrides continue to choose the resolved source. No historical date cleanup or receipt
 identity inference is automatic. See [the runbook](../operations/lightspeed-headline-sales.md).
+
+### Lightspeed daily-sales source and legacy retraction (11 December 2026)
+
+Identity is unchanged: `(source_system, trading_date)` under the trading-date logical UUID.
+Insights facts whose raw `lightspeed-insights` payload has a `Reconciliation Date` column are
+keyed by reconciliation date, not sale-closed date (25 facts, 26 Sep-31 Oct 2026). The owner
+correction supersedes them without a successor and records `LIGHTSPEED_PAYMENTS` facts (current
+payment total per trading date, GST at 1/11) for any day in the range without a sale-closed
+headline fact. Re-running is idempotent; changed payment totals supersede. See
+[the decision](../decisions/2026-12-11-daily-sales-source.md).
 
 ### CTB uncoded free modifiers (2 November 2026)
 
