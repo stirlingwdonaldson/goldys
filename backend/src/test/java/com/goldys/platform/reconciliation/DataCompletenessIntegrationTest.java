@@ -45,6 +45,7 @@ class DataCompletenessIntegrationTest {
     sales(D1, "LIGHTSPEED", "1000.00", raw);
     sales(D1, "CTB", "1200.00", raw);
     failure(heldRun, "RECEIPT_EVIDENCE_UNVERIFIED", true);
+    failure(heldRun, "SOURCE_COVERAGE_UNVERIFIED", true);
     UUID recoveredRun = run(D1, "FAILED");
     failure(recoveredRun, "RUN_INTERRUPTED", false);
     jdbc.update(
@@ -65,7 +66,7 @@ class DataCompletenessIntegrationTest {
         .singleElement()
         .satisfies(
             h -> {
-              assertThat(h.type()).isEqualTo("RECEIPT_EVIDENCE_UNVERIFIED");
+              assertThat(h.type()).isEqualTo("SOURCE_COVERAGE_UNVERIFIED");
               assertThat(h.failureClass()).isEqualTo("NEEDS_REVIEW");
               assertThat(h.latestRunId()).isEqualTo(heldRun);
             });

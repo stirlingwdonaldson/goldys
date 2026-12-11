@@ -43,8 +43,8 @@ window (same limit as the taxonomy's coverage closure).
 - Day status, worst first: `FAILED` (an open failure), `MISSING` (an expected dataset has nothing),
   `NEEDS_REVIEW` (held), `IN_PROGRESS` (today), `COMPLETE`, `EMPTY` (expected and captured but no
   records) and `NOT_EXPECTED`.
-- `RECEIPT_EVIDENCE_UNVERIFIED` is `NEEDS_REVIEW`, so most Lightspeed days show as held while it
-  stays on every delivery. This is what the taxonomy says, not a display choice.
+- `RECEIPT_EVIDENCE_UNVERIFIED` is `FALSE_FLAG` (owner decision, 11 December 2026: the three
+  Lightspeed receipt feeds agree), so it no longer marks Lightspeed days as held.
 
 ## What is expected
 

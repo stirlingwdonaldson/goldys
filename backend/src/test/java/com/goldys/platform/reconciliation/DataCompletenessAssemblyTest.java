@@ -35,7 +35,8 @@ class DataCompletenessAssemblyTest {
                 new Published("LIGHTSPEED", "payments", D1, 10),
                 new Published("LIGHTSPEED", "sale-items", D1, 20)),
             List.of(
-                flag("LIGHTSPEED", D1, "RECEIPT_EVIDENCE_UNVERIFIED", "NEEDS_REVIEW", false),
+                flag("LIGHTSPEED", D1, "SOURCE_COVERAGE_UNVERIFIED", "NEEDS_REVIEW", false),
+                flag("LIGHTSPEED", D2, "RECEIPT_EVIDENCE_UNVERIFIED", "FALSE_FLAG", false),
                 flag("LIGHTSPEED", D1, "PROCESSING_CANONICALIZED_FAILED", "RECOVERABLE", true),
                 flag("LIGHTSPEED", D2, "PROCESSING_PARSED_FAILED", "RECOVERABLE", false),
                 flag("LIGHTSPEED", D2, "PROCESSING_CANONICALIZED_FAILED", "FALSE_FLAG", false)),
