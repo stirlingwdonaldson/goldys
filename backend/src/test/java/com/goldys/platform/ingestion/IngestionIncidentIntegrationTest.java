@@ -157,6 +157,68 @@ class IngestionIncidentIntegrationTest {
         .containsEntry("automatic", true);
   }
 
+  @Test
+  void aHeldOrTruncatedSuccessNeverCoversAnEarlierGap() {
+    var day = java.time.Instant.parse("2098-03-06T01:00:00Z");
+    for (String review :
+        java.util.List.of(
+            "TANDA_PUBLICATION_HELD",
+            "CTB_REVENUE_CAPTURE_HELD",
+            "INVENTORY_PARENT_CAPTURE_HELD",
+            "CONNECTOR_TRUNCATED")) {
+      String watermark = "held-" + review;
+      UUID interrupted = pullRun("tanda-api", "FAILED", day, watermark);
+      failure(interrupted, "RUN_INTERRUPTED");
+      UUID held = pullRun("tanda-api", "SUCCESS", day.plusSeconds(60), watermark);
+      note(held, review);
+      assertThat(incidents.recoveryCandidates(OWNER, interrupted, null, 10).candidates())
+          .as(review)
+          .isEmpty();
+      assertThatThrownBy(() -> incidents.resolve(OWNER, UUID.randomUUID(), interrupted, held))
+          .as(review)
+          .isInstanceOf(IllegalArgumentException.class);
+    }
+    UUID interrupted = pullRun("tanda-api", "FAILED", day, "false-flag");
+    failure(interrupted, "RUN_INTERRUPTED");
+    UUID flagged = pullRun("tanda-api", "SUCCESS", day.plusSeconds(60), "false-flag");
+    note(flagged, "PARENT_IMPORT_FAILED");
+    incidents.resolve(OWNER, UUID.randomUUID(), interrupted, flagged);
+    assertThat(
+            jdbc.queryForObject(
+                "select basis from ingestion_incident_resolution where failed_run_id=?",
+                String.class,
+                interrupted))
+        .isEqualTo("COVERAGE");
+  }
+
+  @Test
+  void aCompletedSuccessWithAPublicationHoldLeavesTheEarlierFailureOpen() {
+    var now = java.time.Instant.now();
+    UUID fetchFailed = runService.start("TANDA", "tanda-api", "held-" + now, now);
+    runService.recordException(fetchFailed, "CONNECTOR_FETCH_FAILED", null, now);
+    runService.complete(fetchFailed, null, now);
+    UUID held = runService.start("TANDA", "tanda-api", "held-" + now, now.plusMillis(5));
+    runService.recordFetched(held);
+    runService.recordQualification(held, "TANDA_PUBLICATION_HELD", "held", now.plusMillis(6));
+    jdbc.update("update ingestion_run set persisted_count=1 where id=?", held);
+    assertThat(runService.complete(held, null, now.plusMillis(10)))
+        .isEqualTo(IngestionStatus.SUCCESS);
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_incident_resolution where failed_run_id=?",
+                Integer.class,
+                fetchFailed))
+        .isZero();
+  }
+
+  private void note(UUID run, String type) {
+    jdbc.update(
+        "insert into ingestion_failure(id,ingestion_run_id,source_system,failure_type,detail,occurred_at,note) values (?,?,'COVERAGE_TEST',?,'test',now(),true)",
+        UUID.randomUUID(),
+        run,
+        type);
+  }
+
   private UUID pullRun(String connector, String status, java.time.Instant at, String watermark) {
     UUID id = UUID.randomUUID();
     jdbc.update(

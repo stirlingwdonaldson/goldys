@@ -64,7 +64,8 @@ class IncidentClosure {
           and exists (select 1 from ingestion_failure f where f.ingestion_run_id=failed.id and not f.note)
           and not exists (select 1 from ingestion_failure f where f.ingestion_run_id=failed.id and not f.note
             and f.failure_type<>all(?))
-          and not exists (select 1 from ingestion_failure f where f.ingestion_run_id=success.id and not f.note)
+          and not exists (select 1 from ingestion_failure f where f.ingestion_run_id=success.id
+            and (not f.note or f.failure_type<>all(?)))
           and not exists (select 1 from ingestion_stage s where s.ingestion_run_id=success.id and s.outcome='FAILED')
         """;
 
@@ -176,7 +177,12 @@ class IncidentClosure {
                   "text", pullConnectors.stream().map(SourceConnector::connectorName).toArray()));
           ps.setArray(
               4, con.createArrayOf("text", FailureTaxonomy.coverageClosableTypes().toArray()));
-          for (int i = 0; i < params.size(); i++) ps.setObject(5 + i, params.get(i));
+          ps.setArray(
+              5,
+              con.createArrayOf(
+                  "text",
+                  FailureTaxonomy.typesOf(FailureTaxonomy.FailureClass.FALSE_FLAG).toArray()));
+          for (int i = 0; i < params.size(); i++) ps.setObject(6 + i, params.get(i));
           return ps;
         },
         (rs, n) ->

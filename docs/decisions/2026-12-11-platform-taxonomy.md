@@ -49,7 +49,9 @@ records an `ingestion_incident_resolution` row (append-only) with `basis` and `a
   a transport or lifecycle type (`FailureTaxonomy.coverageClosableTypes`: interrupted, timed
   out, executor rejected, auth/fetch/rate-limit/browser/network), and a later `SUCCESS` run of
   the same source and connector, with the same input watermark, started on the same venue
-  (`app.venue.timezone`) calendar day, with no failure and no failed stage. A full later run of
+  (`app.venue.timezone`) calendar day, with no failure, no failed stage and no note other than a
+  `FALSE_FLAG` type. A held, withheld, truncated or otherwise `NEEDS_REVIEW` success did not
+  publish that day's data, so it cannot cover a gap; unregistered note types block too. A full later run of
   the same connector and watermark re-fetches everything the failed run attempted. Schema,
   truncation and processing failures never close by coverage.
 
