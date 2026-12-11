@@ -59,9 +59,7 @@ public class TrustService implements TrustQuery {
       Map.of(
           "resolved_reservation_day",
           new RecencyPolicy(
-              Duration.ofHours(36),
-              "OPENTABLE",
-              SourceCaptureQuery.OPENTABLE_CAPTURE_CONNECTORS),
+              Duration.ofHours(36), "OPENTABLE", SourceCaptureQuery.OPENTABLE_CAPTURE_CONNECTORS),
           "resolved_labour_day",
           new RecencyPolicy(Duration.ofHours(3), "TANDA", Set.of()));
 

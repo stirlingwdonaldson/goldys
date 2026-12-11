@@ -17,9 +17,7 @@ class ReservationSettlementTest {
   void dailyIncrementalCapturesMergeIntoOneSpan() {
     var settlement =
         ReservationSettlement.of(
-            List.of(
-                capture("2026-12-01T19:00:00Z", false),
-                capture("2026-12-02T19:00:00Z", false)),
+            List.of(capture("2026-12-01T19:00:00Z", false), capture("2026-12-02T19:00:00Z", false)),
             MELBOURNE);
 
     assertThat(settlement.spans())

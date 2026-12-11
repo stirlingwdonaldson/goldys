@@ -1,6 +1,5 @@
 package com.goldys.platform.connectors.opentable;
 
-import com.goldys.platform.semantic.OpenTableCaptureWindow;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -16,6 +15,7 @@ import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import com.goldys.platform.ingestion.port.FetchedPayload;
 import com.goldys.platform.ingestion.port.IngestionSink;
 import com.goldys.platform.ingestion.port.SourceConnector;
+import com.goldys.platform.semantic.OpenTableCaptureWindow;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -109,9 +109,7 @@ public class OpenTableApiConnector implements SourceConnector {
 
   private void pullReservations(boolean full, LocalDate today, IngestionSink sink) {
     LocalDate from =
-        full
-            ? halfMonthStart(backfillFrom)
-            : OpenTableCaptureWindow.incrementalFrom(today);
+        full ? halfMonthStart(backfillFrom) : OpenTableCaptureWindow.incrementalFrom(today);
     LocalDate to = halfMonthEnd(today.plusMonths(FUTURE_MONTHS));
     LocalDate start = from;
     while (!start.isAfter(to)) {
