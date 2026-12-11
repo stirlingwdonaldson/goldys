@@ -30,22 +30,31 @@ class CtbScheduledPullEvidenceIntegrationTest {
   }
 
   @Test
-  void onlyTheLatestZeroEvidenceTransportFailureIsRetryable() {
+  void theLatestTransportFailureOfTheDayIsRetryableIncludingAFailedScope() {
     UUID outage = run("FAILED", 0, 1);
-    failure(outage, "CONNECTOR_FETCH_FAILED");
+    failure(outage, "CONNECTOR_FETCH_FAILED", "[]");
     assertThat(retryable()).isTrue();
-    failure(outage, "CONNECTOR_AUTH_FAILED");
+    failure(outage, "CONNECTOR_AUTH_FAILED", "[]");
     assertThat(retryable()).isFalse();
-    UUID evidence = run("FAILED", 3, 2);
-    failure(evidence, "CONNECTOR_FETCH_FAILED");
+    UUID unscopedPartial = run("PARTIAL", 3, 2);
+    failure(unscopedPartial, "CONNECTOR_FETCH_FAILED", "[]");
     assertThat(retryable()).isFalse();
-    UUID partial = run("PARTIAL", 0, 3);
-    failure(partial, "CONNECTOR_FETCH_FAILED");
-    assertThat(retryable()).isFalse();
+    UUID scopedPartial = run("PARTIAL", 3, 3);
+    failure(
+        scopedPartial,
+        "CONNECTOR_FETCH_FAILED",
+        "[{\"scope\":\"stocktakes\",\"failureType\":\"CONNECTOR_FETCH_FAILED\",\"retainedRawIds\":[]}]");
+    assertThat(retryable()).isTrue();
+    assertThat(retryableSince(Instant.parse("2099-12-11T00:00:00Z"))).isFalse();
   }
 
   private boolean retryable() {
-    return jdbc.queryForObject(CtbScheduledPull.ZERO_EVIDENCE_TRANSPORT_FAILURE, Boolean.class);
+    return retryableSince(Instant.parse("2099-12-10T00:00:00Z"));
+  }
+
+  private boolean retryableSince(Instant since) {
+    return jdbc.queryForObject(
+        CtbScheduledPull.RETRYABLE_TRANSPORT_FAILURE, Boolean.class, Timestamp.from(since));
   }
 
   private UUID run(String status, int persisted, int minutes) {
@@ -61,11 +70,12 @@ class CtbScheduledPullEvidenceIntegrationTest {
     return id;
   }
 
-  private void failure(UUID run, String type) {
+  private void failure(UUID run, String type, String scopes) {
     jdbc.update(
-        "insert into ingestion_failure(id,ingestion_run_id,source_system,failure_type,detail,occurred_at) values (?,?,'CTB',?,'test',now())",
+        "insert into ingestion_failure(id,ingestion_run_id,source_system,failure_type,detail,occurred_at,failure_scopes) values (?,?,'CTB',?,'test',now(),cast(? as jsonb))",
         UUID.randomUUID(),
         run,
-        type);
+        type,
+        scopes);
   }
 }
