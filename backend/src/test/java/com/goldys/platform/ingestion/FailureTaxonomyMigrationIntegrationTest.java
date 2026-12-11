@@ -64,6 +64,35 @@ class FailureTaxonomyMigrationIntegrationTest {
     assertThat(status(clean)).isEqualTo("SUCCESS");
   }
 
+  @Test
+  void v145LeavesV142HoldCompanionRunsSuccessful() throws Exception {
+    UUID revisionHold = run("SUCCESS", 1);
+    stage(revisionHold, "CANONICALIZED", "FAILED", 0);
+    failure(revisionHold, "PROCESSING_CANONICALIZED_FAILED", true);
+    failure(revisionHold, "INVOICE_REVISION_WITHHELD", true);
+    UUID identityHold = run("NO_NEW_DATA", 0);
+    stage(identityHold, "CANONICALIZED", "FAILED", 0);
+    failure(identityHold, "PROCESSING_CANONICALIZED_FAILED", true);
+    failure(identityHold, "INVOICE_IDENTITY_WITHHELD", true);
+    UUID heldElsewhere = run("SUCCESS", 1);
+    stage(heldElsewhere, "PARSED", "FAILED", 0);
+    failure(heldElsewhere, "INVENTORY_PARENT_CAPTURE_HELD", true);
+
+    replay("V145__runs_completed_with_failed_stages.sql", false);
+
+    assertThat(status(revisionHold)).isEqualTo("SUCCESS");
+    assertThat(status(identityHold)).isEqualTo("NO_NEW_DATA");
+    assertThat(status(heldElsewhere)).isEqualTo("SUCCESS");
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from ingestion_failure where not note and ingestion_run_id in (?,?,?)",
+                Integer.class,
+                revisionHold,
+                identityHold,
+                heldElsewhere))
+        .isZero();
+  }
+
   private void replay(String migration, boolean onlyDataStatements) throws Exception {
     String sql =
         new ClassPathResource("db/migration/" + migration)

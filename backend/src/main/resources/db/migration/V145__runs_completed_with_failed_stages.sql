@@ -9,6 +9,13 @@ WHERE s.outcome = 'FAILED'
     SELECT 1 FROM ingestion_failure f
     WHERE f.ingestion_run_id = r.id AND NOT f.note)
   AND NOT EXISTS (
+    SELECT 1 FROM ingestion_failure f
+    WHERE f.ingestion_run_id = r.id AND f.failure_type = 'PROCESSING_' || s.stage || '_FAILED')
+  AND NOT EXISTS (
+    SELECT 1 FROM ingestion_failure f
+    WHERE f.ingestion_run_id = r.id AND f.note
+      AND (f.failure_type LIKE '%\_HELD' OR f.failure_type LIKE '%\_WITHHELD'))
+  AND NOT EXISTS (
     SELECT 1 FROM ingestion_stage later
     WHERE later.ingestion_run_id = s.ingestion_run_id AND later.stage = s.stage
       AND later.outcome <> 'FAILED' AND later.occurred_at > s.occurred_at)

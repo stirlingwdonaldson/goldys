@@ -88,7 +88,9 @@ Sentry's sanitized frames and server logs.
 - V145 gives the runs recorded `SUCCESS` with an unrepaired failed stage (defect 24, 27 Lightspeed
   runs of 10-12 Oct before #295) a `PROCESSING_<stage>_FAILED` failure and PARTIAL/FAILED status.
   Current code already records a failure with every failed stage. Byte-proven ones close through
-  the closure script.
+  the closure script. V145 skips a run stage that already has a `PROCESSING_<stage>_FAILED` row
+  (note or not) and any run carrying a `_HELD`/`_WITHHELD` note: V142 deliberately kept the
+  8 Nov-7 Dec CTB invoice hold companions as notes on SUCCESS runs, and holds never fail runs.
 - CTB outage retry (defect 30) also covers a PARTIAL run whose failures are failed-scope
   `CONNECTOR_FETCH_FAILED`, and "already retried today" comes from `scheduled_admission_event`
   (trigger `RETRY`), so a restart neither repeats nor loses the day's retry; startup reschedules a
