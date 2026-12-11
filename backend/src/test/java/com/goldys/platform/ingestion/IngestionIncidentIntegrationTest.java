@@ -173,6 +173,18 @@ class IngestionIncidentIntegrationTest {
   }
 
   @Test
+  void aSuccessWithOnlyAReceiptEvidenceNoteStillCoversTheDay() {
+    var day = java.time.Instant.parse("2098-03-05T01:00:00Z");
+    UUID interrupted = pullRun("tanda-api", "FAILED", day, null);
+    failure(interrupted, "RUN_INTERRUPTED");
+    UUID sameDay = pullRun("tanda-api", "SUCCESS", day.plusSeconds(120), null);
+    note(sameDay, "RECEIPT_EVIDENCE_UNVERIFIED");
+    assertThat(incidents.recoveryCandidates(OWNER, interrupted, null, 10).candidates())
+        .extracting(IngestionIncidentService.RecoveryCandidate::recoveryRunId)
+        .containsExactly(sameDay);
+  }
+
+  @Test
   void coverageNeverClosesSchemaFailuresOrPushConnectors() {
     var day = java.time.Instant.parse("2098-03-05T01:00:00Z");
     UUID schema = pullRun("ctb-detail-backfill", "FAILED", day, "2098-01");

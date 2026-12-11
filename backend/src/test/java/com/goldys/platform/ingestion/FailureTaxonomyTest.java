@@ -146,6 +146,9 @@ class FailureTaxonomyTest {
             FailureTaxonomy.classify(
                 "RECEIPT_EVIDENCE_UNVERIFIED", "lightspeed-receipt-mapping-scope", true))
         .isEqualTo(FailureClass.FALSE_FLAG);
+    assertThat(
+            FailureTaxonomy.classify("RECEIPT_EVIDENCE_UNVERIFIED", "lightspeed-sale-items", true))
+        .isEqualTo(FailureClass.FALSE_FLAG);
     assertThat(FailureTaxonomy.classify("CONNECTOR_TRUNCATED", "opentable-api", true))
         .isEqualTo(FailureClass.NEEDS_REVIEW);
   }

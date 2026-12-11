@@ -26,7 +26,7 @@ public final class FailureTaxonomy {
           Map.entry("RECIPE_INGREDIENT_REPLAY_WITHHELD", FailureClass.FALSE_FLAG),
           Map.entry("OPENTABLE_REVIEW_REPLAY_WITHHELD", FailureClass.FALSE_FLAG),
           Map.entry("PARENT_IMPORT_FAILED", FailureClass.FALSE_FLAG),
-          Map.entry("RECEIPT_EVIDENCE_UNVERIFIED", FailureClass.NEEDS_REVIEW),
+          Map.entry("RECEIPT_EVIDENCE_UNVERIFIED", FailureClass.FALSE_FLAG),
           Map.entry("SOURCE_COVERAGE_UNVERIFIED", FailureClass.NEEDS_REVIEW),
           Map.entry("SOURCE_TIMEZONE_UNVERIFIED", FailureClass.NEEDS_REVIEW),
           Map.entry("INVOICE_IDENTITY_WITHHELD", FailureClass.NEEDS_REVIEW),

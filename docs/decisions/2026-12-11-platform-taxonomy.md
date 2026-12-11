@@ -30,6 +30,10 @@ registry classifies types:
   unknown cause fails the run rather than being hidden as a note. Open decision.
 - `INVOICE_REVISION_WITHHELD` is `NEEDS_REVIEW`. The 924 observed rows are stale (both
   revisions were accepted on 13 Nov), but a new revision hold genuinely needs review.
+- `RECEIPT_EVIDENCE_UNVERIFIED` is `FALSE_FLAG` (owner decision, 11 December 2026). The
+  three Lightspeed receipt feeds now agree 100% (data pipeline map, integration matrix), so the
+  note no longer marks a Lightspeed day as held and no longer blocks a coverage closure. It
+  stays a note.
 - `SFTP_PROCESSING_INCOMPLETE` is `RECOVERABLE`. The one observed row echoed a child-run
   failure, but the type is also raised when completion or acknowledgement fails and the child
   run records nothing.
