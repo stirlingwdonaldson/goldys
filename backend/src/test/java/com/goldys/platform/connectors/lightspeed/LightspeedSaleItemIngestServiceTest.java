@@ -245,8 +245,8 @@ class LightspeedSaleItemIngestServiceTest {
     when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
         .thenReturn(java.util.Optional.of(rawId));
     String csv =
-        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Sales Data Product Quantity,Sales Data Total Inc Tax,Sales Adjustments Adjustment Reason\n"
-            + "L1,2026-10-21,1,20,discount\nL1,2026-10-21,1,20,surcharge\n";
+        "Sales Data Receipt Line ID,Sales Data Sale Closed Date,Sales Data Product Quantity,Sales Data Total Inc Tax,Sales Data Total Tax,Sales Adjustments Adjustment Reason\n"
+            + "L1,2026-10-21,1,20,2,discount\nL1,2026-10-21,1,20,2,surcharge\n";
     byte[] body =
         new com.fasterxml.jackson.databind.ObjectMapper()
             .writeValueAsBytes(java.util.Map.of("attachment", java.util.Map.of("data", csv)));
@@ -298,6 +298,23 @@ class LightspeedSaleItemIngestServiceTest {
             eq("SALE_ITEM_METADATA_UNOBSERVED"),
             eq(
                 "Delivery has 1 lines without staff name; prior values are retained where available, otherwise unknown."));
+  }
+
+  @Test
+  void absentReviewedColumnsAreRecordedAsANoteNotSilentlyNulled() {
+    UUID rawId = UUID.randomUUID();
+    when(ingestion.ingestDeliveryForProcessing(any(), any(), any(), any(), any(), any(), any()))
+        .thenReturn(java.util.Optional.of(rawId));
+    when(parser.requireLiveReportColumns(any())).thenReturn(List.of("Products POS Category Name"));
+    when(parser.parse(any())).thenReturn(List.of(item(null, "Example Staff")));
+    service().ingest(body());
+    verify(ingestion)
+        .recordQualification(
+            eq(rawId),
+            eq("SALE_ITEM_COLUMNS_UNOBSERVED"),
+            eq(
+                "Report omits reviewed columns Products POS Category Name; those fields are recorded as unknown for lines in this delivery."));
+    verify(canonical).record(any());
   }
 
   @Test

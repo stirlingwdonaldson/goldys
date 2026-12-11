@@ -64,8 +64,12 @@ public class LightspeedSaleItemIngestService {
     }
 
     List<LightspeedSaleItem> items;
+    List<String> unobservedColumns;
     try {
-      items = csv ? validateItems(body) : parseItems(body);
+      byte[] report = csv ? body : LightspeedEnvelope.csv(body);
+      parser.requireReceiptLineGrain(report);
+      unobservedColumns = parser.requireLiveReportColumns(report);
+      items = validateItems(report);
     } catch (RuntimeException e) {
       ingestion.recordProcessingStage(
           rawId, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED, e);
@@ -75,6 +79,15 @@ public class LightspeedSaleItemIngestService {
         rawId,
         IngestionStageKind.PARSED,
         items.isEmpty() ? IngestionStageOutcome.EMPTY : IngestionStageOutcome.SUCCESS);
+
+    if (unobservedColumns != null && !unobservedColumns.isEmpty()) {
+      ingestion.recordQualification(
+          rawId,
+          "SALE_ITEM_COLUMNS_UNOBSERVED",
+          "Report omits reviewed columns "
+              + String.join(", ", unobservedColumns)
+              + "; those fields are recorded as unknown for lines in this delivery.");
+    }
 
     long missingStaff =
         items.stream().filter(it -> it.staffName() == null || it.staffName().isBlank()).count();
@@ -144,10 +157,6 @@ public class LightspeedSaleItemIngestService {
     byte[] csv = LightspeedEnvelope.csv(body);
     parser.requireReceiptLineGrain(csv);
     return parser.parse(csv);
-  }
-
-  private List<LightspeedSaleItem> parseItems(byte[] body) {
-    return validateItems(LightspeedEnvelope.csv(body));
   }
 
   private List<LightspeedSaleItem> validateItems(byte[] csv) {
