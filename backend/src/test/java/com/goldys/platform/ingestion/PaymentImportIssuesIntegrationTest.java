@@ -42,6 +42,8 @@ class PaymentImportIssuesIntegrationTest {
     issues.recordRejections(duplicate, rejects);
     raw("unrelated valid report", "lightspeed-payments");
     assertThat(issues.coverage(DAY, DAY).unresolvedRows()).isEqualTo(1);
+    assertThat(issues.coverage(DAY, DAY).days())
+        .containsExactly(new PaymentImportIssues.DateCount(DAY, 1));
     assertThat(issues.coverage(DAY.plusDays(1), DAY.plusDays(1)).unresolvedRows()).isZero();
     assertThat(issues.coverageAll().unresolvedRows()).isEqualTo(1);
     UUID correction = raw("corrected report", "lightspeed-payments-correction");
@@ -72,6 +74,7 @@ class PaymentImportIssuesIntegrationTest {
     var coverage = issues.coverage(DAY.plusYears(1), DAY.plusYears(1));
     assertThat(coverage.hasUndatedRows()).isTrue();
     assertThat(coverage.affectedDates()).isEmpty();
+    assertThat(coverage.undatedRows()).isEqualTo(1);
     UUID correction = raw("retry report", "lightspeed-payments-correction");
     new TransactionTemplate(transactions)
         .executeWithoutResult(

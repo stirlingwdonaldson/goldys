@@ -10,17 +10,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/states/empty-state";
 import { ErrorState } from "@/components/states/error-state";
 import { PermissionDenied } from "@/components/states/permission-denied";
-import { loadQualifiedPaymentMix } from "./qualified-payment-mix";
+import { loadQualifiedPaymentMix, paymentDayCoverage } from "./qualified-payment-mix";
 import { buildSettlementGraph, buildSettlementInput, type SettlementInput } from "./settlement-graph";
+import type { DayCoverage } from "@/components/data-display/day-coverage-heatmap";
 
 
-async function loadSettlement(api: Api, from: string, to: string, signal?: AbortSignal): Promise<SettlementInput & { importNotices: string[] }> {
+async function loadSettlement(api: Api, from: string, to: string, signal?: AbortSignal): Promise<SettlementInput & { importNotices: string[]; importDays: DayCoverage }> {
   const [saleItemMix, payments, deletedSaleTotals] = await Promise.all([
     api.getSaleItemMix(from, to, { signal }),
     loadQualifiedPaymentMix(api, from, to, signal),
     api.getDeletedSaleTotals(from, to, { signal }),
   ]);
-  return { ...buildSettlementInput({ saleItemMix, paymentMix: payments.mix, deletedSaleTotals }), importNotices: payments.qualification.notices };
+  return { ...buildSettlementInput({ saleItemMix, paymentMix: payments.mix, deletedSaleTotals }), importNotices: payments.qualification.notices, importDays: paymentDayCoverage(payments.qualification, payments.mix, from, to) };
 }
 
 export function SettlementFlowView({
@@ -50,7 +51,7 @@ export function SettlementFlowView({
   if (!input.data || !graph) return null;
 
   if (input.data.importNotices.length) {
-    return <DataQualifications label="Sales and payment comparison" scope={`${from} to ${to}`} notices={input.data.importNotices} />;
+    return <DataQualifications label="Sales and payment comparison" scope={`${from} to ${to}`} notices={input.data.importNotices} days={input.data.importDays} />;
   }
 
   const empty =

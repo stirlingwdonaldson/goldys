@@ -9,7 +9,9 @@ it("retrying invoice files does not invent successful connector recovery", async
 
 describe("demoApi sales-detail lists", () => {
   it("qualifies partial payment fixtures only in their affected range", async () => {
-    expect((await demoApi.getPaymentImportQualification("2026-10-01", "2026-10-05")).unresolvedRows).toBe(1);
+    const held = await demoApi.getPaymentImportQualification("2026-10-01", "2026-10-05");
+    expect(held.unresolvedRows).toBe(3);
+    expect(held.days).toEqual([{ date: "2026-10-03", count: 2 }, { date: "2026-10-04", count: 1 }]);
     expect((await demoApi.getPaymentImportQualification("2026-11-01", "2026-11-05")).notices).toEqual([]);
   });
   it("filters payments by payment type", async () => {

@@ -41,7 +41,7 @@ class PaymentReportingServiceTest {
     var to = from.plusDays(6);
     var result =
         new PaymentImportQualification.Qualification(
-            1, List.of(from), false, List.of("Incomplete payment subtotal"));
+            1, List.of(from), false, List.of("Incomplete payment subtotal"), List.of(), 0);
     when(qualification.qualification(from, to)).thenReturn(result);
     var service =
         new PaymentReportingService(

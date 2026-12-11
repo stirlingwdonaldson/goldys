@@ -23,7 +23,7 @@ const failingApi = (code: string, message: string): Api =>
   }) as unknown as Api;
 
 const emptyApi = {
-  getPaymentImportQualification: async () => ({ unresolvedRows: 0, affectedDates: [], hasUndatedRows: false, notices: [] }),
+  getPaymentImportQualification: async () => ({ unresolvedRows: 0, affectedDates: [], hasUndatedRows: false, notices: [], days: [], undatedRows: 0 }),
   getSaleItemMix: async () => [],
   getPaymentMix: async () => [],
   getDeletedSaleTotals: async () => [],
@@ -31,7 +31,7 @@ const emptyApi = {
 
 describe("SettlementFlowView", () => {
   it("withholds the comparison when payment imports remain incomplete, including empty results", async () => {
-    const api = { ...emptyApi, getPaymentImportQualification: async () => ({ unresolvedRows: 1, affectedDates: [], hasUndatedRows: true, notices: ["Incomplete payment subtotal: unresolved payment import issue."] }) };
+    const api = { ...emptyApi, getPaymentImportQualification: async () => ({ unresolvedRows: 1, affectedDates: [], hasUndatedRows: true, notices: ["Incomplete payment subtotal: unresolved payment import issue."], days: [], undatedRows: 1 }) };
     render(<DemoModeProvider><SettlementFlowView from="2026-11-01" to="2026-11-02" apiOverride={api} /></DemoModeProvider>);
     expect(await screen.findByRole("button", { name: "Sales and payment comparison: incomplete — view issue" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Sales and payment totals")).not.toBeInTheDocument();

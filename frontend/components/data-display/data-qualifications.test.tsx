@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DataQualifications } from "./data-qualifications";
+import { DataQualifications, splitNotice } from "./data-qualifications";
 import { IncompleteNoticesProvider } from "@/lib/incomplete-notices";
 import { IncompleteNoticesToggle } from "@/components/settings/incomplete-notices-toggle";
 
@@ -96,4 +96,13 @@ it("keeps a long rounding-tolerance qualification visible", () => {
   expect(screen.getByRole("status")).toHaveTextContent("Rounding tolerance applied");
   fireEvent.click(screen.getByRole("button", { name: "Data quality: source notes" }));
   expect(screen.getByRole("dialog")).toHaveTextContent(notice);
+});
+
+it("splits a long notice into a heading and one line per sentence, dropping dates the heatmap shows", () => {
+  const notice = "payments.amount: Incomplete payment subtotal: 7 payment import issues are awaiting recovery. Displayed amounts include $12.50 of accepted rows only. Affected dates: 2026-11-12, 2026-11-13.";
+  expect(splitNotice(notice, true)).toEqual({
+    title: "Incomplete payment subtotal",
+    sentences: ["7 payment import issues are awaiting recovery.", "Displayed amounts include $12.50 of accepted rows only."],
+  });
+  expect(splitNotice("2 day(s) unresolved").title).toBeNull();
 });

@@ -43,7 +43,7 @@ class RelationalQueryServiceTest {
         .thenAnswer(
             invocation ->
                 new PaymentImportQualification.Qualification(
-                    recovered.get() ? 0 : 1, List.of(), !recovered.get(), List.of()));
+                    recovered.get() ? 0 : 1, List.of(), !recovered.get(), List.of(), List.of(), 0));
     var service =
         new RelationalQueryService(registry, compiler, executor, permissions, qualification);
     assertThat(service.run(role, plan).notices())

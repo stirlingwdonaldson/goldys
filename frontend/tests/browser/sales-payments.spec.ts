@@ -10,7 +10,7 @@ async function isolate(page: Page, difference = 0, incomplete = false) {
     if (path === "/api/me") body = { displayName: "Fixture Owner", department: "ALL", seniority: "OWNER" };
     else if (path === "/api/dashboard/summary") body = { ingestionCompleteness: 100, openConflicts: 0, timeToDetectFailure: "Unknown", overrideUsage: { count: 0, period: "this week" } };
     else if (path === "/api/sale-items/mix") body = balancedDay.saleItemMix.map(row => ({ ...row, quantity: 1, hasConflict: false }));
-    else if (path === "/api/payments/qualification") body = { unresolvedRows: incomplete ? 1 : 0, affectedDates: [], hasUndatedRows: incomplete, notices: incomplete ? ["Incomplete payment subtotal: unresolved payment import issue. Some import issues have no reliable date and may affect any selected period."] : [] };
+    else if (path === "/api/payments/qualification") body = { unresolvedRows: incomplete ? 1 : 0, affectedDates: [], hasUndatedRows: incomplete, days: [], undatedRows: incomplete ? 1 : 0, notices: incomplete ? ["Incomplete payment subtotal: unresolved payment import issue. Some import issues have no reliable date and may affect any selected period."] : [] };
     else if (path === "/api/payments/mix") body = balancedDay.paymentMix.map((row, i) => ({ ...row, amount: Number(row.amount) + (i === 0 ? difference : 0), tip: 0, count: 1, hasConflict: false }));
     else if (path === "/api/payments" || path.startsWith("/api/data/")) body = { items: [], total: 0, page: 0, size: 10 };
 

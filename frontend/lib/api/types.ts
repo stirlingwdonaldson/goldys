@@ -986,6 +986,8 @@ export interface PaymentImportQualification {
   affectedDates: string[];
   hasUndatedRows: boolean;
   notices: string[];
+  days: { date: string; count: number }[];
+  undatedRows: number;
 }
 
 export interface PaymentMix {
