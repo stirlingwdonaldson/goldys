@@ -54,7 +54,8 @@ public record IngestionRunHistory(
       Instant firstAt,
       Instant lastAt,
       String example,
-      List<String> datasets) {}
+      List<String> datasets,
+      String failureClass) {}
 
   public record DayOutcome(
       String date, long success, long partial, long failed, long noNewData, long running) {}
@@ -72,12 +73,14 @@ public record IngestionRunHistory(
       String failureSummary,
       List<RunDataset> datasets,
       List<RunFailure> failures,
-      List<RunFailure> notes) {}
+      List<RunFailure> notes,
+      UUID closedByRunId,
+      String closureBasis) {}
 
   public record RunDataset(
       String dataset, long records, Instant firstFetchedAt, Instant lastFetchedAt) {}
 
-  public record RunFailure(String type, String message, Instant at) {}
+  public record RunFailure(String type, String message, Instant at, String failureClass) {}
 
   public record FailureEvent(
       UUID runId,
@@ -87,5 +90,7 @@ public record IngestionRunHistory(
       String failureType,
       String message,
       Instant at,
-      List<String> datasets) {}
+      List<String> datasets,
+      String failureClass,
+      UUID closedByRunId) {}
 }

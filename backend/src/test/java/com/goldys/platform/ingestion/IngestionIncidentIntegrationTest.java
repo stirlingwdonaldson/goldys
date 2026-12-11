@@ -54,7 +54,7 @@ class IngestionIncidentIntegrationTest {
   }
 
   @Test
-  void explicitSamePayloadRecoveryClosesOnlyTheSelectedIncident() {
+  void samePayloadRecoveryClosesTheIncidentAutomaticallyButUnrelatedBytesDoNot() {
     String name = "proof-" + UUID.randomUUID();
     UUID failed = capture(name, new byte[] {1});
     ingestion.recordProcessingStage(
@@ -74,17 +74,112 @@ class IngestionIncidentIntegrationTest {
         recovery, IngestionStageKind.PARSED, IngestionStageOutcome.SUCCESS);
     ingestion.recordProcessingStage(
         recovery, IngestionStageKind.CANONICALIZED, IngestionStageOutcome.SUCCESS);
-    assertThat(health(name).evidence().unresolvedRuns()).isEqualTo(1);
-    ingestion.recordQualification(
-        recovery, "SALE_ITEM_METADATA_UNOBSERVED", "Coverage remains qualified");
-    incidents.resolve(OWNER, UUID.randomUUID(), run(failed), run(recovery));
     assertThat(health(name).evidence().unresolvedRuns()).isZero();
+    assertThat(
+            jdbc.queryForMap(
+                "select basis,automatic,actor_id from ingestion_incident_resolution where failed_run_id=?",
+                run(failed)))
+        .containsEntry("basis", "BYTE_IDENTITY")
+        .containsEntry("automatic", true)
+        .containsEntry("actor_id", null);
+    incidents.resolve(OWNER, UUID.randomUUID(), run(failed), run(recovery));
     var evidence = incidents.evidence(OWNER, run(failed));
     assertThat(evidence.recoveryRunId()).isEqualTo(run(recovery));
     assertThat(evidence.recordedStatus()).isEqualTo("PARTIAL");
     assertThat(evidence.reasons())
         .singleElement()
-        .satisfies(r -> assertThat(r.type()).isEqualTo("PROCESSING_PARSED_FAILED"));
+        .satisfies(
+            r -> {
+              assertThat(r.type()).isEqualTo("PROCESSING_PARSED_FAILED");
+              assertThat(r.failureClass()).isEqualTo("RECOVERABLE");
+            });
+  }
+
+  @Test
+  void aLaterCleanRunOfTheSamePullConnectorAndDayClosesAnInterruptedRun() {
+    var day = java.time.Instant.parse("2098-03-04T01:00:00Z");
+    UUID interrupted = pullRun("tanda-api", "FAILED", day, null);
+    failure(interrupted, "RUN_INTERRUPTED");
+    UUID otherDay = pullRun("tanda-api", "SUCCESS", day.plusSeconds(86_400), null);
+    assertThatThrownBy(() -> incidents.resolve(OWNER, UUID.randomUUID(), interrupted, otherDay))
+        .isInstanceOf(IllegalArgumentException.class);
+    UUID otherScope = pullRun("tanda-api", "SUCCESS", day.plusSeconds(60), "window-b");
+    assertThatThrownBy(() -> incidents.resolve(OWNER, UUID.randomUUID(), interrupted, otherScope))
+        .isInstanceOf(IllegalArgumentException.class);
+    UUID sameDay = pullRun("tanda-api", "SUCCESS", day.plusSeconds(120), null);
+    assertThat(incidents.recoveryCandidates(OWNER, interrupted, null, 10).candidates())
+        .extracting(IngestionIncidentService.RecoveryCandidate::recoveryRunId)
+        .containsExactly(sameDay);
+    incidents.resolve(OWNER, UUID.randomUUID(), interrupted, sameDay);
+    assertThat(
+            jdbc.queryForObject(
+                "select basis from ingestion_incident_resolution where failed_run_id=?",
+                String.class,
+                interrupted))
+        .isEqualTo("COVERAGE");
+  }
+
+  @Test
+  void coverageNeverClosesSchemaFailuresOrPushConnectors() {
+    var day = java.time.Instant.parse("2098-03-05T01:00:00Z");
+    UUID schema = pullRun("ctb-detail-backfill", "FAILED", day, "2098-01");
+    failure(schema, "CONNECTOR_SCHEMA_MISMATCH");
+    UUID later = pullRun("ctb-detail-backfill", "SUCCESS", day.plusSeconds(60), "2098-01");
+    assertThatThrownBy(() -> incidents.resolve(OWNER, UUID.randomUUID(), schema, later))
+        .isInstanceOf(IllegalArgumentException.class);
+    String pushConnector = "coverage-push-" + UUID.randomUUID();
+    UUID push = pullRun(pushConnector, "FAILED", day, null);
+    failure(push, "RUN_INTERRUPTED");
+    UUID pushLater = pullRun(pushConnector, "SUCCESS", day.plusSeconds(60), null);
+    assertThatThrownBy(() -> incidents.resolve(OWNER, UUID.randomUUID(), push, pushLater))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Autowired IngestionRunService runService;
+
+  @Test
+  void aSuccessfulPullRunClosesTheSameDaysTransportFailuresWhenItCompletes() {
+    var now = java.time.Instant.now();
+    UUID fetchFailed = runService.start("TANDA", "tanda-api", "auto-" + now, now);
+    runService.recordException(fetchFailed, "CONNECTOR_FETCH_FAILED", null, now);
+    runService.complete(fetchFailed, null, now);
+    UUID later = runService.start("TANDA", "tanda-api", "auto-" + now, now.plusMillis(5));
+    runService.recordFetched(later);
+    jdbc.update("update ingestion_run set persisted_count=1 where id=?", later);
+    assertThat(runService.complete(later, null, now.plusMillis(10)))
+        .isEqualTo(IngestionStatus.SUCCESS);
+    assertThat(
+            jdbc.queryForMap(
+                "select recovery_run_id,basis,automatic from ingestion_incident_resolution where failed_run_id=?",
+                fetchFailed))
+        .containsEntry("recovery_run_id", later)
+        .containsEntry("basis", "COVERAGE")
+        .containsEntry("automatic", true);
+  }
+
+  private UUID pullRun(String connector, String status, java.time.Instant at, String watermark) {
+    UUID id = UUID.randomUUID();
+    jdbc.update(
+        """
+        insert into ingestion_run(id,source_system,connector_name,status,started_at,completed_at,
+          input_watermark,fetched_count,persisted_count)
+        values (?,'COVERAGE_TEST',?,?,?,?,?,1,1)
+        """,
+        id,
+        connector,
+        status,
+        java.sql.Timestamp.from(at),
+        java.sql.Timestamp.from(at.plusSeconds(10)),
+        watermark);
+    return id;
+  }
+
+  private void failure(UUID run, String type) {
+    jdbc.update(
+        "insert into ingestion_failure(id,ingestion_run_id,source_system,failure_type,detail,occurred_at) values (?,?,'COVERAGE_TEST',?,'test',now())",
+        UUID.randomUUID(),
+        run,
+        type);
   }
 
   @Test
@@ -284,10 +379,10 @@ class IngestionIncidentIntegrationTest {
       after = page.nextAfter();
     } while (after != null);
     assertThat(observed).containsExactlyInAnyOrderElementsOf(expected);
-    assertThat(incidents.evidence(OWNER, run(original)).recoveryRunId()).isNull();
-    UUID chosen = observed.iterator().next();
-    incidents.resolve(OWNER, UUID.randomUUID(), run(original), chosen);
-    assertThat(incidents.evidence(OWNER, run(original)).recoveryRunId()).isEqualTo(chosen);
+    UUID closedBy = incidents.evidence(OWNER, run(original)).recoveryRunId();
+    assertThat(closedBy).isIn(expected);
+    incidents.resolve(OWNER, UUID.randomUUID(), run(original), observed.iterator().next());
+    assertThat(incidents.evidence(OWNER, run(original)).recoveryRunId()).isEqualTo(closedBy);
     assertThat(incidents.evidence(OWNER, run(original)).recordedStatus()).isEqualTo("PARTIAL");
   }
 

@@ -95,6 +95,21 @@ final class IngestionDiagnostics {
     };
   }
 
+  static String cause(Throwable failure) {
+    if (failure == null) return null;
+    var chain = new java.util.ArrayList<String>();
+    var seen =
+        java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Throwable, Boolean>());
+    for (Throwable cause = failure;
+        cause != null && seen.add(cause) && chain.size() < 6;
+        cause = cause.getCause())
+      chain.add(
+          cause instanceof com.goldys.platform.ingestion.port.ConnectorFetchException fetch
+              ? cause.getClass().getName() + "(" + type(fetch.failureType()) + ")"
+              : cause.getClass().getName());
+    return "cause " + String.join(" <- ", chain);
+  }
+
   static String frames(Throwable failure) {
     if (failure == null) return null;
     return Arrays.stream(failure.getStackTrace())

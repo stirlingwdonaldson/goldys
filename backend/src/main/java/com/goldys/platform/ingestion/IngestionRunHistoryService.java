@@ -233,7 +233,8 @@ public class IngestionRunHistoryService {
               rs.getString("example"),
               List.copyOf(
                   causeDatasets.getOrDefault(
-                      new CauseKey(source, connector, type), Collections.emptySet())));
+                      new CauseKey(source, connector, type), Collections.emptySet())),
+              FailureTaxonomy.classify(type, connector, notes).name());
         },
         ts(from),
         ts(to),
@@ -282,8 +283,11 @@ public class IngestionRunHistoryService {
         jdbc.query(
             """
             select id,source_system,connector_name,status,started_at,completed_at,
-              fetched_count,persisted_count,failure_summary
-            from ingestion_run r where """
+              fetched_count,persisted_count,failure_summary,
+              resolution.recovery_run_id closed_by_run_id,resolution.basis closure_basis
+            from ingestion_run r
+            left join ingestion_incident_resolution resolution on resolution.failed_run_id=r.id
+            where """
                 + IN_WINDOW
                 + """
             order by started_at desc,id desc limit ?
@@ -298,7 +302,9 @@ public class IngestionRunHistoryService {
                     instant(rs, "completed_at"),
                     rs.getLong("fetched_count"),
                     rs.getLong("persisted_count"),
-                    rs.getString("failure_summary")),
+                    rs.getString("failure_summary"),
+                    rs.getObject("closed_by_run_id", UUID.class),
+                    rs.getString("closure_basis")),
             ts(from),
             ts(to),
             RECENT_RUNS + 1);
@@ -306,8 +312,11 @@ public class IngestionRunHistoryService {
 
     List<UUID> ids = rows.stream().limit(RECENT_RUNS).map(RunRow::id).toList();
     Map<UUID, List<IngestionRunHistory.RunDataset>> runDatasets = runDatasets(ids);
-    Map<UUID, List<IngestionRunHistory.RunFailure>> runFailures = runFailures(ids, false);
-    Map<UUID, List<IngestionRunHistory.RunFailure>> runNotes = runFailures(ids, true);
+    Map<UUID, String> connectorOf = new HashMap<>();
+    rows.forEach(row -> connectorOf.put(row.id(), row.connectorName()));
+    Map<UUID, List<IngestionRunHistory.RunFailure>> runFailures =
+        runFailures(ids, false, connectorOf);
+    Map<UUID, List<IngestionRunHistory.RunFailure>> runNotes = runFailures(ids, true, connectorOf);
 
     return rows.stream()
         .limit(RECENT_RUNS)
@@ -326,7 +335,9 @@ public class IngestionRunHistoryService {
                     row.failureSummary(),
                     runDatasets.getOrDefault(row.id(), List.of()),
                     runFailures.getOrDefault(row.id(), List.of()),
-                    runNotes.getOrDefault(row.id(), List.of())))
+                    runNotes.getOrDefault(row.id(), List.of()),
+                    row.closedByRunId(),
+                    row.closureBasis()))
         .toList();
   }
 
@@ -353,7 +364,7 @@ public class IngestionRunHistoryService {
   }
 
   private Map<UUID, List<IngestionRunHistory.RunFailure>> runFailures(
-      List<UUID> runIds, boolean notes) {
+      List<UUID> runIds, boolean notes, Map<UUID, String> connectorOf) {
     Map<UUID, List<IngestionRunHistory.RunFailure>> result = new HashMap<>();
     jdbc.query(
         "select ingestion_run_id,failure_type,detail,occurred_at from ingestion_failure "
@@ -369,7 +380,12 @@ public class IngestionRunHistoryService {
                         new IngestionRunHistory.RunFailure(
                             rs.getString("failure_type"),
                             rs.getString("detail"),
-                            rs.getTimestamp("occurred_at").toInstant())),
+                            rs.getTimestamp("occurred_at").toInstant(),
+                            FailureTaxonomy.classify(
+                                    rs.getString("failure_type"),
+                                    connectorOf.get(rs.getObject("ingestion_run_id", UUID.class)),
+                                    notes)
+                                .name())),
         java.util.stream.Stream.concat(runIds.stream(), java.util.stream.Stream.of(notes))
             .toArray());
     return result;
@@ -381,6 +397,8 @@ public class IngestionRunHistoryService {
             """
         select f.ingestion_run_id,r.source_system,r.connector_name,r.status run_status,
           f.failure_type,f.detail,f.occurred_at,
+          (select resolution.recovery_run_id from ingestion_incident_resolution resolution
+            where resolution.failed_run_id=r.id) closed_by_run_id,
           array(select coalesce(scope.value->>'scope','UNSCOPED')
                 from jsonb_array_elements(coalesce(f.failure_scopes,'[]'::jsonb)) scope(value)) datasets
         from ingestion_failure f join ingestion_run r on r.id=f.ingestion_run_id
@@ -399,7 +417,11 @@ public class IngestionRunHistoryService {
                     rs.getString("failure_type"),
                     rs.getString("detail"),
                     rs.getTimestamp("occurred_at").toInstant(),
-                    stringArray(rs, "datasets")),
+                    stringArray(rs, "datasets"),
+                    FailureTaxonomy.classify(
+                            rs.getString("failure_type"), rs.getString("connector_name"), false)
+                        .name(),
+                    rs.getObject("closed_by_run_id", UUID.class)),
             ts(from),
             ts(to),
             RECENT_FAILURES + 1)
@@ -525,7 +547,9 @@ public class IngestionRunHistoryService {
       Instant completedAt,
       long fetchedCount,
       long persistedCount,
-      String failureSummary) {}
+      String failureSummary,
+      UUID closedByRunId,
+      String closureBasis) {}
 
   private static final class DatasetBuilder {
     long observedRuns;

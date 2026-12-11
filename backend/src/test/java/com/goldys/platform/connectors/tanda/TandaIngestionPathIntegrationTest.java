@@ -63,7 +63,7 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
   }
 
   @Test
-  void legacyV127FactsHoldFreshCapturePreserveFactsAndSurfacePartialStatus() throws Exception {
+  void legacyV127FactsHoldFreshCapturePreserveFactsAndSurfaceAHoldNote() throws Exception {
     assertThat(runCapture()).isEqualTo("SUCCESS");
     jdbc.update(
         "update canonical_labour_entry set source_updated_at=null, native_team_id=null,"
@@ -71,7 +71,7 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
     List<String> priorFacts = snapshot("canonical_labour_entry");
     List<String> priorProjection = snapshot("resolved_labour_day");
 
-    assertThat(runCapture()).isEqualTo("PARTIAL");
+    assertThat(runCapture()).isEqualTo("SUCCESS");
 
     assertCapture("HELD");
     assertThat(snapshot("canonical_labour_entry")).isEqualTo(priorFacts);
@@ -84,8 +84,8 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
 @TestPropertySource(properties = "tanda.publication-enabled=false")
 class TandaPublicationDisabledPathIntegrationTest extends TandaIngestionPathSupport {
   @Test
-  void disabledPublicationRetainsOrdinaryCaptureAndReportsPartialWithoutFacts() throws Exception {
-    assertThat(runCapture()).isEqualTo("PARTIAL");
+  void disabledPublicationRetainsOrdinaryCaptureAndReportsAHoldNoteWithoutFacts() throws Exception {
+    assertThat(runCapture()).isEqualTo("SUCCESS");
     assertCapture("HELD");
     assertThat(count("select count(*) from canonical_labour_entry")).isZero();
     assertThat(count("select count(*) from resolved_labour_day")).isZero();
@@ -208,15 +208,16 @@ abstract class TandaIngestionPathSupport {
 
   void assertHeldStatus() throws Exception {
     JsonNode status = statusForTanda();
-    assertThat(status.path("status").asText()).isEqualTo("partial");
-    assertThat(status.path("failure").path("type").asText()).isEqualTo("TANDA_PUBLICATION_HELD");
-    assertThat(status.path("failure").path("message").asText()).contains("Prior facts preserved");
-    assertThat(status.path("evidence").path("unresolvedRuns").asInt()).isPositive();
+    assertThat(status.path("status").asText()).isEqualTo("success");
+    JsonNode hold = status.path("evidence").path("qualifications").get(0);
+    assertThat(hold.path("type").asText()).isEqualTo("TANDA_PUBLICATION_HELD");
+    assertThat(hold.path("message").asText()).contains("Prior facts preserved");
+    assertThat(hold.path("failureClass").asText()).isEqualTo("NEEDS_REVIEW");
     assertThat(
             jdbc.queryForObject(
-                "select count(*) from ingestion_failure where failure_type='TANDA_PUBLICATION_HELD' and detail=?",
+                "select count(*) from ingestion_failure where failure_type='TANDA_PUBLICATION_HELD' and note and detail like ?",
                 Integer.class,
-                "Prior facts preserved; review retained capture before publication"))
+                "Prior facts preserved; review retained capture before publication%"))
         .isPositive();
   }
 

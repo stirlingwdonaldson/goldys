@@ -26,7 +26,8 @@ class CtbSftpPullTest {
     when(ingestion.startSftpPoll(any())).thenReturn(poll);
     when(drop.list()).thenThrow(new IllegalStateException("PRIVATE_SOURCE_MARKER"));
     new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment, recovery).pull();
-    verify(ingestion).recordSftpPollFailure(poll, "SFTP_LIST_FAILED");
+    verify(ingestion)
+        .recordSftpPollFailure(eq(poll), eq("SFTP_LIST_FAILED"), any(IllegalStateException.class));
     verify(ingestion).completeSftpPoll(poll);
   }
 
@@ -62,7 +63,9 @@ class CtbSftpPullTest {
     when(recovery.processDelivery(eq(poll), eq("sftp:next.csv"), eq(true), any(), any(), any()))
         .thenReturn(SftpDeliveryRecovery.Outcome.HELD);
     new CtbSftpPull(drop, ingestion, csvIngest, pdfEnrichment, recovery).pull();
-    verify(ingestion).recordSftpPollFailure(poll, "SFTP_DOWNLOAD_FAILED");
+    verify(ingestion)
+        .recordSftpPollFailure(
+            eq(poll), eq("SFTP_DOWNLOAD_FAILED"), any(IllegalStateException.class));
     verify(ingestion).recordSftpPollNote(eq(poll), eq("SFTP_DELIVERY_HELD"), anyString());
     verify(ingestion, never()).recordSftpPollFailure(poll, "SFTP_PROCESSING_INCOMPLETE");
     verify(ingestion).completeSftpPoll(poll);

@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -24,6 +25,19 @@ class IngestionStartupRecovery {
     if (recovered > 0) {
       log.warn(
           "Recovered {} dangling ingestion run(s) left RUNNING by a previous shutdown", recovered);
+    }
+  }
+
+  @Scheduled(
+      fixedDelayString = "${app.ingestion.stuck-run-sweep:PT15M}",
+      initialDelayString = "${app.ingestion.stuck-run-sweep:PT15M}")
+  void closeStuckRuns() {
+    int closed = runs.timeOutStuckRuns(CLOCK.instant());
+    if (closed > 0) {
+      log.warn(
+          "Closed {} ingestion run(s) still RUNNING after {}",
+          closed,
+          IngestionService.MAX_RUN_DURATION);
     }
   }
 }

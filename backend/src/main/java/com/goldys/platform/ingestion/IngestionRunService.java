@@ -14,14 +14,17 @@ class IngestionRunService {
   private final IngestionFailureRepository failures;
   private final IngestionStageRepository stages;
   private final RawRecordRepository rawRecords;
+  private final IncidentClosure closure;
 
   IngestionRunService(
       IngestionRunRepository runs,
       IngestionFailureRepository failures,
       IngestionStageRepository stages,
       RawRecordRepository rawRecords,
-      ScheduledAdmissionAccounting accounting) {
+      ScheduledAdmissionAccounting accounting,
+      IncidentClosure closure) {
     this.accounting = accounting;
+    this.closure = closure;
     this.runs = runs;
     this.failures = failures;
     this.stages = stages;
@@ -91,19 +94,20 @@ class IngestionRunService {
                     + (failure instanceof ConnectorFetchException fetch
                             && !fetch.retainedRawIds().isEmpty()
                         ? "; retained raw records " + fetch.retainedRawIds()
-                        : ""),
+                        : "")
+                    + (failure == null ? "" : "; " + IngestionDiagnostics.cause(failure)),
                 IngestionDiagnostics.frames(failure),
                 at)
             .withScopes(
                 failure instanceof ConnectorFetchException fetch
                     ? fetch.failureScopes()
                     : java.util.List.of());
-    failures.save(onlyHolds(type, failure) ? recorded.asNote() : recorded);
+    failures.save(recorded.withNote(onlyHolds(type, failure)));
   }
 
   private static boolean onlyHolds(String type, Throwable failure) {
-    if (!(failure instanceof ConnectorFetchException fetch)) return false;
-    if (fetch.failureScopes().isEmpty()) return IngestionFailure.isNoteType(type);
+    if (!(failure instanceof ConnectorFetchException fetch) || fetch.failureScopes().isEmpty())
+      return IngestionFailure.isNoteType(type);
     return fetch.failureScopes().stream()
         .allMatch(scope -> IngestionFailure.isNoteType(scope.failureType()));
   }
@@ -147,6 +151,10 @@ class IngestionRunService {
   private static String processingDetail(IngestionStageKind stage, Throwable failure) {
     String prefix = "Processing failed at " + stage.name();
     if (failure == null) return prefix;
+    return classifiedProcessingDetail(prefix, failure) + "; " + IngestionDiagnostics.cause(failure);
+  }
+
+  private static String classifiedProcessingDetail(String prefix, Throwable failure) {
     if (failure instanceof ConnectorFetchException classified) {
       return prefix
           + ": "
@@ -194,7 +202,8 @@ class IngestionRunService {
 
     String failureSummary = failureCount == 0 ? null : failureCount + " failure(s) recorded";
     run.complete(status, outputWatermark, failureSummary, completedAt);
-    runs.save(run);
+    runs.saveAndFlush(run);
+    if (status == IngestionStatus.SUCCESS) closure.closeProvenBy(ingestionRunId);
     return status;
   }
 
@@ -226,6 +235,18 @@ class IngestionRunService {
             null,
             now));
     complete(runId, null, now);
+  }
+
+  @Transactional
+  int timeOutStuckRuns(Instant now) {
+    int closed = 0;
+    for (UUID id :
+        runs.findIdsByStatusStartedBefore(
+            IngestionStatus.RUNNING, now.minus(IngestionService.MAX_RUN_DURATION))) {
+      timeOut(id, now);
+      closed++;
+    }
+    return closed;
   }
 
   @Transactional

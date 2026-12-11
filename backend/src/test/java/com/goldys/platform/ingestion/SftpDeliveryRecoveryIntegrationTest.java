@@ -139,6 +139,14 @@ class SftpDeliveryRecoveryIntegrationTest {
             };
     recovery.processDelivery(poll(), ref, true, bytes, failure, () -> {});
     assertThat(row(ref).nextEligibleAt()).isAfter(java.time.Instant.now().plusSeconds(7000));
+    assertThat(
+            jdbc.queryForObject(
+                "select a.failure_detail from sftp_delivery_attempt a join sftp_delivery_recovery d on d.id=a.delivery_id where d.delivery_ref=?",
+                String.class,
+                ref))
+        .contains("java.lang.IllegalStateException <- ")
+        .contains("java.net.SocketTimeoutException")
+        .doesNotContain("Adapter wrapper");
     var restarted = new SftpDeliveryRecovery(jdbc, ingestion, manager);
     restarted.processDelivery(poll(), ref, true, bytes, failure, () -> {});
     assertThat(calls).hasValue(1);

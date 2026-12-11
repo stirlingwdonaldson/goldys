@@ -65,5 +65,12 @@ public class IngestionIncidentController {
     incidents.resolve(users.roleOf(user), user.id(), runId, request.recoveryRunId());
   }
 
+  @PostMapping("/close-proven")
+  IngestionIncidentService.ClosureSummary closeProven(
+      @RequestParam(defaultValue = "true") boolean dryRun,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return incidents.closeProvenFailures(users.roleOf(user), dryRun);
+  }
+
   public record Resolution(UUID recoveryRunId) {}
 }
