@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class IngestionIncidentService {
-  private static final String RECOVERY_PROOF = IncidentClosure.RECOVERY_PROOF + " and failed.id=?";
 
   private final JdbcTemplate jdbc;
   private final IngestionRunRepository runs;
@@ -181,11 +180,9 @@ public class IngestionIncidentService {
       throw new IllegalArgumentException("Unknown run");
     var rows =
         jdbc.query(
-            RECOVERY_PROOF
-                + """
-         and (cast(? as uuid) is null or success.id>cast(? as uuid))
-         order by success.id limit ?
-        """,
+            IncidentClosure.recoveryProof(
+                    " and failed.id=? and (cast(? as uuid) is null or success.id>cast(? as uuid))")
+                + " order by proof.recovery_run_id limit ?",
             (rs, n) ->
                 new RecoveryCandidate(
                     rs.getObject("recovery_run_id", UUID.class),

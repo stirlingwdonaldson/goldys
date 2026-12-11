@@ -64,6 +64,13 @@ open as a known gap. The November `ctb-invoices` runs close only where the byte 
 (expected: the 344 runs on payload 8a7c56bf; the 450 on 2a6e7cbd stay open behind the identity
 hold).
 
+The byte proof first finds the clean single-payload recovery runs, joins failed payloads to
+them on fetcher, sha256 and byte length, and compares `payload_bytes` only for those
+candidates (`IncidentClosure.recoveryProof`; its subquery holds a CTE, so PostgreSQL plans it
+separately and cannot hash every payload). Comparing bytes inside the join detoasted every raw
+payload and exceeded the 60 s statement timeout on production data; the unfiltered sweep now
+runs in about 0.14 s there (read-only dry run, 11 December 2026).
+
 Shortcut: coverage is "same venue day and same watermark". A later run on another day that
 re-fetched the same window does not close the failure; widen it if a connector records its
 covered window.

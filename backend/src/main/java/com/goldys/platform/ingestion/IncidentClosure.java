@@ -16,20 +16,29 @@ class IncidentClosure {
   static final String BYTE_IDENTITY = "BYTE_IDENTITY";
   static final String COVERAGE = "COVERAGE";
 
-  static final String RECOVERY_PROOF =
+  private static final String RECOVERY_CANDIDATES =
       """
+        with recovery as materialized (
+          select run.id,run.source_system,run.connector_name,run.started_at,raw.id raw_id,
+            raw.fetcher_identity,raw.payload_sha256,raw.payload_byte_length
+          from ingestion_run run join raw_record raw on raw.ingestion_run_id=run.id
+          where run.status in ('SUCCESS','PARTIAL') and run.completed_at is not null
+            and (select count(*) from raw_record where ingestion_run_id=run.id)=1
+            and not exists (select 1 from ingestion_failure where ingestion_run_id=run.id
+              and failure_type not in ('SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
+            and not exists (select 1 from ingestion_stage where ingestion_run_id=run.id and outcome='FAILED')
+            and exists (select 1 from ingestion_stage where ingestion_run_id=run.id
+              and stage in ('CANONICALIZED','ENRICHED') and outcome='SUCCESS'))
         select success.id recovery_run_id,original.id failed_raw_id,recovered.id recovery_raw_id,
           failed.id failed_run_id
         from ingestion_run failed join raw_record original on original.ingestion_run_id=failed.id
-        join ingestion_run success on success.source_system=failed.source_system
-          and success.connector_name=failed.connector_name and success.status in ('SUCCESS','PARTIAL')
-          and success.started_at>failed.started_at and success.completed_at is not null
-        join raw_record recovered on recovered.ingestion_run_id=success.id
-          and recovered.fetcher_identity=original.fetcher_identity
-          and recovered.payload_sha256=original.payload_sha256
-          and recovered.payload_bytes=original.payload_bytes
+        join recovery success on success.source_system=failed.source_system
+          and success.connector_name=failed.connector_name and success.started_at>failed.started_at
+          and success.fetcher_identity=original.fetcher_identity
+          and success.payload_sha256=original.payload_sha256
+          and success.payload_byte_length=original.payload_byte_length
+        join raw_record recovered on recovered.id=success.raw_id
         where (select count(*) from raw_record where ingestion_run_id=failed.id)=1
-          and (select count(*) from raw_record where ingestion_run_id=success.id)=1
           and exists (select 1 from ingestion_failure where ingestion_run_id=failed.id
             and failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED',
               'INVOICE_IDENTITY_WITHHELD','INVOICE_REVISION_WITHHELD'))
@@ -43,12 +52,16 @@ class IncidentClosure {
               and failure.failure_type in ('PROCESSING_PARSED_FAILED','PROCESSING_CANONICALIZED_FAILED','PROCESSING_ENRICHED_FAILED')
               and not exists (select 1 from ingestion_stage repaired where repaired.ingestion_run_id=success.id
                 and failure.failure_type='PROCESSING_' || repaired.stage || '_FAILED' and repaired.outcome='SUCCESS'))
-          and not exists (select 1 from ingestion_failure where ingestion_run_id=success.id
-            and failure_type not in ('SALE_ITEM_METADATA_UNOBSERVED','RECEIPT_EVIDENCE_UNVERIFIED'))
-          and not exists (select 1 from ingestion_stage where ingestion_run_id=success.id and outcome='FAILED')
-          and exists (select 1 from ingestion_stage where ingestion_run_id=success.id
-            and stage in ('CANONICALIZED','ENRICHED') and outcome='SUCCESS')
         """;
+
+  static String recoveryProof(String where) {
+    return "select proof.* from ("
+        + RECOVERY_CANDIDATES
+        + where
+        + ") proof join raw_record failed_raw on failed_raw.id=proof.failed_raw_id"
+        + " join raw_record recovery_raw on recovery_raw.id=proof.recovery_raw_id"
+        + " where failed_raw.payload_bytes=recovery_raw.payload_bytes";
+  }
 
   static final String COVERAGE_PROOF =
       """
@@ -138,10 +151,7 @@ class IncidentClosure {
     var byBytes =
         jdbc.query(
             "select distinct on (failed_run_id) * from ("
-                + RECOVERY_PROOF
-                + UNRESOLVED
-                + sameDelivery
-                + filter
+                + recoveryProof(UNRESOLVED + sameDelivery + filter)
                 + ") proof order by failed_run_id, recovery_run_id",
             (rs, n) ->
                 new Closure(

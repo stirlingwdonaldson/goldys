@@ -96,6 +96,59 @@ class IngestionIncidentIntegrationTest {
   }
 
   @Test
+  void aMatchingDigestAndLengthWithDifferentBytesIsNotARecovery() {
+    String name = "digest-" + UUID.randomUUID();
+    UUID failed = capture(name, new byte[] {1});
+    ingestion.recordProcessingStage(
+        failed, IngestionStageKind.PARSED, IngestionStageOutcome.FAILED);
+    var original =
+        jdbc.queryForMap(
+            "select payload_sha256,fetcher_identity,source_system from raw_record where id=?",
+            failed);
+    UUID sameBytes = forgedRecovery(name, original, new byte[] {1});
+    UUID otherBytes = forgedRecovery(name, original, new byte[] {2});
+    assertThat(incidents.recoveryCandidates(OWNER, run(failed), null, 100).candidates())
+        .extracting(IngestionIncidentService.RecoveryCandidate::recoveryRunId)
+        .containsExactly(sameBytes)
+        .doesNotContain(otherBytes);
+  }
+
+  private UUID forgedRecovery(String name, java.util.Map<String, Object> original, byte[] bytes) {
+    UUID run = UUID.randomUUID();
+    jdbc.update(
+        """
+        insert into ingestion_run(id,source_system,connector_name,status,started_at,completed_at,
+          fetched_count,persisted_count)
+        values (?,?,?,'SUCCESS',now()+interval '1 minute',now()+interval '2 minutes',1,1)
+        """,
+        run,
+        original.get("source_system"),
+        name);
+    jdbc.update(
+        """
+        insert into raw_record(id,ingestion_run_id,source_system,fetch_method,content_type,payload_bytes,
+          payload_sha256,payload_byte_length,fetcher_identity,fetched_at)
+        values (?,?,?,'MANUAL','text/csv',?,?,?,?,now())
+        """,
+        UUID.randomUUID(),
+        run,
+        original.get("source_system"),
+        bytes,
+        original.get("payload_sha256"),
+        bytes.length,
+        original.get("fetcher_identity"));
+    for (String stage : new String[] {"PARSED", "CANONICALIZED"})
+      jdbc.update(
+          "insert into ingestion_stage(id,ingestion_run_id,source_system,dataset,stage,outcome,occurred_at) values (?,?,?,?,?,'SUCCESS',now())",
+          UUID.randomUUID(),
+          run,
+          original.get("source_system"),
+          name,
+          stage);
+    return run;
+  }
+
+  @Test
   void aLaterCleanRunOfTheSamePullConnectorAndDayClosesAnInterruptedRun() {
     var day = java.time.Instant.parse("2098-03-04T01:00:00Z");
     UUID interrupted = pullRun("tanda-api", "FAILED", day, null);
