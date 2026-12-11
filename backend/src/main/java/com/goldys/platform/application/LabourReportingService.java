@@ -53,8 +53,9 @@ public class LabourReportingService {
     notices.add(
         "Per-cover figures use stated party size of attended bookings, not verified actual arrivals");
     notices.add(
-        "Tanda source observations: missing days and open shifts remain unavailable. Completed pending shifts may be included; zero source costs are not an assurance of complete payroll.");
-    notices.add("Teams retain their Tanda names without FOH/BOH regrouping.");
+        "Tanda source observations from 23 November 2026: pending shifts and unpublished draft rosters are excluded; paid leave cost is included without hours. Days with open or incomplete shifts show known totals only; zero source costs are not an assurance of complete payroll.");
+    notices.add(
+        "FOH/BOH % use the owner's team mapping: FOH is FOH Managers, Bar, Floor and Bussy; BOH is Kitchen Managers, Kitchen and KP; Admin is in neither.");
     return new LabourSummary(
         from.toString(),
         to.toString(),
