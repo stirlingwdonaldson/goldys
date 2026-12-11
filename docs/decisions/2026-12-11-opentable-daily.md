@@ -30,7 +30,7 @@ defaults derived from those sync frequencies and are open for owner confirmation
 - No keep-alive: the browser is parked after every attempt, exactly as for a manual sync. A daily
   visit only keeps the session alive if OpenTable's own cookies outlast a day. The absolute session
   ceiling is still unobserved (see `docs/connectors/opentable.md`).
-- `OPENTABLE_SIGN_IN_NEEDED` is a NEEDS_REVIEW note (`IngestionFailure.NOTE_TYPES`), not a
+- `OPENTABLE_SIGN_IN_NEEDED` is a NEEDS_REVIEW note (`FailureTaxonomy`), not a
   failure. The run persists nothing, so it ends `NO_NEW_DATA`: never `SUCCESS`, so never a capture,
   and never FAILED, so Data health does not report a source failure. Once the last capture is more
   than 36 h old, reservations read STALE instead. The note's detail reads "OpenTable sign-in needed".
