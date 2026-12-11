@@ -46,6 +46,12 @@ class ResolvedLabourDay {
   @Column(name = "resolved_at", nullable = false)
   private Instant resolvedAt;
 
+  @Column(name = "incomplete_shift_count", nullable = false)
+  private int incompleteShiftCount;
+
+  @Column(name = "incomplete_roster_count", nullable = false)
+  private int incompleteRosterCount;
+
   protected ResolvedLabourDay() {}
 
   ResolvedLabourDay(
@@ -69,6 +75,20 @@ class ResolvedLabourDay {
     this.authoritativeSource = authoritativeSource;
     this.hasConflict = hasConflict;
     this.resolvedAt = resolvedAt;
+  }
+
+  ResolvedLabourDay incomplete(int shifts, int rosters) {
+    this.incompleteShiftCount = shifts;
+    this.incompleteRosterCount = rosters;
+    return this;
+  }
+
+  int incompleteShiftCount() {
+    return incompleteShiftCount;
+  }
+
+  int incompleteRosterCount() {
+    return incompleteRosterCount;
   }
 
   LocalDate tradingDate() {

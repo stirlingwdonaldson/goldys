@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.goldys.platform.canonical.LabourInput;
 import com.goldys.platform.canonical.LabourMeasure;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.time.*;
@@ -124,5 +125,79 @@ class TandaLabourMapperTest {
             .orElseThrow();
     org.assertj.core.api.Assertions.assertThat(fact.scheduledHours()).isEqualByComparingTo("0");
     org.assertj.core.api.Assertions.assertThat(fact.scheduledCost()).isEqualByComparingTo("0");
+  }
+
+  private static final LocalDate FROM = LocalDate.parse("2026-11-19");
+  private static final LocalDate TO = LocalDate.parse("2026-12-10");
+  private static final ZoneId ZONE = ZoneId.of("Australia/Melbourne");
+
+  private static List<ObjectNode> shifts(List<TandaLabourMapper.Page> pages) {
+    var shifts = new ArrayList<ObjectNode>();
+    for (var page : pages)
+      if (page.dataset().equals("timesheets"))
+        for (var sheet : page.rows())
+          for (var shift : sheet.path("shifts")) shifts.add((ObjectNode) shift);
+    return shifts;
+  }
+
+  private static void eachShift(
+      List<TandaLabourMapper.Page> pages, String id, java.util.function.Consumer<ObjectNode> edit) {
+    for (var page : pages)
+      if (page.dataset().equals("timesheets"))
+        for (var sheet : page.rows())
+          for (var shift : sheet.path("shifts"))
+            if (shift.path("id").asText().equals(id)) edit.accept((ObjectNode) shift);
+  }
+
+  @Test
+  void excludesDraftRostersAndPendingShifts() throws Exception {
+    var pages = pages();
+    var roster =
+        (ObjectNode)
+            pages.stream()
+                .filter(p -> p.dataset().equals("schedules") && !p.rows().isEmpty())
+                .findFirst()
+                .orElseThrow()
+                .rows()
+                .get(0);
+    roster.putNull("last_published_at");
+    eachShift(pages, "276", s -> s.put("status", "PENDING"));
+    var result = new TandaLabourMapper().map(pages, FROM, TO, ZONE);
+    assertThat(result).hasSize(227);
+    assertThat(result.stream().map(LabourInput::sourceRecordRef))
+        .doesNotContain("tanda:schedule:" + roster.path("id").asText(), "tanda:shift:276");
+  }
+
+  @Test
+  void paidLeaveKeepsSourceCostWithoutWorkedHours() throws Exception {
+    var pages = pages();
+    eachShift(
+        pages,
+        "270",
+        s -> {
+          s.put("leave_request_id", 12345);
+          s.put("cost", 404.8583);
+        });
+    var leave =
+        new TandaLabourMapper()
+            .map(pages, FROM, TO, ZONE).stream()
+                .filter(r -> r.sourceRecordRef().equals("tanda:shift:270"))
+                .findFirst()
+                .orElseThrow();
+    assertThat(leave.measure()).isEqualTo(LabourMeasure.LEAVE);
+    assertThat(leave.actualHours()).isNull();
+    assertThat(leave.actualCost()).isEqualByComparingTo("404.8583");
+  }
+
+  @Test
+  void missingPublicationOrApprovalStateHoldsInsteadOfGuessing() throws Exception {
+    var pages = pages();
+    eachShift(pages, "276", s -> s.put("status", "EXPORTED"));
+    assertThatThrownBy(() -> new TandaLabourMapper().map(pages, FROM, TO, ZONE))
+        .hasMessageContaining("approval status");
+    var other = pages();
+    shifts(other).forEach(s -> s.remove("leave_request_id"));
+    assertThatThrownBy(() -> new TandaLabourMapper().map(other, FROM, TO, ZONE))
+        .hasMessageContaining("leave reference");
   }
 }

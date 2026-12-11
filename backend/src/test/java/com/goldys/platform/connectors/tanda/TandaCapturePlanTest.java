@@ -11,13 +11,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class TandaCapturePlanTest {
   @Test
-  void regularPlanPreservesExistingEndpointOrderFlagsAndFuturePadding() {
+  void regularPlanRequestsNoStaffRecordsAndKeepsEndpointOrderAndFuturePadding() {
     var plan = TandaCapturePlan.regular(LocalDate.parse("2026-11-26"), 1);
     assertThat(plan.stream().map(TandaCapturePlan.Request::endpoint))
         .containsExactly(
             "locations",
             "departments",
-            "users?show_inactive=true&show_wages=true",
             "schedules?from=2026-11-26&to=2026-12-02&show_costs=true&show_award_interpretation=true",
             "schedules?from=2026-12-03&to=2026-12-09&show_costs=true&show_award_interpretation=true",
             "schedules?from=2026-12-10&to=2026-12-10&show_costs=true&show_award_interpretation=true",
@@ -29,7 +28,6 @@ class TandaCapturePlanTest {
         .containsExactly(
             "locations",
             "departments",
-            "users",
             "schedules",
             "schedules",
             "schedules",
@@ -69,7 +67,7 @@ class TandaCapturePlanTest {
           .contains(
               new TandaCapturePlan.Request(
                   "leave?from=" + from + "&to=" + to + "&include_inactive=true", "leave", true));
-      assertThat(plan).hasSize(4 + days + (days + 6) / 7);
+      assertThat(plan).hasSize(3 + days + (days + 6) / 7);
     }
   }
 

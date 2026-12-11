@@ -2,7 +2,6 @@ package com.goldys.platform.connectors.tanda;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.goldys.platform.canonical.CanonicalLabourIngest;
-import com.goldys.platform.canonical.LabourMeasure;
 import com.goldys.platform.ingestion.RawLedgerQuery;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.time.LocalDate;
@@ -186,9 +185,7 @@ public class TandaPublicationService {
         new TandaLabourMapper()
             .map(pages, from, rosterTo, ZoneId.of((String) state.get("venue_zone"))).stream()
                 .filter(
-                    input ->
-                        input.measure() != LabourMeasure.WORKED
-                            || !input.labourDate().isAfter(workedTo))
+                    input -> !input.measure().timesheet() || !input.labourDate().isAfter(workedTo))
                 .toList();
     String scope = "tanda:location:" + pages.getFirst().rows().get(0).path("id").asText();
     jdbc.update(

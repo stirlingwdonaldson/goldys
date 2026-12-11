@@ -22,14 +22,27 @@ public class TandaConnector implements SourceConnector {
   private final VenueClock clock;
   private final int historyDays;
   private final TandaPublicationService publication;
+  private final LocalDate coverageStart;
+
+  public TandaConnector(
+      String tokenFile, int historyDays, VenueClock clock, TandaPublicationService publication) {
+    this(new TandaClient(), tokenFile, historyDays, clock, publication);
+  }
 
   @org.springframework.beans.factory.annotation.Autowired
   public TandaConnector(
       @Value("${tanda.token-file:}") String tokenFile,
       @Value("${tanda.history-days:30}") int historyDays,
+      @Value("${tanda.coverage-start:2026-11-23}") String coverageStart,
       VenueClock clock,
       TandaPublicationService publication) {
-    this(new TandaClient(), tokenFile, historyDays, clock, publication);
+    this(
+        new TandaClient(),
+        tokenFile,
+        historyDays,
+        LocalDate.parse(coverageStart),
+        clock,
+        publication);
   }
 
   TandaConnector(
@@ -38,6 +51,17 @@ public class TandaConnector implements SourceConnector {
       int historyDays,
       VenueClock clock,
       TandaPublicationService publication) {
+    this(client, tokenFile, historyDays, LocalDate.MIN, clock, publication);
+  }
+
+  TandaConnector(
+      TandaClient client,
+      String tokenFile,
+      int historyDays,
+      LocalDate coverageStart,
+      VenueClock clock,
+      TandaPublicationService publication) {
+    this.coverageStart = java.util.Objects.requireNonNull(coverageStart);
     this.publication = java.util.Objects.requireNonNull(publication);
     if (historyDays < 1 || historyDays > 366)
       throw new IllegalArgumentException("Tanda history days must be 1–366");
@@ -62,9 +86,10 @@ public class TandaConnector implements SourceConnector {
     String token = readToken();
     LocalDate today = clock.today();
     LocalDate from = today.minusDays(historyDays - 1L);
+    if (from.isBefore(coverageStart)) from = coverageStart.isAfter(today) ? today : coverageStart;
     var receipt = publication.begin(from, today, today.plusDays(14), clock.zone());
     try {
-      var plan = TandaCapturePlan.regular(today, historyDays);
+      var plan = TandaCapturePlan.publication(from, today, today.plusDays(14));
       for (int ordinal = 0; ordinal < plan.size(); ordinal++) {
         capture(plan.get(ordinal), ordinal, receipt, token, sink);
       }

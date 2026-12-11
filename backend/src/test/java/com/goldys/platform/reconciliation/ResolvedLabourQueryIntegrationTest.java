@@ -38,12 +38,16 @@ class ResolvedLabourQueryIntegrationTest {
   }
 
   @Test
-  void labourCostIsNullWhenAnyDayCostIsUnknown() {
+  void labourCostIsTheKnownTotalWhenADepartmentCostIsUnknown() {
     LocalDate d = LocalDate.of(2026, 9, 20);
     repository.save(day(d, "FOH", "8.00", "7.50", "200.00"));
-    repository.save(day(d, "BOH", "6.00", "6.00", null));
+    repository.save(day(d, "BOH", "6.00", "6.00", null).incomplete(2, 0));
 
-    assertThat(query.labourCost(d, d)).isNull();
+    assertThat(query.labourCost(d, d)).isEqualByComparingTo("200.00");
+    assertThat(query.dailyLabour(d, d))
+        .filteredOn(m -> m.department().equals("BOH"))
+        .singleElement()
+        .satisfies(m -> assertThat(m.incompleteShifts()).isEqualTo(2));
   }
 
   @Test

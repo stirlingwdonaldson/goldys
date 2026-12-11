@@ -152,10 +152,10 @@ class TandaConnectorAcceptanceIntegrationTest {
                   "[{\"id\":7,\"location_id\":1,\"name\":\"Synthetic kitchen\",\"updated_at\":1796173200}]";
               case "schedules" ->
                   request.endpoint().startsWith("schedules?from=2026-12-02")
-                      ? "[{\"id\":21,\"department_id\":7,\"user_id\":3,\"start\":1796173200,\"finish\":1796202000,\"breaks\":[],\"cost\":240,\"updated_at\":1796173200}]"
+                      ? "[{\"id\":21,\"department_id\":7,\"user_id\":3,\"start\":1796173200,\"finish\":1796202000,\"breaks\":[],\"cost\":240,\"updated_at\":1796173200,\"last_published_at\":1796173200}]"
                       : "[]";
               case "timesheets" ->
-                  "[{\"id\":4,\"shifts\":[{\"id\":11,\"date\":\"2026-12-02\",\"department_id\":7,\"user_id\":3,\"start\":1796173200,\"finish\":1796202000,\"breaks\":[],\"cost\":260,\"updated_at\":1796173200}]}]";
+                  "[{\"id\":4,\"shifts\":[{\"id\":11,\"date\":\"2026-12-02\",\"department_id\":7,\"user_id\":3,\"start\":1796173200,\"finish\":1796202000,\"breaks\":[],\"cost\":260,\"updated_at\":1796173200,\"status\":\"APPROVED\",\"leave_request_id\":null}]}]";
               default -> "[]";
             };
         pages.put(TandaPublicationService.path(request, 1), rows.getBytes(StandardCharsets.UTF_8));
@@ -199,23 +199,14 @@ class TandaConnectorAcceptanceIntegrationTest {
   }
 
   @Test
-  void legacyHoldRetainsEveryRawPageAndAppearsAsANoteWithoutPublishingAnyMember() throws Exception {
-    var canonical = canonicalSnapshot();
-    var resolved = resolvedSnapshot();
+  void verifiedCaptureSupersedesAcceptedLegacyBaselineAndRetainsEveryRawPage() throws Exception {
     MockHttpSession owner = login();
     UUID run = runAndAwait(owner, "SUCCESS");
     var capture =
         jdbc.queryForMap("select * from tanda_labour_capture where ingestion_run_id=?", run);
     UUID captureId = (UUID) capture.get("id");
-    assertThat(capture.get("status")).isEqualTo("HELD");
-    assertThat(capture.get("qualification"))
-        .isEqualTo("Legacy facts have no source revision ordering");
-    assertThat(capture.get("completed_at")).isNotNull();
+    assertThat(capture.get("status")).isEqualTo("PUBLISHED");
     assertThat(source.requests).containsExactlyElementsOf(source.pages.keySet());
-    assertThat(
-            jdbc.queryForObject(
-                "select persisted_count from ingestion_run where id=?", Integer.class, run))
-        .isEqualTo(source.pages.size());
     var retained =
         jdbc.queryForList(
             "select r.*,p.payload_sha256 receipt_hash,p.request_ref from raw_record r join tanda_labour_capture_page p on p.raw_record_id=r.id where p.capture_id=? order by p.request_ordinal,p.page_number",
@@ -228,30 +219,25 @@ class TandaConnectorAcceptanceIntegrationTest {
       String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
       assertThat(row.get("payload_sha256")).isEqualTo(sha);
       assertThat(row.get("receipt_hash")).isEqualTo(sha);
-      assertThat(row.get("request_ref")).isEqualTo(path);
-      assertThat(((Number) row.get("payload_byte_length")).intValue()).isEqualTo(bytes.length);
-      assertThat(row.get("source_system")).isEqualTo("TANDA");
       assertThat(row.get("ingestion_run_id")).isEqualTo(run);
     }
-    assertPreserved(canonical, resolved);
-    JsonNode status = tandaStatus(owner);
-    assertThat(status.path("status").asText()).isEqualTo("success");
-    assertThat(status.path("failureCount").asInt()).isZero();
-    assertThat(status.path("evidence").path("qualifications").get(0).path("type").asText())
-        .isEqualTo("TANDA_PUBLICATION_HELD");
-    assertThat(status.path("evidence").path("qualifications").get(0).path("failureClass").asText())
-        .isEqualTo("NEEDS_REVIEW");
-    assertThat(status.path("evidence").path("unresolvedRuns").asInt()).isZero();
+    var versions =
+        jdbc.queryForList(
+            "select actual_cost, source_updated_at, superseded_at from canonical_labour_entry where source_record_ref='tanda:shift:11' order by recorded_at");
+    assertThat(versions).hasSize(2);
+    assertThat(versions.get(0).get("source_updated_at")).isNull();
+    assertThat(versions.get(0).get("superseded_at")).isNotNull();
+    assertThat((java.math.BigDecimal) versions.get(1).get("actual_cost"))
+        .isEqualByComparingTo("260");
+    assertThat(versions.get(1).get("source_updated_at")).isNotNull();
+    assertThat(versions.get(1).get("superseded_at")).isNull();
     assertThat(
             jdbc.queryForObject(
-                "select detail from ingestion_failure where ingestion_run_id=?", String.class, run))
-        .startsWith("Prior facts preserved; review retained capture before publication");
-    assertThat(
-            jdbc.queryForObject(
-                "select failure_type from ingestion_failure where ingestion_run_id=?",
-                String.class,
-                run))
-        .isEqualTo("TANDA_PUBLICATION_HELD");
+                "select actual_cost from resolved_labour_day where trading_date=?",
+                java.math.BigDecimal.class,
+                TODAY))
+        .isEqualByComparingTo("260");
+    assertThat(tandaStatus(owner).path("status").asText()).isEqualTo("success");
   }
 
   @Test

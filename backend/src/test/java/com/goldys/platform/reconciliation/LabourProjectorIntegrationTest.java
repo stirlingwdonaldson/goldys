@@ -29,7 +29,8 @@ class LabourProjectorIntegrationTest {
 
   @BeforeEach
   void clean() {
-    jdbc.update("truncate table tanda_labour_capture_member, canonical_labour_entry");
+    jdbc.update(
+        "truncate table tanda_labour_capture_withdrawal, tanda_labour_capture_member, canonical_labour_entry");
     jdbc.update("truncate table resolved_labour_day");
     jdbc.update("truncate table labour_override");
   }
@@ -76,7 +77,7 @@ class LabourProjectorIntegrationTest {
   }
 
   @Test
-  void nullCostPropagatesToNullDayCost() {
+  void unknownCostKeepsKnownDayCostAndCountsTheIncompleteShift() {
     LocalDate d = LocalDate.of(2026, 9, 20);
     recordLabour("shift-1", "FOH", "8.00", "7.50", "200.00");
     recordLabour("shift-2", "FOH", "6.00", "6.00", null);
@@ -85,7 +86,45 @@ class LabourProjectorIntegrationTest {
 
     ResolvedLabourDay foh = row(d, "FOH");
     assertThat(foh.actualHours()).isEqualByComparingTo(new BigDecimal("13.50"));
-    assertThat(foh.actualCost()).isNull();
+    assertThat(foh.actualCost()).isEqualByComparingTo("200.00");
+    assertThat(foh.incompleteShiftCount()).isEqualTo(1);
+  }
+
+  @Test
+  void tandaSetupBeforeCoverageStartIsNotResolvedAndPaidLeaveCostCounts() {
+    UUID raw = rawRecord();
+    tanda(raw, "tanda:shift:1", "2026-11-22", "WORKED", "7.5", "0");
+    tanda(raw, "tanda:shift:2", "2026-11-24", "WORKED", "8", "240");
+    tanda(raw, "tanda:shift:3", "2026-11-24", "WORKED", null, null);
+    tanda(raw, "tanda:shift:4", "2026-11-24", "LEAVE", null, "404.86");
+
+    projector.recomputeAll();
+
+    assertThat(
+            resolved.findByTradingDateBetweenOrderByTradingDateAscDepartmentAsc(
+                LocalDate.of(2026, 11, 22), LocalDate.of(2026, 11, 22)))
+        .isEmpty();
+    ResolvedLabourDay bar = row(LocalDate.of(2026, 11, 24), "2. Bar");
+    assertThat(bar.actualHours()).isEqualByComparingTo("8");
+    assertThat(bar.actualCost()).isEqualByComparingTo("644.86");
+    assertThat(bar.incompleteShiftCount()).isEqualTo(1);
+  }
+
+  private void tanda(UUID raw, String ref, String date, String measure, String hours, String cost) {
+    jdbc.update(
+        """
+        insert into canonical_labour_entry
+          (id, logical_entity_id, source_system, source_record_ref, raw_record_id,
+           valid_from, recorded_at, department, labour_date, actual_hours, actual_cost, measure)
+        values (gen_random_uuid(), gen_random_uuid(), 'TANDA', ?, ?, now(), now(), '2. Bar',
+           ?::date, ?::numeric, ?::numeric, ?)
+        """,
+        ref,
+        raw,
+        date,
+        hours,
+        cost,
+        measure);
   }
 
   @Test

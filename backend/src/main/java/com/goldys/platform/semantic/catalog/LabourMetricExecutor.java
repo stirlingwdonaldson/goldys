@@ -4,7 +4,6 @@ import com.goldys.platform.semantic.LabourMetric;
 import com.goldys.platform.semantic.LabourMetricsQuery;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,16 +37,14 @@ public class LabourMetricExecutor implements MetricExecutor {
           default -> throw new IllegalArgumentException("Not a labour metric: " + query.metric());
         };
 
+    boolean rosters = query.metric() == MetricId.LABOUR_SCHEDULED_HOURS;
     Map<LocalDate, BigDecimal> byDay = new LinkedHashMap<>();
-    Map<LocalDate, Boolean> unresolved = new HashMap<>();
+    int incomplete = 0;
     for (LabourMetric m : labour.dailyLabour(query.range().from(), query.range().to())) {
+      incomplete += rosters ? m.incompleteRosters() : m.incompleteShifts();
       BigDecimal v = pick.apply(m);
-      if (v == null) {
-        unresolved.put(m.date(), true);
-        byDay.put(m.date(), null);
-      } else if (!unresolved.getOrDefault(m.date(), false)) {
-        byDay.merge(m.date(), v, BigDecimal::add);
-      }
+      if (v == null) byDay.putIfAbsent(m.date(), null);
+      else byDay.merge(m.date(), v, BigDecimal::add);
     }
     GrainAggregator.Bucket bucket =
         GrainAggregator.sum(byDay, query.range().from(), query.range().to(), query.grain());
@@ -65,10 +62,18 @@ public class LabourMetricExecutor implements MetricExecutor {
                 definition.version())
             .withCoverage(bucket.coverage());
 
+    var notices = new java.util.ArrayList<>(bucket.coverage().notices());
+    if (incomplete > 0)
+      notices.add(
+          "Known totals: "
+              + incomplete
+              + (rosters
+                  ? " roster(s) with no finish time or cost are not included"
+                  : " shift(s) with no start, clock-off or cost are not included"));
     return new TimeSeriesResult(
         query.metric(),
         List.of(new MetricSeries(null, bucket.points())),
-        bucket.coverage().notices(),
+        List.copyOf(notices),
         provenance);
   }
 }
