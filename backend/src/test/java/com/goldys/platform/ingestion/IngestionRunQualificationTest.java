@@ -21,12 +21,14 @@ class IngestionRunQualificationTest {
   private final List<IngestionFailure> saved = new ArrayList<>();
   private IngestionRun run;
   private IngestionRunService service;
+  private IncidentClosure closure;
+  private IngestionRunRepository runs;
 
   @BeforeEach
   void setUp() {
     run = IngestionRun.start("LIGHTSPEED", "lightspeed-sale-items", null, NOW);
     run.recordPersisted();
-    IngestionRunRepository runs = mock(IngestionRunRepository.class);
+    runs = mock(IngestionRunRepository.class);
     when(runs.findByIdForUpdate(run.id())).thenReturn(Optional.of(run));
     IngestionFailureRepository failures = mock(IngestionFailureRepository.class);
     when(failures.save(any()))
@@ -43,7 +45,8 @@ class IngestionRunQualificationTest {
             failures,
             mock(IngestionStageRepository.class),
             mock(RawRecordRepository.class),
-            mock(ScheduledAdmissionAccounting.class));
+            mock(ScheduledAdmissionAccounting.class),
+            closure = mock(IncidentClosure.class));
   }
 
   @Test
@@ -80,6 +83,76 @@ class IngestionRunQualificationTest {
             scope("ctb-sale-recipe-links", "CONNECTOR_SCHEMA_MISMATCH")),
         NOW);
     assertThat(service.complete(run.id(), null, NOW)).isEqualTo(IngestionStatus.PARTIAL);
+  }
+
+  @Test
+  void publicationAndRevenueCaptureHoldsAreNotesNotFailures() {
+    service.recordException(
+        run.id(),
+        "TANDA_PUBLICATION_HELD",
+        new ConnectorFetchException("TANDA_PUBLICATION_HELD", "held"),
+        NOW);
+    service.recordException(
+        run.id(),
+        "CTB_REVENUE_CAPTURE_HELD",
+        new ConnectorFetchException("CTB_REVENUE_CAPTURE_HELD", "held"),
+        NOW);
+
+    assertThat(service.complete(run.id(), null, NOW)).isEqualTo(IngestionStatus.SUCCESS);
+    assertThat(saved).hasSize(2).allSatisfy(f -> assertThat(f.note()).isTrue());
+  }
+
+  @Test
+  void aMixedAggregateHeadedByAHoldIsStillAFailure() {
+    service.recordException(
+        run.id(),
+        "INVENTORY_PARENT_CAPTURE_HELD",
+        fetch(
+            scope("ctb-stocktakes", "INVENTORY_PARENT_CAPTURE_HELD"),
+            scope("daily-sales", "CONNECTOR_FETCH_FAILED")),
+        NOW);
+
+    assertThat(service.complete(run.id(), null, NOW)).isEqualTo(IngestionStatus.PARTIAL);
+  }
+
+  @Test
+  void exceptionCauseIsKeptWithoutItsMessage() {
+    service.recordException(
+        run.id(),
+        "UNEXPECTED",
+        new IllegalStateException("secret=hunter2", new java.io.IOException("payload")),
+        NOW);
+
+    assertThat(saved.getFirst().detail())
+        .contains("java.lang.IllegalStateException <- java.io.IOException")
+        .doesNotContain("hunter2")
+        .doesNotContain("payload");
+  }
+
+  @Test
+  void aSuccessfulCompletionClosesTheFailuresItProves() {
+    service.complete(run.id(), null, NOW);
+
+    org.mockito.Mockito.verify(closure).closeProvenBy(run.id());
+  }
+
+  @Test
+  void aFailedCompletionClosesNothing() {
+    service.recordException(run.id(), "CONNECTOR_FETCH_FAILED", null, NOW);
+    service.complete(run.id(), null, NOW);
+
+    org.mockito.Mockito.verifyNoInteractions(closure);
+  }
+
+  @Test
+  void theSweepClosesRunsStillRunningPastTheCeilingIncludingPushRuns() {
+    when(runs.findIdsByStatusStartedBefore(
+            IngestionStatus.RUNNING, NOW.minus(IngestionService.MAX_RUN_DURATION)))
+        .thenReturn(List.of(run.id()));
+
+    assertThat(service.timeOutStuckRuns(NOW)).isEqualTo(1);
+    assertThat(run.status()).isEqualTo(IngestionStatus.PARTIAL);
+    assertThat(saved).extracting(IngestionFailure::failureType).containsExactly("RUN_TIMED_OUT");
   }
 
   @Test

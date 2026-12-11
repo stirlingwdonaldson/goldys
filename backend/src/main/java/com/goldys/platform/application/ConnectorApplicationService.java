@@ -149,7 +149,9 @@ public class ConnectorApplicationService {
   }
 
   private static Failure failure(FailureDetail f) {
-    return f == null ? null : new Failure(f.type(), f.message(), f.at().toString(), f.stackTrace());
+    return f == null
+        ? null
+        : new Failure(f.type(), f.message(), f.at().toString(), f.stackTrace(), f.failureClass());
   }
 
   private static String status(String s) {
@@ -197,5 +199,10 @@ public class ConnectorApplicationService {
     }
   }
 
-  public record Failure(String type, String message, String at, String stackTrace) {}
+  public record Failure(
+      String type, String message, String at, String stackTrace, String failureClass) {
+    public Failure(String type, String message, String at, String stackTrace) {
+      this(type, message, at, stackTrace, null);
+    }
+  }
 }

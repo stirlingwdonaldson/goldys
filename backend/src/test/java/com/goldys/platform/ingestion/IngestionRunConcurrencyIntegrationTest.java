@@ -69,7 +69,8 @@ class IngestionRunConcurrencyIntegrationTest {
             controlledFailures,
             stages,
             raw,
-            org.mockito.Mockito.mock(ScheduledAdmissionAccounting.class));
+            org.mockito.Mockito.mock(ScheduledAdmissionAccounting.class),
+            org.mockito.Mockito.mock(IncidentClosure.class));
     var transaction = new TransactionTemplate(transactions);
     try (var executor = Executors.newFixedThreadPool(2)) {
       var completionPid = new CompletableFuture<Integer>();

@@ -14,6 +14,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class SftpDeliveryRecovery {
+  private static final org.slf4j.Logger log =
+      org.slf4j.LoggerFactory.getLogger(SftpDeliveryRecovery.class);
   static final String INVOICE_WITHHELD = "INVOICE_WITHHELD";
   private static final String ACKNOWLEDGEABLE_HOLD =
       """
@@ -101,6 +103,10 @@ public class SftpDeliveryRecovery {
       try {
         transactions.executeWithoutResult(status -> finishProcessing(claim, result));
       } catch (RuntimeException uncertainCompletion) {
+        log.warn(
+            "SFTP delivery {} completion is uncertain: {}",
+            claim.deliveryId(),
+            IngestionDiagnostics.cause(uncertainCompletion));
         return Outcome.FAILED;
       }
       if (result.failureType() != null && !result.failureType().equals(INVOICE_WITHHELD))
@@ -292,6 +298,11 @@ public class SftpDeliveryRecovery {
   }
 
   private void finishFailure(Claim claim, RuntimeException failure) {
+    log.warn(
+        "SFTP delivery {} attempt {} failed: {}",
+        claim.deliveryId(),
+        claim.attemptId(),
+        IngestionDiagnostics.cause(failure));
     boolean transientFailure = transientFailure(failure);
     Duration retryAfter = retryAfter(failure);
     List<OccurrenceHold> knownHolds = knownHolds(failure);
@@ -329,8 +340,9 @@ public class SftpDeliveryRecovery {
                       .plus(delay(retries).compareTo(retryAfter) >= 0 ? delay(retries) : retryAfter)
                   : null;
           jdbc.update(
-              "update sftp_delivery_attempt set outcome='FAILED',failure_type=?,completed_at=? where id=?",
+              "update sftp_delivery_attempt set outcome='FAILED',failure_type=?,failure_detail=?,completed_at=? where id=?",
               type,
+              IngestionDiagnostics.cause(failure),
               java.sql.Timestamp.from(clock.instant()),
               claim.attemptId());
           jdbc.update(

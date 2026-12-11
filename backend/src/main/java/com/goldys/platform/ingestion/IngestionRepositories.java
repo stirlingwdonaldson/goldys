@@ -25,6 +25,10 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
   @Query("select r.id from IngestionRun r where r.status = :status order by r.id")
   List<UUID> findIdsByStatus(IngestionStatus status);
 
+  @Query(
+      "select r.id from IngestionRun r where r.status = :status and r.startedAt < :before order by r.id")
+  List<UUID> findIdsByStatusStartedBefore(IngestionStatus status, Instant before);
+
   List<IngestionRun> findAllByOrderByStartedAtDesc();
 
   List<IngestionRun> findByStartedAtGreaterThanEqual(Instant startedAt);
@@ -96,9 +100,9 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
               and newer.fetcher_identity=original.fetcher_identity
               and newer.payload_sha256=original.payload_sha256
             join ingestion_run attempt on attempt.id=newer.ingestion_run_id
-            where original.ingestion_run_id=r.id and original.source_system='CTB'
+            where original.ingestion_run_id=r.id
               and attempt.connector_name=r.connector_name
-              and original.fetcher_identity='ctb-invoices'
+              and (select count(*) from raw_record one where one.ingestion_run_id=r.id)=1
               and attempt.status in ('FAILED','PARTIAL')
               and (newer.fetched_at,newer.id)>(original.fetched_at,original.id))
           and not """

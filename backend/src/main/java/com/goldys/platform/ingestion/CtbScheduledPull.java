@@ -15,6 +15,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -29,15 +31,27 @@ class CtbScheduledPull {
   static final String MONITOR_SLUG = "ctb-scheduled-pull";
   private static final Logger log = LoggerFactory.getLogger(CtbScheduledPull.class);
 
-  static final String ZERO_EVIDENCE_TRANSPORT_FAILURE =
+  static final String RETRYABLE_TRANSPORT_FAILURE =
       """
       SELECT coalesce((
-        SELECT r.status='FAILED' AND r.persisted_count=0
-          AND EXISTS(SELECT 1 FROM ingestion_failure f WHERE f.ingestion_run_id=r.id)
+        SELECT r.status IN ('FAILED','PARTIAL')
+          AND r.started_at >= ?
+          AND EXISTS(SELECT 1 FROM ingestion_failure f WHERE f.ingestion_run_id=r.id AND NOT f.note)
           AND NOT EXISTS(SELECT 1 FROM ingestion_failure f
-            WHERE f.ingestion_run_id=r.id AND f.failure_type<>'CONNECTOR_FETCH_FAILED')
+            WHERE f.ingestion_run_id=r.id AND NOT f.note AND f.failure_type<>'CONNECTOR_FETCH_FAILED')
+          AND (r.status='FAILED' AND r.persisted_count=0
+            OR EXISTS(SELECT 1 FROM ingestion_failure f WHERE f.ingestion_run_id=r.id AND NOT f.note
+              AND jsonb_array_length(coalesce(f.failure_scopes,'[]'::jsonb))>0))
         FROM ingestion_run r WHERE r.source_system='CTB' AND r.connector_name='ctb-revenue'
+          AND r.status<>'RUNNING'
         ORDER BY r.started_at DESC LIMIT 1), false)
+      """;
+
+  static final String RETRIED_SINCE =
+      """
+      SELECT EXISTS(SELECT 1 FROM scheduled_admission_event e
+        JOIN scheduled_definition_observation d ON d.id=e.definition_id
+        WHERE d.schedule='CTB_PULL' AND e.trigger_kind='RETRY' AND e.observed_at >= ?)
       """;
 
   private final IngestionService ingestion;
@@ -83,8 +97,8 @@ class CtbScheduledPull {
           trigger,
           status -> {
             checkIn(checkInId, isFailure(status) ? CheckInStatus.ERROR : CheckInStatus.OK);
-            if (trigger == ScheduledAdmissionAccounting.Trigger.CRON
-                && status == IngestionStatus.FAILED) retryAfterOutage();
+            if (trigger == ScheduledAdmissionAccounting.Trigger.CRON && isFailure(status))
+              retryAfterOutage();
           });
     } catch (RuntimeException e) {
       checkIn(checkInId, CheckInStatus.ERROR);
@@ -92,10 +106,21 @@ class CtbScheduledPull {
     }
   }
 
+  @EventListener(ApplicationReadyEvent.class)
+  void resumePendingRetry() {
+    try {
+      retryAfterOutage();
+    } catch (RuntimeException e) {
+      log.warn("Could not check for a pending CTB outage retry", e);
+    }
+  }
+
   private void retryAfterOutage() {
-    if (!Boolean.TRUE.equals(jdbc.queryForObject(ZERO_EVIDENCE_TRANSPORT_FAILURE, Boolean.class)))
-      return;
     LocalDate today = LocalDate.now(zone);
+    java.sql.Timestamp startOfDay = java.sql.Timestamp.from(today.atStartOfDay(zone).toInstant());
+    if (!Boolean.TRUE.equals(
+        jdbc.queryForObject(RETRYABLE_TRANSPORT_FAILURE, Boolean.class, startOfDay))) return;
+    if (Boolean.TRUE.equals(jdbc.queryForObject(RETRIED_SINCE, Boolean.class, startOfDay))) return;
     synchronized (this) {
       if (today.equals(retriedOn)) return;
       retriedOn = today;

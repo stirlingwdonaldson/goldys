@@ -60,8 +60,7 @@ public class CtbSftpPull {
         }
       }
     } catch (RuntimeException e) {
-
-      recordPollFailure(pollId, "SFTP_LIST_FAILED");
+      recordPollFailure(pollId, "SFTP_LIST_FAILED", e);
     } finally {
       ingestion.completeSftpPoll(pollId);
     }
@@ -70,6 +69,11 @@ public class CtbSftpPull {
   private void recordPollFailure(UUID id, String type) {
     ingestion.recordSftpPollFailure(id, type);
     log.warn("SFTP poll {} failed: {}", id, type);
+  }
+
+  private void recordPollFailure(UUID id, String type, RuntimeException failure) {
+    ingestion.recordSftpPollFailure(id, type, failure);
+    log.warn("SFTP poll {} failed: {} ({})", id, type, failure.getClass().getName());
   }
 
   private void process(SftpDrop.SftpFile file, UUID pollId) {
@@ -117,10 +121,19 @@ public class CtbSftpPull {
                 }
                 try {
                   boolean enriched = pdfEnrichment.enrich(bytes, file.filename(), retained.rawId());
-                  ingestion.recordStage(
-                      retained.rawId(),
-                      IngestionStageKind.ENRICHED,
-                      enriched ? IngestionStageOutcome.SUCCESS : IngestionStageOutcome.FAILED);
+                  if (enriched)
+                    ingestion.recordStage(
+                        retained.rawId(),
+                        IngestionStageKind.ENRICHED,
+                        IngestionStageOutcome.SUCCESS);
+                  else
+                    ingestion.recordProcessingStage(
+                        retained.rawId(),
+                        IngestionStageKind.ENRICHED,
+                        IngestionStageOutcome.FAILED,
+                        new com.goldys.platform.ingestion.port.ConnectorFetchException(
+                            "PDF_ENRICHMENT_INCOMPLETE",
+                            "PDF enrichment declined; see this raw record's invoice ingest flags"));
                   if (!enriched)
                     ingestion.recordQualification(
                         retained.rawId(),
@@ -129,8 +142,11 @@ public class CtbSftpPull {
                   return new SftpDeliveryRecovery.ProcessingResult(
                       0, 0, List.of(), enriched ? null : "PDF_ENRICHMENT_INCOMPLETE");
                 } catch (RuntimeException failure) {
-                  ingestion.recordStage(
-                      retained.rawId(), IngestionStageKind.ENRICHED, IngestionStageOutcome.FAILED);
+                  ingestion.recordProcessingStage(
+                      retained.rawId(),
+                      IngestionStageKind.ENRICHED,
+                      IngestionStageOutcome.FAILED,
+                      failure);
                   throw failure;
                 }
               },
@@ -146,7 +162,7 @@ public class CtbSftpPull {
         case FAILED -> recordPollFailure(pollId, "SFTP_PROCESSING_INCOMPLETE");
       }
     } catch (RuntimeException failure) {
-      recordPollFailure(pollId, failureType);
+      recordPollFailure(pollId, failureType, failure);
     }
   }
 }

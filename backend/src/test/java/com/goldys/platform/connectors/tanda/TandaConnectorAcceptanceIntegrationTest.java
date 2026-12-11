@@ -199,12 +199,11 @@ class TandaConnectorAcceptanceIntegrationTest {
   }
 
   @Test
-  void legacyHoldRetainsEveryRawPageAndAppearsAsPartialWithoutPublishingAnyMember()
-      throws Exception {
+  void legacyHoldRetainsEveryRawPageAndAppearsAsANoteWithoutPublishingAnyMember() throws Exception {
     var canonical = canonicalSnapshot();
     var resolved = resolvedSnapshot();
     MockHttpSession owner = login();
-    UUID run = runAndAwait(owner, "PARTIAL");
+    UUID run = runAndAwait(owner, "SUCCESS");
     var capture =
         jdbc.queryForMap("select * from tanda_labour_capture where ingestion_run_id=?", run);
     UUID captureId = (UUID) capture.get("id");
@@ -236,16 +235,17 @@ class TandaConnectorAcceptanceIntegrationTest {
     }
     assertPreserved(canonical, resolved);
     JsonNode status = tandaStatus(owner);
-    assertThat(status.path("status").asText()).isEqualTo("partial");
-    assertThat(status.path("failureCount").asInt()).isEqualTo(1);
-    assertThat(status.path("failure").path("type").asText()).isEqualTo("TANDA_PUBLICATION_HELD");
-    assertThat(status.path("evidence").path("unresolvedRuns").asInt()).isEqualTo(1);
-    assertThat(status.path("evidence").path("oldestUnresolvedRunId").asText())
-        .isEqualTo(run.toString());
+    assertThat(status.path("status").asText()).isEqualTo("success");
+    assertThat(status.path("failureCount").asInt()).isZero();
+    assertThat(status.path("evidence").path("qualifications").get(0).path("type").asText())
+        .isEqualTo("TANDA_PUBLICATION_HELD");
+    assertThat(status.path("evidence").path("qualifications").get(0).path("failureClass").asText())
+        .isEqualTo("NEEDS_REVIEW");
+    assertThat(status.path("evidence").path("unresolvedRuns").asInt()).isZero();
     assertThat(
             jdbc.queryForObject(
                 "select detail from ingestion_failure where ingestion_run_id=?", String.class, run))
-        .isEqualTo("Prior facts preserved; review retained capture before publication");
+        .startsWith("Prior facts preserved; review retained capture before publication");
     assertThat(
             jdbc.queryForObject(
                 "select failure_type from ingestion_failure where ingestion_run_id=?",
