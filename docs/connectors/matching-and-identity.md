@@ -83,23 +83,29 @@ so a second source can be added later without re-deriving these decisions.
 - **Source:** `TANDA` replaces Deputy. Existing historical identities are unchanged.
 - **Logical/source identity:** `tanda:schedule:<id>` and `tanda:shift:<id>`, derived
   from verified source IDs, never names or pay-period array positions.
-- **Measures:** roster and worked observations are separate. A missing counterpart
-  does not contribute a fabricated zero. Unknown hours/cost propagate within each
-  measure. Team names remain Tanda's native names; no FOH/BOH regrouping.
+- **Measures:** roster, worked and paid-leave (`LEAVE`, cost without hours) observations
+  are separate. A missing counterpart does not contribute a fabricated zero. Department-days
+  hold known totals and count observations with unknown hours or cost. PENDING shifts and
+  unpublished draft rosters are not mapped. Team names remain Tanda's native names;
+  FOH/BOH % group them by the owner's mapping (11 December 2026).
 - **Refresh:** the Tanda retained-page verifier binds request/window, raw hashes,
   source/run, capture-start generation and native location scope into durable V128
-  receipts. Present facts and published membership commit atomically under one
-  installation lock; corrections/moves reproject old/new dates. Unproven absence,
-  empty membership, stale/equal-conflicting or missing revisions and legacy unordered
-  state hold the whole capture and preserve existing publication. Absence never
-  withdraws facts. Older generations hold after any newer publication, conservatively
-  including disjoint windows. Direct unreceipted Tanda writes reject.
+  receipts. Present facts, published membership and withdrawals commit atomically under one
+  installation lock; corrections/moves reproject old/new dates. A prior fact inside the
+  window of a complete verified capture but absent from it is withdrawn and recorded in
+  `tanda_labour_capture_withdrawal`. Empty membership and stale/equal-conflicting or
+  missing revisions hold the whole capture. Older generations hold after any newer
+  publication, conservatively including disjoint windows. Direct unreceipted Tanda writes
+  reject. Capture and projection start at the coverage start (23 November 2026).
+- **Legacy baseline:** pre-V128 facts (null revision or native team) were accepted as the
+  baseline on 11 December 2026. Any verified capture supersedes them, and their labels are
+  not treated as colliding team identities. Nullable legacy fields are never backfilled.
 - **Native teams/revisions:** immutable canonical versions retain `native_team_id`,
   observation `source_updated_at` and `team_updated_at` separately from the native
   display label. A label rename needs a newer observed team timestamp; colliding
-  native labels hold across all current dates while reporting uses label keys. Nullable legacy fields
-  are never backfilled from capture time. These sample-observed timestamps do not
-  establish globally monotonic vendor revisions or source snapshot completeness.
+  native labels between known native teams hold across all current dates while reporting
+  uses label keys. These sample-observed timestamps do not establish globally monotonic
+  vendor revisions. ([decision](../decisions/2026-12-11-tanda-labour.md))
 - **Matching strategy:** deterministic single source; repeated timesheet envelopes
   deduplicate by shift ID and latest source update timestamp.
 - **Manual resolution:** `LabourOverrideService.save(...)` replaces actual hours for
