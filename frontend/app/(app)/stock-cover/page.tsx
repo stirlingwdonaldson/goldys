@@ -71,7 +71,7 @@ function StockCover() {
           <SheetTitle>{open ? open.description : `Stock item ${selected ?? ""}`}</SheetTitle>
           <SheetDescription>{data ? `Day by day for ${data.horizonDays} ${data.horizonDays === 1 ? "day" : "days"} from ${formatDay(data.asOf)}. Quantities in packs.` : "Day-by-day stock cover."}</SheetDescription>
         </SheetHeader>
-        {open && data ? <StockCoverDetail item={open} horizonDays={data.horizonDays} />
+        {open && data ? <StockCoverDetail item={open} horizonDays={data.horizonDays} stocktakeDate={data.stocktakeDate} />
           : query.isPending ? <LoadingState rows={3} />
           : <div className="p-4"><EmptyState title="Item not in the top items" description="This stock item is not in the current top-item list. Close this panel to see the items that are." /></div>}
       </SheetContent>
