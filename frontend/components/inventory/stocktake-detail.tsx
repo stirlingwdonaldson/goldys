@@ -16,8 +16,8 @@ import { DataTable } from "@/components/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { currencyColumn, numberColumn } from "@/components/data-table/columns";
 import { EMPTY, formatCurrency, formatDay, formatNumber } from "@/lib/format";
-import { compareStocktakes, missingHint, NO_AREA, stocktakeAreas, type AreaSummary, type CountChange, type CountChangeStatus } from "@/lib/inventory/stock-wastage";
-import { CoverageBadge, LockBadge, previousStocktake, stocktakeName } from "./stocktake-explorer";
+import { assessStocktakes, compareStocktakes, missingHint, NO_AREA, stocktakeAreas, type AreaSummary, type CountChange, type CountChangeStatus } from "@/lib/inventory/stock-wastage";
+import { CompletenessBadge, CoverageBadge, LockBadge, previousStocktake, stocktakeName } from "./stocktake-explorer";
 
 const VIEWS = [
   { value: "changes", label: "Changes" },
@@ -57,18 +57,19 @@ export function StocktakeDetail({ stocktake, all, compareId, onCompareChange }: 
 }) {
   const api = useApi();
   const [view, setView] = useState<View>("changes");
-  const fallback = previousStocktake(all, stocktake);
+  const assessment = assessStocktakes(all);
+  const fallback = previousStocktake(all, stocktake, assessment);
   const compareWith = compareId === null ? fallback : all.find(s => s.stocktakeId === compareId && s.stocktakeId !== stocktake.stocktakeId) ?? fallback;
   const current = useQuery({ queryKey: ["getStocktakeLines", stocktake.stocktakeId], queryFn: ({ signal }) => api.getStocktakeLines(stocktake.stocktakeId, { signal }) });
   const previous = useQuery({ queryKey: ["getStocktakeLines", compareWith?.stocktakeId], enabled: compareWith !== null,
     queryFn: ({ signal }) => api.getStocktakeLines(compareWith!.stocktakeId, { signal }) });
   const options = all.filter(s => s.stocktakeId !== stocktake.stocktakeId)
     .sort((a, b) => b.date.localeCompare(a.date) || b.stocktakeId - a.stocktakeId)
-    .map(s => ({ value: String(s.stocktakeId), label: `${formatDay(s.date)} · ${stocktakeName(s)}${s.partial ? " (partial)" : ""}` }));
+    .map(s => ({ value: String(s.stocktakeId), label: `${formatDay(s.date)} · ${stocktakeName(s)}${assessment.get(s.stocktakeId)?.complete ? "" : " (looks incomplete)"}` }));
 
   return <div className="flex flex-col gap-4 p-4">
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <CoverageBadge partial={stocktake.partial} /><LockBadge locked={stocktake.locked} />
+      <CompletenessBadge assessment={assessment.get(stocktake.stocktakeId)} /><CoverageBadge partial={stocktake.partial} /><LockBadge locked={stocktake.locked} />
       {stocktake.outletName ? <span className="text-muted-foreground">{stocktake.outletName}</span> : null}
     </div>
     <div className="grid gap-4 sm:grid-cols-3">
@@ -95,7 +96,7 @@ export function StocktakeDetail({ stocktake, all, compareId, onCompareChange }: 
             {compareWith === null
               ? <EmptyState title="Nothing to compare with" description="There is no other stocktake in the selected range. Widen the range on the page to compare with an earlier count." />
               : <QueryRegion query={previous} subject="earlier count lines">
-                {previous.data ? <ChangeTable rows={compareStocktakes(current.data.lines, previous.data.lines)} against={compareWith} /> : null}
+                {previous.data ? <ChangeTable rows={compareStocktakes(current.data.lines, previous.data.lines)} against={compareWith} againstComplete={assessment.get(compareWith.stocktakeId)?.complete === true} /> : null}
               </QueryRegion>}
           </>}
       </DataQualifications> : null}
@@ -103,7 +104,7 @@ export function StocktakeDetail({ stocktake, all, compareId, onCompareChange }: 
   </div>;
 }
 
-function ChangeTable({ rows, against }: { rows: CountChange[]; against: StocktakeHeader }) {
+function ChangeTable({ rows, against, againstComplete }: { rows: CountChange[]; against: StocktakeHeader; againstComplete: boolean }) {
   const [filter, setFilter] = useState("differences");
   const visible = rows.filter(r => filter === "all" || (filter === "differences" ? r.status !== "UNCHANGED" : r.status === filter));
   const counts = rows.reduce<Partial<Record<CountChangeStatus, number>>>((c, r) => ({ ...c, [r.status]: (c[r.status] ?? 0) + 1 }), {});
@@ -124,7 +125,7 @@ function ChangeTable({ rows, against }: { rows: CountChange[]; against: Stocktak
   return <div className="flex flex-col gap-3">
     <p className="text-sm text-muted-foreground">
       Against {formatDay(against.date)} ({stocktakeName(against)}). Items are matched by CTB stock id or code and unit, never by name; an item counted in several areas is added up per unit.
-      {against.partial ? " The earlier count was partial, so items it skipped show as not in the earlier count." : ""}
+      {againstComplete ? "" : " The earlier count looks incomplete, so items it missed show as not in the earlier count and value changes may be overstated."}
     </p>
     <div className="flex flex-wrap gap-2 text-sm">
       {(Object.keys(STATUS) as CountChangeStatus[]).filter(s => counts[s]).map(s => <Badge key={s} variant={STATUS[s].variant}>{STATUS[s].label}: {counts[s]}</Badge>)}

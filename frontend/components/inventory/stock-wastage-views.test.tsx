@@ -41,19 +41,20 @@ describe("WastageExplorer", () => {
 });
 
 describe("StocktakeExplorer", () => {
-  it("compares the latest full count with the previous full one", () => {
+  it("compares the latest complete count with the previous complete one", () => {
     const list = demoStocktakes("2026-09-01", "2026-12-12").stocktakes;
     const onOpen = vi.fn();
     render(<StocktakeExplorer stocktakes={list} onOpen={onOpen} />);
-    expect(screen.getByText("Change since previous full count")).toBeInTheDocument();
+    expect(screen.getByText("Change since previous complete count")).toBeInTheDocument();
+    expect(screen.getAllByText("Looks incomplete").length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole("button", { name: /View stocktake/ })[0]);
     expect(onOpen).toHaveBeenCalledWith(list[0].stocktakeId);
   });
 
-  it("prefers an earlier full stocktake over a partial one", () => {
+  it("prefers an earlier complete count over one CTB calls full but valued at $0", () => {
     const base = demoStocktakes("2026-11-01", "2026-12-12").stocktakes[0];
-    const make = (id: number, date: string, partial: boolean | null): StocktakeHeader => ({ ...base, stocktakeId: id, date, partial });
-    const all = [make(3, "2026-12-08", false), make(2, "2026-12-05", true), make(1, "2026-12-01", false)];
+    const make = (id: number, date: string, lineCount: number, knownLineValue: number): StocktakeHeader => ({ ...base, stocktakeId: id, date, lineCount, knownLineValue, partial: false });
+    const all = [make(3, "2026-12-08", 470, 42_000), make(2, "2026-12-05", 470, 0), make(1, "2026-12-01", 460, 40_000)];
     expect(previousStocktake(all, all[0])?.stocktakeId).toBe(1);
     expect(previousStocktake(all, all[2])).toBeNull();
   });
