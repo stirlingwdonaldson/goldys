@@ -206,6 +206,34 @@ so a second source can be added later without re-deriving these decisions.
 - The header carries the stocktake's `stocktakeDate`; the detail payload does not, so
   `canonical_stock_count.counted_date` is resolved from this entity.
 
+## Stock order header (`canonical_stock_order`)
+
+- **Source:** `CTB` (`ctb-stock-orders`, `StockOrder/SearchStockOrders`, every page re-fetched and
+  captured raw by each scheduled/manual `CtbConnector` run; parsed by `CtbStockOrderParser`,
+  published by `CtbStockOrderRefresh` through `CanonicalStockOrderIngest`).
+- **Header only.** CTB returns no order lines and no line-detail endpoint is known, so order
+  quantities are not modelled; consumers can only say an order from a supplier exists.
+- **Logical identity:** `UUID.nameUUIDFromBytes("stock-order:" + stockOrderId)`; the business key is
+  `(source_system, stock_order_id)` (one current version enforced by a partial unique index).
+- **Source identity:** `(source_system = CTB, source_record_ref = "stock-order:<stockOrderId>")`.
+- **Matching strategy:** deterministic single source. A changed later observation (for example
+  `status` moving from `WAIT_FOR_PDF_INV` to `INVOICE_SENT`, or a new `invoiceReferenceNo`)
+  supersedes the current version; an unchanged one is a no-op. Processing receipts
+  (`inventory_observation_receipt`, kind `STOCK_ORDER`) stop an older raw page processed later from
+  regressing the current version.
+- **Population:** published only when the advertised `totalCount` equals the distinct headers
+  received across pages; a short, shifting or repeating population publishes nothing (raw pages
+  stay captured) and the next run retries. Absence from a later pull does not close an order.
+- **Normalisation:** `stockOrderDate` accepts ISO and `EEEE, d MMMM uuuu`; blank text (notably
+  `invoiceReferenceNo: ""`) is missing; `proformaInvoiceId: -1` is missing. Totals keep source
+  precision up to `numeric(14,4)`. Status values are stored as observed (seen: `INVOICE_SENT`,
+  `NOT_EXPECTED`, `WAIT_FOR_PDF_INV`, `NONE`, `ACK_ELECTRONIC_INVOICE_AUTO`); their meaning is not
+  certified by CTB.
+- **Read path:** `semantic.StockOrderQuery` (`reconciliation.ResolvedStockOrderQuery`) returns
+  current headers by order date. Historical raw pages are not replayed
+  (`docs/operations/legacy-canonical-replay-holds.md`); the table fills from fresh pulls.
+- **Confidence:** n/a (single source). **Manual resolution path:** not wired.
+
 ## Stock count (`canonical_stock_count`)
 
 - **Source:** `CTB` (stocktake detail via `ctb-stocktake-detail`, refreshed with all headers by each scheduled/manual `CtbConnector` run; earlier data came from `ctb-detail-backfill`).

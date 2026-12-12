@@ -313,6 +313,7 @@ public class CtbClient {
     if ((action.equals("Sale/SearchDistinctSaleItemsForLinkingWithRecipes")
             || action.equals("Sale/SearchSaleItemsByDateRange")
             || action.equals("Stocktake/SearchStocktakes")
+            || action.equals("StockOrder/SearchStockOrders")
             || action.equals("Stocktake/GetStocktakeDetailByStocktakeId")
             || action.equals("WastageRecord/SearchWastageRecords")
             || action.equals("WastageRecord/GetWastageRecordDetailByWastageRecordId"))

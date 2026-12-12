@@ -156,7 +156,10 @@ class CtbWastageCaptureIntegrationTest {
         VenueClock.system(ZoneId.of("Australia/Melbourne")),
         new CtbStocktakeRefresh(
             new CtbStocktakeParser(),
-            mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)));
+            mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)),
+        new CtbStockOrderRefresh(
+            new CtbStockOrderParser(),
+            mock(com.goldys.platform.canonical.CanonicalStockOrderIngest.class)));
   }
 
   private static CtbClient emptyClient() {

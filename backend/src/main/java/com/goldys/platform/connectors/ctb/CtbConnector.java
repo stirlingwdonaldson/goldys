@@ -55,6 +55,7 @@ public class CtbConnector implements SourceConnector {
   private final ProductMappingIngest productMapping;
   private final SourceProductSaleFactIngest sourceSaleFact;
   private final CtbStocktakeRefresh stocktakes;
+  private final CtbStockOrderRefresh stockOrders;
   private final CtbWastageParser wastageParser;
   private final CanonicalWastageIngest wastageIngest;
   private final VenueClock venueClock;
@@ -75,8 +76,10 @@ public class CtbConnector implements SourceConnector {
       CtbWastageParser wastageParser,
       CanonicalWastageIngest wastageIngest,
       VenueClock venueClock,
-      CtbStocktakeRefresh stocktakes) {
+      CtbStocktakeRefresh stocktakes,
+      CtbStockOrderRefresh stockOrders) {
     this.stocktakes = stocktakes;
+    this.stockOrders = stockOrders;
     this.client = client;
     this.email = email;
     this.password = password;
@@ -131,10 +134,7 @@ public class CtbConnector implements SourceConnector {
         () -> pullSingle("ctb-suppliers", client::getAllSuppliers, sink));
     pull("ctb-stocktakes", failures, () -> stocktakes.fetch(client, sink));
     pull("ctb-wastage", failures, () -> pullWastage(sink, failures));
-    pull(
-        "ctb-stock-orders",
-        failures,
-        () -> pullRaw("ctb-stock-orders", client::searchStockOrders, sink));
+    pull("ctb-stock-orders", failures, () -> stockOrders.fetch(client, sink));
     pull("ctb-statements", failures, () -> pullStatements(sink));
     pull("ctb-reference-data", failures, () -> pullReferenceData(sink));
 

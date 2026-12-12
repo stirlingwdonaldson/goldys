@@ -29,7 +29,8 @@ public class CtbConfig {
       CtbWastageParser wastageParser,
       CanonicalWastageIngest wastageIngest,
       VenueClock venueClock,
-      CtbStocktakeRefresh stocktakes) {
+      CtbStocktakeRefresh stocktakes,
+      CtbStockOrderRefresh stockOrders) {
     return new CtbConnector(
         new CtbClient(baseUrl),
         email,
@@ -45,6 +46,7 @@ public class CtbConfig {
         wastageParser,
         wastageIngest,
         venueClock,
-        stocktakes);
+        stocktakes,
+        stockOrders);
   }
 }
