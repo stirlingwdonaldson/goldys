@@ -1946,14 +1946,12 @@ export interface StocktakeLine {
 }
 export interface StocktakeLines { stocktakeId: number; lines: StocktakeLine[]; truncated: boolean; notices: string[] }
 
-/** Mirrors `GET /api/stock-cover/top-items`. Quantities are in stock packs (kegs, bottles, cartons). */
 export type StockCoverStatus = "OK" | "SHORTFALL" | "SHORTFALL_OPEN_ORDER" | "NO_COUNT" | "NO_FORECAST";
 export interface StockCoverSaleItem { name: string; serves: number }
 export interface StockCoverDay {
   date: string;
   forecastPacks: number | null; lowPacks: number | null; highPacks: number | null;
   deliveriesPacks: number;
-  /** Start of day, before that day's deliveries. */
   expectedOnHandPacks: number | null;
   shortfall: boolean;
 }

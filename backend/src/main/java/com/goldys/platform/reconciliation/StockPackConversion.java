@@ -5,13 +5,6 @@ import java.math.MathContext;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Converts a CTB recipe line (e.g. 570 ml of a 50 l keg) into stock packs per serve.
- *
- * <p>Units are only converted within one dimension (volume, mass, count); a mismatched pair (ml of
- * a stock item kept in kg) has no safe conversion and yields {@code null}. The CTB usable
- * percentage is applied the same way CTB costs a serve, so line loss counts as usage.
- */
 final class StockPackConversion {
   private static final MathContext MC = MathContext.DECIMAL64;
 
@@ -35,7 +28,6 @@ final class StockPackConversion {
 
   private StockPackConversion() {}
 
-  /** Stock packs consumed by one serve, or {@code null} when the line cannot be converted. */
   static BigDecimal packsPerServe(
       BigDecimal quantity,
       String unit,
@@ -58,14 +50,12 @@ final class StockPackConversion {
     return packs;
   }
 
-  /** Litres or kilograms in one pack, for ranking; {@code null} for counted (each) stock. */
   static BigDecimal baseVolumePerPack(BigDecimal packSize, String packUnit) {
     Unit to = unit(packUnit);
     if (packSize == null || to == null || to.dimension().equals("count")) return null;
     return packSize.multiply(to.toBase());
   }
 
-  /** {@code l} or {@code kg} for a pack unit, or {@code null} when it is a count. */
   static String baseUnit(String packUnit) {
     Unit to = unit(packUnit);
     if (to == null) return null;

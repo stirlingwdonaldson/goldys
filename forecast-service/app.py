@@ -164,8 +164,6 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
     return ForecastResponse(forecast=rows, diagnostics=diagnostics, warnings=warnings)
 
 
-# Item usage forecasts are operational (stock cover), so they are capped at two weeks:
-# beyond that, ordering cycles and menu changes make a per-item daily forecast unreliable.
 MAX_SERIES_HORIZON = 14
 MIN_SERIES_HISTORY = 28
 MAX_SERIES = 50
@@ -206,11 +204,6 @@ class SeriesForecastResponse(BaseModel):
 
 @app.post("/forecast/series")
 def forecast_series(request: SeriesForecastRequest) -> SeriesForecastResponse:
-    """Univariate daily forecasts for several non-negative series (e.g. stock item usage).
-
-    Each forecast covers the ``horizon`` days after the series' last date. Trailing missing
-    values are trimmed and forecast through, so the returned dates never shift.
-    """
     return SeriesForecastResponse(
         series=[_forecast_one(item, request.horizon, request.quantiles) for item in request.series]
     )
@@ -229,7 +222,6 @@ def _forecast_one(item: SeriesInput, horizon: int, quantiles: list[str]) -> Seri
     dates, predicted = predictor.predict(
         item.dates[: cutoff + 1], context, None, horizon + gap, "D", quantiles
     )
-    # Usage cannot be negative; the model's lower quantiles can dip below zero on quiet days.
     clipped = {q: [max(0.0, float(v)) for v in values[gap:]] for q, values in predicted.items()}
     return SeriesForecast(key=item.key, dates=list(dates[gap:]), quantiles=clipped)
 

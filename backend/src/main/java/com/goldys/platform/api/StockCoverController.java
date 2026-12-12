@@ -21,7 +21,6 @@ public class StockCoverController {
     this.currentUser = currentUser;
   }
 
-  /** Top-item usage forecast against expected stock on hand, at most 14 days ahead. */
   @GetMapping("/top-items")
   StockCoverForecast topItems(
       @RequestParam(required = false) Integer horizonDays,

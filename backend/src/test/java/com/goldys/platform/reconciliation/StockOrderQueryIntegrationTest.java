@@ -41,7 +41,6 @@ class StockOrderQueryIntegrationTest {
     UUID later = raw(60);
     ingest.recordAll(
         List.of(order(1791, "2026-08-20", "INVOICE_SENT", "INV-2", "10034.8454", later)));
-    // An older page processed afterwards must not regress the current version.
     ingest.recordAll(
         List.of(order(1791, "2026-08-20", "WAIT_FOR_PDF_INV", "", "10034.8454", raw(-60))));
 

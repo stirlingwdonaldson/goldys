@@ -19,7 +19,6 @@ export function StockCoverStatusBadge({ status }: { status: StockCoverStatus }) 
   </Badge>;
 }
 
-/** Supplier-level open orders: CTB stock orders have headers only, so what is on them is unknown. */
 export function OpenOrderList({ orders, supplierName }: { orders: StockCoverOpenOrder[]; supplierName: string | null }) {
   if (orders.length === 0) return null;
   return <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
@@ -43,7 +42,6 @@ function shortfallCell(item: StockCoverItem, horizonDays: number) {
 }
 
 export function StockCoverTable({ items, horizonDays, onOpen }: { items: StockCoverItem[]; horizonDays: number; onOpen: (item: StockCoverItem) => void }) {
-  // Decision columns (status, first shortfall) come first so they stay on screen; evidence follows.
   const columns: ColumnDef<StockCoverItem>[] = [
     numberColumn<StockCoverItem>("rank", "Rank", i => i.rank),
     { id: "item", accessorFn: i => i.description, header: ({ column }) => <DataTableColumnHeader column={column} title="Stock item" />,

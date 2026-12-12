@@ -35,7 +35,6 @@ class CanonicalStockOrderService {
     Optional<CanonicalStockOrder> current =
         repository.lockCurrentSourceFact(input.sourceSystem(), ref);
 
-    // Already processed, or a newer raw observation already holds the current version.
     if (!receipts.accept("STOCK_ORDER", input.sourceSystem(), ref, input.rawRecordId(), null))
       return current;
 

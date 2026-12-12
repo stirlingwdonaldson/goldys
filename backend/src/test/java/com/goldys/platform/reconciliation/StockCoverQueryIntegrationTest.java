@@ -79,20 +79,17 @@ class StockCoverQueryIntegrationTest {
     var usage = query.usage(DAY, DAY.plusDays(1));
 
     assertThat(usage.tradingDates()).containsExactly(DAY, DAY.plusDays(1));
-    // The aioli side links to a 22 l batch recipe: not converted, so no olive oil usage.
     assertThat(usage.items())
         .extracting(StockCoverQuery.StockItemUsage::stockCode)
         .containsExactlyInAnyOrder("87882", "POT");
     var mash =
         usage.items().stream().filter(i -> i.stockCode().equals("POT")).findFirst().orElseThrow();
-    // 30 serves × 10.2 kg / 60 portions = 5.1 kg = 0.51 of a 10 kg bag
     assertThat(mash.packsByDate().get(DAY).doubleValue()).isCloseTo(0.51, within());
     var keg =
         usage.items().stream().filter(i -> i.stockCode().equals("87882")).findFirst().orElseThrow();
     assertThat(keg.stockCode()).isEqualTo("87882");
     assertThat(keg.volumeUnit()).isEqualTo("l");
     assertThat(keg.volumePerPack()).isEqualByComparingTo("50");
-    // (100×0.57 + 40×0.285 + 10×1.14) l = 79.8 l; 79.8 / 50 / 0.97 usable = 1.64536… kegs
     assertThat(keg.packsByDate().get(DAY).doubleValue()).isCloseTo(1.645361, within());
     assertThat(keg.servesByDateAndItem().get(DAY))
         .containsOnlyKeys(
@@ -109,10 +106,10 @@ class StockCoverQueryIntegrationTest {
       header(id, date, raw);
       for (int line = 1; line <= 10; line++) count(id, line, date, "C" + line, "2", "100", raw);
     }
-    header(4, DAY.plusDays(1), raw); // all-zero count, like CTB's empty "full" stocktakes
+    header(4, DAY.plusDays(1), raw);
     for (int line = 1; line <= 10; line++)
       count(4, line, DAY.plusDays(1), "C" + line, "0", "0", raw);
-    header(5, DAY.plusDays(2), raw); // a spot check of two lines
+    header(5, DAY.plusDays(2), raw);
     count(5, 1, DAY.plusDays(2), "C1", "9", "100", raw);
     count(5, 2, DAY.plusDays(2), "C2", "9", "100", raw);
 

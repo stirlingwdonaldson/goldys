@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Top-item usage forecast compared with expected stock on hand. Quantities are stock packs. */
 public record StockCoverForecast(
     LocalDate asOf,
     int horizonDays,

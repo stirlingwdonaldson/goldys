@@ -82,7 +82,6 @@ class StockCoverServiceTest {
                         "87882",
                         List.of(
                             new CountedLine(new BigDecimal("6.632"), new BigDecimal("351.70")),
-                            // Priced per litre, so its quantity is not kegs: left out.
                             new CountedLine(new BigDecimal("40"), new BigDecimal("7.03")))))));
     when(query.receipts(any(), any()))
         .thenReturn(
@@ -126,25 +125,22 @@ class StockCoverServiceTest {
     assertThat(result.horizonDays()).isEqualTo(14);
     assertThat(result.maxHorizonDays()).isEqualTo(14);
     assertThat(result.stocktakeId()).isEqualTo(47);
-    // Water was never invoiced and eggs are counted stock, so neither is ranked.
     assertThat(result.items())
         .extracting(StockCoverForecast.Item::stockCode)
         .containsExactly("87882", "V700");
     var keg = result.items().getFirst();
-    assertThat(keg.volumeUsed()).isEqualByComparingTo("5600"); // 56 days × 2 kegs × 50 l
+    assertThat(keg.volumeUsed()).isEqualByComparingTo("5600");
     assertThat(keg.countedPacks()).isEqualByComparingTo("6.632");
     assertThat(keg.receivedSinceCountPacks()).isEqualByComparingTo("10");
-    assertThat(keg.usedSinceCountPacks()).isEqualByComparingTo("8"); // 4 days × 2
+    assertThat(keg.usedSinceCountPacks()).isEqualByComparingTo("8");
     assertThat(keg.onHandTodayPacks()).isEqualByComparingTo("8.632");
     assertThat(keg.days()).hasSize(14);
-    // 8.632 → 5.632 → 2.632: day three needs 3 kegs with 2.632 expected.
     assertThat(keg.days().get(1).shortfall()).isFalse();
     assertThat(keg.days().get(2).expectedOnHandPacks()).isEqualByComparingTo("2.632");
     assertThat(keg.days().get(2).shortfall()).isTrue();
     assertThat(keg.days().get(3).deliveriesPacks()).isEqualByComparingTo("20");
     assertThat(keg.days().get(3).shortfall()).isFalse();
     assertThat(keg.firstShortfallDate()).isEqualTo(AS_OF.plusDays(2));
-    // Only the open, non-credit order from the item's supplier counts.
     assertThat(keg.openOrders()).singleElement().extracting("status").isEqualTo("WAIT_FOR_PDF_INV");
     assertThat(keg.status()).isEqualTo(Status.SHORTFALL_OPEN_ORDER);
     assertThat(keg.saleItems()).extracting(StockCoverForecast.SaleItem::name).contains("Pint");

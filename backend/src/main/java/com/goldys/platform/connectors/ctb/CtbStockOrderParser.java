@@ -14,7 +14,6 @@ import java.util.Locale;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/** Parses {@code StockOrder/SearchStockOrders} pages. Headers only: CTB returns no lines. */
 @Component
 public class CtbStockOrderParser {
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -51,7 +50,6 @@ public class CtbStockOrderParser {
               text(n.get("status")),
               decimal(n.get("stockOrderTotal")),
               text(n.get("invoiceReferenceNo")),
-              // CTB sends -1 when no proforma invoice is attached; keep that missing.
               proforma == null || proforma <= 0 ? null : proforma,
               bool(n.get("isCreditNoteOrder")),
               bool(n.get("isTemplate")),
@@ -109,7 +107,6 @@ public class CtbStockOrderParser {
     return n == null || n.isNull() ? null : n.asBoolean();
   }
 
-  /** Blank source text (e.g. {@code invoiceReferenceNo: ""}) is missing, not a value. */
   private static String text(JsonNode n) {
     if (n == null || n.isNull()) return null;
     String s = n.asText().replace("\u0000", "").trim();

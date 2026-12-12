@@ -19,9 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ResolvedStockCoverQuery implements StockCoverQuery {
-  // Same thresholds as the Stocktakes screen (frontend lib/inventory/stock-wastage.ts): a count
-  // is complete only when its lines and value are close to the typical count, because CTB's
-  // full/partial flag is unreliable (spot checks flagged full, $0 counts).
   static final double MIN_LINE_SHARE = 0.8;
   static final double MIN_VALUE_SHARE = 0.5;
   private static final int TYPICAL_COUNT_WINDOW_DAYS = 120;
@@ -125,14 +122,6 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
     return new StockUsage(tradingDates, items, serves, converted);
   }
 
-  /**
-   * Direct stock lines of each current recipe, per portion. CTB stock quantities cover the whole
-   * recipe, so they are divided by its portion count. Sub-recipe usages (a sauce batch inside a
-   * parma) are not expanded. A recipe whose one portion is over {@link #MAX_SERVE_BASE_VOLUME}
-   * litres or kilograms is a batch (production) recipe: a sale linked to it would charge a whole
-   * batch per serve (seen in production: a side of aioli linked to a 22 l aioli batch), so it is
-   * left unconverted. A recipe line for the same stock item twice is summed.
-   */
   private Map<Integer, List<StockLine>> recipeStocks() {
     Map<Integer, Map<String, StockLine>> byRecipe = new HashMap<>();
     jdbc.query(

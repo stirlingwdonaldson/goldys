@@ -1,7 +1,3 @@
--- CTB stock-order headers (StockOrder/SearchStockOrders). Header-only: CTB exposes no order
--- lines through any known endpoint, so quantities are not modelled. Logical identity is
--- (source_system, stock_order_id); a changed later observation (e.g. WAIT_FOR_PDF_INV ->
--- INVOICE_SENT) supersedes the current version rather than updating it.
 CREATE TABLE canonical_stock_order (
     id uuid PRIMARY KEY,
     logical_entity_id uuid NOT NULL,
@@ -31,8 +27,6 @@ CREATE UNIQUE INDEX uq_stock_order_current_identity
 CREATE INDEX idx_stock_order_current_date
     ON canonical_stock_order (order_date) WHERE superseded_at IS NULL;
 
--- Stock-order headers share the inventory processing receipts so an older raw page processed
--- after a newer one cannot regress the current version.
 ALTER TABLE inventory_observation_receipt
     DROP CONSTRAINT inventory_observation_receipt_observation_kind_check,
     ADD CONSTRAINT inventory_observation_receipt_observation_kind_check

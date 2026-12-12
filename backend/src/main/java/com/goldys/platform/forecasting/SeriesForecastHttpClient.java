@@ -9,7 +9,6 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import org.springframework.stereotype.Component;
 
-/** Calls the TimesFM service's {@code /forecast/series} endpoint. */
 @Component
 public class SeriesForecastHttpClient implements SeriesForecastClient {
   private static final Duration READ_TIMEOUT = Duration.ofMinutes(5);

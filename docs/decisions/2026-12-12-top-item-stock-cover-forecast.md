@@ -49,6 +49,7 @@ unreliable, and the owner asked for this limit.
   - A day with no sales evidence at all stays missing.
   - Series with fewer than 28 known days get no forecast.
   - Negative quantiles are clipped to zero.
+  - Trailing missing days are forecast through, so forecast dates never shift.
 - **Expected on hand** is the latest complete stocktake, plus invoice quantities dated on
   or after the count, minus recipe usage from the count date to yesterday.
   - The count is treated as opening stock on its date.

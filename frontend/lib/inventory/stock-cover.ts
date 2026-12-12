@@ -1,10 +1,8 @@
 import type { StockCoverItem, StockCoverSaleItem, StockCoverStatus } from "@/lib/api";
 import { formatNumber, toNumber } from "@/lib/format";
 
-/** Hard product limit: stock-cover forecasts never look further ahead than this. */
 export const STOCK_COVER_MAX_HORIZON_DAYS = 14;
 
-/** Reads a horizon from the URL; anything outside 1–14 whole days falls back to the 14-day default. */
 export function parseHorizon(value: string | null): number {
   const n = Number(value);
   return value !== null && Number.isInteger(n) && n >= 1 && n <= STOCK_COVER_MAX_HORIZON_DAYS ? n : STOCK_COVER_MAX_HORIZON_DAYS;
@@ -33,7 +31,6 @@ export function isShortfall(status: StockCoverStatus) {
   return status === "SHORTFALL" || status === "SHORTFALL_OPEN_ORDER";
 }
 
-/** Sum of daily medians. A partial sum would understate use, so any missing day makes the total missing. */
 export function forecastTotal(item: Pick<StockCoverItem, "days">): number | null {
   if (item.days.length === 0) return null;
   let total = 0;
@@ -44,12 +41,10 @@ export function forecastTotal(item: Pick<StockCoverItem, "days">): number | null
   return Math.round(total * 1000) / 1000;
 }
 
-/** Pack quantities to one decimal place; missing stays missing. */
 export function formatPacks(v: number | null) {
   return formatNumber(v, 1);
 }
 
-/** "50 l keg-sized pack" style label: what one counted unit holds. */
 export function packLabel(item: Pick<StockCoverItem, "packSize" | "packUnit">): string | null {
   const size = toNumber(item.packSize);
   if (size === null || !item.packUnit) return null;

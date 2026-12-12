@@ -2,7 +2,6 @@ import { CalendarClock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { STOCK_COVER_MAX_HORIZON_DAYS } from "@/lib/inventory/stock-cover";
 
-/** The always-visible horizon limit and a plain account of how stock cover is worked out. */
 export function StockCoverMethod() {
   return <Alert role="note" aria-label="How stock cover is worked out">
     <CalendarClock className="size-4" aria-hidden="true" />

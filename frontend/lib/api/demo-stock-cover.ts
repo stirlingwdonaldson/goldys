@@ -6,17 +6,12 @@ const MAX_HORIZON = 14;
 interface Fixture {
   stockCode: string; description: string; supplierName: string | null; packSize: number; packUnit: string;
   volumeUsed: number; volumeUnit: "l" | "kg"; saleItems: StockCoverSaleItem[];
-  /** null = not in the latest complete stocktake. */
   counted: number | null; received: number | null; used: number | null;
-  /** Median packs used per day, Monday first; null = no forecast for this item. */
   weekday: number[] | null;
-  /** Invoice deliveries dated on/after today: day offset → packs. */
   deliveries?: Record<number, number>;
-  /** Day offset from today for open supplier orders (header only). */
   openOrder?: { daysAgo: number; orderNo: string; status: string; total: number | null };
 }
 
-// Ranked by stock volume used over the 56-day ranking window, highest first.
 const FIXTURES: Fixture[] = [
   { stockCode: "87882", description: "Carlton Draught Keg", supplierName: "CUB", packSize: 50, packUnit: "l", volumeUsed: 870.4, volumeUnit: "l",
     saleItems: [{ name: "Pint - Carlton Draught", serves: 1112 }, { name: "Pot - Carlton Draught", serves: 498 }, { name: "Jug - Carlton Draught", serves: 133 }],
@@ -52,7 +47,6 @@ const FIXTURES: Fixture[] = [
     counted: 3.5, received: 0, used: 1.0, weekday: [0.18, 0.18, 0.2, 0.24, 0.32, 0.38, 0.3] },
 ];
 
-/** Local calendar date, matching how the venue reads "today". */
 function localIso(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -80,7 +74,6 @@ function buildDays(f: Fixture, onHand: number | null, asOf: string, horizon: num
       expectedOnHandPacks: expected === null ? null : round3(expected),
       shortfall: forecast !== null && expected !== null && forecast > expected + deliveries,
     });
-    // Without a forecast the balance cannot be carried forward past the first day.
     expected = expected === null || forecast === null ? null : expected + deliveries - forecast;
   }
   return days;

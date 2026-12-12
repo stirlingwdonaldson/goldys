@@ -324,7 +324,6 @@ def test_series_forecast_starts_after_last_date_and_clips_negative(client, monke
 
     assert response.status_code == 200
     item = response.json()["series"][0]
-    # Last date 2026-11-29; two trailing gaps are forecast through, not shifted onto later dates.
     assert item["dates"] == ["2026-11-30", "2026-12-01", "2026-12-02"]
     assert item["quantiles"]["0.1"] == [0.0, 0.0, 0.0]
     assert item["quantiles"]["0.5"] == [2.0, 2.0, 2.0]

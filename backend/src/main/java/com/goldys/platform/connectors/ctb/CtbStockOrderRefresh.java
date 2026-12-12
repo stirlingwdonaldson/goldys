@@ -11,11 +11,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/**
- * Captures every stock-order header page raw, then publishes the complete header population.
- * Header-only: CTB exposes no order lines. A partial or shifting population publishes nothing; the
- * next scheduled pull re-fetches all orders.
- */
 @Component
 public class CtbStockOrderRefresh {
   private static final int PAGE_SIZE = 200;

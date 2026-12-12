@@ -39,15 +39,6 @@ import java.util.TreeMap;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-/**
- * Forecasts daily usage of the top purchased stock items for up to two weeks and flags days where
- * forecast usage exceeds the stock expected on hand.
- *
- * <p>Expected on hand = latest complete stocktake (treated as opening stock on its date) + invoice
- * quantities dated on or after the count − recipe usage from sales since the count. Forecasts are
- * computed on request and not persisted, so they are not issued forecasts that can later be
- * compared with actuals.
- */
 @Service
 public class StockCoverService {
   static final int MAX_HORIZON_DAYS = SeriesForecastClient.MAX_HORIZON_DAYS;
@@ -56,11 +47,7 @@ public class StockCoverService {
   static final int HISTORY_DAYS = 182;
   static final int PURCHASED_WITHIN_DAYS = 90;
   static final int OPEN_ORDER_LOOKBACK_DAYS = 21;
-  // CTB statuses for a stock order whose invoice has not arrived. INVOICE_SENT is invoiced and
-  // NOT_EXPECTED is closed without an invoice; any other status is not treated as open.
   static final Set<String> OPEN_ORDER_STATUSES = Set.of("NONE", "WAIT_FOR_PDF_INV");
-  // A stocktake or invoice quantity is taken as packs only when its unit cost is close to the
-  // recipe's cost per pack; a carton-priced or per-ml line would otherwise be miscounted.
   private static final BigDecimal MIN_COST_RATIO = new BigDecimal("0.5");
   private static final BigDecimal MAX_COST_RATIO = new BigDecimal("2");
   private static final List<String> QUANTILES = List.of("0.1", "0.5", "0.9");
@@ -205,8 +192,6 @@ public class StockCoverService {
     for (Ranked r : top) {
       List<BigDecimal> values = new ArrayList<>(dates.size());
       for (LocalDate d : dates)
-        // A trading day with no sale of the item is genuine zero usage; a day with no sales
-        // evidence at all stays missing.
         values.add(
             tradingDates.contains(d)
                 ? r.usage().packsByDate().getOrDefault(d, BigDecimal.ZERO)
@@ -313,7 +298,6 @@ public class StockCoverService {
               round(delivered),
               round(expected),
               shortfall));
-      // Once a day has no forecast the running balance can no longer be projected.
       balance = balance == null || median == null ? null : balance.add(delivered).subtract(median);
     }
 

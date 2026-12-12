@@ -55,7 +55,6 @@ export function numberColumn<T>(
   title: string,
   get: (row: T) => Numeric,
   maxDecimals = 0,
-  /** When given, a missing value is announced with this reason rather than a bare dash. */
   missing?: (row: T) => string,
 ): ColumnDef<T> {
   return {

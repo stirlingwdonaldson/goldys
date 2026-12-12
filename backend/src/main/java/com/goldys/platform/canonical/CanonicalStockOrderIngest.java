@@ -11,7 +11,6 @@ public class CanonicalStockOrderIngest {
     this.service = service;
   }
 
-  /** Records a complete, validated header population in one transaction. */
   public void recordAll(List<StockOrderInput> inputs) {
     service.recordAll(inputs);
   }

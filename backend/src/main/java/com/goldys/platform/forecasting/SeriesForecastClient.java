@@ -5,10 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** Univariate daily forecasts for several series from the TimesFM service. */
 public interface SeriesForecastClient {
 
-  /** The service rejects longer horizons; item forecasts are operational and two weeks at most. */
   int MAX_HORIZON_DAYS = 14;
 
   Response forecast(Request request);

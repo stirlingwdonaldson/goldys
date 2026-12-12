@@ -36,7 +36,6 @@ public class ResolvedStockOrderQuery implements StockOrderQuery {
                 rs.getString("status"),
                 rs.getBigDecimal("order_total"),
                 rs.getString("invoice_reference_no"),
-                // Unknown flags read as false: the source always sends both on observed rows.
                 rs.getBoolean("is_credit_note"),
                 rs.getBoolean("is_template")),
         from);

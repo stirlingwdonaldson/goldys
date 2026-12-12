@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** One observed CTB stock-order header. CTB exposes no order lines. */
 public record StockOrderInput(
     String sourceSystem,
     int stockOrderId,

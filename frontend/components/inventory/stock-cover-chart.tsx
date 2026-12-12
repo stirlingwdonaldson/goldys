@@ -5,7 +5,6 @@ import type { StockCoverDay } from "@/lib/api";
 import { AXIS_TICK, CHART_TOOLTIP_PROPS, formatXTick } from "@/components/widgets/chart-style";
 import { formatPacks } from "@/lib/inventory/stock-cover";
 
-/** Daily forecast use (bars, low–high whiskers; shortfall days in red) against expected stock on hand (line). */
 export function StockCoverChart({ days, title }: { days: StockCoverDay[]; title: string }) {
   const data = days.map(d => ({
     ...d,
