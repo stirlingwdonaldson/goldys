@@ -73,7 +73,7 @@ function demoLinesFor(id: number): StocktakeLine[] {
     if (item.code === "FLOUR" && id % 3 === 0) return [];
     const quantity = item.code === "OIL20" && id % 7 === 0 ? null : item.base + ((id * (index + 3)) % 9) - 4;
     const unit = item.code === "OIL20" && id % 4 === 0 ? "litres" : item.unit;
-    const cost = unit === "litres" ? 3.1 : item.cost;
+    const cost = id % 9 === 0 && item.cost !== null ? 0 : unit === "litres" ? 3.1 : item.cost;
     return [{
       sourceRecordRef: `stocktake:${id}:${index + 1}`, lineId: index + 1, area: item.area, stockId: item.stockId,
       stockCode: item.code, productName: item.name, supplierName: null, quantity,
@@ -89,7 +89,7 @@ export function demoStocktakes(from: string, to: string): StocktakeList {
     const known = valued.length ? Math.round(valued.reduce((sum, line) => sum + (line.lineValue ?? 0), 0) * 100) / 100 : null;
     return {
       sourceSystem: "CTB", stocktakeId: id, date, description: id % 5 === 0 ? "Bar spot check" : `Weekly count`,
-      outletName: "Demo pub", sourceTotalValue: id % 6 === 0 ? null : known, partial: id % 5 === 0 ? true : id % 11 === 0 ? null : false,
+      outletName: "Demo pub", sourceTotalValue: id % 6 === 0 ? null : known, partial: id % 10 === 0 ? false : id % 5 === 0 ? true : id % 11 === 0 ? null : false,
       locked: date < isoDay(to, -7), lineCount: lines.length, linesWithoutValue: lines.length - valued.length,
       knownLineValue: known, areaCount: new Set(lines.map(line => line.area)).size,
     };

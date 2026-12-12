@@ -223,3 +223,37 @@ export function compareStocktakes(current: StocktakeLine[], previous: StocktakeL
   }
   return rows.sort((a, b) => Math.abs(b.valueChange ?? 0) - Math.abs(a.valueChange ?? 0) || a.productName.localeCompare(b.productName));
 }
+
+export type CountGap = "NO_LINES" | "FEW_LINES" | "NO_VALUE" | "LOW_VALUE";
+
+export const COUNT_GAP_LABEL: Record<CountGap, string> = {
+  NO_LINES: "No count lines",
+  FEW_LINES: "Far fewer lines than usual",
+  NO_VALUE: "Counted value is $0 or missing",
+  LOW_VALUE: "Counted value far below usual",
+};
+
+export interface CountAssessment { complete: boolean; gaps: CountGap[] }
+
+export const MIN_LINE_SHARE = 0.8;
+export const MIN_VALUE_SHARE = 0.5;
+
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+export function assessStocktakes<T extends { stocktakeId: number; lineCount: number; knownLineValue: number | null }>(stocktakes: T[]): Map<number, CountAssessment> {
+  const typicalLines = median(stocktakes.filter(s => s.lineCount > 0).map(s => s.lineCount));
+  const typicalValue = median(stocktakes.map(s => s.knownLineValue).filter((v): v is number => v !== null && v > 0));
+  return new Map(stocktakes.map(s => {
+    const gaps: CountGap[] = [];
+    if (s.lineCount === 0) gaps.push("NO_LINES");
+    else if (typicalLines !== null && s.lineCount < typicalLines * MIN_LINE_SHARE) gaps.push("FEW_LINES");
+    if (s.knownLineValue === null || s.knownLineValue <= 0) gaps.push("NO_VALUE");
+    else if (typicalValue !== null && s.knownLineValue < typicalValue * MIN_VALUE_SHARE) gaps.push("LOW_VALUE");
+    return [s.stocktakeId, { complete: gaps.length === 0, gaps }];
+  }));
+}

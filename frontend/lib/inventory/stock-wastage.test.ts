@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StocktakeLine, WastageLine } from "@/lib/api";
-import { compareStocktakes, groupWastage, NO_REASON, stocktakeAreas, sumKnown, wastageByWeek, wastageRecords, weekStart } from "./stock-wastage";
+import { assessStocktakes, compareStocktakes, groupWastage, NO_REASON, stocktakeAreas, sumKnown, wastageByWeek, wastageRecords, weekStart } from "./stock-wastage";
 
 function waste(over: Partial<WastageLine>): WastageLine {
   return {
@@ -96,5 +96,26 @@ describe("stocktakes", () => {
   it("leaves an item's total unknown when any of its counts lacks a quantity", () => {
     const rows = compareStocktakes([count({ quantity: null }), count({ area: "Freezer", quantity: 2 })], [count({ quantity: 2 })]);
     expect(rows[0]).toMatchObject({ status: "CHANGED", currentQuantity: null, quantityChange: null });
+  });
+});
+
+describe("assessStocktakes", () => {
+  const take = (stocktakeId: number, lineCount: number, knownLineValue: number | null) => ({ stocktakeId, lineCount, knownLineValue });
+
+  it("judges completeness from lines and value against the typical count, not the source flag", () => {
+    const result = assessStocktakes([
+      take(1, 470, 42_000), take(2, 476, 38_000), take(3, 148, 15_900),
+      take(4, 467, 1_405), take(5, 417, 0), take(6, 455, 46_000), take(7, 0, null),
+    ]);
+    expect(result.get(1)).toEqual({ complete: true, gaps: [] });
+    expect(result.get(6)?.complete).toBe(true);
+    expect(result.get(3)?.gaps).toEqual(["FEW_LINES", "LOW_VALUE"]);
+    expect(result.get(4)?.gaps).toEqual(["LOW_VALUE"]);
+    expect(result.get(5)?.gaps).toEqual(["NO_VALUE"]);
+    expect(result.get(7)?.gaps).toEqual(["NO_LINES", "NO_VALUE"]);
+  });
+
+  it("accepts a lone valued count when there is nothing to compare it with", () => {
+    expect(assessStocktakes([take(1, 10, 500)]).get(1)?.complete).toBe(true);
   });
 });

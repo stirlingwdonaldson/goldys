@@ -15,9 +15,16 @@ summarise those records but do not establish stock balances, movements or cost o
   item's total is unknown rather than understated. A unit change is shown as its own
   status, not as a quantity change. Lines with no stock id or code are listed but never
   matched.
-- **Like-for-like comparison.** The default comparison and the value chart use full
-  stocktakes as reported by CTB; partial counts and counts of unknown coverage are left
-  out of the chart and used for comparison only when the user picks them.
+- **Completeness is judged from the count, not CTB's flag.** Production showed CTB's
+  full/partial flag is unreliable: counts flagged full included 148-line spot checks, a
+  467-line count worth $1.4k against a usual $40k, and a 417-line count valued at $0. Three
+  real weekly counts had no flag, and no count is ever locked. A stocktake is treated as a
+  complete count only when it has at least 80% of the median line count and more than half
+  the median positive counted value of the stocktakes in the selected range, and its value
+  is above $0. The summary cards, value chart and default comparison use complete counts
+  only; every count stays listed with its gaps and CTB's own flag. The thresholds are a
+  display rule, not a stock policy, and a genuine large stock change would be flagged for a
+  person to check rather than hidden.
 - **Wastage line identity.** `resolved_classified_wastage` carries the reporting mapping
   but not the wastage record or line ids, so the query joins the current
   `canonical_wastage` row for them. Line value is `round(quantity × unit cost, 4)`, as in
