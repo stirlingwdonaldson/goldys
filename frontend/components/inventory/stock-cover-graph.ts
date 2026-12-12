@@ -1,8 +1,8 @@
-import { Boxes, ClipboardList, PackageCheck, Scale, ShoppingCart, TrendingUp, Truck, Utensils } from "lucide-react";
+import { Boxes, ClipboardList, Droplets, PackageCheck, Scale, ShoppingCart, TrendingUp, Truck, Utensils } from "lucide-react";
 import type { StockCoverItem } from "@/lib/api";
 import type { ColumnGraph, FlowTone, StepNodeData } from "@/components/flow/types";
 import { formatDay, formatNumber } from "@/lib/format";
-import { forecastTotal, formatPacks, isShortfall, STOCK_COVER_STATUS } from "@/lib/inventory/stock-cover";
+import { forecastTotal, formatPacks, isShortfall, lossAmount, STOCK_COVER_STATUS } from "@/lib/inventory/stock-cover";
 
 export const MAX_SIZE_NODES = 4;
 
@@ -74,6 +74,23 @@ export function buildStockCoverGraph(item: StockCoverItem, horizonDays: number, 
   };
   for (const size of sizes) edges.push({ source: size.id, target: "usage", tone: size.data.tone === "missing" ? "missing" : "neutral" });
 
+  const measured = item.loss.source === "MEASURED";
+  const loss: GraphNode = {
+    id: "loss",
+    data: {
+      title: measured ? "Measured loss" : "Recipe allowance",
+      subtitle: lossAmount(item.loss) ?? "Unknown",
+      detail: measured
+        ? item.loss.countedUsePacks !== null && item.loss.pouredPacks !== null
+          ? `${formatPacks(item.loss.countedUsePacks)} vs ${formatPacks(item.loss.pouredPacks)} poured`
+          : undefined
+        : item.loss.note ?? "From Cooking the Books usable %",
+      icon: Droplets,
+      tone: measured ? "info" : "neutral",
+    },
+  };
+  edges.push({ source: "usage", target: "loss", label: "poured", tone: "neutral" });
+
   const stocktake: GraphNode = {
     id: "stocktake",
     data: {
@@ -103,7 +120,7 @@ export function buildStockCoverGraph(item: StockCoverItem, horizonDays: number, 
   edges.push(
     { source: "stocktake", target: "onHand", label: signed(item.countedPacks, "+") ?? "unknown", tone: counted ? "neutral" : "missing" },
     { source: "received", target: "onHand", label: signed(item.receivedSinceCountPacks, "+") ?? "unknown", tone: item.receivedSinceCountPacks === null ? "missing" : "neutral" },
-    { source: "usage", target: "onHand", label: item.usedSinceCountPacks === null ? "unknown" : `${signed(item.usedSinceCountPacks, "−")} since count`, tone: item.usedSinceCountPacks === null ? "missing" : "neutral" },
+    { source: "loss", target: "onHand", label: item.usedSinceCountPacks === null ? "unknown" : `${signed(item.usedSinceCountPacks, "−")} since count`, tone: item.usedSinceCountPacks === null ? "missing" : "neutral" },
   );
 
   const total = forecastTotal(item);
@@ -122,7 +139,7 @@ export function buildStockCoverGraph(item: StockCoverItem, horizonDays: number, 
       tone: total === null ? "missing" : "info",
     },
   };
-  edges.push({ source: "usage", target: "forecast", label: "daily history", tone: total === null ? "missing" : "info" });
+  edges.push({ source: "loss", target: "forecast", label: "daily history", tone: total === null ? "missing" : "info" });
 
   const deliveries = sum(item.days.map(d => d.deliveriesPacks));
   const dated = item.days.filter(d => d.deliveriesPacks > 0);
@@ -180,7 +197,7 @@ export function buildStockCoverGraph(item: StockCoverItem, horizonDays: number, 
   if (item.openOrders.length) edges.push({ source: "orders", target: "verdict", label: "not added", tone: "missing" });
 
   return {
-    columns: [sizes, [usage, stocktake, received], [onHand], nextColumn, [verdict]],
+    columns: [sizes, [usage], [loss, stocktake, received], [onHand], nextColumn, [verdict]],
     edges,
   };
 }

@@ -13,6 +13,8 @@ public interface StockCoverQuery {
 
   Optional<CountSnapshot> latestCompleteCount(LocalDate onOrBefore);
 
+  Optional<CountSnapshot> earliestCompleteCount(LocalDate from, LocalDate onOrBefore);
+
   List<Receipt> receipts(LocalDate from, LocalDate to);
 
   record StockUsage(
@@ -31,6 +33,7 @@ public interface StockCoverQuery {
       BigDecimal volumePerPack,
       String volumeUnit,
       Map<LocalDate, BigDecimal> packsByDate,
+      Map<LocalDate, BigDecimal> pouredPacksByDate,
       Map<LocalDate, Map<String, BigDecimal>> servesByDateAndItem) {}
 
   record CountSnapshot(int stocktakeId, LocalDate date, Map<String, List<CountedLine>> lines) {}

@@ -1956,6 +1956,11 @@ export interface StockCoverDay {
   shortfall: boolean;
 }
 export interface StockCoverOpenOrder { orderNo: string; orderDate: string; status: string; total: number | null }
+export type StockCoverLossSource = "MEASURED" | "RECIPE";
+export interface StockCoverLoss {
+  source: StockCoverLossSource; lossPercent: number | null; lossPerPack: number | null; lossUnit: string | null;
+  measuredFrom: string | null; measuredTo: string | null; countedUsePacks: number | null; pouredPacks: number | null; note: string | null;
+}
 export interface StockCoverItem {
   rank: number; stockCode: string; description: string; supplierName: string | null;
   packSize: number | null; packUnit: string | null;
@@ -1966,6 +1971,7 @@ export interface StockCoverItem {
   firstShortfallDate: string | null;
   status: StockCoverStatus;
   openOrders: StockCoverOpenOrder[];
+  loss: StockCoverLoss;
 }
 export interface StockCoverForecast {
   asOf: string; horizonDays: number; maxHorizonDays: number; modelVersion: string | null;

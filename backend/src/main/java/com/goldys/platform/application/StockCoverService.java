@@ -2,6 +2,8 @@ package com.goldys.platform.application;
 
 import com.goldys.platform.application.StockCoverForecast.Day;
 import com.goldys.platform.application.StockCoverForecast.Item;
+import com.goldys.platform.application.StockCoverForecast.Loss;
+import com.goldys.platform.application.StockCoverForecast.LossSource;
 import com.goldys.platform.application.StockCoverForecast.OpenOrder;
 import com.goldys.platform.application.StockCoverForecast.SaleItem;
 import com.goldys.platform.application.StockCoverForecast.Status;
@@ -48,6 +50,10 @@ public class StockCoverService {
   static final int PURCHASED_WITHIN_DAYS = 90;
   static final int OPEN_ORDER_LOOKBACK_DAYS = 21;
   static final Set<String> OPEN_ORDER_STATUSES = Set.of("NONE", "WAIT_FOR_PDF_INV");
+  static final int MIN_LOSS_MEASURE_DAYS = 28;
+  static final BigDecimal MIN_LOSS_MEASURE_POURED_PACKS = new BigDecimal("5");
+  static final BigDecimal MIN_PLAUSIBLE_USE_RATIO = new BigDecimal("0.95");
+  static final BigDecimal MAX_PLAUSIBLE_USE_RATIO = new BigDecimal("1.30");
   private static final BigDecimal MIN_COST_RATIO = new BigDecimal("0.5");
   private static final BigDecimal MAX_COST_RATIO = new BigDecimal("2");
   private static final List<String> QUANTILES = List.of("0.1", "0.5", "0.9");
@@ -100,9 +106,15 @@ public class StockCoverService {
 
     StockUsage usage = query.usage(historyFrom, yesterday);
     Optional<CountSnapshot> count = query.latestCompleteCount(asOf);
+    Optional<CountSnapshot> opening =
+        count.flatMap(
+            c ->
+                query.earliestCompleteCount(
+                    historyFrom, c.date().minusDays(MIN_LOSS_MEASURE_DAYS)));
     LocalDate receiptsFrom = asOf.minusDays(PURCHASED_WITHIN_DAYS);
-    if (count.isPresent() && count.get().date().isBefore(receiptsFrom))
-      receiptsFrom = count.get().date();
+    for (CountSnapshot snapshot :
+        List.of(count, opening).stream().flatMap(Optional::stream).toList())
+      if (snapshot.date().isBefore(receiptsFrom)) receiptsFrom = snapshot.date();
     List<Receipt> receipts = query.receipts(receiptsFrom, lastDay);
     Set<String> purchased = new java.util.HashSet<>();
     receipts.forEach(r -> purchased.add(r.stockCode()));
@@ -112,11 +124,18 @@ public class StockCoverService {
     if (count.isEmpty())
       notices.add("No complete stocktake in the last 120 days; expected on hand is unavailable");
 
+    Map<String, Calibrated> calibrated = new HashMap<>();
+    for (Ranked r : top)
+      calibrated.put(
+          r.usage().stockCode(),
+          calibrate(
+              r.usage(), opening.orElse(null), count.orElse(null), receipts, usage.tradingDates()));
+
     Map<String, SeriesForecastClient.Forecast> forecasts = new HashMap<>();
     String modelVersion = null;
     if (!top.isEmpty()) {
       Optional<SeriesForecastClient.Response> response =
-          forecast(top, usage.tradingDates(), historyFrom, yesterday, horizon, notices);
+          forecast(top, calibrated, usage.tradingDates(), historyFrom, yesterday, horizon, notices);
       if (response.isPresent()) {
         modelVersion = response.get().modelVersion();
         response.get().series().forEach(f -> forecasts.put(f.key(), f));
@@ -133,6 +152,7 @@ public class StockCoverService {
           item(
               i + 1,
               ranked,
+              calibrated.get(ranked.usage().stockCode()),
               count.orElse(null),
               receipts,
               forecasts.get(ranked.usage().stockCode()),
@@ -176,8 +196,118 @@ public class StockCoverService {
     return ranked.stream().limit(TOP_ITEMS).toList();
   }
 
+  record Calibrated(Loss loss, Map<LocalDate, BigDecimal> packsByDate) {}
+
+  static Calibrated calibrate(
+      StockItemUsage usage,
+      CountSnapshot opening,
+      CountSnapshot closing,
+      List<Receipt> receipts,
+      Set<LocalDate> tradingDates) {
+    String code = usage.stockCode();
+    if (opening == null || closing == null)
+      return recipeAllowance(
+          usage,
+          "Needs two complete stocktakes at least "
+              + MIN_LOSS_MEASURE_DAYS
+              + " days apart in the last 6 months to measure loss");
+    BigDecimal opened = countedPacks(opening.lines().get(code), usage.costPerPack());
+    BigDecimal closed = countedPacks(closing.lines().get(code), usage.costPerPack());
+    if (opened == null || closed == null)
+      return recipeAllowance(
+          usage,
+          "Not counted under this stock code in both the "
+              + opening.date()
+              + " and "
+              + closing.date()
+              + " stocktakes");
+    LocalDate lastDay = closing.date().minusDays(1);
+    long missing =
+        opening.date().datesUntil(closing.date()).filter(d -> !tradingDates.contains(d)).count();
+    if (missing > 0)
+      return recipeAllowance(
+          usage, missing + " days between the stocktakes have no sales data to measure against");
+    BigDecimal poured = sum(usage.pouredPacksByDate(), opening.date(), lastDay);
+    if (poured.compareTo(MIN_LOSS_MEASURE_POURED_PACKS) < 0)
+      return recipeAllowance(usage, "Too little was sold between the stocktakes to measure loss");
+    BigDecimal received = BigDecimal.ZERO;
+    for (Receipt r : receipts)
+      if (r.stockCode().equals(code)
+          && !r.date().isBefore(opening.date())
+          && r.date().isBefore(closing.date())
+          && r.quantity() != null
+          && packPriced(r.unitCost(), usage.costPerPack())) received = received.add(r.quantity());
+    BigDecimal used = opened.add(received).subtract(closed);
+    BigDecimal ratio = used.divide(poured, MC);
+    if (ratio.compareTo(MIN_PLAUSIBLE_USE_RATIO) < 0
+        || ratio.compareTo(MAX_PLAUSIBLE_USE_RATIO) > 0)
+      return recipeAllowance(
+          usage,
+          "Stocktakes and invoices show "
+              + round(used).toPlainString()
+              + " packs used against "
+              + round(poured).toPlainString()
+              + " poured, which is not plausible (check invoices and stock codes)");
+    BigDecimal factor = ratio.max(BigDecimal.ONE);
+    Map<LocalDate, BigDecimal> series = new TreeMap<>();
+    usage.pouredPacksByDate().forEach((d, v) -> series.put(d, v.multiply(factor, MC)));
+    return new Calibrated(
+        loss(
+            LossSource.MEASURED,
+            factor,
+            usage,
+            opening.date(),
+            closing.date(),
+            round(used),
+            round(poured),
+            null),
+        series);
+  }
+
+  private static Calibrated recipeAllowance(StockItemUsage usage, String note) {
+    BigDecimal poured = sum(usage.pouredPacksByDate(), LocalDate.MIN, LocalDate.MAX);
+    BigDecimal packs = sum(usage.packsByDate(), LocalDate.MIN, LocalDate.MAX);
+    BigDecimal factor = poured.signum() > 0 ? packs.divide(poured, MC) : null;
+    return new Calibrated(
+        loss(LossSource.RECIPE, factor, usage, null, null, null, null, note), usage.packsByDate());
+  }
+
+  private static Loss loss(
+      LossSource source,
+      BigDecimal factor,
+      StockItemUsage usage,
+      LocalDate from,
+      LocalDate to,
+      BigDecimal used,
+      BigDecimal poured,
+      String note) {
+    BigDecimal share =
+        factor == null || factor.signum() <= 0
+            ? null
+            : BigDecimal.ONE.subtract(BigDecimal.ONE.divide(factor, MC));
+    BigDecimal percent =
+        share == null
+            ? null
+            : share.multiply(BigDecimal.valueOf(100)).setScale(1, RoundingMode.HALF_UP);
+    BigDecimal perPack =
+        share == null || usage.volumePerPack() == null
+            ? null
+            : round(share.multiply(usage.volumePerPack()));
+    return new Loss(source, percent, perPack, usage.volumeUnit(), from, to, used, poured, note);
+  }
+
+  private static BigDecimal countedPacks(List<CountedLine> lines, BigDecimal costPerPack) {
+    if (lines == null) return null;
+    BigDecimal total = BigDecimal.ZERO;
+    for (CountedLine line : lines)
+      if (line.quantity() != null && packPriced(line.unitCost(), costPerPack))
+        total = total.add(line.quantity());
+    return total;
+  }
+
   private Optional<SeriesForecastClient.Response> forecast(
       List<Ranked> top,
+      Map<String, Calibrated> calibrated,
       Set<LocalDate> tradingDates,
       LocalDate from,
       LocalDate to,
@@ -190,12 +320,10 @@ public class StockCoverService {
     List<LocalDate> dates = from.datesUntil(to.plusDays(1)).toList();
     List<SeriesForecastClient.Series> series = new ArrayList<>();
     for (Ranked r : top) {
+      Map<LocalDate, BigDecimal> packs = calibrated.get(r.usage().stockCode()).packsByDate();
       List<BigDecimal> values = new ArrayList<>(dates.size());
       for (LocalDate d : dates)
-        values.add(
-            tradingDates.contains(d)
-                ? r.usage().packsByDate().getOrDefault(d, BigDecimal.ZERO)
-                : null);
+        values.add(tradingDates.contains(d) ? round(packs.getOrDefault(d, BigDecimal.ZERO)) : null);
       series.add(new SeriesForecastClient.Series(r.usage().stockCode(), dates, values));
     }
     var request = new SeriesForecastClient.Request(series, horizon, QUANTILES);
@@ -218,6 +346,7 @@ public class StockCoverService {
   private Item item(
       int rank,
       Ranked ranked,
+      Calibrated calibrated,
       CountSnapshot count,
       List<Receipt> receipts,
       SeriesForecastClient.Forecast forecast,
@@ -257,7 +386,7 @@ public class StockCoverService {
           }
           received = received.add(r.quantity());
         }
-        used = sum(usage.packsByDate(), count.date(), asOf.minusDays(1));
+        used = sum(calibrated.packsByDate(), count.date(), asOf.minusDays(1));
         onHand = counted.add(received).subtract(used);
       }
     }
@@ -324,7 +453,8 @@ public class StockCoverService {
         days,
         firstShortfall,
         status,
-        openOrders);
+        openOrders,
+        calibrated.loss());
   }
 
   static List<OpenOrder> openOrders(String supplier, List<StockOrderHeader> orders) {
@@ -397,6 +527,10 @@ public class StockCoverService {
         "Top items are the purchased stock items with the most volume used (litres or kg) in the"
             + " ranking window; counted (each) stock is not ranked",
         "Sub-recipe ingredients (sauces, batches) are not included in usage",
+        "Loss (spillage, line cleaning, unrung pours) is measured per item from the earliest and"
+            + " latest complete stocktakes in the last 6 months: opening count + invoices − closing"
+            + " count, against what sales poured by recipe. Where it cannot be measured, the CTB"
+            + " recipe's usable % is used instead",
         "Expected on hand treats the stocktake as opening stock on its date and adds invoices"
             + " dated on or after it",
         "CTB stock orders have no line detail, so an open order from an item's supplier is shown"

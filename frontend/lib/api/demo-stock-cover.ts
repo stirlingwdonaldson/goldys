@@ -1,5 +1,5 @@
 import { ApiError } from "./errors";
-import type { StockCoverDay, StockCoverForecast, StockCoverItem, StockCoverOpenOrder, StockCoverSaleItem, StockCoverStatus } from "./types";
+import type { StockCoverDay, StockCoverForecast, StockCoverItem, StockCoverLoss, StockCoverOpenOrder, StockCoverSaleItem, StockCoverStatus } from "./types";
 
 const MAX_HORIZON = 14;
 
@@ -10,32 +10,39 @@ interface Fixture {
   weekday: number[] | null;
   deliveries?: Record<number, number>;
   openOrder?: { daysAgo: number; orderNo: string; status: string; total: number | null };
+  measured?: { percent: number; used: number; poured: number };
+  lossNote?: string;
 }
 
 const FIXTURES: Fixture[] = [
   { stockCode: "87882", description: "Carlton Draught Keg", supplierName: "CUB", packSize: 50, packUnit: "l", volumeUsed: 870.4, volumeUnit: "l",
     saleItems: [{ name: "Pint - Carlton Draught", serves: 1112 }, { name: "Pot - Carlton Draught", serves: 498 }, { name: "Jug - Carlton Draught", serves: 133 }],
     counted: 3.6, received: 2, used: 1.35, weekday: [0.22, 0.22, 0.26, 0.31, 0.46, 0.58, 0.41],
+    measured: { percent: 1.1, used: 270.6, poured: 267.6 },
     openOrder: { daysAgo: 3, orderNo: "17874021", status: "WAIT_FOR_PDF_INV", total: 6963.66 } },
   { stockCode: "87910", description: "Great Northern Original Keg", supplierName: "CUB", packSize: 50, packUnit: "l", volumeUsed: 512.6, volumeUnit: "l",
     saleItems: [{ name: "Pint - Great Northern", serves: 690 }, { name: "Pot - Great Northern", serves: 377 }],
     counted: 4.2, received: 2, used: 0.8, weekday: [0.12, 0.12, 0.14, 0.17, 0.26, 0.33, 0.24], deliveries: { 6: 2 },
+    measured: { percent: 9.1, used: 117.1, poured: 106.5 },
     openOrder: { daysAgo: 3, orderNo: "17874021", status: "WAIT_FOR_PDF_INV", total: 6963.66 } },
   { stockCode: "TW-SAV30", description: "Tap Wine Sauvignon Blanc Keg", supplierName: "Paramount Liquor", packSize: 30, packUnit: "l", volumeUsed: 204.3, volumeUnit: "l",
     saleItems: [{ name: "Glass - Sauvignon Blanc 150 ml", serves: 1108 }, { name: "Carafe - Sauvignon Blanc 500 ml", serves: 76 }],
     counted: 2.4, received: 1, used: 0.5, weekday: [0.08, 0.08, 0.1, 0.12, 0.17, 0.2, 0.15] },
   { stockCode: "CHIP10", description: "Chip Supa Crunch 10mm", supplierName: "Sealane Food Services", packSize: 12.5, packUnit: "kg", volumeUsed: 187.5, volumeUnit: "kg",
     saleItems: [{ name: "Bowl of Chips", serves: 640 }, { name: "Chicken Parma (chips side)", serves: 455 }, { name: "Fish & Chips", serves: 212 }],
-    counted: 3, received: 2, used: 1.4, weekday: [0.17, 0.17, 0.19, 0.22, 0.3, 0.36, 0.28], deliveries: { 2: 4, 9: 4 } },
+    counted: 3, received: 2, used: 1.4, weekday: [0.17, 0.17, 0.19, 0.22, 0.3, 0.36, 0.28], deliveries: { 2: 4, 9: 4 },
+    measured: { percent: 4.2, used: 41.6, poured: 39.9 } },
   { stockCode: "COOP50", description: "Coopers Pale Ale Keg", supplierName: "Coopers Brewery", packSize: 50, packUnit: "l", volumeUsed: 166.2, volumeUnit: "l",
     saleItems: [{ name: "Pint - Coopers Pale", serves: 241 }, { name: "Pot - Coopers Pale", serves: 102 }],
-    counted: 2, received: 0, used: 0.4, weekday: null },
+    counted: 2, received: 0, used: 0.4, weekday: null,
+    lossNote: "Stocktakes and invoices show 31 packs used against 12.4 poured, which is not plausible (check invoices and stock codes)" },
   { stockCode: "GUIN50", description: "Guinness Draught Keg", supplierName: "Diageo", packSize: 50, packUnit: "l", volumeUsed: 98.7, volumeUnit: "l",
     saleItems: [{ name: "Pint - Guinness", serves: 173 }],
     counted: 1.8, received: 1, used: 0.25, weekday: [0.03, 0.03, 0.03, 0.04, 0.06, 0.08, 0.06] },
   { stockCode: "BRISK", description: "Beef Brisket", supplierName: "Victorian Meats", packSize: 1, packUnit: "kg", volumeUsed: 84.0, volumeUnit: "kg",
     saleItems: [{ name: "Smoked Brisket Roll", serves: 210 }, { name: "Brisket Plate", serves: 98 }],
-    counted: null, received: 8, used: 6.1, weekday: [1.2, 1.2, 1.3, 1.5, 2.0, 2.4, 1.8], deliveries: { 3: 10 } },
+    counted: null, received: 8, used: 6.1, weekday: [1.2, 1.2, 1.3, 1.5, 2.0, 2.4, 1.8], deliveries: { 3: 10 },
+    lossNote: "Not counted under this stock code in both stocktakes" },
   { stockCode: "VOD700", description: "Smirnoff Red Vodka", supplierName: "Paramount Liquor", packSize: 0.7, packUnit: "l", volumeUsed: 31.5, volumeUnit: "l",
     saleItems: [{ name: "Vodka 30 ml", serves: 702 }, { name: "Vodka Double 60 ml", serves: 168 }, { name: "Espresso Martini", serves: 61 }],
     counted: 4.4, received: 0, used: 2.1, weekday: [0.55, 0.55, 0.6, 0.7, 1.0, 1.25, 0.8] },
@@ -79,6 +86,18 @@ function buildDays(f: Fixture, onHand: number | null, asOf: string, horizon: num
   return days;
 }
 
+const RECIPE_ALLOWANCE_PERCENT = 3;
+
+function lossFor(f: Fixture, from: string, to: string): StockCoverLoss {
+  const percent = f.measured?.percent ?? RECIPE_ALLOWANCE_PERCENT;
+  const perPack = round3((percent / 100) * f.packSize);
+  return f.measured
+    ? { source: "MEASURED", lossPercent: percent, lossPerPack: perPack, lossUnit: f.volumeUnit, measuredFrom: from, measuredTo: to,
+        countedUsePacks: f.measured.used, pouredPacks: f.measured.poured, note: null }
+    : { source: "RECIPE", lossPercent: percent, lossPerPack: perPack, lossUnit: f.volumeUnit, measuredFrom: null, measuredTo: null,
+        countedUsePacks: null, pouredPacks: null, note: f.lossNote ?? "Not counted under this stock code in both stocktakes" };
+}
+
 function statusFor(f: Fixture, days: StockCoverDay[], orders: StockCoverOpenOrder[]): StockCoverStatus {
   if (f.counted === null) return "NO_COUNT";
   if (f.weekday === null) return "NO_FORECAST";
@@ -103,7 +122,7 @@ export function demoStockCover(horizonDays: number = MAX_HORIZON, today: Date = 
       packSize: f.packSize, packUnit: f.packUnit, volumeUsed: f.volumeUsed, volumeUnit: f.volumeUnit, saleItems: f.saleItems,
       countedPacks: f.counted, receivedSinceCountPacks: f.received, usedSinceCountPacks: f.used, onHandTodayPacks: onHand,
       days, firstShortfallDate: days.find(d => d.shortfall)?.date ?? null,
-      status: statusFor(f, days, orders), openOrders: orders,
+      status: statusFor(f, days, orders), openOrders: orders, loss: lossFor(f, addDays(stocktakeDate, -119), stocktakeDate),
     };
   });
   return {

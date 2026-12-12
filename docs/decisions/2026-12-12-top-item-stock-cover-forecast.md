@@ -27,8 +27,31 @@ unreliable, and the owner asked for this limit.
   285 ml and a jug 1,140 ml, all from the same 50 l keg. The pint, pot and jug are
   therefore one item by construction.
   - Units are converted only within volume, mass or count.
-  - CTB's usable percentage is applied, as CTB does when it costs a serve.
+  - Loss is added on top of what was poured; see **Loss is measured from stocktakes**.
   - Recipe quantities cover the whole recipe, so they are divided by its portion count.
+- **Loss is measured from stocktakes.** Spillage, line cleaning, comps and unrung pours
+  mean more stock goes than sales pour. Added 12 December 2026, at the owner's request,
+  to replace the flat CTB usable % (97% on most kegs, which is 1.5 l per 50 l keg).
+  - The window runs from the earliest complete stocktake in the last 182 days to the
+    latest one, and must be at least 28 days long.
+  - Stock used is the opening count plus pack-priced invoices dated from the opening
+    count up to the day before the closing count, minus the closing count.
+  - Poured is the recipe quantity sold over the same days, with no usable % applied.
+  - Each day's poured quantity is multiplied by used ÷ poured. This scaled figure feeds
+    both the forecast history and the use since the latest count.
+  - A ratio between 0.95 and 1 counts as no loss, so the forecast never falls below what
+    was poured.
+  - In December 2026, 11 August–8 December measured Carlton at 1.1% (0.55 l per keg),
+    Speccy Juice at 1.6% and Love Shack Pale at about 9% (4.5 l per keg).
+
+  The CTB usable % is kept as the fallback, and the screen shows the reason for using
+  it, in these cases:
+  - Fewer than two complete stocktakes 28 days apart.
+  - The item was not counted under its recipe stock code in both stocktakes.
+  - Any day in the window has no sales data.
+  - Fewer than 5 packs were poured.
+  - The ratio is outside 0.95–1.30, which usually means a missed invoice or a stock-code
+    mismatch.
 - **Quantities are stock packs.** CTB stocktake and invoice quantities are counted in
   packs (kegs, bottles, bags), whatever their unit label says. Production shows this:
   quantity × unit cost equals line value, and the unit cost matches the recipe's cost per
@@ -81,5 +104,12 @@ unreliable, and the owner asked for this limit.
 - **Count timing.** Whether a count was taken before or after trade, and whether
   same-day deliveries came before it, is not recorded. The calculation assumes the count
   was taken before trade and before same-day deliveries.
+- **Measured loss covers everything unaccounted for.** It includes sales of the item that
+  have no recipe link, so it can overstate true waste. It is an average over the window
+  and does not follow a recent change such as a new line-cleaning routine until the
+  window moves on.
+- **Stock-code mismatches.** In December 2026, the house lager recipes pointed at stock
+  code 1002, but kegs were counted and invoiced as 32553. That item gets no count and
+  falls back to the recipe allowance until the recipes are relinked in CTB.
 - **Order quantities.** Unreceived order quantities are unavailable until a CTB
   stock-order line source is proven.

@@ -91,6 +91,7 @@ class StockCoverQueryIntegrationTest {
     assertThat(keg.volumeUnit()).isEqualTo("l");
     assertThat(keg.volumePerPack()).isEqualByComparingTo("50");
     assertThat(keg.packsByDate().get(DAY).doubleValue()).isCloseTo(1.645361, within());
+    assertThat(keg.pouredPacksByDate().get(DAY).doubleValue()).isCloseTo(1.596, within());
     assertThat(keg.servesByDateAndItem().get(DAY))
         .containsOnlyKeys(
             "Pint - Carlton Draught", "Pot - Carlton Draught", "Jug - Carlton Draught");
@@ -119,6 +120,11 @@ class StockCoverQueryIntegrationTest {
     assertThat(snapshot.date()).isEqualTo(DAY);
     assertThat(snapshot.lines().get("C1").getFirst().quantity()).isEqualByComparingTo("2");
     assertThat(query.latestCompleteCount(DAY.minusDays(30))).isEmpty();
+    assertThat(query.earliestCompleteCount(DAY.minusDays(30), DAY).orElseThrow().stocktakeId())
+        .isEqualTo(1);
+    assertThat(query.earliestCompleteCount(DAY.minusDays(6), DAY.plusDays(3)))
+        .map(StockCoverQuery.CountSnapshot::stocktakeId)
+        .contains(3);
   }
 
   @Test
