@@ -12,6 +12,7 @@ import { EMPTY, formatDay, formatNumber } from "@/lib/format";
 import { forecastTotal, formatPacks, packLabel, saleItemLabel, STOCK_COVER_STATUS } from "@/lib/inventory/stock-cover";
 import { OpenOrderList, StockCoverStatusBadge } from "./stock-cover-table";
 import { StockCoverChart } from "./stock-cover-chart";
+import { StockCoverFlow } from "./stock-cover-flow";
 
 const dayColumns: ColumnDef<StockCoverDay>[] = [
   dateColumn<StockCoverDay>("date", "Day"),
@@ -27,7 +28,7 @@ const dayColumns: ColumnDef<StockCoverDay>[] = [
     cell: ({ row: { original: d } }) => d.shortfall ? <Badge variant="failed">Shortfall</Badge> : <span className="text-muted-foreground"><span aria-hidden="true">{EMPTY}</span><span className="sr-only">No shortfall</span></span> },
 ];
 
-export function StockCoverDetail({ item, horizonDays }: { item: StockCoverItem; horizonDays: number }) {
+export function StockCoverDetail({ item, horizonDays, stocktakeDate }: { item: StockCoverItem; horizonDays: number; stocktakeDate: string | null }) {
   const total = forecastTotal(item);
   const status = STOCK_COVER_STATUS[item.status];
   return <div className="flex flex-col gap-5 p-4">
@@ -43,6 +44,7 @@ export function StockCoverDetail({ item, horizonDays }: { item: StockCoverItem; 
         hint={item.firstShortfallDate ? "Forecast use exceeds stock expected that day" : item.status === "OK" ? `None in ${horizonDays} days` : "Cannot be assessed"} />
       <StatCard label="Ranking volume" value={item.volumeUsed === null ? EMPTY : `${formatNumber(item.volumeUsed, 1)} ${item.volumeUnit ?? ""}`.trim()} hint={`Rank ${item.rank} of the top items`} />
     </div>
+    <StockCoverFlow item={item} horizonDays={horizonDays} stocktakeDate={stocktakeDate} />
     <Section title="Day by day" description="Forecast median with its low–high range, invoiced deliveries and stock expected at the start of each day.">
       {item.days.some(d => d.forecastPacks !== null || d.expectedOnHandPacks !== null) ? <StockCoverChart days={item.days} title={item.description} /> : null}
       <DataTable columns={dayColumns} data={item.days} getRowId={d => d.date} pageSize={false} emptyMessage="No forecast days." />
