@@ -87,6 +87,9 @@ jobs:
         working-directory: frontend
         run: bun run typecheck && bun run lint && bun run test && bun run build
 
+      - name: Drop the runner's Microsoft apt source
+        run: sudo grep -rlZ packages.microsoft.com /etc/apt/sources.list.d | sudo xargs -0 -r rm -f
+
       - name: Install browser
         working-directory: frontend
         run: bun x playwright install --with-deps chromium
