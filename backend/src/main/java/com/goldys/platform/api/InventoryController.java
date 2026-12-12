@@ -3,6 +3,7 @@ package com.goldys.platform.api;
 import com.goldys.platform.application.InventoryReportingService;
 import com.goldys.platform.application.InvoiceGraphService;
 import com.goldys.platform.application.InvoiceIngestFlagQueryService;
+import com.goldys.platform.application.StockWastageService;
 import com.goldys.platform.auth.AccountUserDetails;
 import com.goldys.platform.auth.CurrentUserService;
 import com.goldys.platform.semantic.InvoiceGraphNode;
@@ -27,18 +28,43 @@ public class InventoryController {
   private final InvoiceIngestFlagQueryService flags;
   private final CurrentUserService currentUser;
   private final com.goldys.platform.application.InventoryObservationService observations;
+  private final StockWastageService stockWastage;
 
   public InventoryController(
       InventoryReportingService reporting,
       InvoiceGraphService graph,
       InvoiceIngestFlagQueryService flags,
       CurrentUserService currentUser,
-      com.goldys.platform.application.InventoryObservationService observations) {
+      com.goldys.platform.application.InventoryObservationService observations,
+      StockWastageService stockWastage) {
     this.reporting = reporting;
     this.graph = graph;
     this.flags = flags;
     this.currentUser = currentUser;
     this.observations = observations;
+    this.stockWastage = stockWastage;
+  }
+
+  @GetMapping("/wastage")
+  StockWastageService.WastagePage wastage(
+      @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return stockWastage.wastage(currentUser.roleOf(user), from, to);
+  }
+
+  @GetMapping("/stocktakes")
+  StockWastageService.StocktakeList stocktakes(
+      @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return stockWastage.stocktakes(currentUser.roleOf(user), from, to);
+  }
+
+  @GetMapping("/stocktakes/{stocktakeId}/lines")
+  StockWastageService.StocktakeLines stocktakeLines(
+      @PathVariable int stocktakeId, @AuthenticationPrincipal AccountUserDetails user) {
+    return stockWastage.stocktakeLines(currentUser.roleOf(user), stocktakeId);
   }
 
   @GetMapping("/observations")

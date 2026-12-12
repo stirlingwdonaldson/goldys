@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+
 import { InvoiceMismatches } from "@/components/invoices/invoice-mismatches";
 import { PurchaseTaxDetails } from "@/components/inventory/purchase-tax-details";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -94,7 +97,8 @@ export default function KitchenPage() {
       {summary.data ? <DataQualifications label="Kitchen totals" scope={`${from} to ${to}`} notices={(summary.data.notices ?? []).filter(notice => !notice.startsWith("Food cost % unavailable"))}><SummaryStats s={summary.data} /></DataQualifications> : null}
 
       </Section>
-      <Section title="Stock count and waste observations"><ObservationList from={from} to={to} /></Section>
+      <Section title="Stock count and waste observations"
+        actions={<div className="flex gap-2"><Button asChild variant="outline" size="sm"><Link href="/wastage">Explore wastage</Link></Button><Button asChild variant="outline" size="sm"><Link href="/stocktakes">Explore stocktakes</Link></Button></div>}><ObservationList from={from} to={to} /></Section>
 
       <Section title="Purchase lineage">
         <InvoiceGraphView from={from} to={to} />

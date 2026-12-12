@@ -46,6 +46,7 @@ class InventoryControllerTest {
   @MockitoBean InvoiceGraphService graph;
   @MockitoBean InvoiceIngestFlagQueryService flags;
   @MockitoBean CurrentUserService currentUser;
+  @MockitoBean com.goldys.platform.application.StockWastageService stockWastage;
 
   @Test
   void observationPageRetainsQualifications() throws Exception {
@@ -62,6 +63,19 @@ class InventoryControllerTest {
                 .with(authenticated(owner())))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.notices[0]").value("Incomplete observation listing"));
+  }
+
+  @Test
+  void stocktakeLinesRouteUsesThePathIdentity() throws Exception {
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+    when(stockWastage.stocktakeLines(ownerRole(), 40))
+        .thenReturn(
+            new com.goldys.platform.application.StockWastageService.StocktakeLines(
+                40, List.of(), false, List.of("Values are source")));
+    mvc.perform(get("/api/inventory/stocktakes/40/lines").with(authenticated(owner())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.stocktakeId").value(40))
+        .andExpect(jsonPath("$.truncated").value(false));
   }
 
   @Test

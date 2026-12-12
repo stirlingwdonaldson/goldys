@@ -40,7 +40,7 @@ export function BarChartWidgetView({ widget }: { widget: BarChartWidget }) {
               tick={AXIS_TICK}
               tickLine={false}
               axisLine={false}
-              width={40}
+              width={widget.yFormat === "currency" ? 56 : 40}
               allowDecimals={!wholeNumbers}
               tickFormatter={(v: number) => compactAxis(v, widget.yFormat)}
             />
