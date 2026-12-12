@@ -233,6 +233,8 @@ public class IngestionService {
     return toSummary(run);
   }
 
+  @org.springframework.transaction.annotation.Transactional(
+      propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
   public UUID ingestPush(
       String sourceSystem,
       String connectorName,
@@ -252,6 +254,8 @@ public class IngestionService {
         null);
   }
 
+  @org.springframework.transaction.annotation.Transactional(
+      propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
   public UUID ingestPush(
       String sourceSystem,
       String connectorName,
@@ -273,6 +277,8 @@ public class IngestionService {
         false);
   }
 
+  @org.springframework.transaction.annotation.Transactional(
+      propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
   public UUID ingestPushForProcessing(
       String sourceSystem,
       String connectorName,
@@ -293,6 +299,8 @@ public class IngestionService {
         true);
   }
 
+  @org.springframework.transaction.annotation.Transactional(
+      propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
   public Optional<UUID> ingestDeliveryForProcessing(
       String sourceSystem,
       String connectorName,
