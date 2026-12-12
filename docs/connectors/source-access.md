@@ -162,7 +162,7 @@ below).
 | Suppliers | `Supplier/GetAllSuppliers` | — | supplier master (87) |
 | Stocktakes | `Stocktake/SearchStocktakes` | `start`,`limit` | stocktake headers (18; no line items) |
 | Wastage | `WastageRecord/SearchWastageRecords` | `start`,`limit` | wastage headers (58; no line items) |
-| Stock orders | `StockOrder/SearchStockOrders` | `start`,`limit` | purchase orders (219) |
+| Stock orders | `StockOrder/SearchStockOrders` | `start`,`limit` | purchase-order headers (219); canonicalised as `canonical_stock_order` since December 2026 — header only (supplier, date, total, status, invoice ref), no line detail endpoint known |
 | Statements | `ProformaInvoice/SearchStatement` | `startDate`,`endDate` | supplier statements (152) — **not paged**, see note |
 
 Reference/master data (small, slow-changing): `BusinessDepartmentActivity/GetAllDepartments`

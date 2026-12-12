@@ -164,6 +164,68 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
     return ForecastResponse(forecast=rows, diagnostics=diagnostics, warnings=warnings)
 
 
+MAX_SERIES_HORIZON = 14
+MIN_SERIES_HISTORY = 28
+MAX_SERIES = 50
+
+
+class SeriesInput(BaseModel):
+    key: str = Field(min_length=1, max_length=255)
+    dates: list[str] = Field(min_length=1)
+    values: list[float | None]
+
+    @model_validator(mode="after")
+    def _aligned(self) -> "SeriesInput":
+        if len(self.values) != len(self.dates):
+            raise ValueError("values length must equal dates length")
+        parsed = [dt.date.fromisoformat(d) for d in self.dates]
+        if any((b - a).days != 1 for a, b in zip(parsed, parsed[1:])):
+            raise ValueError("dates must be consecutive days")
+        return self
+
+
+class SeriesForecastRequest(BaseModel):
+    series: list[SeriesInput] = Field(min_length=1, max_length=MAX_SERIES)
+    horizon: int = Field(gt=0, le=MAX_SERIES_HORIZON)
+    quantiles: list[str]
+
+
+class SeriesForecast(BaseModel):
+    key: str
+    dates: list[str] = Field(default_factory=list)
+    quantiles: dict[str, list[float]] = Field(default_factory=dict)
+    warning: str | None = None
+
+
+class SeriesForecastResponse(BaseModel):
+    modelVersion: str = MODEL_VERSION
+    series: list[SeriesForecast]
+
+
+@app.post("/forecast/series")
+def forecast_series(request: SeriesForecastRequest) -> SeriesForecastResponse:
+    return SeriesForecastResponse(
+        series=[_forecast_one(item, request.horizon, request.quantiles) for item in request.series]
+    )
+
+
+def _forecast_one(item: SeriesInput, horizon: int, quantiles: list[str]) -> SeriesForecast:
+    known = [i for i, value in enumerate(item.values) if value is not None]
+    if len(known) < MIN_SERIES_HISTORY:
+        return SeriesForecast(
+            key=item.key,
+            warning=f"insufficient history: {len(known)} days (need {MIN_SERIES_HISTORY})",
+        )
+    cutoff = known[-1]
+    gap = len(item.dates) - 1 - cutoff
+    context = [_nan_if_none(value) for value in item.values[: cutoff + 1]]
+    dates, predicted = predictor.predict(
+        item.dates[: cutoff + 1], context, None, horizon + gap, "D", quantiles
+    )
+    clipped = {q: [max(0.0, float(v)) for v in values[gap:]] for q, values in predicted.items()}
+    return SeriesForecast(key=item.key, dates=list(dates[gap:]), quantiles=clipped)
+
+
 def _build_internal(request: ForecastRequest) -> pd.DataFrame:
 
 

@@ -1,0 +1,60 @@
+{
+  "data": [
+    {
+      "stockOrderId": 1791,
+      "stockOrderNo": "1787-0791",
+      "supplierReferenceOrderNumber": "",
+      "stockOrderDate": "Thursday, 20 August 2026",
+      "supplierId": 12,
+      "supplierName": "Beverage Supplier A",
+      "stockOrderTotal": 10034.8454,
+      "status": "WAIT_FOR_PDF_INV",
+      "outletId": 1,
+      "outletName": "Venue Outlet",
+      "invoiceReferenceNo": "",
+      "createdDate": "2026-08-19T21:12:00",
+      "createdDateFormated": "19/08/2026 21:12",
+      "isTemplate": false,
+      "isCreditNoteOrder": false,
+      "proformaInvoiceId": -1
+    },
+    {
+      "stockOrderId": 1790,
+      "stockOrderNo": "1787-0790",
+      "supplierReferenceOrderNumber": "PO-5521",
+      "stockOrderDate": "Wednesday, 19 August 2026",
+      "supplierId": 7,
+      "supplierName": "Produce Supplier B",
+      "stockOrderTotal": 62.19,
+      "status": "INVOICE_SENT",
+      "outletId": 1,
+      "outletName": "Venue Outlet",
+      "invoiceReferenceNo": "INV-88213",
+      "createdDate": "2026-08-18T09:40:00",
+      "createdDateFormated": "18/08/2026 09:40",
+      "isTemplate": false,
+      "isCreditNoteOrder": true,
+      "proformaInvoiceId": 4412
+    },
+    {
+      "stockOrderId": 1702,
+      "stockOrderNo": "1787-0702",
+      "supplierReferenceOrderNumber": null,
+      "stockOrderDate": "Monday, 3 August 2026",
+      "supplierId": 7,
+      "supplierName": "Produce Supplier B",
+      "stockOrderTotal": 0,
+      "status": "NOT_EXPECTED",
+      "outletId": 1,
+      "outletName": "Venue Outlet",
+      "invoiceReferenceNo": "",
+      "createdDate": "2026-08-02T15:01:00",
+      "createdDateFormated": "02/08/2026 15:01",
+      "isTemplate": true,
+      "isCreditNoteOrder": false,
+      "proformaInvoiceId": -1
+    }
+  ],
+  "totalCount": 3,
+  "message": {"IsSuccess": true, "Message": ""}
+}

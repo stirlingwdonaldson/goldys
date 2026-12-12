@@ -43,8 +43,8 @@ class CtbClientTest {
         "{}", "{\"totalCount\":null}", "{\"totalCount\":\"1\"}",
         "{\"totalCount\":1.5}", "{\"totalCount\":2147483648}", "{\"totalCount\":-1}"
       })
-  void wasteEndpointsRetainInvalidAdvertisedCountInsteadOfInferringCompletion(String body)
-      throws Exception {
+  void wasteAndStockOrderEndpointsRetainInvalidAdvertisedCountInsteadOfInferringCompletion(
+      String body) throws Exception {
     var server =
         com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
     for (String action :
@@ -60,11 +60,22 @@ class CtbClientTest {
             }
           });
     }
+    server.createContext(
+        "/StockOrder/SearchStockOrders",
+        exchange -> {
+          byte[] response = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().set("Content-Type", "application/json");
+          exchange.sendResponseHeaders(200, response.length);
+          try (var out = exchange.getResponseBody()) {
+            out.write(response);
+          }
+        });
     server.start();
     try {
       var client = new CtbClient("http://127.0.0.1:" + server.getAddress().getPort());
       assertThat(client.searchWastageRecords(0, 200).totalCount()).isNegative();
       assertThat(client.getWastageRecordDetail(1, 0, 200).totalCount()).isNegative();
+      assertThat(client.searchStockOrders(0, 200).totalCount()).isNegative();
     } finally {
       server.stop(0);
     }

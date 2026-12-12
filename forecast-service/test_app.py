@@ -303,3 +303,52 @@ def test_external_failures_survive_forecast_response(client, monkeypatch, diagno
         assert "XGBoost diagnostics unavailable; headline forecast retained" in body["warnings"]
     else:
         assert body["diagnostics"] is not None
+
+
+def _series(key: str, n: int, start: str = "2026-10-01", trailing_missing: int = 0) -> dict:
+    dates = pd.date_range(start, periods=n, freq="D")
+    values = [float(1 + (i % 7)) for i in range(n - trailing_missing)] + [None] * trailing_missing
+    return {"key": key, "dates": [d.strftime("%Y-%m-%d") for d in dates], "values": values}
+
+
+def test_series_forecast_starts_after_last_date_and_clips_negative(client, monkeypatch):
+    def negative(dates, target, covariates, horizon, freq, quantiles, *, past_future_covariates=None):
+        last = dt.date.fromisoformat(dates[-1])
+        future = [(last + dt.timedelta(days=i + 1)).isoformat() for i in range(horizon)]
+        return future, {q: [-1.0 if q == "0.1" else 2.0] * horizon for q in quantiles}
+
+    monkeypatch.setattr(app_module.predictor, "predict", negative)
+    body = {"series": [_series("keg", 60, trailing_missing=2)], "horizon": 3, "quantiles": QUANTILES}
+
+    response = client.post("/forecast/series", json=body)
+
+    assert response.status_code == 200
+    item = response.json()["series"][0]
+    assert item["dates"] == ["2026-11-30", "2026-12-01", "2026-12-02"]
+    assert item["quantiles"]["0.1"] == [0.0, 0.0, 0.0]
+    assert item["quantiles"]["0.5"] == [2.0, 2.0, 2.0]
+
+
+def test_series_forecast_reports_insufficient_history_without_values(client):
+    body = {"series": [_series("new", 10)], "horizon": 7, "quantiles": QUANTILES}
+
+    item = client.post("/forecast/series", json=body).json()["series"][0]
+
+    assert item["dates"] == []
+    assert item["quantiles"] == {}
+    assert "insufficient history" in item["warning"]
+
+
+def test_series_forecast_rejects_horizon_beyond_two_weeks(client):
+    body = {"series": [_series("keg", 60)], "horizon": 15, "quantiles": QUANTILES}
+
+    assert client.post("/forecast/series", json=body).status_code == 422
+
+
+def test_series_forecast_rejects_non_consecutive_dates(client):
+    series = _series("keg", 60)
+    series["dates"][5] = series["dates"][4]
+
+    body = {"series": [series], "horizon": 7, "quantiles": QUANTILES}
+
+    assert client.post("/forecast/series", json=body).status_code == 422

@@ -1475,6 +1475,7 @@ export interface Api extends WorkspaceApi {
   getWastage(from: string, to: string, options?: { signal?: AbortSignal }): Promise<WastagePage>;
   getStocktakes(from: string, to: string, options?: { signal?: AbortSignal }): Promise<StocktakeList>;
   getStocktakeLines(stocktakeId: number, options?: { signal?: AbortSignal }): Promise<StocktakeLines>;
+  getTopItemStockCover(horizonDays?: number, options?: { signal?: AbortSignal }): Promise<StockCoverForecast>;
   getInvoiceGraphSuppliers(from: string, to: string, options?: { signal?: AbortSignal }): Promise<SupplierGraphNode[]>;
   getInvoiceGraphInvoices(
     supplier: string,
@@ -1944,6 +1945,35 @@ export interface StocktakeLine {
   unitCost: number | null; lineValue: number | null;
 }
 export interface StocktakeLines { stocktakeId: number; lines: StocktakeLine[]; truncated: boolean; notices: string[] }
+
+export type StockCoverStatus = "OK" | "SHORTFALL" | "SHORTFALL_OPEN_ORDER" | "NO_COUNT" | "NO_FORECAST";
+export interface StockCoverSaleItem { name: string; serves: number }
+export interface StockCoverDay {
+  date: string;
+  forecastPacks: number | null; lowPacks: number | null; highPacks: number | null;
+  deliveriesPacks: number;
+  expectedOnHandPacks: number | null;
+  shortfall: boolean;
+}
+export interface StockCoverOpenOrder { orderNo: string; orderDate: string; status: string; total: number | null }
+export interface StockCoverItem {
+  rank: number; stockCode: string; description: string; supplierName: string | null;
+  packSize: number | null; packUnit: string | null;
+  volumeUsed: number | null; volumeUnit: string | null;
+  saleItems: StockCoverSaleItem[];
+  countedPacks: number | null; receivedSinceCountPacks: number | null; usedSinceCountPacks: number | null; onHandTodayPacks: number | null;
+  days: StockCoverDay[];
+  firstShortfallDate: string | null;
+  status: StockCoverStatus;
+  openOrders: StockCoverOpenOrder[];
+}
+export interface StockCoverForecast {
+  asOf: string; horizonDays: number; maxHorizonDays: number; modelVersion: string | null;
+  rankingFrom: string; rankingTo: string;
+  stocktakeId: number | null; stocktakeDate: string | null;
+  items: StockCoverItem[];
+  notices: string[];
+}
 export interface InventoryObservationPage {
   observations: InventoryObservation[]; page: number; size: number; hasMore: boolean; notices: string[];
 }

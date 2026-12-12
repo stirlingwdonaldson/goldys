@@ -9,6 +9,7 @@ import { createWorkspaceDemo } from "./workspace-demo";
 import { demoWeeklyTargets, saveDemoWeeklyTargets } from "./weekly-report-demo";
 import { demoRecipeComposition } from "./demo-recipe-composition";
 import { demoStocktakeLines, demoStocktakes, demoWastage } from "./demo-stock-wastage";
+import { demoStockCover } from "./demo-stock-cover";
 import { demoWeeklyReport } from "./weekly-report-demo";
 import { deriveExceptions } from "../reconciliation-logic";
 import { ApiError } from "./errors";
@@ -1738,6 +1739,11 @@ export const demoApi: Api = {
   async getStocktakeLines(stocktakeId, options?: { signal?: AbortSignal }) {
     await delay(300, options?.signal);
     return demoStocktakeLines(stocktakeId);
+  },
+
+  async getTopItemStockCover(horizonDays, options?: { signal?: AbortSignal }) {
+    await delay(300, options?.signal);
+    return demoStockCover(horizonDays);
   },
 
   async getInventoryObservations(from, to, kind, page, size, options?: { signal?: AbortSignal }) {

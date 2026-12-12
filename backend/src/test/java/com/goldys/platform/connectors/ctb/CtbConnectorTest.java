@@ -431,7 +431,10 @@ class CtbConnectorTest {
         VenueClock.system(ZoneId.of("Australia/Melbourne")),
         new CtbStocktakeRefresh(
             new CtbStocktakeParser(),
-            mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)));
+            mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)),
+        new CtbStockOrderRefresh(
+            new CtbStockOrderParser(),
+            mock(com.goldys.platform.canonical.CanonicalStockOrderIngest.class)));
   }
 
   private static CtbConnector wastageConnector(CtbClient client, CanonicalWastageIngest ingest) {
@@ -452,7 +455,10 @@ class CtbConnectorTest {
         VenueClock.system(ZoneId.of("Australia/Melbourne")),
         new CtbStocktakeRefresh(
             new CtbStocktakeParser(),
-            mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)));
+            mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)),
+        new CtbStockOrderRefresh(
+            new CtbStockOrderParser(),
+            mock(com.goldys.platform.canonical.CanonicalStockOrderIngest.class)));
   }
 
   @Test
@@ -979,7 +985,10 @@ class CtbConnectorTest {
         VenueClock.system(ZoneId.of("Australia/Melbourne")),
         new CtbStocktakeRefresh(
             new CtbStocktakeParser(),
-            mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)));
+            mock(com.goldys.platform.canonical.CanonicalStockCountIngest.class)),
+        new CtbStockOrderRefresh(
+            new CtbStockOrderParser(),
+            mock(com.goldys.platform.canonical.CanonicalStockOrderIngest.class)));
   }
 
   private static CtbRevenueParser emptyRevenueParser() {
