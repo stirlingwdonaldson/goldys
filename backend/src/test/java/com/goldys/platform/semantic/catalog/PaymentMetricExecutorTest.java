@@ -37,7 +37,9 @@ class PaymentMetricExecutorTest {
                     false,
                     recovered.get()
                         ? List.of()
-                        : List.of("Incomplete payment subtotal: recovery pending")));
+                        : List.of("Incomplete payment subtotal: recovery pending"),
+                    List.of(),
+                    0));
     when(q.dailyMix(date, date))
         .thenAnswer(
             invocation -> {
@@ -74,7 +76,7 @@ class PaymentMetricExecutorTest {
             new MetricCatalog(),
             qualification(
                 new com.goldys.platform.semantic.PaymentImportQualification.Qualification(
-                    0, List.of(), false, List.of())));
+                    0, List.of(), false, List.of(), List.of(), 0)));
     MetricResult result =
         executor.evaluate(
             new MetricQuery(
@@ -98,7 +100,12 @@ class PaymentMetricExecutorTest {
                 new PaymentMix(d, "Cash", new BigDecimal("50"), new BigDecimal("3"), 1, false)));
     var qualification =
         new com.goldys.platform.semantic.PaymentImportQualification.Qualification(
-            1, List.of(d), false, List.of("Incomplete payment subtotal: rejected row"));
+            1,
+            List.of(d),
+            false,
+            List.of("Incomplete payment subtotal: rejected row"),
+            List.of(),
+            0);
     var executor = new PaymentMetricExecutor(q, new MetricCatalog(), qualification(qualification));
     for (var metric : List.of(MetricId.PAYMENTS_AMOUNT, MetricId.PAYMENTS_TIP)) {
       var result =
@@ -131,7 +138,9 @@ class PaymentMetricExecutorTest {
                     1,
                     List.of(),
                     true,
-                    List.of("Incomplete payment subtotal: undated rejected row"))));
+                    List.of("Incomplete payment subtotal: undated rejected row"),
+                    List.of(),
+                    0)));
     var result =
         (TimeSeriesResult)
             executor.evaluate(
@@ -160,7 +169,7 @@ class PaymentMetricExecutorTest {
             new MetricCatalog(),
             qualification(
                 new com.goldys.platform.semantic.PaymentImportQualification.Qualification(
-                    0, List.of(), false, List.of())));
+                    0, List.of(), false, List.of(), List.of(), 0)));
     MetricResult result =
         executor.evaluate(
             new MetricQuery(

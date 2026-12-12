@@ -22,7 +22,7 @@ import { listPage } from "@/lib/list-url";
 import { useInvestigationUrl } from "@/lib/use-investigation-url";
 import { useApi } from "@/lib/demo-mode";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { loadQualifiedPaymentMix } from "./qualified-payment-mix";
+import { loadQualifiedPaymentMix, paymentDayCoverage } from "./qualified-payment-mix";
 import { buildPaymentMixWidget } from "./payment-mix-chart";
 
 interface PaymentsTabProps {
@@ -117,7 +117,7 @@ export function PaymentsTab({ from, to, onViewSale, apiOverride }: PaymentsTabPr
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <QueryRegion query={mix} subject="Payment import completeness">
-          <DataQualifications label="Payments" scope={`${from} to ${to}`} notices={mix.data?.qualification.notices}>
+          <DataQualifications label="Payments" scope={`${from} to ${to}`} notices={mix.data?.qualification.notices} days={mix.data ? paymentDayCoverage(mix.data.qualification, mix.data.mix, from, to) : undefined}>
             {mix.data ? <WidgetRenderer widget={buildPaymentMixWidget(mix.data.mix)} /> : null}
           </DataQualifications>
         </QueryRegion>

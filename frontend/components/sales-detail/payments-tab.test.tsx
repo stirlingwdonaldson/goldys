@@ -58,7 +58,7 @@ const MIX = [
 
 function fakeApi(): Api {
   return {
-    getPaymentImportQualification: async () => ({ unresolvedRows: 0, affectedDates: [], hasUndatedRows: false, notices: [] }),
+    getPaymentImportQualification: async () => ({ unresolvedRows: 0, affectedDates: [], hasUndatedRows: false, notices: [], days: [], undatedRows: 0 }),
     getPaymentMix: async () => MIX,
     listPayments: async (filter: { paymentType?: string }) => {
       const items = ROWS.filter(
@@ -88,7 +88,7 @@ describe("PaymentsTab", () => {
     const api = { ...fakeApi(), getPaymentMix: async () => [],
       listPayments: async () => ({ items: [], total: 0, page: 0, size: 50 }),
       getPaymentImportQualification: async () => ({ unresolvedRows: 1, affectedDates: [], hasUndatedRows: true,
-        notices: ["Incomplete payment subtotal: a rejected observation has no reliable date."] }) } as Api;
+        notices: ["Incomplete payment subtotal: a rejected observation has no reliable date."], days: [], undatedRows: 1 }) } as Api;
     render(<DemoModeProvider><PaymentsTab from="2026-10-01" to="2026-10-05" apiOverride={api} /></DemoModeProvider>);
     expect(await screen.findByRole("button", { name: "Payments: incomplete — view issue" })).toBeInTheDocument();
     expect(await screen.findByText(/No accepted payment tenders/)).toBeInTheDocument();

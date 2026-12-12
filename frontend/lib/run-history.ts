@@ -1,4 +1,6 @@
-import type { ConnectorRunStatus, RunHistoryConnectorSummary, RunHistoryStatus } from "./api/types";
+import type { ConnectorRunStatus, RunHistoryConnectorSummary, RunHistorySourceDaily, RunHistorySourceDay, RunHistoryStatus } from "./api/types";
+import type { CoverageDay, DayCoverage, DayStatus } from "@/components/data-display/day-coverage-heatmap";
+import { sourceIdentity } from "./sources";
 
 export function historyStatusToConnectorStatus(status: RunHistoryStatus): ConnectorRunStatus {
   return status.toLowerCase() as ConnectorRunStatus;
@@ -134,4 +136,58 @@ export function aggregatePlatforms(connectors: RunHistoryConnectorSummary[]): Ru
       meanFailureDurationSeconds: failureRuns > 0 ? weightedFailureSeconds / failureRuns : null,
     }))
     .sort((a, b) => a.source.localeCompare(b.source));
+}
+
+export const ALL_SOURCES = "ALL";
+
+function runCounts(day: Pick<RunHistorySourceDay, "success" | "partial" | "failed" | "noNewData" | "running">) {
+  const parts = [
+    [day.failed, "failed"],
+    [day.partial, "partial"],
+    [day.success, "succeeded"],
+    [day.noNewData, "no new data"],
+    [day.running, "running"],
+  ] as const;
+  const total = parts.reduce((sum, [count]) => sum + count, 0);
+  return `${total} ${total === 1 ? "run" : "runs"}: ${parts.filter(([count]) => count > 0).map(([count, label]) => `${count} ${label}`).join(", ")}`;
+}
+
+function statusOf(failed: number, partial: number): DayStatus {
+  return failed > 0 ? "missing" : partial > 0 ? "partial" : "clean";
+}
+
+export function runDayCoverage(daily: RunHistorySourceDaily, source: string): DayCoverage {
+  const rows = source === ALL_SOURCES ? daily.days : daily.days.filter(day => day.source === source);
+  const byDate = new Map<string, RunHistorySourceDay[]>();
+  for (const row of rows) byDate.set(row.date, [...(byDate.get(row.date) ?? []), row]);
+  const days: CoverageDay[] = [];
+  for (const [date, sources] of byDate) {
+    const failed = sources.reduce((sum, row) => sum + row.failed, 0);
+    const partial = sources.reduce((sum, row) => sum + row.partial, 0);
+    days.push({
+      date,
+      status: statusOf(failed, partial),
+      count: failed + partial,
+      detail: source === ALL_SOURCES
+        ? sources.map(row => `${sourceIdentity(row.source).label} · ${runCounts(row)}`)
+        : sources.map(runCounts),
+    });
+  }
+  const covered = new Set(byDate.keys());
+  for (let ms = Date.parse(`${daily.firstDate}T00:00:00Z`); ms <= Date.parse(`${daily.lastDate}T00:00:00Z`); ms += 86_400_000) {
+    const date = new Date(ms).toISOString().slice(0, 10);
+    if (!covered.has(date)) days.push({ date, status: "idle", count: 0 });
+  }
+  return {
+    from: daily.firstDate,
+    to: daily.lastDate,
+    days,
+    undated: 0,
+    unit: ["failed or partial run", "failed or partial runs"],
+    statusLabels: { clean: "All runs succeeded", partial: "Partial run", missing: "Failed run", idle: "No runs" },
+  };
+}
+
+export function sourcesWithRuns(daily: RunHistorySourceDaily) {
+  return [...new Set(daily.days.map(day => day.source))].sort((a, b) => sourceIdentity(a).label.localeCompare(sourceIdentity(b).label));
 }

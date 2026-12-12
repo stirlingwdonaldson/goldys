@@ -25,7 +25,7 @@ class LightspeedDailySalesDerivationRunnerTest {
     var issues = mock(com.goldys.platform.ingestion.PaymentImportIssues.class);
     when(issues.coverage(any(), any()))
         .thenReturn(
-            new com.goldys.platform.ingestion.PaymentImportIssues.Coverage(0, List.of(), false));
+            new com.goldys.platform.ingestion.PaymentImportIssues.Coverage(0, List.of(), 0));
     return issues;
   }
 
@@ -36,7 +36,7 @@ class LightspeedDailySalesDerivationRunnerTest {
     var issues = clearIssues();
     when(issues.coverage(any(), any()))
         .thenReturn(
-            new com.goldys.platform.ingestion.PaymentImportIssues.Coverage(1, List.of(), true));
+            new com.goldys.platform.ingestion.PaymentImportIssues.Coverage(1, List.of(), 1));
     org.assertj.core.api.Assertions.assertThatThrownBy(
             () -> new LightspeedDailySalesDerivationRunner(query, ingest, issues).run(null))
         .isInstanceOf(IllegalStateException.class)
@@ -54,7 +54,7 @@ class LightspeedDailySalesDerivationRunnerTest {
         .thenAnswer(
             invocation ->
                 new com.goldys.platform.ingestion.PaymentImportIssues.Coverage(
-                    held.get() ? 1 : 0, List.of(), held.get()));
+                    held.get() ? 1 : 0, List.of(), held.get() ? 1 : 0));
     when(query.dailyTotals(any(), any()))
         .thenAnswer(
             invocation -> {

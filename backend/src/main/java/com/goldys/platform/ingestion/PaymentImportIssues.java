@@ -67,8 +67,21 @@ public class PaymentImportIssues {
     }
   }
 
-  public record Coverage(
-      long unresolvedRows, List<LocalDate> affectedDates, boolean hasUndatedRows) {}
+  public record Coverage(long unresolvedRows, List<DateCount> days, long undatedRows) {
+    public Coverage {
+      days = List.copyOf(days);
+    }
+
+    public List<LocalDate> affectedDates() {
+      return days.stream().map(DateCount::date).toList();
+    }
+
+    public boolean hasUndatedRows() {
+      return undatedRows > 0;
+    }
+  }
+
+  public record DateCount(LocalDate date, long count) {}
 
   public record HeldReport(UUID rawId, long rejectedRows) {}
 
@@ -172,10 +185,7 @@ public class PaymentImportIssues {
             (rs, n) -> new DateCount(rs.getObject(1, LocalDate.class), rs.getLong(2)),
             from,
             to);
-    return new Coverage(
-        groups.stream().mapToLong(DateCount::count).sum(),
-        groups.stream().map(DateCount::date).filter(java.util.Objects::nonNull).toList(),
-        groups.stream().anyMatch(g -> g.date() == null));
+    return coverageOf(groups);
   }
 
   public Coverage coverageAll() {
@@ -184,10 +194,14 @@ public class PaymentImportIssues {
             HOLDS
                 + "select payment_date, count(*) from holds group by payment_date order by payment_date",
             (rs, n) -> new DateCount(rs.getObject(1, LocalDate.class), rs.getLong(2)));
+    return coverageOf(groups);
+  }
+
+  private static Coverage coverageOf(List<DateCount> groups) {
     return new Coverage(
         groups.stream().mapToLong(DateCount::count).sum(),
-        groups.stream().map(DateCount::date).filter(java.util.Objects::nonNull).toList(),
-        groups.stream().anyMatch(g -> g.date() == null));
+        groups.stream().filter(g -> g.date() != null).toList(),
+        groups.stream().filter(g -> g.date() == null).mapToLong(DateCount::count).sum());
   }
 
   public List<HeldReport> outstanding(int limit) {
@@ -213,6 +227,4 @@ public class PaymentImportIssues {
     if (hashes.size() != 1) throw new IllegalArgumentException("Expected retained payment report");
     return hashes.getFirst();
   }
-
-  private record DateCount(LocalDate date, long count) {}
 }

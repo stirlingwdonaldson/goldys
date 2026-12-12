@@ -51,6 +51,17 @@ export function formatDay(isoDate: string): string {
   });
 }
 
+export function formatFullDay(isoDate: string): string {
+  const m = ISO_DATE.exec(isoDate);
+  if (!m) return isoDate;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString(LOCALE, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export function formatShortDay(value: unknown): string {
   const s = String(value);
   const m = ISO_DATE.exec(s);

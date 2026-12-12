@@ -15,20 +15,26 @@ class ResolvedPaymentImportQualificationTest {
     var date = LocalDate.of(2026, 10, 1);
     when(issues.coverage(date, date))
         .thenReturn(
-            new PaymentImportIssues.Coverage(2, List.of(date), false),
-            new PaymentImportIssues.Coverage(1, List.of(), true),
-            new PaymentImportIssues.Coverage(0, List.of(), false));
+            new PaymentImportIssues.Coverage(
+                2, List.of(new PaymentImportIssues.DateCount(date, 2)), 0),
+            new PaymentImportIssues.Coverage(1, List.of(), 1),
+            new PaymentImportIssues.Coverage(0, List.of(), 0));
     var query = new ResolvedPaymentImportQualification(issues);
 
     var dated = query.qualification(date, date);
     assertThat(dated.unresolvedRows()).isEqualTo(2);
     assertThat(dated.affectedDates()).containsExactly(date);
+    assertThat(dated.days())
+        .containsExactly(
+            new com.goldys.platform.semantic.PaymentImportQualification.DayCount(date, 2));
+    assertThat(dated.undatedRows()).isZero();
     assertThat(dated.notices())
         .singleElement()
         .asString()
         .contains("Incomplete payment subtotal", "accepted rows only", "2026-10-01");
     var undated = query.qualification(date, date);
     assertThat(undated.hasUndatedRows()).isTrue();
+    assertThat(undated.undatedRows()).isEqualTo(1);
     assertThat(undated.notices())
         .singleElement()
         .asString()

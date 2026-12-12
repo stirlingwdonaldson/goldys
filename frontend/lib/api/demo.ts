@@ -2221,9 +2221,11 @@ export const demoApi: Api = {
 
   async getPaymentImportQualification(from: string, to: string, options?: { signal?: AbortSignal }): Promise<import("./types").PaymentImportQualification> {
     await delay(300, options?.signal);
-    const affectedDates = ["2026-10-04"].filter(date => inDateRange(date, from, to));
-    return { unresolvedRows: affectedDates.length, affectedDates, hasUndatedRows: false,
-      notices: affectedDates.length ? ["Incomplete payment subtotal: 1 quarantined payment observation remains unresolved. Displayed amounts, tips and counts include accepted rows only. Affected date: 2026-10-04."] : [] };
+    const days = [{ date: "2026-10-03", count: 2 }, { date: "2026-10-04", count: 1 }].filter(day => inDateRange(day.date, from, to));
+    const unresolvedRows = days.reduce((sum, day) => sum + day.count, 0);
+    const affectedDates = days.map(day => day.date);
+    return { unresolvedRows, affectedDates, hasUndatedRows: false, days, undatedRows: 0,
+      notices: unresolvedRows ? [`Incomplete payment subtotal: ${unresolvedRows} payment import ${unresolvedRows === 1 ? "issue is" : "issues are"} awaiting recovery. Displayed amounts, tips and counts include accepted rows only. Affected dates: ${affectedDates.join(", ")}.`] : [] };
   },
 
   async getPaymentMix(from: string, to: string, options?: { signal?: AbortSignal }): Promise<PaymentMix[]> {

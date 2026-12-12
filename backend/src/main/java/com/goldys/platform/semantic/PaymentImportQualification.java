@@ -12,10 +12,15 @@ public interface PaymentImportQualification {
       long unresolvedRows,
       List<LocalDate> affectedDates,
       boolean hasUndatedRows,
-      List<String> notices) {
+      List<String> notices,
+      List<DayCount> days,
+      long undatedRows) {
     public Qualification {
       affectedDates = List.copyOf(affectedDates);
       notices = List.copyOf(notices);
+      days = List.copyOf(days);
     }
   }
+
+  record DayCount(LocalDate date, long count) {}
 }

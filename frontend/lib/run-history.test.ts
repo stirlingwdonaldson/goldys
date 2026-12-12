@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { aggregatePlatforms, datasetKey, datasetLabel, formatDurationSeconds, historyStatusToConnectorStatus } from "./run-history";
-import type { RunHistoryConnectorSummary } from "./api/types";
+import { aggregatePlatforms, ALL_SOURCES, datasetKey, datasetLabel, formatDurationSeconds, historyStatusToConnectorStatus, runDayCoverage, sourcesWithRuns } from "./run-history";
+import { sourceIdentity } from "./sources";
+import type { RunHistoryConnectorSummary, RunHistorySourceDaily } from "./api/types";
 
 describe("datasetKey and datasetLabel", () => {
   it("collapses dataset windows while keeping the delivery family", () => {
@@ -59,5 +60,36 @@ describe("aggregatePlatforms", () => {
     expect(ctb).toMatchObject({ total: 14, success: 10, partial: 2, failed: 1, noNewData: 1, lastFailureAt: "2026-12-09T10:00:00Z" });
     expect(ctb?.meanFailureDurationSeconds).toBe(60);
     expect(platforms.find((p) => p.source === "TANDA")?.meanFailureDurationSeconds).toBe(120);
+  });
+});
+
+describe("runDayCoverage", () => {
+  const daily: RunHistorySourceDaily = {
+    zone: "Australia/Melbourne",
+    firstDate: "2026-12-01",
+    lastDate: "2026-12-04",
+    days: [
+      { source: "CTB", date: "2026-12-01", success: 1, partial: 0, failed: 1, noNewData: 0, running: 0 },
+      { source: "LIGHTSPEED", date: "2026-12-01", success: 0, partial: 1, failed: 0, noNewData: 0, running: 0 },
+      { source: "LIGHTSPEED", date: "2026-12-02", success: 0, partial: 2, failed: 0, noNewData: 0, running: 0 },
+      { source: "CTB", date: "2026-12-03", success: 2, partial: 0, failed: 0, noNewData: 1, running: 0 },
+    ],
+  };
+  const byDate = (source: string) => Object.fromEntries(runDayCoverage(daily, source).days.map(day => [day.date, day]));
+
+  it("overlays every source on the worst outcome and sums their errors", () => {
+    const all = byDate(ALL_SOURCES);
+    expect(all["2026-12-01"]).toMatchObject({ status: "missing", count: 2 });
+    expect(all["2026-12-01"].detail).toEqual(["Cooking the Books · 2 runs: 1 failed, 1 succeeded", "Lightspeed · 1 run: 1 partial"]);
+    expect(all["2026-12-02"]).toMatchObject({ status: "partial", count: 2 });
+    expect(all["2026-12-03"]).toMatchObject({ status: "clean", count: 0 });
+    expect(all["2026-12-04"]).toMatchObject({ status: "idle", count: 0 });
+  });
+
+  it("keeps each source's own days, marking days without its runs as no runs", () => {
+    const lightspeed = byDate("LIGHTSPEED");
+    expect(lightspeed["2026-12-01"]).toMatchObject({ status: "partial", count: 1, detail: ["1 run: 1 partial"] });
+    expect(lightspeed["2026-12-03"].status).toBe("idle");
+    expect(sourcesWithRuns(daily)).toEqual(["CTB", "LIGHTSPEED"].sort((a, b) => sourceIdentity(a).label.localeCompare(sourceIdentity(b).label)));
   });
 });
