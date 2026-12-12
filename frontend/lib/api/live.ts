@@ -257,6 +257,12 @@ export const liveApi: Api = {
     ),
   getInventorySummary: (from: string, to: string, options?: { signal?: AbortSignal }) =>
     fetchApi<import("./types").InventorySummary>(`/api/inventory/summary?from=${from}&to=${to}`, { signal: options?.signal }),
+  getWastage: (from, to, options?: { signal?: AbortSignal }) =>
+    fetchApi<import("./types").WastagePage>(`/api/inventory/wastage?${new URLSearchParams({ from, to })}`, { signal: options?.signal }),
+  getStocktakes: (from, to, options?: { signal?: AbortSignal }) =>
+    fetchApi<import("./types").StocktakeList>(`/api/inventory/stocktakes?${new URLSearchParams({ from, to })}`, { signal: options?.signal }),
+  getStocktakeLines: (stocktakeId, options?: { signal?: AbortSignal }) =>
+    fetchApi<import("./types").StocktakeLines>(`/api/inventory/stocktakes/${encodeURIComponent(String(stocktakeId))}/lines`, { signal: options?.signal }),
   getLabourSummary: (from: string, to: string, options?: { signal?: AbortSignal }) =>
     fetchApi<import("./types").LabourSummary>(`/api/labour/summary?from=${from}&to=${to}`, { signal: options?.signal }),
   listDailyCovers: (from: string, to: string, options?: { signal?: AbortSignal }) =>

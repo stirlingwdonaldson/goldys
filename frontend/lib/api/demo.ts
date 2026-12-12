@@ -8,6 +8,7 @@ import type { RecordReadOptions } from "@/lib/record-sort";
 import { createWorkspaceDemo } from "./workspace-demo";
 import { demoWeeklyTargets, saveDemoWeeklyTargets } from "./weekly-report-demo";
 import { demoRecipeComposition } from "./demo-recipe-composition";
+import { demoStocktakeLines, demoStocktakes, demoWastage } from "./demo-stock-wastage";
 import { demoWeeklyReport } from "./weekly-report-demo";
 import { deriveExceptions } from "../reconciliation-logic";
 import { ApiError } from "./errors";
@@ -1722,6 +1723,21 @@ export const demoApi: Api = {
         { supplier: "Sealane Beverages", lineTotal: 1240.0, wetAmount: null, wetApplicability: "UNKNOWN", wetLineCount: 1, wetLines: [{ invoiceId: "demo-unclassified", invoiceNumber: "DEMO-UNKNOWN", product: "Unclassified purchase", applicability: "UNKNOWN", amount: null }] },
       ],
     };
+  },
+
+  async getWastage(from, to, options?: { signal?: AbortSignal }) {
+    await delay(300, options?.signal);
+    return demoWastage(from, to);
+  },
+
+  async getStocktakes(from, to, options?: { signal?: AbortSignal }) {
+    await delay(300, options?.signal);
+    return demoStocktakes(from, to);
+  },
+
+  async getStocktakeLines(stocktakeId, options?: { signal?: AbortSignal }) {
+    await delay(300, options?.signal);
+    return demoStocktakeLines(stocktakeId);
   },
 
   async getInventoryObservations(from, to, kind, page, size, options?: { signal?: AbortSignal }) {

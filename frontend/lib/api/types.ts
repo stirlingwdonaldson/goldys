@@ -1472,6 +1472,9 @@ export interface Api extends WorkspaceApi {
   getInventoryObservations(from: string, to: string, kind: "ALL" | "COUNT" | "WASTE", page: number, size: number, options?: { signal?: AbortSignal }): Promise<InventoryObservationPage>;
   getInventoryLines(from: string, to: string, options?: { signal?: AbortSignal }): Promise<InventoryLineBreakdown>;
   getInventorySummary(from: string, to: string, options?: { signal?: AbortSignal }): Promise<InventorySummary>;
+  getWastage(from: string, to: string, options?: { signal?: AbortSignal }): Promise<WastagePage>;
+  getStocktakes(from: string, to: string, options?: { signal?: AbortSignal }): Promise<StocktakeList>;
+  getStocktakeLines(stocktakeId: number, options?: { signal?: AbortSignal }): Promise<StocktakeLines>;
   getInvoiceGraphSuppliers(from: string, to: string, options?: { signal?: AbortSignal }): Promise<SupplierGraphNode[]>;
   getInvoiceGraphInvoices(
     supplier: string,
@@ -1921,6 +1924,26 @@ export interface InventoryObservation {
   stocktakePartial: boolean | null; stocktakeLocked: boolean | null;
   parentSourceId: number; recordedAt: string;
 }
+export type SalesNature = "FOOD" | "BEVERAGE" | "OTHER" | "UNKNOWN";
+export interface WastageLine {
+  sourceSystem: string; sourceRecordRef: string; wastageRecordId: number; lineId: number;
+  date: string; productName: string; recipeId: number | null; supplierName: string | null;
+  quantity: number; unit: string | null; unitSize: string | null;
+  unitCost: number | null; lineValue: number | null; reason: string | null; salesNature: SalesNature;
+}
+export interface WastagePage { from: string; to: string; lines: WastageLine[]; truncated: boolean; notices: string[] }
+export interface StocktakeHeader {
+  sourceSystem: string; stocktakeId: number; date: string; description: string | null; outletName: string | null;
+  sourceTotalValue: number | null; partial: boolean | null; locked: boolean | null;
+  lineCount: number; linesWithoutValue: number; knownLineValue: number | null; areaCount: number;
+}
+export interface StocktakeList { from: string; to: string; stocktakes: StocktakeHeader[]; truncated: boolean; notices: string[] }
+export interface StocktakeLine {
+  sourceRecordRef: string; lineId: number; area: string | null; stockId: number | null; stockCode: string | null;
+  productName: string; supplierName: string | null; quantity: number | null; unit: string | null;
+  unitCost: number | null; lineValue: number | null;
+}
+export interface StocktakeLines { stocktakeId: number; lines: StocktakeLine[]; truncated: boolean; notices: string[] }
 export interface InventoryObservationPage {
   observations: InventoryObservation[]; page: number; size: number; hasMore: boolean; notices: string[];
 }
