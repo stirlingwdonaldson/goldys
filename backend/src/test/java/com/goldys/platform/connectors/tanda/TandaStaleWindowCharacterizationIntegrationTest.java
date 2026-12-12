@@ -192,6 +192,24 @@ class TandaStaleWindowCharacterizationIntegrationTest {
   }
 
   @Test
+  void unchangedRecaptureOfFullPrecisionCostPublishes() throws Exception {
+    ArrayNode rows = fixture();
+    var original = worked(mapped(rows));
+    changeShift(
+        rows, original.sourceRecordRef(), r -> r.put("cost", new BigDecimal("280.7692307692308")));
+    publication.publish(capture(rows, FROM, TO));
+    UUID recapture = capture(rows, FROM, TO);
+    publication.publish(recapture);
+    assertThat(status(recapture)).isEqualTo("PUBLISHED");
+    assertThat(currentCost(original.sourceRecordRef())).isEqualByComparingTo("280.7692");
+    assertThat(
+            count(
+                "select count(*) from canonical_labour_entry where source_record_ref=?",
+                original.sourceRecordRef()))
+        .isEqualTo(1);
+  }
+
+  @Test
   void missingRosterAndWorkedRevisionsAndEqualDuplicateConflictHold() throws Exception {
     ArrayNode rows = fixture();
     for (String dataset : List.of("schedules", "timesheets")) {
