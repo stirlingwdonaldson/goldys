@@ -7,6 +7,7 @@ import { SourceLabel } from "@/components/sources/source-tile";
 import { sourceIdentity } from "@/lib/sources";
 import { formatCurrency, formatDay, formatNumber, toNumber, type Numeric } from "@/lib/format";
 import { DataTableColumnHeader } from "./data-table-column-header";
+import { FigureValue } from "@/components/data-display/figure-value";
 
 export function dateColumn<T>(key: keyof T & string, title = "Date"): ColumnDef<T> {
   return {
@@ -54,12 +55,16 @@ export function numberColumn<T>(
   title: string,
   get: (row: T) => Numeric,
   maxDecimals = 0,
+  /** When given, a missing value is announced with this reason rather than a bare dash. */
+  missing?: (row: T) => string,
 ): ColumnDef<T> {
   return {
     id,
     accessorFn: (r) => toNumber(get(r)),
     header: ({ column }) => <DataTableColumnHeader column={column} title={title} />,
-    cell: ({ row }) => <span className="tabular-nums">{formatNumber(get(row.original), maxDecimals)}</span>,
+    cell: ({ row }) => missing
+      ? <FigureValue value={toNumber(get(row.original))} text={formatNumber(get(row.original), maxDecimals)} missing={missing(row.original)} />
+      : <span className="tabular-nums">{formatNumber(get(row.original), maxDecimals)}</span>,
     meta: { title, align: "right" },
   };
 }

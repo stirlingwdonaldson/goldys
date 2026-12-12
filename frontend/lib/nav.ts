@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Activity,
   BookOpen,
+  Boxes,
   CalendarDays,
   ChefHat,
   ClipboardList,
@@ -65,6 +66,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { title: "Kitchen", href: "/kitchen", icon: ChefHat, keywords: ["food cost", "stock", "invoices", "suppliers"] },
       { title: "Wastage", href: "/wastage", icon: Trash2, keywords: ["waste", "spoilage", "thrown out", "reasons", "cost of waste"] },
       { title: "Stocktakes", href: "/stocktakes", icon: ClipboardList, keywords: ["stock count", "stock on hand", "inventory", "count", "variance"] },
+      { title: "Stock cover", href: "/stock-cover", icon: Boxes, keywords: ["stock forecast", "shortfall", "run out", "reorder", "kegs", "top items", "inventory"] },
       { title: "Invoices", href: "/invoices", icon: ReceiptText, keywords: ["supplier invoices", "pdf", "purchases", "documents"] },
       { title: "Products", href: "/products", icon: Package, keywords: ["catalogue", "categories", "classification", "menu"] },
       { title: "Staff & labour", href: "/staff", icon: Users, keywords: ["roster", "wages", "tanda"] },

@@ -263,6 +263,8 @@ export const liveApi: Api = {
     fetchApi<import("./types").StocktakeList>(`/api/inventory/stocktakes?${new URLSearchParams({ from, to })}`, { signal: options?.signal }),
   getStocktakeLines: (stocktakeId, options?: { signal?: AbortSignal }) =>
     fetchApi<import("./types").StocktakeLines>(`/api/inventory/stocktakes/${encodeURIComponent(String(stocktakeId))}/lines`, { signal: options?.signal }),
+  getTopItemStockCover: (horizonDays, options?: { signal?: AbortSignal }) =>
+    fetchApi<import("./types").StockCoverForecast>(`/api/stock-cover/top-items${horizonDays === undefined ? "" : `?${new URLSearchParams({ horizonDays: String(horizonDays) })}`}`, { signal: options?.signal }),
   getLabourSummary: (from: string, to: string, options?: { signal?: AbortSignal }) =>
     fetchApi<import("./types").LabourSummary>(`/api/labour/summary?from=${from}&to=${to}`, { signal: options?.signal }),
   listDailyCovers: (from: string, to: string, options?: { signal?: AbortSignal }) =>

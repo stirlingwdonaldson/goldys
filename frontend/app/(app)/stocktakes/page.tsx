@@ -37,7 +37,8 @@ function Stocktakes() {
   const open = stocktakes.find(s => s.stocktakeId === selected) ?? null;
 
   return <div className="flex flex-col gap-6">
-    <PageHeader title="Stocktakes" description="What was counted, where, and how it changed between counts, as recorded in Cooking the Books." />
+    <PageHeader title="Stocktakes" description="What was counted, where, and how it changed between counts, as recorded in Cooking the Books."
+      actions={<Button asChild variant="outline"><Link href="/stock-cover">Top item stock cover</Link></Button>} />
     <TimeRangeSelector value={range} onChange={value => update({ ...value })} />
     <QueryRegion query={query} subject="stocktakes">
       {query.data ? <DataQualifications label="Stocktakes" scope={`${range.from} to ${range.to}`} notices={query.data.notices}>

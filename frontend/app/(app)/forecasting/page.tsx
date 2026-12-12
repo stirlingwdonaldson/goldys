@@ -3,6 +3,7 @@
 import { Table } from "@/components/ui/table";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { TablePagination, useClientPagination } from "@/components/data-table/table-pagination";
 import { Badge } from "@/components/ui/badge";
@@ -351,6 +352,7 @@ export default function ForecastingPage() {
       <PageHeader
         title="Forecasting"
         description="Forecast revenue forward from the bookings, covers and demand signals the pub knows ahead of time."
+        actions={<Button asChild variant="outline"><Link href="/stock-cover">Top item stock cover</Link></Button>}
       />
 
       {loadingRun ? <p role="status" className="text-sm">Checking forecast run…</p> : null}
