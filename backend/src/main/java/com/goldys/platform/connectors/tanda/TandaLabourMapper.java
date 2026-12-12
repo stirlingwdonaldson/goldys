@@ -39,7 +39,7 @@ final class TandaLabourMapper {
       if (team == null) throw invalid("Observation references an unknown team");
       boolean leave = !roster && leave(row);
       BigDecimal hours = leave ? null : hours(row, start, finish, roster);
-      BigDecimal cost = hours == null && !leave ? null : decimal(row, "cost");
+      BigDecimal cost = hours == null && !leave ? null : storedCost(decimal(row, "cost"));
       LabourMeasure measure =
           roster ? LabourMeasure.ROSTER : leave ? LabourMeasure.LEAVE : LabourMeasure.WORKED;
       inputs.add(
@@ -190,6 +190,10 @@ final class TandaLabourMapper {
     if (!value.isNumber() || value.decimalValue().signum() < 0)
       throw invalid("Invalid hours or cost");
     return value.decimalValue();
+  }
+
+  private static BigDecimal storedCost(BigDecimal cost) {
+    return cost == null ? null : cost.setScale(4, RoundingMode.HALF_UP);
   }
 
   private static ConnectorFetchException invalid(String message) {
