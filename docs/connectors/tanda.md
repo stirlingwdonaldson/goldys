@@ -109,7 +109,10 @@ a disposable database and obtain exact production approval first.
 - Roster dates use the configured venue zone; worked shifts use Tanda's explicit date.
   Paid breaks remain in worked hours; unpaid breaks are subtracted once. Open or
   missing endpoints yield unknown hours and cost, never zero. Source `cost` is used,
-  not `cost_with_oncosts`; super and other oncosts stay excluded.
+  not `cost_with_oncosts`; super and other oncosts stay excluded. Source cost arrives
+  at full floating precision and is rounded half-up to the canonical `numeric(14,4)`
+  scale during mapping, so an unchanged re-observation equals its stored fact. Before
+  12 December 2026 unrounded costs made every re-capture an equal-revision conflict.
 - Native team names come from Tanda team IDs. Unknown teams and multi-location accounts
   fail validation instead of guessing scope. Native team IDs are retained separately
   from display labels; a rename requires a newer observed team update timestamp.

@@ -88,23 +88,28 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
   @Query(
       value =
           """
-      with unresolved as (
+      with failed_single as (
+        select raw.ingestion_run_id id from raw_record raw
+        join ingestion_run fr on fr.id=raw.ingestion_run_id
+        where fr.status in ('FAILED','PARTIAL')
+        group by raw.ingestion_run_id having count(*)=1
+      ), repeated_failed_delivery as (
+        select original.ingestion_run_id id
+        from failed_single s join raw_record original on original.ingestion_run_id=s.id
+        join ingestion_run fr on fr.id=original.ingestion_run_id
+        join raw_record newer on newer.payload_sha256=original.payload_sha256
+          and newer.source_system=original.source_system
+          and newer.fetcher_identity=original.fetcher_identity
+          and (newer.fetched_at,newer.id)>(original.fetched_at,original.id)
+        join ingestion_run attempt on attempt.id=newer.ingestion_run_id
+          and attempt.connector_name=fr.connector_name and attempt.status in ('FAILED','PARTIAL')
+      ), unresolved as (
         select r.id,r.source_system,r.connector_name,r.started_at,
           coalesce(min(f.occurred_at),r.started_at) oldest_failure_at,
           greatest(count(f.id),1) failure_count
         from ingestion_run r left join ingestion_failure f on f.ingestion_run_id=r.id
         where r.status in ('FAILED','PARTIAL')
-          and not exists (
-            select 1 from raw_record original join raw_record newer
-              on newer.source_system=original.source_system
-              and newer.fetcher_identity=original.fetcher_identity
-              and newer.payload_sha256=original.payload_sha256
-            join ingestion_run attempt on attempt.id=newer.ingestion_run_id
-            where original.ingestion_run_id=r.id
-              and attempt.connector_name=r.connector_name
-              and (select count(*) from raw_record one where one.ingestion_run_id=r.id)=1
-              and attempt.status in ('FAILED','PARTIAL')
-              and (newer.fetched_at,newer.id)>(original.fetched_at,original.id))
+          and r.id not in (select id from repeated_failed_delivery)
           and not """
               + COMPANION_RUN
               + """
