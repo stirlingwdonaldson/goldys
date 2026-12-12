@@ -29,7 +29,6 @@ export default function StocktakesPage() {
 function Stocktakes() {
   const api = useApi();
   const { params, update, openPanel, closePanel, restoreFocus } = useInvestigationUrl();
-  // Stocktakes are roughly weekly, so a year shows a useful run of counts.
   const range = investigationRange(params, presetRange("year"));
   const selected = positiveId(params.get("stocktake"));
   const compare = positiveId(params.get("compare"));

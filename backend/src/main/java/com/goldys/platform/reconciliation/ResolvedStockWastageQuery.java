@@ -16,8 +16,6 @@ public class ResolvedStockWastageQuery implements StockWastageQuery {
 
   @Override
   public List<WastageLine> wastageLines(LocalDate from, LocalDate to, int limit) {
-    // The classified view carries the reporting mapping; the canonical row carries the parent
-    // record and line identities the view does not expose.
     return jdbc.query(
         """
         select c.*, w.wastage_record_id, w.line_id,

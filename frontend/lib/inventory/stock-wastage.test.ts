@@ -89,7 +89,6 @@ describe("stocktakes", () => {
       status: "CHANGED", previousQuantity: 4, currentQuantity: 3, quantityChange: -1, valueChange: -10, areas: ["Cool room", "Freezer"],
     });
     expect(status("oil")).toEqual(["UNIT_CHANGED", "UNIT_CHANGED"]);
-    // Same name, different stock identity: a new item and an uncounted one, not a match.
     expect(status("flour").sort()).toEqual(["NEW", "NOT_COUNTED"]);
     expect(status("relish")).toEqual(["NO_IDENTITY", "NO_IDENTITY"]);
   });

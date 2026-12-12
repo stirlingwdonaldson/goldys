@@ -1,10 +1,5 @@
 import type { SalesNature, StocktakeLine, WastageLine } from "@/lib/api";
 
-/**
- * Sum of the values that are known plus how many were left out. A total over nothing known is
- * null, never 0: no recorded value is not the same as a zero value.
- */
-/** "Every line has a cost" / "1 line without a cost not included" / "3 lines ..." */
 export function missingHint(missing: number, what: "cost" | "value") {
   if (missing === 0) return `Every line has a ${what}`;
   return `${missing} ${missing === 1 ? "line" : "lines"} without a ${what} not included`;
@@ -27,7 +22,6 @@ function round(v: number, places = 4) {
   return Math.round(v * f) / f;
 }
 
-/** Monday of the ISO week containing the date (dates are plain yyyy-mm-dd, read as UTC). */
 export function weekStart(isoDate: string): string {
   const d = new Date(`${isoDate}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
@@ -36,7 +30,6 @@ export function weekStart(isoDate: string): string {
 
 export interface WasteWeek { week: string; value: number | null; lines: number; missing: number }
 
-/** Every week touching the range, in order. A week with no records has a null value. */
 export function wastageByWeek(lines: WastageLine[], from: string, to: string): WasteWeek[] {
   const byWeek = new Map<string, WastageLine[]>();
   for (const line of lines) {
@@ -61,7 +54,6 @@ export interface WasteGroup {
   label: string;
   lines: number;
   records: number;
-  /** Only set when every line in the group shares one unit; quantities are never added across units. */
   quantity: number | null;
   unit: string | null;
   value: number | null;
@@ -173,17 +165,12 @@ interface CountedItem {
   quantity: number | null; value: number | null;
 }
 
-/** Source identity only: stock id, else stock code. Names are never used to match counts. */
 function identityOf(line: StocktakeLine): string | null {
   if (line.stockId !== null) return `id:${line.stockId}`;
   if (line.stockCode?.trim()) return `code:${line.stockCode.trim()}`;
   return null;
 }
 
-/**
- * Totals each item per unit within one stocktake (an item is often counted in several areas). A
- * missing quantity or value anywhere makes that item's total unknown rather than understated.
- */
 function countedItems(lines: StocktakeLine[]): Map<string, CountedItem> {
   const items = new Map<string, CountedItem>();
   for (const line of lines) {
@@ -207,7 +194,6 @@ function difference(current: number | null, previous: number | null): number | n
   return current === null || previous === null ? null : round(current - previous);
 }
 
-/** Compares two stocktakes item by item, matched on source stock identity and unit. */
 export function compareStocktakes(current: StocktakeLine[], previous: StocktakeLine[]): CountChange[] {
   const now = countedItems(current);
   const before = countedItems(previous);

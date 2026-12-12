@@ -4,7 +4,6 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-/** A labelled dropdown over a fixed list of options. */
 export function OptionSelect({ label, value, options, onChange, className }: {
   label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void; className?: string;
 }) {

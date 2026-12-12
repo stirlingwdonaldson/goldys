@@ -16,7 +16,6 @@ export function stocktakeName(s: StocktakeHeader) {
   return s.description?.trim() || `Stocktake #${s.stocktakeId}`;
 }
 
-/** Full as reported by the source; unknown when the source did not say. */
 export function CoverageBadge({ partial }: { partial: boolean | null }) {
   if (partial === null) return <Badge variant="missing">Coverage unknown</Badge>;
   return partial ? <Badge variant="info">Partial</Badge> : <Badge variant="outline">Full</Badge>;
@@ -27,7 +26,6 @@ export function LockBadge({ locked }: { locked: boolean | null }) {
   return locked ? <Badge variant="outline">Locked</Badge> : <Badge variant="conflict">Open</Badge>;
 }
 
-/** The previous stocktake to compare with: the latest earlier full one, else the latest earlier one. */
 export function previousStocktake(all: StocktakeHeader[], current: StocktakeHeader): StocktakeHeader | null {
   const earlier = all.filter(s => s.stocktakeId !== current.stocktakeId &&
     (s.date < current.date || (s.date === current.date && s.stocktakeId < current.stocktakeId)))
@@ -55,7 +53,6 @@ export function StocktakeExplorer({ stocktakes, onOpen }: { stocktakes: Stocktak
     description: "Sum of valued count lines. Partial counts and stocktakes of unknown coverage are left out so the bars compare like with like.",
     yFormat: "currency",
     series: [{ key: "value", label: "Counted value", points: full.map(s => ({
-      // Dates label the axis; two full counts on one day keep their ids so the bars stay distinct.
       x: full.filter(o => o.date === s.date).length > 1 ? `${s.date} #${s.stocktakeId}` : s.date, y: s.knownLineValue,
     })) }],
   };

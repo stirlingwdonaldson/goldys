@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Current source records behind the wastage and stocktake previews; nothing here aggregates. */
 public interface StockWastageQuery {
   List<WastageLine> wastageLines(LocalDate from, LocalDate to, int limit);
 
@@ -29,10 +28,6 @@ public interface StockWastageQuery {
       String reason,
       String salesNature) {}
 
-  /**
-   * Header plus counts over its current lines. {@code knownLineValue} sums only lines with a value;
-   * {@code linesWithoutValue} says how many it leaves out.
-   */
   record StocktakeHeader(
       String sourceSystem,
       int stocktakeId,

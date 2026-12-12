@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** Source-record previews for the wastage and stocktake screens. */
 @Service
 public class StockWastageService {
   static final int MAX_RANGE_DAYS = 400;

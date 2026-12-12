@@ -1,8 +1,5 @@
 import type { SalesNature, StocktakeHeader, StocktakeLine, StocktakeList, StocktakeLines, WastageLine, WastagePage } from "./types";
 
-// Deterministic demo fixtures. They deliberately include the hard states: lines without cost,
-// waste without a reason, unclassified items, a partial stocktake, a unit change between counts,
-// lines with no stock identity, and items that appear in only one stocktake.
 
 const NOTICE_SOURCE = "Demo data: recorded in Cooking the Books; waste or counts not entered there are not shown";
 const NOTICE_VALUE = "Values are source unit cost × quantity with an unverified currency, tax and valuation basis";
@@ -31,7 +28,6 @@ function daysBetween(from: string, to: string): number {
 export function demoWastage(from: string, to: string): WastagePage {
   const lines: WastageLine[] = [];
   const span = Math.max(0, daysBetween(from, to));
-  // One record every other day; each record has two to four lines.
   for (let day = 0; day <= span; day += 2) {
     const date = isoDay(from, day);
     const recordId = 1000 + Math.round(Date.parse(`${date}T00:00:00Z`) / 86_400_000) % 10_000;
@@ -63,7 +59,6 @@ const COUNT_ITEMS: { stockId: number | null; code: string | null; name: string; 
 
 function demoStocktakeIds(from: string, to: string): { id: number; date: string }[] {
   const out: { id: number; date: string }[] = [];
-  // Weekly stocktakes on Tuesdays (UTC day 2).
   for (let day = Math.max(0, daysBetween(from, to)); day >= 0; day--) {
     const date = isoDay(from, day);
     if (new Date(`${date}T00:00:00Z`).getUTCDay() === 2) out.push({ id: Math.round(Date.parse(`${date}T00:00:00Z`) / 604_800_000), date });
@@ -75,9 +70,8 @@ function demoLinesFor(id: number): StocktakeLine[] {
   const partial = id % 5 === 0;
   return COUNT_ITEMS.flatMap((item, index) => {
     if (partial && item.area !== "Keg room" && item.area !== "Bottle shop") return [];
-    if (item.code === "FLOUR" && id % 3 === 0) return []; // not counted every week
+    if (item.code === "FLOUR" && id % 3 === 0) return [];
     const quantity = item.code === "OIL20" && id % 7 === 0 ? null : item.base + ((id * (index + 3)) % 9) - 4;
-    // The oil is sometimes counted in litres instead of drums: a unit change, not a quantity change.
     const unit = item.code === "OIL20" && id % 4 === 0 ? "litres" : item.unit;
     const cost = unit === "litres" ? 3.1 : item.cost;
     return [{

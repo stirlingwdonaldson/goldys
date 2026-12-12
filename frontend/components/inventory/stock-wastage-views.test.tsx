@@ -28,7 +28,6 @@ describe("WastageExplorer", () => {
     render(<WastageExplorer lines={page.lines} from={page.from} to={page.to} view="items" onViewChange={() => {}} onOpenItem={onOpenItem} onOpenRecord={() => {}} />);
     expect(screen.getAllByText("Waste value").length).toBeGreaterThan(0);
     expect(screen.getByText("Costliest item")).toBeInTheDocument();
-    // Lines without a cost are counted, not silently valued at zero.
     expect(screen.getByText(/lines? without a cost not included/)).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: /View waste history for beef brisket/ })[0]);
     expect(onOpenItem).toHaveBeenCalledWith({ name: "beef brisket", unit: "kilograms" });
