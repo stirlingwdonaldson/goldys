@@ -1986,7 +1986,7 @@ export const demoApi: Api = {
     return structuredClone(created);
   },
 
-  async updateDashboard(id: string, input: SaveDashboardInput): Promise<DashboardDocument> {
+  async updateDashboard(id: string, input: SaveDashboardInput, options?: { autosave?: boolean }): Promise<DashboardDocument> {
     loadDemoDashboards();
     await delay(400);
     const found = savedDashboards.find((d) => d.id === id);
@@ -1998,7 +1998,8 @@ export const demoApi: Api = {
     found.filters = input.filters ?? emptyFilters();
     found.visibility = input.visibility ?? "PRIVATE";
     found.updatedAt = new Date().toISOString();
-    recordDemoRevision(found);
+    if (options?.autosave && demoAutosaveRevisionOpen(found.id)) demoDashboardRevisions[found.id].splice(-1, 1, structuredClone(found));
+    else recordDemoRevision(found);
     persistDemoDashboards();
     return structuredClone(found);
   },
@@ -2833,6 +2834,12 @@ async function buildDemoQueryResult(plan: QueryPlan): Promise<QueryResult> {
 
 let savedDashboards: DashboardDocument[] = [];
 let demoDashboardRevisions: Record<string, DashboardDocument[]> = {};
+const DEMO_AUTOSAVE_WINDOW_MS = 10 * 60 * 1000;
+function demoAutosaveRevisionOpen(id: string) {
+  const list = demoDashboardRevisions[id] ?? [];
+  const latest = list.at(-1);
+  return list.length > 1 && latest !== undefined && Date.now() - Date.parse(latest.updatedAt) < DEMO_AUTOSAVE_WINDOW_MS;
+}
 function recordDemoRevision(d: DashboardDocument) {
   demoDashboardRevisions[d.id] = [...(demoDashboardRevisions[d.id] ?? []), structuredClone(d)];
 }

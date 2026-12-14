@@ -319,8 +319,8 @@ export const liveApi: Api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     }, { schema: dashboardSchema }),
-  updateDashboard: (id: string, input: SaveDashboardInput) =>
-    fetchApi<DashboardDocument>(`/api/dashboards/${id}`, {
+  updateDashboard: (id: string, input: SaveDashboardInput, options?: { autosave?: boolean }) =>
+    fetchApi<DashboardDocument>(`/api/dashboards/${id}${options?.autosave ? "?autosave=true" : ""}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),

@@ -1517,7 +1517,7 @@ export interface Api extends WorkspaceApi {
   listDashboards(options?: { signal?: AbortSignal }): Promise<SavedDashboardSummary[]>;
   getDashboard(id: string, options?: { signal?: AbortSignal }): Promise<DashboardDocument>;
   saveDashboard(input: SaveDashboardInput): Promise<DashboardDocument>;
-  updateDashboard(id: string, input: SaveDashboardInput): Promise<DashboardDocument>;
+  updateDashboard(id: string, input: SaveDashboardInput, options?: { autosave?: boolean }): Promise<DashboardDocument>;
   deleteDashboard(id: string): Promise<void>;
   renderDashboard(id: string, options?: { signal?: AbortSignal }): Promise<RenderedWidget[]>;
   listDashboardTemplates(options?: { signal?: AbortSignal }): Promise<DashboardTemplate[]>;

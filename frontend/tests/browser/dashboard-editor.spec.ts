@@ -44,7 +44,7 @@ for (const width of [1440,390]) test(`dashboard composition, retry, reload and k
   await page.getByLabel("Text 2").fill("Check missing inputs before sharing the weekly figures.");
   await page.getByRole("button",{name:/Add block/}).click();
   await page.getByRole("combobox",{name:"Search blocks"}).fill("net sales");
-  await page.getByRole("option",{name:/Net sales/}).click();
+  await page.getByRole("option",{name:/Net sales/}).first().click();
   await page.getByRole("button",{name:"Configure",exact:true}).click();
   await page.getByRole("combobox",{name:"Display",exact:true}).click();
   await page.getByRole("option",{name:"Single figure"}).click();
@@ -64,11 +64,9 @@ for (const width of [1440,390]) test(`dashboard composition, retry, reload and k
   await page.getByLabel("Heading 1",{exact:true}).fill("Trading and source coverage");
   await page.getByRole("button",{name:"Undo delete"}).click();
   await expect(page.getByLabel("Heading 1",{exact:true})).toHaveValue("Trading and source coverage");
-  page.once("dialog", dialog => dialog.dismiss());
-  await page.getByRole("button",{name:"Library",exact:true}).click();
-  await expect(page.getByLabel("Title",{exact:true})).toHaveValue("Weekly trading review");
+  await expect(page.getByText("Saved.",{exact:true})).toBeVisible();
   failSave = true;
-  await page.getByRole("button",{name:"Save",exact:true}).click();
+  await page.getByLabel("Description",{exact:true}).fill("Sales, bookings and notes for Monday.");
   await expect(page.getByText("Your edits are still here. Try saving again.")).toBeVisible();
   failSave = false;
   await page.getByRole("button",{name:"Retry save"}).click();
@@ -93,7 +91,7 @@ for (const width of [1440,390]) test(`dashboard composition, retry, reload and k
   await page.screenshot({path:`test-results/dashboard-view-${width}.png`,fullPage:true});
   readOnly = true; await page.reload();
   await expect(page.getByRole("tab",{name:"Edit",exact:true})).toBeDisabled();
-  await expect(page.getByRole("button",{name:"Save",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Save version",exact:true})).toHaveCount(0);
 });
 
 test("demo dashboards retain page content after a browser reload", async ({page}) => {
@@ -107,10 +105,51 @@ test("demo dashboards retain page content after a browser reload", async ({page}
   await page.getByRole("option",{name:/Text · notes/}).click();
   await expect(page.getByLabel("Text 1",{exact:true})).toBeFocused();
   await page.keyboard.type("Keep this context after reopening.");
-  await page.getByRole("button",{name:"Save",exact:true}).click();
   await expect(page.getByText("Saved.",{exact:true})).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Title",{exact:true})).toHaveValue("Demo weekly notes");
   await expect(page.getByLabel("Text 1",{exact:true})).toHaveValue("Keep this context after reopening.");
   await expect(page.getByText("Demo data",{exact:false}).first()).toBeVisible();
+});
+
+test("blocks reorder by dragging the handle and resize by dragging the edge", async ({page}) => {
+  await page.setViewportSize({width:1440,height:1000});
+  await page.addInitScript(() => localStorage.setItem("goldys-demo-mode","true"));
+  await page.route("**/monitoring**", r=>r.fulfill({status:204}));
+  await page.route("**/api/me", r=>r.fulfill({json:{displayName:"Demo browser fixture",department:"ALL",seniority:"OWNER"}}));
+  await page.goto("/dashboards");
+  await page.getByRole("button",{name:"New dashboard",exact:true}).click();
+  await page.getByLabel("Title",{exact:true}).fill("Drag and resize");
+  await page.getByRole("button",{name:/Add block/}).click();
+  await page.getByRole("option",{name:"Heading"}).click();
+  await expect(page.getByLabel("Heading 1",{exact:true})).toBeFocused();
+  await page.keyboard.type("Opening notes");
+  await page.getByRole("button",{name:/Add block/}).click();
+  await page.getByRole("combobox",{name:"Search blocks"}).fill("gross sales");
+  await page.getByRole("option",{name:/Resolved gross sales incl\. GST/}).click();
+
+  const handle = page.getByRole("button",{name:"Block 2 actions"});
+  const target = await page.getByLabel("Heading 1",{exact:true}).boundingBox();
+  const start = await handle.boundingBox();
+  await page.mouse.move(start!.x + start!.width / 2, start!.y + start!.height / 2);
+  await page.mouse.down();
+  for (let step = 1; step <= 10; step++) await page.mouse.move(start!.x + 8, start!.y - ((start!.y - target!.y + 20) * step) / 10);
+  await page.mouse.up();
+  await expect(page.getByRole("slider",{name:"Block 1 width"})).toBeVisible();
+  await expect(page.getByLabel("Heading 2",{exact:true})).toHaveValue("Opening notes");
+
+  const edge = page.getByRole("slider",{name:"Block 1 width"});
+  await page.getByRole("listitem").first().hover();
+  const box = await edge.boundingBox();
+  const grid = await page.getByRole("list",{name:"Dashboard blocks"}).boundingBox();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width / 2 + grid!.width / 4, box!.y + box!.height / 2, {steps:8});
+  await page.mouse.up();
+  await expect(edge).toHaveAttribute("aria-valuenow","9");
+
+  await expect(page.getByText("Saved.",{exact:true})).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Heading 2",{exact:true})).toHaveValue("Opening notes");
+  await expect(page.getByRole("slider",{name:"Block 1 width"})).toHaveAttribute("aria-valuenow","9");
 });

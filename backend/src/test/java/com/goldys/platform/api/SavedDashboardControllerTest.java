@@ -60,6 +60,24 @@ class SavedDashboardControllerTest {
   }
 
   @Test
+  void updatePassesTheAutosaveFlag() throws Exception {
+    var id = UUID.randomUUID();
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+    when(dashboards.update(any(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(true)))
+        .thenReturn(document("autosaved"));
+
+    mvc.perform(
+            put("/api/dashboards/" + id + "?autosave=true")
+                .with(authenticated(owner()))
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"title\":\"x\",\"layout\":\"grid\",\"visibility\":\"PRIVATE\",\"widgets\":[]}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.title").value("autosaved"));
+  }
+
+  @Test
   void listMetrics() throws Exception {
     when(currentUser.roleOf(any())).thenReturn(ownerRole());
     when(dashboards.metrics(any()))
