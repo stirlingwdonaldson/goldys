@@ -350,3 +350,25 @@ def test_series_forecast_rejects_non_consecutive_dates(client):
     body = {"series": [series], "horizon": 7, "quantiles": QUANTILES}
 
     assert client.post("/forecast/series", json=body).status_code == 422
+
+
+def test_holidayUpliftUsesLastYearsLiftOnTheRecentWeekdayLevel():
+    dates = pd.date_range("2025-09-01", "2026-11-05", freq="D")
+    frame = pd.DataFrame({"date": dates, "net_revenue": 10000.0, "public_holiday_name": ""})
+    frame.loc[frame["date"] == "2025-11-04", ["net_revenue", "public_holiday_name"]] = [25000.0, "Melbourne Cup"]
+    frame.loc[frame["date"] == "2026-11-03", "public_holiday_name"] = "Melbourne Cup"
+    frame.loc[frame["date"] == "2026-11-04", "public_holiday_name"] = "Made-up Day"
+    frame.loc[frame["date"] == "2025-11-05", "public_holiday_name"] = "Closed Day"
+    frame.loc[frame["date"] == "2025-11-05", "net_revenue"] = np.nan
+    frame.loc[frame["date"] == "2026-11-05", "public_holiday_name"] = "Closed Day"
+    cutoff = pd.Timestamp("2026-11-01")
+    frame.loc[frame["date"] > cutoff, "net_revenue"] = np.nan
+    median, p10, p90 = [12000.0] * 4, [9000.0] * 4, [15000.0] * 4
+
+    notes = app_module._apply_holiday_uplift(frame, cutoff, median, p10, p90)
+
+    assert median[1] == pytest.approx(25000.0)
+    assert p10[1] == pytest.approx(9000.0 * 25000 / 12000)
+    assert p90[1] == pytest.approx(15000.0 * 25000 / 12000)
+    assert median[0] == median[2] == median[3] == 12000.0
+    assert notes == ["Melbourne Cup 2026-11-03 x2.50"]

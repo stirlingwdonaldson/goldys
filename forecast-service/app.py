@@ -140,14 +140,17 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
         past_future_covariates=past_future,
     )
 
-    median_values = quantiles.get("0.5", [])
-    p10_values = quantiles.get("0.1", [])
-    p90_values = quantiles.get("0.9", [])
+    median_values = list(quantiles.get("0.5", []))
+    p10_values = list(quantiles.get("0.1", []))
+    p90_values = list(quantiles.get("0.9", []))
+    holiday_notes = _apply_holiday_uplift(frame, cutoff, median_values, p10_values, p90_values)
 
 
     diagnostics: dict | None = None
     shares: list[float | None] = [None] * len(future_dates)
     warnings: list[str] = list(external_warnings)
+    if holiday_notes:
+        warnings.append("Public holidays set from last year's lift: " + "; ".join(holiday_notes))
     try:
         models = train(lagged, config)
         importance = feature_importance(models)
@@ -265,6 +268,41 @@ def _future_known_covariates(frame: pd.DataFrame) -> np.ndarray:
     columns = [c for c in FUTURE_KNOWN_COLUMNS if c in frame.columns]
     matrix = frame[columns].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=np.float32)
     return matrix.T
+
+
+def _apply_holiday_uplift(
+    frame: pd.DataFrame,
+    cutoff: pd.Timestamp,
+    median_values: list,
+    p10_values: list,
+    p90_values: list,
+) -> list[str]:
+    history = frame.loc[frame["date"] <= cutoff].set_index("date")[TARGET_NET].dropna()
+    names = frame.set_index("date")["public_holiday_name"].fillna("")
+    future = frame.loc[frame["date"] > cutoff, "date"].sort_values().reset_index(drop=True)
+    notes: list[str] = []
+    for i, day in enumerate(future):
+        name = names.get(day, "")
+        median = _nan_if_none(_at(median_values, i))
+        if not name or not np.isfinite(median) or median <= 0:
+            continue
+        previous = [
+            d for d, n in names.items()
+            if n == name and day - pd.Timedelta(days=400) < d < day - pd.Timedelta(days=300)
+        ]
+        if not previous or previous[0] not in history.index or history[previous[0]] <= 0:
+            continue
+        before = history.reindex([previous[0] - pd.Timedelta(weeks=k) for k in range(1, 5)]).dropna()
+        same_weekday = history[history.index.day_of_week == day.day_of_week].iloc[-4:]
+        if len(before) < 2 or len(same_weekday) < 2 or before.mean() <= 0:
+            continue
+        lift = float(history[previous[0]] / before.mean())
+        ratio = lift * float(same_weekday.mean()) / median
+        for values in (median_values, p10_values, p90_values):
+            if i < len(values) and values[i] is not None:
+                values[i] = float(values[i]) * ratio
+        notes.append(f"{name} {day.date()} x{lift:.2f}")
+    return notes
 
 
 def _split_future(
