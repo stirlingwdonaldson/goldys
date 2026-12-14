@@ -10,7 +10,8 @@ import java.util.Map;
 final class BiasCorrection {
   static final int WINDOW_DAYS = 56;
   static final int MIN_PAIRS = 20;
-  static final double STRENGTH = 0.5;
+  static final double STRENGTH = 0.75;
+  static final BigDecimal BAND_WIDENING = new BigDecimal("1.2");
   static final double MIN_FACTOR = 0.8;
   static final double MAX_FACTOR = 1.25;
 
@@ -62,6 +63,12 @@ final class BiasCorrection {
         : value
             .multiply(BigDecimal.valueOf(factor))
             .setScale(Math.max(2, value.scale()), RoundingMode.HALF_UP);
+  }
+
+  static BigDecimal widen(BigDecimal bound, BigDecimal median) {
+    if (bound == null || median == null) return bound;
+    BigDecimal widened = median.add(bound.subtract(median).multiply(BAND_WIDENING));
+    return widened.signum() < 0 ? BigDecimal.ZERO.setScale(bound.scale()) : widened;
   }
 
   private static int bucket(long lead) {

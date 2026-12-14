@@ -15,7 +15,7 @@ class BiasCorrectionTest {
   private static final LocalDate TODAY = LocalDate.of(2026, 12, 14);
 
   @Test
-  void movesHalfwayTowardRecentActualsPerLeadBucket() {
+  void movesThreeQuartersTowardRecentActualsPerLeadBucket() {
     Map<LocalDate, BigDecimal> actuals = new HashMap<>();
     List<ForecastRun> runs = new ArrayList<>();
     for (int i = 2; i <= 31; i++) {
@@ -26,9 +26,9 @@ class BiasCorrectionTest {
 
     BiasCorrection.Factors f = BiasCorrection.from(runs, actuals, TODAY);
 
-    assertThat(f.week1()).isEqualTo(1.1);
-    assertThat(f.week2()).isEqualTo(1.1);
-    assertThat(f.later()).isEqualTo(1.1);
+    assertThat(f.week1()).isEqualTo(1.15);
+    assertThat(f.week2()).isEqualTo(1.15);
+    assertThat(f.later()).isEqualTo(1.15);
     assertThat(f.forLead(3)).isEqualTo(f.week1());
   }
 
@@ -41,7 +41,17 @@ class BiasCorrectionTest {
     }
     for (int i = 1; i <= 60; i++) actuals.put(TODAY.minusDays(i), new BigDecimal("1200"));
 
-    assertThat(BiasCorrection.from(runs, actuals, TODAY).week1()).isEqualTo(1.1);
+    assertThat(BiasCorrection.from(runs, actuals, TODAY).week1()).isEqualTo(1.15);
+  }
+
+  @Test
+  void widenMovesBoundsAwayFromMedianButNotBelowZero() {
+    BigDecimal median = new BigDecimal("1000.00");
+    assertThat(BiasCorrection.widen(new BigDecimal("800.00"), median)).isEqualByComparingTo("760");
+    assertThat(BiasCorrection.widen(new BigDecimal("1300.00"), median))
+        .isEqualByComparingTo("1360");
+    assertThat(BiasCorrection.widen(new BigDecimal("50.00"), median)).isEqualByComparingTo("0");
+    assertThat(BiasCorrection.widen(null, median)).isNull();
   }
 
   @Test

@@ -153,7 +153,7 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
         importance = feature_importance(models)
         bt = backtest(lagged, models)
         summary = backtest_summary(bt)
-        shares = _split_future(frame, cutoff, models, median_values, config)
+        shares = _split_future(frame, cutoff, models)
         diagnostics = _build_diagnostics(models, importance, bt, summary)
         warnings.extend(models.warnings)
     except Exception as exc:  # noqa: BLE001 - the twin is a diagnostic, not the forecast
@@ -271,34 +271,22 @@ def _split_future(
     frame: pd.DataFrame,
     cutoff: pd.Timestamp,
     models,
-    net_medians: list[float],
-    config: Config,
 ) -> list[float | None]:
-
-
     future_dates = frame.loc[frame["date"] > cutoff, "date"].sort_values()
-    working = frame.copy()
+    if models.share_model is None:
+        return [None] * len(future_dates)
+    history = frame[(frame["date"] <= cutoff) & frame[TARGET_SHARE].notna()]
+    weekday_mean = history.groupby(history["date"].dt.day_of_week)[TARGET_SHARE].mean()
+    recent = history[history["date"] > cutoff - pd.Timedelta(days=28)]
+    level = (
+        float((recent[TARGET_SHARE] - recent["date"].dt.day_of_week.map(weekday_mean)).mean())
+        if not recent.empty
+        else 0.0
+    )
     shares: list[float | None] = []
-    for i, target_date in enumerate(future_dates):
-        featured = add_lag_features(working, config)
-        row = featured[featured["date"] == target_date]
-
-        share: float | None = None
-        if models.share_model is not None:
-            share = float(
-                models.share_model.predict(prepare_matrix(row, models.share_features))[0]
-            )
-            share = float(np.clip(share, 0.05, 0.95))
-
-        net = net_medians[i] if i < len(net_medians) else float("nan")
-        net = _nan_if_none(net)
-
-        mask = working["date"] == target_date
-        working.loc[mask, TARGET_NET] = net
-        working.loc[mask, TARGET_SHARE] = share if share is not None else np.nan
-        working.loc[mask, "food_revenue"] = net * share if share is not None else np.nan
-        working.loc[mask, "bev_revenue"] = net * (1 - share) if share is not None else np.nan
-        shares.append(share)
+    for target_date in future_dates:
+        base = weekday_mean.get(target_date.day_of_week)
+        shares.append(None if base is None else float(np.clip(base + level, 0.05, 0.95)))
     return shares
 
 

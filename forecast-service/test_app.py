@@ -13,7 +13,6 @@ from external import (
     SCHOOL_COLUMNS,
     UNIVERSITY_COLUMNS,
     WEATHER_COLUMNS,
-    Config,
 )
 from model import TrainedModels
 
@@ -226,45 +225,34 @@ def test_prewarm_enabled_parses_env(monkeypatch):
     assert app_module._prewarm_enabled() is False
 
 
-def test_splitFutureUsesWrittenBackShareForNextDayLag():
-
-
-    history_n = 40
-    dates = pd.date_range("2026-01-05", periods=history_n + 8, freq="D")
+def test_splitFutureUsesWeekdayShareShiftedByRecentLevel():
+    history_n = 56
+    dates = pd.date_range("2026-01-05", periods=history_n + 7, freq="D")
     frame = pd.DataFrame({"date": dates})
-    frame["net_revenue"] = np.nan
-    frame.loc[: history_n - 1, "net_revenue"] = 1000.0
-    frame["food_share"] = np.nan
-    frame.loc[: history_n - 1, "food_share"] = 0.5
-    frame["food_revenue"] = np.nan
-    frame.loc[: history_n - 1, "food_revenue"] = 500.0
-    frame["bev_revenue"] = np.nan
-    frame.loc[: history_n - 1, "bev_revenue"] = 500.0
-    frame["booked_covers"] = 50.0
-    frame = forecast_module.add_calendar_features(frame)
+    share = np.where(frame["date"].dt.day_of_week == 0, 0.6, 0.4)
+    share = share + np.where(frame.index >= history_n - 28, 0.05, 0.0)
+    frame["food_share"] = np.where(frame.index < history_n, share, np.nan)
     cutoff = frame["date"].iloc[history_n - 1]
+    models = TrainedModels(net_model=None, share_model=object(), features=[], share_features=[])
 
-    class LagShareModel:
-        def predict(self, matrix):
-            return np.clip(
-                matrix["food_share_roll_mean_7"].to_numpy(dtype=float) + 0.2, 0.05, 0.95
-            )
+    shares = app_module._split_future(frame, cutoff, models)
 
-    models = TrainedModels(
-        net_model=None,
-        share_model=LagShareModel(),
-        features=["day_of_week"],
-        share_features=["food_share_roll_mean_7"],
-    )
-
-    shares = app_module._split_future(frame, cutoff, models, [1000.0] * 8, Config())
-
-    assert len(shares) == 8
-
-    assert shares[0] == pytest.approx(0.7)
+    assert len(shares) == 7
+    assert shares[0] == pytest.approx(0.65)
+    assert shares[1] == pytest.approx(0.45)
 
 
-    assert shares[7] > shares[0]
+def test_splitFutureStaysUnavailableWithoutEnoughClassifiedHistory():
+    dates = pd.date_range("2026-01-05", periods=10, freq="D")
+    frame = pd.DataFrame({"date": dates, "food_share": [0.5] * 5 + [np.nan] * 5})
+    models = TrainedModels(net_model=None, share_model=None, features=[], share_features=[])
+
+    assert app_module._split_future(frame, dates[4], models) == [None] * 5
+
+    available = TrainedModels(net_model=None, share_model=object(), features=[], share_features=[])
+    sparse = frame.assign(food_share=[0.5, np.nan, np.nan, np.nan, np.nan] + [np.nan] * 5)
+    assert app_module._split_future(sparse, dates[4], available)[2] == pytest.approx(0.5)
+    assert app_module._split_future(sparse, dates[4], available)[0] is None
 
 
 def test_buildInternalComputesShareOverFoodPlusBev():

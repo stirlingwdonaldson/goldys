@@ -165,7 +165,7 @@ public class ForecastService {
       if (!bias.isIdentity()) {
         warnings.add(
             String.format(
-                "Adjusted halfway toward recent accuracy (%d past forecast days): "
+                "Adjusted three-quarters toward recent accuracy (%d past forecast days): "
                     + "next 7 days x%.3f, days 8-14 x%.3f, later x%.3f",
                 bias.pairs(), bias.week1(), bias.week2(), bias.later()));
       }
@@ -284,9 +284,10 @@ public class ForecastService {
     for (ForecastModelResponse.Day day : response.forecast()) {
       double k = bias.forLead(java.time.temporal.ChronoUnit.DAYS.between(historyTo, day.date()));
       Map<String, BigDecimal> quantiles = new LinkedHashMap<>();
-      quantiles.put("0.1", BiasCorrection.apply(day.p10(), k));
-      quantiles.put("0.5", BiasCorrection.apply(day.median(), k));
-      quantiles.put("0.9", BiasCorrection.apply(day.p90(), k));
+      BigDecimal median = BiasCorrection.apply(day.median(), k);
+      quantiles.put("0.1", BiasCorrection.widen(BiasCorrection.apply(day.p10(), k), median));
+      quantiles.put("0.5", median);
+      quantiles.put("0.9", BiasCorrection.widen(BiasCorrection.apply(day.p90(), k), median));
       days.add(
           new ForecastDay(
               day.date(),

@@ -109,7 +109,7 @@ class ForecastServiceIntegrationTest {
     assertThat(reloaded.series().get(0).date()).isEqualTo(OCT_12);
     assertThat(reloaded.series().get(0).quantiles())
         .containsEntry("0.5", new BigDecimal("10.5"))
-        .containsEntry("0.9", new BigDecimal("10.9"));
+        .containsEntry("0.9", new BigDecimal("10.98"));
     assertThat(reloaded.errorMessage()).isNull();
     assertThat(reloaded.diagnostics()).isNull();
     assertThat(reloaded.runtimeWarnings())
