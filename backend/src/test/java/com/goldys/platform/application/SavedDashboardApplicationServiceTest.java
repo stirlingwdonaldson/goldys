@@ -490,4 +490,33 @@ class SavedDashboardApplicationServiceTest {
         Visibility.PRIVATE,
         List.of(new SavedWidget("w1", renderType, List.of(query(id)), new WidgetLayout(6, 2))));
   }
+
+  @Test
+  void metricsListsWholeCatalogueAndKeepsDeniedMetricsVisible() {
+    var labour = new com.goldys.platform.auth.ResourceKey("labour.hours");
+    when(permissions.isAllowed(any(), any(), any())).thenReturn(true);
+    when(permissions.isAllowed(OWNER, labour, com.goldys.platform.auth.PermissionAction.READ))
+        .thenReturn(false);
+
+    var metrics = service.metrics(OWNER);
+
+    assertThat(metrics).hasSize(catalog.ids().size());
+    var byId =
+        metrics.stream()
+            .collect(
+                java.util.stream.Collectors.toMap(
+                    SavedDashboardApplicationService.DashboardMetric::id, m -> m));
+    assertThat(byId.get(MetricId.LABOUR_ACTUAL_HOURS).deniedResource()).isEqualTo("labour.hours");
+    assertThat(byId.get(MetricId.LABOUR_HOURS_PER_COVER).deniedResource())
+        .isEqualTo("labour.hours");
+    assertThat(byId.get(MetricId.SALES_GROSS).deniedResource()).isNull();
+    assertThat(byId.get(MetricId.PRODUCT_TOP_SELLERS).renderTypes()).containsExactly("ranked-list");
+    assertThat(byId.get(MetricId.SALES_GROSS).renderTypes())
+        .containsExactly("stat", "time-series", "bar-chart", "table");
+    verify(permissions)
+        .require(
+            OWNER,
+            new com.goldys.platform.auth.ResourceKey("dashboards"),
+            com.goldys.platform.auth.PermissionAction.READ);
+  }
 }

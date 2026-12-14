@@ -29,10 +29,13 @@ import com.goldys.platform.semantic.TrustSummary;
 import com.goldys.platform.semantic.catalog.Comparison;
 import com.goldys.platform.semantic.catalog.Dimension;
 import com.goldys.platform.semantic.catalog.MetricCatalog;
+import com.goldys.platform.semantic.catalog.MetricDefinition;
 import com.goldys.platform.semantic.catalog.MetricExecutionLimits;
+import com.goldys.platform.semantic.catalog.MetricId;
 import com.goldys.platform.semantic.catalog.MetricQuery;
 import com.goldys.platform.semantic.catalog.MetricQueryService;
 import com.goldys.platform.semantic.catalog.MetricResult;
+import com.goldys.platform.semantic.catalog.TimeGrain;
 import com.goldys.platform.semantic.catalog.TimeRange;
 import com.goldys.platform.semantic.query.QueryResult;
 import com.goldys.platform.semantic.query.ResultColumn;
@@ -144,6 +147,35 @@ public class SavedDashboardApplicationService {
 
   public List<DashboardTemplate> templates() {
     return templateCatalog.templates();
+  }
+
+  public List<DashboardMetric> metrics(UserRole role) {
+    permissions.require(role, RESOURCE, PermissionAction.READ);
+    return catalog.ids().stream()
+        .sorted(java.util.Comparator.comparing(MetricId::value))
+        .map(id -> toDashboardMetric(role, catalog.definition(id)))
+        .toList();
+  }
+
+  private DashboardMetric toDashboardMetric(UserRole role, MetricDefinition d) {
+    String denied =
+        catalog.requiredPermissions(d.id()).stream()
+            .sorted()
+            .filter(
+                resource ->
+                    !permissions.isAllowed(role, new ResourceKey(resource), PermissionAction.READ))
+            .findFirst()
+            .orElse(null);
+    return new DashboardMetric(
+        d.id(),
+        d.name(),
+        d.definition(),
+        d.unit(),
+        d.sourceDomain(),
+        d.validDimensions().stream().sorted().toList(),
+        d.allowedGrains().stream().sorted().toList(),
+        widgetValidator.renderTypesFor(d.id()),
+        denied);
   }
 
   @Transactional
@@ -597,6 +629,17 @@ public class SavedDashboardApplicationService {
       boolean pinned,
       String visibility,
       String updatedAt) {}
+
+  public record DashboardMetric(
+      MetricId id,
+      String name,
+      String definition,
+      String unit,
+      String sourceDomain,
+      List<Dimension> dimensions,
+      List<TimeGrain> grains,
+      List<String> renderTypes,
+      String deniedResource) {}
 
   public record DashboardRevisionSummary(int revision, String createdBy, Instant createdAt) {}
 

@@ -36,6 +36,7 @@ import type {
   DashboardRevisionSummary,
   DashboardSharing,
   DashboardSummary,
+  DashboardMetric,
   DashboardTemplate,
   DendrogramNode,
   ForecastComparison,
@@ -328,6 +329,7 @@ export const liveApi: Api = {
     fetchApi<void>(`/api/dashboards/${id}`, { method: "DELETE" }, { responseType: "void" }),
   renderDashboard: (id: string, options?: { signal?: AbortSignal }) => fetchApi<RenderedWidget[]>(`/api/dashboards/${id}/render`, { signal: options?.signal }, { schema: renderedWidgetsSchema }),
   listDashboardTemplates: (options?: { signal?: AbortSignal }) => fetchApi<DashboardTemplate[]>("/api/dashboards/templates", { signal: options?.signal }),
+  listDashboardMetrics: (options?: { signal?: AbortSignal }) => fetchApi<DashboardMetric[]>("/api/dashboards/metrics", { signal: options?.signal }),
   createDashboardFromTemplate: (templateId: string) =>
     fetchApi<DashboardDocument>(`/api/dashboards/from-template/${templateId}`, { method: "POST" }, { schema: dashboardSchema }),
   listDashboardRevisions: (id: string, options?: { signal?: AbortSignal }) =>

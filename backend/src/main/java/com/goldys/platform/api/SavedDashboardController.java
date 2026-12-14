@@ -71,6 +71,12 @@ public class SavedDashboardController {
     return dashboards.templates();
   }
 
+  @GetMapping("/metrics")
+  List<SavedDashboardApplicationService.DashboardMetric> metrics(
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return dashboards.metrics(currentUser.roleOf(user));
+  }
+
   @PostMapping("/from-template/{templateId}")
   SavedDashboardApplicationService.DashboardDocument fromTemplate(
       @PathVariable String templateId, @AuthenticationPrincipal AccountUserDetails user) {

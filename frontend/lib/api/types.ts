@@ -930,6 +930,18 @@ export interface DashboardTemplate {
   widgets: SavedWidget[];
 }
 
+export interface DashboardMetric {
+  id: string;
+  name: string;
+  definition: string;
+  unit: string;
+  sourceDomain: string;
+  dimensions: string[];
+  grains: string[];
+  renderTypes: string[];
+  deniedResource: string | null;
+}
+
 export interface DashboardRevisionSummary {
   revision: number;
   createdBy: string;
@@ -1509,6 +1521,7 @@ export interface Api extends WorkspaceApi {
   deleteDashboard(id: string): Promise<void>;
   renderDashboard(id: string, options?: { signal?: AbortSignal }): Promise<RenderedWidget[]>;
   listDashboardTemplates(options?: { signal?: AbortSignal }): Promise<DashboardTemplate[]>;
+  listDashboardMetrics(options?: { signal?: AbortSignal }): Promise<DashboardMetric[]>;
   createDashboardFromTemplate(templateId: string): Promise<DashboardDocument>;
   listDashboardRevisions(id: string, options?: { signal?: AbortSignal }): Promise<DashboardRevisionSummary[]>;
   restoreDashboardRevision(id: string, revision: number): Promise<DashboardDocument>;

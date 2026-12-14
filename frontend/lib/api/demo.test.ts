@@ -98,6 +98,14 @@ describe("demoApi resolution rules", () => {
 });
 
 describe("demoApi dashboards v2", () => {
+  it("lists the metric catalogue with a locked metric and a ranked-list-only metric", async () => {
+    const metrics = await demoApi.listDashboardMetrics();
+    expect(new Set(metrics.map(m => m.id)).size).toBe(metrics.length);
+    expect(metrics.find(m => m.id === "product.top_sellers")?.renderTypes).toEqual(["ranked-list"]);
+    expect(metrics.find(m => m.id === "labour.actual_hours")?.deniedResource).toBe("labour.hours");
+    expect(metrics.find(m => m.id === "sales.gross")?.deniedResource).toBeNull();
+  });
+
   it("lists starting-point templates with v2 widgets", async () => {
     const templates = await demoApi.listDashboardTemplates();
     expect(templates.length).toBeGreaterThan(0);
