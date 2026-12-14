@@ -129,10 +129,6 @@ public class IngestionDayActivity {
     return Boolean.TRUE.equals(needed);
   }
 
-  /**
-   * Start of the latest completed run whose pull of {@code dataset} did not fail. A failure without
-   * scopes cannot be attributed to a dataset, so it counts against every dataset of that run.
-   */
   public java.util.Optional<Instant> lastCleanDatasetPull(
       String source, String connector, String dataset) {
     List<Timestamp> found =

@@ -27,6 +27,15 @@ public class InventoryMetricExecutor implements MetricExecutor {
         MetricId.INVENTORY_PURCHASES, MetricId.INVENTORY_WASTAGE, MetricId.INVENTORY_STOCK_ON_HAND);
   }
 
+  private static void recordUninvoicedDaysAsNoPurchasesThrough(
+      LocalDate lastCleanInvoicePull, TimeRange range, Map<LocalDate, BigDecimal> byDay) {
+    LocalDate knownThrough =
+        lastCleanInvoicePull.isBefore(range.to()) ? lastCleanInvoicePull : range.to();
+    for (LocalDate d = range.from(); !d.isAfter(knownThrough); d = d.plusDays(1)) {
+      byDay.putIfAbsent(d, BigDecimal.ZERO);
+    }
+  }
+
   @Override
   public MetricResult evaluate(MetricQuery query) {
     Function<InventoryMetric, BigDecimal> pick =
@@ -43,17 +52,12 @@ public class InventoryMetricExecutor implements MetricExecutor {
       byDay.put(m.date(), pick.apply(m));
     }
     if (query.metric() == MetricId.INVENTORY_PURCHASES) {
-      // Invoices are events, not daily records: a day the source was cleanly pulled through with
-      // no invoice has no recorded purchases. Days after the last clean pull stay missing.
       inventory
           .purchasesRecordedThrough()
           .ifPresent(
-              through -> {
-                LocalDate end = through.isBefore(query.range().to()) ? through : query.range().to();
-                for (LocalDate d = query.range().from(); !d.isAfter(end); d = d.plusDays(1)) {
-                  byDay.putIfAbsent(d, BigDecimal.ZERO);
-                }
-              });
+              lastCleanInvoicePull ->
+                  recordUninvoicedDaysAsNoPurchasesThrough(
+                      lastCleanInvoicePull, query.range(), byDay));
     }
     GrainAggregator.Bucket bucket =
         GrainAggregator.sum(byDay, query.range().from(), query.range().to(), query.grain());

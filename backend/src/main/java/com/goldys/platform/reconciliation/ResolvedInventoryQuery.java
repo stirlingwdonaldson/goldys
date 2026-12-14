@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class ResolvedInventoryQuery implements InventoryMetricsQuery {
-  // CtbConnector pulls invoices as this dataset inside its ctb-revenue run.
-  static final String INVOICE_DATASET = "ctb-invoices-ajax";
+  static final String CTB_REVENUE_CONNECTOR = "ctb-revenue";
+  static final String CTB_INVOICE_DATASET_IN_REVENUE_RUN = "ctb-invoices-ajax";
 
   private final ResolvedInventoryDayRepository repository;
   private final IngestionDayActivity ingestion;
@@ -29,7 +29,7 @@ public class ResolvedInventoryQuery implements InventoryMetricsQuery {
   @Override
   public Optional<LocalDate> purchasesRecordedThrough() {
     return ingestion
-        .lastCleanDatasetPull("CTB", "ctb-revenue", INVOICE_DATASET)
+        .lastCleanDatasetPull("CTB", CTB_REVENUE_CONNECTOR, CTB_INVOICE_DATASET_IN_REVENUE_RUN)
         .map(at -> at.atZone(clock.zone()).toLocalDate());
   }
 

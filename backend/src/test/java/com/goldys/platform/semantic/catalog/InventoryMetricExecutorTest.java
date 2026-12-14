@@ -72,7 +72,6 @@ class InventoryMetricExecutorTest {
 
     assertThat(((TimeSeriesResult) result).series().get(0).points().get(0).value())
         .isEqualByComparingTo("120.00");
-    // 1–3 Dec were pulled cleanly; 4–5 Dec are not known yet and stay missing.
     assertThat(result.provenance().coverage().absentDates())
         .containsExactly(LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 5));
     assertThat(result.provenance().coverage().observedDates()).hasSize(3);

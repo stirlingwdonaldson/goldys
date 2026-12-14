@@ -26,15 +26,12 @@ class LastCleanDatasetPullIntegrationTest {
     Instant day1 = Instant.parse("2026-12-01T03:00:00Z");
     Instant day2 = Instant.parse("2026-12-02T03:00:00Z");
     run(connector, "SUCCESS", day1, true);
-    // Another dataset failed: the invoice pull itself was clean.
-    failure(run(connector, "PARTIAL", day2, true), "[{\"scope\":\"ctb-stocks\"}]", false);
-    // The invoice dataset failed.
-    failure(
-        run(connector, "PARTIAL", day2.plusSeconds(86_400), true),
-        "[{\"scope\":\"" + DATASET + "\"}]",
-        false);
-    // A failure that names no dataset cannot be cleared for invoices.
-    failure(run(connector, "PARTIAL", day2.plusSeconds(2 * 86_400), true), null, false);
+    UUID otherDatasetFailed = run(connector, "PARTIAL", day2, true);
+    failure(otherDatasetFailed, "[{\"scope\":\"ctb-stocks\"}]", false);
+    UUID invoiceDatasetFailed = run(connector, "PARTIAL", day2.plusSeconds(86_400), true);
+    failure(invoiceDatasetFailed, "[{\"scope\":\"" + DATASET + "\"}]", false);
+    UUID unattributableFailure = run(connector, "PARTIAL", day2.plusSeconds(2 * 86_400), true);
+    failure(unattributableFailure, null, false);
     run(connector, "FAILED", day2.plusSeconds(3 * 86_400), true);
     run(connector, "RUNNING", day2.plusSeconds(4 * 86_400), false);
 
