@@ -12,7 +12,21 @@ public record ForecastModelRequest(
     List<BigDecimal> food,
     List<BigDecimal> bev,
     int horizon,
-    List<String> quantiles) {
+    List<String> quantiles,
+    List<List<BigDecimal>> pickupCurve) {
+
+  public ForecastModelRequest(
+      List<LocalDate> dates,
+      List<BigDecimal> net,
+      List<BigDecimal> bookedCovers,
+      List<BigDecimal> bookings,
+      List<BigDecimal> food,
+      List<BigDecimal> bev,
+      int horizon,
+      List<String> quantiles) {
+    this(dates, net, bookedCovers, bookings, food, bev, horizon, quantiles, null);
+  }
+
   public ForecastModelRequest {
     dates = java.util.List.copyOf(dates);
     net = freeze(net);
@@ -21,6 +35,12 @@ public record ForecastModelRequest(
     food = freeze(food);
     bev = freeze(bev);
     quantiles = java.util.List.copyOf(quantiles);
+    pickupCurve =
+        pickupCurve == null
+            ? null
+            : pickupCurve.stream()
+                .map(row -> row == null ? null : java.util.List.copyOf(row))
+                .collect(java.util.stream.Collectors.toUnmodifiableList());
   }
 
   private static List<BigDecimal> freeze(List<BigDecimal> values) {

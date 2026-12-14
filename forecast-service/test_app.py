@@ -179,6 +179,16 @@ def test_pastFutureCovariatesArePassed(client, monkeypatch):
     assert covariates.shape[1] == len(body["dates"]) + body["horizon"]
 
 
+def test_pickupCurveIsAcceptedAndMustCoverEveryWeekday(client, monkeypatch):
+    monkeypatch.setattr(forecast_module, "build_external_features", _stub_external)
+    body = _body()
+    body["pickup_curve"] = [[1.0, 0.5, 0.3]] * 6 + [None]
+    assert client.post("/forecast", json=body).status_code == 200
+
+    body["pickup_curve"] = [[1.0, 0.5]] * 6
+    assert client.post("/forecast", json=body).status_code == 422
+
+
 def test_forecastAnchorsAtLastLabelledNetDate(client, monkeypatch):
     monkeypatch.setattr(forecast_module, "build_external_features", _stub_external)
     body = _future_book_body(n=60, horizon=7, trailing=3)

@@ -91,12 +91,28 @@ def estimate_pickup_curve(
     return curve.clip(lower=0.02, upper=1.0)
 
 
+def weekday_curve_frame(pickup_curve: list[list[float] | None] | None) -> pd.DataFrame | None:
+    if not pickup_curve:
+        return None
+    width = max((len(row) for row in pickup_curve if row), default=0)
+    if width == 0:
+        return None
+    columns = {}
+    for dow, row in enumerate(pickup_curve[:7]):
+        values = np.full(width, np.nan)
+        if row:
+            values[: len(row)] = [np.nan if v is None else float(v) for v in row]
+        columns[dow] = values
+    return pd.DataFrame(columns).clip(lower=0.02, upper=1.0)
+
+
 def apply_maturity(
     daily: pd.DataFrame,
     snapshot_date: pd.Timestamp | None,
     curve: pd.Series | None = None,
     *,
     columns: list[str] | None = None,
+    weekday_curve: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
 
 
@@ -116,6 +132,12 @@ def apply_maturity(
     lead = (out.loc[future_mask, "date"] - snapshot_date).dt.days
     maturity = lead.clip(0, curve.index.max()).map(curve).astype("float64")
     dow = out.loc[future_mask, "date"].dt.dayofweek
+    if weekday_curve is not None:
+        capped = lead.clip(0, len(weekday_curve) - 1).to_numpy()
+        learned = np.array(
+            [weekday_curve.at[l, d] for l, d in zip(capped, dow.to_numpy())], dtype="float64"
+        )
+        maturity = maturity.where(np.isnan(learned), pd.Series(learned, index=maturity.index))
 
     for column in columns:
 
@@ -181,6 +203,7 @@ def build_future_frame(
     horizon: int | None = None,
     force_refresh: bool = False,
     simulate_maturity: bool = False,
+    pickup_curve: list[list[float] | None] | None = None,
 ) -> tuple[pd.DataFrame, pd.Timestamp, tuple[str, ...]]:
 
 
@@ -218,7 +241,9 @@ def build_future_frame(
     if simulate_maturity:
         frame = simulate_book_maturity(frame, cutoff, curve)
     else:
-        frame = apply_maturity(frame, snapshot, curve=curve)
+        frame = apply_maturity(
+            frame, snapshot, curve=curve, weekday_curve=weekday_curve_frame(pickup_curve)
+        )
 
 
     frame["booked_covers"] = _estimate_future_bookings(frame, cutoff)
