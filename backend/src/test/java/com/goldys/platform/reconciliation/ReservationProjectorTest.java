@@ -27,6 +27,7 @@ class ReservationProjectorTest {
           reservations,
           overrides,
           resolved,
+          mock(ResolvedReservationPickupStore.class),
           "Australia/Melbourne",
           "15:00",
           org.mockito.Mockito.mock(ProjectionWriteLock.class));
