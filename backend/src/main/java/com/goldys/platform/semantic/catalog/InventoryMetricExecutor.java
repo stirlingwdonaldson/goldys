@@ -27,6 +27,15 @@ public class InventoryMetricExecutor implements MetricExecutor {
         MetricId.INVENTORY_PURCHASES, MetricId.INVENTORY_WASTAGE, MetricId.INVENTORY_STOCK_ON_HAND);
   }
 
+  private static void recordUninvoicedDaysAsNoPurchasesThrough(
+      LocalDate lastCleanInvoicePull, TimeRange range, Map<LocalDate, BigDecimal> byDay) {
+    LocalDate knownThrough =
+        lastCleanInvoicePull.isBefore(range.to()) ? lastCleanInvoicePull : range.to();
+    for (LocalDate d = range.from(); !d.isAfter(knownThrough); d = d.plusDays(1)) {
+      byDay.putIfAbsent(d, BigDecimal.ZERO);
+    }
+  }
+
   @Override
   public MetricResult evaluate(MetricQuery query) {
     Function<InventoryMetric, BigDecimal> pick =
@@ -41,6 +50,14 @@ public class InventoryMetricExecutor implements MetricExecutor {
     Map<LocalDate, BigDecimal> byDay = new LinkedHashMap<>();
     for (InventoryMetric m : inventory.dailyInventory(query.range().from(), query.range().to())) {
       byDay.put(m.date(), pick.apply(m));
+    }
+    if (query.metric() == MetricId.INVENTORY_PURCHASES) {
+      inventory
+          .purchasesRecordedThrough()
+          .ifPresent(
+              lastCleanInvoicePull ->
+                  recordUninvoicedDaysAsNoPurchasesThrough(
+                      lastCleanInvoicePull, query.range(), byDay));
     }
     GrainAggregator.Bucket bucket =
         GrainAggregator.sum(byDay, query.range().from(), query.range().to(), query.grain());
