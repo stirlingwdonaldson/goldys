@@ -67,9 +67,12 @@ class ForecastRequest(BaseModel):
     bev: list[float | None] | None = None
     horizon: int = Field(gt=0)
     quantiles: list[str]
+    pickup_curve: list[list[float | None] | None] | None = None
 
     @model_validator(mode="after")
     def _aligned_lengths(self) -> "ForecastRequest":
+        if self.pickup_curve is not None and len(self.pickup_curve) != 7:
+            raise ValueError("pickup_curve must have one row per weekday")
         n = len(self.dates)
         for name in ("net", "booked_covers", "bookings", "food", "bev"):
             values = getattr(self, name)
@@ -117,7 +120,9 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
     internal = _build_internal(request)
 
 
-    frame, cutoff, external_warnings = build_future_frame(internal, config, horizon=request.horizon)
+    frame, cutoff, external_warnings = build_future_frame(
+        internal, config, horizon=request.horizon, pickup_curve=request.pickup_curve
+    )
     lagged = add_lag_features(frame, config)
 
 

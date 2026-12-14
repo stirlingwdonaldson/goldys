@@ -1,0 +1,107 @@
+package com.goldys.platform.forecasting;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+class BiasCorrectionTest {
+  private static final LocalDate TODAY = LocalDate.of(2026, 12, 14);
+
+  @Test
+  void movesHalfwayTowardRecentActualsPerLeadBucket() {
+    Map<LocalDate, BigDecimal> actuals = new HashMap<>();
+    List<ForecastRun> runs = new ArrayList<>();
+    for (int i = 2; i <= 31; i++) {
+      LocalDate historyTo = TODAY.minusDays(i + 21);
+      runs.add(run(historyTo, 21, new BigDecimal("1000"), null));
+    }
+    for (int i = 1; i <= 80; i++) actuals.put(TODAY.minusDays(i), new BigDecimal("1200"));
+
+    BiasCorrection.Factors f = BiasCorrection.from(runs, actuals, TODAY);
+
+    assertThat(f.week1()).isEqualTo(1.1);
+    assertThat(f.week2()).isEqualTo(1.1);
+    assertThat(f.later()).isEqualTo(1.1);
+    assertThat(f.forLead(3)).isEqualTo(f.week1());
+  }
+
+  @Test
+  void usesUncorrectedMedianSoCorrectionsDoNotCompound() {
+    Map<LocalDate, BigDecimal> actuals = new HashMap<>();
+    List<ForecastRun> runs = new ArrayList<>();
+    for (int i = 2; i <= 31; i++) {
+      runs.add(run(TODAY.minusDays(i + 7), 7, new BigDecimal("1100"), new BigDecimal("1000")));
+    }
+    for (int i = 1; i <= 60; i++) actuals.put(TODAY.minusDays(i), new BigDecimal("1200"));
+
+    assertThat(BiasCorrection.from(runs, actuals, TODAY).week1()).isEqualTo(1.1);
+  }
+
+  @Test
+  void tooFewPairsOrMissingActualsLeaveForecastUnchanged() {
+    List<ForecastRun> runs = List.of(run(TODAY.minusDays(10), 7, new BigDecimal("1000"), null));
+    Map<LocalDate, BigDecimal> actuals = new HashMap<>();
+    for (int i = 1; i <= 10; i++) actuals.put(TODAY.minusDays(i), new BigDecimal("5000"));
+
+    assertThat(BiasCorrection.from(runs, actuals, TODAY).isIdentity()).isTrue();
+    assertThat(BiasCorrection.from(runs, Map.of(), TODAY).isIdentity()).isTrue();
+  }
+
+  @Test
+  void factorIsClampedAndApplyKeepsNulls() {
+    List<ForecastRun> runs = new ArrayList<>();
+    for (int i = 2; i <= 31; i++) runs.add(run(TODAY.minusDays(i + 7), 7, BigDecimal.TEN, null));
+    Map<LocalDate, BigDecimal> actuals = new HashMap<>();
+    for (int i = 1; i <= 60; i++) actuals.put(TODAY.minusDays(i), new BigDecimal("1000"));
+
+    assertThat(BiasCorrection.from(runs, actuals, TODAY).week1())
+        .isEqualTo(BiasCorrection.MAX_FACTOR);
+    assertThat(BiasCorrection.apply(null, 1.1)).isNull();
+    assertThat(BiasCorrection.apply(new BigDecimal("100.00"), 1.1)).isEqualByComparingTo("110.00");
+  }
+
+  private static ForecastRun run(
+      LocalDate historyTo, int horizon, BigDecimal shown, BigDecimal model) {
+    ForecastRun run =
+        ForecastRun.create(
+            "sales.net",
+            List.of(),
+            historyTo.minusDays(365),
+            historyTo,
+            horizon,
+            "o@example.com",
+            Instant.parse("2026-12-01T00:00:00Z"));
+    List<ForecastDay> days = new ArrayList<>();
+    for (int d = 1; d <= horizon; d++) {
+      days.add(
+          new ForecastDay(
+              historyTo.plusDays(d),
+              Map.of("0.5", shown),
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              model));
+    }
+    run.markRunning();
+    run.markSucceeded(days, "model", 1);
+    return run;
+  }
+}

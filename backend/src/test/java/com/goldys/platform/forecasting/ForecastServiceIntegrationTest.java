@@ -155,6 +155,7 @@ class ForecastServiceIntegrationTest {
             queries,
             new com.goldys.platform.semantic.catalog.MetricCatalog(),
             client,
+            (from, to) -> List.of(),
             task -> {
               throw new java.util.concurrent.RejectedExecutionException();
             },

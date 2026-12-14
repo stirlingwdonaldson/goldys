@@ -25,6 +25,7 @@ public class ReservationProjector {
   private final CanonicalReservationQuery reservations;
   private final ReservationOverrideRepository overrides;
   private final ResolvedReservationDayRepository resolved;
+  private final ResolvedReservationPickupStore pickup;
   private final ZoneId zone;
   private final LocalTime lunchCutoff;
 
@@ -32,12 +33,14 @@ public class ReservationProjector {
       CanonicalReservationQuery reservations,
       ReservationOverrideRepository overrides,
       ResolvedReservationDayRepository resolved,
+      ResolvedReservationPickupStore pickup,
       @Value("${opentable.timezone:Australia/Melbourne}") String zone,
       @Value("${reservations.service-period.lunch-cutoff:15:00}") String lunchCutoff,
       ProjectionWriteLock writeLock) {
     this.reservations = reservations;
     this.overrides = overrides;
     this.resolved = resolved;
+    this.pickup = pickup;
     this.writeLock = writeLock;
     this.zone = ZoneId.of(zone);
     this.lunchCutoff = LocalTime.parse(lunchCutoff);
@@ -47,6 +50,7 @@ public class ReservationProjector {
   public void recomputeAll() {
     writeLock.acquire(DatedProjectionQueue.Kind.RESERVATIONS);
     resolved.deleteAllInBatch();
+    pickup.deleteAll();
     Set<LocalDate> dates = new LinkedHashSet<>();
     for (ReservationView v : reservations.currentReservations()) {
       dates.add(v.tradingDate());
@@ -65,9 +69,12 @@ public class ReservationProjector {
       return;
     }
     resolved.deleteByTradingDateIn(dates);
+    pickup.deleteDates(dates);
 
     Map<Key, Mutable> buckets = new HashMap<>();
+    Map<LocalDate, List<ReservationView>> byDate = new HashMap<>();
     for (ReservationView v : reservations.currentReservationsForDates(dates)) {
+      byDate.computeIfAbsent(v.tradingDate(), d -> new ArrayList<>()).add(v);
       Key key =
           new Key(v.tradingDate(), ServicePeriod.classify(v.reservationAt(), zone, lunchCutoff));
       buckets.computeIfAbsent(key, k -> new Mutable()).add(v);
@@ -121,6 +128,10 @@ public class ReservationProjector {
       }
     }
     resolved.saveAll(rows);
+
+    Map<LocalDate, long[]> books = new HashMap<>();
+    byDate.forEach((date, views) -> books.put(date, BookingPickup.asOfBooks(date, views, zone)));
+    pickup.insert(books);
   }
 
   private record Key(LocalDate date, String period) {}

@@ -23,7 +23,45 @@ public record ForecastDay(
     BigDecimal serviceTempMaxC,
     BigDecimal serviceRainMm,
     String weatherSource,
-    BigDecimal observedBookedCovers) {
+    BigDecimal observedBookedCovers,
+    BigDecimal modelMedian) {
+
+  public ForecastDay(
+      LocalDate date,
+      Map<String, BigDecimal> quantiles,
+      BigDecimal food,
+      BigDecimal bev,
+      BigDecimal baseline,
+      BigDecimal bookedCovers,
+      Boolean publicHoliday,
+      String publicHolidayName,
+      Boolean publicHolidayEve,
+      Boolean dayAfterPublicHoliday,
+      Boolean schoolHoliday,
+      Boolean uniInSession,
+      BigDecimal serviceTempMaxC,
+      BigDecimal serviceRainMm,
+      String weatherSource,
+      BigDecimal observedBookedCovers) {
+    this(
+        date,
+        quantiles,
+        food,
+        bev,
+        baseline,
+        bookedCovers,
+        publicHoliday,
+        publicHolidayName,
+        publicHolidayEve,
+        dayAfterPublicHoliday,
+        schoolHoliday,
+        uniInSession,
+        serviceTempMaxC,
+        serviceRainMm,
+        weatherSource,
+        observedBookedCovers,
+        null);
+  }
 
   public ForecastDay(
       LocalDate date,
@@ -57,6 +95,7 @@ public record ForecastDay(
         serviceTempMaxC,
         serviceRainMm,
         weatherSource,
+        null,
         null);
   }
 

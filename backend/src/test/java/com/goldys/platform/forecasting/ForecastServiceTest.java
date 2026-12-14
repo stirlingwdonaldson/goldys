@@ -52,6 +52,7 @@ class ForecastServiceTest {
           queries,
           catalog,
           client,
+          (from, to) -> List.of(),
           executor,
           new TimesFmProperties(true, "http://localhost:8001"),
           Clock.fixed(NOW, ZoneOffset.UTC));
@@ -217,6 +218,73 @@ class ForecastServiceTest {
   }
 
   @Test
+  void executeCorrectsHalfwayTowardRecentActualsAndKeepsModelMedian() {
+    when(queries.query(any()))
+        .thenAnswer(
+            inv -> {
+              com.goldys.platform.semantic.catalog.MetricQuery q = inv.getArgument(0);
+              List<MetricPoint> points = new ArrayList<>();
+              for (LocalDate d = q.range().from(); !d.isAfter(q.range().to()); d = d.plusDays(1)) {
+                points.add(new MetricPoint(d, new BigDecimal("1200")));
+              }
+              return new TimeSeriesResult(
+                  q.metric(),
+                  List.of(new MetricSeries(null, points)),
+                  List.of(),
+                  new MetricProvenance(
+                      q.metric(), "1", q.range(), TimeGrain.DAY, "t", NOW, List.of(), "1"));
+            });
+    List<ForecastRun> prior = new ArrayList<>();
+    for (int i = 9; i <= 40; i++) {
+      LocalDate historyTo = TODAY.minusDays(i);
+      ForecastRun past =
+          ForecastRun.create("sales.net", List.of(), SEP_01, historyTo, 7, EMAIL, NOW);
+      List<ForecastDay> days = new ArrayList<>();
+      for (int d = 1; d <= 7; d++) {
+        days.add(new ForecastDay(historyTo.plusDays(d), Map.of("0.5", new BigDecimal("1000"))));
+      }
+      past.markRunning();
+      past.markSucceeded(days, "model", 1);
+      prior.add(past);
+    }
+    when(runs.findByStatusAndTargetMetricAndHistoryToGreaterThanEqual(any(), any(), any()))
+        .thenReturn(prior);
+    when(client.forecast(any()))
+        .thenReturn(
+            new ForecastModelResponse(
+                List.of(
+                    new ForecastModelResponse.Day(
+                        TODAY.plusDays(1),
+                        new BigDecimal("10.5"),
+                        new BigDecimal("10.1"),
+                        new BigDecimal("10.9"),
+                        null,
+                        null,
+                        null,
+                        null,
+                        0,
+                        null,
+                        0,
+                        0,
+                        0,
+                        0,
+                        null,
+                        null,
+                        null)),
+                null,
+                List.of()));
+
+    ForecastRun run = service.submit("sales.net", List.of(), SEP_01, 7, EMAIL);
+    service.execute(run.id());
+
+    ForecastDay day = run.series().getFirst();
+    assertThat(day.quantiles().get("0.5")).isEqualByComparingTo("11.55");
+    assertThat(day.quantiles().get("0.1")).isEqualByComparingTo("11.11");
+    assertThat(day.modelMedian()).isEqualByComparingTo("10.5");
+    assertThat(run.runtimeWarnings()).anyMatch(w -> w.contains("next 7 days x1.100"));
+  }
+
+  @Test
   void executeMarksFailedOnClientError() {
     when(queries.query(any())).thenReturn(timeSeries(MetricId.SALES_NET, 20, SEP_01));
     when(client.forecast(any()))
@@ -253,6 +321,7 @@ class ForecastServiceTest {
             queries,
             catalog,
             client,
+            (from, to) -> List.of(),
             task -> {
               throw new java.util.concurrent.RejectedExecutionException("private detail");
             },
