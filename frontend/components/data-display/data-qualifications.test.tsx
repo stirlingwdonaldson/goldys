@@ -1,41 +1,20 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DataQualifications, splitNotice } from "./data-qualifications";
-import { IncompleteNoticesProvider } from "@/lib/incomplete-notices";
-import { IncompleteNoticesToggle } from "@/components/settings/incomplete-notices-toggle";
 
-function Example() {
-  return <IncompleteNoticesProvider>
-    <IncompleteNoticesToggle />
-    <DataQualifications notices={["2 day(s) unresolved", "Ratio unavailable: missing inputs have no validated bound"]} />
-  </IncompleteNoticesProvider>;
-}
-
-afterEach(() => { localStorage.clear(); vi.restoreAllMocks(); });
+afterEach(() => { vi.restoreAllMocks(); });
 
 describe("DataQualifications", () => {
-  it("hides incomplete cards by default and persists the Settings choice across remounts", () => {
-    const { unmount } = render(<Example />);
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    const toggle = screen.getByRole("switch", { name: "Show incomplete data" });
-    expect(toggle).toHaveAttribute("aria-checked", "false");
-    fireEvent.click(toggle);
-    expect(screen.getByRole("status")).toHaveTextContent("Incomplete — known subtotals only");
-    expect(localStorage.getItem("goldys-show-incomplete-notices")).toBe("true");
-    unmount();
-    render(<Example />);
-    expect(screen.getByRole("status")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("switch", { name: "Show incomplete data" }));
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    expect(localStorage.getItem("goldys-show-incomplete-notices")).toBe("false");
+  it("always renders known values and tags incomplete data with a small label", () => {
+    render(<DataQualifications label="Net sales" notices={["Incomplete subtotal: 1 day(s) without a resolved record"]}><span>$1,234</span></DataQualifications>);
+    expect(screen.getByText("$1,234")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Net sales: incomplete — view issue" })).toHaveTextContent("Partial data");
   });
 
-  it("keeps the switch usable when browser storage is unavailable", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("Unavailable"); });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Unavailable"); });
-    render(<Example />);
-    fireEvent.click(screen.getByRole("switch", { name: "Show incomplete data" }));
-    expect(screen.getByRole("status")).toBeInTheDocument();
+  it("renders values without a tag when nothing is missing", () => {
+    render(<DataQualifications label="Net sales" notices={[]}><span>$1,234</span></DataQualifications>);
+    expect(screen.getByText("$1,234")).toBeVisible();
+    expect(screen.queryByText("Partial data")).not.toBeInTheDocument();
   });
 
   it("keeps other qualification cards visible", () => {
@@ -46,9 +25,8 @@ describe("DataQualifications", () => {
   });
 });
 
-it("respects an existing enabled preference and deduplicates mixed notices", () => {
-  localStorage.setItem("goldys-show-incomplete-notices", "true");
-  render(<IncompleteNoticesProvider><DataQualifications notices={["Partial coverage", "Wages only", "Wages only"]} /></IncompleteNoticesProvider>);
+it("deduplicates mixed notices", () => {
+  render(<DataQualifications notices={["Partial coverage", "Wages only", "Wages only"]} />);
   expect(screen.getByRole("button", { name: /Data quality: incomplete/ })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Data quality: source notes" }));
   expect(screen.getAllByRole("listitem")).toHaveLength(1);
@@ -59,9 +37,9 @@ it("renders nothing for empty notices", () => {
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });
 
-it("keeps mixed interpretation notices visible while replacing only incomplete content", () => {
+it("keeps mixed interpretation notices visible alongside partial content", () => {
   render(<DataQualifications label="Invoice subtotal" scope="INV-1 · 1 November 2026" notices={["Incomplete: missing invoice lines", "Excludes GST", "Identity needs review", "Filtered to CTB"]}><span>$123 partial</span></DataQualifications>);
-  expect(screen.queryByText("$123 partial")).not.toBeInTheDocument();
+  expect(screen.getByText("$123 partial")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Invoice subtotal: source notes" }));
   expect(screen.getByText("Excludes GST")).toBeVisible();
   expect(screen.getByText("Identity needs review")).toBeVisible();
@@ -84,7 +62,7 @@ it("keeps complete zero values and access warnings visible", () => {
 
 it("classifies metric-prefixed coverage independently of tax and identity evidence", () => {
   render(<DataQualifications label="Labour" notices={["labour.hours.actual: Incomplete subtotal: missing dates", "labour.cost: Wages only", "Supplier relationship unresolved; no number-only attribution applied"]}><span>Partial labour total</span></DataQualifications>);
-  expect(screen.queryByText("Partial labour total")).not.toBeInTheDocument();
+  expect(screen.getByText("Partial labour total")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Labour: source notes" }));
   expect(screen.getByText("labour.cost: Wages only")).toBeInTheDocument();
   expect(screen.getByText("Supplier relationship unresolved; no number-only attribution applied")).toBeInTheDocument();

@@ -1,5 +1,4 @@
-import { IncompleteNoticesProvider } from "@/lib/incomplete-notices";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { SalesTrend } from "./sales-trend";
 import { TopSellers } from "./top-sellers";
@@ -10,26 +9,24 @@ vi.mock("@/components/widgets/widget-renderer", () => ({
 }));
 
 describe("dashboard coverage", () => {
-  beforeEach(() => localStorage.setItem("goldys-show-incomplete-notices", "true"));
-  afterEach(() => localStorage.removeItem("goldys-show-incomplete-notices"));
   it("labels net sales, keeps zero and null distinct, and qualifies gaps", () => {
-    render(<IncompleteNoticesProvider><SalesTrend points={[{ date: "2026-10-01", total: 0 }, { date: "2026-10-02", total: null }]}
-      notices={["Incomplete subtotal: one date without a resolved record"]} /></IncompleteNoticesProvider>);
+    render(<SalesTrend points={[{ date: "2026-10-01", total: 0 }, { date: "2026-10-02", total: null }]}
+      notices={["Incomplete subtotal: one date without a resolved record"]} />);
     const spec = JSON.parse(screen.getByTestId("widget").textContent!);
     expect(spec.title).toContain("Net sales");
     expect(spec.title).toContain("ex GST");
     expect(spec.description).not.toContain("awaiting a decision");
     expect(spec.series[0].points.map((p: { y: number | null }) => p.y)).toEqual([0, null]);
-    expect(screen.getByRole("status")).toHaveTextContent("Incomplete — known subtotals only");
+    expect(screen.getByRole("button", { name: /incomplete — view issue/ })).toHaveTextContent("Partial data");
   });
 
   it("qualifies empty rankings rather than implying no sales", () => {
-    render(<IncompleteNoticesProvider><TopSellers items={[]} notices={["Incomplete subtotal: no resolved records"]}
-      coverage={{ from: "2026-10-01", to: "2026-10-02", observedDates: [], unresolvedDates: [], absentDates: ["2026-10-01", "2026-10-02"], expectedTradingPopulationKnown: false }} /></IncompleteNoticesProvider>);
+    render(<TopSellers items={[]} notices={["Incomplete subtotal: no resolved records"]}
+      coverage={{ from: "2026-10-01", to: "2026-10-02", observedDates: [], unresolvedDates: [], absentDates: ["2026-10-01", "2026-10-02"], expectedTradingPopulationKnown: false }} />);
     const spec = JSON.parse(screen.getByTestId("widget").textContent!);
     expect(spec.description).toContain("Ranked by known sales; full-period ranking unverified.");
     expect(spec.description).toContain("2026-10-01 to 2026-10-02");
-    expect(screen.getByRole("status")).toHaveTextContent("Incomplete — known subtotals only");
+    expect(screen.getByRole("button", { name: /incomplete — view issue/ })).toHaveTextContent("Partial data");
   });
 
   it("does not call absent dates disputed or a full calendar complete", () => {

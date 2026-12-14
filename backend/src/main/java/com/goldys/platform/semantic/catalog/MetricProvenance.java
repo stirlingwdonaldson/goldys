@@ -75,6 +75,20 @@ public record MetricProvenance(
     Objects.requireNonNull(calculationVersion, "calculationVersion");
   }
 
+  public MetricProvenance withMissingPeriods(List<LocalDate> value) {
+    return new MetricProvenance(
+        metric,
+        definitionVersion,
+        range,
+        grain,
+        sourceDomain,
+        dataFreshness,
+        value,
+        calculationVersion,
+        trust,
+        coverage);
+  }
+
   public MetricProvenance withTrust(TrustSummary trust) {
     Objects.requireNonNull(trust, "trust");
     Instant freshness = trust.resolvedAt();

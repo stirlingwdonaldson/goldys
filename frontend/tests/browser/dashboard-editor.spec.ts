@@ -9,7 +9,7 @@ for (const width of [1440,390]) test(`dashboard composition, retry, reload and k
   let saved: DashboardDocument | null = null;
   let failSave = false;
   let readOnly = false;
-  await page.addInitScript(() => {localStorage.setItem("goldys-demo-mode","false");localStorage.setItem("goldys-show-incomplete-notices","true");});
+  await page.addInitScript(() => {localStorage.setItem("goldys-demo-mode","false");});
   await page.route("**/monitoring**", r=>r.fulfill({status:204}));
   await page.route("**/api/**", async route => {
     const path = new URL(route.request().url()).pathname;

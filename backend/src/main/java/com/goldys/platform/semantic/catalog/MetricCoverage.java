@@ -25,6 +25,14 @@ public record MetricCoverage(
     absentDates = List.copyOf(absentDates);
   }
 
+  public MetricCoverage excludingAbsentFrom(LocalDate openTradingDate) {
+    List<LocalDate> due = absentDates.stream().filter(d -> d.isBefore(openTradingDate)).toList();
+    return due.size() == absentDates.size()
+        ? this
+        : new MetricCoverage(
+            from, to, observedDates, unresolvedDates, due, expectedTradingPopulationKnown);
+  }
+
   public List<LocalDate> missingDates() {
     return java.util.stream.Stream.concat(unresolvedDates.stream(), absentDates.stream())
         .sorted()

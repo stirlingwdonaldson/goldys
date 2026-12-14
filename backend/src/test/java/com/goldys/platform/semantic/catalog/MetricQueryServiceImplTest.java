@@ -34,6 +34,62 @@ class MetricQueryServiceImplTest {
       new TimeRange(LocalDate.of(2026, 9, 7), LocalDate.of(2026, 9, 7), Calendar.CALENDAR);
 
   private final TrustQuery trustQuery = mock(TrustQuery.class);
+  private static final java.time.Clock CLOCK =
+      java.time.Clock.fixed(
+          Instant.parse("2026-09-10T02:00:00Z"), java.time.ZoneId.of("Australia/Melbourne"));
+
+  @Test
+  void anAbsentOpenTradingDayIsNotReportedAsMissing() {
+    LocalDate today = LocalDate.of(2026, 9, 10);
+    LocalDate gap = today.minusDays(1);
+    TimeRange range = new TimeRange(today.minusDays(3), today.plusDays(1), Calendar.CALENDAR);
+    MetricExecutor executor = mock(MetricExecutor.class);
+    when(executor.ids()).thenReturn(Set.of(MetricId.SALES_NET));
+    when(trustQuery.trustFor(MetricId.SALES_NET, range))
+        .thenReturn(
+            new TrustSummary(
+                TrustState.INCOMPLETE,
+                FreshnessState.UNKNOWN,
+                null,
+                null,
+                null,
+                Duration.ofHours(6)));
+    var coverage =
+        new MetricCoverage(
+            range.from(),
+            range.to(),
+            List.of(range.from(), range.from().plusDays(1)),
+            List.of(),
+            List.of(gap, today, today.plusDays(1)));
+    MetricQuery query = new MetricQuery(MetricId.SALES_NET, range, TimeGrain.TOTAL, Set.of(), null);
+    when(executor.evaluate(query))
+        .thenReturn(
+            new TimeSeriesResult(
+                MetricId.SALES_NET,
+                List.of(),
+                List.of(coverage.notices().getFirst(), "Source note"),
+                new MetricProvenance(
+                        MetricId.SALES_NET,
+                        "1",
+                        range,
+                        TimeGrain.TOTAL,
+                        "sales",
+                        null,
+                        coverage.missingDates(),
+                        "1")
+                    .withCoverage(coverage)));
+
+    MetricResult result =
+        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustQuery, CLOCK)
+            .query(query);
+
+    assertThat(result.provenance().coverage().absentDates()).containsExactly(gap);
+    assertThat(result.provenance().missingPeriods()).containsExactly(gap);
+    assertThat(result.notices())
+        .contains("Source note")
+        .anyMatch(n -> n.contains("1 day(s) without a resolved record"))
+        .noneMatch(n -> n.contains("3 day(s) without"));
+  }
 
   @Test
   void enrichesTheResultWithTrustAndResolvedFreshness() {
@@ -70,7 +126,7 @@ class MetricQueryServiceImplTest {
     when(executor.evaluate(query)).thenReturn(executorResult);
 
     MetricQueryService service =
-        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustQuery);
+        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustQuery, CLOCK);
 
     MetricResult result = service.query(query);
 
@@ -114,7 +170,7 @@ class MetricQueryServiceImplTest {
     when(executor.evaluate(query)).thenReturn(executorResult);
 
     MetricQueryService service =
-        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustQuery);
+        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustQuery, CLOCK);
 
     MetricResult result = service.query(query);
 
@@ -125,7 +181,7 @@ class MetricQueryServiceImplTest {
   @Test
   void rejectsAnUnknownMetric() {
     MetricQueryService service =
-        new MetricQueryServiceImpl(new MetricCatalog(), List.of(), trustQuery);
+        new MetricQueryServiceImpl(new MetricCatalog(), List.of(), trustQuery, CLOCK);
     assertThatThrownBy(
             () -> service.query(new MetricQuery(null, RANGE, TimeGrain.DAY, Set.of(), null)))
         .isInstanceOf(IllegalArgumentException.class);
@@ -164,7 +220,7 @@ class MetricQueryServiceImplTest {
     when(executor.evaluate(query)).thenReturn(executorResult);
 
     MetricQueryService service =
-        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustService);
+        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustService, CLOCK);
 
     MetricResult result = service.query(query);
 
@@ -176,7 +232,7 @@ class MetricQueryServiceImplTest {
     MetricExecutor executor = mock(MetricExecutor.class);
     when(executor.ids()).thenReturn(Set.of(MetricId.INVENTORY_STOCK_ON_HAND));
     MetricQueryService service =
-        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustQuery);
+        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustQuery, CLOCK);
 
     assertThatThrownBy(
             () ->
@@ -192,7 +248,7 @@ class MetricQueryServiceImplTest {
     MetricExecutor executor = mock(MetricExecutor.class);
     when(executor.ids()).thenReturn(Set.of(MetricId.SALES_GROSS));
     MetricQueryService service =
-        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustQuery);
+        new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trustQuery, CLOCK);
 
     assertThatThrownBy(
             () ->
