@@ -15,12 +15,13 @@ for (const width of [1440,390]) test(`dashboard composition, retry, reload and k
     const path = new URL(route.request().url()).pathname;
     const method = route.request().method();
     if(path === "/api/me") return route.fulfill({json:{displayName:"Browser fixture",department:"ALL",seniority:"OWNER"}});
+    if(path === "/api/dashboards/metrics") return route.fulfill({json:[{id:"sales.net",name:"Net sales",definition:"Resolved net sales excl. GST",unit:"AUD",sourceDomain:"resolved_sales_day",dimensions:[],grains:["DAY","WEEK","MONTH","TOTAL"],renderTypes:["stat","time-series","bar-chart","table"],deniedResource:null}]});
     if(path === "/api/dashboards/templates") return route.fulfill({json:[{id:"sales",name:"Sales",description:"Sales reporting",widgets:[widget]}]});
     if(path === "/api/query/saved" || path === "/api/connectors") return route.fulfill({json:[]});
     if(path === "/api/dashboards" && method === "GET") return route.fulfill({json:saved?[saved]:[]});
     if(path === "/api/dashboards" && method === "POST") {saved=dashboardDocument(route.request().postDataJSON());return route.fulfill({json:saved});}
     if(path.endsWith("/revisions")) return route.fulfill({json:[]});
-    if(path.endsWith("/render")) return route.fulfill({json:(saved?.widgets ?? []).filter(w=>w.queries.length).map((w,index)=>({widgetId:w.id,deniedResource:index===1?"sales.net":null,widget:index===1?null:{schemaVersion:2,id:w.id,type:"stat",title:"Net sales",value:null,format:"currency",hint:"No sales received for this period."},trust:null,notices:["Browser fixture only"]}))});
+    if(path.endsWith("/render")) return route.fulfill({json:(saved?.widgets ?? []).filter(w=>w.queries.length).map((w,index)=>({widgetId:w.id,deniedResource:index===1?"reservations.metrics":null,widget:index===1?null:{schemaVersion:2,id:w.id,type:"stat",title:"Net sales",value:null,format:"currency",hint:"No sales received for this period."},trust:null,notices:["Browser fixture only"]}))});
     if(path === "/api/dashboards/browser-dashboard" && method === "PUT") {
       if(failSave) return route.fulfill({status:503,json:{code:"UNAVAILABLE",message:"Save temporarily unavailable"}});
       saved=dashboardDocument(route.request().postDataJSON()); return route.fulfill({json:saved});
@@ -56,6 +57,7 @@ for (const width of [1440,390]) test(`dashboard composition, retry, reload and k
   await page.getByRole("menuitem",{name:"Duplicate block"}).click();
   await page.getByRole("button",{name:"Block 4 actions"}).click();
   await page.getByRole("menuitem",{name:"Move up"}).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
 
   await page.getByRole("button",{name:"Block 2 actions"}).click();
   await page.getByRole("menuitem",{name:"Delete block"}).click();
@@ -71,7 +73,7 @@ for (const width of [1440,390]) test(`dashboard composition, retry, reload and k
   failSave = false;
   await page.getByRole("button",{name:"Retry save"}).click();
   await expect(page.getByText("Saved.",{exact:true})).toBeVisible();
-  await expect(page.getByText(/don't have access to Net sales/)).toBeVisible();
+  await expect(page.getByText(/don't have access to reservations metrics/)).toBeVisible();
   await expect(page.getByText("No sales received for this period.")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Title",{exact:true})).toHaveValue("Weekly trading review");
