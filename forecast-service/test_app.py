@@ -226,7 +226,6 @@ def test_prewarm_enabled_parses_env(monkeypatch):
 
 
 def test_splitFutureUsesWeekdayShareShiftedByRecentLevel():
-    # 8 weeks from a Monday: Mondays 0.6, other days 0.4, the last 4 weeks all 0.05 higher.
     history_n = 56
     dates = pd.date_range("2026-01-05", periods=history_n + 7, freq="D")
     frame = pd.DataFrame({"date": dates})
@@ -238,7 +237,6 @@ def test_splitFutureUsesWeekdayShareShiftedByRecentLevel():
 
     shares = app_module._split_future(frame, cutoff, models)
 
-    # Weekday means 0.625 / 0.425 lift by the recent 0.025 level shift.
     assert len(shares) == 7
     assert shares[0] == pytest.approx(0.65)
     assert shares[1] == pytest.approx(0.45)
@@ -253,7 +251,6 @@ def test_splitFutureStaysUnavailableWithoutEnoughClassifiedHistory():
 
     available = TrainedModels(net_model=None, share_model=object(), features=[], share_features=[])
     sparse = frame.assign(food_share=[0.5, np.nan, np.nan, np.nan, np.nan] + [np.nan] * 5)
-    # Only a Monday is classified, so the other future weekdays have no share.
     assert app_module._split_future(sparse, dates[4], available)[2] == pytest.approx(0.5)
     assert app_module._split_future(sparse, dates[4], available)[0] is None
 

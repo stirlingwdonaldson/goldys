@@ -272,12 +272,6 @@ def _split_future(
     cutoff: pd.Timestamp,
     models,
 ) -> list[float | None]:
-    """Food share per future day: the weekday's mean share plus the last 28 days' level shift.
-
-    Backtested on Jul-Dec 2026 (2,982 forecast days, leads 1-28) at 3.0 share points of error,
-    against 4.1 for the XGBoost share model. models.share_model only gates availability, so the
-    split still needs the same classified-history coverage as before.
-    """
     future_dates = frame.loc[frame["date"] > cutoff, "date"].sort_values()
     if models.share_model is None:
         return [None] * len(future_dates)

@@ -10,9 +10,7 @@ import java.util.Map;
 final class BiasCorrection {
   static final int WINDOW_DAYS = 56;
   static final int MIN_PAIRS = 20;
-  // 0.75 halves the backtest bias of 0.5 (-3.5% to -1.7%) at the same 13.3% WAPE.
   static final double STRENGTH = 0.75;
-  // TimesFM's p10-p90 caught 74% of backtest days; x1.2 around the median catches 81%.
   static final BigDecimal BAND_WIDENING = new BigDecimal("1.2");
   static final double MIN_FACTOR = 0.8;
   static final double MAX_FACTOR = 1.25;
@@ -67,7 +65,6 @@ final class BiasCorrection {
             .setScale(Math.max(2, value.scale()), RoundingMode.HALF_UP);
   }
 
-  /** Moves a quantile bound away from the median by BAND_WIDENING, never below zero sales. */
   static BigDecimal widen(BigDecimal bound, BigDecimal median) {
     if (bound == null || median == null) return bound;
     BigDecimal widened = median.add(bound.subtract(median).multiply(BAND_WIDENING));

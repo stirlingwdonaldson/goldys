@@ -279,7 +279,6 @@ class ForecastServiceTest {
 
     ForecastDay day = run.series().getFirst();
     assertThat(day.quantiles().get("0.5")).isEqualByComparingTo("12.08");
-    // p10 10.1 x 1.15 = 11.62, then widened x1.2 away from the median.
     assertThat(day.quantiles().get("0.1")).isEqualByComparingTo("11.528");
     assertThat(day.modelMedian()).isEqualByComparingTo("10.5");
     assertThat(run.runtimeWarnings()).anyMatch(w -> w.contains("next 7 days x1.150"));
