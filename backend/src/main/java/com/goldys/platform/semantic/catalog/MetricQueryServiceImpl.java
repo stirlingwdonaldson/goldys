@@ -59,12 +59,6 @@ public class MetricQueryServiceImpl implements MetricQueryService {
     return enrichedResult;
   }
 
-  /**
-   * Today (and any future day in the range) has not closed yet, so a missing record for it is
-   * expected rather than a data gap. shortcut: uses the venue calendar date, so between midnight
-   * and the ~02:00 close the previous trading day can still be flagged; upgrade to the venue's
-   * trading-hours cutoff if that shows up in practice.
-   */
   private MetricResult excludeOpenTradingDays(MetricResult result) {
     MetricCoverage coverage = result.provenance().coverage();
     if (coverage == null) return result;

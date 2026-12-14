@@ -38,8 +38,6 @@ interface Props {
   recovery?: { href: string; label: string };
   days?: DayCoverage;
 }
-// Known values always render; missing or partial inputs add a small "Partial data" tag that opens
-// the full issue, so a gap never hides the figures that are known.
 export function DataQualifications({ notices, label = "Data quality", scope, children, recovery, days }: Props) {
   const unique = [...new Set(notices ?? [])];
   const incomplete = unique.filter(isIncompleteNotice);

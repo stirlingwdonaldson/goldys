@@ -25,10 +25,6 @@ public record MetricCoverage(
     absentDates = List.copyOf(absentDates);
   }
 
-  /**
-   * Drops absent days on or after the venue's open trading day: those days have not closed, so no
-   * resolved record is expected yet and their absence is not a gap. Unresolved days stay.
-   */
   public MetricCoverage excludingAbsentFrom(LocalDate openTradingDate) {
     List<LocalDate> due = absentDates.stream().filter(d -> d.isBefore(openTradingDate)).toList();
     return due.size() == absentDates.size()
