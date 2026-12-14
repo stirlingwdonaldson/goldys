@@ -5,7 +5,6 @@ for (const width of [1536, 1280, 768, 390]) {
     await page.setViewportSize({ width, height: 1100 });
     await page.addInitScript(() => {
       localStorage.setItem("goldys-demo-mode", "false");
-      localStorage.setItem("goldys-show-incomplete-notices", "false");
     });
     await page.route("**/monitoring**", route => route.fulfill({ status: 204 }));
     await page.route("**/api/**", route => {

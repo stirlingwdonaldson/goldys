@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { ApiError, type LabourSummary } from "@/lib/api";
 import { LabourCard } from "./labour-card";
-import { IncompleteNoticesProvider } from "@/lib/incomplete-notices";
 
 const summary: LabourSummary = {
   from: "2026-11-01", to: "2026-11-30", scheduledHours: null, actualHours: null,
@@ -28,15 +27,10 @@ it("accepts demo responses without notices", () => {
   expect(screen.getByText("$123.45")).toBeVisible();
 });
 
-it("keeps partial wage evidence behind the incomplete-data preference", () => {
+it("shows partial wages with a small partial-data tag", () => {
   const state = { data: { ...summary, notices: ["labour.cost: Incomplete subtotal: 1 day without a resolved record"] }, loading: false, reload: vi.fn() };
-  const { unmount } = render(<IncompleteNoticesProvider><LabourCard state={state} /></IncompleteNoticesProvider>);
-  expect(screen.getByRole("button", { name: /Recorded wages: incomplete/ })).toBeVisible();
-  expect(screen.queryByText("$123.45")).not.toBeInTheDocument();
-  unmount();
-  localStorage.setItem("goldys-show-incomplete-notices", "true");
-  render(<IncompleteNoticesProvider><LabourCard state={state} /></IncompleteNoticesProvider>);
-  localStorage.removeItem("goldys-show-incomplete-notices");
+  render(<LabourCard state={state} />);
+  expect(screen.getByRole("button", { name: /Recorded wages: incomplete/ })).toHaveTextContent("Partial data");
   expect(screen.getByText("$123.45")).toBeVisible();
 });
 

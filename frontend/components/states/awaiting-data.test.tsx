@@ -13,7 +13,7 @@ describe("AwaitingData", () => {
     );
 
     expect(screen.getByText("Sales")).toBeInTheDocument();
-    expect(screen.queryByText("Net sales today and this week vs. last week.")).not.toBeInTheDocument();
+    expect(screen.getByText("Net sales today and this week vs. last week.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sales: incomplete/ })).toBeVisible();
 
     expect(screen.queryByText(/\$/)).not.toBeInTheDocument();

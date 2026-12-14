@@ -11,6 +11,11 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class MetricExecutionLimitsTest {
+  private static final java.time.Clock CLOCK =
+      java.time.Clock.fixed(
+          java.time.Instant.parse("2026-09-10T02:00:00Z"),
+          java.time.ZoneId.of("Australia/Melbourne"));
+
   private static MetricQuery query(LocalDate from, LocalDate to, TimeGrain grain) {
     return new MetricQuery(
         MetricId.SALES_GROSS, new TimeRange(from, to, Calendar.CALENDAR), grain, Set.of(), null);
@@ -21,7 +26,7 @@ class MetricExecutionLimitsTest {
     MetricExecutor executor = mock(MetricExecutor.class);
     when(executor.ids()).thenReturn(Set.of(MetricId.SALES_GROSS));
     TrustQuery trust = mock(TrustQuery.class);
-    var service = new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trust);
+    var service = new MetricQueryServiceImpl(new MetricCatalog(), List.of(executor), trust, CLOCK);
     clearInvocations(executor);
     for (TimeGrain grain : TimeGrain.values()) {
       assertThatThrownBy(

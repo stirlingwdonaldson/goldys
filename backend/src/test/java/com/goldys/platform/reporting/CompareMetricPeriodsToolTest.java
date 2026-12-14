@@ -307,7 +307,11 @@ class CompareMetricPeriodsToolTest {
         .thenReturn(mock(com.goldys.platform.semantic.TrustSummary.class));
     var metrics =
         new com.goldys.platform.semantic.catalog.MetricQueryServiceImpl(
-            CATALOG, List.of(executor), trust);
+            CATALOG,
+            List.of(executor),
+            trust,
+            java.time.Clock.fixed(
+                java.time.Instant.parse("9999-01-01T00:00:00Z"), java.time.ZoneOffset.UTC));
     var result =
         tool(metrics)
             .execute(
