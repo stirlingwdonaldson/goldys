@@ -29,7 +29,7 @@ for (const width of [1536, 1280, 768, 390]) {
     await page.goto("/dashboard");
     const wages = page.getByRole("button", { name: "Recorded wages: incomplete — view issue" });
     await expect(wages).toBeVisible();
-    await expect(page.getByText("$12,345.67", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("$12,345.67", { exact: true })).toBeVisible();
     const grid = page.locator("div.grid").filter({ has: wages }).last();
     const tiles = grid.locator(":scope > div");
     await expect(tiles).toHaveCount(5);
