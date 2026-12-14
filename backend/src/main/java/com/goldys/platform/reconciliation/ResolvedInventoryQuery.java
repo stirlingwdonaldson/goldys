@@ -1,18 +1,36 @@
 package com.goldys.platform.reconciliation;
 
+import com.goldys.platform.config.VenueClock;
+import com.goldys.platform.ingestion.IngestionDayActivity;
 import com.goldys.platform.semantic.InventoryMetric;
 import com.goldys.platform.semantic.InventoryMetricsQuery;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ResolvedInventoryQuery implements InventoryMetricsQuery {
-  private final ResolvedInventoryDayRepository repository;
+  // CtbConnector pulls invoices as this dataset inside its ctb-revenue run.
+  static final String INVOICE_DATASET = "ctb-invoices-ajax";
 
-  public ResolvedInventoryQuery(ResolvedInventoryDayRepository repository) {
+  private final ResolvedInventoryDayRepository repository;
+  private final IngestionDayActivity ingestion;
+  private final VenueClock clock;
+
+  public ResolvedInventoryQuery(
+      ResolvedInventoryDayRepository repository, IngestionDayActivity ingestion, VenueClock clock) {
     this.repository = repository;
+    this.ingestion = ingestion;
+    this.clock = clock;
+  }
+
+  @Override
+  public Optional<LocalDate> purchasesRecordedThrough() {
+    return ingestion
+        .lastCleanDatasetPull("CTB", "ctb-revenue", INVOICE_DATASET)
+        .map(at -> at.atZone(clock.zone()).toLocalDate());
   }
 
   @Override

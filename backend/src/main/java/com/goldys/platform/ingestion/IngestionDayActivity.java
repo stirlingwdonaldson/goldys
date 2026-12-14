@@ -129,6 +129,34 @@ public class IngestionDayActivity {
     return Boolean.TRUE.equals(needed);
   }
 
+  /**
+   * Start of the latest completed run whose pull of {@code dataset} did not fail. A failure without
+   * scopes cannot be attributed to a dataset, so it counts against every dataset of that run.
+   */
+  public java.util.Optional<Instant> lastCleanDatasetPull(
+      String source, String connector, String dataset) {
+    List<Timestamp> found =
+        jdbc.query(
+            """
+            select max(r.started_at) from ingestion_run r
+            where r.source_system=? and r.connector_name=? and r.completed_at is not null
+              and r.status in ('SUCCESS','NO_NEW_DATA','PARTIAL')
+              and not exists (select 1 from ingestion_failure f
+                where f.ingestion_run_id=r.id and not f.note
+                  and (f.failure_scopes is null
+                    or jsonb_typeof(f.failure_scopes) <> 'array'
+                    or jsonb_array_length(f.failure_scopes) = 0
+                    or f.failure_scopes @> jsonb_build_array(jsonb_build_object('scope', ?::text))))
+            """,
+            (rs, i) -> rs.getTimestamp(1),
+            source,
+            connector,
+            dataset);
+    return found.isEmpty()
+        ? java.util.Optional.empty()
+        : java.util.Optional.ofNullable(instant(found.getFirst()));
+  }
+
   private static Timestamp start(LocalDate day, ZoneId zone) {
     return Timestamp.from(day.atStartOfDay(zone).toInstant());
   }
