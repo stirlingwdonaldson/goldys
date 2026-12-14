@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { dashboardWrites } from "./dashboard-writes";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   History,
@@ -117,6 +117,8 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
   const [panel, setPanel] = useState<string | null>(null);
   const [deletedBlock, setDeletedBlock] = useState<{widget: SavedWidget; index: number} | null>(null);
   const templates = useQuery({ queryKey: ["listDashboardTemplates"], queryFn: ({ signal }) => api.listDashboardTemplates({ signal }) });
+  const metricCatalog = useQuery({ queryKey: ["listDashboardMetrics"], queryFn: ({ signal }) => api.listDashboardMetrics({ signal }) });
+  const metrics = useMemo(() => new Map((metricCatalog.data ?? []).map(m => [m.id, m])), [metricCatalog.data]);
   const [doc, setDoc] = useState<DashboardDocument | null>(null);
   const queryClient = useQueryClient();
   const writes = dashboardWrites(api, queryClient);
@@ -325,12 +327,12 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
         <p className="px-2 text-xs text-muted-foreground">{fromDate && toDate ? `${fromDate} – ${toDate}` : "Each report uses its saved period"}{dirty && !editing ? " · Preview includes unsaved changes" : ""}</p>
       </div>
       {deletedBlock ? <div className="flex items-center gap-3 text-sm" role="status">Block deleted.<Button size="sm" variant="outline" onClick={() => { setWidgets(ws => { const next = [...ws]; next.splice(Math.min(deletedBlock.index, next.length), 0, deletedBlock.widget); return next; }); setDeletedBlock(null); }}>Undo delete</Button><Button size="sm" variant="ghost" onClick={() => setDeletedBlock(null)}>Dismiss</Button></div> : null}
-      <DashboardBlocks widgets={widgets} rendered={rendered ?? []} editing={editing} loading={previewLoading} failed={Boolean(preview.error)} patch={patchWidget} move={moveWidget} duplicate={duplicateWidget} remove={removeWidget} configure={openPanel} add={() => setPickerOpen(true)} stale={w => {
+      <DashboardBlocks metrics={metrics} widgets={widgets} rendered={rendered ?? []} editing={editing} loading={previewLoading} failed={Boolean(preview.error)} patch={patchWidget} move={moveWidget} duplicate={duplicateWidget} remove={removeWidget} configure={openPanel} add={() => setPickerOpen(true)} stale={w => {
         if (isTextBlock(w)) return false;
         const saved = doc?.widgets.find(v => v.id === w.id);
         return !saved || JSON.stringify([saved.queries,saved.renderType,saved.savedQueryId,doc?.filters]) !== JSON.stringify([w.queries,w.renderType,w.savedQueryId,buildFilters()]);
       }} />
-      <DashboardBlockPicker open={pickerOpen} onOpenChange={setPickerOpen} templates={templates.data ?? []} queries={savedQueries} add={addBlock} error={templates.error?.message ?? queryList.error?.message} retry={() => { void templates.refetch(); void queryList.refetch(); }} />
+      <DashboardBlockPicker metrics={metrics} open={pickerOpen} onOpenChange={setPickerOpen} templates={templates.data ?? []} queries={savedQueries} add={addBlock} error={templates.error?.message ?? queryList.error?.message} retry={() => { void templates.refetch(); void queryList.refetch(); }} />
       <Sheet open={panel !== null && doc?.canEdit !== false} onOpenChange={open => { if (!open) openPanel(null); }}><SheetContent onCloseAutoFocus={e => { e.preventDefault(); panelTrigger.current?.focus(); }} className="overflow-y-auto sm:max-w-lg"><SheetHeader><SheetTitle>{panel === "settings" ? "Dashboard settings" : "Configure widget"}</SheetTitle><SheetDescription>Changes stay in your draft until you save.</SheetDescription></SheetHeader><div className="mt-6 space-y-6">
       {panel === "settings" ? <>
           <DashboardChoice label="Visibility" value={visibility} options={VISIBILITY_OPTIONS}
@@ -405,7 +407,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
 
         <p className="text-xs text-muted-foreground">Sharing a dashboard does not grant access to its data. Shared visibility uses the dashboard’s existing role grants.</p>
         {onDeleted ? <Button variant="outline" onClick={deleteDashboard} disabled={saving}><Trash2 className="size-4" />Delete dashboard</Button> : null}
-      </> : selectedWidget ? <DashboardWidgetSettings widget={selectedWidget} onChange={patch => patchWidget(selectedWidget.id,patch)} /> : <p>This block is no longer on the page.</p>}
+      </> : selectedWidget ? <DashboardWidgetSettings metrics={metrics} widget={selectedWidget} onChange={patch => patchWidget(selectedWidget.id,patch)} /> : <p>This block is no longer on the page.</p>}
       <Button className="w-full" onClick={() => openPanel(null)}>Done</Button></div></SheetContent></Sheet>
       {revisionsOpen ? (
         <section className="rounded-md border p-3">

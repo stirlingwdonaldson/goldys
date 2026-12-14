@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DemoModeProvider } from "@/lib/demo-mode";
 import { DashboardCard } from "./dashboard-card";
 import { DashboardEditor } from "./dashboard-editor";
+import { DashboardWidgetSettings } from "./dashboard-widget-settings";
 import { DashboardsPageView } from "./dashboards-page-view";
 import type {
   Api,
@@ -90,6 +91,11 @@ function editorApi(overrides: Partial<Api> = {}): Api {
     restoreDashboardRevision: async () => document(),
     listSavedQueries: async () => [],
     listDashboardTemplates: async () => [],
+    listDashboardMetrics: async () => [{
+      id: "sales.gross", name: "Gross sales (catalogue)", definition: "Resolved gross sales incl. GST",
+      unit: "AUD", sourceDomain: "resolved_sales_day", dimensions: [], grains: ["DAY"],
+      renderTypes: ["time-series", "table"], deniedResource: null,
+    }],
     ...overrides,
   } as Api;
 }
@@ -147,6 +153,34 @@ describe("DashboardEditor", () => {
     ]);
   });
 
+  it("names blocks and limits display choices from the metric catalogue", async () => {
+    render(<DashboardEditor api={editorApi()} dashboardId="d1" />);
+    await screen.findByDisplayValue("Sales dashboard");
+    expect(await screen.findByText("Gross sales (catalogue)")).toBeInTheDocument();
+    const actions = screen.getByRole("button", { name: "Block 1 actions" });
+    actions.focus();
+    fireEvent.keyDown(actions, { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Configure widget" }));
+    expect(await screen.findByText("Resolved gross sales incl. GST")).toBeInTheDocument();
+  });
+
+  it("offers only the catalogue's display choices for a single-metric widget", async () => {
+    const metrics = new Map([["sales.gross", {
+      id: "sales.gross", name: "Gross sales", definition: "d", unit: "AUD", sourceDomain: "sales",
+      dimensions: [], grains: ["DAY"], renderTypes: ["time-series", "table"], deniedResource: null,
+    }]]);
+    render(<DashboardWidgetSettings widget={widget()} metrics={metrics} onChange={() => {}} />);
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Display" }), { key: "ArrowDown" });
+    const options = await screen.findAllByRole("option");
+    expect(options.map(o => o.textContent)).toEqual(["Line chart", "Table"]);
+  });
+
+  it("keeps raw metric ids readable when the catalogue fails", async () => {
+    render(<DashboardEditor api={editorApi({ listDashboardMetrics: async () => { throw new Error("down"); } })} dashboardId="d1" />);
+    await screen.findByDisplayValue("Sales dashboard");
+    expect(await screen.findByText("sales gross")).toBeInTheDocument();
+  });
+
   it("duplicates a widget with a fresh id and the same query/renderType/layout", async () => {
     const updateDashboard = updateMock();
     render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" />);
@@ -169,10 +203,10 @@ describe("DashboardEditor", () => {
   });
 
   it("renders a per-widget not-permitted placeholder for a denied resource", async () => {
-    const denied: RenderedWidget[] = [{ widgetId: "w1", widget: null, deniedResource: "labour.cost", trust: null }];
+    const denied: RenderedWidget[] = [{ widgetId: "w1", widget: null, deniedResource: "labour.hours", trust: null }];
     render(<DashboardEditor api={editorApi({ renderDashboard: async () => denied })} dashboardId="d1" />);
 
-    expect(await screen.findByText(/don't have access to recorded wages/i)).toBeInTheDocument();
+    expect(await screen.findByText(/don't have access to labour hours/i)).toBeInTheDocument();
   });
 
   it("restores a revision from the revisions panel", async () => {

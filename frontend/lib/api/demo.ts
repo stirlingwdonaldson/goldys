@@ -49,6 +49,7 @@ import type {
   DashboardRevisionSummary,
   DashboardSharing,
   DashboardSummary,
+  DashboardMetric,
   DashboardTemplate,
   LatestSales,
   DailyCovers,
@@ -2031,6 +2032,11 @@ export const demoApi: Api = {
     return demoTemplates;
   },
 
+  async listDashboardMetrics(options?: { signal?: AbortSignal }): Promise<DashboardMetric[]> {
+    await delay(300, options?.signal);
+    return demoDashboardMetrics;
+  },
+
   async createDashboardFromTemplate(templateId: string): Promise<DashboardDocument> {
     loadDemoDashboards();
     await delay(400);
@@ -2898,6 +2904,46 @@ function demoTsWidget(id: string, metric: string): SavedWidget {
 function demoTableWidget(id: string, metrics: string[]): SavedWidget {
   return { id, renderType: "table", queries: metrics.map(demoQuery), layout: { w: 12, h: 2 } };
 }
+
+const demoDashboardMetrics: DashboardMetric[] = [
+  { id: "deleted_sales.amount", name: "Deleted sales", definition: "Resolved deleted-order amount incl. GST", unit: "AUD", sourceDomain: "resolved_deleted_sale_day", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "inventory.food_cost_percent", name: "Food cost % (unavailable)", definition: "Withdrawn: invoice purchases do not establish COGS", unit: "%", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "inventory.purchases", name: "Invoice purchases", definition: "Invoiced purchases; not consumed cost or inventory valuation", unit: "AUD", sourceDomain: "resolved_inventory_day", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "inventory.stock_on_hand", name: "Closing stock", definition: "Resolved stock-on-hand", unit: "AUD", sourceDomain: "resolved_inventory_day", dimensions: [], grains: ["DAY"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "inventory.wastage", name: "Wastage", definition: "Resolved wastage", unit: "AUD", sourceDomain: "resolved_inventory_day", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "labour.actual_hours", name: "Actual hours", definition: "Resolved actual hours", unit: "hours", sourceDomain: "resolved_labour_day", dimensions: ["DEPARTMENT"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: "labour.hours" },
+  { id: "labour.boh_percent", name: "BOH labour cost %", definition: "BOH labour.cost ÷ sales.gross", unit: "%", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "labour.cost", name: "Labour cost (wages only)", definition: "Reported wage cost; excludes super and other employment costs pending source confirmation", unit: "AUD", sourceDomain: "resolved_labour_day", dimensions: ["DEPARTMENT"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "labour.cost_per_cover", name: "Cost per cover", definition: "labour.cost ÷ reservations.covers", unit: "AUD/cover", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "labour.foh_percent", name: "FOH labour cost %", definition: "FOH labour.cost ÷ sales.gross", unit: "%", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "labour.hours_per_cover", name: "Hours per cover", definition: "labour.actual_hours ÷ reservations.covers", unit: "hours/cover", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: "labour.hours" },
+  { id: "labour.hours_variance", name: "Hours variance", definition: "labour.scheduled_hours − labour.actual_hours", unit: "hours", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: "labour.hours" },
+  { id: "labour.scheduled_hours", name: "Scheduled hours", definition: "Resolved scheduled hours", unit: "hours", sourceDomain: "resolved_labour_day", dimensions: ["DEPARTMENT"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: "labour.hours" },
+  { id: "payments.amount", name: "Payments taken", definition: "Resolved payment amount across all tenders", unit: "AUD", sourceDomain: "resolved_payment_day", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "payments.tip", name: "Tips", definition: "Resolved tip amount across all tenders", unit: "AUD", sourceDomain: "resolved_payment_day", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "product.sales_amount", name: "Product sales amount", definition: "Resolved product amount", unit: "AUD", sourceDomain: "resolved_product_sales", dimensions: ["PRODUCT"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "product.sales_quantity", name: "Product sales quantity", definition: "Resolved product quantity", unit: "units", sourceDomain: "resolved_product_sales", dimensions: ["PRODUCT"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "product.top_sellers", name: "Top sellers", definition: "ranked product list by summed resolved amount", unit: "list", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["ranked-list"], deniedResource: null },
+  { id: "reservations.attended", name: "Attended parties", definition: "Declared attended reservation parties, not verified individual people", unit: "count", sourceDomain: "resolved_reservation_day", dimensions: ["SERVICE_PERIOD"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "reservations.avg_party_size", name: "Average party size", definition: "covers ÷ attended", unit: "ratio", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "reservations.booked_covers", name: "Booked covers", definition: "Resolved booked covers (party size excluding cancelled and walk-ins)", unit: "count", sourceDomain: "resolved_reservation_day", dimensions: ["SERVICE_PERIOD"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "reservations.booking_to_cover_conversion", name: "Booking-to-cover conversion", definition: "attended ÷ bookings", unit: "%", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "reservations.bookings", name: "Bookings", definition: "Resolved bookings", unit: "count", sourceDomain: "resolved_reservation_day", dimensions: ["SERVICE_PERIOD"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "reservations.covers", name: "Attendance proxy", definition: "Stated party size of attended reservations; actual arrivals are rarely updated", unit: "count", sourceDomain: "resolved_reservation_day", dimensions: ["SERVICE_PERIOD"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "reservations.expected_bookings", name: "Expected bookings", definition: "Bookings excluding cancellations and walk-ins", unit: "count", sourceDomain: "resolved_reservation_day", dimensions: ["SERVICE_PERIOD"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "reservations.no_show_rate", name: "No-show rate", definition: "declared no_shows ÷ expected_bookings (excluding cancellations and walk-ins)", unit: "%", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "reservations.no_show_share_all_bookings", name: "No-shows as share of all bookings", definition: "declared no_shows ÷ all bookings (including cancellations and walk-ins)", unit: "%", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "reservations.no_shows", name: "No-shows", definition: "Resolved no-shows", unit: "count", sourceDomain: "resolved_reservation_day", dimensions: ["SERVICE_PERIOD"], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "sale_items.amount", name: "Items sold amount", definition: "Resolved line-item amount incl. GST", unit: "AUD", sourceDomain: "resolved_sale_item_day", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "sale_items.quantity", name: "Items sold quantity", definition: "Resolved line-item quantity", unit: "units", sourceDomain: "resolved_sale_item_day", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "sales.average_spend_per_cover", name: "Average spend per cover", definition: "sales.gross ÷ reservations.covers", unit: "AUD", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "sales.bev", name: "Beverage sales", definition: "Reviewed ex-GST beverage sales; 95% absolute eligible classification coverage required", unit: "AUD", sourceDomain: "resolved_reporting_sales", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "sales.food", name: "Food sales", definition: "Resolved food sales with reviewed effective mappings and observed ex-GST basis", unit: "AUD", sourceDomain: "resolved_reporting_sales", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "sales.food_share", name: "Food share", definition: "sales.food ÷ sales.net", unit: "%", sourceDomain: "derived", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "sales.gross", name: "Gross sales", definition: "Resolved gross sales incl. GST", unit: "AUD", sourceDomain: "resolved_daily_sales", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "sales.gst", name: "GST", definition: "Resolved GST", unit: "AUD", sourceDomain: "resolved_daily_sales", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+  { id: "sales.net", name: "Net sales", definition: "Resolved net sales = gross − GST", unit: "AUD", sourceDomain: "resolved_daily_sales", dimensions: [], grains: ["DAY", "WEEK", "MONTH", "TOTAL"], renderTypes: ["stat", "time-series", "bar-chart", "table"], deniedResource: null },
+];
 
 const demoTemplates: DashboardTemplate[] = [
   {

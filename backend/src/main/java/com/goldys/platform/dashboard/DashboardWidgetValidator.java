@@ -14,8 +14,10 @@ import org.springframework.stereotype.Component;
 public class DashboardWidgetValidator {
   private static final Set<String> RENDER_TYPES =
       Set.of("stat", "time-series", "bar-chart", "table", "ranked-list");
+  private static final List<String> SINGLE_TIME_SERIES_RENDER_ORDER =
+      List.of("stat", "time-series", "bar-chart", "table");
   private static final Set<String> SINGLE_TIME_SERIES_RENDER_TYPES =
-      Set.of("stat", "time-series", "bar-chart", "table");
+      Set.copyOf(SINGLE_TIME_SERIES_RENDER_ORDER);
   private static final Set<String> COMPOSITE_RENDER_TYPES =
       Set.of("time-series", "bar-chart", "table");
   private static final String RANKED_LIST = "ranked-list";
@@ -24,6 +26,11 @@ public class DashboardWidgetValidator {
 
   public DashboardWidgetValidator(MetricCatalog catalog) {
     this.catalog = catalog;
+  }
+
+  public List<String> renderTypesFor(MetricId metric) {
+    if (metric == MetricId.PRODUCT_TOP_SELLERS) return List.of(RANKED_LIST);
+    return SINGLE_TIME_SERIES_RENDER_ORDER;
   }
 
   public void validate(SavedWidget widget) {

@@ -60,6 +60,30 @@ class SavedDashboardControllerTest {
   }
 
   @Test
+  void listMetrics() throws Exception {
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+    when(dashboards.metrics(any()))
+        .thenReturn(
+            List.of(
+                new SavedDashboardApplicationService.DashboardMetric(
+                    com.goldys.platform.semantic.catalog.MetricId.SALES_GROSS,
+                    "Gross sales",
+                    "def",
+                    "AUD",
+                    "sales",
+                    List.of(),
+                    List.of(com.goldys.platform.semantic.catalog.TimeGrain.DAY),
+                    List.of("stat"),
+                    null)));
+
+    mvc.perform(get("/api/dashboards/metrics").with(authenticated(owner())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].id").value("sales.gross"))
+        .andExpect(jsonPath("$[0].grains[0]").value("DAY"))
+        .andExpect(jsonPath("$[0].deniedResource").isEmpty());
+  }
+
+  @Test
   void fromTemplateInstantiatesAsPrivateDashboard() throws Exception {
     when(currentUser.roleOf(any())).thenReturn(ownerRole());
     when(dashboards.instantiate(any(), any(), any())).thenReturn(document("daily"));
