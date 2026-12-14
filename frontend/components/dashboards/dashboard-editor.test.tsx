@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DemoModeProvider } from "@/lib/demo-mode";
 import { DashboardCard } from "./dashboard-card";
 import { DashboardEditor } from "./dashboard-editor";
+import { DashboardWidgetSettings } from "./dashboard-widget-settings";
 import { DashboardsPageView } from "./dashboards-page-view";
 import type {
   Api,
@@ -90,13 +91,112 @@ function editorApi(overrides: Partial<Api> = {}): Api {
     restoreDashboardRevision: async () => document(),
     listSavedQueries: async () => [],
     listDashboardTemplates: async () => [],
+    listDashboardMetrics: async () => [{
+      id: "sales.gross", name: "Gross sales (catalogue)", definition: "Resolved gross sales incl. GST",
+      unit: "AUD", sourceDomain: "resolved_sales_day", dimensions: [], grains: ["DAY"],
+      renderTypes: ["time-series", "table"], deniedResource: null,
+    }],
     ...overrides,
   } as Api;
 }
 
+
+function withHeading(content = ""): DashboardDocument {
+  return { ...document(), widgets: [{ id: "h1", renderType: "heading", content, queries: [], layout: { w: 12, h: 1 } }, widget()] };
+}
+
+async function openEditor(api: Api, autosaveDelayMs: number | null = null) {
+  render(<DashboardEditor api={api} dashboardId="d1" autosaveDelayMs={autosaveDelayMs} />);
+  await screen.findByDisplayValue("Sales dashboard");
+}
+
+async function savedWidgets(updateDashboard: ReturnType<typeof updateMock>) {
+  fireEvent.click(screen.getByRole("button", { name: "Save version" }));
+  await waitFor(() => expect(updateDashboard).toHaveBeenCalled());
+  return updateDashboard.mock.calls.at(-1)![1].widgets;
+}
+
+describe("DashboardEditor editing", () => {
+  it("autosaves edits as autosave revisions", async () => {
+    const updateDashboard = vi.fn<Api["updateDashboard"]>(async (_id, input) => saveResult(input));
+    await openEditor(editorApi({ updateDashboard }), 10);
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Autosaved title" } });
+    await waitFor(() => expect(updateDashboard).toHaveBeenCalledWith("d1", expect.objectContaining({ title: "Autosaved title" }), { autosave: true }));
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+  });
+
+  it("does not retry a failed autosave until the edits change", async () => {
+    const updateDashboard = vi.fn(async () => { throw new Error("Save temporarily unavailable"); });
+    await openEditor(editorApi({ updateDashboard }), 10);
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Will fail" } });
+    expect(await screen.findByText("Save temporarily unavailable")).toBeInTheDocument();
+    await new Promise(resolve => setTimeout(resolve, 80));
+    expect(updateDashboard).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Not saved")).toBeInTheDocument();
+  });
+
+  it("inserts a block after the block whose + was pressed", async () => {
+    const updateDashboard = updateMock();
+    await openEditor(editorApi({ getDashboard: async () => withHeading("Intro"), updateDashboard }));
+    fireEvent.click(screen.getByRole("button", { name: "Insert block after block 1" }));
+    fireEvent.click(await screen.findByRole("option", { name: /Text · notes/ }));
+    expect((await savedWidgets(updateDashboard)).map((w: SavedWidget) => w.renderType)).toEqual(["heading", "text", "time-series"]);
+  });
+
+  it("replaces an empty heading with a catalogue metric chosen after typing /", async () => {
+    const updateDashboard = updateMock();
+    await openEditor(editorApi({ getDashboard: async () => withHeading(), updateDashboard }));
+    fireEvent.keyDown(screen.getByLabelText("Heading 1"), { key: "/" });
+    fireEvent.click(await screen.findByRole("option", { name: /Gross sales \(catalogue\)/ }));
+    const widgets = await savedWidgets(updateDashboard);
+    expect(widgets.map((w: SavedWidget) => w.renderType)).toEqual(["time-series", "time-series"]);
+    expect(widgets[0].queries[0]).toMatchObject({ metric: "sales.gross", grain: "DAY", comparison: null });
+    expect(widgets[0].queries[0].range.from <= widgets[0].queries[0].range.to).toBe(true);
+  });
+
+  it("shows metrics the viewer cannot read as locked choices", async () => {
+    await openEditor(editorApi({ listDashboardMetrics: async () => [{
+      id: "labour.cost", name: "Wages", definition: "Recorded wages", unit: "AUD", sourceDomain: "labour",
+      dimensions: [], grains: ["DAY"], renderTypes: ["stat"], deniedResource: "labour.hours",
+    }] }));
+    fireEvent.click(screen.getByRole("button", { name: /Add block/ }));
+    const option = await screen.findByRole("option", { name: /Wages/ });
+    expect(option).toHaveAttribute("aria-disabled", "true");
+    expect(option).toHaveTextContent("No access");
+  });
+
+  it("deletes an empty heading on Backspace", async () => {
+    const updateDashboard = updateMock();
+    await openEditor(editorApi({ getDashboard: async () => withHeading(), updateDashboard }));
+    fireEvent.keyDown(screen.getByLabelText("Heading 1"), { key: "Backspace" });
+    expect((await savedWidgets(updateDashboard)).map((w: SavedWidget) => w.id)).toEqual(["w1"]);
+  });
+
+  it("undoes and redoes edits from the toolbar", async () => {
+    await openEditor(editorApi());
+    expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Renamed" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(screen.getByLabelText("Title")).toHaveValue("Sales dashboard");
+    fireEvent.click(screen.getByRole("button", { name: "Redo" }));
+    expect(screen.getByLabelText("Title")).toHaveValue("Renamed");
+  });
+
+  it("resizes a report block from the keyboard in column steps", async () => {
+    const updateDashboard = updateMock();
+    await openEditor(editorApi({ updateDashboard }));
+    const handle = screen.getByRole("slider", { name: "Block 1 width" });
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+    expect(handle).toHaveAttribute("aria-valuenow", "7");
+    fireEvent.keyDown(handle, { key: "Home" });
+    expect(handle).toHaveAttribute("aria-valuetext", "3 of 12 columns");
+    expect((await savedWidgets(updateDashboard))[0].layout).toEqual({ w: 3, h: 2 });
+  });
+});
+
 describe("DashboardEditor", () => {
   it("explains unsupported comparisons beside the None selection", async () => {
-    render(<DashboardEditor api={editorApi()} dashboardId="d1" />);
+    render(<DashboardEditor api={editorApi()} dashboardId="d1" autosaveDelayMs={null} />);
     await screen.findByDisplayValue("Sales dashboard");
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByText(/Dashboard comparisons are not supported yet/)).toBeVisible();
@@ -104,13 +204,13 @@ describe("DashboardEditor", () => {
   });
   it("loads the persisted document and saves edits through updateDashboard", async () => {
     const updateDashboard = updateMock();
-    render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" />);
+    render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" autosaveDelayMs={null} />);
 
     expect(await screen.findByDisplayValue("Sales dashboard")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Gross and net sales")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "New title" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save version" }));
 
     await waitFor(() => expect(updateDashboard).toHaveBeenCalled());
     expect(updateDashboard.mock.calls[0][0]).toBe("d1");
@@ -122,7 +222,7 @@ describe("DashboardEditor", () => {
     const notices = ["Dashboard period comparisons are not supported yet. Remove the comparison."];
     render(<DashboardEditor api={editorApi({ renderDashboard: async () => [
       { widgetId: "w1", widget: null, deniedResource: null, trust: null, notices },
-    ] })} dashboardId="d1" />);
+    ] })} dashboardId="d1" autosaveDelayMs={null} />);
     expect(await screen.findByText(notices[0])).toBeVisible();
   });
 
@@ -130,7 +230,7 @@ describe("DashboardEditor", () => {
     const legacy = document();
     legacy.widgets[0].queries[0].comparison = "PREVIOUS_WEEK";
     const updateDashboard = updateMock();
-    render(<DashboardEditor api={editorApi({ getDashboard: async () => legacy, updateDashboard })} dashboardId="d1" />);
+    render(<DashboardEditor api={editorApi({ getDashboard: async () => legacy, updateDashboard })} dashboardId="d1" autosaveDelayMs={null} />);
     await screen.findByDisplayValue("Sales dashboard");
     const actions = screen.getByRole("button", { name: "Block 1 actions" });
     actions.focus();
@@ -140,16 +240,44 @@ describe("DashboardEditor", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Remove comparison" }));
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save version" }));
     await waitFor(() => expect(updateDashboard).toHaveBeenCalled());
     expect(updateDashboard.mock.calls[0][1].widgets).toEqual([
       { ...legacy.widgets[0], queries: [{ ...legacy.widgets[0].queries[0], comparison: null }] },
     ]);
   });
 
+  it("names blocks and limits display choices from the metric catalogue", async () => {
+    render(<DashboardEditor api={editorApi()} dashboardId="d1" autosaveDelayMs={null} />);
+    await screen.findByDisplayValue("Sales dashboard");
+    expect(await screen.findByText("Gross sales (catalogue)")).toBeInTheDocument();
+    const actions = screen.getByRole("button", { name: "Block 1 actions" });
+    actions.focus();
+    fireEvent.keyDown(actions, { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Configure widget" }));
+    expect(await screen.findByText("Resolved gross sales incl. GST")).toBeInTheDocument();
+  });
+
+  it("offers only the catalogue's display choices for a single-metric widget", async () => {
+    const metrics = new Map([["sales.gross", {
+      id: "sales.gross", name: "Gross sales", definition: "d", unit: "AUD", sourceDomain: "sales",
+      dimensions: [], grains: ["DAY"], renderTypes: ["time-series", "table"], deniedResource: null,
+    }]]);
+    render(<DashboardWidgetSettings widget={widget()} metrics={metrics} onChange={() => {}} />);
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Display" }), { key: "ArrowDown" });
+    const options = await screen.findAllByRole("option");
+    expect(options.map(o => o.textContent)).toEqual(["Line chart", "Table"]);
+  });
+
+  it("keeps raw metric ids readable when the catalogue fails", async () => {
+    render(<DashboardEditor api={editorApi({ listDashboardMetrics: async () => { throw new Error("down"); } })} dashboardId="d1" autosaveDelayMs={null} />);
+    await screen.findByDisplayValue("Sales dashboard");
+    expect(await screen.findByText("sales gross")).toBeInTheDocument();
+  });
+
   it("duplicates a widget with a fresh id and the same query/renderType/layout", async () => {
     const updateDashboard = updateMock();
-    render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" />);
+    render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" autosaveDelayMs={null} />);
     await screen.findByDisplayValue("Sales dashboard");
 
     const actions = screen.getByRole("button", {name:"Block 1 actions"});
@@ -158,7 +286,7 @@ describe("DashboardEditor", () => {
     fireEvent.click(await screen.findByRole("menuitem", {name:"Duplicate block"}));
     expect(screen.getByRole("button", {name:"Block 2 actions"})).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save version" }));
     await waitFor(() => expect(updateDashboard).toHaveBeenCalled());
     const widgets = updateDashboard.mock.calls[0][1].widgets;
     expect(widgets).toHaveLength(2);
@@ -169,17 +297,17 @@ describe("DashboardEditor", () => {
   });
 
   it("renders a per-widget not-permitted placeholder for a denied resource", async () => {
-    const denied: RenderedWidget[] = [{ widgetId: "w1", widget: null, deniedResource: "labour.cost", trust: null }];
-    render(<DashboardEditor api={editorApi({ renderDashboard: async () => denied })} dashboardId="d1" />);
+    const denied: RenderedWidget[] = [{ widgetId: "w1", widget: null, deniedResource: "labour.hours", trust: null }];
+    render(<DashboardEditor api={editorApi({ renderDashboard: async () => denied })} dashboardId="d1" autosaveDelayMs={null} />);
 
-    expect(await screen.findByText(/don't have access to recorded wages/i)).toBeInTheDocument();
+    expect(await screen.findByText(/don't have access to labour hours/i)).toBeInTheDocument();
   });
 
   it("restores a revision from the revisions panel", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const restoreDashboardRevision = vi.fn(async () => document());
     render(
-      <DashboardEditor api={editorApi({ restoreDashboardRevision })} dashboardId="d1" />,
+      <DashboardEditor api={editorApi({ restoreDashboardRevision })} dashboardId="d1" autosaveDelayMs={null} />,
     );
     await screen.findByDisplayValue("Sales dashboard");
 
@@ -253,14 +381,14 @@ it("keeps edits made after a save starts and guards dirty exit", async () => {
   const updateDashboard = vi.fn<UpdateDashboardMock>(() => new Promise(resolve => { complete = resolve; }));
   const onClose = vi.fn();
   vi.spyOn(window, "confirm").mockReturnValue(false);
-  render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" onClose={onClose} />);
+  render(<DashboardEditor api={editorApi({ updateDashboard })} dashboardId="d1" autosaveDelayMs={null} onClose={onClose} />);
   await screen.findByDisplayValue("Sales dashboard");
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Submitted title" } });
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save version" }));
   await waitFor(() => expect(updateDashboard).toHaveBeenCalledTimes(1));
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "New unsaved title" } });
   complete(saveResult(updateDashboard.mock.calls[0][1]));
-  await waitFor(() => expect(screen.getByRole("button", {name:"Save"})).toBeEnabled());
+  await waitFor(() => expect(screen.getByRole("button", {name:"Save version"})).toBeEnabled());
   expect(screen.getByLabelText("Title")).toHaveValue("New unsaved title");
   fireEvent.click(screen.getByRole("button", { name: "Library" }));
   expect(onClose).not.toHaveBeenCalled();
@@ -268,7 +396,7 @@ it("keeps edits made after a save starts and guards dirty exit", async () => {
 
 it("recovers from a failed document load without retaining the old error", async () => {
   const getDashboard = vi.fn().mockRejectedValueOnce(new Error("load failed")).mockResolvedValue(document());
-  render(<DashboardEditor api={editorApi({ getDashboard })} dashboardId="d1" />);
+  render(<DashboardEditor api={editorApi({ getDashboard })} dashboardId="d1" autosaveDelayMs={null} />);
   await screen.findByText("load failed");
   fireEvent.click(screen.getByRole("button", { name: /retry/i }));
   expect(await screen.findByDisplayValue("Sales dashboard")).toBeInTheDocument();
@@ -284,18 +412,18 @@ it("refreshes an open revision panel when saving and fetches changes when reopen
     revision += 1;
     return saveResult(input);
   });
-  render(<DashboardEditor api={editorApi({ listDashboardRevisions, updateDashboard })} dashboardId="d1" />);
+  render(<DashboardEditor api={editorApi({ listDashboardRevisions, updateDashboard })} dashboardId="d1" autosaveDelayMs={null} />);
   await screen.findByDisplayValue("Sales dashboard");
   expect(listDashboardRevisions).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Revisions" }));
   await screen.findByText("Revision 1");
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save version" }));
   await screen.findByText("Revision 2");
-  await screen.findByRole("button", { name: "Save" });
+  await screen.findByRole("button", { name: "Save version" });
   fireEvent.click(screen.getByRole("button", { name: "Revisions" }));
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save version" }));
   await waitFor(() => expect(updateDashboard).toHaveBeenCalledTimes(2));
-  await screen.findByRole("button", { name: "Save" });
+  await screen.findByRole("button", { name: "Save version" });
   expect(listDashboardRevisions).toHaveBeenCalledTimes(2);
   fireEvent.click(screen.getByRole("button", { name: "Revisions" }));
   await screen.findByText("Revision 3");

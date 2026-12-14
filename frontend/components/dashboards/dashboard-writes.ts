@@ -19,8 +19,8 @@ export function dashboardWrites(api: Pick<Api, "saveDashboard" | "updateDashboar
   }
 
   return {
-    save: async (input: SaveDashboardInput, id?: string | null) =>
-      changed(await (id ? api.updateDashboard(id, input) : api.saveDashboard(input))),
+    save: async (input: SaveDashboardInput, id?: string | null, options?: { autosave?: boolean }) =>
+      changed(await (id ? api.updateDashboard(id, input, ...(options ? [options] : [])) : api.saveDashboard(input))),
     restore: async (id: string, revision: number) => changed(await api.restoreDashboardRevision(id, revision)),
     createFromTemplate: async (id: string) => changed(await api.createDashboardFromTemplate(id)),
     togglePin: async (id: string) => changed(await api.toggleDashboardPin(id)),

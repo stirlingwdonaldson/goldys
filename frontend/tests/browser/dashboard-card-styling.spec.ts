@@ -5,7 +5,6 @@ for (const width of [1536, 1280, 768, 390]) {
     await page.setViewportSize({ width, height: 1100 });
     await page.addInitScript(() => {
       localStorage.setItem("goldys-demo-mode", "false");
-      localStorage.setItem("goldys-show-incomplete-notices", "false");
     });
     await page.route("**/monitoring**", route => route.fulfill({ status: 204 }));
     await page.route("**/api/**", route => {
@@ -30,7 +29,7 @@ for (const width of [1536, 1280, 768, 390]) {
     await page.goto("/dashboard");
     const wages = page.getByRole("button", { name: "Recorded wages: incomplete — view issue" });
     await expect(wages).toBeVisible();
-    await expect(page.getByText("$12,345.67", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("$12,345.67", { exact: true })).toBeVisible();
     const grid = page.locator("div.grid").filter({ has: wages }).last();
     const tiles = grid.locator(":scope > div");
     await expect(tiles).toHaveCount(5);

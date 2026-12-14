@@ -11,4 +11,6 @@ public interface InventoryMetricsQuery {
   BigDecimal purchases(LocalDate from, LocalDate to);
 
   BigDecimal wastage(LocalDate from, LocalDate to);
+
+  java.util.Optional<LocalDate> purchasesRecordedThrough();
 }
