@@ -12,6 +12,9 @@ Entry point for design tools and agents. The approved, authoritative design docs
 For a fast local loop (no backend, design gallery, variant switcher, screenshots) see
 [`docs/design/ideation-loop.md`](docs/design/ideation-loop.md).
 
+Navigation groups, the page template, the 8px grid and clicks-to-goal targets are in
+[`docs/design/information-architecture.md`](docs/design/information-architecture.md).
+
 Where `ui-direction.md` names Geist, gold or HSL tokens, the editorial warm decision
 above supersedes it. Read both before changing UI. Refinement preserves this direction; replacing it needs an
 approved spec first.
