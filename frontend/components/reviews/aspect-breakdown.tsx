@@ -5,9 +5,9 @@ import { humanizeKey } from "@/lib/format";
 import type { AspectSentimentSummary } from "@/lib/api";
 
 const SENTIMENT_COLORS = {
-  positive: "hsl(var(--chart-1))",
-  neutral: "hsl(var(--chart-4))",
-  negative: "hsl(var(--chart-2))",
+  positive: "var(--color-chart-1)",
+  neutral: "var(--color-chart-4)",
+  negative: "var(--color-chart-2)",
 };
 
 export function AspectBreakdown({ aspects }: { aspects: AspectSentimentSummary[] }) {

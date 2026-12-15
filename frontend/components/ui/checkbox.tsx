@@ -2,29 +2,44 @@
 
 import * as React from "react"
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
-import { Check } from "lucide-react"
 
+import { CheckboxGlyph } from "@/components/base/checkbox/checkbox-glyph"
 import { cn } from "@/lib/utils"
 
+/** Radix checkbox behaviour (checked / onCheckedChange) drawn with BoardUI's glyph. */
 const Checkbox = React.forwardRef<
   React.ElementRef<typeof CheckboxPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>
->(({ className, ...props }, ref) => (
-  <CheckboxPrimitive.Root
-    ref={ref}
-    className={cn(
-      "grid place-content-center peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
-      className
-    )}
-    {...props}
-  >
-    <CheckboxPrimitive.Indicator
-      className={cn("grid place-content-center text-current")}
+>(({ className, checked, defaultChecked, onCheckedChange, disabled, ...props }, ref) => {
+  const [uncontrolled, setUncontrolled] = React.useState<CheckboxPrimitive.CheckedState>(defaultChecked ?? false)
+  const value = checked ?? uncontrolled
+  return (
+    <CheckboxPrimitive.Root
+      ref={ref}
+      checked={value}
+      disabled={disabled}
+      onCheckedChange={(next) => {
+        if (checked === undefined) setUncontrolled(next)
+        onCheckedChange?.(next)
+      }}
+      className={cn(
+        "peer inline-flex shrink-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed",
+        className,
+      )}
+      {...props}
     >
-      <Check className="h-4 w-4" />
-    </CheckboxPrimitive.Indicator>
-  </CheckboxPrimitive.Root>
-))
+      <CheckboxGlyph
+        state={{
+          isSelected: value === true,
+          isIndeterminate: value === "indeterminate",
+          isFocusVisible: false,
+          isDisabled: Boolean(disabled),
+          isHovered: false,
+        }}
+      />
+    </CheckboxPrimitive.Root>
+  )
+})
 Checkbox.displayName = CheckboxPrimitive.Root.displayName
 
 export { Checkbox }

@@ -144,7 +144,7 @@ export function QueryResultView({
                 <Bar
                   dataKey="value"
                   name={humanizeKey(result.columns[1].name)}
-                  fill="hsl(var(--chart-1))"
+                  fill="var(--color-chart-1)"
                 />
               </BarChart>
             </ResponsiveContainer>

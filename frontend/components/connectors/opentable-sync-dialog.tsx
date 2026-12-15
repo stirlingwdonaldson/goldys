@@ -302,7 +302,7 @@ export function OpenTableSyncDialog({
                 <Button
                   type="button"
                   size="sm"
-                  variant={mode === "INCREMENTAL" ? "default" : "outline-solid"}
+                  variant={mode === "INCREMENTAL" ? "default" : "outline"}
                   aria-pressed={mode === "INCREMENTAL"}
                   onClick={() => setMode("INCREMENTAL")}
                 >
@@ -311,7 +311,7 @@ export function OpenTableSyncDialog({
                 <Button
                   type="button"
                   size="sm"
-                  variant={mode === "FULL" ? "default" : "outline-solid"}
+                  variant={mode === "FULL" ? "default" : "outline"}
                   aria-pressed={mode === "FULL"}
                   onClick={() => setMode("FULL")}
                 >

@@ -66,7 +66,7 @@ function plot(widget: ChartWidget) {
     </RadarChart>;
   }
   return <ComposedChart accessibilityLayer data={data} layout={widget.horizontal ? "vertical" : "horizontal"} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-    <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+    <CartesianGrid vertical={false} stroke="var(--color-border)" />
     <XAxis dataKey={widget.horizontal ? undefined : "x"} type={widget.horizontal ? "number" : "category"} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={widget.horizontal ? tick : categoryTick} />
     <YAxis dataKey={widget.horizontal ? "x" : undefined} type={widget.horizontal ? "category" : "number"} width={widget.horizontal ? 100 : 60} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={widget.horizontal ? categoryTick : tick} />
     {tooltip}

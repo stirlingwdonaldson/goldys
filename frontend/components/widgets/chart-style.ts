@@ -2,22 +2,22 @@ import { formatShortDay } from "@/lib/format";
 import type { CSSProperties } from "react";
 
 export const STATUS_SERIES_COLORS = [
-  "hsl(var(--chart-1))",
-  "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-4))",
+  "var(--color-chart-1)",
+  "var(--color-chart-2)",
+  "var(--color-chart-3)",
+  "var(--color-chart-4)",
 ];
 
 export const SERIES_COLORS = [
-  "hsl(var(--chart-1))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-4))",
-  "hsl(var(--chart-5))",
+  "var(--color-chart-1)",
+  "var(--color-chart-3)",
+  "var(--color-chart-4)",
+  "var(--color-chart-5)",
 ];
 
 const tooltipContent: CSSProperties = {
   borderRadius: 10,
-  border: "1px solid hsl(var(--border))",
+  border: "1px solid var(--color-border)",
   boxShadow: "0 4px 16px rgba(23,23,26,0.08)",
   fontSize: 12,
   padding: "8px 10px",
@@ -25,8 +25,8 @@ const tooltipContent: CSSProperties = {
 
 export const CHART_TOOLTIP_PROPS = {
   contentStyle: tooltipContent,
-  labelStyle: { color: "hsl(var(--muted-foreground))", marginBottom: 2 },
-  cursor: { stroke: "hsl(var(--border))" },
+  labelStyle: { color: "var(--color-muted-foreground)", marginBottom: 2 },
+  cursor: { stroke: "var(--color-border)" },
 };
 
 export function compactAxis(value: number, format?: string | null): string {
@@ -40,4 +40,4 @@ export function compactAxis(value: number, format?: string | null): string {
 
 export const formatXTick = formatShortDay;
 
-export const AXIS_TICK = { fontSize: 11, fill: "hsl(var(--muted-foreground))" };
+export const AXIS_TICK = { fontSize: 11, fill: "var(--color-muted-foreground)" };

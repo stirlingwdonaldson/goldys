@@ -56,7 +56,7 @@ export function LabourExplorer({ summary, showWages }: { summary: LabourSummary;
         {bridge.points.length ? <>
           <div className="h-72 min-w-0" role="img" aria-label="Roster-to-worked hours waterfall; exact figures follow below">
             <ResponsiveContainer width="100%" height="100%" minWidth={0}><BarChart data={bridge.points} accessibilityLayer>
-              <CartesianGrid vertical={false} stroke="hsl(var(--border))" /><XAxis dataKey="label" tick={AXIS_TICK} /><YAxis tick={AXIS_TICK} />
+              <CartesianGrid vertical={false} stroke="var(--color-border)" /><XAxis dataKey="label" tick={AXIS_TICK} /><YAxis tick={AXIS_TICK} />
               <Tooltip {...CHART_TOOLTIP_PROPS} formatter={(_value, _name, item) => [formatHours(item.payload.hours), "Hours"]} />
               <Bar dataKey="range" fill={SERIES_COLORS[1]} maxBarSize={56} isAnimationActive={false} />
             </BarChart></ResponsiveContainer>

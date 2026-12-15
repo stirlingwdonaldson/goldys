@@ -28,13 +28,13 @@ const RadioGroupItem = React.forwardRef<
     <RadioGroupPrimitive.Item
       ref={ref}
       className={cn(
-        "aspect-square h-4 w-4 rounded-full border border-primary text-primary ring-offset-background focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+        "aspect-square size-4 rounded-full border border-border-checkbox-default bg-background-primary-default text-white shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-transparent data-[state=checked]:bg-linear-to-b data-[state=checked]:from-accent-500 data-[state=checked]:to-accent-600",
         className
       )}
       {...props}
     >
       <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
-        <Circle className="h-2.5 w-2.5 fill-current text-current" />
+        <Circle className="size-1.5 fill-current text-current" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   )
@@ -48,8 +48,8 @@ const RadioCard = React.forwardRef<
   <label
     ref={ref}
     className={cn(
-      "flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition-colors hover:bg-muted/40",
-      selected && "border-primary ring-1 ring-primary",
+      "flex cursor-pointer items-center gap-3 rounded-2lg border border-border-button-default bg-background-primary-default py-3 pe-5 ps-4 text-body-medium transition-colors hover:bg-background-primary-hover",
+      selected && "border-accent-500 ring-1 ring-accent-500",
       disabled && "cursor-not-allowed opacity-70 hover:bg-transparent",
       className
     )}

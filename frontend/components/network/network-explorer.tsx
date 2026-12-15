@@ -230,7 +230,7 @@ export function NetworkExplorer({
                   <span
                     aria-hidden="true"
                     className="size-2.5 shrink-0 rounded-full ring-1 ring-inset ring-foreground/10"
-                    style={{ background: colours[group.colourVar] ?? `hsl(var(${group.colourVar}))` }}
+                    style={{ background: colours[group.colourVar] ?? `var(${group.colourVar.replace(/^--/, "--color-")})` }}
                   />
                   <span className="flex-1 truncate">{group.label}</span>
                   <Badge variant="secondary" className="h-5 min-w-6 justify-center px-1.5 text-2xs tabular-nums">

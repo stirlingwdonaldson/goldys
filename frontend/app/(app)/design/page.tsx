@@ -30,8 +30,8 @@ const COLOUR_GROUPS: { title: string; tokens: string[] }[] = [
 ];
 
 const TYPE_STEPS = ["text-2xs", "text-xs", "text-ui", "text-nav", "text-sm", "text-base", "text-lg", "text-xl", "text-2xl", "text-kpi"];
-const BUTTONS: NonNullable<ButtonProps["variant"]>[] = ["default", "brand", "secondary", "outline-solid", "ghost", "destructive", "link"];
-const BADGES: NonNullable<BadgeProps["variant"]>[] = ["default", "secondary", "outline-solid", "success", "conflict", "missing", "info", "failed", "neutral", "brand"];
+const BUTTONS: NonNullable<ButtonProps["variant"]>[] = ["default", "brand", "secondary", "outline", "ghost", "destructive", "link"];
+const BADGES: NonNullable<BadgeProps["variant"]>[] = ["default", "secondary", "outline", "success", "conflict", "missing", "info", "failed", "neutral", "brand"];
 const SPARK = [4210, 3980, 5120, null, 6230, 7110, 5890, 4420, 4870, 5300, 6980, 7420];
 
 export default function DesignGalleryPage() {
@@ -54,7 +54,7 @@ export default function DesignGalleryPage() {
               <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
                 {group.tokens.map((token) => (
                   <div key={token} className="overflow-hidden rounded-md border">
-                    <div className="h-12" style={{ background: `hsl(var(--${token}))` }} />
+                    <div className="h-12" style={{ background: `var(--color-${token})` }} />
                     <div className="px-2 py-1.5 font-mono text-2xs">--{token}</div>
                   </div>
                 ))}

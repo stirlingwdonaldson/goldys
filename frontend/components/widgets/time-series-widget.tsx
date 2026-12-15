@@ -30,7 +30,7 @@ export function TimeSeriesWidgetView({ widget }: { widget: TimeSeriesWidget }) {
       <div role="img" aria-label={widget.title} className="h-48 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+            <CartesianGrid vertical={false} stroke="var(--color-border)" />
             <XAxis dataKey="x" tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={16} tickFormatter={formatXTick} />
             <YAxis
               tick={AXIS_TICK}

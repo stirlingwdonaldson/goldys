@@ -27,7 +27,7 @@ export function RatingDistribution({ buckets }: { buckets: RatingBucket[] }) {
     <div role="img" aria-label="Rating distribution: given vs predicted" className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={buckets} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
-          <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+          <CartesianGrid vertical={false} stroke="var(--color-border)" />
           <XAxis
             dataKey="stars"
             tick={AXIS_TICK}
@@ -36,10 +36,10 @@ export function RatingDistribution({ buckets }: { buckets: RatingBucket[] }) {
             tickFormatter={(v: number) => `${v}★`}
           />
           <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={40} allowDecimals={false} />
-          <Tooltip {...CHART_TOOLTIP_PROPS} cursor={{ fill: "hsl(var(--muted))" }} />
+          <Tooltip {...CHART_TOOLTIP_PROPS} cursor={{ fill: "var(--color-muted)" }} />
           <Legend />
-          <Bar dataKey="given" name="Given" fill="hsl(var(--chart-1))" maxBarSize={22} radius={[4, 4, 0, 0]} />
-          <Bar dataKey="predicted" name="Predicted" fill="hsl(var(--chart-3))" maxBarSize={22} radius={[4, 4, 0, 0]} />
+          <Bar dataKey="given" name="Given" fill="var(--color-chart-1)" maxBarSize={22} radius={[4, 4, 0, 0]} />
+          <Bar dataKey="predicted" name="Predicted" fill="var(--color-chart-3)" maxBarSize={22} radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

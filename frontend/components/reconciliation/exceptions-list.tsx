@@ -148,7 +148,7 @@ export function ExceptionsList({
                     className={cn(
                       "grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-left lg:grid-cols-[minmax(7rem,9rem)_1fr_auto]",
                       "transition-colors hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:outline-hidden",
-                      selected && "bg-muted/60 shadow-[inset_3px_0_0_hsl(var(--primary))]",
+                      selected && "bg-muted/60 shadow-[inset_3px_0_0_var(--color-primary)]",
                     )}
                   >
                     <span className="min-w-0">

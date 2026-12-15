@@ -1,5 +1,6 @@
 "use client";
 
+import { readCssColour } from "@/lib/css-colour";
 import "@react-sigma/core/lib/style.css";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -37,10 +38,7 @@ type NetworkGraphModel = Graph<NodeAttributes, EdgeAttributes>;
 
 function readTokens() {
   const style = getComputedStyle(document.documentElement);
-  const token = (name: string) => {
-    const value = style.getPropertyValue(name).trim();
-    return value ? `hsl(${value})` : "hsl(0 0% 50%)";
-  };
+  const token = (name: string) => readCssColour(style, name, "#808080");
   return {
     foreground: token("--foreground"),
     muted: token("--muted-foreground"),

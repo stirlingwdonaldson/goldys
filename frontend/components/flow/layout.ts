@@ -19,12 +19,12 @@ const TREE_LEVEL_GAP = 48;
 export type FlowDirection = "horizontal" | "vertical";
 
 const EDGE_STROKE: Record<FlowTone, string> = {
-  ok: "hsl(var(--muted-foreground) / 0.45)",
-  neutral: "hsl(var(--muted-foreground) / 0.45)",
-  info: "hsl(var(--status-info))",
-  warn: "hsl(var(--status-conflict))",
-  fail: "hsl(var(--destructive))",
-  missing: "hsl(var(--status-missing))",
+  ok: "color-mix(in srgb, var(--color-muted-foreground) 45%, transparent)",
+  neutral: "color-mix(in srgb, var(--color-muted-foreground) 45%, transparent)",
+  info: "var(--color-status-info)",
+  warn: "var(--color-status-conflict)",
+  fail: "var(--color-destructive)",
+  missing: "var(--color-status-missing)",
 };
 
 function edgeWidth(value: number, min: number, max: number): number {
@@ -125,8 +125,8 @@ export function layoutColumns(
         strokeDasharray: tone === "missing" ? "5 5" : undefined,
       },
       markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: stroke },
-      labelStyle: { fontSize: 11, fill: "hsl(var(--muted-foreground))" },
-      labelBgStyle: { fill: "hsl(var(--background))" },
+      labelStyle: { fontSize: 11, fill: "var(--color-muted-foreground)" },
+      labelBgStyle: { fill: "var(--color-background)" },
       labelBgPadding: [6, 3] as [number, number],
       labelBgBorderRadius: 4,
     };
@@ -154,8 +154,8 @@ function childEdge(source: string, target: string, tone: FlowTone): FlowEdge {
       strokeDasharray: tone === "missing" ? "5 5" : undefined,
     },
     markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: stroke },
-    labelStyle: { fontSize: 11, fill: "hsl(var(--muted-foreground))" },
-    labelBgStyle: { fill: "hsl(var(--background))" },
+    labelStyle: { fontSize: 11, fill: "var(--color-muted-foreground)" },
+    labelBgStyle: { fill: "var(--color-background)" },
     labelBgPadding: [6, 3] as [number, number],
     labelBgBorderRadius: 4,
   };

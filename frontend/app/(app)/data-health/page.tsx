@@ -302,7 +302,7 @@ function ConnectorCard({
 
   const action = isSync ? (
     <>
-      <Button variant={failed ? "default" : "outline-solid"} size="sm" onClick={onSync}>
+      <Button variant={failed ? "default" : "outline"} size="sm" onClick={onSync}>
         <LogIn aria-hidden="true" />
         Sync OpenTable
       </Button>
@@ -323,7 +323,7 @@ function ConnectorCard({
       </DropdownMenu>
     </>
   ) : group.runnable ? (
-    <Button variant={failed ? "default" : "outline-solid"} size="sm" onClick={onRun} disabled={busy}>
+    <Button variant={failed ? "default" : "outline"} size="sm" onClick={onRun} disabled={busy}>
       <RefreshCw className={running ? "animate-spin" : undefined} aria-hidden="true" />
       {running ? "Running…" : failed ? "Run again" : "Run now"}
     </Button>

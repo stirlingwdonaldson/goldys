@@ -309,7 +309,7 @@ function MessageBlock({ message }: { message: ConversationMessage }) {
   return (
     <li className={`flex flex-col gap-1 rounded-lg border p-4 ${isUser ? "bg-muted/40" : ""}`}>
       <div className="flex items-center gap-2">
-        <Badge variant={isUser ? "secondary" : "outline-solid"}>{isUser ? "You" : "Goldy's"}</Badge>
+        <Badge variant={isUser ? "secondary" : "outline"}>{isUser ? "You" : "Goldy's"}</Badge>
         {!isUser ? <ProviderLabel provider={message.provider} model={message.model} /> : null}
         <span className="text-xs tabular-nums text-muted-foreground">{formatDateTime(message.createdAt)}</span>
       </div>

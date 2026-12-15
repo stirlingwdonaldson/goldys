@@ -42,7 +42,7 @@ export function NeedsDecisionBand({ openCount, href = "/reconciliation" }: Needs
           </p>
         </div>
       </div>
-      <Button asChild variant={hasConflicts ? "brand" : "outline-solid"} size="sm" className="sm:ml-auto">
+      <Button asChild variant={hasConflicts ? "brand" : "outline"} size="sm" className="sm:ml-auto">
         <Link href={href}>
           {hasConflicts ? "Review in Reconciliation" : "Open Reconciliation"}
           <ArrowRight aria-hidden="true" />

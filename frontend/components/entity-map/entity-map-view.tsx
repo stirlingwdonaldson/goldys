@@ -127,7 +127,7 @@ export function EntityMapView() {
           style={{
             height: "clamp(560px, calc(100vh - 15rem), 880px)",
             backgroundImage:
-              "radial-gradient(80% 70% at 50% 18%, hsl(var(--brand) / 0.14), transparent 62%)",
+              "radial-gradient(80% 70% at 50% 18%, color-mix(in srgb, var(--color-brand) 14%, transparent), transparent 62%)",
           }}
         >
           <EntityForceGraph

@@ -40,7 +40,7 @@ export function FeatureImportanceChart({ rows }: { rows: ForecastImportanceRow[]
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
-          <CartesianGrid horizontal={false} stroke="hsl(var(--border))" />
+          <CartesianGrid horizontal={false} stroke="var(--color-border)" />
           <XAxis type="number" tick={AXIS_TICK} axisLine={false} tickLine={false} />
           <YAxis
             type="category"
@@ -54,7 +54,7 @@ export function FeatureImportanceChart({ rows }: { rows: ForecastImportanceRow[]
             {...CHART_TOOLTIP_PROPS}
             formatter={(v: number) => Number(v).toFixed(4)}
           />
-          <Bar dataKey="importance" fill="hsl(var(--chart-5))" radius={[0, 3, 3, 0]} maxBarSize={14} />
+          <Bar dataKey="importance" fill="var(--color-chart-5)" radius={[0, 3, 3, 0]} maxBarSize={14} />
         </BarChart>
       </ResponsiveContainer>
     </div>

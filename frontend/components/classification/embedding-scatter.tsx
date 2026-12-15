@@ -59,7 +59,7 @@ function ProductDot({ cx, cy, fill, payload, onSelect }: DotProps) {
       fill={fill}
 
       fillOpacity={payload?.categoryId == null ? 0.5 : 0.85}
-      stroke="hsl(var(--background))"
+      stroke="var(--color-background)"
       strokeWidth={1}
       className={onSelect ? "cursor-pointer" : undefined}
       onClick={payload && onSelect ? () => onSelect(payload) : undefined}
@@ -122,7 +122,7 @@ export function EmbeddingScatter({ points, categories, onSelect, height = 320 }:
       >
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 8, right: 16, bottom: 4, left: -8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
             <XAxis
               type="number"
               dataKey="x"
@@ -145,7 +145,7 @@ export function EmbeddingScatter({ points, categories, onSelect, height = 320 }:
             <Tooltip
               {...CHART_TOOLTIP_PROPS}
               content={<ScatterTooltip names={names} />}
-              cursor={{ stroke: "hsl(var(--border))" }}
+              cursor={{ stroke: "var(--color-border)" }}
             />
             {series.map((s) => (
               <Scatter
