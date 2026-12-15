@@ -47,10 +47,6 @@ public class ActualObservationReportService {
     return compute(from, to);
   }
 
-  /**
-   * Report screen path: permissions are checked on every request, then the role-independent result
-   * is served from the report cache (at most the configured refresh interval old).
-   */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public ActualObservationReport cachedReport(UserRole role, LocalDate from, LocalDate to) {
     validate(from, to);
@@ -62,7 +58,6 @@ public class ActualObservationReportService {
         () -> compute(from, to));
   }
 
-  /** Recomputes the screen's default window (the last 30 days) so first loads hit the cache. */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public void refreshDefaultCache() {
     LocalDate to = clock.today(), from = to.minusDays(DEFAULT_DAYS - 1);
@@ -71,7 +66,6 @@ public class ActualObservationReportService {
 
   static final int DEFAULT_DAYS = 30;
 
-  // The venue date is part of the key: the "includes today" notice depends on it.
   private String cacheKey(LocalDate from, LocalDate to) {
     return from + ":" + to + ":" + clock.today();
   }

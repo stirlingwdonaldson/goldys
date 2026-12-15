@@ -16,7 +16,6 @@ spring:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
       port: ${SPRING_DATA_REDIS_PORT:6379}
-      # Fail fast: a slow or absent cache falls back to computing the report.
       timeout: 250ms
       connect-timeout: 250ms
       repositories:
@@ -62,7 +61,6 @@ management:
       show-details: never
   health:
     redis:
-      # The report cache is optional; Redis being down must not mark the app unhealthy.
       enabled: false
 
 logging:
@@ -82,7 +80,6 @@ sentry:
 
 app:
   report-cache:
-    # Redis cache for the weekly and actual-observation report screens.
     enabled: ${APP_REPORT_CACHE_ENABLED:false}
     ttl: ${APP_REPORT_CACHE_TTL:PT10M}
     refresh-interval: ${APP_REPORT_CACHE_REFRESH_INTERVAL:PT5M}

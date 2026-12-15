@@ -42,8 +42,6 @@ public class ReportCacheConfig {
         .build();
   }
 
-  // Typed per cache, using the API's mapper: the cached JSON matches the response shape and no
-  // polymorphic type metadata is read back from Redis.
   private static <T> SerializationPair<T> json(ObjectMapper mapper, Class<T> type) {
     return SerializationPair.fromSerializer(new Jackson2JsonRedisSerializer<>(mapper.copy(), type));
   }

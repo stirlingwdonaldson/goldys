@@ -224,7 +224,6 @@ public class WeeklyReportService {
     return name.toLowerCase(Locale.ROOT).replace("%", "percent").replace(' ', '_');
   }
 
-  /** Fresh computation; report issuance snapshots this, so it never reads the cache. */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public WeeklyReport report(UserRole role, LocalDate requestedFrom, int weekCount) {
     LocalDate from = resolveFrom(requestedFrom, weekCount);
@@ -232,10 +231,6 @@ public class WeeklyReportService {
     return compute(from, weekCount);
   }
 
-  /**
-   * Report screen path: permissions are checked on every request, then the role-independent result
-   * is served from the report cache (at most the configured refresh interval old).
-   */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public WeeklyReport cachedReport(UserRole role, LocalDate requestedFrom, int weekCount) {
     LocalDate from = resolveFrom(requestedFrom, weekCount);
@@ -247,7 +242,6 @@ public class WeeklyReportService {
         () -> compute(from, weekCount));
   }
 
-  /** Recomputes the default screen (last four complete weeks) so first loads hit the cache. */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public void refreshDefaultCache() {
     LocalDate from = resolveFrom(null, DEFAULT_WEEKS);
@@ -256,7 +250,6 @@ public class WeeklyReportService {
 
   static final int DEFAULT_WEEKS = 4;
 
-  // The venue date is part of the key so day-dependent wording never outlives its day.
   private String cacheKey(LocalDate from, int weekCount) {
     return from + ":" + weekCount + ":" + clock.today();
   }
@@ -285,7 +278,6 @@ public class WeeklyReportService {
       permissions.require(role, new ResourceKey(resource), PermissionAction.READ);
   }
 
-  // Callers have already required every resource this reads, including targets.
   private WeeklyReport compute(LocalDate from, int weekCount) {
     LocalDate to = from.plusWeeks(weekCount).minusDays(1);
     List<Field> fields = fields();

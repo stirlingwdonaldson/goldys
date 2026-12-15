@@ -57,7 +57,6 @@ class ReportCacheTest {
     assertThat(manager.getCache(ReportCache.WEEKLY).get("k")).isNull();
   }
 
-  /** Stands in for Redis being down: every operation throws. */
   private static final class FailingCache extends ConcurrentMapCache {
     FailingCache(String name) {
       super(name);

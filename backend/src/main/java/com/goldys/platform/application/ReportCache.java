@@ -9,11 +9,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-/**
- * Fail-soft cache for the read-only report screens. Callers check permissions before using it, so
- * entries hold role-independent report data. Any cache error falls back to computing the report:
- * Redis is an accelerator, never a source of truth.
- */
 @Component
 public class ReportCache {
   public static final String WEEKLY = "weekly-report";
@@ -52,7 +47,6 @@ public class ReportCache {
     }
   }
 
-  /** Clears once the surrounding write commits, so a concurrent read cannot re-cache old data. */
   public void clearAfterCommit(String name) {
     if (!TransactionSynchronizationManager.isSynchronizationActive()) {
       clear(name);

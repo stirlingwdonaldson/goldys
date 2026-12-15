@@ -18,7 +18,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    # Cache only: no persistence, bounded memory, least-recently-used eviction.
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
     restart: unless-stopped
     healthcheck:

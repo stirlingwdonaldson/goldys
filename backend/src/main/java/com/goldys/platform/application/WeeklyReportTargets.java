@@ -46,7 +46,6 @@ public class WeeklyReportTargets {
     return forWeek(week);
   }
 
-  /** Unchecked read for {@link WeeklyReportService}, which requires target READ itself. */
   List<Target> forWeek(LocalDate week) {
     validateWeek(week);
     return jdbc.query(

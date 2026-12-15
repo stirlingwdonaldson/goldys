@@ -7,10 +7,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/**
- * Keeps the default report screens warm so first loads are served from Redis. Each refresh
- * overwrites the entry, which bounds staleness by the refresh interval rather than the TTL.
- */
 @Component
 @ConditionalOnProperty(name = "app.report-cache.enabled", havingValue = "true")
 class ReportCacheWarmer {
@@ -26,7 +22,6 @@ class ReportCacheWarmer {
     this.observations = observations;
   }
 
-  // A deploy may change the report shape; never read entries written by a previous build.
   @PostConstruct
   void dropPreviousBuildEntries() {
     cache.clear(ReportCache.WEEKLY);

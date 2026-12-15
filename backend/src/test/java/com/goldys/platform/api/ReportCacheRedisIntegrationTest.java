@@ -59,7 +59,6 @@ class ReportCacheRedisIntegrationTest {
         }) {
       String computed = body(request.session(session));
       String cached = body(request.session(session));
-      // The second response was deserialised from Redis; it must match the computed one exactly.
       assertThat(cached).isEqualTo(computed);
     }
     assertThat(redis.keys("goldys:weekly-report::*")).isNotEmpty();
@@ -76,7 +75,6 @@ class ReportCacheRedisIntegrationTest {
     body(request.session(session));
     jdbc.update(
         "update permission set can_read=false where resource='inventory.cost' and department='ALL' and seniority='OWNER'");
-    // A real request starts a fresh persistence context; the test shares one transaction.
     entityManager.clear();
     mvc.perform(request.session(session)).andExpect(status().isForbidden());
   }

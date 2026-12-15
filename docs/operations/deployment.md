@@ -268,6 +268,8 @@ ports. PostgreSQL remains the only source of truth.
 - **Failure:** a Redis outage or error falls back to computing the report (250 ms timeouts) and
   does not affect `/actuator/health`. Turn the cache off with `APP_REPORT_CACHE_ENABLED=false`.
 
+Design reasons: [report cache decision](../decisions/2026-12-15-report-cache.md).
+
 ## Upgrading
 
 For the data-correctness release introducing V83–V98, use the
