@@ -11,10 +11,10 @@ export const POPOVER_SURFACE =
   "rounded-2xl border border-border-button-default bg-background-primary-default text-text-primary shadow-dropdown outline-none"
 
 /** One row in a menu or list. */
-export const MENU_ROW = "relative flex cursor-pointer select-none items-center gap-2 rounded-2lg px-2 py-1.5 text-body-medium text-text-primary outline-none transition-colors focus:bg-dropdown-item-hover-background data-highlighted:bg-dropdown-item-hover-background data-disabled:pointer-events-none data-disabled:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0"
+export const MENU_ROW = "relative flex cursor-pointer select-none items-center gap-2 rounded-2lg px-2 py-2 text-body-medium text-text-primary outline-none transition-colors focus:bg-dropdown-item-hover-background data-highlighted:bg-dropdown-item-hover-background data-disabled:pointer-events-none data-disabled:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0"
 
-export const MENU_LABEL = "px-2 py-1.5 text-body-2-medium text-text-secondary"
-export const MENU_SEPARATOR = "-mx-1 my-1 h-px bg-border-button-default"
+export const MENU_LABEL = "px-2 py-2 text-body-2-medium text-text-secondary"
+export const MENU_SEPARATOR = "-mx-2 my-2 h-px bg-border-button-default"
 
 /** Dimmed page behind dialogs and sheets. */
 export const OVERLAY =

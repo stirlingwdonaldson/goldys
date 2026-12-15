@@ -54,7 +54,7 @@ function ProvenanceDetail({ provenance, metricLabel }: { provenance: Provenance;
       <div>
         <h3 className="text-sm font-medium">Raw records</h3>
         {provenance.rawRecordIds.length ? (
-          <ul className="mt-1 space-y-1 text-xs">
+          <ul className="mt-2 space-y-2 text-xs">
             {provenance.rawRecordIds.map((id) => (
               <li key={id} className="break-all">
                 <Link
@@ -67,7 +67,7 @@ function ProvenanceDetail({ provenance, metricLabel }: { provenance: Provenance;
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             No raw records to show — none were linked, or your role can&apos;t view ingestion data.
           </p>
         )}

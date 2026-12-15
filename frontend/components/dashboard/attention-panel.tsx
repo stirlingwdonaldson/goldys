@@ -23,7 +23,7 @@ interface AttentionPanelProps {
 export function AttentionPanel({ items, loading, openConflicts, notices = [] }: AttentionPanelProps) {
   if (loading) return <Skeleton className="h-40 rounded-xl" />;
   if (!items || items.length === 0) return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <DataQualifications label="Attention checks" notices={notices} />
       <NeedsDecisionBand openCount={openConflicts} />
     </section>
@@ -31,12 +31,12 @@ export function AttentionPanel({ items, loading, openConflicts, notices = [] }: 
 
   const urgent = items.filter((i) => i.severity === "high").length;
   return (
-    <section className="flex flex-col gap-2 rounded-xl border border-status-conflict/20 bg-card p-5">
+    <section className="flex flex-col gap-2 rounded-xl border border-status-conflict/20 bg-card p-6">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-sm font-semibold">Needs attention</h2>
         <Badge variant="conflict">{items.length} shown</Badge>
         {urgent > 0 ? <Badge variant="failed">{urgent} urgent</Badge> : null}
-        <Button asChild variant="brand" size="sm" className="ml-auto h-auto min-h-8 max-w-full whitespace-normal py-1">
+        <Button asChild variant="brand" size="sm" className="ml-auto h-auto min-h-8 max-w-full whitespace-normal py-2">
           <Link href="/my-work">
             Open My work
             <ArrowRight aria-hidden="true" />

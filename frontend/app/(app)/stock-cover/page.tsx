@@ -55,7 +55,7 @@ function StockCover() {
             hint={data.modelVersion ? `Daily usage, at most ${data.maxHorizonDays} days ahead` : "No usage forecasts could be produced"} />
         </div>
         {data.notices.length ? <Section title="Notes on this forecast">
-          <ul role="status" className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">{data.notices.map(notice => <li key={notice}>{notice}</li>)}</ul>
+          <ul role="status" className="list-disc space-y-2 pl-6 text-sm text-muted-foreground">{data.notices.map(notice => <li key={notice}>{notice}</li>)}</ul>
         </Section> : null}
         {items.length === 0
           ? <EmptyState title="No stock items to forecast"

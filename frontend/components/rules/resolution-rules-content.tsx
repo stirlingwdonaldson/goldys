@@ -44,7 +44,7 @@ function RulesApplyHelp() {
       </HoverCardTrigger>
       <HoverCardContent className="w-80 text-sm">
         <p className="font-medium">Rules apply immediately</p>
-        <p className="mt-1 text-muted-foreground">
+        <p className="mt-2 text-muted-foreground">
           Saving a rule recomputes the resolved views straight away, so every screen reflects the
           new decision without a separate &ldquo;apply&rdquo; step.
         </p>
@@ -132,7 +132,7 @@ export function ResolutionRulesContent() {
         onNew={() => setCreating(true)}
       />
 
-      <section className="flex flex-col gap-3">
+      <section className="flex flex-col gap-4">
         <h2 className="text-sm font-semibold text-muted-foreground">Change history</h2>
         <QueryRegion query={auditQuery} subject="Change history"><RuleAudit entries={audit ?? []} /></QueryRegion>
       </section>

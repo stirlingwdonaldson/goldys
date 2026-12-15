@@ -70,19 +70,19 @@ function WeeklyReportContent() {
       <ReportArchive key={`${demo}:${archiveFrom}:${count}`} report={report} from={archiveFrom} weeks={count} disabled={query.isFetching || !!query.error} />
     </>} />
     <div className="flex flex-wrap items-end gap-4">
-      <div className="space-y-1.5"><Label htmlFor="report-from">First week (Monday)</Label><Input id="report-from" type="date" value={archiveFrom} onChange={e => update("from", e.target.value)} /></div>
-      <div className="flex flex-col gap-1.5"><Label htmlFor="report-weeks">Number of weeks</Label><select id="report-weeks" className="h-9 rounded-md border bg-background px-3 text-sm" value={count} onChange={e => update("weeks", e.target.value)}>{Array.from({ length: 13 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></div>
+      <div className="space-y-2"><Label htmlFor="report-from">First week (Monday)</Label><Input id="report-from" type="date" value={archiveFrom} onChange={e => update("from", e.target.value)} /></div>
+      <div className="flex flex-col gap-2"><Label htmlFor="report-weeks">Number of weeks</Label><select id="report-weeks" className="h-9 rounded-md border bg-background px-4 text-sm" value={count} onChange={e => update("weeks", e.target.value)}>{Array.from({ length: 13 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></div>
     </div>
     {query.isPending ? <LoadingState rows={8} /> : query.error instanceof ApiError && query.error.code === "NOT_PERMITTED" ? <PermissionDenied subject="the weekly report" message={query.error.message} /> : query.error ? <ErrorState title="Couldn't load weekly report" message={query.error.message} onRetry={() => query.refetch()} /> : report && week ? <>
-      <div className="space-y-1" aria-live="polite">
+      <div className="space-y-2" aria-live="polite">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Reviewing week · Monday–Sunday</p>
         <h2 className="text-xl font-semibold tabular-nums">{week.start} – {week.end}</h2>
         <p className="text-xs text-muted-foreground">{report.timezone} · {demo ? "Demo snapshot · " : ""}Generated {new Date(report.generatedAt).toLocaleString("en-AU", { timeZone: report.timezone })}. Excel contains all {report.weeks.length} selected weeks from this exact snapshot. Refresh to include new source data.</p>
       </div>
       <WeekSummary week={week} />
-      <div className="flex flex-col items-start gap-3 rounded-lg border bg-muted/30 p-4 text-sm sm:flex-row">
+      <div className="flex flex-col items-start gap-4 rounded-lg border bg-muted/30 p-4 text-sm sm:flex-row">
         <Badge variant="missing">{week.rows.filter(row => row.status === "UNAVAILABLE" || row.total === null).length} / {week.rows.length} fields unavailable</Badge>
-        <div className="min-w-0 flex-1 space-y-1">
+        <div className="min-w-0 flex-1 space-y-2">
           <p className="font-medium">Values remain source-qualified</p>
           <p className="text-muted-foreground">Missing values are unavailable, not zero. Known totals can be incomplete. Wastage includes missing reasons. Physical cash, stock variances and actual COGS need verified inputs. Use the information icons for source notes, or browse the full report detail below.</p>
         </div>

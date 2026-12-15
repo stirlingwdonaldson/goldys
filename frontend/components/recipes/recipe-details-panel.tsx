@@ -84,7 +84,7 @@ function Source({
   fields?: RecipeField[];
 }) {
   return (
-    <details className="rounded border p-3 text-xs">
+    <details className="rounded border p-4 text-xs">
       <summary className="cursor-pointer font-medium">
         Source: {evidence.sourceSystem} · {when(evidence.capturedAt)}
       </summary>
@@ -137,11 +137,11 @@ function Source({
         </p>
       )}
       {fields.length ? (
-        <details className="mt-3">
+        <details className="mt-4">
           <summary className="cursor-pointer">
             Field paths in the retained response
           </summary>
-          <ul className="mt-2 space-y-1">
+          <ul className="mt-2 space-y-2">
             {fields.map((field) => (
               <li className="break-all" key={field.path}>
                 <code>{field.path}</code>
@@ -170,7 +170,7 @@ function Relationships({
     <div>
       <h3 className="font-medium">{title}</h3>
       {items.length ? (
-        <ul className="mt-1 space-y-1">
+        <ul className="mt-2 space-y-2">
           {items.map((item, index) => (
             <li key={`${item.recipeId}:${index}`}>
               <Link
@@ -204,7 +204,7 @@ function Section({
         {labels[section.section] ?? label(section.section)}
         {stale(section.evidence.capturedAt, limit) ? " · Refresh overdue" : ""}
       </summary>
-      <div className="mt-3 flex flex-col gap-3">
+      <div className="mt-4 flex flex-col gap-4">
         {section.notice ? (
           <p className="text-muted-foreground">{section.notice}</p>
         ) : null}
@@ -223,7 +223,7 @@ function Section({
         ) : null}
         <dl className="divide-y">
           {section.fields.map((field) => (
-            <div className="grid gap-1 py-2 sm:grid-cols-2" key={field.path}>
+            <div className="grid gap-2 py-2 sm:grid-cols-2" key={field.path}>
               <dt
                 title={`Source field: ${field.path}`}
                 className="text-muted-foreground"
@@ -251,7 +251,7 @@ function OptionalSection({ section }: { section: RecipeSection }) {
       .filter((f) => f.type === "NUMBER")
       .every((f) => f.value === "0");
   return (
-    <div className="rounded-lg border p-3">
+    <div className="rounded-lg border p-4">
       <h3 className="text-sm font-medium">
         {labels[section.section] ?? label(section.section)}
       </h3>
@@ -369,7 +369,7 @@ function OptionalDetails({ data }: { data: RecipeDetails }) {
       title="Dietary & other details"
       description="Selections recorded in CTB. Unchecked allergens do not establish absence; names and ingredients do not establish dietary suitability."
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {optional
           .filter(
             (s) =>
@@ -384,7 +384,7 @@ function OptionalDetails({ data }: { data: RecipeDetails }) {
         <summary className="cursor-pointer">
           Other sections & availability
         </summary>
-        <ul className="mt-2 space-y-1">
+        <ul className="mt-2 space-y-2">
           {optional
             .filter(
               (s) =>
@@ -634,7 +634,7 @@ function RecipeOverview({
       {failed.length ? (
         <p
           role="status"
-          className="rounded-lg bg-status-conflict-soft p-3 text-sm"
+          className="rounded-lg bg-status-conflict-soft p-4 text-sm"
         >
           {failed.length} section refresh{failed.length === 1 ? "" : "es"}{" "}
           failed. Previous successful values are retained where available. See

@@ -29,7 +29,7 @@ export function FrozenReportView({ report }: { report: WeeklyReport }) {
           {week.dates.map((day, i) => <TableCell key={day} className="text-right tabular-nums">{reportValue(row, row.days[i] ?? null)}</TableCell>)}
         </TableRow>)}</TableBody>
       </Table>
-      <div className="space-y-3">{week.rows.map(row => <div key={row.id} className="text-sm"><h4 className="font-medium">{row.label}</h4><p className="text-muted-foreground">{row.notes.join(" · ")}</p></div>)}</div>
+      <div className="space-y-4">{week.rows.map(row => <div key={row.id} className="text-sm"><h4 className="font-medium">{row.label}</h4><p className="text-muted-foreground">{row.notes.join(" · ")}</p></div>)}</div>
     </section>
     <WastageReasons week={week} />
     <StockCounts week={week} />

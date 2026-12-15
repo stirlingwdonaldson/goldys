@@ -100,7 +100,7 @@ export function DashboardsPageView({ api }: { api: Api }) {
                   type="button"
                   disabled={creating !== null}
                   onClick={() => createFromTemplate(t.id)}
-                  className="flex w-full flex-col gap-1 rounded-md border p-3 text-left hover:bg-muted disabled:opacity-50"
+                  className="flex w-full flex-col gap-2 rounded-md border p-4 text-left hover:bg-muted disabled:opacity-50"
                 >
                   <span className="text-sm font-medium">{t.name}</span>
                   <span className="text-xs text-muted-foreground">{t.description}</span>

@@ -20,7 +20,7 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-9 w-full cursor-pointer items-center justify-between gap-1.5 rounded-2lg border border-border-button-default bg-background-primary-default px-2.5 text-body-medium text-text-primary shadow-xs transition-colors hover:border-border-button-hover hover:bg-background-primary-hover data-placeholder:text-text-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary [&>span]:line-clamp-1",
+      "flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-body-medium text-text-primary shadow-xs transition-colors hover:border-border-button-hover hover:bg-background-primary-hover data-placeholder:text-text-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary [&>span]:line-clamp-1",
       className
     )}
     {...props}
@@ -40,7 +40,7 @@ const SelectScrollUpButton = React.forwardRef<
   <SelectPrimitive.ScrollUpButton
     ref={ref}
     className={cn(
-      "flex cursor-default items-center justify-center py-1",
+      "flex cursor-default items-center justify-center py-2",
       className
     )}
     {...props}
@@ -57,7 +57,7 @@ const SelectScrollDownButton = React.forwardRef<
   <SelectPrimitive.ScrollDownButton
     ref={ref}
     className={cn(
-      "flex cursor-default items-center justify-center py-1",
+      "flex cursor-default items-center justify-center py-2",
       className
     )}
     {...props}
@@ -87,7 +87,7 @@ const SelectContent = React.forwardRef<
       <SelectScrollUpButton />
       <SelectPrimitive.Viewport
         className={cn(
-          "p-1",
+          "p-2",
           position === "popper" &&
             "h-(--radix-select-trigger-height) w-full min-w-(--radix-select-trigger-width)"
         )}

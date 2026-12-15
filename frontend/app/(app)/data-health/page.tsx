@@ -337,7 +337,7 @@ function ConnectorCard({
       className={cn("flex flex-col gap-4 p-4", failed && "border-destructive/30")}
       aria-label={name}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4">
         <SourceTile source={group.source} size="lg" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{name}</p>
@@ -371,16 +371,16 @@ function ConnectorCard({
       })}
       {group.connectors.map(connector => <ConnectorIncidentSummary key={connector.connectorName} connector={connector} />)}
       {notes.length > 0 ? (
-        <details className="rounded-lg bg-muted/40 p-3 text-sm">
+        <details className="rounded-lg bg-muted/40 p-4 text-sm">
           <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
             Source notes ({notes.length})
           </summary>
           <p className="mt-2 text-xs text-muted-foreground">Coverage and metadata limitations. These do not indicate an import failure.</p>
-          <ul className="mt-3 space-y-4">
+          <ul className="mt-4 space-y-4">
             {notes.map((connector) => {
               const failure = connector.failure!;
               const issue = connectorIssue(failure.type);
-              return <li key={`${connector.connectorName}-${failure.type}`} className="space-y-1">
+              return <li key={`${connector.connectorName}-${failure.type}`} className="space-y-2">
                 <p className="flex flex-wrap items-center gap-2 font-medium">{issue.title} <FailureClassBadge failureClass={failure.failureClass} /></p>
                 <p className="text-muted-foreground">{failure.message}</p>
                 <p className="text-muted-foreground">{issue.guidance}</p>
@@ -404,7 +404,7 @@ function ConnectorCard({
         </Alert>
       ) : null}
 
-      <dl className="grid gap-3 text-xs">
+      <dl className="grid gap-4 text-xs">
         <div>
           <dt className="text-muted-foreground">Last run</dt>
           <dd className="mt-0.5 text-sm font-medium">

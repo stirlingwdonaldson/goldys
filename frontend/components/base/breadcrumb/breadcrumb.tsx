@@ -48,7 +48,7 @@ export function Breadcrumb({
         className,
       )}
     >
-      <ol className="flex items-center gap-2.5 px-1">
+      <ol className="flex items-center gap-2 px-2">
         {items.map((item, index) => (
           <Fragment key={item.key ?? index}>
             {index > 0 && (
@@ -93,7 +93,7 @@ export function BreadcrumbItem({
       <li
         aria-current="page"
         className={cx(
-          "flex items-center gap-1.5 text-caption-1-medium whitespace-nowrap text-text-secondary",
+          "flex items-center gap-2 text-caption-1-medium whitespace-nowrap text-text-secondary",
           className,
         )}
       >
@@ -103,7 +103,7 @@ export function BreadcrumbItem({
   }
 
   const interactiveClass = cx(
-    "-mx-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 text-caption-1-medium whitespace-nowrap text-text-tertiary",
+    "-mx-2 flex items-center gap-2 rounded-md px-2 py-0.5 text-caption-1-medium whitespace-nowrap text-text-tertiary",
     "transition-colors duration-150 ease outline-none",
     "hover:bg-background-primary-hover hover:text-text-secondary",
     "focus-visible:ring-2 focus-visible:ring-border-focus-ring",

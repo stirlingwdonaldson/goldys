@@ -39,7 +39,7 @@ export function GraphSettingsPanel({
       aria-label="Graph settings"
       className="absolute right-3 top-3 z-10 flex max-h-[calc(100%-1.5rem)] w-64 flex-col overflow-hidden rounded-lg border bg-popover/95 text-popover-foreground shadow-lg backdrop-blur-sm"
     >
-      <div className="flex items-center gap-1.5 border-b bg-muted/40 px-3 py-2">
+      <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-2">
         <SlidersHorizontal className="text-muted-foreground" aria-hidden="true" />
         <span className="flex-1 text-sm font-medium">Graph settings</span>
         <IconButton label="Reset settings" onClick={onReset}>
@@ -85,7 +85,7 @@ export function SettingsSection({
       <CollapsibleTrigger asChild>
         <Button
           variant="ghost"
-          className="group h-9 w-full justify-start gap-2 rounded-none px-3 text-ui font-medium"
+          className="group h-9 w-full justify-start gap-2 rounded-none px-4 text-ui font-medium"
         >
           <ChevronRight
             className="text-muted-foreground transition-transform group-data-[state=open]:rotate-90"
@@ -94,7 +94,7 @@ export function SettingsSection({
           {title}
         </Button>
       </CollapsibleTrigger>
-      <CollapsibleContent className="flex flex-col gap-2.5 px-3 pb-3 pt-0.5">{children}</CollapsibleContent>
+      <CollapsibleContent className="flex flex-col gap-2 px-4 pb-4 pt-0.5">{children}</CollapsibleContent>
     </Collapsible>
   );
 }
@@ -176,12 +176,12 @@ export function SettingsSlider({
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={id} className="text-ui font-normal">
           {label}
         </Label>
-        <span className="rounded-md bg-muted px-1.5 py-0.5 text-2xs font-medium tabular-nums text-muted-foreground">
+        <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-medium tabular-nums text-muted-foreground">
           {format(value)}
         </span>
       </div>

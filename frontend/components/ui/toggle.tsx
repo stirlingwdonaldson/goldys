@@ -16,9 +16,9 @@ const toggleVariants = cva(
           "border border-border-button-default bg-background-primary-default shadow-xs",
       },
       size: {
-        default: "h-9 px-3 min-w-9",
-        sm: "h-8 px-2.5 min-w-8 text-ui",
-        lg: "h-11 px-5 min-w-11",
+        default: "h-9 px-4 min-w-9",
+        sm: "h-8 px-2 min-w-8 text-ui",
+        lg: "h-11 px-6 min-w-11",
       },
     },
     defaultVariants: {

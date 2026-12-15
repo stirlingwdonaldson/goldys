@@ -40,7 +40,7 @@ export function RuleList({ rows, onEdit, onDelete, onNew }: RuleListProps) {
                 </div>
               ) : null}
               <div
-                className={`flex items-center justify-between gap-4 p-3 ${i > 0 && !header ? "border-t" : ""}`}
+                className={`flex items-center justify-between gap-4 p-4 ${i > 0 && !header ? "border-t" : ""}`}
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{fieldLabel(r.entityType, r.fieldKey)}</p>

@@ -124,18 +124,18 @@ const STATUS_ICON: Record<NotificationStatus, IconComponent> = {
 
 const styles = sortCx({
   card: [
-    "relative flex w-full items-start gap-3 overflow-hidden p-4 pe-11",
+    "relative flex w-full items-start gap-4 overflow-hidden p-4 pe-12",
     "rounded-2xl border border-border-button-default",
     "bg-background-primary-default shadow-dropdown",
   ].join(" "),
   visual: "relative flex size-10 shrink-0 items-center justify-center rounded-full",
   icon: "size-5",
-  content: "flex min-w-0 flex-1 flex-col gap-1",
+  content: "flex min-w-0 flex-1 flex-col gap-2",
   header: "flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5",
   title: "text-body-medium text-text-primary",
   timestamp: "text-body-regular text-text-tertiary",
   description: "text-body-regular text-text-secondary",
-  actions: "mt-1.5 flex flex-wrap items-center gap-2",
+  actions: "mt-2 flex flex-wrap items-center gap-2",
   close: "absolute top-3 end-3",
   status: {
     neutral: "bg-background-tertiary-default text-text-secondary",
@@ -373,7 +373,7 @@ export function NotificationViewport({
       dir={direction}
       aria-label={ariaLabel}
       className={cx(
-        "pointer-events-none fixed z-100 flex w-[min(400px,calc(100vw-24px))] flex-col gap-3",
+        "pointer-events-none fixed z-100 flex w-[min(400px,calc(100vw-24px))] flex-col gap-4",
         VIEWPORT_POSITION[resolvedPosition],
         className,
       )}

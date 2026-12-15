@@ -33,7 +33,7 @@ export function ReportingReviewQueuePanel({
   return (
     <section
       aria-label="Ongoing reporting review queue"
-      className="flex flex-col gap-3 rounded border p-3 min-w-0"
+      className="flex flex-col gap-4 rounded border p-4 min-w-0"
     >
       <h3 className="font-semibold">Ongoing reporting review queue</h3>
       <p>
@@ -43,7 +43,7 @@ export function ReportingReviewQueuePanel({
         Zero-value unknowns remain visible. No automatic approvals or
         notifications.
       </p>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-4">
         <label>
           Review from
           <Input
@@ -131,11 +131,11 @@ export function ReportingReviewQueuePanel({
           {data.items.length === 0 ? (
             <p>No unmapped or held identities on this page.</p>
           ) : null}
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             {data.items.map((item) => (
               <li
                 key={`${item.scope}/${item.sourceSystem}/${item.entityKey}`}
-                className="rounded border p-3 min-w-0 wrap-break-word"
+                className="rounded border p-4 min-w-0 wrap-break-word"
               >
                 <p className="font-medium">{item.names}</p>
                 <p>

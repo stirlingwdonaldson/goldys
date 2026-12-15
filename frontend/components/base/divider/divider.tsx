@@ -27,9 +27,9 @@ const styles = sortCx({
     end: "justify-end",
   },
   withContent: {
-    single: "flex items-center gap-3",
-    double: "flex items-center border-y border-separator-border py-2.5",
-    fill: "flex items-center rounded-2lg bg-background-secondary-default px-4 py-2.5",
+    single: "flex items-center gap-4",
+    double: "flex items-center border-y border-separator-border py-2",
+    fill: "flex items-center rounded-2lg bg-background-secondary-default px-4 py-2",
   },
   empty: {
     single: "h-px bg-separator-border",

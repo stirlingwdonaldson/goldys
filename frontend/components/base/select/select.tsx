@@ -44,7 +44,7 @@ import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-
  * (surface, shadow/dropdown, 150ms fade/scale/blur motion, row hover and
  * selected surface) in one of two densities:
  *   compact      (default) BoardUI's compact dropdown, as the canvas editor's
- *                menus wear it: a 14px panel at 4px padding over px-2 py-1.5
+ *                menus wear it: a 14px panel at 4px padding over px-2 py-2
  *                rows 4px apart, as wide as the trigger (or its longest row)
  *   comfortable  the roomy menu: a 266px radius/2xl panel at 8px padding
  *                over p-2 rows
@@ -125,7 +125,7 @@ export function Select<T extends object>({
       {...props}
       isOpen={isOpen}
       onOpenChange={(o) => allowOpenChange(o) && setIsOpen(o)}
-      className={cx("group flex flex-col", label ? "gap-1" : undefined, className)}
+      className={cx("group flex flex-col", label ? "gap-2" : undefined, className)}
     >
       {({ isOpen, isRequired }) => (
         <>
@@ -141,15 +141,15 @@ export function Select<T extends object>({
               "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-border-focus-ring",
               "disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none",
               size === "sm"
-                ? "gap-1 px-[7px] py-1 text-body-2-medium"
-                : "gap-1.5 px-2.5 py-2 text-body-medium",
+                ? "gap-2 px-[7px] py-2 text-body-2-medium"
+                : "gap-2 px-2 py-2 text-body-medium",
               triggerClassName,
             )}
           >
             <AriaSelectValue
               className={cx(
                 "flex min-w-0 items-center truncate",
-                size === "sm" ? "gap-1" : "gap-[5px]",
+                size === "sm" ? "gap-2" : "gap-[5px]",
               )}
             >
               {renderValue as never /* RAC accepts node or render-prop */}

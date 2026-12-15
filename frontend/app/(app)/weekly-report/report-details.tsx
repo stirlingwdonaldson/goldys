@@ -26,14 +26,14 @@ export function FieldCatalogue({ week }: { week: WeeklyReportWeek }) {
       <span className="text-xs tabular-nums text-muted-foreground">{week.rows.length} fields · {week.rows.filter(row => row.status === "UNAVAILABLE" || row.total === null).length} unavailable</span>
     </div>
     <p className="text-sm text-muted-foreground">Explore the full report, or follow the recorded inventory evidence for this week.</p>
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-3">
       {[
         { title: "All report fields", description: `${week.rows.length} weekly and daily values with source notes`, tab: sections[0], icon: BookOpen },
         { title: "Wastage reasons", description: `${week.wastage.lines} recorded lines · reasons and value coverage`, tab: "Wastage reasons", icon: ListFilter },
         { title: "Stock counts", description: `${week.stockCounts.length} stock-count observations · source units and costs`, tab: "Stock counts", icon: ClipboardList },
-      ].map(item => <Button key={item.title} variant="outline" data-report-panel-trigger="details" className="h-auto justify-start gap-3 whitespace-normal p-4 text-left" onClick={() => { setNotesOpen(false); panel.open(item.tab); }}>
+      ].map(item => <Button key={item.title} variant="outline" data-report-panel-trigger="details" className="h-auto justify-start gap-4 whitespace-normal p-4 text-left" onClick={() => { setNotesOpen(false); panel.open(item.tab); }}>
         <item.icon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{item.title}</span><span className="mt-1 block text-xs font-normal text-muted-foreground">{item.description}</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{item.title}</span><span className="mt-2 block text-xs font-normal text-muted-foreground">{item.description}</span></span>
         <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </Button>)}
     </div>
@@ -42,10 +42,10 @@ export function FieldCatalogue({ week }: { week: WeeklyReportWeek }) {
       <SheetContent onEscapeKeyDown={event => { if (notesOpen) event.preventDefault(); }} className="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl" onCloseAutoFocus={panel.restoreFocus}>
         <SheetHeader className="border-b p-6 pr-12 text-left"><SheetTitle>Report detail</SheetTitle><SheetDescription>{week.start} – {week.end} · {week.rows.length} fields. Missing values stay unavailable; all source qualifications are retained.</SheetDescription></SheetHeader>
         <Tabs value={selected} onValueChange={tab => { setNotesOpen(false); panel.select(tab); }} orientation="vertical" className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <div className="shrink-0 border-b bg-muted/30 p-3 md:w-56 md:border-b-0 md:border-r">
+          <div className="shrink-0 border-b bg-muted/30 p-4 md:w-56 md:border-b-0 md:border-r">
             <p className="mb-2 px-2 text-xs font-medium text-muted-foreground">BROWSE THIS WEEK</p>
-            <TabsList aria-label="Report detail sections" className="grid h-auto w-full grid-cols-2 gap-1 bg-transparent p-0 md:flex md:flex-col md:items-stretch">
-              {options.map(section => <TabsTrigger key={section} value={section} className="h-10 justify-between gap-2 px-3 text-left">
+            <TabsList aria-label="Report detail sections" className="grid h-auto w-full grid-cols-2 gap-2 bg-transparent p-0 md:flex md:flex-col md:items-stretch">
+              {options.map(section => <TabsTrigger key={section} value={section} className="h-10 justify-between gap-2 px-4 text-left">
                 <span>{section}</span><span className="text-xs tabular-nums text-muted-foreground">{sections.includes(section) ? week.rows.filter(row => row.section === section).length : section === "Wastage reasons" ? week.wastage.reasons.length : week.stockCounts.length}</span>
               </TabsTrigger>)}
             </TabsList>

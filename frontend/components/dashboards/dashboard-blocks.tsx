@@ -57,7 +57,7 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, staleMessag
     setAnnouncement(`Block moved to position ${position(String(over.id)) + 1}.`);
   }
 
-  return <div className="space-y-5">
+  return <div className="space-y-6">
     <p className="sr-only" role="status">{announcement}</p>
     <DndContext sensors={sensors} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => setDrop(null)}
       accessibility={{ screenReaderInstructions: { draggable: "Drag to reorder this block, or open its menu and choose Move up or Move down." },
@@ -68,13 +68,13 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, staleMessag
           onDragCancel: () => "Move cancelled.",
         } }}>
     <SortableContext items={widgets.map(w => w.id)} strategy={() => null}>
-    <ol data-block-grid className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-12" aria-label="Dashboard blocks">
+    <ol data-block-grid className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-12" aria-label="Dashboard blocks">
       {widgets.map((w, index) => {
         const result = rendered.find(r => r.widgetId === w.id);
         const text = isTextBlock(w);
         const span = text ? 12 : w.layout.w;
         return <SortableBlock key={w.id} id={w.id} span={span} disabled={!editing} drop={drop?.id === w.id ? drop.side : null}>{handle => <>
-          {editing ? <div className="mb-1 flex items-center gap-1 text-muted-foreground">
+          {editing ? <div className="mb-2 flex items-center gap-2 text-muted-foreground">
             <Button size="icon" variant="ghost" className="h-8 w-8 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100" aria-label={`Insert block after block ${index + 1}`} onClick={() => insert(index + 1)}><Plus className="size-4" /></Button>
             <BlockMenu index={index} count={widgets.length} text={text} handle={handle} recentlyDragged={() => Date.now() - draggedAt.current < 250}
               configure={() => configure(w.id)} duplicate={() => duplicate(w.id)} remove={() => remove(w.id)}
@@ -96,7 +96,7 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, staleMessag
     </SortableContext>
     </DndContext>
     {!widgets.length ? <div className="py-12 text-center"><h2 className="text-lg font-medium">A clear view of your week</h2><p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{editing ? "Start with a heading, add a note, then choose the reports you need." : "This dashboard has no content yet."}</p></div> : null}
-    {editing ? <Button variant="ghost" onClick={() => insert(widgets.length)} className="w-full justify-start gap-3 border border-dashed py-6 text-muted-foreground"><Plus className="size-4" />Add block<span className="ml-auto text-xs">Type / on the canvas</span></Button> : null}
+    {editing ? <Button variant="ghost" onClick={() => insert(widgets.length)} className="w-full justify-start gap-4 border border-dashed py-6 text-muted-foreground"><Plus className="size-4" />Add block<span className="ml-auto text-xs">Type / on the canvas</span></Button> : null}
   </div>;
 }
 
@@ -187,7 +187,7 @@ export function DashboardBlockPicker({ open, onOpenChange, templates, queries, a
     if (!added) return;
     const target = document.querySelector<HTMLElement>(`[data-block-id="${escapeSelector(added.id)}"] ${added.text ? "[data-block-input]" : "[data-block-actions]"}`);
     if (target) { event.preventDefault(); target.focus(); }
-  }} className="gap-3 p-0 sm:max-w-lg"><DialogHeader className="px-5 pt-5"><DialogTitle>Add a block</DialogTitle><DialogDescription>Build a useful reading order with context and reports.</DialogDescription></DialogHeader>
+  }} className="gap-4 p-0 sm:max-w-lg"><DialogHeader className="px-6 pt-6"><DialogTitle>Add a block</DialogTitle><DialogDescription>Build a useful reading order with context and reports.</DialogDescription></DialogHeader>
     <Command><CommandInput placeholder="Search headings, notes, sales, labour…" aria-label="Search blocks" /><CommandList className="max-h-96">
       <CommandEmpty>No matching blocks. Try “sales” or “text”.</CommandEmpty>
       <CommandGroup heading="Page content">
@@ -204,7 +204,7 @@ export function DashboardBlockPicker({ open, onOpenChange, templates, queries, a
       })}</CommandGroup>)}
       {queries.length ? <CommandGroup heading="Saved reports">{queries.map(q => <CommandItem key={q.id} value={`saved ${q.title}`} onSelect={() => choose({renderType:"query",queries:[],savedQueryId:q.id,layout:{w:12,h:2}})}>{q.title}</CommandItem>)}</CommandGroup> : null}
     </CommandList></Command>
-    {error ? <div role="alert" className="px-5 pb-4 text-sm">{error}<Button variant="link" onClick={retry}>Retry</Button></div> : null}
+    {error ? <div role="alert" className="px-6 pb-4 text-sm">{error}<Button variant="link" onClick={retry}>Retry</Button></div> : null}
   </DialogContent></Dialog>;
 }
 

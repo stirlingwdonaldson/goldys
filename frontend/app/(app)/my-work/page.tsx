@@ -54,7 +54,7 @@ export default function MyWorkPage() {
       />
 
       {data.unavailable.length > 0 ? (
-        <p className="flex items-start gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+        <p className="flex items-start gap-2 rounded-lg border bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           <span>
             Not included: {data.unavailable.join(", ")}. Your role may not cover them, or they couldn&apos;t be
@@ -64,7 +64,7 @@ export default function MyWorkPage() {
       ) : null}
 
       {data.truncated.length > 0 ? (
-        <p role="status" className="rounded-lg border px-3 py-2 text-sm">
+        <p role="status" className="rounded-lg border px-4 py-2 text-sm">
           Showing the first 200 {data.truncated.join(" and ")}. Additional decisions are not included in this queue.
         </p>
       ) : null}
@@ -98,7 +98,7 @@ export default function MyWorkPage() {
           }
         />
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <WorkList items={pageRows} label="Open items" />
           <TablePagination {...pagination} />
         </div>

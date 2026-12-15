@@ -374,7 +374,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted, autosave
       else if (mod && !inField && e.key.toLowerCase() === "z") { e.preventDefault(); undoHistory.undo(); }
       else if (e.key === "/" && !inField) { e.preventDefault(); setInsertion({ at: widgets.length }); }
     }}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
         <div className="flex items-center gap-2">
           {onClose ? <Button variant="ghost" size="sm" onClick={() => { void leave(); }}><ArrowLeft className="size-4" />Library</Button> : null}
           <Tabs value={editing ? "edit" : "view"} onValueChange={value => setEditing(value === "edit")}><TabsList aria-label="Dashboard mode"><TabsTrigger value="edit" disabled={doc?.canEdit === false}>Edit</TabsTrigger><TabsTrigger value="view">View</TabsTrigger></TabsList></Tabs>
@@ -386,7 +386,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted, autosave
           {editing ? <><Button aria-label="Settings" variant="ghost" size="sm" onClick={() => openPanel("settings")}><Settings2 className="size-4" /><span className="hidden sm:inline">Settings</span></Button><Button variant="outline" size="sm" title="Keep this point in revision history (Ctrl+S)" onClick={() => { void save(); }} disabled={saving || invalid}><Save className="size-4" />Save version</Button></> : null}
         </div>
       </div>
-      {saveError ? <div role="alert" className="rounded-lg border border-destructive p-4 text-sm"><p>{saveError}</p><p className="mt-1 text-muted-foreground">Your edits are still here. Try saving again.</p><Button className="mt-3" variant="outline" size="sm" onClick={() => { void save(); }} disabled={saving || invalid}>Retry save</Button></div> : null}
+      {saveError ? <div role="alert" className="rounded-lg border border-destructive p-4 text-sm"><p>{saveError}</p><p className="mt-2 text-muted-foreground">Your edits are still here. Try saving again.</p><Button className="mt-4" variant="outline" size="sm" onClick={() => { void save(); }} disabled={saving || invalid}>Retry save</Button></div> : null}
       {preview.error ? <ErrorState title="Reports unavailable" message={preview.error.message} onRetry={() => { void preview.refetch(); }} /> : null}
       {history.error ? <ErrorState title="Revision history unavailable" message={history.error.message} onRetry={() => { void history.refetch(); }} /> : null}
       {doc?.canEdit === false ? <PermissionDenied subject="editing this dashboard" /> : null}
@@ -395,7 +395,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted, autosave
         {editing && invalid ? <p className="text-sm text-destructive">{!title.trim() ? "Give your dashboard a title before saving." : widgets.length > 100 ? "Use up to 100 blocks per dashboard." : "Choose both dates in order, or clear both."}</p> : null}
         <p className="px-2 text-xs text-muted-foreground">{fromDate && toDate ? `${fromDate} – ${toDate}` : "Each report uses its saved period"}{dirty && !editing ? " · Preview includes unsaved changes" : ""}</p>
       </div>
-      {deletedBlock ? <div className="flex items-center gap-3 text-sm" role="status">Block deleted.<Button size="sm" variant="outline" onClick={() => { setWidgets(ws => { const next = [...ws]; next.splice(Math.min(deletedBlock.index, next.length), 0, deletedBlock.widget); return next; }); setDeletedBlock(null); }}>Undo delete</Button><Button size="sm" variant="ghost" onClick={() => setDeletedBlock(null)}>Dismiss</Button></div> : null}
+      {deletedBlock ? <div className="flex items-center gap-4 text-sm" role="status">Block deleted.<Button size="sm" variant="outline" onClick={() => { setWidgets(ws => { const next = [...ws]; next.splice(Math.min(deletedBlock.index, next.length), 0, deletedBlock.widget); return next; }); setDeletedBlock(null); }}>Undo delete</Button><Button size="sm" variant="ghost" onClick={() => setDeletedBlock(null)}>Dismiss</Button></div> : null}
       <DashboardBlocks metrics={metrics} widgets={widgets} rendered={rendered ?? []} editing={editing} loading={previewLoading} failed={Boolean(preview.error)} patch={patchWidget} move={moveWidget} reorder={reorderWidget} duplicate={duplicateWidget} remove={removeWidget} configure={openPanel} insert={(at, replaceId) => setInsertion({ at, replaceId })}
         staleMessage={invalid ? "Fix the issue above so this report can save and load." : autosaveDelayMs === null ? "Save changes to load this report." : "This report updates once your changes save."} stale={w => {
         if (isTextBlock(w)) return false;
@@ -408,20 +408,20 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted, autosave
           <DashboardChoice label="Visibility" value={visibility} options={VISIBILITY_OPTIONS}
             onChange={value => setVisibility(value as Visibility)} />
 
-          <fieldset className="flex flex-col gap-2 rounded-md border p-3">
-            <legend className="px-1 text-sm font-medium">Filters</legend>
+          <fieldset className="flex flex-col gap-2 rounded-md border p-4">
+            <legend className="px-2 text-sm font-medium">Filters</legend>
             <div className="grid grid-cols-2 gap-2">
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <Label htmlFor="dash-from">From</Label>
                 <DatePicker id="dash-from" clearable value={fromDate} max={toDate || undefined} onChange={setFromDate} />
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <Label htmlFor="dash-to">To</Label>
                 <DatePicker id="dash-to" clearable value={toDate} min={fromDate || undefined} onChange={setToDate} />
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="dash-calendar">Calendar</Label>
               <Select value={calendar} onValueChange={(v) => setCalendar(v as "TRADING" | "CALENDAR")}>
                 <SelectTrigger id="dash-calendar">
@@ -434,7 +434,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted, autosave
               </Select>
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="dash-comparison">Comparison</Label>
               <Select value={comparison} onValueChange={setComparison}>
                 <SelectTrigger id="dash-comparison">
@@ -452,7 +452,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted, autosave
               <p className="text-xs text-muted-foreground">Dashboard comparisons are not supported yet. Select None to save. Use Ask Goldy&apos;s to compare periods.</p>
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <Label>Dimensions</Label>
               <div className="flex flex-wrap gap-4">
                 {DIMENSION_OPTIONS.map((d) => {
@@ -480,12 +480,12 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted, autosave
       </> : selectedWidget ? <DashboardWidgetSettings metrics={metrics} widget={selectedWidget} onChange={patch => patchWidget(selectedWidget.id,patch)} /> : <p>This block is no longer on the page.</p>}
       <Button className="w-full" onClick={() => openPanel(null)}>Done</Button></div></SheetContent></Sheet>
       {revisionsOpen ? (
-        <section className="rounded-md border p-3">
+        <section className="rounded-md border p-4">
           <h3 className="text-sm font-semibold">Revisions</h3>
           {revisions === null ? (
-            <p className="mt-1 text-sm text-muted-foreground">Loading…</p>
+            <p className="mt-2 text-sm text-muted-foreground">Loading…</p>
           ) : revisions.length === 0 ? (
-            <p className="mt-1 text-sm text-muted-foreground">No revisions recorded.</p>
+            <p className="mt-2 text-sm text-muted-foreground">No revisions recorded.</p>
           ) : (
             <ul className="mt-2 flex flex-col gap-2">
               {revisions.map((r) => (

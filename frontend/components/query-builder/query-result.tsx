@@ -86,7 +86,7 @@ export function QueryResultView({
   return (
     <Card>
       <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <CardTitle>Result</CardTitle>
             <CardDescription>
@@ -115,7 +115,7 @@ export function QueryResultView({
           ) : null}
         </div>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-4">
         <DataQualifications label="Query result coverage" scope={result.semantics.grain} notices={result.notices}>
         {result.pagination.truncated ? (
           <p className="text-sm text-muted-foreground">

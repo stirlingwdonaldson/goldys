@@ -19,7 +19,7 @@ export function EditorialDashboard({ data }: { data: DashboardData }) {
   const completeness = d?.summary.ingestionCompleteness ?? null;
   return (
     <div
-      className="-mx-4 -my-4 min-h-[calc(100vh-7rem)] px-6 py-8 text-[#26231f] md:-mx-8 md:-my-7 md:px-12 md:py-10"
+      className="-mx-4 -my-4 min-h-[calc(100vh-7rem)] px-6 py-8 text-[#26231f] md:-mx-8 md:-my-8 md:px-12 md:py-10"
       style={{
         background:
           "radial-gradient(circle at 1px 1px, rgba(38,35,31,0.09) 1px, transparent 0) 0 0/14px 14px, linear-gradient(160deg, #f3f1ed 0%, #ebe7e1 55%, #e4ddd3 100%)",
@@ -28,7 +28,7 @@ export function EditorialDashboard({ data }: { data: DashboardData }) {
       <div className="grid gap-10 xl:grid-cols-[1.15fr_1fr]">
         {/* Left: headline column */}
         <div className="flex flex-col">
-          <div className="flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-[#7a7268]">
+          <div className="flex items-center gap-4 text-xs uppercase tracking-[0.18em] text-[#7a7268]">
             <span className="inline-block size-2 rounded-full" style={{ background: ORANGE }} />
             Goldy&apos;s · {longDate(latest?.date)}
           </div>
@@ -81,11 +81,11 @@ function StatusCard({ sources }: { sources: DashboardData["sources"] }) {
     <div className="mt-10 max-w-md rounded-[28px] bg-[#232120] p-6 text-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)]">
       <div className="flex items-center justify-between">
         <span className="text-lg font-medium">Sources</span>
-        <span className="rounded-full px-3 py-1 text-xs font-medium" style={{ background: failing ? ORANGE : TEAL }}>
+        <span className="rounded-full px-4 py-2 text-xs font-medium" style={{ background: failing ? ORANGE : TEAL }}>
           {failing ? `${failing} need attention` : "All running"}
         </span>
       </div>
-      <dl className="mt-5 grid gap-3 text-sm">
+      <dl className="mt-6 grid gap-4 text-sm">
         {sources.length === 0 ? <div className="text-white/60">Source status unavailable</div> : null}
         {sources.slice(0, 5).map((s) => (
           <div key={s.key} className="flex justify-between">
@@ -121,9 +121,9 @@ function BigFigure({ label, money, text, unit, align }: { label: string; money?:
   return (
     <div className={cn(align === "right" && "text-right")}>
       <div className="text-[2rem] font-light tabular-nums tracking-tight">
-        {money !== undefined ? (m ? <>{m.whole}<span className="text-lg text-[#7a7268]">{m.cents}</span></> : "—") : <>{text}<span className="ml-1 text-lg text-[#7a7268]">{unit}</span></>}
+        {money !== undefined ? (m ? <>{m.whole}<span className="text-lg text-[#7a7268]">{m.cents}</span></> : "—") : <>{text}<span className="ml-2 text-lg text-[#7a7268]">{unit}</span></>}
       </div>
-      <div className="mt-1 text-sm text-[#5d564e]">{label}</div>
+      <div className="mt-2 text-sm text-[#5d564e]">{label}</div>
     </div>
   );
 }
@@ -135,8 +135,8 @@ function SalesPanel({ trend }: { trend: DashboardData["trend"] }) {
       <div className="flex items-center justify-between">
         <span className="text-lg font-medium">Net sales · ex GST</span>
         <span className="flex items-center gap-4 text-sm text-white/85">
-          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-white" />Resolved</span>
-          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full border border-white" />Unavailable</span>
+          <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-white" />Resolved</span>
+          <span className="flex items-center gap-2"><span className="size-2 rounded-full border border-white" />Unavailable</span>
         </span>
       </div>
       <div className="mt-6 flex h-36 items-end gap-2">
@@ -165,7 +165,7 @@ function SellersPanel({ items }: { items: DashboardData["topSellers"] }) {
         <span className="text-lg font-medium">Top sellers</span>
         <Link href="/products" className="text-sm text-[#7a7268] hover:text-[#26231f]">All products →</Link>
       </div>
-      <div className="mt-5 grid grid-cols-4 gap-3">
+      <div className="mt-6 grid grid-cols-4 gap-4">
         {items.map((it, i) => {
           const pct = it.amount == null ? 0 : (it.amount / max) * 100;
           return (
@@ -192,7 +192,7 @@ function Tile({ label, money, note }: { label: string; money: unknown; note?: st
       <div className="mt-4 text-4xl font-light tabular-nums tracking-tight">
         {m ? <>{m.whole}<span className="text-xl">{m.cents}</span></> : <span className="text-[#9a948c]">—</span>}
       </div>
-      {note || !m ? <div className="mt-1 text-xs text-[#9a948c]">{note ?? "Not available"}</div> : null}
+      {note || !m ? <div className="mt-2 text-xs text-[#9a948c]">{note ?? "Not available"}</div> : null}
     </div>
   );
 }
@@ -215,7 +215,7 @@ function GaugeTile({ completeness, bookings, noShows, decisions }: { completenes
       </svg>
       <div className="mt-4 grid grid-cols-2 gap-4">
         <div><div className="text-2xl font-light tabular-nums">{bookings ?? "—"}</div><div className="text-sm text-[#5d564e]">Bookings · {noShows ?? "—"} no-shows</div></div>
-        <div><div className="text-2xl font-light tabular-nums">{decisions}<span className="ml-1 text-sm" style={{ color: ORANGE }}>▲</span></div><div className="text-sm text-[#5d564e]">Need a decision</div></div>
+        <div><div className="text-2xl font-light tabular-nums">{decisions}<span className="ml-2 text-sm" style={{ color: ORANGE }}>▲</span></div><div className="text-sm text-[#5d564e]">Need a decision</div></div>
       </div>
     </div>
   );

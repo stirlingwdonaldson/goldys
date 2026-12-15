@@ -43,9 +43,9 @@ export function SuggestionsPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-4">
         {suggestions.map((suggestion) => (
-          <li key={suggestion.id} className="flex flex-col gap-2 rounded-lg border bg-card p-3">
+          <li key={suggestion.id} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
             <div className="flex flex-wrap items-center gap-2">
               <Input
                 aria-label={`Name for ${suggestion.name}`}

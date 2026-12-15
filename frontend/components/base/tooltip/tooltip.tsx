@@ -39,8 +39,8 @@ import { useDirection } from "@/components/foundations/direction/direction";
 export type TooltipSize = "sm" | "md";
 
 const sizes = sortCx({
-  sm: "px-2.5 py-1.5 text-caption-1-medium",
-  md: "px-3 py-2 text-body-medium rounded-2lg",
+  sm: "px-2 py-2 text-caption-1-medium",
+  md: "px-4 py-2 text-body-medium rounded-2lg",
 });
 
 /**

@@ -122,14 +122,14 @@ function QuickSelect({
   const presets = useQuickSelectPresets();
 
   return localize((
-    <div className="flex w-[118px] shrink-0 flex-col gap-1.5">
+    <div className="flex w-[118px] shrink-0 flex-col gap-2">
       {presets.map((preset) => (
         <button
           key={preset.label}
           type="button"
           onClick={() => onSelect(preset.range)}
           className={cx(
-            "w-full cursor-pointer rounded-2lg px-2 py-1.5 text-start text-body-medium text-text-primary transition-colors duration-150 ease",
+            "w-full cursor-pointer rounded-2lg px-2 py-2 text-start text-body-medium text-text-primary transition-colors duration-150 ease",
             isPresetActive(value, preset.range)
               ? "bg-background-tertiary-default"
               : "hover:bg-background-secondary-hover",
@@ -155,8 +155,8 @@ function Footer({
 }) {
   const localize = useTemplateCopy();
   return localize((
-    <div className="flex items-center justify-between pt-3 pe-4">
-      <div className="flex items-center gap-2.5">
+    <div className="flex items-center justify-between pt-4 pe-4">
+      <div className="flex items-center gap-2">
         <AnimatePresence>
           {value && (
             <motion.div
@@ -165,7 +165,7 @@ function Footer({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.25, ease: [0.34, 1.2, 0.64, 1] }}
-              className="flex items-center gap-2.5"
+              className="flex items-center gap-2"
             >
               <div className="flex items-center gap-[5px]">
                 <DateChipInput
@@ -191,7 +191,7 @@ function Footer({
           )}
         </AnimatePresence>
       </div>
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2">
         <Button variant="secondary" onClick={onCancel}>
           Cancel
         </Button>
@@ -244,7 +244,7 @@ export function DateRangePicker({
     >
       <AriaButton ref={triggerRef} isDisabled={isDisabled} className={cx(triggerButtonClassName, className)}>
         <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
-        <span className="flex items-center justify-center whitespace-nowrap px-1 text-body-medium text-text-primary">
+        <span className="flex items-center justify-center whitespace-nowrap px-2 text-body-medium text-text-primary">
           {committedValue ? `${formatTriggerDate(committedValue.start, locale)} - ${formatTriggerDate(committedValue.end, locale)}` : placeholder}
         </span>
       </AriaButton>
@@ -257,14 +257,14 @@ export function DateRangePicker({
               value={pendingValue}
               onChange={setPendingValue}
             >
-              <div className="flex gap-3">
+              <div className="flex gap-4">
                 <div className="pt-4 ps-4">
                   <QuickSelect
                     value={pendingValue}
                     onSelect={(range) => setPendingValue(range)}
                   />
                 </div>
-                <div className="flex flex-col pt-2 pe-2 pb-3">
+                <div className="flex flex-col pt-2 pe-2 pb-4">
                   <div className="flex gap-2">
                     <MonthPanel offset={0} showPrev />
                     <MonthPanel offset={1} showNext />

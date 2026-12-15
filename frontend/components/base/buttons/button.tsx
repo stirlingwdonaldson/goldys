@@ -104,7 +104,7 @@ const styles = sortCx({
   // Base shape per size (used when label is present OR medium icon-only).
   size: {
     medium: "h-9 rounded-2lg p-2 text-body-medium",
-    small:  "h-8 rounded-lg px-2 py-1.5 text-body-medium",
+    small:  "h-8 rounded-lg px-2 py-2 text-body-medium",
     xs:     "h-6 rounded-sm px-2 text-caption-1-semibold",
   },
 
@@ -130,7 +130,7 @@ const styles = sortCx({
   },
 
   label: {
-    medium: "inline-flex items-center justify-center px-1 shrink-0",    // px=4
+    medium: "inline-flex items-center justify-center px-2 shrink-0",    // px=4
     small:  "inline-flex items-center justify-center px-0.5 shrink-0",  // px=2
     xs:     "inline-flex items-center justify-center px-0.5 shrink-0",  // px=2
   },

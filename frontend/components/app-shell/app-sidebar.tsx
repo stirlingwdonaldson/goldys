@@ -78,7 +78,7 @@ export function AppSidebar() {
       return (
         <SidebarMenuBadge
           aria-label={`${openConflicts} open`}
-          className="rounded-full bg-status-conflict-soft px-1.5 text-status-conflict peer-data-[active=true]/menu-button:bg-white/15 peer-data-[active=true]/menu-button:text-white"
+          className="rounded-full bg-status-conflict-soft px-2 text-status-conflict peer-data-[active=true]/menu-button:bg-white/15 peer-data-[active=true]/menu-button:text-white"
         >
           {openConflicts}
         </SidebarMenuBadge>
@@ -95,8 +95,8 @@ export function AppSidebar() {
   }
 
   return (
-    <Sidebar variant="inset" collapsible="icon">
-      <SidebarHeader className="gap-3">
+    <Sidebar variant="floating" collapsible="icon">
+      <SidebarHeader className="gap-4">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
@@ -124,11 +124,11 @@ export function AppSidebar() {
         <button
           type="button"
           onClick={() => openPalette(true)}
-          className="flex h-9 items-center gap-2 whitespace-nowrap rounded-lg border bg-background px-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground group-data-[collapsible=icon]:hidden"
+          className="flex h-10 items-center gap-2 whitespace-nowrap rounded-2lg bg-background-tertiary-default px-4 text-body-regular text-text-secondary transition-colors hover:text-text-primary group-data-[collapsible=icon]:hidden"
         >
           <Search className="size-4" aria-hidden="true" />
           <span className="truncate">Search…</span>
-          <Kbd className="ml-auto bg-sidebar">⌘K</Kbd>
+          <Kbd className="ml-auto">⌘K</Kbd>
         </button>
       </SidebarHeader>
 
@@ -159,8 +159,8 @@ export function AppSidebar() {
               </SidebarGroup>
             </Collapsible>
           ) : (
-            <SidebarGroup key={group.label}>
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroup key={group.label || "start"}>
+              {group.label ? <SidebarGroupLabel>{group.label}</SidebarGroupLabel> : null}
               <SidebarGroupContent>
                 <SidebarMenu>
                   {group.items.map((item) => (
@@ -173,7 +173,7 @@ export function AppSidebar() {
         )}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border">
+      <SidebarFooter className="border-t border-ink/8">
         <SidebarMenu>
           <NavLink item={SETTINGS_ITEM} pathname={pathname} />
           <SidebarMenuItem>

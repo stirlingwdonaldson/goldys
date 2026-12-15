@@ -31,7 +31,7 @@ export function ReconciliationAudit({ entries }: { entries: ReconciliationAuditE
       {entries.map((e, i) => (
         <div
           key={`${e.kind}:${e.change}:${e.at}:${i}`}
-          className={`flex items-center justify-between gap-4 p-3 ${i > 0 ? "border-t" : ""}`}
+          className={`flex items-center justify-between gap-4 p-4 ${i > 0 ? "border-t" : ""}`}
         >
           <div className="min-w-0">
             <p className="text-sm font-medium">{subject(e)}</p>

@@ -33,7 +33,7 @@ export function AskGoldysChat() {
 
   return (
     <section aria-label="Ask Goldy's" className="flex min-h-0 flex-1 flex-col">
-        <div className="shrink-0 border-b px-4 py-3 md:px-6">
+        <div className="shrink-0 border-b px-4 py-4 md:px-6">
           <div className="flex items-center justify-between gap-4">
             <h1 className="text-lg font-semibold tracking-tight">Ask Goldy&apos;s</h1>
             <Button variant="ghost" size="sm" disabled={!turns.length} onClick={() => { reset(); setQuestion(""); composer.current?.focus(); }}>
@@ -55,7 +55,7 @@ export function AskGoldysChat() {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {SUGGESTIONS.map(suggestion => (
-                        <Button key={suggestion} variant="outline" className="h-auto whitespace-normal py-3 text-left" onClick={() => submitQuestion(suggestion)}>{suggestion}</Button>
+                        <Button key={suggestion} variant="outline" className="h-auto whitespace-normal py-4 text-left" onClick={() => submitQuestion(suggestion)}>{suggestion}</Button>
                       ))}
                     </div>
                   </div>
@@ -70,13 +70,13 @@ export function AskGoldysChat() {
         </MessageScrollerProvider>
 
         <div className="mx-auto w-full max-w-3xl shrink-0 bg-background px-4 pb-4 pt-2 md:px-6">
-          <form className="space-y-2 rounded-xl border bg-muted/30 p-3 focus-within:ring-1 focus-within:ring-ring" onSubmit={event => { event.preventDefault(); submitQuestion(question); }}>
+          <form className="space-y-2 rounded-xl border bg-muted/30 p-4 focus-within:ring-1 focus-within:ring-ring" onSubmit={event => { event.preventDefault(); submitQuestion(question); }}>
             <Label htmlFor="ask-question" className="sr-only">Reporting question</Label>
             <Textarea ref={composer} id="ask-question" name="question" value={question} onChange={event => setQuestion(event.target.value)}
               placeholder={turns.length ? "Ask a follow-up question…" : "e.g. What were sales last week?"}
               className="min-h-16 max-h-40 resize-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
               onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); submitQuestion(question); } }} />
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-4">
               <span className="text-xs text-muted-foreground">Enter to send · Shift + Enter for a new line</span>
               <Button type="submit" variant="brand" size="icon" aria-label="Send question" disabled={working || !question.trim()}><ArrowUp aria-hidden="true" /></Button>
             </div>

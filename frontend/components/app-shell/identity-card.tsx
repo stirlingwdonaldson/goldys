@@ -12,7 +12,7 @@ export function IdentityCard() {
     return (
       <div className="rounded-lg border p-4">
         <Skeleton className="h-4 w-40" />
-        <Skeleton className="mt-3 h-3 w-64" />
+        <Skeleton className="mt-4 h-3 w-64" />
       </div>
     );
   }
@@ -35,7 +35,7 @@ export function IdentityCard() {
           <ShieldCheck className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           Signed in
         </div>
-        <dl className="mt-3 space-y-1 text-sm">
+        <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Name</dt>
             <dd>{user.displayName}</dd>
@@ -56,7 +56,7 @@ export function IdentityCard() {
   return (
     <div className="rounded-lg border p-4">
       <p className="text-sm font-medium">Not signed in</p>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p className="mt-2 text-sm text-muted-foreground">
         Sign in to see your staff profile and role-based access.
       </p>
     </div>

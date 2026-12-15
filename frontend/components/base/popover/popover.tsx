@@ -35,7 +35,7 @@ import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-
  * is restored with useDismissOnOutsidePress, and pressing the trigger again
  * closes it.
  *
- * Surface: the composer permission popover's recipe, radius 20 with p-1.5,
+ * Surface: the composer permission popover's recipe, radius 20 with p-2,
  * 1px border/button/default, background/primary, shadow/dropdown. The
  * optional arrow is Tooltip's caret in the same colours. Motion is the menu
  * family's: 150ms fade, scale 0.95 and 2px blur in and out, grown from the
@@ -126,7 +126,7 @@ export function Popover({
       offset={offset ?? (showArrow ? 10 : 8)}
       className={cx(
         "z-110 w-80 max-w-[calc(100vw-32px)]",
-        "rounded-[20px] border border-border-button-default bg-background-primary-default p-1.5 shadow-dropdown",
+        "rounded-[20px] border border-border-button-default bg-background-primary-default p-2 shadow-dropdown",
         "origin-(--trigger-anchor-point) transition-[opacity,scale,filter] duration-150 ease-out",
         "data-[entering]:opacity-0 data-[exiting]:opacity-0",
         "motion-safe:data-[entering]:scale-95 motion-safe:data-[entering]:blur-[2px]",
@@ -152,7 +152,7 @@ export function Popover({
           }}
         </AriaOverlayArrow>
       ) : null}
-      <AriaDialog aria-label={ariaLabel} className={cx("flex flex-col gap-3 p-2.5 outline-none", dialogClassName)}>
+      <AriaDialog aria-label={ariaLabel} className={cx("flex flex-col gap-4 p-2 outline-none", dialogClassName)}>
         {children}
       </AriaDialog>
     </AriaPopover>

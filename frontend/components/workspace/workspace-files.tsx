@@ -18,7 +18,7 @@ function WorkspaceFiles({ api, jobId, action }: { api: WorkspaceApi; jobId: stri
     const url = await api.workspaceFileDownloadUrl(jobId, file.id);
     const link = document.createElement("a"); link.href = url; link.download = file.name; link.rel = "noopener"; link.click();
   });
-  return <section className="space-y-3" aria-label="Private investigation files">
+  return <section className="space-y-4" aria-label="Private investigation files">
     <h3 className="text-sm font-medium">Attachments & files</h3>
     <p className="text-xs text-muted-foreground">Up to five files, 25 MB each and 100 MB total. Files expire after 30 days unless kept. Upload, then ask a follow-up to analyse the file. Original uploads are untrusted; extraction may be partial.</p>
     {files.error ? <InlineError>Files are unavailable or access has changed. Saved filenames are hidden.</InlineError> : !files.isFetchedAfterMount ? <p role="status">Checking file access…</p> : <>
@@ -26,7 +26,7 @@ function WorkspaceFiles({ api, jobId, action }: { api: WorkspaceApi; jobId: stri
         const file = event.currentTarget.files?.[0]; event.currentTarget.value = "";
         if (file) action.mutate(() => api.uploadWorkspaceFile(jobId, file));
       }} /></label>
-      {(files.data ?? []).map(file => <div key={file.id} className="space-y-1 rounded-md border p-3 text-sm">
+      {(files.data ?? []).map(file => <div key={file.id} className="space-y-2 rounded-md border p-4 text-sm">
         <p className="break-all font-medium">{file.name}</p>
         <p className="text-xs tabular-nums text-muted-foreground">{file.kind === "UPLOAD" ? "Original upload" : "Generated artifact"} · {Math.ceil(file.byteLength / 1024)} KB · {!file.available ? "Expired or deleted" : file.kept ? "Kept" : `Expires ${new Date(file.expiresAt).toLocaleDateString("en-AU")}`}</p>
         {file.available ? <div className="flex flex-wrap gap-2">

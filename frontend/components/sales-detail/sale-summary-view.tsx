@@ -129,16 +129,16 @@ function SaleSummaryBody({ summary }: { summary: SaleSummary }) {
 
   const hasRows = summary.lines.length > 0 || summary.tenders.length > 0 || summary.verdict === "partial";
   return (
-    <div className="flex flex-col gap-5 rounded-xl border bg-card p-5">
+    <div className="flex flex-col gap-6 rounded-xl border bg-card p-6">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={verdict.variant}>{verdict.label}</Badge>
           <p className="text-sm font-medium">{summary.headline}</p>
         </div>
         {summary.context.length > 0 ? (
-          <dl className="flex flex-wrap gap-x-5 gap-y-1 text-xs">
+          <dl className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
             {summary.context.map((c) => (
-              <div key={c.label} className="flex gap-1.5">
+              <div key={c.label} className="flex gap-2">
                 <dt className="text-muted-foreground">{c.label}</dt>
                 <dd className="font-medium">{c.label === "Date" ? formatDay(c.value) : c.value}</dd>
               </div>
@@ -148,7 +148,7 @@ function SaleSummaryBody({ summary }: { summary: SaleSummary }) {
       </div>
 
       {hasRows ? (
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <Figure label="Rung up" value={formatCurrency(summary.itemsTotal)} />
           <Figure label="Paid" value={formatCurrency(summary.paidTotal)} />
           <Figure label="Tips" value={formatCurrency(summary.tipTotal)} muted={summary.tipTotal === 0} />
@@ -157,10 +157,10 @@ function SaleSummaryBody({ summary }: { summary: SaleSummary }) {
       ) : null}
 
       {summary.checks.length > 0 ? (
-        <ul aria-label="What stands out" className="flex flex-col gap-1.5">
+        <ul aria-label="What stands out" className="flex flex-col gap-2">
           {summary.checks.map((c) => (
-            <li key={c.id} className="flex items-start gap-2.5 text-sm">
-              <span className="mt-1.5 flex size-2 shrink-0 items-center justify-center">
+            <li key={c.id} className="flex items-start gap-2 text-sm">
+              <span className="mt-2 flex size-2 shrink-0 items-center justify-center">
                 {c.tone === "info" ? (
                   <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-status-info" />
                 ) : (
@@ -174,7 +174,7 @@ function SaleSummaryBody({ summary }: { summary: SaleSummary }) {
       ) : null}
 
       {hasRows ? (
-        <div className="grid gap-5 md:grid-cols-[3fr_2fr]">
+        <div className="grid gap-6 md:grid-cols-[3fr_2fr]">
           <ReceiptTable
             title="Line items"
             empty="No line items recorded."
@@ -230,7 +230,7 @@ function Figure({
   muted?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-lg bg-muted/50 px-3 py-2">
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-lg bg-muted/50 px-4 py-2">
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className={cn("text-lg font-semibold tabular-nums", muted && "text-muted-foreground")}>{value}</dd>
       {hint ? <dd className="text-xs text-muted-foreground tabular-nums">{hint}</dd> : null}
@@ -267,11 +267,11 @@ function ReceiptTable({
           <tbody>
             {rows.map((r) => (
               <tr key={r.key} className="border-b border-dashed last:border-0">
-                <td className="py-1.5 pr-3 align-top">
+                <td className="py-2 pr-4 align-top">
                   <span className="font-medium">{r.primary}</span>
                   {r.secondary ? <span className="ml-2 text-xs text-muted-foreground">{r.secondary}</span> : null}
                 </td>
-                <td className="py-1.5 text-right align-top tabular-nums">{r.amount}</td>
+                <td className="py-2 text-right align-top tabular-nums">{r.amount}</td>
               </tr>
             ))}
           </tbody>

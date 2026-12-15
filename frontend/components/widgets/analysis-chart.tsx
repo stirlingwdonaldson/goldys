@@ -25,7 +25,7 @@ export function AnalysisChart({ widget }: { widget: ChartWidget }) {
         {plot(widget)}
       </ResponsiveContainer>
     </div>
-    <ul aria-label="Chart legend" className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+    <ul aria-label="Chart legend" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
       {legend.map((item, index) => <li key={item.key} className="inline-flex min-w-0 items-center gap-2">
         <span aria-hidden="true" className="h-0.5 w-4 shrink-0" style={{ backgroundColor: color(index) }} />
         <span className="min-w-0 wrap-break-word">{item.label}</span>

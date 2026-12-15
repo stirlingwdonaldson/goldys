@@ -137,7 +137,7 @@ export function UsersPageView({ users, loading, error, reload }: UsersPageViewPr
       </div>
 
       {actionError ? (
-        <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-sm text-destructive">
+        <p role="alert" className="rounded-lg bg-destructive-soft p-4 text-sm text-destructive">
           {actionError}
         </p>
       ) : null}
@@ -171,7 +171,7 @@ export function UsersPageView({ users, loading, error, reload }: UsersPageViewPr
                 )}
               </TableCell>
               <TableCell className="text-right">
-                <div className="flex justify-end gap-1">
+                <div className="flex justify-end gap-2">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -214,7 +214,7 @@ export function UsersPageView({ users, loading, error, reload }: UsersPageViewPr
       <Dialog open={editor !== null} onOpenChange={open => { if (!open) setEditor(null); }}>
         <DialogContent>
           {actionError ? (
-            <p role="alert" className="rounded-lg bg-destructive-soft p-3 text-sm text-destructive">
+            <p role="alert" className="rounded-lg bg-destructive-soft p-4 text-sm text-destructive">
               {actionError}
             </p>
           ) : null}
@@ -226,15 +226,15 @@ export function UsersPageView({ users, loading, error, reload }: UsersPageViewPr
                   The account is an owner and must change this temporary password at first login.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="user-name">Full name</Label>
                 <Input id="user-name" name="displayName" required />
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="user-email">Email</Label>
                 <Input id="user-email" name="email" type="email" required />
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="user-password">Temporary password</Label>
                 <Input id="user-password" name="password" type="password" minLength={8} required />
               </div>
@@ -252,7 +252,7 @@ export function UsersPageView({ users, loading, error, reload }: UsersPageViewPr
                 <DialogTitle>Rename account</DialogTitle>
                 <DialogDescription>{editor.user.email}</DialogDescription>
               </DialogHeader>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="rename-name">Full name</Label>
                 <Input
                   id="rename-name"
@@ -277,7 +277,7 @@ export function UsersPageView({ users, loading, error, reload }: UsersPageViewPr
                   {editor.user.email} must change this temporary password at next login.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="reset-password">Temporary password</Label>
                 <Input
                   id="reset-password"

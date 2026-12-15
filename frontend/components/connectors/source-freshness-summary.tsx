@@ -9,18 +9,18 @@ import { formatAgo, formatDateTime, formatDay } from "@/lib/format";
 import { sourceIdentity } from "@/lib/sources";
 
 export function SourceFreshnessSummary({ sources, now }: { sources: SourceFreshness[]; now?: Date }) {
-  return <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Source freshness">
+  return <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Source freshness">
     {sources.map((source) => <li key={source.source}><SourceFreshnessCard freshness={source} now={now} /></li>)}
   </ul>;
 }
 
 function SourceFreshnessCard({ freshness, now }: { freshness: SourceFreshness; now?: Date }) {
   const name = sourceIdentity(freshness.source).label;
-  return <Card className="flex h-full flex-col gap-2 p-3 text-sm">
+  return <Card className="flex h-full flex-col gap-2 p-4 text-sm">
     <div className="flex items-center gap-2">
       <SourceTile source={freshness.source} />
       <span className="font-medium">{name}</span>
-      <span className="ml-auto flex flex-wrap justify-end gap-1">
+      <span className="ml-auto flex flex-wrap justify-end gap-2">
         {freshness.signInNeeded ? <Badge variant="failed"><LogIn aria-hidden="true" />Sign-in needed</Badge> : null}
         {freshness.stale ? <Badge variant="conflict"><AlertTriangle aria-hidden="true" />Stale</Badge> : <Badge variant="success">Current</Badge>}
       </span>

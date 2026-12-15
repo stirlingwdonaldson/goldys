@@ -43,15 +43,14 @@
   --goldys-teal: #12b3ad;
 }
 
-body {
-  background-color: #ece8e2;
-}
-
-/* The editorial page ground: warm stone with a faint dot grid. */
+/* The editorial page ground: warm stone with a faint dot grid on an 8px
+ * rhythm. Fixed, so content scrolls over a still background. */
+body,
 .goldys-dots {
   background-color: #f3f1ed;
   background-image: radial-gradient(rgb(38 35 31 / 0.09) 1px, transparent 1px);
-  background-size: 14px 14px;
+  background-size: 16px 16px;
+  background-attachment: fixed;
 }
 
 .goldys-hatch {

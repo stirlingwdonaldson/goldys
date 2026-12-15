@@ -54,7 +54,7 @@ import { cx } from "@/utils/cx";
  * The field is Input's own InputBase (same surface, hover and focus rings,
  * invalid and disabled states), with the toggle in its trailing slot. The
  * list is Select's compact dropdown: the shared menu surface and motion, a
- * 14px panel over px-2 py-1.5 rows 4px apart, the hover surface on the
+ * 14px panel over px-2 py-2 rows 4px apart, the hover surface on the
  * focused row, and a check on the selected one. It opens under the whole
  * field at the field's width, rather than under the bare input React Aria
  * would anchor to.
@@ -161,7 +161,7 @@ export function ComboBox<T extends object, M extends ComboBoxSelectionMode = "si
         // Free text has nowhere to go among tags, and React Aria would empty
         // the selection when the field blurs with unmatched text in it.
         allowsCustomValue={isMultiple ? false : props.allowsCustomValue}
-        className={cx("group flex flex-col gap-1", className)}
+        className={cx("group flex flex-col gap-2", className)}
         onOpenChange={(isOpen, trigger) => {
           // Each opening starts the list at the top, so the fade starts hidden.
           if (isOpen) fade.reset();
@@ -173,7 +173,7 @@ export function ComboBox<T extends object, M extends ComboBoxSelectionMode = "si
             <AriaButton
               className={({ isFocusVisible }) =>
                 cx(
-                  "-m-1 flex shrink-0 cursor-pointer items-center justify-center rounded-md p-1 text-text-secondary outline-none",
+                  "-m-2 flex shrink-0 cursor-pointer items-center justify-center rounded-md p-2 text-text-secondary outline-none",
                   isFocusVisible && "ring-2 ring-border-focus-ring",
                 )
               }
@@ -226,7 +226,7 @@ export function ComboBox<T extends object, M extends ComboBoxSelectionMode = "si
                       // Six rows and half of the seventh, so a longer list
                       // reads as one that scrolls. Rows the keyboard scrolls
                       // to land clear of the top blur.
-                      "max-h-[236px] min-h-0 scroll-pt-6 scroll-pb-1 overflow-y-auto overscroll-contain p-1",
+                      "max-h-[236px] min-h-0 scroll-pt-6 scroll-pb-1 overflow-y-auto overscroll-contain p-2",
                     )}
                   >
                     {children}
@@ -299,7 +299,7 @@ function TagField<T extends object>({
         cx(
           inputFieldClassName(fieldState, size),
           "cursor-text items-start gap-2",
-          size === "small" ? "h-auto min-h-8 py-1" : "py-1.5",
+          size === "small" ? "h-auto min-h-8 py-2" : "py-2",
           isDisabled && "cursor-not-allowed",
         )
       }
@@ -311,9 +311,9 @@ function TagField<T extends object>({
         inputRef.current?.focus();
       }}
     >
-      <div className="flex min-w-0 flex-1 items-start gap-1.5">
+      <div className="flex min-w-0 flex-1 items-start gap-2">
         {Leading ? <Leading className="my-0.5 size-5 shrink-0" aria-hidden /> : null}
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {tags.map((tag) => {
             // A tag still selected shows its row as it is now; one on its way
             // out shows what it last held.
@@ -345,7 +345,7 @@ function TagField<T extends object>({
               const last = selected[selected.length - 1];
               if (last) remove(last.key);
             }}
-            className={cx(inputElementClassName, "h-6 min-w-12 text-start", hasTags || !Leading ? "ps-1" : "ps-0")}
+            className={cx(inputElementClassName, "h-6 min-w-12 text-start", hasTags || !Leading ? "ps-2" : "ps-0")}
           />
         </div>
       </div>
@@ -401,7 +401,7 @@ function useTagPresence<T>(selected: TagSource<T>[]) {
   return { tags, onExited };
 }
 
-/** The gap-1 between tags, which a tag takes with it as it collapses. */
+/** The gap-2 between tags, which a tag takes with it as it collapses. */
 const TAG_GAP = 4;
 const TAG_EASING = "cubic-bezier(0.2, 0, 0, 1)";
 
@@ -499,7 +499,7 @@ function SelectedTag({ tagKey, isLeaving, animatesIn, onExited, onRemove, remove
     <span ref={ref} className="inline-flex max-w-full shrink-0 overflow-hidden rounded-md">
       <span
         className={cx(
-          "group/tag relative inline-flex h-6 max-w-full min-w-0 shrink-0 cursor-default items-center rounded-md px-1.5 text-body-2-medium",
+          "group/tag relative inline-flex h-6 max-w-full min-w-0 shrink-0 cursor-default items-center rounded-md px-2 text-body-2-medium",
           color ? CHIP_COLORS[color] : "bg-background-primary-default text-text-primary ring-1 ring-border-button-default ring-inset",
           onRemove && "pointer-coarse:pe-0.5",
           isDisabled && "opacity-50",
@@ -507,7 +507,7 @@ function SelectedTag({ tagKey, isLeaving, animatesIn, onExited, onRemove, remove
       >
         <span
           className={cx(
-            "flex min-w-0 items-center gap-1 overflow-hidden",
+            "flex min-w-0 items-center gap-2 overflow-hidden",
             // On hover the label fades out under the remove button. A mask,
             // not a painted fade, so it holds on any tag colour, including
             // dark mode's translucent chips. The fade waits just past the
@@ -534,7 +534,7 @@ function SelectedTag({ tagKey, isLeaving, animatesIn, onExited, onRemove, remove
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onRemove(tagKey)}
             className={cx(
-              "absolute inset-y-0 end-0 flex cursor-pointer items-center pe-1 text-current/60 opacity-0 outline-none",
+              "absolute inset-y-0 end-0 flex cursor-pointer items-center pe-2 text-current/60 opacity-0 outline-none",
               "transition-[opacity,color] duration-150 ease-out group-hover/tag:opacity-100 hover:text-current",
               // No hover on a touch screen: the button is always there, in the tag's own flow.
               "pointer-coarse:static pointer-coarse:ps-0.5 pointer-coarse:pe-0 pointer-coarse:opacity-100",
@@ -605,8 +605,8 @@ export interface ComboBoxSectionProps<T extends object> extends Omit<AriaListBox
 
 export function ComboBoxSection<T extends object>({ title, className, children, ...props }: ComboBoxSectionProps<T>) {
   return (
-    <AriaListBoxSection {...props} className={cx("flex flex-col gap-1 [&:not(:first-child)]:pt-2", className)}>
-      {title ? <AriaHeader className="px-2 pt-1 pb-0.5 text-body-2-medium text-text-tertiary">{title}</AriaHeader> : null}
+    <AriaListBoxSection {...props} className={cx("flex flex-col gap-2 [&:not(:first-child)]:pt-2", className)}>
+      {title ? <AriaHeader className="px-2 pt-2 pb-0.5 text-body-2-medium text-text-tertiary">{title}</AriaHeader> : null}
       {children}
     </AriaListBoxSection>
   );

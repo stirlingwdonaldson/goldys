@@ -117,7 +117,7 @@ export function PillTabList({ children, className, ref, ...props }: PillTabListP
     <div
       ref={setRefs}
       role="group"
-      className={cx("relative inline-flex items-center gap-1", className)}
+      className={cx("relative inline-flex items-center gap-2", className)}
       {...props}
     >
       {thumb && (
@@ -165,7 +165,7 @@ export function PillTab({
       data-pill-variant={variant}
       onClick={onSelect}
       className={cx(
-        "group relative z-10 flex shrink-0 cursor-pointer items-center gap-1 px-2 py-[5px]",
+        "group relative z-10 flex shrink-0 cursor-pointer items-center gap-2 px-2 py-[5px]",
         styles.radius[variant],
         "outline-none transition-colors duration-150 ease",
         "focus-visible:ring-2 focus-visible:ring-border-focus-ring",

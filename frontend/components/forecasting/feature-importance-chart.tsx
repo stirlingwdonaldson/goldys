@@ -58,7 +58,7 @@ export function FeatureImportanceChart({ rows }: { rows: ForecastImportanceRow[]
         </BarChart>
       </ResponsiveContainer>
     </div>
-    <details className="mt-3 text-sm"><summary className="cursor-pointer">Feature importance values</summary><table className="mt-2 w-full text-left tabular-nums"><caption className="sr-only">Feature importance gains</caption><thead><tr><th scope="col">Feature</th><th scope="col">Gain</th></tr></thead><tbody>{data.map(row => <tr key={row.feature}><th scope="row" className="font-normal">{row.feature}</th><td>{row.importance}</td></tr>)}</tbody></table></details>
+    <details className="mt-4 text-sm"><summary className="cursor-pointer">Feature importance values</summary><table className="mt-2 w-full text-left tabular-nums"><caption className="sr-only">Feature importance gains</caption><thead><tr><th scope="col">Feature</th><th scope="col">Gain</th></tr></thead><tbody>{data.map(row => <tr key={row.feature}><th scope="row" className="font-normal">{row.feature}</th><td>{row.importance}</td></tr>)}</tbody></table></details>
     </>
   );
 }

@@ -19,7 +19,7 @@ export default function SettingsPage() {
         className="rounded-lg border p-4 text-sm font-medium underline-offset-4 hover:underline"
       >
         Users and access
-        <span className="mt-1 block font-normal text-muted-foreground">
+        <span className="mt-2 block font-normal text-muted-foreground">
           Create, rename, deactivate and reset owner accounts.
         </span>
       </Link>

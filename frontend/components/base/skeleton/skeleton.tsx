@@ -82,7 +82,7 @@ export interface SkeletonTextProps {
 
 export function SkeletonText({ lines = 3, lineClassName = "h-3.5", className }: SkeletonTextProps) {
   return (
-    <span aria-hidden className={cx("flex w-full flex-col gap-2.5", className)}>
+    <span aria-hidden className={cx("flex w-full flex-col gap-2", className)}>
       {Array.from({ length: lines }, (_, index) => (
         <Skeleton
           key={index}

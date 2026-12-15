@@ -58,7 +58,7 @@ export function EditorialSections({ data }: { data: DashboardData }) {
 function Section({ n, title, lede, children }: { n: string; title: string; lede: string; children: ReactNode }) {
   return (
     <section>
-      <div className="mb-6 grid items-end gap-4 border-t border-[#26231f]/15 pt-5 md:grid-cols-[auto_1fr_auto]">
+      <div className="mb-6 grid items-end gap-4 border-t border-[#26231f]/15 pt-6 md:grid-cols-[auto_1fr_auto]">
         <span className="text-sm tabular-nums" style={{ color: ORANGE }}>{n}</span>
         <h2 className="whitespace-nowrap text-4xl font-light tracking-[-0.03em]">{title}</h2>
         <p className="max-w-[44ch] text-sm leading-relaxed" style={{ color: SOFT }}>{lede}</p>
@@ -110,15 +110,15 @@ function BookingFunnel({ r }: { r: DashboardData["reservation"] }) {
       <div className="mt-6 flex h-4 overflow-hidden rounded-full">
         {parts.map((p) => <span key={p.label} style={{ width: `${(p.v / total) * 100}%`, background: p.c }} />)}
       </div>
-      <dl className="mt-4 grid grid-cols-3 gap-3">
+      <dl className="mt-4 grid grid-cols-3 gap-4">
         {parts.map((p) => (
           <div key={p.label}>
-            <dd className="flex items-center gap-1.5 text-2xl font-light tabular-nums"><span className="size-2 rounded-full" style={{ background: p.c }} />{p.v}</dd>
+            <dd className="flex items-center gap-2 text-2xl font-light tabular-nums"><span className="size-2 rounded-full" style={{ background: p.c }} />{p.v}</dd>
             <dt className="text-xs" style={{ color: SOFT }}>{p.label}</dt>
           </div>
         ))}
       </dl>
-      <div className="mt-auto grid grid-cols-3 gap-3 border-t border-[#26231f]/10 pt-4 text-sm">
+      <div className="mt-auto grid grid-cols-3 gap-4 border-t border-[#26231f]/10 pt-4 text-sm">
         <Mini label="Walk-ins" value={`${r.walkIns}`} />
         <Mini label="Avg party" value={r.avgPartySize == null ? "—" : r.avgPartySize.toFixed(1)} />
         <Mini label="No-show rate" value={r.noShowRate == null ? "—" : `${(r.noShowRate * 100).toFixed(1)}%`} />
@@ -154,7 +154,7 @@ function LabourRow({ data }: { data: DashboardData }) {
         <div style={{ color: SOFT }}>Hours, rostered vs worked</div>
         <HoursBar label="Rostered" v={sched} max={maxH} color="#b2aca4" />
         <HoursBar label="Worked" v={actual} max={maxH} color={ORANGE} />
-        <div className="mt-5 text-sm" style={{ color: SOFT }}>
+        <div className="mt-6 text-sm" style={{ color: SOFT }}>
           {sched != null && actual != null ? <><span className="text-2xl font-light tabular-nums" style={{ color: INK }}>{actual > sched ? "+" : ""}{formatNumber(actual - sched, 1)}</span> hours over the roster</> : "Variance unavailable"}
         </div>
       </div>
@@ -175,7 +175,7 @@ function HoursBar({ label, v, max, color }: { label: string; v: number | null; m
   const ticks = 40;
   const lit = v == null ? 0 : Math.round((v / max) * ticks);
   return (
-    <div className="mt-5">
+    <div className="mt-6">
       <div className="mb-2 flex justify-between text-sm"><span style={{ color: SOFT }}>{label}</span><span className="tabular-nums">{v == null ? "—" : `${formatNumber(v, 1)} h`}</span></div>
       <div className="flex h-6 gap-[3px]">{Array.from({ length: ticks }, (_, i) => <span key={i} className="flex-1 rounded-full" style={{ background: i < lit ? color : "rgba(38,35,31,0.1)" }} />)}</div>
     </div>
@@ -214,12 +214,12 @@ function Reviews({ r }: { r: DashboardData["reviews"] }) {
     <div className={cn(card, "grid gap-6 md:grid-cols-[auto_1fr]")}>
       <div>
         <div className="text-7xl font-light tabular-nums tracking-tight">{r.averageRating.toFixed(1)}</div>
-        <div className="mt-1 flex gap-1 text-xl">{[1, 2, 3, 4, 5].map((s) => <span key={s} style={{ color: s <= Math.round(r.averageRating) ? ORANGE : "#d3cdc5" }}>★</span>)}</div>
-        <div className="mt-1 text-sm" style={{ color: SOFT }}>from {r.total} reviews</div>
+        <div className="mt-2 flex gap-2 text-xl">{[1, 2, 3, 4, 5].map((s) => <span key={s} style={{ color: s <= Math.round(r.averageRating) ? ORANGE : "#d3cdc5" }}>★</span>)}</div>
+        <div className="mt-2 text-sm" style={{ color: SOFT }}>from {r.total} reviews</div>
       </div>
-      <div className="flex flex-col justify-center gap-3">
+      <div className="flex flex-col justify-center gap-4">
         {parts.map((p) => (
-          <div key={p.label} className="grid grid-cols-[5rem_1fr_2rem] items-center gap-3 text-sm">
+          <div key={p.label} className="grid grid-cols-[5rem_1fr_2rem] items-center gap-4 text-sm">
             <span style={{ color: SOFT }}>{p.label}</span>
             <div className="h-3 overflow-hidden rounded-full bg-[#dcd7d0]"><div className="h-full rounded-full" style={{ width: `${(p.v / r.total) * 100}%`, background: p.c }} /></div>
             <span className="text-right tabular-nums">{p.v}</span>
@@ -234,18 +234,18 @@ function Reviews({ r }: { r: DashboardData["reviews"] }) {
 function Decisions({ items }: { items: DashboardData["attention"] }) {
   return (
     <div className="rounded-[28px] bg-[#232120] p-6 text-white">
-      <ol className="grid gap-1">
+      <ol className="grid gap-2">
         {items.slice(0, 5).map((a, i) => (
           <li key={a.id}>
-            <Link href={a.href} className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-3 rounded-2xl px-2 py-2.5 hover:bg-white/5">
+            <Link href={a.href} className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-4 rounded-2xl px-2 py-2 hover:bg-white/5">
               <span className="text-2xl font-light tabular-nums text-white/40">{String(i + 1).padStart(2, "0")}</span>
               <span><span className="block">{a.title}</span><span className="block text-sm text-white/55">{a.detail}</span></span>
-              <span className="rounded-full px-2.5 py-0.5 text-xs" style={{ background: a.severity === "high" ? ORANGE : "rgba(255,255,255,0.12)" }}>{a.severity === "high" ? "Urgent" : titleCase(a.severity)}</span>
+              <span className="rounded-full px-2 py-0.5 text-xs" style={{ background: a.severity === "high" ? ORANGE : "rgba(255,255,255,0.12)" }}>{a.severity === "high" ? "Urgent" : titleCase(a.severity)}</span>
             </Link>
           </li>
         ))}
       </ol>
-      {items.length > 5 ? <Link href="/my-work" className="mt-3 block px-2 text-sm text-white/60 hover:text-white">{items.length - 5} more in My work →</Link> : null}
+      {items.length > 5 ? <Link href="/my-work" className="mt-4 block px-2 text-sm text-white/60 hover:text-white">{items.length - 5} more in My work →</Link> : null}
     </div>
   );
 }
@@ -258,9 +258,9 @@ function Wastage({ w }: { w: DashboardData["wastage"] }) {
       <div style={{ color: SOFT }}>Recorded waste</div>
       <div className="mt-2 text-5xl font-light tabular-nums tracking-tight">{m ? <>{m.whole}<span className="text-2xl" style={{ color: MUTED }}>{m.cents}</span></> : "—"}</div>
       <div className="text-xs" style={{ color: MUTED }}>Known value only{w.unpriced ? ` · ${w.unpriced} lines without a value` : ""}</div>
-      <div className="mt-6 grid gap-3">
+      <div className="mt-6 grid gap-4">
         {w.byReason.map((r) => (
-          <div key={r.reason} className="grid grid-cols-[9rem_1fr_4rem] items-center gap-3 text-sm">
+          <div key={r.reason} className="grid grid-cols-[9rem_1fr_4rem] items-center gap-4 text-sm">
             <span className={cn("truncate", r.reason === "No reason recorded" && "italic")} style={{ color: SOFT }}>{r.reason}</span>
             <div className="h-5 overflow-hidden rounded-md" style={{ background: "rgba(38,35,31,0.08)" }}>
               <div className="h-full rounded-md" style={{ width: `${(r.value / max) * 100}%`, background: r.reason === "No reason recorded" ? HATCH : `linear-gradient(90deg, #f59a5e, ${ORANGE})` }} />
@@ -290,13 +290,13 @@ function StockCover({ items, asOf }: { items: DashboardData["stock"]; asOf: stri
           const s = STOCK_LABEL[it.status] ?? { label: it.status, c: MUTED };
           const max = Math.max(...it.days.map((d) => d.expectedOnHandPacks ?? 0), it.onHandTodayPacks ?? 0, 1);
           return (
-            <div key={it.stockCode} className="grid grid-cols-[1fr_7rem_6rem_6.5rem] items-center gap-4 py-3">
+            <div key={it.stockCode} className="grid grid-cols-[1fr_7rem_6rem_6.5rem] items-center gap-4 py-4">
               <div className="min-w-0"><div className="truncate">{it.description}</div><div className="truncate text-xs" style={{ color: MUTED }}>{it.supplierName ?? "Unknown supplier"}</div></div>
               <div className="flex h-8 items-end gap-[3px]" aria-label="Expected on hand by day">
                 {it.days.slice(0, 7).map((d) => <span key={d.date} className="flex-1 rounded-sm" style={{ height: d.expectedOnHandPacks == null ? "4px" : `${Math.max(8, (d.expectedOnHandPacks / max) * 100)}%`, background: d.expectedOnHandPacks == null ? HATCH : d.shortfall ? ORANGE : "#4a4540" }} />)}
               </div>
-              <div className="text-right"><span className="text-xl font-light tabular-nums">{it.onHandTodayPacks == null ? "—" : formatNumber(it.onHandTodayPacks, 1)}</span><span className="ml-1 text-xs" style={{ color: MUTED }}>{it.packUnit === "l" ? "kegs" : "packs"}</span></div>
-              <span className="justify-self-end rounded-full px-2.5 py-1 text-xs text-white" style={{ background: s.c }}>{s.label}</span>
+              <div className="text-right"><span className="text-xl font-light tabular-nums">{it.onHandTodayPacks == null ? "—" : formatNumber(it.onHandTodayPacks, 1)}</span><span className="ml-2 text-xs" style={{ color: MUTED }}>{it.packUnit === "l" ? "kegs" : "packs"}</span></div>
+              <span className="justify-self-end rounded-full px-2 py-2 text-xs text-white" style={{ background: s.c }}>{s.label}</span>
             </div>
           );
         })}
@@ -328,8 +328,8 @@ function Completeness({ c }: { c: DashboardData["completeness"] }) {
           <Row key={s} source={s} dates={dates} days={c.days} />
         ))}
       </div>
-      <div className="mt-5 flex flex-wrap gap-4 text-xs" style={{ color: SOFT }}>
-        {Object.entries(DAY_STYLE).map(([k, v]) => <span key={k} className="flex items-center gap-1.5"><span className="size-3 rounded-[4px] border border-[#26231f]/15" style={{ background: v.bg }} />{v.label}</span>)}
+      <div className="mt-6 flex flex-wrap gap-4 text-xs" style={{ color: SOFT }}>
+        {Object.entries(DAY_STYLE).map(([k, v]) => <span key={k} className="flex items-center gap-2"><span className="size-3 rounded-[4px] border border-[#26231f]/15" style={{ background: v.bg }} />{v.label}</span>)}
       </div>
     </div>
   );

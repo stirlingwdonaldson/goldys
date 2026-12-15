@@ -56,7 +56,7 @@ function StepNodeComponent({ data, selected }: NodeProps<StepNode>) {
   return (
     <div
       className={cn(
-        "relative flex items-center gap-3 rounded-lg border bg-card px-3 text-card-foreground shadow-xs transition-shadow",
+        "relative flex items-center gap-4 rounded-lg border bg-card px-4 text-card-foreground shadow-xs transition-shadow",
         BORDER_CLASS[data.tone],
         (data.href || data.drill) && "cursor-pointer hover:shadow-md",
         data.emphasis && "border-2 border-foreground",

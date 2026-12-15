@@ -10,8 +10,8 @@ export function OwnerOnlyTile({
   reason?: string;
 }) {
   return (
-    <Card className="flex flex-col gap-3 border-dashed bg-muted/40 p-4">
-      <div className="flex items-center gap-2.5 text-sm font-medium">
+    <Card className="flex flex-col gap-4 border-dashed bg-muted/40 p-4">
+      <div className="flex items-center gap-2 text-sm font-medium">
         <IconTile>
           <Lock />
         </IconTile>

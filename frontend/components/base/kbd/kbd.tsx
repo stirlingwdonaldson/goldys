@@ -18,7 +18,7 @@ export function Kbd({ className, ref, ...props }: KbdProps) {
     <kbd
       ref={ref}
       className={cx(
-        "inline-flex items-center justify-center rounded-full bg-kbd-background px-1 py-0.5 font-sans text-caption-1-semibold tracking-normal whitespace-nowrap text-kbd-foreground",
+        "inline-flex items-center justify-center rounded-full bg-kbd-background px-2 py-0.5 font-sans text-caption-1-semibold tracking-normal whitespace-nowrap text-kbd-foreground",
         className,
       )}
       {...props}

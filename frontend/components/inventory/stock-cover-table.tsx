@@ -52,7 +52,7 @@ export function StockCoverTable({ items, horizonDays, onOpen }: { items: StockCo
         <span className="text-xs text-muted-foreground">{[packLabel(i), i.supplierName ?? "Supplier unknown", `Code ${i.stockCode}`].filter(Boolean).join(" · ")}</span>
       </div> },
     { id: "status", accessorFn: i => STOCK_COVER_STATUS[i.status].label, header: "Status", meta: { title: "Status" }, enableHiding: false,
-      cell: ({ row: { original: i } }) => <div className="flex min-w-40 max-w-56 flex-col items-start gap-1 whitespace-normal">
+      cell: ({ row: { original: i } }) => <div className="flex min-w-40 max-w-56 flex-col items-start gap-2 whitespace-normal">
         <StockCoverStatusBadge status={i.status} />
         {i.status === "SHORTFALL_OPEN_ORDER" ? <OpenOrderList orders={i.openOrders} supplierName={i.supplierName} /> : null}
       </div> },

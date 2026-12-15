@@ -97,7 +97,7 @@ export function TextField({
         {...props}
         data-input-size={size}
         className={cx(
-          "group flex h-max w-full flex-col items-start gap-1",
+          "group flex h-max w-full flex-col items-start gap-2",
           className,
         )}
       >
@@ -142,13 +142,13 @@ const inputStyles = sortCx({
 
   fieldSize: {
     medium: "p-2",                // 8px all sides → h auto = 36
-    small:  "h-8 px-1.5 py-2",    // 32 / 6 / 8
+    small:  "h-8 px-2 py-2",    // 32 / 6 / 8
   },
 
   // When a leadingAddon is present (Phone basic): tighten left padding.
   fieldWithAddonSize: {
-    medium: "h-9 ps-1 pe-2 py-2", // 36 / 4 / 8 / 8
-    small:  "h-8 ps-1 pe-1.5 py-2",
+    medium: "h-9 ps-2 pe-2 py-2", // 36 / 4 / 8 / 8
+    small:  "h-8 ps-2 pe-2 py-2",
   },
 
   content: "flex w-full items-center gap-2 min-w-0",
@@ -238,7 +238,7 @@ export function InputBase({
             ref={ref}
             {...inputProps}
             // Align to the field's start even when email/URL values use LTR.
-            className={cx(inputStyles.input, direction === "rtl" ? "pr-1 text-right" : "pl-1 text-left", ctx.inputClassName, className)}
+            className={cx(inputStyles.input, direction === "rtl" ? "pr-2 text-right" : "pl-2 text-left", ctx.inputClassName, className)}
           />
         </div>
         {trailingAddon ?? (Trailing ? (

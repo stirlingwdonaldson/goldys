@@ -23,8 +23,8 @@ const VARIANT: Record<Variant, string> = {
 }
 
 const SIZE: Record<Size, string> = {
-  default: "h-9 rounded-2lg px-3 text-body-medium",
-  sm: "h-8 rounded-lg px-2.5 text-body-medium",
+  default: "h-9 rounded-2lg px-4 text-body-medium",
+  sm: "h-8 rounded-lg px-2 text-body-medium",
   lg: "h-10 rounded-xl px-4 text-body-medium",
   icon: "size-9 shrink-0 rounded-2lg p-0",
 }
@@ -37,7 +37,7 @@ function buttonVariants({
   const v = variant ?? "default"
   return cn(
     buttonStyles.base,
-    "gap-1.5 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+    "gap-2 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
     v !== "link" && SIZE[size ?? "default"],
     VARIANT[v],
     className,

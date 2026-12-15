@@ -134,7 +134,7 @@ function ActionBar({
 }) {
   const { leaves, categoryName, unassigned } = selection;
   return (
-    <div className="flex flex-col gap-3 rounded-lg border bg-card p-3">
+    <div className="flex flex-col gap-4 rounded-lg border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium">{nodeLabel(selection.node)}</span>
         <Badge variant="neutral">{leaves.length === 1 ? "1 product" : `${leaves.length} products`}</Badge>
@@ -355,7 +355,7 @@ export function DendrogramView({ nodes, assignments, onCurate, height = 800 }: D
   const ticks = maxHeight <= 0 ? [0] : [0, maxHeight / 2, maxHeight];
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div ref={ref} role="region" aria-label="Product clustering dendrogram: merges and their heights">
         <div className="overflow-x-auto rounded-lg border bg-muted/30" style={{ height }}>
           <svg
@@ -420,9 +420,9 @@ export function DendrogramView({ nodes, assignments, onCurate, height = 800 }: D
       </div>
 
       {legend.length > 0 ? (
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
           {legend.map(([id, name]) => (
-            <li key={id} className="flex items-center gap-1.5">
+            <li key={id} className="flex items-center gap-2">
               <span
                 aria-hidden="true"
                 className="inline-block h-2.5 w-2.5 rounded-full"

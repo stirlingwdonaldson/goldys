@@ -191,7 +191,7 @@ function CategoryDetail({
           {products.map((product) => (
             <li
               key={product.productNameKey}
-              className="flex items-center justify-between gap-3 border-b border-muted py-1.5 text-sm last:border-0"
+              className="flex items-center justify-between gap-4 border-b border-muted py-2 text-sm last:border-0"
             >
               <span className="truncate">{product.productNameKey}</span>
               <span className="shrink-0 text-xs text-muted-foreground">
@@ -420,7 +420,7 @@ function ClustersTab({
       >
         <EmbeddingScatter points={points} categories={categories} onSelect={(point) => setSelectedKey(point.productNameKey)} />
         {selected ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-4">
             <span className="text-sm font-medium">{selected.productNameKey}</span>
             {selected.confidence == null ? null : (
               <Badge variant="outline">{formatPercent(selected.confidence)}</Badge>

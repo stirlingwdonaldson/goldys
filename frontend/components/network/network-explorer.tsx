@@ -136,7 +136,7 @@ export function NetworkExplorer({
 
   if (isMobile) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <SettingsSearch value={query} onChange={setQuery} onSubmit={focusFirstMatch} />
         {focusCard}
         {list}
@@ -224,7 +224,7 @@ export function NetworkExplorer({
                 ))}
               </ToggleGroup>
             )}
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-2">
               {counts(groupSet).map(({ group, count }) => (
                 <li key={group.id} className="flex items-center gap-2 text-ui">
                   <span
@@ -233,7 +233,7 @@ export function NetworkExplorer({
                     style={{ background: colours[group.colourVar] ?? `var(${group.colourVar.replace(/^--/, "--color-")})` }}
                   />
                   <span className="flex-1 truncate">{group.label}</span>
-                  <Badge variant="secondary" className="h-5 min-w-6 justify-center px-1.5 text-2xs tabular-nums">
+                  <Badge variant="secondary" className="h-5 min-w-6 justify-center px-2 text-2xs tabular-nums">
                     {count}
                   </Badge>
                 </li>
@@ -340,7 +340,7 @@ function FocusCard({
       aria-label={`${node.label} details`}
       aria-live="polite"
       className={cn(
-        "flex flex-col gap-3 rounded-lg border bg-popover/95 p-3 text-sm shadow-lg backdrop-blur-sm",
+        "flex flex-col gap-4 rounded-lg border bg-popover/95 p-4 text-sm shadow-lg backdrop-blur-sm",
         floating && "absolute bottom-3 left-3 z-10 max-h-[calc(100%-1.5rem)] w-72 overflow-y-auto",
       )}
     >
@@ -349,12 +349,12 @@ function FocusCard({
           <p className="truncate font-medium leading-tight">{node.label}</p>
           {node.subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{node.subtitle}</p>}
           {toneText && toneBadge && (
-            <Badge variant={toneBadge} className="mt-1.5">
+            <Badge variant={toneBadge} className="mt-2">
               {toneText}
             </Badge>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-2">
           {node.href && (
             <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
               <Link href={node.href}>Open</Link>
@@ -374,7 +374,7 @@ function FocusCard({
       </div>
       {extra}
       <div>
-        <h3 className="mb-1 text-xs font-medium text-muted-foreground">Connected ({neighbours.length})</h3>
+        <h3 className="mb-2 text-xs font-medium text-muted-foreground">Connected ({neighbours.length})</h3>
         <ul className="flex flex-col">
           {neighbours.map(({ node: other, edge }) => (
             <li key={other.id}>
@@ -382,7 +382,7 @@ function FocusCard({
                 type="button"
                 variant="ghost"
                 onClick={() => onFocus(other.id)}
-                className="h-auto w-full justify-start gap-2 px-2 py-1.5 text-left text-ui font-normal"
+                className="h-auto w-full justify-start gap-2 px-2 py-2 text-left text-ui font-normal"
                 title={edge.label}
               >
                 <span className="min-w-0 flex-1 truncate">{other.label}</span>

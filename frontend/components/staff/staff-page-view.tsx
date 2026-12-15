@@ -68,10 +68,10 @@ export function StaffPageView({ seniority, labour, periodControl }: StaffPageVie
       <p className="text-sm text-muted-foreground">Wages only; super and other employment costs excluded pending confirmation. Per-cover figures use booking-size attendance proxies.</p>
 
       {!s && isOwner(seniority) && (
-        <section aria-label="Tanda connection" className="rounded-lg border p-5">
+        <section aria-label="Tanda connection" className="rounded-lg border p-6">
           <h2 className="text-base font-semibold">Tanda reporting</h2>
           <p className="mt-2 max-w-prose text-sm text-muted-foreground">No labour figures are available for this period yet. Check the latest sync and any validation issues in Data health.</p>
-          <a href="/data-health" className="mt-3 inline-flex text-sm font-medium underline underline-offset-4">Open Tanda connection status</a>
+          <a href="/data-health" className="mt-4 inline-flex text-sm font-medium underline underline-offset-4">Open Tanda connection status</a>
         </section>
       )}
 
@@ -121,7 +121,7 @@ function LabourCoverage({ summary }: { summary?: LabourSummary | null }) {
       {notices.length ? (
         <details>
           <summary className="cursor-pointer underline underline-offset-4">About these figures</summary>
-          <ul className="mt-2 list-inside list-disc space-y-1">{notices.map(notice => <li key={notice}>{notice}</li>)}</ul>
+          <ul className="mt-2 list-inside list-disc space-y-2">{notices.map(notice => <li key={notice}>{notice}</li>)}</ul>
         </details>
       ) : null}
     </section>

@@ -48,7 +48,7 @@ const RadioCard = React.forwardRef<
   <label
     ref={ref}
     className={cn(
-      "flex cursor-pointer items-center gap-3 rounded-2lg border border-border-button-default bg-background-primary-default py-3 pe-5 ps-4 text-body-medium transition-colors hover:bg-background-primary-hover",
+      "flex cursor-pointer items-center gap-4 rounded-2lg border border-border-button-default bg-background-primary-default py-4 pe-6 ps-4 text-body-medium transition-colors hover:bg-background-primary-hover",
       selected && "border-accent-500 ring-1 ring-accent-500",
       disabled && "cursor-not-allowed opacity-70 hover:bg-transparent",
       className

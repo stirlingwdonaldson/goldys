@@ -20,12 +20,12 @@ export function AspectBreakdown({ aspects }: { aspects: AspectSentimentSummary[]
     );
   }
   return (
-    <ul data-testid="aspect-breakdown" className="flex flex-col gap-2.5" aria-label="Review aspects">
+    <ul data-testid="aspect-breakdown" className="flex flex-col gap-2" aria-label="Review aspects">
       {aspects.map((a) => {
         const total = a.positive + a.neutral + a.negative;
         const pct = (n: number) => `${total === 0 ? 0 : (n / total) * 100}%`;
         return (
-          <li key={a.aspect} className="flex items-center gap-3 text-sm">
+          <li key={a.aspect} className="flex items-center gap-4 text-sm">
             <span className="w-24 shrink-0 font-medium">{humanizeKey(a.aspect)}</span>
             <span className="flex h-2 min-w-0 flex-1 overflow-hidden rounded-full" aria-hidden="true">
               <span style={{ width: pct(a.positive), backgroundColor: SENTIMENT_COLORS.positive }} />

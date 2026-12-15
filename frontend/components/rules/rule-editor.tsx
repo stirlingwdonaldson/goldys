@@ -183,9 +183,9 @@ export function RuleEditor({
               <p className="text-xs text-muted-foreground">
                 First source wins when they disagree.
               </p>
-              <ol className="flex flex-col gap-1">
+              <ol className="flex flex-col gap-2">
                 {priority.map((code, i) => (
-                  <li key={code} className="flex items-center gap-2 rounded-md border px-3 py-2">
+                  <li key={code} className="flex items-center gap-2 rounded-md border px-4 py-2">
                     <span className="w-4 text-xs text-muted-foreground">{i + 1}</span>
                     <span className="flex-1 text-sm">{sourceLabel(code)}</span>
                     <Button

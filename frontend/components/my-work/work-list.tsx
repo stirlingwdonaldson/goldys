@@ -35,7 +35,7 @@ export function WorkItemRow({ item }: { item: WorkItem }) {
     <li>
       <Link
         href={item.href}
-        className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        className="group flex items-center gap-4 rounded-lg px-4 py-2 transition-colors hover:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         <IconTile tone={severity.tone === "neutral" ? "neutral" : severity.tone}>
           <Icon />
@@ -44,7 +44,7 @@ export function WorkItemRow({ item }: { item: WorkItem }) {
           <p className="line-clamp-2 text-sm font-medium sm:truncate">{item.title}</p>
           <p className="truncate text-xs text-muted-foreground">{item.detail}</p>
         </div>
-        <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
+        <div className="hidden shrink-0 flex-col items-end gap-2 sm:flex">
           <Badge variant={severity.tone}>{severity.label}</Badge>
           {at ? <span className="text-[11px] text-muted-foreground">{at}</span> : null}
         </div>
@@ -59,7 +59,7 @@ export function WorkItemRow({ item }: { item: WorkItem }) {
 
 export function WorkList({ items, label }: { items: WorkItem[]; label: string }) {
   return (
-    <ul aria-label={label} className="-mx-3 flex flex-col">
+    <ul aria-label={label} className="-mx-4 flex flex-col">
       {items.map((item) => (
         <WorkItemRow key={item.id} item={item} />
       ))}

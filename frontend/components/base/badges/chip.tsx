@@ -50,11 +50,11 @@ export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const styles = sortCx({
-  base: "inline-flex items-center justify-center rounded-md px-1.5 whitespace-nowrap transition-[padding,font-size] duration-200 ease",
+  base: "inline-flex items-center justify-center rounded-md px-2 whitespace-nowrap transition-[padding,font-size] duration-200 ease",
   variant: {
     bold: "py-0.5 text-body-medium",
-    subtle: "py-1 text-body-medium",
-    caption: "py-1 text-caption-1-medium",
+    subtle: "py-2 text-body-medium",
+    caption: "py-2 text-caption-1-medium",
   },
   color: CHIP_COLORS,
 });

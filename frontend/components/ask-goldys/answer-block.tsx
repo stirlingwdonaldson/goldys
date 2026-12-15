@@ -103,8 +103,8 @@ function QueryNotes({ notices, hasConflict }: { notices: string[]; hasConflict: 
           <TooltipTrigger asChild>
             <CollapsibleTrigger asChild>
               <Button variant="ghost" size="sm" className={hasConflict
-                ? "group gap-1.5 bg-status-conflict-soft text-xs text-status-conflict"
-                : "group gap-1.5 text-xs text-muted-foreground"}>
+                ? "group gap-2 bg-status-conflict-soft text-xs text-status-conflict"
+                : "group gap-2 text-xs text-muted-foreground"}>
                 <Info className="size-3.5" aria-hidden="true" />
                 Query notes ({notices.length})
                 <ChevronDown className="size-3.5 group-data-[state=open]:rotate-180" aria-hidden="true" />
@@ -113,11 +113,11 @@ function QueryNotes({ notices, hasConflict }: { notices: string[]; hasConflict: 
           </TooltipTrigger>
           <TooltipContent side="top" className="max-w-xs text-xs">
             {notices[0].length > 160 ? `${notices[0].slice(0, 157)}…` : notices[0]}
-            <span className="mt-1 block">Open for all qualifications and source notes.</span>
+            <span className="mt-2 block">Open for all qualifications and source notes.</span>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <CollapsibleContent className="space-y-2 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+      <CollapsibleContent className="space-y-2 rounded-lg bg-muted/50 px-4 py-2 text-xs text-muted-foreground">
         <ul className="list-disc space-y-2 pl-4">
           {notices.map((notice, index) => <li key={index}>{notice}</li>)}
         </ul>
@@ -175,7 +175,7 @@ export function AnswerBlock({ summary, answer, error, api, onRetry }: AnswerBloc
       ) : null}
 
       {draft ? (
-        <div className="space-y-3 rounded-lg border p-4">
+        <div className="space-y-4 rounded-lg border p-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Dashboard draft
@@ -187,7 +187,7 @@ export function AnswerBlock({ summary, answer, error, api, onRetry }: AnswerBloc
           </div>
 
           {draft.widgets.length ? (
-            <ul className="space-y-1 text-sm">
+            <ul className="space-y-2 text-sm">
               {draft.widgets.map((w) => (
                 <li key={w.id}>{draftWidgetSummary(w)}</li>
               ))}
@@ -219,11 +219,11 @@ export function AnswerBlock({ summary, answer, error, api, onRetry }: AnswerBloc
       {answer?.trace.length ? (
         <details className="text-xs text-muted-foreground">
           <summary className="cursor-pointer underline">How I got this</summary>
-          <div className="mt-1 space-y-2">
+          <div className="mt-2 space-y-2">
             {answer.trace.map((t, i) => {
               const trust = worstTrust(t.provenance.map((p) => p.trust));
               return (
-                <div key={i} className="space-y-1">
+                <div key={i} className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span>
                       {t.tool} — {t.description}
@@ -233,7 +233,7 @@ export function AnswerBlock({ summary, answer, error, api, onRetry }: AnswerBloc
                     ) : null}
                   </div>
                   {t.provenance.length ? (
-                    <ul className="ml-3 space-y-1 border-l pl-3">
+                    <ul className="ml-4 space-y-2 border-l pl-4">
                       {t.provenance.map((p, j) => (
                         <li key={j}>
                           <span className="font-medium text-foreground">{p.metric}</span>

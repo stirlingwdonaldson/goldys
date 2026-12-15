@@ -252,17 +252,17 @@ export function ModalHeader({
   }, [hasDescription, setDescribed]);
 
   return (
-    <div className={cx("flex shrink-0 items-start gap-3 px-4", className)}>
+    <div className={cx("flex shrink-0 items-start gap-4 px-4", className)}>
       <div className="flex min-w-0 flex-1 flex-col">
         {Icon ? (
-          <span className={cx("mb-3 flex size-10 shrink-0 items-center justify-center rounded-full", styles.icon[tone])}>
+          <span className={cx("mb-4 flex size-10 shrink-0 items-center justify-center rounded-full", styles.icon[tone])}>
             <Icon className="size-5" aria-hidden />
           </span>
         ) : null}
-        {/* A label, not a headline: Body 1/Medium in a 28px row (py-1), so
+        {/* A label, not a headline: Body 1/Medium in a 28px row (py-2), so
             what the panel holds leads. The row is also what the 24px close
             button centres on, and its bottom 4px spaces the description. */}
-        <AriaHeading slot="title" className="py-1 text-body-medium text-text-primary">
+        <AriaHeading slot="title" className="py-2 text-body-medium text-text-primary">
           {title}
         </AriaHeading>
         {hasDescription ? (
@@ -273,7 +273,7 @@ export function ModalHeader({
         {children}
       </div>
       {showCloseButton ? (
-        <CloseButton size="sm" aria-label={closeLabel} onClick={close} className="mt-0.5 -me-1 shrink-0" />
+        <CloseButton size="sm" aria-label={closeLabel} onClick={close} className="mt-0.5 -me-2 shrink-0" />
       ) : null}
     </div>
   );
@@ -304,7 +304,7 @@ export function ModalBody({ className, children }: ModalBodyProps) {
       <div
         onScroll={fade.onScroll}
         className={cx(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-1 text-body-regular text-text-secondary group-last/body:pb-4",
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-2 text-body-regular text-text-secondary group-last/body:pb-4",
           className,
         )}
       >

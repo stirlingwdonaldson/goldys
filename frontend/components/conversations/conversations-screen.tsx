@@ -144,7 +144,7 @@ function ThreadRow({ thread, api, onOpen, onChanged }: ThreadRowProps) {
   }
 
   return (
-    <li className="group flex items-start gap-3 rounded-xl border p-5">
+    <li className="group flex items-start gap-4 rounded-xl border p-6">
       <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <button
@@ -157,17 +157,17 @@ function ThreadRow({ thread, api, onOpen, onChanged }: ThreadRowProps) {
         {thread.lastPreview ? (
           <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{thread.lastPreview}</p>
         ) : null}
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <p className="text-xs text-muted-foreground">Updated {formatUpdatedAt(thread.updatedAt)}</p>
           <ProviderLabel provider={thread.provider} model={thread.model} />
         </div>
         {error ? (
-          <p role="alert" className="mt-1 text-xs text-destructive">
+          <p role="alert" className="mt-2 text-xs text-destructive">
             {error}
           </p>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-2">
         <Button
           variant="ghost"
           size="icon"
@@ -294,7 +294,7 @@ function ThreadTranscript({ api, threadId, onBack }: ThreadTranscriptProps) {
       {!doc || doc.messages.length === 0 ? (
         <EmptyState title="No messages" description="This conversation has no messages yet." />
       ) : (
-        <ol className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-4">
           {doc.messages.map((m) => (
             <MessageBlock key={m.id} message={m} />
           ))}
@@ -307,7 +307,7 @@ function ThreadTranscript({ api, threadId, onBack }: ThreadTranscriptProps) {
 function MessageBlock({ message }: { message: ConversationMessage }) {
   const isUser = message.role === "user";
   return (
-    <li className={`flex flex-col gap-1 rounded-lg border p-4 ${isUser ? "bg-muted/40" : ""}`}>
+    <li className={`flex flex-col gap-2 rounded-lg border p-4 ${isUser ? "bg-muted/40" : ""}`}>
       <div className="flex items-center gap-2">
         <Badge variant={isUser ? "secondary" : "outline"}>{isUser ? "You" : "Goldy's"}</Badge>
         {!isUser ? <ProviderLabel provider={message.provider} model={message.model} /> : null}
@@ -317,7 +317,7 @@ function MessageBlock({ message }: { message: ConversationMessage }) {
       {message.toolTrace.length ? (
         <details className="text-xs text-muted-foreground">
           <summary className="cursor-pointer underline">How I got this</summary>
-          <ul className="mt-1 space-y-1 border-l pl-3">
+          <ul className="mt-2 space-y-2 border-l pl-4">
             {message.toolTrace.map((t, i) => (
               <li key={i}>
                 {t.tool}

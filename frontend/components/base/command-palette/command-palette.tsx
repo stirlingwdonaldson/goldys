@@ -284,7 +284,7 @@ export function CommandPalette({
             <AriaSearchField
               aria-label={label}
               autoFocus
-              className="group/search flex h-10 shrink-0 items-center gap-2.5 border-b border-separator-border ps-3.5 pe-2.5"
+              className="group/search flex h-10 shrink-0 items-center gap-2 border-b border-separator-border ps-4 pe-2"
             >
               <RiSearchLine
                 className="size-4 shrink-0 text-foreground-icon-secondary transition-colors duration-150 group-data-[empty]/search:text-foreground-icon-tertiary"
@@ -333,11 +333,11 @@ export function CommandPalette({
                     onAction?.(key);
                   }}
                   renderEmptyState={() => (
-                    <div className="flex min-h-28 flex-col items-center justify-center gap-1 px-4 text-center text-body-medium text-text-tertiary transition-[opacity,translate] duration-200 ease-out starting:translate-y-1 starting:opacity-0">
+                    <div className="flex min-h-28 flex-col items-center justify-center gap-2 px-4 text-center text-body-medium text-text-tertiary transition-[opacity,translate] duration-200 ease-out starting:translate-y-1 starting:opacity-0">
                       {localize(emptyState)}
                     </div>
                   )}
-                  className="relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5 outline-none [scrollbar-width:thin]"
+                  className="relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-2 outline-none [scrollbar-width:thin]"
                 >
                   {children}
                 </AriaMenu>
@@ -346,11 +346,11 @@ export function CommandPalette({
             </div>
           </AriaAutocomplete>
           {footer === false ? null : (
-            <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-t border-separator-border px-3.5 text-body-2-regular text-text-tertiary">
+            <div className="flex h-9 shrink-0 items-center justify-between gap-4 border-t border-separator-border px-4 text-body-2-regular text-text-tertiary">
               {localize(
                 footer ?? (
                   <>
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-2">
                       <Kbd aria-label="Arrow up">
                         <RiArrowUpLine className="size-3" aria-hidden />
                       </Kbd>
@@ -359,7 +359,7 @@ export function CommandPalette({
                       </Kbd>
                       Navigate
                     </span>
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-2">
                       <Kbd aria-label="Enter">
                         <RiCornerDownLeftLine className="size-3" aria-hidden />
                       </Kbd>
@@ -394,7 +394,7 @@ export function CommandPaletteItem({ icon: Icon, description, shortcut, classNam
       textValue={props.textValue ?? (typeof children === "string" ? children : undefined)}
       className={cx(
         // The highlight is the palette's gliding layer behind the list, so rows stay transparent.
-        "flex w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-2lg px-2 py-1.5 text-start outline-none",
+        "flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-2lg px-2 py-2 text-start outline-none",
         "transition-[opacity,translate] duration-200 ease-out starting:opacity-0 motion-safe:starting:translate-y-1",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         className,
@@ -403,7 +403,7 @@ export function CommandPaletteItem({ icon: Icon, description, shortcut, classNam
       {({ isFocused }) => (
         <>
           {isFocused ? <HighlightAnchor /> : null}
-          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+          <span className="flex min-w-0 flex-1 items-center gap-2">
             {Icon ? <Icon className="size-4 shrink-0 text-foreground-icon-secondary" aria-hidden /> : null}
             <span className="flex min-w-0 items-center gap-2 truncate text-body-medium text-text-primary">{children}</span>
           </span>
@@ -424,9 +424,9 @@ export interface CommandPaletteSectionProps {
 
 export function CommandPaletteSection({ title, className, children }: CommandPaletteSectionProps) {
   return (
-    <AriaMenuSection className={cx("flex flex-col gap-0.5 [&:not(:first-child)]:pt-1.5", className)}>
+    <AriaMenuSection className={cx("flex flex-col gap-0.5 [&:not(:first-child)]:pt-2", className)}>
       {title ? (
-        <AriaHeader className="px-2 pt-1 pb-0.5 text-body-2-medium text-text-tertiary transition-opacity duration-200 ease-out starting:opacity-0">
+        <AriaHeader className="px-2 pt-2 pb-0.5 text-body-2-medium text-text-tertiary transition-opacity duration-200 ease-out starting:opacity-0">
           {title}
         </AriaHeader>
       ) : null}

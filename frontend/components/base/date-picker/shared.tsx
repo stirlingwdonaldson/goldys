@@ -225,7 +225,7 @@ export function MonthPanel({
         fullWidth && "w-auto min-w-[280px] flex-1 shrink",
       )}
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         {!hideHeader && (
           <div className="flex items-center justify-between">
             {showPrev ? (
@@ -256,7 +256,7 @@ export function MonthPanel({
           weekdayStyle={latinWeekdays ? "short" : "narrow"}
           className={cx(
             "border-separate outline-none",
-            fullWidth ? "-my-2 w-full table-fixed" : "-m-3 self-start",
+            fullWidth ? "-my-2 w-full table-fixed" : "-m-4 self-start",
           )}
           style={{ borderSpacing: fullWidth ? "0 8px" : "12px 12px" }}
         >

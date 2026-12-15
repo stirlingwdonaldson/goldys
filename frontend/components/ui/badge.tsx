@@ -30,7 +30,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 function badgeVariants({ variant = "default" }: { variant?: BadgeVariant | null } = {}) {
   return cn(
-    "inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-caption-1-medium [&_svg]:size-3",
+    "inline-flex items-center gap-2 whitespace-nowrap rounded-md px-2 py-0.5 text-caption-1-medium [&_svg]:size-3",
     VARIANT[variant ?? "default"],
   )
 }

@@ -17,12 +17,12 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-3", className)}
+      className={cn("p-4", className)}
       classNames={{
         root: cn("w-fit", defaults.root),
         months: cn("relative flex flex-col gap-4 sm:flex-row", defaults.months),
         month: cn("flex w-full flex-col gap-4", defaults.month),
-        nav: cn("absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1", defaults.nav),
+        nav: cn("absolute inset-x-0 top-0 flex w-full items-center justify-between gap-2", defaults.nav),
         button_previous: cn(
           buttonVariants({ variant: "ghost" }),
           "size-8 p-0 aria-disabled:opacity-50",

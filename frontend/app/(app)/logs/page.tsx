@@ -53,7 +53,7 @@ export default function LogsPage() {
         actions={
           <>
             <Button variant="outline" size="sm" onClick={() => copy(allText)} disabled={!allText}>
-          <Copy className="mr-1.5 h-4 w-4" aria-hidden="true" />
+          <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
           Copy all
         </Button>
           </>
@@ -144,7 +144,7 @@ function FragmentRow({
       </tr>
       {isOpen ? (
         <tr className="border-b bg-muted/20">
-          <td id={detailsId} colSpan={6} className="px-4 py-3">
+          <td id={detailsId} colSpan={6} className="px-4 py-4">
             <pre className="whitespace-pre text-xs text-muted-foreground">
               {c.failure?.stackTrace ?? c.failure?.message ?? "No failure evidence recorded."}
             </pre>

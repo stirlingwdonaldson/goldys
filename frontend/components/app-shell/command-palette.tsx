@@ -12,7 +12,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
-import { NAV_GROUPS, SETTINGS_ITEM } from "@/lib/nav";
+import { NAV_GROUPS, SECONDARY_ITEMS, SETTINGS_ITEM } from "@/lib/nav";
 import { isOwner } from "@/lib/roles";
 import { useCurrentUser } from "./current-user-provider";
 import { OPEN_ASK_EVENT } from "@/components/ask-goldys/ask-goldys-link";
@@ -74,8 +74,8 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
             </CommandGroup>
           ) : null}
           {NAV_GROUPS.map((group) => (
-            <CommandGroup key={group.label} heading={group.label}>
-              {group.items.map((item) => (
+            <CommandGroup key={group.label || "start"} heading={group.label || "Go to"}>
+              {[...group.items, ...(group.label ? [] : SECONDARY_ITEMS.map((s) => s.item))].map((item) => (
                 <CommandItem
                   key={item.href}
                   value={[item.title, ...(item.keywords ?? [])].join(" ")}

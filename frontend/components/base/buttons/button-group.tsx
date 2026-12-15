@@ -40,7 +40,7 @@ const styles = sortCx({
   ].join(" "),
 
   item: [
-    "inline-flex items-center justify-center gap-1 whitespace-nowrap",
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap",
     "bg-background-primary-default text-text-primary font-sans select-none cursor-pointer",
     "transition-[background-color,color] duration-150 ease",
     "outline-none focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring",
@@ -49,8 +49,8 @@ const styles = sortCx({
   ].join(" "),
 
   size: {
-    medium: "h-[34px] px-3 text-body-medium",
-    small: "h-[30px] px-2.5 text-body-medium",
+    medium: "h-[34px] px-4 text-body-medium",
+    small: "h-[30px] px-2 text-body-medium",
   },
 
   iconOnlySize: {

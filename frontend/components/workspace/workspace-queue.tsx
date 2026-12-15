@@ -11,7 +11,7 @@ export function WorkspaceQueue({ items, busy, edit, remove }: {
   edit: (id: string, prompt: string, done: () => void) => void;
   remove: (id: string) => void;
 }) {
-  return items.length ? <section aria-label="Follow-up queue" className="space-y-3 border-t pt-4">
+  return items.length ? <section aria-label="Follow-up queue" className="space-y-4 border-t pt-4">
     <h3 className="text-sm font-semibold">Follow-up messages</h3>
     <p className="text-xs text-muted-foreground">Queued messages run in order within this investigation’s time and charge limits.</p>
     {items.map(item => <QueueItem key={item.id} item={item} busy={busy} edit={edit} remove={remove} />)}
@@ -25,7 +25,7 @@ function QueueItem({ item, busy, edit, remove }: {
 }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(item.prompt);
-  return <div className="space-y-2 rounded-lg border p-3">
+  return <div className="space-y-2 rounded-lg border p-4">
     <p className="text-xs font-medium text-muted-foreground">{item.state === "QUEUED" ? "Queued" : item.state === "TAKEN" ? "Taken by the worker · never automatically replayed" : "Cancelled"}</p>
     {editing && item.state === "QUEUED" ? <>
       <Label htmlFor={`queue-${item.id}`}>Edit queued message</Label>

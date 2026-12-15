@@ -123,7 +123,7 @@ export function IngestionRunFlow({ data }: { data: IngestionRunEvidence }) {
   }
 
   return (
-    <section className="space-y-3" aria-labelledby="run-flow-title">
+    <section className="space-y-4" aria-labelledby="run-flow-title">
       <div>
         <h3 id="run-flow-title" className="text-sm font-semibold">Run flow</h3>
         <p className="text-xs text-muted-foreground">Select a step to see its retained logs. A red step contains recorded problems; open it for the affected data and full evidence.</p>
@@ -131,13 +131,13 @@ export function IngestionRunFlow({ data }: { data: IngestionRunEvidence }) {
       <FlowCanvas graph={graph} ariaLabel="Ingestion run flow: fetch, raw evidence, parse, canonicalize, enrich and outcome" height={520} onDrill={(id) => setSelectedId(id as RunStepId)} />
       {selected ? (
         <div ref={sectionRef} className="space-y-4 rounded-lg border bg-card p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
                 <h4 className="text-sm font-semibold">{selected.title}</h4>
                 <Badge variant={TONE_BADGE[selected.tone]}>{selected.subtitle}</Badge>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">{selected.description}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{selected.description}</p>
             </div>
             {selected.problems.length > 1 ? (
               <Button variant="outline" size="sm" onClick={() => nextProblem(selected.problems)}>
@@ -159,7 +159,7 @@ export function IngestionRunFlow({ data }: { data: IngestionRunEvidence }) {
           <StepLogs logs={selected.logs} />
         </div>
       ) : (
-        <p className="rounded-lg border border-dashed bg-muted/30 p-3 text-sm text-muted-foreground">Select a step in the diagram to inspect its logs.</p>
+        <p className="rounded-lg border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground">Select a step in the diagram to inspect its logs.</p>
       )}
       <ProblemDialog problem={fullProblem} onOpenChange={(open) => !open && setFullProblem(null)} />
     </section>
@@ -179,7 +179,7 @@ function ProblemList({
 }) {
   return (
     <div className="overflow-hidden rounded-md border border-destructive/30 bg-destructive-soft/20">
-      <div className="border-b border-destructive/20 bg-muted/30 px-3 py-2">
+      <div className="border-b border-destructive/20 bg-muted/30 px-4 py-2">
         <p className="text-sm font-medium">Problems in this step</p>
         <p className="text-xs text-muted-foreground">Red text marks the recorded bad data. Hover for a short description; select a line for the full description.</p>
       </div>
@@ -188,7 +188,7 @@ function ProblemList({
           <div
             key={problem.id}
             ref={(node) => register(problem, node)}
-            className={cn("rounded-md border-l-2 px-3 py-2 transition-colors", index === activeProblem ? "border-destructive bg-destructive-soft/40" : "border-destructive/40")}
+            className={cn("rounded-md border-l-2 px-4 py-2 transition-colors", index === activeProblem ? "border-destructive bg-destructive-soft/40" : "border-destructive/40")}
           >
             <HoverCard openDelay={150} closeDelay={50}>
               <HoverCardTrigger asChild>
@@ -198,14 +198,14 @@ function ProblemList({
                     <span className="min-w-0 flex-1">
                       <span className="block text-foreground">{problem.scope}</span>
                       <span className="block text-destructive">{problem.failureType}</span>
-                      {problem.message ? <span className="mt-1 block whitespace-normal text-xs text-destructive/90">{problem.message}</span> : null}
+                      {problem.message ? <span className="mt-2 block whitespace-normal text-xs text-destructive/90">{problem.message}</span> : null}
                     </span>
                   </span>
                 </button>
               </HoverCardTrigger>
               <HoverCardContent align="start" className="w-80">
                 <p className="text-sm font-medium">{problem.scope}</p>
-                <p className="mt-1 text-xs text-destructive">{problem.failureType}</p>
+                <p className="mt-2 text-xs text-destructive">{problem.failureType}</p>
                 <p className="mt-2 text-xs text-muted-foreground">{problem.shortDescription}</p>
               </HoverCardContent>
             </HoverCard>
@@ -223,12 +223,12 @@ function StepLogs({ logs }: { logs: RunStepLog[] }) {
       <p className="text-sm font-medium">Step logs</p>
       <ol className="space-y-2">
         {logs.map((log, index) => (
-          <li key={`${log.title}:${log.at ?? "none"}:${index}`} className="rounded-md border bg-muted/20 px-3 py-2">
+          <li key={`${log.title}:${log.at ?? "none"}:${index}`} className="rounded-md border bg-muted/20 px-4 py-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className={cn("text-sm font-medium", TONE_TEXT[log.tone])}>{log.title}</p>
               {log.at ? <time className="text-xs text-muted-foreground" dateTime={log.at}>{formatDateTime(log.at)}</time> : null}
             </div>
-            {log.detail ? <p className="mt-1 wrap-break-word text-xs text-muted-foreground">{log.detail}</p> : null}
+            {log.detail ? <p className="mt-2 wrap-break-word text-xs text-muted-foreground">{log.detail}</p> : null}
           </li>
         ))}
       </ol>
@@ -247,7 +247,7 @@ function ProblemDialog({ problem, onOpenChange }: { problem: RunProblem | null; 
               <DialogTitle className="pr-8 wrap-break-word">{problem.scope}</DialogTitle>
               <DialogDescription>{guidance.title}</DialogDescription>
             </DialogHeader>
-            <div className="space-y-3 text-sm">
+            <div className="space-y-4 text-sm">
               <p className="flex flex-wrap items-center gap-2"><span className="font-mono text-destructive">{problem.failureType}</span><FailureClassBadge failureClass={problem.failureClass} /></p>
               <p>{problem.message ?? "No further operator detail was recorded."}</p>
               <p className="text-muted-foreground">{guidance.guidance}</p>
@@ -255,7 +255,7 @@ function ProblemDialog({ problem, onOpenChange }: { problem: RunProblem | null; 
               {problem.retainedRawIds.length > 0 ? (
                 <div>
                   <p className="text-xs font-medium">Retained raw references</p>
-                  <ul className="mt-1 space-y-1">
+                  <ul className="mt-2 space-y-2">
                     {problem.retainedRawIds.map((id) => <li key={id} className="break-all font-mono text-xs text-muted-foreground">{id}</li>)}
                   </ul>
                 </div>

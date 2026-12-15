@@ -30,7 +30,7 @@ export function DashboardCard({ dashboard, onOpen, onTogglePin }: DashboardCardP
   const pinned = dashboard.pinned === true;
   return (
     <Card className="group relative flex flex-col">
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-4">
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="text-base">
             <button
@@ -41,7 +41,7 @@ export function DashboardCard({ dashboard, onOpen, onTogglePin }: DashboardCardP
               {dashboard.title}
             </button>
           </CardTitle>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {pinned ? (
               <Pin className="h-4 w-4 text-muted-foreground" aria-label="Pinned" />
             ) : null}

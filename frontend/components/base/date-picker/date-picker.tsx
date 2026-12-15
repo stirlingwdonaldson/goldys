@@ -140,7 +140,7 @@ export function DatePicker({
           className={cx(triggerButtonClassName, className)}
         >
           <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
-          <span className="flex items-center justify-center whitespace-nowrap px-1 text-body-medium text-text-primary">
+          <span className="flex items-center justify-center whitespace-nowrap px-2 text-body-medium text-text-primary">
             {committedValue ? formatTriggerDate(committedValue, locale) : "Select date"}
           </span>
         </button>
@@ -164,9 +164,9 @@ export function DatePicker({
             minValue={minValue}
             maxValue={maxValue}
           >
-            <div className="flex flex-col pt-2 pe-2 pb-3 ps-2">
+            <div className="flex flex-col pt-2 pe-2 pb-4 ps-2">
               <MonthPanel offset={0} showPrev showNext />
-              <div className="flex items-center justify-between pt-3 pe-4 ps-4">
+              <div className="flex items-center justify-between pt-4 pe-4 ps-4">
                 <div>
                   <AnimatePresence>
                     {pendingValue && (
@@ -182,7 +182,7 @@ export function DatePicker({
                     )}
                   </AnimatePresence>
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <Button
                     variant="secondary"
                     onClick={() => {

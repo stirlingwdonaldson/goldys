@@ -58,12 +58,12 @@ const styles = sortCx({
   },
   trigger: {
     divided: "rounded-lg py-4",
-    contained: "rounded-[23px] px-5 py-4",
-    separated: "rounded-2xl px-4 py-3.5",
+    contained: "rounded-[23px] px-6 py-4",
+    separated: "rounded-2xl px-4 py-4",
   },
   content: {
     divided: "pb-4",
-    contained: "px-5 pb-5",
+    contained: "px-6 pb-6",
     separated: "px-4 pb-4",
   },
 });
@@ -127,7 +127,7 @@ export function AccordionItem({
           slot="trigger"
           className={({ isFocusVisible }) =>
             cx(
-              "group/trigger flex w-full cursor-pointer items-center gap-3 text-start outline-none",
+              "group/trigger flex w-full cursor-pointer items-center gap-4 text-start outline-none",
               "disabled:cursor-not-allowed",
               isFocusVisible && "ring-2 ring-border-focus-ring ring-inset",
               styles.trigger[variant],

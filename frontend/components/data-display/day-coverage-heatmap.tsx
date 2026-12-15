@@ -100,12 +100,12 @@ export function DayCoverageHeatmap({ coverage, compact = false, className }: { c
   if (!weeks.length) return null;
   const months = monthLabels(weeks);
   const cellSize = compact ? "size-2.5" : "size-3.5";
-  const gap = compact ? "gap-0.5" : "gap-1";
+  const gap = compact ? "gap-0.5" : "gap-2";
   return <TooltipProvider delayDuration={100} skipDelayDuration={0}>
-    <figure className={cn("flex gap-2", compact ? "flex-row items-center gap-3" : "flex-col", className)} aria-label={`Day-by-day ${coverage.unit[1]}`}>
+    <figure className={cn("flex gap-2", compact ? "flex-row items-center gap-4" : "flex-col", className)} aria-label={`Day-by-day ${coverage.unit[1]}`}>
       <figcaption className={cn("tabular-nums", compact ? "order-last text-xs text-muted-foreground" : "text-sm font-medium")}>{dayCoverageSummary(coverage)}</figcaption>
       <div className="flex flex-wrap items-start gap-4">
-        <div className={cn("max-w-full overflow-x-auto", !compact && "pb-1")}>
+        <div className={cn("max-w-full overflow-x-auto", !compact && "pb-2")}>
           <div className={cn("grid w-max", gap)} style={{ gridTemplateColumns: `${compact ? "" : "auto "}repeat(${weeks.length}, max-content)` }}>
             {compact ? null : <>
               <span aria-hidden="true" />
@@ -114,7 +114,7 @@ export function DayCoverageHeatmap({ coverage, compact = false, className }: { c
             {Array.from({ length: 7 }, (_, row) => <WeekRow key={row} row={row} weeks={weeks} coverage={coverage} cellSize={cellSize} compact={compact} />)}
           </div>
         </div>
-        {coverage.undated && !compact ? <p className="rounded-md border border-status-missing/30 bg-status-missing-soft px-3 py-2 text-sm text-status-missing">
+        {coverage.undated && !compact ? <p className="rounded-md border border-status-missing/30 bg-status-missing-soft px-4 py-2 text-sm text-status-missing">
           <span className="font-semibold tabular-nums">{plural(coverage.undated, coverage.unit)}</span> with no reliable date. They may affect any day, including green ones.
         </p> : null}
       </div>
@@ -127,7 +127,7 @@ const WEEKDAYS = ["Mon", "", "Wed", "", "Fri", "", ""];
 
 function WeekRow({ row, weeks, coverage, cellSize, compact }: { row: number; weeks: Cell[][]; coverage: DayCoverage; cellSize: string; compact: boolean }) {
   return <>
-    {compact ? null : <span aria-hidden="true" className="pr-1 text-[11px] leading-[14px] text-muted-foreground">{WEEKDAYS[row]}</span>}
+    {compact ? null : <span aria-hidden="true" className="pr-2 text-[11px] leading-[14px] text-muted-foreground">{WEEKDAYS[row]}</span>}
     {weeks.map(week => {
       const cell = week[row];
       if (!cell.inRange) return <span key={cell.date} aria-hidden="true" className={cellSize} />;
@@ -159,8 +159,8 @@ function Legend({ coverage }: { coverage: DayCoverage }) {
     { tone: TONE.missing, label: coverage.statusLabels.missing },
     ...(coverage.statusLabels.idle ? [{ tone: TONE.idle, label: coverage.statusLabels.idle }] : []),
   ];
-  return <ul aria-label="Legend" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-    {items.map(item => <li key={item.label} className="flex items-center gap-1.5">
+  return <ul aria-label="Legend" className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+    {items.map(item => <li key={item.label} className="flex items-center gap-2">
       <span aria-hidden="true" className={cn("size-2.5 rounded-[3px]", item.tone)} />{item.label}
     </li>)}
   </ul>;

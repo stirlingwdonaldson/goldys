@@ -149,7 +149,7 @@ function ReconciliationContent() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-4">
         <Tabs className="max-w-full" value={tab} onValueChange={(v) => setParams({ tab: v === "daily" ? null : v, status: null, page: null })}>
           <TabsList className="h-auto max-w-full flex-wrap" aria-label="Reconciliation categories">
             <TabsTrigger value="daily">

@@ -35,8 +35,8 @@ interface StatCardProps {
 
 export function StatCard({ label, value, hint, icon: Icon, help, delta, spark, footer, qualifications }: StatCardProps) {
   return (
-    <Card className="flex h-full min-w-0 flex-col gap-3 p-5">
-      <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-text-secondary">
+    <Card className="flex h-full min-w-0 flex-col gap-4 p-6">
+      <div className="flex items-center gap-2 text-body-medium text-text-secondary">
         {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
         <span className="min-w-0 wrap-anywhere">{label}</span>
         {help ? <InformationHint label={`What is ${label}?`}>{help}</InformationHint> : null}
@@ -50,8 +50,8 @@ export function StatCard({ label, value, hint, icon: Icon, help, delta, spark, f
               {hint ? <span>{hint}</span> : null}
             </div>
           ) : null}
-          {spark ? <Sparkline values={spark} className="mt-1 h-9 w-full" /> : null}
-          {footer ? <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1.5">{footer}</div> : null}
+          {spark ? <Sparkline values={spark} className="mt-2 h-9 w-full" /> : null}
+          {footer ? <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">{footer}</div> : null}
         </div>
       </DataQualifications>
     </Card>
@@ -63,7 +63,7 @@ const DELTA_VARIANT = { good: "success", bad: "failed", neutral: "neutral" } as 
 export function DeltaPill({ delta }: { delta: StatDelta }) {
   const Arrow = delta.direction === "up" ? ArrowUpRight : delta.direction === "down" ? ArrowDownRight : null;
   return (
-    <Badge variant={DELTA_VARIANT[delta.tone]} className="max-w-full gap-0.5 whitespace-normal px-1.5 py-px tabular-nums">
+    <Badge variant={DELTA_VARIANT[delta.tone]} className="max-w-full gap-0.5 whitespace-normal px-2 py-px tabular-nums">
       {Arrow ? <Arrow aria-hidden="true" /> : null}
       {delta.label}
     </Badge>

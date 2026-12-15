@@ -69,13 +69,13 @@ export function TagGroup<T extends object>({
   ...props
 }: TagGroupProps<T>) {
   return (
-    <AriaTagGroup {...props} className={cx("flex flex-col items-start gap-1.5", className)}>
+    <AriaTagGroup {...props} className={cx("flex flex-col items-start gap-2", className)}>
       {label ? <Label>{label}</Label> : null}
       <SizeContext.Provider value={size}>
         <AriaTagList
           items={items}
-          renderEmptyState={emptyState ? () => <span className="py-1 text-body-regular text-text-tertiary">{emptyState}</span> : undefined}
-          className="flex flex-wrap gap-1.5 outline-none"
+          renderEmptyState={emptyState ? () => <span className="py-2 text-body-regular text-text-tertiary">{emptyState}</span> : undefined}
+          className="flex flex-wrap gap-2 outline-none"
         >
           {children}
         </AriaTagList>
@@ -104,10 +104,10 @@ export function Tag({ color = "neutral", icon: Icon, className, children, ...pro
       className={({ isSelected, selectionMode, allowsRemoving, isHovered, isFocusVisible, isDisabled }) => {
         const allowsSelection = selectionMode !== "none";
         return cx(
-          "inline-flex max-w-full items-center gap-1 rounded-lg outline-none",
+          "inline-flex max-w-full items-center gap-2 rounded-lg outline-none",
           "transition-[background-color,color,box-shadow,filter] duration-150 ease-out",
-          size === "small" ? "h-6 px-1.5 text-caption-1-medium" : "h-7 px-2 text-body-medium",
-          allowsRemoving && (size === "small" ? "pe-0.5" : "pe-1"),
+          size === "small" ? "h-6 px-2 text-caption-1-medium" : "h-7 px-2 text-body-medium",
+          allowsRemoving && (size === "small" ? "pe-0.5" : "pe-2"),
           isSelected ? "bg-accent-500 text-white" : CHIP_COLORS[color],
           allowsSelection ? "cursor-pointer" : "cursor-default",
           allowsSelection && !isSelected && isHovered && (color === "neutral" ? "bg-background-tertiary-hover" : "brightness-95"),

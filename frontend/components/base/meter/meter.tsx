@@ -228,11 +228,11 @@ export function Meter({
   const showValue = showValueLabel ?? label != null;
   const { minValue = 0, maxValue = 100 } = props;
   return (
-    <AriaMeter {...props} className={cx("flex w-full flex-col gap-1.5", className)}>
+    <AriaMeter {...props} className={cx("flex w-full flex-col gap-2", className)}>
       {({ percentage, valueText }) => (
         <>
           {label != null || showValue ? (
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex items-baseline justify-between gap-4">
               {label != null ? <Label className="min-w-0 truncate">{label}</Label> : <span />}
               {showValue ? (
                 <span className="shrink-0 text-body-medium text-text-secondary tabular-nums">{valueText}</span>

@@ -83,7 +83,7 @@ function ItemDetail({ item, lines, loading, onOpenRecord }: { item: WastageItemR
             <StatCard label="Quantity" value={quantityLabel(quantity?.quantity ?? null, quantity?.unit ?? null)} hint="Source units, not converted" />
           </div>
           <Section title="Reasons">
-            <ul className="flex flex-col gap-1 text-sm">
+            <ul className="flex flex-col gap-2 text-sm">
               {reasons.map(r => <li key={r.key} className="flex justify-between gap-4"><span>{r.label}</span><span className="tabular-nums text-muted-foreground">{r.lines}× · {formatCurrency(r.value)}</span></li>)}
             </ul>
           </Section>

@@ -5,7 +5,7 @@ import type { BarChartWidget, TimeSeriesWidget, ChartWidget } from "./types";
 
 export function ChartDataTable({ widget }: { widget: BarChartWidget | TimeSeriesWidget | ChartWidget }) {
   return (
-    <details className="mt-3">
+    <details className="mt-4">
       <summary className="cursor-pointer text-sm underline">View chart data</summary>
       <p className="my-2 text-xs text-muted-foreground">Unavailable values are not zero.</p>
       <TableWidgetView widget={{

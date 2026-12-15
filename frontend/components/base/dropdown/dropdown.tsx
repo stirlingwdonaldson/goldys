@@ -33,7 +33,7 @@ import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-
  * - Appear animation: 150ms fade + scale-95 + 2px blur in and out.
  * - Rows: rounded-2lg, background/secondary/hover on hover and on the selected
  *   row, body-medium labels, 4px apart (the panel's flex column carries a
- *   gap-1, the same rhythm as the Select listbox).
+ *   gap-2, the same rhythm as the Select listbox).
  *
  * Composition:
  *
@@ -55,7 +55,7 @@ import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-
  *
  * `variant="compact"` on the DropdownPopover is BoardUI's compact dropdown,
  * the one Select opens and the sidebar's account menu wears: a 14px panel at
- * 4px padding over px-2 py-1.5 rows. Rows, group labels and dividers inside
+ * 4px padding over px-2 py-2 rows. Rows, group labels and dividers inside
  * it tighten to match, so nothing needs a className of its own.
  */
 
@@ -171,9 +171,9 @@ export function DropdownPopover({
         className,
       )}
     >
-      {/* gap-1 keeps bare DropdownItems 4px apart, the same rhythm as the
+      {/* gap-2 keeps bare DropdownItems 4px apart, the same rhythm as the
           Select listbox; DropdownDivider's margins are sized to absorb it. */}
-      <AriaDialog aria-label={ariaLabel} className={cx("flex flex-col gap-1 outline-none", dialogClassName)}>
+      <AriaDialog aria-label={ariaLabel} className={cx("flex flex-col gap-2 outline-none", dialogClassName)}>
         <DropdownVariantContext.Provider value={variant}>{children}</DropdownVariantContext.Provider>
       </AriaDialog>
     </AriaPopover>
@@ -192,12 +192,12 @@ export interface DropdownGroupProps {
 export function DropdownGroup({ label, className, children }: DropdownGroupProps) {
   const compact = useContext(DropdownVariantContext) === "compact";
   return (
-    // pt-1 is spacing for the group LABEL — a label-less group must not
+    // pt-2 is spacing for the group LABEL — a label-less group must not
     // carry it, or its first row floats 4px lower than the panel padding
     // implies (visible as extra space above the first item's hover pill).
-    <div className={cx("flex w-full flex-col", compact ? "gap-1" : "gap-1.5", label && "pt-1", className)}>
+    <div className={cx("flex w-full flex-col", compact ? "gap-2" : "gap-2", label && "pt-2", className)}>
       {label && <span className="ps-2 text-body-medium text-text-secondary">{label}</span>}
-      <div className="flex w-full flex-col gap-1">{children}</div>
+      <div className="flex w-full flex-col gap-2">{children}</div>
     </div>
   );
 }
@@ -206,7 +206,7 @@ export interface DropdownItemProps {
   /** Highlights the row like the hover state (current selection). */
   selected?: boolean;
   onSelect?: () => void;
-  /** Row padding is p-2, or px-2 py-1.5 in a compact panel. */
+  /** Row padding is p-2, or px-2 py-2 in a compact panel. */
   className?: string;
   children: ReactNode;
 }
@@ -234,9 +234,9 @@ export function DropdownItem({ selected, onSelect, className, children }: Dropdo
   );
 }
 
-/** Full-bleed 1px divider between groups (bleeds through the panel's p-2.5).
- *  my-1.5 + the dialog's gap-1 on both sides = the original 10px breathing room. */
+/** Full-bleed 1px divider between groups (bleeds through the panel's p-2).
+ *  my-2 + the dialog's gap-2 on both sides = the original 10px breathing room. */
 export function DropdownDivider({ className }: { className?: string }) {
   const compact = useContext(DropdownVariantContext) === "compact";
-  return <div className={cx("-mx-2.5 my-1.5 h-px shrink-0 bg-border-button-default", compact && MENU_DIVIDER_COMPACT, className)} />;
+  return <div className={cx("-mx-2 my-2 h-px shrink-0 bg-border-button-default", compact && MENU_DIVIDER_COMPACT, className)} />;
 }

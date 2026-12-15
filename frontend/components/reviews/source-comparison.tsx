@@ -24,7 +24,7 @@ const columns: ColumnDef<SourceSummary>[] = [
     cell: ({ getValue }) => {
       const source = getValue<string>();
       return (
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-2">
           <SourceTile source={source} />
           {reviewSourceLabel(source)}
         </span>

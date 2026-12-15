@@ -7,7 +7,7 @@ export function StockCoverMethod() {
     <CalendarClock className="size-4" aria-hidden="true" />
     <AlertTitle>Forecasts are limited to 2 weeks ({STOCK_COVER_MAX_HORIZON_DAYS} days) ahead.</AlertTitle>
     <AlertDescription>
-      <ul className="mt-2 list-disc space-y-1 pl-4 text-muted-foreground">
+      <ul className="mt-2 list-disc space-y-2 pl-4 text-muted-foreground">
         <li>Sizes are combined: pints, pots, jugs, glasses and other serves are converted into their stock item through Cooking the Books recipes.</li>
         <li>Items are ranked by stock volume used over the ranking window shown below.</li>
         <li>Expected on hand = latest complete stocktake + invoices since − recipe usage since. A negative figure means the evidence has a gap, not that stock is owed.</li>

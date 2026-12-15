@@ -25,13 +25,13 @@ export function DataTableColumnHeader<TData, TValue>({
     <Button
       variant="ghost"
       size="sm"
-      className={cn("-mx-3 h-8 data-[sorted=true]:text-foreground", className)}
+      className={cn("-mx-4 h-8 data-[sorted=true]:text-foreground", className)}
       data-sorted={sorted ? "true" : "false"}
       aria-label={`Sort by ${title}`}
       onClick={() => column.toggleSorting(sorted === "asc")}
     >
       {title}
-      <Icon className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
+      <Icon className="ml-2 h-3.5 w-3.5" aria-hidden="true" />
     </Button>
   );
 }

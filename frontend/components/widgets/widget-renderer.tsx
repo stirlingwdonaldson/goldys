@@ -41,7 +41,7 @@ export function WidgetRenderer({ widget, trust = null }: WidgetRendererProps) {
     return <>{renderWidget(widget)}</>;
   }
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <div className="flex justify-end">
         <TrustIndicator trust={trust} value={widgetValue(widget)} />
       </div>

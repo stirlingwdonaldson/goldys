@@ -48,7 +48,7 @@ export function ClassificationPreviewPanel({ runId }: { runId: string }) {
   }
 
   return (
-    <section aria-label="Classification review preview" className="flex flex-col gap-3">
+    <section aria-label="Classification review preview" className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
         New runs propose changes for review. Existing assignments stay in place.
         Reporting mappings are reviewed separately from menu categories.

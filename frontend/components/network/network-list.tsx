@@ -47,7 +47,7 @@ export function NetworkList({ graph, kinds, focusId, onFocus }: NetworkListProps
     <div className="flex flex-col gap-4">
       {groups.map((group) => (
         <section key={group.kind} aria-label={group.label}>
-          <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {group.label} <span className="tabular-nums">({group.nodes.length})</span>
           </h3>
           <ul className="flex flex-col">
@@ -62,7 +62,7 @@ export function NetworkList({ graph, kinds, focusId, onFocus }: NetworkListProps
                     onClick={() => onFocus(node.id)}
                     aria-current={node.id === focusId ? "true" : undefined}
                     className={cn(
-                      "h-auto w-full justify-start gap-2 px-2 py-1.5 text-left text-sm font-normal",
+                      "h-auto w-full justify-start gap-2 px-2 py-2 text-left text-sm font-normal",
                       node.id === focusId && "bg-muted font-medium",
                     )}
                   >

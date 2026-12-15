@@ -88,7 +88,7 @@ function ScatterTooltip({
   const point = active ? payload?.[0]?.payload : undefined;
   if (!point) return null;
   return (
-    <div className="rounded-lg border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md">
+    <div className="rounded-lg border bg-popover px-2 py-2 text-xs text-popover-foreground shadow-md">
       <p className="font-medium">{point.productNameKey}</p>
       <p className="text-muted-foreground">
         {point.categoryId ? names.get(point.categoryId) ?? point.categoryId : "No category yet"}
@@ -113,7 +113,7 @@ export function EmbeddingScatter({ points, categories, onSelect, height = 320 }:
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div
         role="img"
         aria-label={`Embedding space: ${points.length} products, coloured by category`}
@@ -161,9 +161,9 @@ export function EmbeddingScatter({ points, categories, onSelect, height = 320 }:
         </ResponsiveContainer>
       </div>
 
-      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
         {series.map((s) => (
-          <li key={s.key} className="flex items-center gap-1.5">
+          <li key={s.key} className="flex items-center gap-2">
             <span
               aria-hidden="true"
               className="inline-block h-2.5 w-2.5 rounded-full"

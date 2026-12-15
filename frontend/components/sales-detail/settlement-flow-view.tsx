@@ -69,13 +69,13 @@ export function SettlementFlowView({
 
   const tallest = Math.max(...graph.columns.map((c) => c.length));
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
         Sales use the date the sale closed; POS payments use the payment date. Later payments or refunds can fall in another period. Deleted orders are shown separately.
       </p>
       {input.data.hasCoverageGap ? <p role="status" className="text-sm text-status-conflict">Sales and payments cover different dates. Missing dates have not been treated as zero.</p> : null}
       {input.data.hasConflict ? <p role="status" className="text-sm text-status-conflict">Source conflicts remain in this period; matching totals do not resolve them.</p> : null}
-      <dl aria-label="Sales and payment totals" className="flex flex-wrap gap-x-8 gap-y-3 text-sm tabular-nums">
+      <dl aria-label="Sales and payment totals" className="flex flex-wrap gap-x-8 gap-y-4 text-sm tabular-nums">
         <div>
           <dt className="text-muted-foreground">Merchandise sales</dt>
           <dd className="font-semibold">{graph.columns[1][0].data.subtitle}</dd>

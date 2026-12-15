@@ -70,7 +70,7 @@ export function NumberField({
     <AriaNumberField
       {...props}
       aria-label={ariaLabel ?? (!label ? placeholder : undefined)}
-      className={cx("group flex w-full flex-col items-start gap-1", className)}
+      className={cx("group flex w-full flex-col items-start gap-2", className)}
     >
       {({ isInvalid }) => (
         <>
@@ -87,7 +87,7 @@ export function NumberField({
             className="tabular-nums"
             trailingAddon={
               hideSteppers ? undefined : (
-                <span className="-my-1 -me-1 flex shrink-0 items-center gap-0.5">
+                <span className="-my-2 -me-2 flex shrink-0 items-center gap-0.5">
                   <AriaButton slot="decrement" className={stepper}>
                     <RiSubtractLine aria-hidden className="size-4" />
                   </AriaButton>

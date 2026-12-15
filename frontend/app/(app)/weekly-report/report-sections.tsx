@@ -28,7 +28,7 @@ export function SourceNotes({ row, week, target = false, onOpenChange }: { row: 
   const setting = target ? week.targets.find(t => t.id === row.id) : undefined;
   const firstNote = row.notes[0] ?? "No additional source notes supplied.";
   const preview = firstNote.length > 180 ? `${firstNote.slice(0, 177)}…` : firstNote;
-  return <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+  return <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
     <span>{available(row) ? target ? "Target" : "Qualified" : "Unavailable"}</span>
     <TooltipProvider delayDuration={200}>
       <Tooltip open={!notesOpen && hintOpen} onOpenChange={setHintOpen}><Popover open={notesOpen} onOpenChange={open => { setNotesOpen(open); onOpenChange?.(open); }}>
@@ -37,7 +37,7 @@ export function SourceNotes({ row, week, target = false, onOpenChange }: { row: 
             <Info className="h-4 w-4" aria-hidden="true" />
           </Button>
         </PopoverTrigger></TooltipTrigger>
-        <TooltipContent className="max-w-xs whitespace-normal text-left leading-relaxed">{preview}<span className="mt-1 block text-xs text-muted-foreground">Select for full source notes.</span></TooltipContent>
+        <TooltipContent className="max-w-xs whitespace-normal text-left leading-relaxed">{preview}<span className="mt-2 block text-xs text-muted-foreground">Select for full source notes.</span></TooltipContent>
         <PopoverContent onEscapeKeyDown={event => { event.preventDefault(); event.stopPropagation(); setNotesOpen(false); onOpenChange?.(false); }} aria-label={`${row.label} source notes`} className="max-h-80 w-80 max-w-full overflow-y-auto text-sm">
           <p className="font-semibold">{row.label}</p>
           <p className="my-2 text-xs text-muted-foreground">{week.start} – {week.end} · {row.unit}</p>
@@ -50,7 +50,7 @@ export function SourceNotes({ row, week, target = false, onOpenChange }: { row: 
 }
 
 export function WeekSummary({ week }: { week: WeeklyReportWeek }) {
-  return <section aria-label="Selected week summary" className="grid gap-3 sm:grid-cols-3">
+  return <section aria-label="Selected week summary" className="grid gap-4 sm:grid-cols-3">
     {[
       ["net_sales", "Total sales ex GST", "AUD · recorded sales"],
       ["total_wastage", "Recorded wastage", "AUD · known source costs; tax basis unverified"],

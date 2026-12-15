@@ -82,7 +82,7 @@ function SalesContent() {
       ) : (
         <Section title="Daily totals by source">
           <p className="text-sm text-muted-foreground">All authorised matching trading dates. Sorting applies before pagination; this table is not restricted to the trend range above.</p>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="sales-source">Filter sources</Label>
             <Input id="sales-source" value={source} onChange={(event) => update({ source: event.target.value, page: null })} className="w-full sm:w-56" />
           </div>

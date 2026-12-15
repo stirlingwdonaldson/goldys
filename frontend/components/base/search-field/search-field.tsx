@@ -92,7 +92,7 @@ export function SearchField({
       onChange={change}
       onClear={onClear}
       aria-label={ariaLabel ?? (!label ? placeholder : undefined)}
-      className={cx("group flex w-full flex-col items-start gap-1", className)}
+      className={cx("group flex w-full flex-col items-start gap-2", className)}
     >
       {({ isEmpty, isDisabled, isInvalid }) => (
         <>
@@ -109,7 +109,7 @@ export function SearchField({
             className="[&::-webkit-search-cancel-button]:hidden"
             leadingAddon={
               // The icon and the light share one 20px box and cross-fade.
-              <span aria-hidden className="relative ms-1 size-5 shrink-0">
+              <span aria-hidden className="relative ms-2 size-5 shrink-0">
                 <Icon
                   className={cx(
                     "absolute inset-0 size-5 transition-[opacity,scale] duration-200 ease-out",

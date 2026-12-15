@@ -50,7 +50,7 @@ export function LabourExplorer({ summary, showWages }: { summary: LabourSummary;
       <TabsContent value="teams"><AnalysisChart widget={chart("labour-teams", wages ? "Wage cost by team" : "Hours by team", [
         { key: "rostered", label: wages ? "Rostered wages" : "Rostered hours", points: presentTeams.map(name => ({ x: name, y: recordedSum(rows.filter(row => row.department === name), rostered) })) },
         { key: "worked", label: wages ? "Recorded wages" : "Worked hours", points: presentTeams.map(name => ({ x: name, y: recordedSum(rows.filter(row => row.department === name), worked) })) },
-      ], "BAR")} /><p className="mt-3 text-xs text-muted-foreground">Teams retain their Tanda names. These are recorded subtotals for the selected period, not payroll totals or inferred FOH/BOH groups.</p></TabsContent>
+      ], "BAR")} /><p className="mt-4 text-xs text-muted-foreground">Teams retain their Tanda names. These are recorded subtotals for the selected period, not payroll totals or inferred FOH/BOH groups.</p></TabsContent>
       <TabsContent value="variance"><Section card title="From rostered to worked hours" description="Each floating bar adds or removes a team's hours from the rostered total. More hours are not automatically better or worse.">
         <p className="text-sm text-muted-foreground tabular-nums">Compared on {bridge.paired} matching team-days; {bridge.excluded} excluded because rostered or worked hours are missing.</p>
         {bridge.points.length ? <>

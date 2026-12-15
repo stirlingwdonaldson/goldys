@@ -43,19 +43,19 @@ export function VenueSettingsForm({ initial, api, onSaved }: { initial: VenueSet
     finally { setSaving(false); }
   }
   return <Section title="Venue" description="Public address and regular opening hours · Australia/Melbourne" help={<p>These hours describe when the venue opens. Reporting-day attribution is managed separately. Holiday and special-event overrides are not included.</p>} card>
-    <form onSubmit={save} className="space-y-5">
-      <fieldset disabled={saving} className="space-y-5">
+    <form onSubmit={save} className="space-y-6">
+      <fieldset disabled={saving} className="space-y-6">
         <div className="space-y-2"><Label htmlFor="venue-address">Address</Label><Input id="venue-address" value={draft.address} required maxLength={500} onChange={e => { setSaved(false); setDraft({ ...draft, address: e.target.value }); }} /></div>
         <div className="divide-y">
           {draft.hours.map((hours, index) => {
             const label = hours.day[0] + hours.day.slice(1).toLowerCase();
-            return <fieldset key={hours.day} className="flex flex-wrap items-end gap-4 py-3">
+            return <fieldset key={hours.day} className="flex flex-wrap items-end gap-4 py-4">
               <legend className="sr-only">{label} opening hours</legend>
               <p className="w-24 self-center text-sm font-medium">{label}</p>
               <div className="flex items-center gap-2 self-center"><Checkbox id={`closed-${hours.day}`} checked={hours.closed} onCheckedChange={checked => updateDay(index, checked ? { closed: true, opensAt: null, closesAt: null, closesNextDay: false } : { closed: false, opensAt: "12:00", closesAt: "23:00" })} /><Label htmlFor={`closed-${hours.day}`}>Closed</Label></div>
               {!hours.closed ? <>
-                <div className="space-y-1"><Label htmlFor={`open-${hours.day}`}>Opens</Label><Input id={`open-${hours.day}`} aria-label={`${label} opens`} type="time" required value={hours.opensAt ?? ""} onChange={e => updateDay(index, { opensAt: e.target.value })} className="w-32 tabular-nums" /></div>
-                <div className="space-y-1"><Label htmlFor={`close-${hours.day}`}>Closes</Label><Input id={`close-${hours.day}`} aria-label={`${label} closes`} type="time" required value={hours.closesAt ?? ""} onChange={e => updateDay(index, { closesAt: e.target.value })} className="w-32 tabular-nums" /></div>
+                <div className="space-y-2"><Label htmlFor={`open-${hours.day}`}>Opens</Label><Input id={`open-${hours.day}`} aria-label={`${label} opens`} type="time" required value={hours.opensAt ?? ""} onChange={e => updateDay(index, { opensAt: e.target.value })} className="w-32 tabular-nums" /></div>
+                <div className="space-y-2"><Label htmlFor={`close-${hours.day}`}>Closes</Label><Input id={`close-${hours.day}`} aria-label={`${label} closes`} type="time" required value={hours.closesAt ?? ""} onChange={e => updateDay(index, { closesAt: e.target.value })} className="w-32 tabular-nums" /></div>
                 <div className="flex items-center gap-2 self-center"><Checkbox id={`next-${hours.day}`} checked={hours.closesNextDay} onCheckedChange={checked => updateDay(index, { closesNextDay: checked === true })} /><Label htmlFor={`next-${hours.day}`}>Closes next day</Label></div>
               </> : null}
             </fieldset>;
@@ -63,7 +63,7 @@ export function VenueSettingsForm({ initial, api, onSaved }: { initial: VenueSet
         </div>
       </fieldset>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-      <div className="flex items-center gap-3"><Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save venue details"}</Button>{saved ? <p role="status" className="text-sm">Venue details saved.</p> : null}</div>
+      <div className="flex items-center gap-4"><Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save venue details"}</Button>{saved ? <p role="status" className="text-sm">Venue details saved.</p> : null}</div>
     </form>
   </Section>;
 }

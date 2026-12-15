@@ -51,11 +51,11 @@ export default function DesignGalleryPage() {
           {COLOUR_GROUPS.map((group) => (
             <div key={group.title}>
               <h3 className="mb-2 text-ui font-medium text-muted-foreground">{group.title}</h3>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
                 {group.tokens.map((token) => (
                   <div key={token} className="overflow-hidden rounded-md border">
                     <div className="h-12" style={{ background: `var(--color-${token})` }} />
-                    <div className="px-2 py-1.5 font-mono text-2xs">--{token}</div>
+                    <div className="px-2 py-2 font-mono text-2xs">--{token}</div>
                   </div>
                 ))}
               </div>
@@ -76,7 +76,7 @@ export default function DesignGalleryPage() {
       </Section>
 
       <Section title="Buttons" description="Brand gold is for at most one action per screen.">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           {BUTTONS.map((variant) => <Button key={variant} variant={variant}>{variant}</Button>)}
           <Button size="sm">small</Button>
           <Button disabled>disabled</Button>
@@ -84,7 +84,7 @@ export default function DesignGalleryPage() {
       </Section>
 
       <Section title="Badges and status">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           {BADGES.map((variant) => <Badge key={variant} variant={variant}>{variant}</Badge>)}
         </div>
         <div className="mt-4 flex items-center gap-4 text-ui">

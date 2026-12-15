@@ -62,7 +62,7 @@ function Ledger() {
     <Section title="This week" card>
       <dl className="divide-y">
         {rows.map((r) => (
-          <div key={r.label} className="flex items-baseline justify-between py-3">
+          <div key={r.label} className="flex items-baseline justify-between py-4">
             <dt className="text-ui text-muted-foreground">{r.label}</dt>
             <dd className="text-lg font-medium"><FigureValue value={r.value} text={r.text} /></dd>
           </div>
@@ -77,10 +77,10 @@ function Hero() {
     <div className="grid grid-cols-[2fr_1fr] gap-6 rounded-lg border bg-card p-6 shadow-panel">
       <div>
         <div className="text-ui text-muted-foreground">Net sales, week to date</div>
-        <div className="mt-1 text-5xl font-semibold tabular-nums tracking-tight">{formatCurrency(DATA.sales)}</div>
+        <div className="mt-2 text-5xl font-semibold tabular-nums tracking-tight">{formatCurrency(DATA.sales)}</div>
         <Sparkline values={DATA.spark} className="mt-4 h-12 w-72" />
       </div>
-      <div className="flex flex-col justify-center gap-3 border-l pl-6 text-ui">
+      <div className="flex flex-col justify-center gap-4 border-l pl-6 text-ui">
         <div className="flex justify-between"><span className="text-muted-foreground">Labour</span><FigureValue value={DATA.labour} text={formatCurrency(DATA.labour)} /></div>
         <div className="flex justify-between"><span className="text-muted-foreground">Covers</span><FigureValue value={DATA.covers} text="" missing="no data from OpenTable" /></div>
       </div>

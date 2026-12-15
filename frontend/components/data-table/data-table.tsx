@@ -235,7 +235,7 @@ export function DataTable<TData, TValue>({
   }, [selectedRowKey]);
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         {filter ? (
           <Input
@@ -252,7 +252,7 @@ export function DataTable<TData, TValue>({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-8">
-                  <Settings2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  <Settings2 className="mr-2 h-4 w-4" aria-hidden="true" />
                   Columns
                 </Button>
               </DropdownMenuTrigger>

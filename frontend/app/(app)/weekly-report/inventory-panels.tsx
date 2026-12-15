@@ -8,13 +8,13 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 
 export function WastageReasons({ week }: { week: WeeklyReportWeek }) {
   const waste = week.wastage;
-  return <section aria-label="Wastage reasons" className="space-y-3">
+  return <section aria-label="Wastage reasons" className="space-y-4">
       <h3 className="font-semibold">Wastage reasons</h3>
       <p className="text-sm text-muted-foreground">All recorded reasons are included in {formatCurrency(waste.value)} of known wastage. {waste.valuedLines} of {waste.lines} lines have values. Reasons recorded for {formatPercent(waste.reasonCoverageLines)} of lines and {formatPercent(waste.reasonCoverageValue)} of known value. These percentages describe received records, not capture completeness.</p>
       {waste.lines === 0 ? <p className="text-sm">No wastage observations received for this week. This does not establish zero wastage.</p> : <Table className="tabular-nums">
         <TableHeader><TableRow><TableHead>Reason</TableHead><TableHead>Lines</TableHead><TableHead>Valued lines</TableHead><TableHead>Recorded value</TableHead><TableHead>Share of known value</TableHead></TableRow></TableHeader>
         <TableBody>{waste.reasons.map(reason => <TableRow key={reason.reason}>
-          <TableCell>{reason.reason}<TooltipProvider delayDuration={200}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="ml-1 h-8 w-8 rounded-full text-muted-foreground" aria-label={`Original labels for ${reason.reason}`}><Info className="h-4 w-4" aria-hidden="true" /></Button></TooltipTrigger><TooltipContent className="max-w-xs whitespace-normal">{reason.originalReasons.join(" · ") || "Blank or missing"}</TooltipContent></Tooltip></TooltipProvider></TableCell>
+          <TableCell>{reason.reason}<TooltipProvider delayDuration={200}><Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="ml-2 h-8 w-8 rounded-full text-muted-foreground" aria-label={`Original labels for ${reason.reason}`}><Info className="h-4 w-4" aria-hidden="true" /></Button></TooltipTrigger><TooltipContent className="max-w-xs whitespace-normal">{reason.originalReasons.join(" · ") || "Blank or missing"}</TooltipContent></Tooltip></TooltipProvider></TableCell>
           <TableCell>{reason.lines}</TableCell><TableCell>{reason.valuedLines}</TableCell><TableCell>{formatCurrency(reason.value)}</TableCell><TableCell>{formatPercent(reason.shareOfValue)}</TableCell>
         </TableRow>)}</TableBody>
       </Table>}
@@ -22,7 +22,7 @@ export function WastageReasons({ week }: { week: WeeklyReportWeek }) {
 }
 
 export function StockCounts({ week }: { week: WeeklyReportWeek }) {
-  return <section aria-label="Stock counts" className="space-y-3">
+  return <section aria-label="Stock counts" className="space-y-4">
       <h3 className="font-semibold">Stock counts</h3>
       <p className="text-sm text-muted-foreground">Dated CTB observations. Values use source units and costs; tax, valuation and count completeness are unverified. Counts are not weekly stock variances, and separate stocktakes are not summed into a balance.</p>
       {week.stockCounts.length === 0 ? <p className="text-sm">No stock-count observations received for this week.</p> : <Table className="tabular-nums">

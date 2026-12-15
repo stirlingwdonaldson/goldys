@@ -35,7 +35,7 @@ export function InvoiceMismatches() {
       <p className="text-sm text-muted-foreground">All currently open invoice checks, across all invoice dates and suppliers. PDF-only lines remain here for comparison, outside Needs attention. Counts are checks, not unique invoices.</p>
       <QueryRegion query={query} subject="Invoice mismatches">
         {flags.length === 0 ? <EmptyState title="No open invoice mismatches" description="No open checks were returned. This does not establish complete source coverage." /> : <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {[...counts].sort(([a], [b]) => a.localeCompare(b)).map(([type, count]) => <StatCard key={type} label={invoiceFlagLabel(type)} value={String(count)} hint="Open checks" />)}
           </div>
           <DataTable columns={columns} data={flags} filterColumn="search" filterPlaceholder="Search mismatches, invoice, stock code or PDF" initialSorting={[{ id: "occurredAt", desc: true }]} emptyMessage="No mismatches match this search." />

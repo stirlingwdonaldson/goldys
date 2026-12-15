@@ -20,7 +20,7 @@ export function EmptyState({ title, description, icon: Icon = Inbox, action }: E
       </IconTile>
       <h3 className="mt-4 text-sm font-semibold">{title}</h3>
       {description ? (
-        <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
+        <p className="mt-2 max-w-sm text-sm text-muted-foreground">{description}</p>
       ) : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>

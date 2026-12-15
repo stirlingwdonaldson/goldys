@@ -60,7 +60,7 @@ export default function ReviewsPage() {
   );
 
   const filterBar = (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="flex flex-wrap items-end gap-4">
       <TimeRangeSelector value={range} onChange={setRange} />
       <Field label="Source" htmlFor="reviews-source">
         <Select value={source || "all"} onValueChange={(v) => setSource(v === "all" ? "" : v)}>
@@ -179,7 +179,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <label htmlFor={htmlFor} className="text-xs text-muted-foreground">
         {label}
       </label>

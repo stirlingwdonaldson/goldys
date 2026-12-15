@@ -18,8 +18,8 @@ export function AwaitingData({
   icon: Icon = Hourglass,
 }: AwaitingDataProps) {
   return (
-    <Card className="flex flex-col gap-3 border-dashed p-4">
-      <div className="flex items-center gap-2.5 text-sm font-medium">
+    <Card className="flex flex-col gap-4 border-dashed p-4">
+      <div className="flex items-center gap-2 text-sm font-medium">
         <IconTile>
           <Icon />
         </IconTile>
