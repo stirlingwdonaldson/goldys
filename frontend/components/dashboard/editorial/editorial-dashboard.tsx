@@ -1,11 +1,17 @@
 "use client";
 
-// PROTOTYPE · Variant B "Editorial, warm". Light take on the wind-turbine reference:
-// big light display type, thin numerals with small decimals, a dark status card, an
-// orange bar panel, hatched "fill" columns and a gauge, on a warm dotted stone ground.
+// Home, ordered by the owner's jobs: how last week went and the report action, what
+// blocks the report, the week's shape, then the other areas (docs/design/information-architecture.md).
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { ChevronRight, Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { StatCard } from "@/components/data-display/stat-card";
+import { useShellStatus } from "@/components/app-shell/shell-status";
+import { formatCurrency } from "@/lib/format";
+import { rowTotal, useLastWeek, weekDelta, weekRange } from "./use-last-week";
 import type { DashboardData } from "./use-dashboard-data";
-import { dayNum, longDate, splitMoney, titleCase } from "./use-dashboard-data";
+import { dayNum, titleCase, weekday } from "./use-dashboard-data";
 import { formatNumber } from "@/lib/format";
 import { EditorialSections } from "./editorial-sections";
 import { cn } from "@/lib/utils";
@@ -14,209 +20,163 @@ const ORANGE = "#f07a3a";
 const TEAL = "#12b3ad";
 
 export function EditorialDashboard({ data }: { data: DashboardData }) {
-  const { d, trend, coverage, sources, attention, topSellers } = data;
-  const latest = d?.latestSales;
-  const completeness = d?.summary.ingestionCompleteness ?? null;
+  const { d, trend, coverage, topSellers } = data;
+  const last = useLastWeek();
+  const sales = rowTotal(last.week, "net_sales");
+  const salesBefore = rowTotal(last.prior, "net_sales");
+  const wastage = rowTotal(last.week, "total_wastage");
+  const rating = rowTotal(last.week, "review_average");
+  const salesDelta = weekDelta(sales, salesBefore, true);
   return (
-    <div
-      className="-mx-4 -my-4 min-h-[calc(100vh-7rem)] px-6 py-8 text-[#26231f] md:-mx-8 md:-my-8 md:px-12 md:py-10"
-      style={{
-        background:
-          "radial-gradient(circle at 1px 1px, rgba(38,35,31,0.09) 1px, transparent 0) 0 0/14px 14px, linear-gradient(160deg, #f3f1ed 0%, #ebe7e1 55%, #e4ddd3 100%)",
-      }}
-    >
-      <div className="grid gap-10 xl:grid-cols-[1.15fr_1fr]">
-        {/* Left: headline column */}
-        <div className="flex flex-col">
-          <div className="flex items-center gap-4 text-xs uppercase tracking-[0.18em] text-[#7a7268]">
-            <span className="inline-block size-2 rounded-full" style={{ background: ORANGE }} />
-            Goldy&apos;s · {longDate(latest?.date)}
-          </div>
-          <h1 className="mt-6 max-w-[14ch] text-6xl font-light leading-[1.02] tracking-[-0.035em] 2xl:text-7xl">
-            The week at the bar, in numbers.
+    <div className="flex flex-col gap-12">
+      {/* 1. The answer to "how did last week go?", and the report action it leads to. */}
+      <header className="flex flex-wrap items-end justify-between gap-8">
+        <div className="min-w-0">
+          <p className="text-body-medium text-text-secondary">{new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h1 className="mt-4 max-w-[18ch] text-5xl font-light leading-[1.05] tracking-[-0.03em] text-text-primary 2xl:text-6xl">
+            {last.loading ? "Loading last week…" : sales == null ? "Last week’s sales aren’t complete yet." : `Last week took ${formatCurrency(sales, { cents: false })}.`}
           </h1>
-          <p className="mt-6 max-w-[46ch] text-lg font-light leading-relaxed text-[#5d564e]">
-            Resolved net sales across the last fortnight, what the sources reported and what still
-            needs a decision before the weekly report goes out.
+          <p className="mt-4 max-w-[60ch] text-lg font-light text-text-secondary">
+            {weekRange(last.week)}, net of GST.{" "}
+            {salesDelta ? `${salesDelta.label}.` : "No comparable figure for the week before."}
           </p>
-
-          <StatusCard sources={sources} />
-
-          <div className="mt-auto pt-14">
-            <TickBar known={coverage.known} total={coverage.total} />
-            <div className="mt-6 grid grid-cols-3 gap-6">
-              <BigFigure label={`Net sales · ${latest?.date ? dayNum(latest.date) : "—"} ${latest?.date ? new Date(latest.date).toLocaleDateString("en-AU", { month: "short" }) : ""}`} money={latest?.total} />
-              <BigFigure label="Days resolved" text={`${coverage.known}`} unit={`/ ${coverage.total}`} />
-              <BigFigure label="Covers today" text={d?.coversToday.covers == null ? "—" : `${d.coversToday.covers}`} unit="pax" align="right" />
-            </div>
-          </div>
         </div>
-
-        {/* Right: panels */}
-        <div className="grid content-start gap-4">
-          <SalesPanel trend={trend} />
-          <SellersPanel items={topSellers.slice(0, 4)} />
-          <div className="grid grid-cols-[1fr_1.35fr] gap-4">
-            <div className="grid gap-4">
-              <Tile label="Recorded wages" money={data.wages} note={data.wages === undefined ? "Owner only" : undefined} />
-              <Tile label="Invoice purchases" money={d?.foodCost.purchases} />
-            </div>
-            <GaugeTile
-              completeness={completeness}
-              bookings={d?.coversToday.bookings ?? null}
-              noShows={d?.coversToday.noShows ?? null}
-              decisions={attention.length}
-            />
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="lg" asChild>
+              <Link href="/weekly-report">Open weekly report</Link>
+            </Button>
+            <Button variant="brand" size="lg" onClick={last.downloadExcel} disabled={!last.canDownload}>
+              <Download aria-hidden="true" />
+              Download last week’s Excel
+            </Button>
           </div>
+          {last.exportError ? <p role="alert" className="text-body-regular text-destructive">{last.exportError}</p> : null}
+          {last.failed ? <p className="text-body-regular text-text-secondary">The weekly report couldn’t load. Open it to retry.</p> : null}
         </div>
+      </header>
+
+      {/* 2. What needs the owner before the report goes out, then the week's shape. */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <NeedsYou data={data} />
+        <SalesPanel trend={trend} known={coverage.known} total={coverage.total} />
       </div>
+
+      {/* 3. Last week's other headline figures and today. */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Wastage last week" value={formatCurrency(wastage)} delta={weekDelta(wastage, rowTotal(last.prior, "total_wastage"), false)} hint={wastage == null ? "Not recorded" : "Recorded in Cooking the Books"} footer={<CardLink href="/wastage">See what was wasted</CardLink>} />
+        <StatCard label="Review rating last week" value={rating == null ? "—" : `${formatNumber(rating, 1)} stars`} delta={weekDelta(rating, rowTotal(last.prior, "review_average"), true)} hint={rating == null ? "No reviews that week" : undefined} footer={<CardLink href="/reviews">Read reviews</CardLink>} />
+        <StatCard label="Bookings today" value={d?.coversToday.bookings == null ? "—" : formatNumber(d.coversToday.bookings)} hint={d?.coversToday.covers == null ? "Covers not available" : `${formatNumber(d.coversToday.covers)} covers booked`} footer={<CardLink href="/reservations">See bookings</CardLink>} />
+        <StatCard label="Wages this fortnight" value={data.wages === undefined ? "—" : formatCurrency(data.wages, { cents: false })} hint={data.wages === undefined ? "Owners and managers only" : "Recorded wages, before super"} footer={<CardLink href="/staff">See hours and roster</CardLink>} />
+      </div>
+
+      <TopSellers items={topSellers.slice(0, 5)} />
       <EditorialSections data={data} />
     </div>
   );
 }
 
-function StatusCard({ sources }: { sources: DashboardData["sources"] }) {
-  const failing = sources.filter((s) => s.status !== "success").length;
+function CardLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <div className="mt-10 max-w-md rounded-[28px] bg-[#232120] p-6 text-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)]">
-      <div className="flex items-center justify-between">
-        <span className="text-lg font-medium">Sources</span>
-        <span className="rounded-full px-4 py-2 text-xs font-medium" style={{ background: failing ? ORANGE : TEAL }}>
-          {failing ? `${failing} need attention` : "All running"}
+    <Link href={href} className="text-body-medium text-accent-600 hover:text-accent-700 hover:underline">
+      {children}
+    </Link>
+  );
+}
+
+/** Everything blocking a trustworthy weekly report, each with the one place to fix it. */
+function NeedsYou({ data }: { data: DashboardData }) {
+  const { openConflicts } = useShellStatus();
+  const failing = data.sources.filter((s) => s.status !== "success");
+  const rows: { href: string; count: number; title: string; detail: string }[] = [];
+  if (openConflicts) rows.push({ href: "/reconciliation", count: openConflicts, title: `Resolve ${openConflicts} conflicting figure${openConflicts === 1 ? "" : "s"}`, detail: "Sources disagree, so these stay out of the report until you decide." });
+  if (failing.length) rows.push({ href: "/data-health", count: failing.length, title: `Check ${failing.length} source${failing.length === 1 ? "" : "s"} not delivering`, detail: failing.slice(0, 3).map((s) => s.name).join(", ") + (failing.length > 3 ? " and more" : "") });
+  const tasks = data.attention.filter((a) => a.href !== "/reconciliation" && !a.href.startsWith("/reconciliation?"));
+  if (tasks.length) rows.push({ href: "/my-work", count: tasks.length, title: `Follow up ${tasks.length} task${tasks.length === 1 ? "" : "s"}`, detail: tasks[0].title });
+  return (
+    <section aria-labelledby="needs-you" className="flex flex-col rounded-card bg-ink p-8 text-stone shadow-panel">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="needs-you" className="text-xl font-medium">Before the report goes out</h2>
+        <span className={cn("rounded-full px-4 py-1 text-body-medium", rows.length ? "bg-brand text-white" : "bg-[#12b3ad] text-white")}>
+          {rows.length ? `${rows.length} to do` : "All clear"}
         </span>
       </div>
-      <dl className="mt-6 grid gap-4 text-sm">
-        {sources.length === 0 ? <div className="text-white/60">Source status unavailable</div> : null}
-        {sources.slice(0, 5).map((s) => (
-          <div key={s.key} className="flex justify-between">
-            <dt className="text-white/80">{s.name}</dt>
-            <dd className={cn(s.status === "success" ? "text-white" : "text-[#ffb08a]")}>
-              {s.status === "success" ? "Running" : titleCase(s.status.replace(/_/g, " "))}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+      {rows.length === 0 ? (
+        <p className="mt-6 text-body-regular text-stone/70">No conflicts, every source is delivering and you have no open tasks.</p>
+      ) : (
+        <ul className="mt-6 flex flex-col gap-2">
+          {rows.map((r) => (
+            <li key={r.href}>
+              <Link href={r.href} className="group flex items-center gap-4 rounded-2xl p-4 transition-colors hover:bg-white/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                <span className="w-10 shrink-0 text-3xl font-light tabular-nums">{r.count}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body-medium">{r.title}</span>
+                  <span className="block truncate text-body-regular text-stone/60">{r.detail}</span>
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-stone/50 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
-function TickBar({ known, total }: { known: number; total: number }) {
-  const ticks = 64;
-  const lit = total ? Math.round((known / total) * ticks) : 0;
-  return (
-    <div className="flex h-9 items-stretch gap-[3px]" role="img" aria-label={`${known} of ${total} days resolved`}>
-      {Array.from({ length: ticks }, (_, i) => (
-        <span
-          key={i}
-          className="flex-1 rounded-full"
-          style={{ background: i < lit ? ORANGE : "rgba(38,35,31,0.14)", opacity: i < lit ? 0.55 + (i / lit) * 0.45 : 1 }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function BigFigure({ label, money, text, unit, align }: { label: string; money?: unknown; text?: string; unit?: string; align?: "right" }) {
-  const m = money !== undefined ? splitMoney(money as number | null) : null;
-  return (
-    <div className={cn(align === "right" && "text-right")}>
-      <div className="text-[2rem] font-light tabular-nums tracking-tight">
-        {money !== undefined ? (m ? <>{m.whole}<span className="text-lg text-[#7a7268]">{m.cents}</span></> : "—") : <>{text}<span className="ml-2 text-lg text-[#7a7268]">{unit}</span></>}
-      </div>
-      <div className="mt-2 text-sm text-[#5d564e]">{label}</div>
-    </div>
-  );
-}
-
-function SalesPanel({ trend }: { trend: DashboardData["trend"] }) {
+function SalesPanel({ trend, known, total }: { trend: DashboardData["trend"]; known: number; total: number }) {
   const max = Math.max(...trend.map((p) => p.value ?? 0), 1);
   return (
-    <div className="rounded-[28px] p-6 text-white shadow-[0_24px_60px_-24px_rgba(240,122,58,0.8)]" style={{ background: `linear-gradient(135deg, #f59a5e, ${ORANGE} 55%, #e8682a)` }}>
-      <div className="flex items-center justify-between">
-        <span className="text-lg font-medium">Net sales · ex GST</span>
-        <span className="flex items-center gap-4 text-sm text-white/85">
-          <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-white" />Resolved</span>
-          <span className="flex items-center gap-2"><span className="size-2 rounded-full border border-white" />Unavailable</span>
-        </span>
+    <section aria-labelledby="sales-by-day" className="flex flex-col rounded-card p-8 text-white shadow-[0_24px_64px_-24px_rgba(240,122,58,0.8)]" style={{ background: `linear-gradient(135deg, #f59a5e, ${ORANGE} 56%, #e8682a)` }}>
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="sales-by-day" className="text-xl font-medium">Net sales by day</h2>
+        <Link href="/sales" className="text-body-medium text-white/90 hover:text-white hover:underline">Open sales</Link>
       </div>
-      <div className="mt-6 flex h-36 items-end gap-2">
+      <p className="mt-2 text-body-regular text-white/80">
+        {known} of {total} days have resolved figures. A dashed mark means that day&apos;s sales aren&apos;t available.
+      </p>
+      <div className="mt-8 flex h-40 flex-1 items-end gap-2" role="img" aria-label={`Net sales for ${total} days, ${known} available`}>
         {trend.map((p) => (
           <div key={p.date} className="flex flex-1 flex-col items-center gap-2">
-            <div className="relative flex h-28 w-full items-end justify-center">
+            <div className="relative flex h-32 w-full items-end justify-center">
               {p.value == null ? (
-                <span className="h-6 w-[3px] rounded-full border border-dashed border-white/80" title="Unavailable" />
+                <span className="h-6 w-1 rounded-full border border-dashed border-white/80" title={`${weekday(p.date)} ${dayNum(p.date)}: unavailable`} />
               ) : (
-                <span className="w-[3px] rounded-full bg-white" style={{ height: `${Math.max(6, (p.value / max) * 100)}%` }} title={`$${formatNumber(p.value)}`} />
+                <span className="w-2 rounded-full bg-white" style={{ height: `${Math.max(6, (p.value / max) * 100)}%` }} title={`${weekday(p.date)} ${dayNum(p.date)}: $${formatNumber(p.value)}`} />
               )}
             </div>
-            <span className="text-[11px] tabular-nums text-white/80">{dayNum(p.date)}</span>
+            <span className="text-caption-1-regular tabular-nums text-white/80">{dayNum(p.date)}</span>
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
-function SellersPanel({ items }: { items: DashboardData["topSellers"] }) {
+/** Ranked bars: easier to compare than columns, and names stay readable. */
+function TopSellers({ items }: { items: DashboardData["topSellers"] }) {
   const max = Math.max(...items.map((i) => i.amount ?? 0), 1);
   return (
-    <div className="rounded-[28px] border border-white/60 bg-white/35 p-6 backdrop-blur-xs">
-      <div className="flex items-baseline justify-between">
-        <span className="text-lg font-medium">Top sellers</span>
-        <Link href="/products" className="text-sm text-[#7a7268] hover:text-[#26231f]">All products →</Link>
+    <section aria-labelledby="top-sellers" className="rounded-card bg-card p-8 ring-1 ring-ink/8">
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <div>
+          <h2 id="top-sellers" className="text-xl font-medium text-text-primary">What sold best this fortnight</h2>
+          <p className="mt-2 text-body-regular text-text-secondary">Net sales by product. An asterisk means the sources disagree on that product.</p>
+        </div>
+        <Link href="/products" className="text-body-medium text-accent-600 hover:underline">All products</Link>
       </div>
-      <div className="mt-6 grid grid-cols-4 gap-4">
-        {items.map((it, i) => {
-          const pct = it.amount == null ? 0 : (it.amount / max) * 100;
-          return (
-            <div key={it.name} className="flex flex-col items-center gap-2">
-              <span className="text-xs tabular-nums text-[#5d564e]">{it.amount == null ? "—" : `$${formatNumber(it.amount)}`}</span>
-              <div className="flex h-36 w-full flex-col overflow-hidden rounded-lg">
-                <div className="flex-1" style={{ background: "repeating-linear-gradient(135deg, #9a948c 0 2px, #b2aca4 2px 5px)" }} />
-                <div style={{ height: `${pct}%`, background: `linear-gradient(180deg, ${i % 3 === 1 ? ORANGE : TEAL}, ${i % 3 === 1 ? "#b9551f" : "#0a6f6b"})` }} />
-              </div>
-              <span className="line-clamp-1 text-center text-xs text-[#5d564e]">{titleCase(it.name)}{it.conflict ? " *" : ""}</span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function Tile({ label, money, note }: { label: string; money: unknown; note?: string }) {
-  const m = splitMoney(money as number | null);
-  return (
-    <div className="rounded-[28px] bg-[#f4f2ee] p-6 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_12px_30px_-18px_rgba(0,0,0,0.35)]">
-      <div className="text-[#5d564e]">{label}</div>
-      <div className="mt-4 text-4xl font-light tabular-nums tracking-tight">
-        {m ? <>{m.whole}<span className="text-xl">{m.cents}</span></> : <span className="text-[#9a948c]">—</span>}
-      </div>
-      {note || !m ? <div className="mt-2 text-xs text-[#9a948c]">{note ?? "Not available"}</div> : null}
-    </div>
-  );
-}
-
-function GaugeTile({ completeness, bookings, noShows, decisions }: { completeness: number | null; bookings: number | null; noShows: number | null; decisions: number }) {
-  const pct = completeness == null ? 0 : Math.min(completeness / 100, 1);
-  const r = 90, cx = 110, cy = 105;
-  const arc = (p: number) => {
-    const a = Math.PI * (1 - p);
-    return `${cx + r * Math.cos(a)},${cy - r * Math.sin(a)}`;
-  };
-  return (
-    <div className="flex flex-col rounded-[28px] bg-[#f4f2ee] p-6 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_12px_30px_-18px_rgba(0,0,0,0.35)]">
-      <svg viewBox="0 0 220 120" className="mx-auto w-full max-w-[260px]">
-        <path d={`M${arc(0)} A${r},${r} 0 0 1 ${arc(1)}`} fill="none" stroke="#dcd7d0" strokeWidth="16" strokeLinecap="round" />
-        {completeness != null ? <path d={`M${arc(0)} A${r},${r} 0 0 1 ${arc(pct)}`} fill="none" stroke="url(#gauge)" strokeWidth="16" strokeLinecap="round" /> : null}
-        <defs><linearGradient id="gauge" x1="0" x2="1"><stop offset="0" stopColor="#f6b23c" /><stop offset="1" stopColor={ORANGE} /></linearGradient></defs>
-        <text x={cx} y={cy - 18} textAnchor="middle" className="fill-[#26231f]" style={{ fontSize: 40, fontWeight: 300 }}>{completeness ?? "—"}{completeness != null ? <tspan style={{ fontSize: 18 }}>%</tspan> : null}</text>
-        <text x={cx} y={cy + 4} textAnchor="middle" className="fill-[#9a948c]" style={{ fontSize: 13 }}>ingestion complete</text>
-      </svg>
-      <div className="mt-4 grid grid-cols-2 gap-4">
-        <div><div className="text-2xl font-light tabular-nums">{bookings ?? "—"}</div><div className="text-sm text-[#5d564e]">Bookings · {noShows ?? "—"} no-shows</div></div>
-        <div><div className="text-2xl font-light tabular-nums">{decisions}<span className="ml-2 text-sm" style={{ color: ORANGE }}>▲</span></div><div className="text-sm text-[#5d564e]">Need a decision</div></div>
-      </div>
-    </div>
+      {items.length === 0 ? <p className="mt-6 text-body-regular text-text-secondary">No product sales in this period.</p> : (
+        <ol className="mt-6 flex flex-col gap-4">
+          {items.map((it, i) => (
+            <li key={it.name} className="grid grid-cols-[minmax(8rem,14rem)_1fr_6rem] items-center gap-4">
+              <span className="truncate text-body-medium text-text-primary">{titleCase(it.name)}{it.conflict ? " *" : ""}</span>
+              <span className="h-4 overflow-hidden rounded-full bg-background-tertiary-default">
+                {it.amount == null ? null : <span className="block h-full rounded-full" style={{ width: `${(it.amount / max) * 100}%`, background: i === 0 ? TEAL : "#7fd3cf" }} />}
+              </span>
+              <span className="text-right text-body-medium tabular-nums text-text-primary">{it.amount == null ? "—" : `$${formatNumber(it.amount)}`}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }

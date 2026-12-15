@@ -5,7 +5,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { DashboardData } from "./use-dashboard-data";
-import { dayNum, splitMoney, titleCase, weekday } from "./use-dashboard-data";
+import { dayNum, splitMoney, weekday } from "./use-dashboard-data";
 import { formatNumber } from "@/lib/format";
 import { sourceIdentity } from "@/lib/sources";
 import { cn } from "@/lib/utils";
@@ -20,48 +20,42 @@ const card = "rounded-[28px] bg-[#f4f2ee] p-6 shadow-[0_1px_0_rgba(255,255,255,0
 
 export function EditorialSections({ data }: { data: DashboardData }) {
   return (
-    <div className="mt-16 grid gap-16">
-      <Section n="02" title="On the floor" lede="Covers by day from OpenTable, and how today's book turned into people through the door.">
-        <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-          <CoversChart covers={data.covers} />
-          <BookingFunnel r={data.reservation} />
-        </div>
-      </Section>
-
-      <Section n="03" title="People & wages" lede="What the roster planned against what was worked, and where the wage spend landed.">
-        <LabourRow data={data} />
-      </Section>
-
-      <div className="grid gap-16 xl:grid-cols-2">
-        <Section n="04" title="Guests" lede="Ratings and sentiment from public reviews in the same fortnight.">
-          <Reviews r={data.reviews} />
-        </Section>
-        <Section n="05" title="To decide" lede="Open questions holding figures back from the weekly report.">
-          <Decisions items={data.attention} />
-        </Section>
-      </div>
-
-      <Section n="06" title="Kitchen & cellar" lede="Recorded waste by reason, and how long the busiest stock lines will last on the current forecast.">
+    <div className="grid gap-16">
+      <Section title="Kitchen and stock" lede="Recorded waste by reason, and how long the busiest stock lines will last." href="/stock-cover" link="Open stock cover">
         <div className="grid gap-4 xl:grid-cols-[1fr_1.4fr]">
           <Wastage w={data.wastage} />
           <StockCover items={data.stock} asOf={data.stockAsOf} />
         </div>
       </Section>
 
-      <Section n="07" title="The record" lede="Which source delivered for which day. Hatched means missing; orange needs a look.">
+      <Section title="Guests" lede="Covers by day from OpenTable, how today's bookings turned up, and what reviewers said." href="/reservations" link="Open reservations">
+        <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+          <CoversChart covers={data.covers} />
+          <BookingFunnel r={data.reservation} />
+        </div>
+        <Reviews r={data.reviews} />
+      </Section>
+
+      <Section title="Team" lede="Hours rostered against hours worked, and where wages went." href="/staff" link="Open staff and labour">
+        <LabourRow data={data} />
+      </Section>
+
+      <Section title="Which sources delivered" lede="Each square is a day. Hatched means missing; orange needs a look." href="/data-health" link="Open data health">
         <Completeness c={data.completeness} />
       </Section>
     </div>
   );
 }
 
-function Section({ n, title, lede, children }: { n: string; title: string; lede: string; children: ReactNode }) {
+function Section({ title, lede, href, link, children }: { title: string; lede: string; href: string; link: string; children: ReactNode }) {
   return (
-    <section>
-      <div className="mb-6 grid items-end gap-4 border-t border-[#26231f]/15 pt-6 md:grid-cols-[auto_1fr_auto]">
-        <span className="text-sm tabular-nums" style={{ color: ORANGE }}>{n}</span>
-        <h2 className="whitespace-nowrap text-4xl font-light tracking-[-0.03em]">{title}</h2>
-        <p className="max-w-[44ch] text-sm leading-relaxed" style={{ color: SOFT }}>{lede}</p>
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-t border-ink/16 pt-8">
+        <div>
+          <h2 className="text-4xl font-light tracking-[-0.03em]">{title}</h2>
+          <p className="mt-2 max-w-[60ch] text-body-regular" style={{ color: SOFT }}>{lede}</p>
+        </div>
+        <Link href={href} className="text-body-medium text-accent-600 hover:underline">{link}</Link>
       </div>
       {children}
     </section>
@@ -227,25 +221,6 @@ function Reviews({ r }: { r: DashboardData["reviews"] }) {
         ))}
         <div className="mt-2 text-sm" style={{ color: SOFT }}><span className="text-2xl font-light tabular-nums" style={{ color: INK }}>{r.wouldRecommendPct.toFixed(0)}%</span> would recommend</div>
       </div>
-    </div>
-  );
-}
-
-function Decisions({ items }: { items: DashboardData["attention"] }) {
-  return (
-    <div className="rounded-[28px] bg-[#232120] p-6 text-white">
-      <ol className="grid gap-2">
-        {items.slice(0, 5).map((a, i) => (
-          <li key={a.id}>
-            <Link href={a.href} className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-4 rounded-2xl px-2 py-2 hover:bg-white/5">
-              <span className="text-2xl font-light tabular-nums text-white/40">{String(i + 1).padStart(2, "0")}</span>
-              <span><span className="block">{a.title}</span><span className="block text-sm text-white/55">{a.detail}</span></span>
-              <span className="rounded-full px-2 py-0.5 text-xs" style={{ background: a.severity === "high" ? ORANGE : "rgba(255,255,255,0.12)" }}>{a.severity === "high" ? "Urgent" : titleCase(a.severity)}</span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-      {items.length > 5 ? <Link href="/my-work" className="mt-4 block px-2 text-sm text-white/60 hover:text-white">{items.length - 5} more in My work →</Link> : null}
     </div>
   );
 }
