@@ -23,11 +23,40 @@ export function useDashboardData() {
   const connectors = useQuery({ queryKey: ["listConnectorStatuses"], queryFn: ({ signal }) => api.listConnectorStatuses({ signal }), staleTime: 30_000 });
   const queue = useWorkQueue();
 
+  // Extra panels for the richer prototypes, all over the same trend range.
+  const from = dashboard.data?.salesTrend.provenance?.range.from;
+  const to = dashboard.data?.salesTrend.provenance?.range.to;
+  const on = !!from && !!to;
+  const covers = useQuery({ queryKey: ["proto-covers", from, to], queryFn: ({ signal }) => api.listDailyCovers(from!, to!, { signal }), enabled: on });
+  const reservation = useQuery({ queryKey: ["proto-res", to], queryFn: ({ signal }) => api.getReservationSummary(to!, { signal }), enabled: on });
+  const reviews = useQuery({ queryKey: ["proto-reviews", from, to], queryFn: ({ signal }) => api.getReviewOverview(from!, to!, { signal }), enabled: on });
+  const wastage = useQuery({ queryKey: ["proto-wastage", from, to], queryFn: ({ signal }) => api.getWastage(from!, to!, { signal }), enabled: on });
+  const stock = useQuery({ queryKey: ["proto-stock"], queryFn: ({ signal }) => api.getTopItemStockCover(7, { signal }) });
+  const completeness = useQuery({ queryKey: ["proto-completeness", from, to], queryFn: ({ signal }) => api.getDataCompleteness({ from, to }, { signal }), enabled: on });
+  const extrasLoading = [covers, reservation, reviews, wastage, stock, completeness].some((q) => q.isPending);
+
+  const wastageByReason = Object.entries(
+    (wastage.data?.lines ?? []).reduce<Record<string, { value: number; missing: number }>>((acc, l) => {
+      const key = l.reason ?? "No reason recorded";
+      acc[key] ??= { value: 0, missing: 0 };
+      if (l.lineValue == null) acc[key].missing += 1;
+      else acc[key].value += l.lineValue;
+      return acc;
+    }, {}),
+  ).map(([reason, v]) => ({ reason, ...v })).sort((a, b) => b.value - a.value);
+
   const d = dashboard.data;
   const trend = (d?.salesTrend.points ?? []).map((p) => ({ date: p.date, value: toNumber(p.total) }));
   const known = trend.filter((p) => p.value != null).length;
   return {
-    loading: dashboard.isPending || (canSeeWages && !!range && labour.isPending),
+    loading: dashboard.isPending || (canSeeWages && !!range && labour.isPending) || extrasLoading,
+    covers: (covers.data ?? []).slice().sort((a, b) => a.date.localeCompare(b.date)),
+    reservation: reservation.data ?? null,
+    reviews: reviews.data ?? null,
+    wastage: { byReason: wastageByReason, total: wastageByReason.reduce((s, r) => s + r.value, 0), unpriced: wastageByReason.reduce((s, r) => s + r.missing, 0), notices: wastage.data?.notices ?? [] },
+    stock: stock.data?.items.slice(0, 6) ?? [],
+    stockAsOf: stock.data?.asOf ?? null,
+    completeness: completeness.data ?? null,
     error: dashboard.error,
     d,
     trend,

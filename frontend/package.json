@@ -49,6 +49,7 @@
     "geist": "^1.7.2",
     "graphology": "0.26.0",
     "graphology-layout-forceatlas2": "0.10.1",
+    "liquid-glass-react": "1.1.1",
     "lucide-react": "^0.460.0",
     "mdast-util-to-string": "^4.0.0",
     "next": "^15.0.0",

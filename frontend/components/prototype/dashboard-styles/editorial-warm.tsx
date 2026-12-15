@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { DashboardData } from "./data";
 import { dayNum, longDate, splitMoney, titleCase } from "./data";
 import { formatNumber } from "@/lib/format";
+import { EditorialSections } from "./editorial-sections";
 import { cn } from "@/lib/utils";
 
 const ORANGE = "#f07a3a";
@@ -69,6 +70,7 @@ export function EditorialWarm({ data }: { data: DashboardData }) {
           </div>
         </div>
       </div>
+      <EditorialSections data={data} />
     </div>
   );
 }

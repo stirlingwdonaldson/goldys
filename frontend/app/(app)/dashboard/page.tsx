@@ -20,22 +20,18 @@ import { Suspense } from "react";
 import { PrototypeVariants } from "@/components/prototype/variant-switcher";
 import { useDashboardData } from "@/components/prototype/dashboard-styles/data";
 import { EditorialWarm } from "@/components/prototype/dashboard-styles/editorial-warm";
-import { EditorialPrint } from "@/components/prototype/dashboard-styles/editorial-print";
-import { Futuristic } from "@/components/prototype/dashboard-styles/futuristic";
 import { Glass } from "@/components/prototype/dashboard-styles/glass";
 
 // PROTOTYPE: dashboard style variants, flip with ?variant= or ←/→ (see
-// docs/design/ideation-loop.md). Variant A is the current production Home.
+// docs/design/ideation-loop.md). B and E are the candidates; A is the current production Home, kept last for reference.
 export default function DashboardPage() {
   return (
     <Suspense>
       <PrototypeVariants
         variants={[
-          { key: "A", name: "Current", render: () => <CurrentDashboard /> },
           { key: "B", name: "Editorial, warm", render: () => <StyledVariant view={EditorialWarm} /> },
-          { key: "C", name: "Editorial, print", render: () => <StyledVariant view={EditorialPrint} /> },
-          { key: "D", name: "Futuristic", render: () => <StyledVariant view={Futuristic} /> },
-          { key: "E", name: "Glass", render: () => <StyledVariant view={Glass} /> },
+          { key: "E", name: "Liquid glass", render: () => <StyledVariant view={Glass} /> },
+          { key: "A", name: "Current (reference)", render: () => <CurrentDashboard /> },
         ]}
       />
     </Suspense>
