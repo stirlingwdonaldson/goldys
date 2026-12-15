@@ -60,3 +60,24 @@ bun run shots /sales --widths 1440,1024         # several widths
 Output goes to `frontend/.shots/<timestamp>/` (git-ignored) with an `index.html`
 contact sheet for comparing shots side by side. Agents can read the PNGs directly to
 check their own UI work.
+
+## BoardUI design lab
+
+`design-lab/` is a separate Next.js app for trying [BoardUI](https://www.boardui.com)
+components in the editorial warm style before anything moves into `frontend/`. It is
+separate because BoardUI needs Tailwind v4 and recharts 3, while `frontend/` uses
+Tailwind 3 and recharts 2.
+
+```bash
+cd design-lab && bun install && bun run dev     # http://localhost:3100
+```
+
+- `styles/goldys.css` re-tints BoardUI by re-pointing its neutral ramp to warm stone
+  and its accent ramp to orange. Every BoardUI semantic token follows.
+- `components/goldys/editorial.tsx` holds Goldy's own B-style pieces (panels, big
+  figures, tick bars, hatched columns, week strip, gauge, variance list).
+- `components/goldys/gallery.tsx` is the gallery page. Figures in it are sample values.
+- Add components with `DO_NOT_TRACK=1 BOARDUI_TELEMETRY_DISABLED=1 bunx boardui@0.5.13 add <name>`
+  from `design-lab/`, or through the BoardUI MCP server in `.mcp.json` (pass
+  `projectDir` = the `design-lab` folder). Pro components need a licence.
+- Screenshot it with `bun run shots / --base http://localhost:3100` from `frontend/`.

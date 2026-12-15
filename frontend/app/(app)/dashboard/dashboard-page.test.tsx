@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import DashboardPage from "./page";
+import { ProductionDashboard as DashboardPage } from "@/components/dashboard/production-dashboard";
 
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...await importOriginal<typeof import("@tanstack/react-query")>(),
@@ -38,7 +38,6 @@ vi.mock("@/components/app-shell/current-user-provider", async (importOriginal) =
 
 describe("DashboardPage", () => {
   it("renders the resolved latest-sales total rather than summing per-source rows", () => {
-    window.history.replaceState(null, "", "/dashboard?variant=A"); // prototype switcher: A is the production Home
     render(<DashboardPage />);
 
     expect(screen.getByText("$10,865.72")).toBeInTheDocument();
