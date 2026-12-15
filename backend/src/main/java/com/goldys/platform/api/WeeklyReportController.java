@@ -47,7 +47,7 @@ public class WeeklyReportController {
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam(defaultValue = "4") int weeks,
       @AuthenticationPrincipal AccountUserDetails user) {
-    return reports.report(currentUser.roleOf(user), from, weeks);
+    return reports.cachedReport(currentUser.roleOf(user), from, weeks);
   }
 
   @PostMapping("/drafts")

@@ -9,6 +9,9 @@
 A modular monolith: Spring Boot (Java 25) + PostgreSQL 16, single deployable. No microservices,
 message bus, second database, or analytics warehouse. Boundaries are package boundaries, enforced
 by a JUnit/ArchUnit test rather than by separate services.
+A Redis instance caches the weekly and actual-observation report screens only
+(`application/ReportCache`); it is disposable and never a source of truth (see
+`docs/operations/deployment.md#report-cache-redis`).
 
 ### Persisted delivery recovery and operational evidence
 
