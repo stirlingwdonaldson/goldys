@@ -12,7 +12,6 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/components/feedback/toast";
 
-// Historical demo records use display names; live records already use source codes.
 function sourceCode(source: string) {
   if (source === "Lightspeed") return "LIGHTSPEED";
   if (source === "Cooking the Books") return "CTB";
@@ -39,7 +38,6 @@ export function GlobalRuleAction({ entityType, fieldKey, source, sources, rules,
   async function submit() {
     if (!source || disabled || save.isPending) return;
     const preferred = sourceCode(source);
-    // Retain known fallbacks, including sources absent from this particular conflict.
     const priority = [...new Set([preferred, ...(current?.sourcePriority ?? []), ...sources.map(sourceCode)])];
     try {
       await save.mutateAsync({
@@ -47,7 +45,7 @@ export function GlobalRuleAction({ entityType, fieldKey, source, sources, rules,
         entityType, fieldKey: key, strategy: "priority", sourcePriority: priority,
       });
     } catch {
-      return; // The mutation error remains visible beside the action.
+      return;
     }
     toast({ title: "Global rule saved", description: `${sourceIdentity(source).label} first for ${scope}.`, tone: "success" });
     await invalidateBusinessReads(client);
