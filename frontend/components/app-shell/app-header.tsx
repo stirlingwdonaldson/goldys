@@ -26,7 +26,7 @@ export function AppHeader() {
   const crumbs = [here?.group, here?.item.title].filter((c): c is string => Boolean(c));
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4 md:px-6">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-ink/8 px-4 md:px-8">
       <SidebarTrigger className="-ml-1.5" />
       <Separator orientation="vertical" className="mr-1 h-4" />
       <Breadcrumb className="min-w-0">

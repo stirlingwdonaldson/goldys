@@ -48,8 +48,8 @@
 
   --color-status-success: #0d7f7b;
   --color-status-success-soft: #e1f4f2;
-  --color-status-conflict: #c25a1d;
-  --color-status-conflict-soft: #fde8d7;
+  --color-status-conflict: #a86b00;
+  --color-status-conflict-soft: #fbf1d6;
   --color-status-missing: #7a7268;
   --color-status-missing-soft: #efebe5;
   --color-status-info: #3b6ea5;
@@ -64,11 +64,11 @@
   --color-source-deputy: #3b6ea5;
   --color-source-deputy-soft: #e6eef7;
 
-  --color-sidebar: #f3f1ed;
+  --color-sidebar: #ece8e2;
   --color-sidebar-foreground: #5d564e;
   --color-sidebar-primary: #26231f;
   --color-sidebar-primary-foreground: #f4f2ee;
-  --color-sidebar-accent: #e8e3dc;
+  --color-sidebar-accent: #e1dbd2;
   --color-sidebar-accent-foreground: #26231f;
   --color-sidebar-border: #e3ded6;
   --color-sidebar-ring: #f07a3a;
@@ -79,8 +79,8 @@
   --text-ui--line-height: 1.25rem;
   --text-nav: 0.84375rem;
   --text-nav--line-height: 1.25rem;
-  --text-kpi: 1.75rem;
-  --text-kpi--line-height: 1.1;
+  --text-kpi: 2.25rem;
+  --text-kpi--line-height: 1.05;
   --text-kpi--letter-spacing: -0.02em;
   --text-kpi--font-weight: 300;
 
@@ -90,13 +90,14 @@
   --radius-card: 1.75rem;
 }
 
-/* Chart series: orange leads, teal second, then ink and stone. */
+/* Chart series keep their meaning: chart-1 is good or healthy (teal), chart-2
+ * is bad or failed (red), and further series use the source hues. */
 :root {
-  --color-chart-1: #f07a3a;
-  --color-chart-2: #12b3ad;
-  --color-chart-3: #5d564e;
-  --color-chart-4: #0d7f7b;
-  --color-chart-5: #b4aca1;
+  --color-chart-1: #12b3ad;
+  --color-chart-2: #c4372a;
+  --color-chart-3: #6b5bd2;
+  --color-chart-4: #0d9a95;
+  --color-chart-5: #3b6ea5;
 }
 
 @layer base {

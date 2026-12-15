@@ -44,6 +44,11 @@
 }
 
 body {
+  background-color: #ece8e2;
+}
+
+/* The editorial page ground: warm stone with a faint dot grid. */
+.goldys-dots {
   background-color: #f3f1ed;
   background-image: radial-gradient(rgb(38 35 31 / 0.09) 1px, transparent 1px);
   background-size: 14px 14px;

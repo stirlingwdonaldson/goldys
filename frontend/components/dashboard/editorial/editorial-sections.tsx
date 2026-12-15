@@ -4,8 +4,8 @@
 // sections (floor, labour, guests, kitchen, data) using the same warm language.
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { DashboardData } from "./data";
-import { dayNum, splitMoney, titleCase, weekday } from "./data";
+import type { DashboardData } from "./use-dashboard-data";
+import { dayNum, splitMoney, titleCase, weekday } from "./use-dashboard-data";
 import { formatNumber } from "@/lib/format";
 import { sourceIdentity } from "@/lib/sources";
 import { cn } from "@/lib/utils";

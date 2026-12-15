@@ -26,7 +26,7 @@ const ToggleGroup = React.forwardRef<
     className={cn(
       "flex items-center justify-center gap-1",
       attached &&
-        "gap-0 [&>*+*]:-ml-px [&>*:first-child]:rounded-l-lg [&>*:last-child]:rounded-r-lg *:rounded-none",
+        "gap-0 overflow-hidden rounded-2lg shadow-xs [&>*+*]:-ml-px [&>*:first-child]:rounded-l-2lg [&>*:last-child]:rounded-r-2lg *:rounded-none *:shadow-none",
       className
     )}
     {...props}

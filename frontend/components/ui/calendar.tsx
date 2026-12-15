@@ -50,13 +50,13 @@ function Calendar({
           "size-8 p-0 font-normal aria-selected:opacity-100"
         ),
         selected:
-          "rounded-md [&>button]:bg-primary [&>button]:text-primary-foreground [&>button:hover]:bg-primary [&>button:hover]:text-primary-foreground",
+          "rounded-md [&>button]:bg-accent-500 [&>button]:text-white [&>button:hover]:bg-accent-600 [&>button:hover]:text-white",
         range_start:
-          "[&>button]:rounded-l-md [&>button]:bg-primary [&>button]:text-primary-foreground [&>button:hover]:bg-primary [&>button:hover]:text-primary-foreground",
+          "[&>button]:rounded-l-md [&>button]:bg-accent-500 [&>button]:text-white [&>button:hover]:bg-accent-600 [&>button:hover]:text-white",
         range_end:
-          "[&>button]:rounded-r-md [&>button]:bg-primary [&>button]:text-primary-foreground [&>button:hover]:bg-primary [&>button:hover]:text-primary-foreground",
-        range_middle: "[&>button]:rounded-none [&>button]:bg-primary/15 [&>button]:text-foreground",
-        today: "rounded-md [&>button]:bg-accent [&>button]:text-accent-foreground",
+          "[&>button]:rounded-r-md [&>button]:bg-accent-500 [&>button]:text-white [&>button:hover]:bg-accent-600 [&>button:hover]:text-white",
+        range_middle: "[&>button]:rounded-none [&>button]:bg-accent-100 [&>button]:text-accent-900",
+        today: "rounded-md [&>button]:ring-1 [&>button]:ring-inset [&>button]:ring-accent-500",
         outside: cn("text-muted-foreground opacity-50", defaults.outside),
         disabled: cn("text-muted-foreground opacity-50", defaults.disabled),
         hidden: cn("invisible", defaults.hidden),

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 /** BoardUI's field look (tinted well, inset ring on hover and focus) on a native input. */
 export const fieldClassName =
-  "w-full rounded-2lg bg-background-tertiary-default text-body-regular text-text-primary ring-2 ring-inset ring-transparent transition-[background-color,box-shadow] placeholder:text-text-tertiary hover:ring-border-button-hover focus-visible:outline-none focus-visible:ring-border-button-active disabled:cursor-not-allowed disabled:bg-input-disabled-background disabled:text-input-disabled-text aria-invalid:bg-background-tertiary-error"
+  "flex w-full rounded-2lg bg-background-tertiary-default text-body-regular text-text-primary ring-2 ring-inset ring-transparent transition-[background-color,box-shadow] placeholder:text-text-tertiary hover:ring-border-button-hover focus-visible:outline-none focus-visible:ring-border-button-active disabled:cursor-not-allowed disabled:bg-input-disabled-background disabled:text-input-disabled-text aria-invalid:bg-background-tertiary-error"
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
   ({ className, type, ...props }, ref) => (

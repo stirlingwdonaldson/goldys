@@ -35,15 +35,15 @@ interface StatCardProps {
 
 export function StatCard({ label, value, hint, icon: Icon, help, delta, spark, footer, qualifications }: StatCardProps) {
   return (
-    <Card className="flex h-full min-w-0 flex-col gap-3 p-4">
-      <div className="flex items-center gap-2 text-ui text-muted-foreground">
+    <Card className="flex h-full min-w-0 flex-col gap-3 p-5">
+      <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-text-secondary">
         {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
         <span className="min-w-0 wrap-anywhere">{label}</span>
         {help ? <InformationHint label={`What is ${label}?`}>{help}</InformationHint> : null}
       </div>
       <DataQualifications label={label} {...qualifications}>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="wrap-break-word text-kpi tabular-nums">{value}</p>
+          <p className="wrap-break-word text-kpi tabular-nums text-text-primary">{value}</p>
           {delta || hint ? (
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {delta ? <DeltaPill delta={delta} /> : null}

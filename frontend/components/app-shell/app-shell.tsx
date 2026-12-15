@@ -31,7 +31,7 @@ export function AppShell({ children, defaultSidebarOpen = true }: AppShellProps)
             <DemoBanner />
             {process.env.NEXT_PUBLIC_WORKSPACE_PREVIEW === "true" ? <p className="bg-status-info-soft px-6 py-2 text-xs text-status-info">Isolated Pi preview · synthetic data only · use synthetic files for testing</p> : null}
             <AppHeader />
-            <div id="main-content" tabIndex={-1} className={cn("flex flex-1 flex-col", pathname === "/ask-goldys" ? "min-h-0 overflow-hidden" : "gap-6 p-4 md:px-8 md:py-7")}>
+            <div id="main-content" tabIndex={-1} className={cn("flex flex-1 flex-col", pathname === "/ask-goldys" ? "min-h-0 overflow-hidden" : "gap-8 p-4 md:px-10 md:py-9")}>
 
               <ScreenErrorBoundary key={pathname}>{children}</ScreenErrorBoundary>
             </div>

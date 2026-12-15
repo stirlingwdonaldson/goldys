@@ -17,11 +17,11 @@ export function PageHeader({ title, description, help, actions, status }: PageHe
     <div className="flex flex-wrap items-end gap-4">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="text-4xl font-extralight tracking-tight text-text-primary md:text-5xl">{title}</h1>
           {help ? <InformationHint label={`About ${title}`}>{help}</InformationHint> : null}
           {status}
         </div>
-        {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+        {description ? <p className="mt-2 max-w-2xl text-body-regular text-text-secondary">{description}</p> : null}
       </div>
       {actions ? <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

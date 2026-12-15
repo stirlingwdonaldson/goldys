@@ -46,7 +46,7 @@ export default function DesignGalleryPage() {
         actions={<Button asChild variant="outline" size="sm"><Link href="/design/example">Variant switcher example</Link></Button>}
       />
 
-      <Section title="Colour tokens" description="From frontend/app/globals.css. Ink plus one gold; conflicts are orange, never gold.">
+      <Section title="Colour tokens" description="From frontend/app/globals.css. Ink, stone and one orange; conflicts are amber, never the brand orange.">
         <div className="grid gap-6">
           {COLOUR_GROUPS.map((group) => (
             <div key={group.title}>

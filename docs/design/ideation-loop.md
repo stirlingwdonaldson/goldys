@@ -64,9 +64,9 @@ check their own UI work.
 ## BoardUI design lab
 
 `design-lab/` is a separate Next.js app for trying [BoardUI](https://www.boardui.com)
-components in the editorial warm style before anything moves into `frontend/`. It is
-separate because BoardUI needs Tailwind v4 and recharts 3, while `frontend/` uses
-Tailwind 3 and recharts 2.
+components in the editorial warm style. The frontend now uses BoardUI too; the lab
+stays separate for BoardUI's chart cards, which need recharts 3 (the frontend pins
+recharts 2).
 
 ```bash
 cd design-lab && bun install && bun run dev     # http://localhost:3100
@@ -79,5 +79,5 @@ cd design-lab && bun install && bun run dev     # http://localhost:3100
 - `components/goldys/gallery.tsx` is the gallery page. Figures in it are sample values.
 - Add components with `DO_NOT_TRACK=1 BOARDUI_TELEMETRY_DISABLED=1 bunx boardui@0.5.13 add <name>`
   from `design-lab/`, or through the BoardUI MCP server in `.mcp.json` (pass
-  `projectDir` = the `design-lab` folder). Pro components need a licence.
+  `projectDir` = `frontend` or `design-lab`). Pro components need a licence.
 - Screenshot it with `bun run shots / --base http://localhost:3100` from `frontend/`.

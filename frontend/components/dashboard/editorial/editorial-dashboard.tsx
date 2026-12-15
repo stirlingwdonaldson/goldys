@@ -4,8 +4,8 @@
 // big light display type, thin numerals with small decimals, a dark status card, an
 // orange bar panel, hatched "fill" columns and a gauge, on a warm dotted stone ground.
 import Link from "next/link";
-import type { DashboardData } from "./data";
-import { dayNum, longDate, splitMoney, titleCase } from "./data";
+import type { DashboardData } from "./use-dashboard-data";
+import { dayNum, longDate, splitMoney, titleCase } from "./use-dashboard-data";
 import { formatNumber } from "@/lib/format";
 import { EditorialSections } from "./editorial-sections";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 const ORANGE = "#f07a3a";
 const TEAL = "#12b3ad";
 
-export function EditorialWarm({ data }: { data: DashboardData }) {
+export function EditorialDashboard({ data }: { data: DashboardData }) {
   const { d, trend, coverage, sources, attention, topSellers } = data;
   const latest = d?.latestSales;
   const completeness = d?.summary.ingestionCompleteness ?? null;
