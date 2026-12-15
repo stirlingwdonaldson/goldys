@@ -32,11 +32,11 @@ export const CLOSE_BUTTON =
 
 /*
  * One control scale (docs/design/information-architecture.md): every control is
- * 40px tall with 12px corners (32px and 8px when small). Text fields, select
+ * 36px tall with 12px corners (32px and 8px when small). Text fields, select
  * triggers and outline buttons share a white surface with a hairline; choices
  * between a few options (tabs, filters, periods) share the segmented track.
  */
-export const CONTROL_HEIGHT = "h-10"
+export const CONTROL_HEIGHT = "h-9"
 export const CONTROL_RADIUS = "rounded-xl"
 
 /** White field surface for inputs, select triggers and similar controls. */
@@ -44,14 +44,14 @@ export const FIELD_SURFACE =
   "bg-card text-text-primary ring-1 ring-inset ring-border-button-default transition-[box-shadow,background-color] hover:ring-border-button-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 aria-invalid:ring-destructive"
 
 /** The segmented track: tabs, filter toggles, period pickers. */
-export const SEGMENTED_TRACK = "inline-flex h-10 items-center gap-0.5 rounded-xl bg-background-tertiary-default p-0.5 text-text-secondary"
+export const SEGMENTED_TRACK = "inline-flex h-9 items-center gap-0.5 rounded-xl bg-background-tertiary-default p-0.5 text-text-secondary"
 
 /** One option in the track; selected options sit on a white thumb. */
 export const SEGMENTED_ITEM =
-  "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-body-medium text-text-secondary transition-[background-color,color,box-shadow] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0"
+  "inline-flex h-8 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-body-medium text-text-secondary transition-[background-color,color,box-shadow] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0"
 
 export const SEGMENTED_SELECTED = "bg-card text-text-primary shadow-xs"
 
 /** A native <select> drawn like the shared Select trigger, for places that keep the native control. */
 export const NATIVE_SELECT =
-  "h-10 rounded-xl border-0 bg-card px-4 text-body-medium text-text-primary ring-1 ring-inset ring-border-button-default hover:ring-border-button-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 disabled:opacity-50"
+  "h-9 rounded-xl border-0 bg-card px-4 text-body-medium text-text-primary ring-1 ring-inset ring-border-button-default hover:ring-border-button-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 disabled:opacity-50"

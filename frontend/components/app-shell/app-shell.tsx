@@ -1,7 +1,7 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ScreenErrorBoundary } from "@/components/states/error-boundary";
 import { DemoBanner } from "@/components/demo-banner";
@@ -17,7 +17,16 @@ interface AppShellProps {
   defaultSidebarOpen?: boolean;
 }
 
+/** Table look under review; ?table=card|frosted|zebra|rows|status picks one while comparing. */
+function useTableLook() {
+  const look = useSearchParams().get("table") ?? "card";
+  useEffect(() => {
+    document.documentElement.dataset.tables = look;
+  }, [look]);
+}
+
 export function AppShell({ children, defaultSidebarOpen = true }: AppShellProps) {
+  useTableLook();
   const pathname = usePathname();
 
   return (

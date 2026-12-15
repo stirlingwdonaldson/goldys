@@ -122,7 +122,7 @@ export function ExceptionsList({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-xl border">
+      <div data-surface="table" className="overflow-hidden rounded-xl border">
         {rows.length === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-muted-foreground">
             No matches on this page. Try another page or change the filters.
@@ -136,7 +136,7 @@ export function ExceptionsList({
               const label = humanizeKey(ex.field);
               const selected = selectedId === ex.recordId || selectedId === ex.id;
               return (
-                <li key={ex.id} className="border-t first:border-t-0">
+                <li key={ex.id} data-surface-row data-status={ex.status} className="border-t first:border-t-0">
                   <button
                     type="button"
                     ref={(el) => {

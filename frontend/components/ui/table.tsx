@@ -6,7 +6,7 @@ const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div className="relative min-w-0 max-w-full overflow-x-auto">
+  <div className="bui-table-wrap relative min-w-0 max-w-full overflow-x-auto">
     <table
       ref={ref}
       className={cn("bui-table caption-bottom", className)}

@@ -83,7 +83,7 @@ export function TimeRangeSelector({ value, onChange, className }: TimeRangeSelec
             variant="outline"
             aria-pressed={active === "custom"}
             aria-label={`Custom date range: ${parseIsoDate(value.from)?.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })} to ${parseIsoDate(value.to)?.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}, inclusive`}
-            className="h-auto min-h-10 max-w-full gap-2 whitespace-normal py-2 text-left aria-pressed:ring-2 aria-pressed:ring-accent-500"
+            className="h-auto min-h-9 max-w-full gap-2 whitespace-normal py-2 text-left aria-pressed:ring-2 aria-pressed:ring-accent-500"
           >
             <CalendarIcon className="size-4" aria-hidden="true" />
             {formatRangeLabel(value)}

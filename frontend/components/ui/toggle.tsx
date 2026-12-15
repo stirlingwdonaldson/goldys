@@ -15,7 +15,7 @@ const toggleVariants = cva(
         outline: "bg-transparent",
       },
       size: {
-        default: "h-9 px-4 min-w-9",
+        default: "h-8 px-4 min-w-8",
         sm: "h-7 px-2 min-w-7",
         lg: "h-11 px-6 min-w-11",
       },

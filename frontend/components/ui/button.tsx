@@ -23,10 +23,10 @@ const VARIANT: Record<Variant, string> = {
 }
 
 const SIZE: Record<Size, string> = {
-  default: "h-10 rounded-xl px-4 text-body-medium",
+  default: "h-9 rounded-xl px-4 text-body-medium",
   sm: "h-8 rounded-lg px-2 text-body-medium",
-  lg: "h-12 rounded-xl px-6 text-body-medium",
-  icon: "size-10 shrink-0 rounded-xl p-0",
+  lg: "h-11 rounded-xl px-6 text-body-medium",
+  icon: "size-9 shrink-0 rounded-xl p-0",
   "icon-sm": "size-8 shrink-0 rounded-lg p-0",
 }
 

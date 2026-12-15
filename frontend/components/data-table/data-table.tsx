@@ -274,7 +274,7 @@ export function DataTable<TData, TValue>({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border">
+      <div data-surface="table" className="overflow-hidden rounded-xl border">
         <Table aria-busy={sortingPending}>
           <TableHeader>
             {table.getHeaderGroups().map((group) => (

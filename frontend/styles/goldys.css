@@ -60,3 +60,87 @@ body,
     transparent 1px 6px
   );
 }
+
+/* ---------------------------------------------------------------------------
+ * Table looks under review (December 2026). One wrapper is a "surface": a
+ * DataTable, the reconciliation list, or a bare Table not inside either. The
+ * look is chosen with <html data-tables="…">, set from ?table= while comparing.
+ * ------------------------------------------------------------------------- */
+:root {
+  --surface-hairline: rgb(38 35 31 / 0.08);
+}
+[data-surface="table"],
+.bui-table-wrap:not([data-surface="table"] *) {
+  border-radius: 1rem;
+}
+
+/* A · Solid card: white, a soft lift, a tinted header and hairline rows. */
+[data-tables="card"] [data-surface="table"],
+[data-tables="card"] .bui-table-wrap:not([data-surface="table"] *) {
+  background: #fff;
+  border: 1px solid var(--surface-hairline);
+  box-shadow: 0 1px 2px rgb(38 35 31 / 0.04), 0 8px 24px -16px rgb(38 35 31 / 0.18);
+}
+[data-tables="card"] .bui-table th { background: #f7f5f2; color: var(--color-text-secondary); }
+[data-tables="card"] [data-surface-row]:hover,
+[data-tables="card"] .bui-table tbody tr:hover { background: #faf8f5; }
+
+/* B · Frosted: translucent white over the dots, with a blur so they never fight the text. */
+[data-tables="frosted"] [data-surface="table"],
+[data-tables="frosted"] .bui-table-wrap:not([data-surface="table"] *) {
+  background: rgb(255 255 255 / 0.45);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow: 0 8px 32px -20px rgb(38 35 31 / 0.3);
+}
+[data-tables="frosted"] .bui-table th { background: rgb(255 255 255 / 0.5); border-color: rgb(38 35 31 / 0.06); }
+[data-tables="frosted"] [data-surface-row]:hover,
+[data-tables="frosted"] .bui-table tbody tr:hover { background: rgb(255 255 255 / 0.7); }
+
+/* C · Zebra: white card, alternate rows lightly tinted, no row lines. */
+[data-tables="zebra"] [data-surface="table"],
+[data-tables="zebra"] .bui-table-wrap:not([data-surface="table"] *) {
+  background: #fff;
+  border: 1px solid var(--surface-hairline);
+}
+[data-tables="zebra"] [data-surface-row],
+[data-tables="zebra"] .bui-table tbody tr { border: 0 !important; }
+[data-tables="zebra"] [data-surface-row]:nth-child(even),
+[data-tables="zebra"] .bui-table tbody tr:nth-child(even) { background: #f6f4f0; }
+[data-tables="zebra"] .bui-table th { background: #fff; color: var(--color-text-secondary); border-top: 0; border-bottom: 2px solid #26231f; }
+[data-tables="zebra"] [data-surface-row]:hover,
+[data-tables="zebra"] .bui-table tbody tr:hover { background: #fdf1e8; }
+
+/* D · Separate rows: each row is its own white card, so every line reads on its own. */
+[data-tables="rows"] [data-surface="table"] { background: transparent; border: 0; overflow: visible; }
+[data-tables="rows"] [data-surface="table"] > ul { display: flex; flex-direction: column; gap: 8px; }
+[data-tables="rows"] [data-surface-row] {
+  background: #fff;
+  border: 1px solid var(--surface-hairline) !important;
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 2px rgb(38 35 31 / 0.05);
+  overflow: hidden;
+}
+[data-tables="rows"] .bui-table { border-collapse: separate; border-spacing: 0 8px; margin-top: -8px; }
+[data-tables="rows"] .bui-table th { background: transparent; border: 0; color: var(--color-text-secondary); }
+[data-tables="rows"] .bui-table tbody tr { border: 0 !important; }
+[data-tables="rows"] .bui-table tbody td { background: #fff; border-block: 1px solid var(--surface-hairline); }
+[data-tables="rows"] .bui-table tbody td:first-child { border-left: 1px solid var(--surface-hairline); border-radius: 0.875rem 0 0 0.875rem; }
+[data-tables="rows"] .bui-table tbody td:last-child { border-right: 1px solid var(--surface-hairline); border-radius: 0 0.875rem 0.875rem 0; }
+[data-tables="rows"] [data-surface="table"]:has(.bui-table) { background: transparent; border: 0; }
+[data-tables="rows"] [data-surface-row]:hover { box-shadow: 0 4px 16px -8px rgb(38 35 31 / 0.25); }
+
+/* E · Status-led: white card, an ink header, and each row tinted and edged by its state. */
+[data-tables="status"] [data-surface="table"],
+[data-tables="status"] .bui-table-wrap:not([data-surface="table"] *) {
+  background: #fff;
+  border: 1px solid var(--surface-hairline);
+}
+[data-tables="status"] .bui-table th { background: #26231f; color: #f3f1ed; border-color: #26231f; }
+[data-tables="status"] [data-surface-row] { box-shadow: inset 4px 0 0 transparent; }
+[data-tables="status"] [data-surface-row][data-status="conflict"] { background: #fffaf0; box-shadow: inset 4px 0 0 #a86b00; }
+[data-tables="status"] [data-surface-row][data-status="missing"] { background: #f7f5f2; box-shadow: inset 4px 0 0 #7a7268; }
+[data-tables="status"] [data-surface-row]:hover { filter: brightness(0.98); }
+[data-tables="status"] .bui-table tbody tr:hover { background: #fdf1e8; }
+[data-tables="status"] .bui-table th,
+[data-tables="status"] .bui-table th * { color: #f3f1ed !important; }
