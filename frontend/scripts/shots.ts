@@ -40,7 +40,9 @@ for (const width of widths) {
       if (variant) url.searchParams.set("variant", variant);
       await page.goto(url.toString(), { waitUntil: "networkidle" }).catch(() => {});
       await page.addStyleTag({ content: "[data-prototype-bar], nextjs-portal { display: none !important; }" });
-      await page.waitForTimeout(400);
+      // Demo data resolves on timers, not network: wait for loading text and skeletons to clear.
+      await page.waitForFunction(() => !/Loading…|Checking your sign-in/.test(document.body.innerText) && !document.querySelector("[aria-busy='true']"), null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(600);
       const file = `${route.replace(/^\//, "").replace(/[^a-z0-9]+/gi, "_") || "home"}${variant ? `.${variant}` : ""}.${width}.png`;
       await page.screenshot({ path: join(outDir, file), fullPage });
       shots.push({ route, variant, width, file });

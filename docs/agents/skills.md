@@ -31,6 +31,14 @@ licence preserves attribution.
 - The local [`delete-comment`](../../.claude/skills/delete-comment/SKILL.md) skill
   classifies comments, moves decisions to ADRs and shrinks the comment baseline.
 
+[`refero-design`](../../.claude/skills/refero-design/SKILL.md) is vendored from
+[referodesign/refero_skill](https://github.com/referodesign/refero_skill/tree/89174b88275f271584e65c6ee121252de818e5a8)
+(MIT). Only the skill and its references were copied; no plugin manifests, MCP config or
+scripts were. It is explicit-only because upstream claims to be the default for all UI work,
+which would compete with `DESIGN.md`. Its frontmatter and integration note are local edits;
+the body and references match upstream. Live Refero research needs the user to add the
+Refero MCP server to their own host.
+
 Superpowers was removed from default project wiring; historical designs remain
 accessible. No global skills/plugins were uninstalled. `ops/agents/check.py` holds
 the current skill inventory and invocation policies; runtime discovery is shown only

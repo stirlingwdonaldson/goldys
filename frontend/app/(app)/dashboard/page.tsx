@@ -16,8 +16,40 @@ import { BusinessKpiGrid } from "@/components/dashboard/business-kpi-grid";
 import { TopSellers } from "@/components/dashboard/top-sellers";
 import { SalesTrend } from "@/components/dashboard/sales-trend";
 import { PageHeader } from "@/components/layout/page-header";
+import { Suspense } from "react";
+import { PrototypeVariants } from "@/components/prototype/variant-switcher";
+import { useDashboardData } from "@/components/prototype/dashboard-styles/data";
+import { EditorialWarm } from "@/components/prototype/dashboard-styles/editorial-warm";
+import { EditorialPrint } from "@/components/prototype/dashboard-styles/editorial-print";
+import { Futuristic } from "@/components/prototype/dashboard-styles/futuristic";
+import { Glass } from "@/components/prototype/dashboard-styles/glass";
 
+// PROTOTYPE: dashboard style variants, flip with ?variant= or ←/→ (see
+// docs/design/ideation-loop.md). Variant A is the current production Home.
 export default function DashboardPage() {
+  return (
+    <Suspense>
+      <PrototypeVariants
+        variants={[
+          { key: "A", name: "Current", render: () => <CurrentDashboard /> },
+          { key: "B", name: "Editorial, warm", render: () => <StyledVariant view={EditorialWarm} /> },
+          { key: "C", name: "Editorial, print", render: () => <StyledVariant view={EditorialPrint} /> },
+          { key: "D", name: "Futuristic", render: () => <StyledVariant view={Futuristic} /> },
+          { key: "E", name: "Glass", render: () => <StyledVariant view={Glass} /> },
+        ]}
+      />
+    </Suspense>
+  );
+}
+
+function StyledVariant({ view: View }: { view: (props: { data: ReturnType<typeof useDashboardData> }) => React.ReactNode }) {
+  const data = useDashboardData();
+  if (data.loading) return <div className="p-8 text-sm text-muted-foreground">Loading…</div>;
+  if (!data.d) return <EmptyState title="No dashboard data" description="Metrics will appear once connectors run." />;
+  return <View data={data} />;
+}
+
+function CurrentDashboard() {
   const queryApi = useApi();
 
   const dashboard = useQuery({ queryKey: ["getDashboardBootstrap"], queryFn: ({ signal }) => queryApi.getDashboardBootstrap({ signal }) });
