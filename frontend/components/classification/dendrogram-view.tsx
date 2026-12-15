@@ -98,19 +98,19 @@ function formatHeight(value: number, maxHeight: number): string {
 }
 
 const TONE_FILL: Record<DendroTone, string> = {
-  settled: "hsl(var(--muted-foreground))",
-  mixed: "hsl(var(--status-conflict))",
-  missing: "hsl(var(--status-missing))",
+  settled: "var(--color-muted-foreground)",
+  mixed: "var(--color-status-conflict)",
+  missing: "var(--color-status-missing)",
 };
 const LEAF_TEXT: Record<DendroTone, string> = {
-  settled: "hsl(var(--foreground))",
-  mixed: "hsl(var(--status-conflict))",
-  missing: "hsl(var(--status-missing))",
+  settled: "var(--color-foreground)",
+  mixed: "var(--color-status-conflict)",
+  missing: "var(--color-status-missing)",
 };
 const EDGE_STROKE: Record<DendroTone, string> = {
-  settled: "hsl(var(--muted-foreground) / 0.45)",
-  mixed: "hsl(var(--status-conflict))",
-  missing: "hsl(var(--status-missing))",
+  settled: "color-mix(in srgb, var(--color-muted-foreground) 45%, transparent)",
+  mixed: "var(--color-status-conflict)",
+  missing: "var(--color-status-missing)",
 };
 
 function ActionBar({
@@ -134,7 +134,7 @@ function ActionBar({
 }) {
   const { leaves, categoryName, unassigned } = selection;
   return (
-    <div className="flex flex-col gap-3 rounded-lg border bg-card p-3">
+    <div className="flex flex-col gap-4 rounded-lg border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium">{nodeLabel(selection.node)}</span>
         <Badge variant="neutral">{leaves.length === 1 ? "1 product" : `${leaves.length} products`}</Badge>
@@ -216,7 +216,7 @@ function NodeGlyph({
       : node.isLeaf
         ? LEAF_TEXT[node.tone]
         : TONE_FILL[node.tone];
-  const ring = selected ? "hsl(var(--ring))" : undefined;
+  const ring = selected ? "var(--color-ring)" : undefined;
 
   return (
     <g
@@ -355,7 +355,7 @@ export function DendrogramView({ nodes, assignments, onCurate, height = 800 }: D
   const ticks = maxHeight <= 0 ? [0] : [0, maxHeight / 2, maxHeight];
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div ref={ref} role="region" aria-label="Product clustering dendrogram: merges and their heights">
         <div className="overflow-x-auto rounded-lg border bg-muted/30" style={{ height }}>
           <svg
@@ -372,21 +372,21 @@ export function DendrogramView({ nodes, assignments, onCurate, height = 800 }: D
               y1={leafY}
               x2={DENDRO_LEFT_PAD}
               y2={DENDRO_TOP_PAD}
-              stroke="hsl(var(--muted-foreground) / 0.4)"
+              stroke="color-mix(in srgb, var(--color-muted-foreground) 40%, transparent)"
               aria-hidden="true"
             />
             {ticks.map((value) => {
               const y = leafY - (maxHeight <= 0 ? 0 : (value / maxHeight) * axisHeight);
               return (
                 <g key={value} aria-hidden="true">
-                  <line x1={DENDRO_LEFT_PAD - 4} x2={DENDRO_LEFT_PAD} y1={y} y2={y} stroke="hsl(var(--muted-foreground) / 0.4)" />
+                  <line x1={DENDRO_LEFT_PAD - 4} x2={DENDRO_LEFT_PAD} y1={y} y2={y} stroke="color-mix(in srgb, var(--color-muted-foreground) 40%, transparent)" />
                   <text
                     x={DENDRO_LEFT_PAD - 7}
                     y={y}
                     textAnchor="end"
                     dominantBaseline="middle"
                     fontSize={10}
-                    fill="hsl(var(--muted-foreground))"
+                    fill="var(--color-muted-foreground)"
                     className="tabular-nums"
                   >
                     {formatHeight(value, maxHeight)}
@@ -420,9 +420,9 @@ export function DendrogramView({ nodes, assignments, onCurate, height = 800 }: D
       </div>
 
       {legend.length > 0 ? (
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
           {legend.map(([id, name]) => (
-            <li key={id} className="flex items-center gap-1.5">
+            <li key={id} className="flex items-center gap-2">
               <span
                 aria-hidden="true"
                 className="inline-block h-2.5 w-2.5 rounded-full"

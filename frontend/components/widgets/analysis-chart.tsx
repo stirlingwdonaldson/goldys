@@ -25,10 +25,10 @@ export function AnalysisChart({ widget }: { widget: ChartWidget }) {
         {plot(widget)}
       </ResponsiveContainer>
     </div>
-    <ul aria-label="Chart legend" className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+    <ul aria-label="Chart legend" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
       {legend.map((item, index) => <li key={item.key} className="inline-flex min-w-0 items-center gap-2">
         <span aria-hidden="true" className="h-0.5 w-4 shrink-0" style={{ backgroundColor: color(index) }} />
-        <span className="min-w-0 break-words">{item.label}</span>
+        <span className="min-w-0 wrap-break-word">{item.label}</span>
       </li>)}
     </ul>
     <ChartDataTable widget={widget} />
@@ -66,7 +66,7 @@ function plot(widget: ChartWidget) {
     </RadarChart>;
   }
   return <ComposedChart accessibilityLayer data={data} layout={widget.horizontal ? "vertical" : "horizontal"} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-    <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+    <CartesianGrid vertical={false} stroke="var(--color-border)" />
     <XAxis dataKey={widget.horizontal ? undefined : "x"} type={widget.horizontal ? "number" : "category"} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={widget.horizontal ? tick : categoryTick} />
     <YAxis dataKey={widget.horizontal ? "x" : undefined} type={widget.horizontal ? "category" : "number"} width={widget.horizontal ? 100 : 60} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={widget.horizontal ? categoryTick : tick} />
     {tooltip}

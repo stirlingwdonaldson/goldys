@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, Download } from "lucide-react";
+import { Archive, Download, FileCheck, MoreHorizontal, RotateCw } from "lucide-react";
+import { formatFullDay } from "@/lib/format";
+import { formatWeekRange } from "@/components/reports/weekly-figures";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useApi, useDemoMode } from "@/lib/demo-mode";
 import type { WeeklyReport, WeeklyReportIssueSummary } from "@/lib/api/types";
 import { Button } from "@/components/ui/button";
@@ -16,7 +19,7 @@ import { DataTable } from "@/components/data-table/data-table";
 import { QueryRegion } from "@/components/states/query-region";
 import { FrozenReportView } from "./frozen-report-view";
 
-export function ReportArchive({ report, from, weeks, disabled = false }: { report?: WeeklyReport; from: string; weeks: number; disabled?: boolean }) {
+export function ReportArchive({ report, from, weeks, disabled = false, onRefresh, refreshing = false }: { report?: WeeklyReport; from: string; weeks: number; disabled?: boolean; onRefresh: () => void; refreshing?: boolean }) {
   const api = useApi();
   const { demo } = useDemoMode();
   const router = useRouter();
@@ -105,13 +108,19 @@ export function ReportArchive({ report, from, weeks, disabled = false }: { repor
     finally { if (active.current) setBusy(false); }
   }
   return <>
-    <Button variant="outline" disabled={!report || disabled || busy} onClick={() => prepare()}>Prepare issue</Button>
-    <Button variant="outline" disabled={busy} onClick={openHistory}><Archive aria-hidden="true" />Report history</Button>
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild><Button variant="outline" aria-label="More report actions"><MoreHorizontal aria-hidden="true" />More</Button></DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem disabled={refreshing} onSelect={onRefresh}><RotateCw aria-hidden="true" />{refreshing ? "Refreshing…" : "Refresh figures"}</DropdownMenuItem>
+        <DropdownMenuItem disabled={!report || disabled || busy} onSelect={() => prepare()}><FileCheck aria-hidden="true" />Prepare issue</DropdownMenuItem>
+        <DropdownMenuItem disabled={busy} onSelect={openHistory}><Archive aria-hidden="true" />Report history</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
     {!open && message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
     <Sheet open={open} onOpenChange={isOpen => { if (!isOpen) close(); }}>
       <SheetContent className="overflow-y-auto sm:max-w-6xl" onCloseAutoFocus={event => { if (trigger.current?.isConnected) { event.preventDefault(); trigger.current.focus(); } }}>
         <SheetHeader className="pr-8"><SheetTitle>{mode === "history" ? "Issued reports" : mode === "draft" ? "Review frozen report" : "Issued report"}</SheetTitle>
-          <SheetDescription>{demo ? "Demo only · reports are retained for this demo session. " : ""}{mode === "history" ? `History for ${weeks} week${weeks === 1 ? "" : "s"} from ${from}.` : "Original figures, qualifications and spreadsheet are retained. Current permissions govern access."}</SheetDescription></SheetHeader>
+          <SheetDescription>{demo ? "Demo only: reports are kept for this demo session. " : ""}{mode === "history" ? `History for ${weeks} week${weeks === 1 ? "" : "s"} from ${formatFullDay(from)}.` : "Original figures, qualifications and spreadsheet are retained. Current permissions govern access."}</SheetDescription></SheetHeader>
         <div className="mt-6 space-y-6">
           {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
           {mode === "history" ? <QueryRegion query={history} subject="issued reports">
@@ -124,9 +133,9 @@ export function ReportArchive({ report, from, weeks, disabled = false }: { repor
               ]} />
             <div className="flex gap-2"><Button variant="outline" disabled={!offset || history.isFetching} onClick={() => navigate("history", "", null, Math.max(0, offset - 25))}>Newer</Button><Button variant="outline" disabled={!history.data?.hasMore || history.isFetching} onClick={() => navigate("history", "", null, offset + 25)}>Older</Button></div>
           </QueryRegion> : <QueryRegion query={snapshotQuery} subject="retained report">{snapshot ? <>
-            <div className="space-y-2 text-sm"><Badge variant={mode === "issued" ? "info" : "neutral"}>{mode === "issued" ? "Issued · retained" : "Frozen preview · not issued"}</Badge>
-              <p>{snapshot.report.from} – {snapshot.report.to} · Generated {new Date(snapshot.report.generatedAt).toLocaleString("en-AU", { timeZone: snapshot.report.timezone })}</p>
-              {mode === "issued" && issues.data ? <p>Issued by {issues.data.issuedBy} · {new Date(issues.data.issuedAt).toLocaleString("en-AU", { timeZone: snapshot?.report.timezone ?? "Australia/Melbourne" })}</p> : null}
+            <div className="space-y-2 text-sm"><Badge variant={mode === "issued" ? "info" : "neutral"}>{mode === "issued" ? "Issued and retained" : "Frozen preview, not issued"}</Badge>
+              <p>{formatWeekRange(snapshot.report.from, snapshot.report.to)}. Generated {new Date(snapshot.report.generatedAt).toLocaleString("en-AU", { timeZone: snapshot.report.timezone })}</p>
+              {mode === "issued" && issues.data ? <p>Issued by {issues.data.issuedBy} on {new Date(issues.data.issuedAt).toLocaleString("en-AU", { timeZone: snapshot?.report.timezone ?? "Australia/Melbourne" })}</p> : null}
               {mode === "issued" && issues.data?.priorIssueId ? <div className="space-y-2"><p>Correction reason: {issues.data.correctionReason}</p><Button variant="outline" size="sm" onClick={() => navigate("issued", issues.data!.priorIssueId!)}>Open previous issue</Button></div> : null}
               {mode === "draft" ? <p className="text-muted-foreground">This preview was captured when prepared and may differ from the live report. Review its figures and qualifications before issuing. {prior ? "This will be a linked correction; the prior issue remains unchanged." : "The issue will retain this exact snapshot."}</p> : null}
             </div>

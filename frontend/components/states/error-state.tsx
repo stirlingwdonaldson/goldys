@@ -30,9 +30,9 @@ export function ErrorState({
   }
 
   return (
-    <div role="alert" className="flex gap-3 rounded-xl bg-destructive-soft p-5">
+    <div role="alert" className="flex gap-4 rounded-xl bg-destructive-soft p-6">
       <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
-      <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="flex min-w-0 flex-col gap-2">
         <p className="text-sm font-semibold">{title}</p>
         {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
         {correlationId ? (

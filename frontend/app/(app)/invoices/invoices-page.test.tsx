@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   replace: vi.fn(),
   back: vi.fn(),
+  extraFlags: [] as unknown[],
 }));
 
 vi.mock("@/lib/demo-mode", () => ({
@@ -58,6 +59,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
           detail: "PDF line has no matching CSV line",
           occurredAt: "2026-10-08T18:30:00Z",
         },
+        ...mocks.extraFlags,
       ]);
     }
 
@@ -96,9 +98,25 @@ beforeEach(() => {
   mocks.push.mockReset();
   mocks.replace.mockReset();
   mocks.back.mockReset();
+  mocks.extraFlags = [];
 });
 
 describe("InvoicesPage", () => {
+  it("leads with checks that need review and does not count PDF-only lines", () => {
+    mocks.extraFlags = [{ flagType: "MISSING_PDF", invoiceNumber: "INV-1091", pdfFilename: null, stockCode: null, detail: "no PDF filename in CSV", occurredAt: "2026-10-09T00:24:00Z" }];
+    render(<InvoicesPage />);
+    expect(screen.getByRole("tab", { name: "Needs review" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Checks to review")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Open checks by kind" })).toHaveTextContent("Invoice PDF missing: 1");
+  });
+
+  it("calls out open checks while the full list is shown", () => {
+    mocks.extraFlags = [{ flagType: "MISSING_PDF", invoiceNumber: "INV-1091", pdfFilename: null, stockCode: null, detail: null, occurredAt: "2026-10-09T00:24:00Z" }];
+    mocks.params = new URLSearchParams("view=all");
+    render(<InvoicesPage />);
+    expect(screen.getByRole("region", { name: "1 invoice check needs review" })).toBeInTheDocument();
+  });
+
   it("renders the invoice list with no detail open", () => {
     render(<InvoicesPage />);
     expect(screen.getByRole("button", { name: "Open invoice INV-1042 from Paramount Liquor" })).toBeInTheDocument();

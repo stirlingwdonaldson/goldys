@@ -26,7 +26,7 @@ function SignedInUser({ user, signingOut, onSignOut }: { user: CurrentUser; sign
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   return (
-    <div className={cn("space-y-1 py-1.5", collapsed ? "flex flex-col items-center" : "px-2")}>
+    <div className={cn("space-y-2 py-2", collapsed ? "flex flex-col items-center" : "px-2")}>
       <div className={cn("flex items-center", collapsed ? "justify-center" : "gap-2")}>
         <Avatar className="h-8 w-8 shrink-0 rounded-lg">
           <AvatarFallback className="rounded-lg">{initials(user.displayName)}</AvatarFallback>
@@ -78,9 +78,9 @@ export function UserMenu() {
 
   if (status === "error") {
     return (
-      <div className="space-y-2 px-2 py-1.5">
+      <div className="space-y-2 px-2 py-2">
         <InlineError className="p-2 text-xs">{error?.message ?? "Couldn't verify your profile."}</InlineError>
-        {error?.correlationId ? <p className="break-words text-xs text-muted-foreground">Reference: {error.correlationId}</p> : null}
+        {error?.correlationId ? <p className="wrap-break-word text-xs text-muted-foreground">Reference: {error.correlationId}</p> : null}
         <Button variant="ghost" size="sm" onClick={refresh}>Retry profile</Button>
       </div>
     );
@@ -88,9 +88,9 @@ export function UserMenu() {
 
   if (status === "loading") {
     return (
-      <div className="flex items-center gap-2 px-2 py-1.5">
+      <div className="flex items-center gap-2 px-2 py-2">
         <Skeleton className="h-8 w-8 rounded-lg" />
-        <div className="space-y-1">
+        <div className="space-y-2">
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-3 w-16" />
         </div>

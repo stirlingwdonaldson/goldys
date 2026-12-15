@@ -38,7 +38,7 @@ export function FoodBevSplitChart({ rows }: { rows: ForecastDayRow[] }) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-          <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+          <CartesianGrid vertical={false} stroke="var(--color-border)" />
           <XAxis
             dataKey="date"
             tick={AXIS_TICK}
@@ -60,12 +60,12 @@ export function FoodBevSplitChart({ rows }: { rows: ForecastDayRow[] }) {
             formatter={(v: number) => formatNumber(v)}
           />
           <Legend />
-          <Bar dataKey="food" name="Food" stackId="a" fill="hsl(var(--chart-1))" maxBarSize={38} />
+          <Bar dataKey="food" name="Food" stackId="a" fill="var(--color-chart-1)" maxBarSize={38} />
           <Bar
             dataKey="bev"
             name="Beverage"
             stackId="a"
-            fill="hsl(var(--chart-5))"
+            fill="var(--color-chart-5)"
             radius={[4, 4, 0, 0]}
             maxBarSize={38}
           />

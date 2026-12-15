@@ -13,13 +13,13 @@ export function WidgetShell({
   actions?: ReactNode;
 }) {
   return (
-    <Card className="min-w-0 p-5">
-      <div className="flex items-start gap-3">
+    <Card className="min-w-0 p-6">
+      <div className="flex items-start gap-4">
         <div className="min-w-0">
           <p className="text-sm font-semibold">{title}</p>
           {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
         </div>
-        {actions ? <div className="ml-auto flex items-center gap-1.5">{actions}</div> : null}
+        {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
       </div>
       <div className="mt-4">{children}</div>
     </Card>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil } from "lucide-react";
+import { formatFullDay } from "@/lib/format";
 import { useReportPanel } from "./use-report-panel";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useState } from "react";
@@ -44,16 +45,16 @@ export function TargetsEditor({ week, onSaved }: { week: WeeklyReportWeek; onSav
     <Button variant="outline" size="sm" data-report-panel-trigger="targets" onClick={() => panel.open()}><Pencil className="h-4 w-4" aria-hidden="true" />Edit weekly targets</Button>
     <Sheet open={panel.isOpen} onOpenChange={open => { if (!open) panel.close(); }}>
       <SheetContent className="overflow-y-auto sm:max-w-2xl" onCloseAutoFocus={panel.restoreFocus}>
-        <SheetHeader className="pr-8"><SheetTitle>Weekly targets</SheetTitle><SheetDescription>Effective from {week.start}. Changes carry forward until the next dated setting.</SheetDescription></SheetHeader>
-    <p className="my-5 text-sm text-muted-foreground">Changes apply from {week.start} until the next dated target for that field. Percentages use percent units: enter 0.25 for 0.25%. Imported targets carry forward as a workbook baseline.</p>
+        <SheetHeader className="pr-8"><SheetTitle>Weekly targets</SheetTitle><SheetDescription>Effective from {formatFullDay(week.start)}. Changes carry forward until the next dated setting.</SheetDescription></SheetHeader>
+    <p className="my-6 text-sm text-muted-foreground">Changes apply from {formatFullDay(week.start)} until the next dated target for that field. Percentages use percent units: enter 0.25 for 0.25%. Imported targets carry forward as a workbook baseline.</p>
     <form onSubmit={save} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">{fields.map(field => {
         const target = week.targets.find(t => t.id === field.id);
         const initial = target ? String(Number((target.value * (field.unit === "PERCENT" ? 100 : 1)).toFixed(4))) : "";
-        return <div className="space-y-1" key={field.id}>
+        return <div className="space-y-2" key={field.id}>
           <Label htmlFor={`target-${field.id}`}>{field.label} ({field.unit === "AUD" ? "$" : "%"})</Label>
           <Input id={`target-${field.id}`} type="number" step="0.01" value={edits[field.id] ?? initial} onChange={e => setEdits(old => ({ ...old, [field.id]: e.target.value }))} disabled={saving} />
-          <p className="text-xs text-muted-foreground">{target ? `${target.source} · effective ${target.effectiveFrom}` : "No target configured"}</p>
+          <p className="text-xs text-muted-foreground">{target ? `${target.source}, from ${formatFullDay(target.effectiveFrom)}` : "No target configured"}</p>
         </div>;
       })}</div>
       <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save targets"}</Button>

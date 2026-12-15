@@ -124,7 +124,7 @@ export function PaymentsTab({ from, to, onViewSale, apiOverride }: PaymentsTabPr
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <span className="text-sm text-muted-foreground">Payment type</span>
           <Select
             value={paymentType || "all"}

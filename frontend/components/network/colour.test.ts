@@ -11,8 +11,12 @@ describe("toRgba", () => {
     expect(toRgba("hsl(240 6% 10% / 0.5)", 0.5)).toBe("rgba(24, 24, 27, 0.25)");
   });
 
+  it("converts theme hex colours to rgba", () => {
+    expect(toRgba("#8a8a8a", 0.4)).toBe("rgba(138, 138, 138, 0.4)");
+  });
+
   it("passes other formats through", () => {
-    expect(toRgba("#8a8a8a", 0.4)).toBe("#8a8a8a");
+    expect(toRgba("oklch(0.7 0.1 50)", 0.4)).toBe("oklch(0.7 0.1 50)");
   });
 });
 
@@ -23,6 +27,6 @@ describe("mixColour", () => {
   });
 
   it("returns the colour unchanged when it can't be parsed", () => {
-    expect(mixColour("#123456", "hsl(0 0% 100%)", 0.5)).toBe("#123456");
+    expect(mixColour("oklch(0.7 0.1 50)", "hsl(0 0% 100%)", 0.5)).toBe("oklch(0.7 0.1 50)");
   });
 });

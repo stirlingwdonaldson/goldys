@@ -1,135 +1,119 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Activity,
-  BookOpen,
-  Boxes,
   CalendarDays,
   ChefHat,
-  ClipboardList,
   Database,
-  Home,
   Inbox,
   LayoutGrid,
   LineChart,
   MessagesSquare,
   Network,
-  Package,
-  ReceiptText,
+  Newspaper,
   Scale,
   ScrollText,
   Settings,
+  Shapes,
   ShieldCheck,
-  Star,
-  Trash2,
   TrendingUp,
   Users,
+  UtensilsCrossed,
   Workflow,
 } from "lucide-react";
 
 export interface NavItem {
   title: string;
   href: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
 
   keywords?: string[];
 }
 
+export interface NavEntry extends NavItem {
+  icon: LucideIcon;
+  children?: NavItem[];
+}
+
 export interface NavGroup {
   label: string;
-  items: NavItem[];
+  items: NavEntry[];
 
   comingSoon?: boolean;
 
   collapsible?: boolean;
 }
 
+const folder = (title: string, icon: LucideIcon, children: NavItem[]): NavEntry => ({ title, icon, href: children[0].href, children });
+
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: "Workspace",
+    label: "Read",
     items: [
-      { title: "Home", href: "/dashboard", icon: Home, keywords: ["dashboard", "overview", "kpi"] },
-      {
-        title: "My work",
-        href: "/my-work",
-        icon: Inbox,
-        keywords: ["inbox", "tasks", "alerts", "attention", "to do", "queue"],
-      },
+      { title: "Today", href: "/dashboard", icon: Newspaper, keywords: ["home", "dashboard", "overview", "kpi"] },
+      { title: "The week", href: "/weekly-report", icon: CalendarDays, keywords: ["weekly report", "kpi", "spreadsheet", "excel", "export"] },
+      { title: "Outlook", href: "/forecasting", icon: LineChart, keywords: ["forecasts", "forecasting", "predict", "timesfm", "revenue"] },
+    ],
+  },
+  {
+    label: "Act",
+    items: [
+      { title: "Needs you", href: "/my-work", icon: Inbox, keywords: ["my work", "inbox", "tasks", "alerts", "attention", "to do", "queue"] },
       { title: "Reconciliation", href: "/reconciliation", icon: Scale, keywords: ["conflicts", "exceptions", "overrides", "decisions"] },
-      { title: "Ask Goldy’s", href: "/ask-goldys", icon: MessagesSquare, keywords: ["ask", "chat", "investigations"] },
-      { title: "Conversations", href: "/conversations", icon: MessagesSquare, keywords: ["ask", "chat", "threads"] },
+      { title: "Ask Goldy’s", href: "/ask-goldys", icon: MessagesSquare, keywords: ["ask", "chat", "investigations", "question"] },
     ],
   },
   {
-    label: "Operations",
+    label: "Desks",
     items: [
-      { title: "Reservations", href: "/reservations", icon: CalendarDays, keywords: ["covers", "bookings", "opentable", "venue"] },
-      { title: "Kitchen", href: "/kitchen", icon: ChefHat, keywords: ["food cost", "stock", "invoices", "suppliers"] },
-      { title: "Wastage", href: "/wastage", icon: Trash2, keywords: ["waste", "spoilage", "thrown out", "reasons", "cost of waste"] },
-      { title: "Stocktakes", href: "/stocktakes", icon: ClipboardList, keywords: ["stock count", "stock on hand", "inventory", "count", "variance"] },
-      { title: "Stock cover", href: "/stock-cover", icon: Boxes, keywords: ["stock forecast", "shortfall", "run out", "reorder", "kegs", "top items", "inventory"] },
-      { title: "Invoices", href: "/invoices", icon: ReceiptText, keywords: ["supplier invoices", "pdf", "purchases", "documents"] },
-      { title: "Products", href: "/products", icon: Package, keywords: ["catalogue", "categories", "classification", "menu"] },
-      { title: "Staff & labour", href: "/staff", icon: Users, keywords: ["roster", "wages", "tanda"] },
+      folder("Sales", TrendingUp, [
+        { title: "Overview", href: "/sales", keywords: ["sales", "revenue", "takings"] },
+        { title: "Sales detail", href: "/sales-detail", keywords: ["transactions", "payments", "voids", "deleted orders", "sale items", "line items", "tenders"] },
+      ]),
+      folder("Floor", UtensilsCrossed, [
+        { title: "Reservations", href: "/reservations", keywords: ["covers", "bookings", "opentable", "venue"] },
+        { title: "Reviews", href: "/reviews", keywords: ["reputation", "sentiment", "ratings", "feedback", "opentable", "google"] },
+      ]),
+      folder("Kitchen", ChefHat, [
+        { title: "Overview", href: "/kitchen", keywords: ["kitchen", "kitchen costs", "food cost", "suppliers"] },
+        { title: "Stock cover", href: "/stock-cover", keywords: ["stock forecast", "shortfall", "run out", "reorder", "kegs", "top items", "inventory"] },
+        { title: "Stocktakes", href: "/stocktakes", keywords: ["stock count", "stock on hand", "inventory", "count", "variance"] },
+        { title: "Wastage", href: "/wastage", keywords: ["waste", "spoilage", "thrown out", "reasons", "cost of waste"] },
+        { title: "Invoices", href: "/invoices", keywords: ["supplier invoices", "pdf", "purchases", "documents"] },
+        { title: "Products", href: "/products", keywords: ["catalogue", "categories", "classification", "menu"] },
+        { title: "Recipes", href: "/recipes", keywords: ["costing", "recipe evidence"] },
+      ]),
+      { title: "Labour", href: "/staff", icon: Users, keywords: ["staff", "roster", "wages", "tanda", "hours"] },
     ],
   },
   {
-    label: "Performance",
-    items: [
-      { title: "Weekly report", href: "/weekly-report", icon: CalendarDays, keywords: ["weekly", "kpi", "spreadsheet", "excel", "export"] },
-      { title: "Sales", href: "/sales", icon: TrendingUp, keywords: ["revenue", "takings"] },
-      {
-        title: "Sales detail",
-        href: "/sales-detail",
-        icon: ReceiptText,
-        keywords: ["payments", "voids", "deleted orders", "sale items", "line items", "tenders"],
-      },
-      { title: "Custom dashboards", href: "/dashboards", icon: LayoutGrid, keywords: ["widgets", "reports"] },
-      { title: "Reviews", href: "/reviews", icon: Star, keywords: ["reputation", "sentiment", "ratings", "feedback", "opentable", "google"] },
-    ],
-  },
-  {
-    label: "Intelligence",
-    items: [
-      {
-        title: "Forecasting",
-        href: "/forecasting",
-        icon: LineChart,
-        keywords: ["predict", "timesfm", "revenue", "forecast"],
-      },
-      {
-        title: "Flow lab",
-        href: "/flow-lab",
-        icon: Workflow,
-        keywords: ["diagrams", "automations", "lineage", "dependencies", "react flow", "workflow"],
-      },
-      {
-        title: "Entity map",
-        href: "/entity-map",
-        icon: Network,
-        keywords: ["entities", "relationships", "domain model", "erd", "schema", "3d", "graph"],
-      },
-    ],
-  },
-  {
-    label: "Administration",
+    label: "Back office",
     collapsible: true,
     items: [
+      { title: "Data health", href: "/data-health", icon: Activity, keywords: ["connectors", "sync", "ingestion", "sources"] },
       { title: "Resolution rules", href: "/resolution-rules", icon: ShieldCheck, keywords: ["source priority"] },
-      { title: "Data health", href: "/data-health", icon: Activity, keywords: ["connectors", "sync", "ingestion"] },
       { title: "Data explorer", href: "/data", icon: Database, keywords: ["tables", "raw"] },
       { title: "Logs", href: "/logs", icon: ScrollText, keywords: ["audit", "errors"] },
+      { title: "Custom dashboards", href: "/dashboards", icon: LayoutGrid, keywords: ["widgets", "reports"] },
+      { title: "Conversations", href: "/conversations", icon: MessagesSquare, keywords: ["chat history", "ask", "chat", "threads"] },
+      { title: "Flow lab", href: "/flow-lab", icon: Workflow, keywords: ["diagrams", "automations", "lineage", "dependencies", "react flow", "workflow"] },
+      { title: "Entity map", href: "/entity-map", icon: Network, keywords: ["entities", "relationships", "domain model", "erd", "schema", "3d", "graph"] },
     ],
   },
   {
-    label: "Recipe evidence",
-    collapsible: true,
+    label: "Style guide",
     items: [
-      { title: "Recipes", href: "/recipes", icon: BookOpen, keywords: ["costing"] },
+      { title: "Components", href: "/design", icon: Shapes, keywords: ["design system", "gallery", "style guide"] },
     ],
   },
 ];
 
-export const SETTINGS_ITEM: NavItem = {
+export function groupPages(group: NavGroup): { item: NavItem; folder: NavEntry | null }[] {
+  return group.items.flatMap((entry): { item: NavItem; folder: NavEntry | null }[] =>
+    entry.children ? entry.children.map((item) => ({ item, folder: entry })) : [{ item: entry, folder: null }],
+  );
+}
+
+export const SETTINGS_ITEM: NavEntry = {
   title: "Settings",
   href: "/settings",
   icon: Settings,
@@ -142,8 +126,8 @@ export function isActive(pathname: string, href: string): boolean {
 
 export function findNav(pathname: string): { group: string | null; item: NavItem } | null {
   for (const group of NAV_GROUPS) {
-    const item = group.items.find((i) => isActive(pathname, i.href));
-    if (item) return { group: group.comingSoon ? null : group.label, item };
+    const hit = groupPages(group).find(({ item }) => isActive(pathname, item.href));
+    if (hit) return { group: hit.folder?.title ?? (group.comingSoon ? null : group.label), item: hit.item };
   }
   if (isActive(pathname, SETTINGS_ITEM.href)) return { group: null, item: SETTINGS_ITEM };
   return null;

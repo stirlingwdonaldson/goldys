@@ -15,7 +15,7 @@ const iconTileVariants = cva(
         missing: "bg-status-missing-soft text-status-missing",
         info: "bg-status-info-soft text-status-info",
         failed: "bg-destructive-soft text-destructive",
-        brand: "bg-brand text-brand-foreground",
+        brand: "bg-linear-to-b from-accent-500 to-accent-600 text-white",
       },
       size: {
         sm: "size-8 rounded-lg [&_svg]:size-4",

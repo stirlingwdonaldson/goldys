@@ -39,7 +39,7 @@ export function RecipeCompositionPanel({
     header.description === "This recipe is exported from a stock item";
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/30 p-4 text-sm">
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border bg-muted/30 p-4 text-sm">
         <span>
           <span className="text-muted-foreground">Batch yield </span>
           <strong>
@@ -218,8 +218,8 @@ function RecipeMethod({ header }: { header: RecipeHeader }) {
         </p>
       )}
       {header.hints ? (
-        <div className="rounded-lg bg-muted/40 p-3 text-sm">
-          <h3 className="mb-1 font-medium">Handy hints</h3>
+        <div className="rounded-lg bg-muted/40 p-4 text-sm">
+          <h3 className="mb-2 font-medium">Handy hints</h3>
           <p className="whitespace-pre-wrap">{header.hints}</p>
         </div>
       ) : null}
@@ -256,14 +256,14 @@ function RecipeCostingSection({ data }: { data: RecipeComposition }) {
         {figures.map(([label, value]) => (
           <div key={label}>
             <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="mt-1 font-medium tabular-nums">{value}</dd>
+            <dd className="mt-2 font-medium tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
       {data.issues.length ? (
         <div
           role="status"
-          className="rounded-lg bg-status-conflict-soft p-3 text-sm"
+          className="rounded-lg bg-status-conflict-soft p-4 text-sm"
         >
           {data.issues.some((i) => i.includes("COST_DISCREPANCY")) ? (
             <p>
@@ -284,7 +284,7 @@ function RecipeCostingSection({ data }: { data: RecipeComposition }) {
             <summary className="cursor-pointer">
               Calculation checks ({data.issues.length})
             </summary>
-            <ul className="mt-2 list-inside list-disc break-words text-xs">
+            <ul className="mt-2 list-inside list-disc wrap-break-word text-xs">
               {data.issues.map((issue, index) => (
                 <li key={`${issue}:${index}`}>{issue}</li>
               ))}

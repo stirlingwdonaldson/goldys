@@ -58,7 +58,16 @@ function DataExplorer() {
   const deepLinkEntity = params.get("entity");
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Data explorer" description="Browse raw ingested records, canonical entities, and resolved views." />
+      <PageHeader
+        title="Data explorer"
+        description="Look up any record: as a source sent it, after matching, or as your reports use it."
+        help={<>
+          <p>Raw: exactly what each source sent, kept unchanged.</p>
+          <p>Canonical: records matched into one shape across sources.</p>
+          <p>Resolved: the figures your reports use, after your rules and decisions.</p>
+          <p>Query: ask the resolved figures a structured question.</p>
+        </>}
+      />
 
       <Tabs value={section} onValueChange={(v) => update({ layer: v, page: "0", entity: null, id: null })}>
         <TabsList aria-label="Data layer">
@@ -114,7 +123,7 @@ function RawSection({ initialExpandedId }: { initialExpandedId?: string | null }
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-4">
         <Input
           aria-label="Source"
           placeholder="Source (e.g. CTB)"
@@ -169,11 +178,11 @@ function RawSection({ initialExpandedId }: { initialExpandedId?: string | null }
           <Table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
-                <th className="px-3 py-2 font-medium">Source</th>
-                <th className="px-3 py-2 font-medium">Fetcher</th>
-                <th className="px-3 py-2 font-medium">Method</th>
-                <th className="px-3 py-2 font-medium">Fetched at</th>
-                <th className="px-3 py-2 font-medium">Bytes</th>
+                <th className="px-4 py-2 font-medium">Source</th>
+                <th className="px-4 py-2 font-medium">Fetcher</th>
+                <th className="px-4 py-2 font-medium">Method</th>
+                <th className="px-4 py-2 font-medium">Fetched at</th>
+                <th className="px-4 py-2 font-medium">Bytes</th>
               </tr>
             </thead>
             <tbody>
@@ -216,17 +225,17 @@ function RawRow({
   return (
     <>
       <tr className="cursor-pointer border-b last:border-0 hover:bg-muted/40" onClick={onToggle}>
-        <td className="px-3 py-2 font-medium"><Button variant="ghost" size="sm" aria-label={`Raw record ${row.id} from ${row.sourceSystem}`} aria-expanded={isOpen} aria-controls={`raw-${row.id}`} onClick={(event) => { event.stopPropagation(); onToggle(); }}>{row.sourceSystem}</Button></td>
-        <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{row.fetcherIdentity}</td>
-        <td className="px-3 py-2 text-muted-foreground">{row.fetchMethod}</td>
-        <td className="px-3 py-2 text-muted-foreground">
+        <td className="px-4 py-2 font-medium"><Button variant="ghost" size="sm" aria-label={`Raw record ${row.id} from ${row.sourceSystem}`} aria-expanded={isOpen} aria-controls={`raw-${row.id}`} onClick={(event) => { event.stopPropagation(); onToggle(); }}>{row.sourceSystem}</Button></td>
+        <td className="px-4 py-2 font-mono text-xs text-muted-foreground">{row.fetcherIdentity}</td>
+        <td className="px-4 py-2 text-muted-foreground">{row.fetchMethod}</td>
+        <td className="px-4 py-2 text-muted-foreground">
           {row.fetchedAt ? new Date(row.fetchedAt).toLocaleString() : "—"}
         </td>
-        <td className="px-3 py-2 text-muted-foreground">{row.byteLength}</td>
+        <td className="px-4 py-2 text-muted-foreground">{row.byteLength}</td>
       </tr>
       {isOpen ? (
         <tr className="border-b bg-muted/20">
-          <td id={`raw-${row.id}`} colSpan={5} className="px-3 py-3">
+          <td id={`raw-${row.id}`} colSpan={5} className="px-4 py-4">
             <RawPayload id={row.id} />
           </td>
         </tr>
@@ -241,7 +250,7 @@ function RawPayload({ id }: { id: string }) {
   const body = detail.data?.isJson ? pretty(detail.data.payload) : detail.data?.payload;
   return (
     <QueryRegion query={detail} subject="raw payload">
-      {detail.data ? <div className="space-y-1">
+      {detail.data ? <div className="space-y-2">
         <p className="text-xs text-muted-foreground">
           sha256 {detail.data.sha256}
           {detail.data.isJson ? "" : " · non-JSON payload (base64)"}
@@ -333,7 +342,7 @@ function ResolvedSection({ initialDomain }: { initialDomain?: string | null }) {
     <QueryRegion query={domains} subject="domains">
     <QueryRegion query={rows} subject="resolved rows">
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4">
         <label className="text-sm text-muted-foreground">
           Domain
           <Select

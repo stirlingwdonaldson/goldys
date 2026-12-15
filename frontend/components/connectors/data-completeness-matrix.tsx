@@ -44,7 +44,7 @@ function CompletenessCell({ day, selected, onOpen }: { day: CompletenessSourceDa
   const missing = day.published.some((p) => p.missing);
   const label = `${sourceIdentity(day.source).label}, ${formatDay(day.date)}: ${DAY_STATUS[day.status].label}. ${day.reason} Open details.`;
   return <button type="button" onClick={onOpen} aria-label={label} aria-haspopup="dialog" aria-expanded={selected}
-    className={cn("flex w-full min-w-32 items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", selected && "bg-muted")}>
+    className={cn("flex w-full min-w-32 items-center gap-2 rounded-md px-2 py-2 text-left hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring", selected && "bg-muted")}>
     <CompletenessStatusBadge status={day.status} />
     <span className="ml-auto text-xs tabular-nums text-muted-foreground">
       {published === 0 && (missing || day.status === "IN_PROGRESS") ? EMPTY : formatNumber(published)}

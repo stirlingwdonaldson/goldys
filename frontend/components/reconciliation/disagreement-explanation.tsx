@@ -16,13 +16,13 @@ export function DisagreementExplanation({ field, rule }: DisagreementExplanation
     : "No result chosen yet — review the figures and pick the authoritative source below.";
 
   return (
-    <div className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+    <div className="rounded-lg bg-muted/60 p-4 text-xs text-muted-foreground">
       <p className="font-medium text-foreground">Why this needs attention</p>
-      <p className="mt-1">
+      <p className="mt-2">
         The sources disagree on {field.label}: {sources}.
       </p>
-      <p className="mt-1">{chosen}</p>
-      <p className="mt-1">
+      <p className="mt-2">{chosen}</p>
+      <p className="mt-2">
         {rule
           ? `Rule applied: ${summarizeRule(rule)}.`
           : "No automatic rule applies — this needs a manual decision."}

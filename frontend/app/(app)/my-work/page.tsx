@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/states/empty-state";
 import { ErrorState } from "@/components/states/error-state";
 import { LoadingState } from "@/components/states/loading-state";
 import { TablePagination, useClientPagination } from "@/components/data-table/table-pagination";
-import { FocusSwitcher, WorkList } from "@/components/my-work/work-list";
+import { FocusSwitcher, PrioritisedWorkList } from "@/components/my-work/work-list";
 import { useFocus, useWorkQueue } from "@/components/my-work/use-work-queue";
 import { CATEGORY_LABEL, filterByFocus, type WorkCategory } from "@/lib/work-queue";
 
@@ -45,26 +45,16 @@ export default function MyWorkPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
         title="My work"
-        description="Known items needing a decision or a fix, ordered by the available signals."
-        status={inFocus.length > 0 ? <Badge variant="conflict">{inFocus.length} shown</Badge> : null}
+        description="What needs doing, most urgent first, with why it matters."
+        status={inFocus.length > 0 ? <Badge variant="conflict">{inFocus.length} open</Badge> : null}
         actions={<FocusSwitcher value={focus} onChange={setFocus} />}
       />
 
-      {data.unavailable.length > 0 ? (
-        <p className="flex items-start gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-          <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            Not included: {data.unavailable.join(", ")}. Your role may not cover them, or they couldn&apos;t be
-            reached.
-          </span>
-        </p>
-      ) : null}
-
       {data.truncated.length > 0 ? (
-        <p role="status" className="rounded-lg border px-3 py-2 text-sm">
+        <p role="status" className="rounded-lg border px-4 py-2 text-sm">
           Showing the first 200 {data.truncated.join(" and ")}. Additional decisions are not included in this queue.
         </p>
       ) : null}
@@ -98,11 +88,21 @@ export default function MyWorkPage() {
           }
         />
       ) : (
-        <div className="flex flex-col gap-3">
-          <WorkList items={pageRows} label="Open items" />
+        <div className="flex flex-col gap-4">
+          <PrioritisedWorkList items={pageRows} />
           <TablePagination {...pagination} />
         </div>
       )}
+
+      {data.unavailable.length > 0 ? (
+        <p className="flex items-start gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+          <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            Not included: {data.unavailable.join(", ")}. Your role may not cover them, or they couldn&apos;t be
+            reached, so this list may be incomplete.
+          </span>
+        </p>
+      ) : null}
     </div>
   );
 }

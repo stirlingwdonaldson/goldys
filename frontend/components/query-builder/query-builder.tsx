@@ -106,7 +106,7 @@ export function QueryBuilder() {
     !datasets.data?.some((dataset) => dataset.id === loaded.plan.dataset);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Relational query</CardTitle>
@@ -334,8 +334,8 @@ function QueryEditor({
   }
 
   return (
-    <div className="space-y-6 border-t pt-5">
-      <section className="space-y-3" aria-label="Columns">
+    <div className="space-y-6 border-t pt-6">
+      <section className="space-y-4" aria-label="Columns">
         <div>
           <h3 className="text-sm font-semibold">
             Columns{" "}
@@ -343,7 +343,7 @@ function QueryEditor({
               {draft.select.length} selected
             </span>
           </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             Start with up to four fields, preferring fields required by the
             schema. Original values show individual rows; calculations summarise
             them. Select up to 20 columns.
@@ -363,10 +363,10 @@ function QueryEditor({
           }
         />
       </section>
-      <section className="space-y-3 border-t pt-5" aria-label="Filters">
+      <section className="space-y-4 border-t pt-6" aria-label="Filters">
         <div>
           <h3 className="text-sm font-semibold">Filters (AND)</h3>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             Keep only records that match every filter. No filters includes all
             available dates and records.
           </p>
@@ -377,8 +377,8 @@ function QueryEditor({
           onChange={(filter) => setDraft({ ...draft, filter })}
         />
       </section>
-      <div className="grid gap-5 border-t pt-5 md:grid-cols-2 xl:grid-cols-3">
-        <section className="space-y-3" aria-label="Grouping">
+      <div className="grid gap-6 border-t pt-6 md:grid-cols-2 xl:grid-cols-3">
+        <section className="space-y-4" aria-label="Grouping">
           <h3 className="text-sm font-semibold">Group by</h3>
           <GroupByPicker
             fields={fields.filter((field) => field.kind === "DIMENSION")}
@@ -386,7 +386,7 @@ function QueryEditor({
             onChange={(groupBy) => setDraft({ ...draft, groupBy })}
           />
         </section>
-        <section className="space-y-3" aria-label="Sorting">
+        <section className="space-y-4" aria-label="Sorting">
           <h3 className="text-sm font-semibold">Order by</h3>
           <OrderByPicker
             fields={selectedFields}
@@ -394,7 +394,7 @@ function QueryEditor({
             onChange={(orderBy) => setDraft({ ...draft, orderBy })}
           />
         </section>
-        <section className="space-y-3" aria-label="Result size">
+        <section className="space-y-4" aria-label="Result size">
           <h3 className="text-sm font-semibold">Row limit</h3>
           <p id="query-limit-help" className="text-xs text-muted-foreground">
             Maximum result rows, from 1 to 1,000. For summaries this limits
@@ -415,7 +415,7 @@ function QueryEditor({
         </section>
       </div>
       {joinOptions.length || relationshipsError ? (
-        <section className="space-y-3 border-t pt-5" aria-label="Relationships">
+        <section className="space-y-4 border-t pt-6" aria-label="Relationships">
           <h3 className="text-sm font-semibold">Join related data</h3>
           <p className="text-xs text-muted-foreground">
             Joins match related records using predefined keys. One-to-many joins
@@ -433,7 +433,7 @@ function QueryEditor({
           {joinOptions.map((relationship) => (
             <label
               key={relationship.id}
-              className="flex items-start gap-3 rounded-lg border p-3 text-sm"
+              className="flex items-start gap-4 rounded-lg border p-4 text-sm"
             >
               <Checkbox
                 checked={draft.joins?.includes(relationship.id) ?? false}
@@ -452,7 +452,7 @@ function QueryEditor({
               />
               <span>
                 {humanizeKey(relationship.to)}
-                <span className="mt-1 block text-xs text-muted-foreground">
+                <span className="mt-2 block text-xs text-muted-foreground">
                   {humanizeKey(relationship.cardinality)}
                   {relationship.fanoutRisk ? " · May repeat starting rows" : ""}
                 </span>
@@ -461,7 +461,7 @@ function QueryEditor({
           ))}
         </section>
       ) : null}
-      <div className="space-y-3 rounded-lg bg-muted/40 p-4">
+      <div className="space-y-4 rounded-lg bg-muted/40 p-4">
         {ungrouped ? (
           <p role="status" className="text-sm">
             Group every original-value column before combining it with a
@@ -502,7 +502,7 @@ function QueryEditor({
           visible. Run query to apply edits. It refreshes stored data; it does
           not pull new records from source systems.
         </p>
-        <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+        <div className="flex flex-wrap items-center gap-2 border-t pt-4">
           <Input
             aria-label="Saved query title"
             placeholder="Name this query…"

@@ -1,6 +1,6 @@
 import { SERIES_COLORS } from "@/components/widgets/chart-style";
 
-export const UNASSIGNED_COLOUR = "hsl(var(--muted-foreground))";
+export const UNASSIGNED_COLOUR = "var(--color-muted-foreground)";
 
 export function categoryColour(categoryId: string | null): string {
   if (categoryId == null || categoryId === "") return UNASSIGNED_COLOUR;

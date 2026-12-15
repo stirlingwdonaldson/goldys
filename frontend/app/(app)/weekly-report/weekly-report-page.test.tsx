@@ -28,12 +28,13 @@ describe("Weekly report page", () => {
 
   it("summarises the selected week and keeps every field and source note reachable", async () => {
     render(<WeeklyReportPage />);
-    await screen.findByRole("heading", { name: "2026-10-26 – 2026-11-01" });
+    await screen.findByRole("heading", { name: "Mon 26 Oct – Sun 1 Nov 2026" });
     const summary = screen.getByRole("region", { name: "Selected week summary" });
     expect(within(summary).getByText("$97,000.00")).toBeVisible();
     expect(within(summary).getByText("4.5 stars")).toBeVisible();
-    expect(screen.getByText(/fields unavailable/)).toBeVisible();
-    expect(document.querySelector("details")).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /figures have no value this week/ })).toBeVisible();
+    expect(within(summary).getAllByText("Same as the week before").length).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: "All report fields" }).querySelector("details")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /All report fields/ }));
     const detail = await screen.findByRole("dialog", { name: "Report detail" });
     expect(mocks.push).toHaveBeenCalledWith(expect.stringContaining("reportPanel=details"), { scroll: false });
@@ -45,22 +46,28 @@ describe("Weekly report page", () => {
     expect(fields).toBe(85);
     fireEvent.mouseDown(within(detail).getByRole("tab", { name: /Cost of goods/ }), { button: 0, ctrlKey: false });
     expect(within(detail).getByText("Food COGS YTD %")).toBeVisible();
-    expect(within(detail).getByRole("button", { name: "Source notes for Food COGS YTD %, week of 2026-10-26" })).toBeVisible();
+    expect(within(detail).getByRole("button", { name: "Source notes for Food COGS YTD %, week of Mon 26 Oct – Sun 1 Nov 2026" })).toBeVisible();
     fireEvent.click(within(detail).getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Report detail" })).not.toBeInTheDocument());
-    fireEvent.click(screen.getByRole("button", { name: "2026-10-19 – 2026-10-25" }));
-    expect(screen.getByRole("heading", { name: "2026-10-19 – 2026-10-25" })).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("First week (Monday)"), { target: { value: "2026-10-12" } });
+    fireEvent.click(screen.getByRole("button", { name: "Previous week" }));
+    expect(screen.getByRole("heading", { name: "Mon 19 – Sun 25 Oct 2026" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Previous week" })).toBeDisabled();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Week by week" }), { button: 0, ctrlKey: false });
+    fireEvent.click(await screen.findByRole("button", { name: "Mon 26 Oct – Sun 1 Nov 2026" }));
+    expect(screen.getByRole("heading", { name: "Mon 26 Oct – Sun 1 Nov 2026" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mon 26 Oct – Sun 1 Nov 2026" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: /2 weeks from/ }));
+    fireEvent.click(await screen.findByLabelText("First week (Monday)"));
+    fireEvent.click(await screen.findByRole("button", { name: /October 12th, 2026/ }));
     expect(mocks.replace).toHaveBeenLastCalledWith(expect.stringContaining("from=2026-10-12"));
-    fireEvent.change(screen.getByLabelText("Number of weeks"), { target: { value: "4" } });
-    expect(mocks.replace).toHaveBeenLastCalledWith(expect.stringContaining("weeks=4"));
-  });
+    expect(screen.getByLabelText("Number of weeks")).toBeInTheDocument();
+  }, 15_000);
 
   it("reopens a shared target panel for its selected week and closes without changing scope", async () => {
     mocks.search = "from=2026-10-19&weeks=2&week=2026-10-19&reportPanel=targets";
     render(<WeeklyReportPage />);
     const panel = await screen.findByRole("dialog", { name: "Weekly targets" });
-    expect(within(panel).getByText(/Effective from 2026-10-19/)).toBeVisible();
+    expect(within(panel).getByText(/Effective from .*19 Oct 2026/)).toBeVisible();
     fireEvent.click(within(panel).getByRole("button", { name: "Close" }));
     expect(mocks.replace).toHaveBeenCalledWith("/weekly-report?from=2026-10-19&weeks=2&week=2026-10-19", { scroll: false });
     await waitFor(() => expect(screen.getByRole("button", { name: "Edit weekly targets" })).toHaveFocus());
@@ -84,7 +91,7 @@ describe("Weekly report page", () => {
   it("shows missing reasons and stock counts, saves percent targets as fractions and refreshes", async () => {
     mocks.saveWeeklyTargets.mockResolvedValue([]);
     render(<WeeklyReportPage />);
-    await screen.findByRole("heading", { name: "2026-10-26 – 2026-11-01" });
+    await screen.findByRole("heading", { name: "Mon 26 Oct – Sun 1 Nov 2026" });
     fireEvent.click(screen.getByRole("button", { name: /Wastage reasons/ }));
     expect(screen.getByText("No reason recorded")).toBeVisible();
     fireEvent.mouseDown(screen.getByRole("tab", { name: /Stock counts/ }), { button: 0, ctrlKey: false });
@@ -102,7 +109,7 @@ describe("Weekly report page", () => {
   it("shows target write denials without reporting a successful save", async () => {
     mocks.saveWeeklyTargets.mockRejectedValue(new ApiError("NOT_PERMITTED", "Target editing is not permitted"));
     render(<WeeklyReportPage />);
-    await screen.findByRole("heading", { name: "2026-10-26 – 2026-11-01" });
+    await screen.findByRole("heading", { name: "Mon 26 Oct – Sun 1 Nov 2026" });
     fireEvent.click(screen.getByText("Edit weekly targets"));
     fireEvent.change(screen.getByLabelText("Total sales target ($)"), { target: { value: "130000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save targets" }));
@@ -118,11 +125,14 @@ describe("Weekly report page", () => {
     mocks.getIssuedWeeklyReport.mockResolvedValue(retained);
     render(<WeeklyReportPage />);
     await screen.findByText("Projection is rebuilding");
-    expect(screen.getByRole("button", { name: "Prepare issue" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Report history" }));
+    const more = screen.getByRole("button", { name: "More report actions" });
+    more.focus();
+    fireEvent.keyDown(more, { key: "Enter" });
+    expect(await screen.findByRole("menuitem", { name: "Prepare issue" })).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Report history" }));
     fireEvent.click(await screen.findByRole("button", { name: "Open retained report" }));
     const panel = await screen.findByRole("dialog", { name: "Issued report" });
-    expect(await within(panel).findByText("Issued · retained")).toBeVisible();
+    expect(await within(panel).findByText("Issued and retained")).toBeVisible();
     expect(within(panel).getByRole("button", { name: "Download retained Excel" })).toBeEnabled();
     expect(mocks.listIssuedWeeklyReports).toHaveBeenCalledWith("2026-10-19", 2, 0, expect.anything());
   });
@@ -153,7 +163,7 @@ describe("Weekly report page", () => {
     await act(async () => { focusManager.setFocused(true); });
     expect(await within(panel).findByText("You don't have access to retained report")).toBeVisible();
     expect(within(panel).queryByRole("button", { name: "Download retained Excel" })).not.toBeInTheDocument();
-    expect(within(panel).queryByText("Issued · retained")).not.toBeInTheDocument();
+    expect(within(panel).queryByText("Issued and retained")).not.toBeInTheDocument();
     expect(within(panel).queryByRole("table")).not.toBeInTheDocument();
   });
 

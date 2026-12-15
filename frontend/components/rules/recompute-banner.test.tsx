@@ -12,7 +12,7 @@ describe("RecomputeBanner", () => {
     render(<RecomputeBanner status={status("complete", "2026-09-30T08:00:00Z")} />);
     expect(screen.getByText(/last recomputed/i)).toBeInTheDocument();
 
-    expect(screen.getByText(/2026/i)).toBeInTheDocument();
+    expect(screen.getByText(/30 Sept/i)).toBeInTheDocument();
   });
 
   it("warns while recomputing", () => {

@@ -2,10 +2,37 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "design",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "--cwd",
+        "frontend",
+        "design"
+      ],
+      "port": 3000
+    },
+    {
       "name": "frontend",
       "runtimeExecutable": "bun",
-      "runtimeArgs": ["run", "--cwd", "frontend", "dev"],
+      "runtimeArgs": [
+        "run",
+        "--cwd",
+        "frontend",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "design-lab",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "--cwd",
+        "design-lab",
+        "dev"
+      ],
+      "port": 3100
     }
   ]
 }

@@ -44,9 +44,9 @@ export function WorkspacePanel({ api, jobId, select }: { api: WorkspaceApi; jobI
     <MessageScrollerViewport aria-label="Conversation">
     <MessageScrollerContent className="mx-auto w-full max-w-3xl gap-6 px-4 py-8 md:px-6">
       {jobId ? <InvestigationContent api={api} queries={queries} commands={commands} /> : <div className="my-auto space-y-6 py-10">
-        <div className="space-y-3"><h2 className="text-2xl font-semibold tracking-tight">What would you like to know?</h2>
+        <div className="space-y-4"><h2 className="text-2xl font-semibold tracking-tight">What would you like to know?</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">Sales, labour and the numbers behind your pub. Ask a question, then explore the detail.</p></div>
-        <div className="flex flex-wrap gap-2">{["What were sales last week?", "Compare sales for the last two weeks", "How much did we sell yesterday?"].map(prompt => <Button key={prompt} variant="outline" className="h-auto whitespace-normal py-3 text-left" onClick={() => { commands.setQuestion(prompt); document.getElementById("workspace-question")?.focus(); }}>{prompt}</Button>)}</div>
+        <div className="flex flex-wrap gap-2">{["What were sales last week?", "Compare sales for the last two weeks", "How much did we sell yesterday?"].map(prompt => <Button key={prompt} variant="outline" className="h-auto whitespace-normal py-4 text-left" onClick={() => { commands.setQuestion(prompt); document.getElementById("workspace-question")?.focus(); }}>{prompt}</Button>)}</div>
       </div>}
       {commands.action.error ? <InlineError className={commands.action.error.code === "WORKSPACE_CONFLICT" ? "bg-status-conflict-soft text-status-conflict" : undefined}>{commands.action.error.message} Refresh to see the current queue before trying again.</InlineError> : null}
       {commands.send.error ? <InlineError className={commands.send.error.code === "WORKSPACE_CONFLICT" ? "bg-status-conflict-soft text-status-conflict" : undefined}>{commands.uncertain ? "Delivery is uncertain. Retry sending the same message to check acceptance without duplicating it." : commands.send.error.message}</InlineError> : null}
@@ -74,8 +74,8 @@ function InvestigationResult({ api, job, queue, commands }: { api: WorkspaceApi;
   if (job.state === "BUDGET_EXHAUSTED") status = "The next request would exceed the A$5 investigation charge reservation ceiling. Completed results remain available; no further model or search work ran.";
   if (job.state === "COMPLETED") status = "Saved investigation. Data qualifications remain part of each result.";
   return <>
-    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-background py-2">
-      <Badge variant={stateTones[job.state]}>{working ? <span aria-hidden="true" className="mr-2 inline-flex gap-1">{[0, 1, 2].map(index => <span key={index} className="size-1 rounded-full bg-current motion-safe:animate-pulse" style={{ animationDelay: `${index * 180}ms` }} />)}</span> : null}{states[job.state]}</Badge>
+    <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-background py-2">
+      <Badge variant={stateTones[job.state]}>{working ? <span aria-hidden="true" className="mr-2 inline-flex gap-2">{[0, 1, 2].map(index => <span key={index} className="size-1 rounded-full bg-current motion-safe:animate-pulse" style={{ animationDelay: `${index * 180}ms` }} />)}</span> : null}{states[job.state]}</Badge>
     </div>
     <p role="status" className="text-xs text-muted-foreground">{status}</p>
     <WorkspaceMessages job={job} />

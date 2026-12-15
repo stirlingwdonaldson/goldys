@@ -8,8 +8,9 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { buildKnownFields, buildRuleRows, entityLabel, fieldLabel, summarizeRule } from "@/lib/rule-logic";
 import { useToast } from "@/components/feedback/toast";
 import { Button } from "@/components/ui/button";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
-import { CircleHelp } from "lucide-react";
+import { ListChecks, Plus, Scale } from "lucide-react";
+import { StatCard } from "@/components/data-display/stat-card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -29,29 +30,6 @@ import { QueryRegion } from "@/components/states/query-region";
 import { PageHeader } from "@/components/layout/page-header";
 
 const ENTITIES = ["daily_sales", "product_sales"];
-
-function RulesApplyHelp() {
-  return (
-    <HoverCard openDelay={150}>
-      <HoverCardTrigger asChild>
-        <button
-          type="button"
-          className="rounded-full text-muted-foreground/70 hover:text-foreground"
-          aria-label="About resolution rules"
-        >
-          <CircleHelp className="size-4" aria-hidden="true" />
-        </button>
-      </HoverCardTrigger>
-      <HoverCardContent className="w-80 text-sm">
-        <p className="font-medium">Rules apply immediately</p>
-        <p className="mt-1 text-muted-foreground">
-          Saving a rule recomputes the resolved views straight away, so every screen reflects the
-          new decision without a separate &ldquo;apply&rdquo; step.
-        </p>
-      </HoverCardContent>
-    </HoverCard>
-  );
-}
 
 export function ResolutionRulesContent() {
   const queryApi = useApi();
@@ -83,7 +61,7 @@ export function ResolutionRulesContent() {
       await deleteRule.mutateAsync(deleting.id);
       toast({
         title: "Rule deleted",
-        description: `${entityLabel(deleting.entityType)} · ${fieldLabel(deleting.entityType, deleting.fieldKey)}`,
+        description: `${entityLabel(deleting.entityType)}, ${fieldLabel(deleting.entityType, deleting.fieldKey)}`,
         tone: "success",
       });
       setDeleting(null);
@@ -114,28 +92,55 @@ export function ResolutionRulesContent() {
   const knownFields = buildKnownFields(products ?? []);
   const rows = buildRuleRows(rules ?? [], knownFields);
 
+  const withRule = rows.filter((r) => r.rule).length;
+  const withoutRule = rows.length - withRule;
+  const blocking = status && (status.state === "recomputing" || status.state === "failed");
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
         title="Resolution rules"
-        description="How disagreements between sources are resolved, per field."
-        status={<RulesApplyHelp />}
+        description="Which source wins when your sources disagree, field by field. A saved rule updates every report straight away."
+        help={<p>Saving a rule recomputes the resolved views straight away, so every screen reflects the new decision without a separate apply step. Fields without a rule need a manual decision in Reconciliation each time the sources disagree.</p>}
+        actions={
+          <Button onClick={() => setCreating(true)}>
+            <Plus aria-hidden="true" />
+            New rule
+          </Button>
+        }
       />
 
-      <QueryRegion query={statusQuery} subject="Recompute status">{status ? <RecomputeBanner status={status} /> : null}</QueryRegion>
+      <QueryRegion query={statusQuery} subject="Recompute status">{blocking ? <RecomputeBanner status={status} /> : null}</QueryRegion>
       <QueryRegion query={productsQuery} subject="Product options">{null}</QueryRegion>
 
-      <RuleList
-        rows={rows}
-        onEdit={(id) => setEditing(rules?.find((r) => r.id === id) ?? null)}
-        onDelete={(id) => setDeleting(rules?.find((r) => r.id === id) ?? null)}
-        onNew={() => setCreating(true)}
-      />
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">Change history</h2>
-        <QueryRegion query={auditQuery} subject="Change history"><RuleAudit entries={audit ?? []} /></QueryRegion>
+      <section className="grid gap-4 sm:grid-cols-2" aria-label="Rule coverage">
+        <StatCard
+          label="Fields without a rule"
+          value={String(withoutRule)}
+          hint={withoutRule > 0 ? "Each disagreement on these needs a decision in Reconciliation" : "Every known field has a rule"}
+          icon={Scale}
+        />
+        <StatCard label="Fields with a rule" value={`${withRule} of ${rows.length}`} hint="Decided automatically when sources disagree" icon={ListChecks} />
       </section>
+
+      <Tabs defaultValue="rules">
+        <TabsList aria-label="Resolution rules detail">
+          <TabsTrigger value="rules">Rules</TabsTrigger>
+          <TabsTrigger value="history">Change history</TabsTrigger>
+        </TabsList>
+        <TabsContent value="rules">
+          <RuleList
+            rows={rows}
+            onEdit={(id) => setEditing(rules?.find((r) => r.id === id) ?? null)}
+            onDelete={(id) => setDeleting(rules?.find((r) => r.id === id) ?? null)}
+          />
+        </TabsContent>
+        <TabsContent value="history">
+          <QueryRegion query={auditQuery} subject="Change history"><RuleAudit entries={audit ?? []} /></QueryRegion>
+        </TabsContent>
+      </Tabs>
+
+      {status && !blocking ? <RecomputeBanner status={status} /> : null}
 
       <Dialog open={deleting !== null} onOpenChange={(o) => !o && !deleteBusy && setDeleting(null)}>
         <DialogContent className="sm:max-w-md">
@@ -143,7 +148,7 @@ export function ResolutionRulesContent() {
             <DialogTitle>Delete this rule?</DialogTitle>
             <DialogDescription>
               {deleting
-                ? `${entityLabel(deleting.entityType)} · ${fieldLabel(deleting.entityType, deleting.fieldKey)}: ${summarizeRule(deleting)}. `
+                ? `${entityLabel(deleting.entityType)}, ${fieldLabel(deleting.entityType, deleting.fieldKey)}: ${summarizeRule(deleting)}. `
                 : null}
               Figures it currently decides will need a manual decision in Reconciliation again. The
               deletion is kept in the change history.

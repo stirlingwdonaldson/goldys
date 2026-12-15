@@ -1,89 +1,113 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "../styles/globals.css";
+@import "../styles/goldys.css";
+@import "tw-animate-css";
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 240 6% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 6% 10%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 6% 10%;
-    --primary: 240 6% 10%;
-    --primary-foreground: 0 0% 100%;
-    --brand: 45 90% 60%;
-    --brand-foreground: 240 6% 10%;
-    --secondary: 60 6% 93%;
-    --secondary-foreground: 240 6% 10%;
-    --muted: 60 6% 93%;
-    --muted-foreground: 240 4% 35%;
-    --accent: 60 6% 93%;
-    --accent-foreground: 240 6% 10%;
-    --destructive: 0 73% 42%;
-    --destructive-foreground: 0 0% 100%;
-    --destructive-soft: 0 82% 96%;
-    --border: 50 9% 89%;
-    --input: 50 9% 86%;
-    --ring: 35 78% 30%;
-    --radius: 0.75rem;
-
-    --chart-1: 142 60% 36%;
-    --chart-2: 0 73% 50%;
-    --chart-3: 252 56% 57%;
-    --chart-4: 175 77% 26%;
-    --chart-5: 224 64% 50%;
-
-    --status-success: 142 72% 29%;
-    --status-success-soft: 141 45% 93%;
-    --status-conflict: 21 90% 40%;
-    --status-conflict-soft: 24 85% 94%;
-    --status-missing: 219 19% 40%;
-    --status-missing-soft: 218 32% 95%;
-    --status-info: 224 64% 45%;
-    --status-info-soft: 223 70% 95%;
-
-    --source-lightspeed: 252 56% 57%;
-    --source-lightspeed-soft: 254 76% 96%;
-    --source-ctb: 175 77% 26%;
-    --source-ctb-soft: 172 47% 92%;
-    --source-opentable: 322 65% 46%;
-    --source-opentable-soft: 323 70% 95%;
-    --source-deputy: 224 64% 50%;
-    --source-deputy-soft: 222 76% 95%;
-
-    --sidebar-background: 60 9% 95%;
-    --sidebar-foreground: 240 4% 35%;
-    --sidebar-primary: 240 6% 10%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 60 6% 91%;
-    --sidebar-accent-foreground: 240 6% 10%;
-    --sidebar-border: 50 9% 89%;
-    --sidebar-ring: 35 78% 30%;
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= 1400px) {
+    max-width: 1400px;
   }
 }
 
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-source), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink: #26231f;
+  --color-stone: #f3f1ed;
+  --color-brand: #f07a3a;
+  --color-brand-foreground: #ffffff;
+
+  --color-background: #f3f1ed;
+  --color-foreground: #26231f;
+  --color-card: #ffffff;
+  --color-card-foreground: #26231f;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #26231f;
+  --color-primary: #26231f;
+  --color-primary-foreground: #f4f2ee;
+  --color-secondary: #ebe7e1;
+  --color-secondary-foreground: #26231f;
+  --color-muted: #f4f2ee;
+  --color-muted-foreground: #7a7268;
+  --color-accent: #ebe7e1;
+  --color-accent-foreground: #26231f;
+  --color-destructive: #c4372a;
+  --color-destructive-foreground: #ffffff;
+  --color-destructive-soft: #fbe9e6;
+  --color-border: #e3ded6;
+  --color-input: #dcd6cd;
+  --color-ring: #f07a3a;
+
+  --color-status-success: #0d7f7b;
+  --color-status-success-soft: #e1f4f2;
+  --color-status-conflict: #a86b00;
+  --color-status-conflict-soft: #fbf1d6;
+  --color-status-missing: #7a7268;
+  --color-status-missing-soft: #efebe5;
+  --color-status-info: #3b6ea5;
+  --color-status-info-soft: #e6eef7;
+
+  --color-source-lightspeed: #6b5bd2;
+  --color-source-lightspeed-soft: #efecfb;
+  --color-source-ctb: #0d9a95;
+  --color-source-ctb-soft: #e1f4f2;
+  --color-source-opentable: #c2417e;
+  --color-source-opentable-soft: #fbe8f1;
+  --color-source-deputy: #3b6ea5;
+  --color-source-deputy-soft: #e6eef7;
+
+  --color-sidebar: #ffffff;
+  --color-sidebar-foreground: #5d564e;
+  --color-sidebar-primary: #26231f;
+  --color-sidebar-primary-foreground: #f4f2ee;
+  --color-sidebar-accent: #f4f2ee;
+  --color-sidebar-accent-foreground: #26231f;
+  --color-sidebar-border: #e3ded6;
+  --color-sidebar-ring: #f07a3a;
+
+  --text-2xs: 0.65625rem;
+  --text-2xs--line-height: 1rem;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.25rem;
+  --text-nav: 0.84375rem;
+  --text-nav--line-height: 1.25rem;
+  --text-kpi: 2.25rem;
+  --text-kpi--line-height: 1.05;
+  --text-kpi--letter-spacing: -0.02em;
+  --text-kpi--font-weight: 300;
+
+  --shadow-panel: 0 1px 0 rgb(38 35 31 / 0.03), 0 8px 24px rgb(38 35 31 / 0.04);
+  --shadow-sheet: -12px 0 32px rgb(38 35 31 / 0.08);
+
+  --radius-card: 1.75rem;
+}
+
+:root {
+  --color-chart-1: #12b3ad;
+  --color-chart-2: #c4372a;
+  --color-chart-3: #6b5bd2;
+  --color-chart-4: #0d9a95;
+  --color-chart-5: #3b6ea5;
+}
+
 @layer base {
-  * {
-    @apply border-border;
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border);
   }
   body {
-    @apply bg-sidebar text-foreground antialiased;
-    font-feature-settings: "ss01", "cv11";
+    color: var(--color-foreground);
   }
   h1,
   h2,
   h3 {
     text-wrap: balance;
   }
-}
-
-.dendro-node:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-}
-
-@layer base {
   th,
   td {
     white-space: nowrap;
@@ -91,5 +115,12 @@
   th *,
   td * {
     white-space: inherit;
+  }
+}
+
+@layer utilities {
+  .dendro-node:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
   }
 }

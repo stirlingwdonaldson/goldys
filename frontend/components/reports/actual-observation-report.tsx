@@ -53,7 +53,7 @@ export function ActualObservationReportPanel() {
             {id:"coverage",header:"Observed dates",cell:({row})=><span className="tabular-nums">{row.original.total.provenance.coverage?.observedDates.length ?? "Unknown"}</span>},
           ]} />
         </DataQualifications>
-        <details className="rounded-md border p-3"><summary className="cursor-pointer text-sm font-medium">Daily observations and source qualifications</summary><div className="mt-3 space-y-5">{report.rows.map(row=><div key={row.daily.metric} className="space-y-2">
+        <details className="rounded-md border p-4"><summary className="cursor-pointer text-sm font-medium">Daily observations and source qualifications</summary><div className="mt-4 space-y-6">{report.rows.map(row=><div key={row.daily.metric} className="space-y-2">
           <h3 className="text-sm font-medium">{row.label} · {row.unit}</h3>
           <p className="text-xs text-muted-foreground">{row.daily.metric} · {row.daily.provenance.sourceDomain} · Definition {row.daily.provenance.definitionVersion} · Calculation {row.daily.provenance.calculationVersion} · Trust {row.daily.provenance.trust?.state ?? "UNKNOWN"} · Freshness {row.daily.provenance.trust?.freshness ?? "UNKNOWN"}</p>
           <DataQualifications label={row.label} scope={`${report.from} to ${report.to}`} notices={[...row.daily.notices,...row.total.notices]}>

@@ -44,7 +44,7 @@ export function BacktestChart({ rows }: { rows: BacktestRow[] }) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-          <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+          <CartesianGrid vertical={false} stroke="var(--color-border)" />
           <XAxis
             dataKey="date"
             tick={AXIS_TICK}
@@ -70,7 +70,7 @@ export function BacktestChart({ rows }: { rows: BacktestRow[] }) {
             type="monotone"
             dataKey="actualNet"
             name="Actual"
-            stroke="hsl(var(--chart-3))"
+            stroke="var(--color-chart-3)"
             strokeWidth={1.6}
             dot={false}
           />
@@ -78,7 +78,7 @@ export function BacktestChart({ rows }: { rows: BacktestRow[] }) {
             type="monotone"
             dataKey="predictedNet"
             name="XGBoost"
-            stroke="hsl(var(--chart-1))"
+            stroke="var(--color-chart-1)"
             strokeWidth={1.6}
             dot={false}
           />
@@ -86,7 +86,7 @@ export function BacktestChart({ rows }: { rows: BacktestRow[] }) {
             type="monotone"
             dataKey="baselineNet"
             name="Baseline"
-            stroke="hsl(var(--chart-5))"
+            stroke="var(--color-chart-5)"
             strokeWidth={1.2}
             strokeDasharray="3 3"
             dot={false}

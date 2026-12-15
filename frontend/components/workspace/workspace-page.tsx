@@ -20,9 +20,9 @@ export function WorkspacePage() {
     router.push(id ? `/ask-goldys?investigation=${encodeURIComponent(id)}` : "/ask-goldys", { scroll: false });
   }
   return <section aria-label="Ask Goldy's" className="flex min-h-0 flex-1 flex-col">
-    <div className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3 md:px-6">
+    <div className="flex shrink-0 items-center justify-between gap-4 border-b px-4 py-4 md:px-6">
       <h1 className="text-lg font-semibold tracking-tight">Ask Goldy&apos;s</h1>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="sm"><Link href="/conversations" aria-label="Chat history"><History aria-hidden="true" /><span className="hidden sm:inline">Chat history</span></Link></Button>
         <Button variant="outline" size="sm" onClick={() => select(null)}><MessageSquarePlus aria-hidden="true" />New chat</Button>
       </div>

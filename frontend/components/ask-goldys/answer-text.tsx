@@ -40,7 +40,7 @@ const components: Components = {
 };
 
 export function AnswerMarkdown({ text }: { text: string }) {
-  return <div className="min-w-0 space-y-3 break-words text-sm leading-relaxed tabular-nums [&_p]:whitespace-pre-wrap [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_li>p]:my-1 [&_h1]:text-lg [&_h1]:font-semibold [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_h4]:font-semibold [&_h5]:font-semibold [&_h6]:font-semibold [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-muted [&_pre]:p-3 [&_code]:font-mono [&_code]:text-xs [&_hr]:border-border">
+  return <div className="min-w-0 space-y-4 wrap-break-word text-sm leading-relaxed tabular-nums [&_p]:whitespace-pre-wrap [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_li>p]:my-2 [&_h1]:text-lg [&_h1]:font-semibold [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_h4]:font-semibold [&_h5]:font-semibold [&_h6]:font-semibold [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-muted [&_pre]:p-4 [&_code]:font-mono [&_code]:text-xs [&_hr]:border-border">
     <Markdown remarkPlugins={plugins} components={components}>{text}</Markdown>
   </div>;
 }
@@ -55,7 +55,7 @@ export function AnswerText({ text }: { text: string }) {
   }, [text]);
   if (text.length <= 600 && text.split("\n").length <= 8) return <AnswerMarkdown text={text} />;
   return <Collapsible open={open} onOpenChange={setOpen} className="min-w-0 space-y-2">
-    {!open ? <p className="break-words text-sm leading-relaxed tabular-nums">{preview}</p> : null}
+    {!open ? <p className="wrap-break-word text-sm leading-relaxed tabular-nums">{preview}</p> : null}
     <CollapsibleTrigger asChild><Button variant="ghost" size="sm" className="group gap-2 text-muted-foreground">
       {open ? "Show less" : "Read full answer"}<ChevronDown aria-hidden="true" className="size-4 group-data-[state=open]:rotate-180" />
     </Button></CollapsibleTrigger>

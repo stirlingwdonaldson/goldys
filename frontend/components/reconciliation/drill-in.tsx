@@ -64,7 +64,7 @@ export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: Dri
 
   return (
     <>
-      <SheetHeader className="space-y-1.5 border-b px-6 pb-4 pt-6 text-left">
+      <SheetHeader className="space-y-2 border-b px-6 pb-4 pt-6 text-left">
         <div className="flex items-center gap-2">
           {open > 0 ? (
             <Badge variant="conflict">
@@ -80,7 +80,7 @@ export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: Dri
         </SheetDescription>
       </SheetHeader>
 
-      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
+      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 py-6">
         {attention.map((field) => (
           <FieldDecision
             key={field.name}
@@ -95,15 +95,15 @@ export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: Dri
           <Collapsible className="group/agree border-t border-dashed pt-4">
             <CollapsibleTrigger className="flex w-full items-center justify-between text-sm text-muted-foreground hover:text-foreground">
               {agreeing.length} {agreeing.length === 1 ? "field agrees" : "fields agree"} across sources
-              <span className="flex items-center gap-1 font-medium">
+              <span className="flex items-center gap-2 font-medium">
                 View
                 <ChevronDown className="size-4 transition-transform group-data-[state=open]/agree:rotate-180" />
               </span>
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <dl className="mt-3 divide-y rounded-lg border">
+              <dl className="mt-4 divide-y rounded-lg border">
                 {agreeing.map((f) => (
-                  <div key={f.name} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                  <div key={f.name} className="flex items-center justify-between gap-4 px-4 py-2 text-sm">
                     <dt className="text-muted-foreground">{f.label}</dt>
                     <dd className="font-medium tabular-nums">{f.sources[0]?.value ?? "—"}</dd>
                   </div>
@@ -144,7 +144,7 @@ function FieldDecision({
   }
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby={`${idBase}-label`}>
+    <section className="flex flex-col gap-4" aria-labelledby={`${idBase}-label`}>
       <div className="flex items-center justify-between gap-2">
         <h3 id={`${idBase}-label`} className="text-sm font-semibold">
           {field.label}
@@ -160,7 +160,7 @@ function FieldDecision({
         <>
 
           {!rule ? (
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
               <ShieldCheck className="size-3.5" aria-hidden="true" />
               <Link href="/resolution-rules" className="font-medium text-foreground underline underline-offset-2">
                 Create a rule
@@ -197,7 +197,7 @@ function FieldDecision({
             })}
           </RadioGroup>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between">
               <Label htmlFor={`${idBase}-reason`}>Reason</Label>
               <span className="text-xs text-muted-foreground">Required · saved to the change history</span>
@@ -216,7 +216,7 @@ function FieldDecision({
             ) : null}
           </div>
 
-          <SheetFooter className="mt-1 sm:justify-end">
+          <SheetFooter className="mt-2 sm:justify-end">
             <Button onClick={submit} disabled={!source || saving || choices.length === 0}>
               {saving
                 ? "Saving…"

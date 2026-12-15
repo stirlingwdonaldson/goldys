@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { formatDateTime } from "@/lib/format";
 import { entityLabel, fieldLabel } from "@/lib/rule-logic";
 import type { ReconciliationAuditChange, ReconciliationAuditEntry } from "@/lib/api";
 
@@ -15,10 +16,10 @@ function subject(e: ReconciliationAuditEntry): string {
   const field = fieldLabel(e.entityType, e.fieldKey);
   if (e.kind === "override") {
     return e.change === "removed"
-      ? `${entity} · ${field} — ${e.source ?? "a source"} no longer authoritative`
-      : `${entity} · ${field} — ${e.source ?? "a source"} chosen`;
+      ? `${entity}, ${field}: ${e.source ?? "a source"} no longer authoritative`
+      : `${entity}, ${field}: ${e.source ?? "a source"} chosen`;
   }
-  return `${entity} · ${field}`;
+  return `${entity}, ${field}`;
 }
 
 export function ReconciliationAudit({ entries }: { entries: ReconciliationAuditEntry[] }) {
@@ -31,13 +32,13 @@ export function ReconciliationAudit({ entries }: { entries: ReconciliationAuditE
       {entries.map((e, i) => (
         <div
           key={`${e.kind}:${e.change}:${e.at}:${i}`}
-          className={`flex items-center justify-between gap-4 p-3 ${i > 0 ? "border-t" : ""}`}
+          className={`flex items-center justify-between gap-4 p-4 ${i > 0 ? "border-t" : ""}`}
         >
           <div className="min-w-0">
             <p className="text-sm font-medium">{subject(e)}</p>
             <p className="truncate text-xs text-muted-foreground">
-              {e.by} · {new Date(e.at).toLocaleString()}
-              {e.reason ? ` · “${e.reason}”` : ""}
+              {e.by}, {formatDateTime(e.at)}
+              {e.reason ? `. “${e.reason}”` : ""}
             </p>
           </div>
           <Badge variant={e.change === "deleted" || e.change === "removed" ? "destructive" : "secondary"}>

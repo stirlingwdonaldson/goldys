@@ -11,10 +11,10 @@ export default function EntityMapPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Entity map"
-        description="How the venue's business entities connect, from recipes and ingredients through stock, labour and settlement."
+        description="A concept map of how the venue’s business things connect, from recipes and ingredients through stock, labour and settlement."
         status={
           <Badge variant="neutral">
-            Conceptual · {ENTITIES.length} entities · {ENTITY_RELATIONSHIPS.length} relationships
+            {ENTITIES.length} entities, {ENTITY_RELATIONSHIPS.length} relationships
           </Badge>
         }
         help={

@@ -57,7 +57,7 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, staleMessag
     setAnnouncement(`Block moved to position ${position(String(over.id)) + 1}.`);
   }
 
-  return <div className="space-y-5">
+  return <div className="space-y-6">
     <p className="sr-only" role="status">{announcement}</p>
     <DndContext sensors={sensors} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => setDrop(null)}
       accessibility={{ screenReaderInstructions: { draggable: "Drag to reorder this block, or open its menu and choose Move up or Move down." },
@@ -68,14 +68,14 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, staleMessag
           onDragCancel: () => "Move cancelled.",
         } }}>
     <SortableContext items={widgets.map(w => w.id)} strategy={() => null}>
-    <ol data-block-grid className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-12" aria-label="Dashboard blocks">
+    <ol data-block-grid className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-12" aria-label="Dashboard blocks">
       {widgets.map((w, index) => {
         const result = rendered.find(r => r.widgetId === w.id);
         const text = isTextBlock(w);
         const span = text ? 12 : w.layout.w;
         return <SortableBlock key={w.id} id={w.id} span={span} disabled={!editing} drop={drop?.id === w.id ? drop.side : null}>{handle => <>
-          {editing ? <div className="mb-1 flex items-center gap-1 text-muted-foreground">
-            <Button size="icon" variant="ghost" className="h-8 w-8 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100" aria-label={`Insert block after block ${index + 1}`} onClick={() => insert(index + 1)}><Plus className="size-4" /></Button>
+          {editing ? <div className="mb-2 flex items-center gap-2 text-muted-foreground">
+            <Button size="icon-sm" variant="ghost" className="md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100" aria-label={`Insert block after block ${index + 1}`} onClick={() => insert(index + 1)}><Plus className="size-4" /></Button>
             <BlockMenu index={index} count={widgets.length} text={text} handle={handle} recentlyDragged={() => Date.now() - draggedAt.current < 250}
               configure={() => configure(w.id)} duplicate={() => duplicate(w.id)} remove={() => remove(w.id)}
               move={direction => { move(w.id, direction); setAnnouncement(`Block moved to position ${index + 1 + direction}.`); }} />
@@ -84,7 +84,7 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, staleMessag
           </div> : null}
           {text ? editing ? <TextBlockInput widget={w} index={index} onChange={content => patch(w.id, { content })}
               onSlash={() => insert(index, w.id)} onRemoveEmpty={() => remove(w.id)} /> :
-            w.renderType === "heading" ? <h2 className="break-words text-xl font-semibold tracking-tight">{w.content}</h2> : <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{w.content}</p>
+            w.renderType === "heading" ? <h2 className="wrap-break-word text-xl font-semibold tracking-tight">{w.content}</h2> : <p className="max-w-prose whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-muted-foreground">{w.content}</p>
             : stale(w) ? <div className="rounded-xl border border-dashed p-6"><h3 className="text-sm font-medium">{blockLabel(w, metrics)}</h3><p className="mt-2 text-sm text-muted-foreground">{staleMessage}</p></div>
             : result?.deniedResource ? <PermissionDenied subject={metricLabel(result.deniedResource)} />
             : result?.widget ? <DataQualifications label={result.widget.title} scope={result.widget.id} notices={result.notices}><WidgetRenderer widget={result.widget} trust={result.trust} /></DataQualifications>
@@ -96,7 +96,7 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, staleMessag
     </SortableContext>
     </DndContext>
     {!widgets.length ? <div className="py-12 text-center"><h2 className="text-lg font-medium">A clear view of your week</h2><p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{editing ? "Start with a heading, add a note, then choose the reports you need." : "This dashboard has no content yet."}</p></div> : null}
-    {editing ? <Button variant="ghost" onClick={() => insert(widgets.length)} className="w-full justify-start gap-3 border border-dashed py-6 text-muted-foreground"><Plus className="size-4" />Add block<span className="ml-auto text-xs">Type / on the canvas</span></Button> : null}
+    {editing ? <Button variant="ghost" onClick={() => insert(widgets.length)} className="w-full justify-start gap-4 border border-dashed py-6 text-muted-foreground"><Plus className="size-4" />Add block<span className="ml-auto text-xs">Type / on the canvas</span></Button> : null}
   </div>;
 }
 
@@ -106,7 +106,7 @@ function SortableBlock({ id, span, disabled, drop, children }: {
   const { setNodeRef, setActivatorNodeRef, listeners, transform, isDragging } = useSortable({ id, disabled });
   const horizontal = span === 12;
   return <li ref={setNodeRef} data-block-id={id} style={{"--block-span": span, transform: CSS.Translate.toString(transform)} as React.CSSProperties}
-    className={cn("group relative min-w-0 md:[grid-column:span_var(--block-span)]", isDragging && "z-10 rounded-xl bg-background opacity-80 shadow-lg")}>
+    className={cn("group relative min-w-0 md:col-[span_var(--block-span)]", isDragging && "z-10 rounded-xl bg-background opacity-80 shadow-lg")}>
     {drop ? <span aria-hidden className={cn("pointer-events-none absolute rounded-full bg-ring",
       horizontal ? cn("inset-x-0 h-0.5", drop === "before" ? "-top-3" : "-bottom-3") : cn("inset-y-0 w-0.5", drop === "before" ? "-left-2.5" : "-right-2.5"))} /> : null}
     {children({ ref: setActivatorNodeRef, onPointerDown: listeners?.onPointerDown as BlockHandle["onPointerDown"] })}
@@ -119,7 +119,7 @@ function BlockMenu({ index, count, text, handle, recentlyDragged, configure, mov
 }) {
   const [open, setOpen] = useState(false);
   return <DropdownMenu modal={false} open={open} onOpenChange={setOpen}><DropdownMenuTrigger asChild>
-    <Button ref={handle.ref} size="icon" variant="ghost" className="h-8 w-8 cursor-grab touch-none active:cursor-grabbing" data-block-actions aria-label={`Block ${index + 1} actions`}
+    <Button ref={handle.ref} size="icon-sm" variant="ghost" className="cursor-grab touch-none active:cursor-grabbing" data-block-actions aria-label={`Block ${index + 1} actions`}
       onPointerDown={event => { handle.onPointerDown?.(event); event.preventDefault(); }}
       onClick={() => { if (!recentlyDragged()) setOpen(value => !value); }}><GripVertical className="size-4" /></Button>
   </DropdownMenuTrigger>
@@ -187,7 +187,7 @@ export function DashboardBlockPicker({ open, onOpenChange, templates, queries, a
     if (!added) return;
     const target = document.querySelector<HTMLElement>(`[data-block-id="${escapeSelector(added.id)}"] ${added.text ? "[data-block-input]" : "[data-block-actions]"}`);
     if (target) { event.preventDefault(); target.focus(); }
-  }} className="gap-3 p-0 sm:max-w-lg"><DialogHeader className="px-5 pt-5"><DialogTitle>Add a block</DialogTitle><DialogDescription>Build a useful reading order with context and reports.</DialogDescription></DialogHeader>
+  }} className="gap-4 p-0 sm:max-w-lg"><DialogHeader className="px-6 pt-6"><DialogTitle>Add a block</DialogTitle><DialogDescription>Build a useful reading order with context and reports.</DialogDescription></DialogHeader>
     <Command><CommandInput placeholder="Search headings, notes, sales, labour…" aria-label="Search blocks" /><CommandList className="max-h-96">
       <CommandEmpty>No matching blocks. Try “sales” or “text”.</CommandEmpty>
       <CommandGroup heading="Page content">
@@ -204,7 +204,7 @@ export function DashboardBlockPicker({ open, onOpenChange, templates, queries, a
       })}</CommandGroup>)}
       {queries.length ? <CommandGroup heading="Saved reports">{queries.map(q => <CommandItem key={q.id} value={`saved ${q.title}`} onSelect={() => choose({renderType:"query",queries:[],savedQueryId:q.id,layout:{w:12,h:2}})}>{q.title}</CommandItem>)}</CommandGroup> : null}
     </CommandList></Command>
-    {error ? <div role="alert" className="px-5 pb-4 text-sm">{error}<Button variant="link" onClick={retry}>Retry</Button></div> : null}
+    {error ? <div role="alert" className="px-6 pb-4 text-sm">{error}<Button variant="link" onClick={retry}>Retry</Button></div> : null}
   </DialogContent></Dialog>;
 }
 

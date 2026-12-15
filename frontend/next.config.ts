@@ -2,6 +2,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const backendOrigin = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
+const designPreview = process.env.DESIGN_PREVIEW === "1";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -15,9 +16,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: __dirname,
 
   async rewrites() {
-    return [
-      { source: "/api/:path*", destination: `${backendOrigin}/api/:path*` },
-    ];
+    return {
+      beforeFiles: designPreview ? [{ source: "/api/me", destination: "/design-preview/me" }] : [],
+      afterFiles: [{ source: "/api/:path*", destination: `${backendOrigin}/api/:path*` }],
+      fallback: [],
+    };
   },
 };
 

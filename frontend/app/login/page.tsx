@@ -51,7 +51,7 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="space-y-4">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="login-email">Email</Label>
               <Input
                 id="login-email"
@@ -64,7 +64,7 @@ export default function LoginPage() {
                 required
               />
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="login-password">Password</Label>
               <Input
                 id="login-password"

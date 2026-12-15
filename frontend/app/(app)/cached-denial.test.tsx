@@ -4,7 +4,7 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/errors";
 import { TestNavigation } from "@/tests/navigation";
-import DashboardPage from "./dashboard/page";
+import { ProductionDashboard as DashboardPage } from "@/components/dashboard/production-dashboard";
 import DataHealthPage from "./data-health/page";
 import DataPage from "./data/page";
 

@@ -48,7 +48,7 @@ export function ProvenanceSheet({
               <TabsContent value="sources" className="mt-4">
                 <ProvenanceView {...target} />
               </TabsContent>
-              <TabsContent value="related" className="mt-4 flex flex-col gap-3">
+              <TabsContent value="related" className="mt-4 flex flex-col gap-4">
                 <p className="text-xs text-muted-foreground">
                   What this metric is built from and what depends on it.{" "}
                   <Link

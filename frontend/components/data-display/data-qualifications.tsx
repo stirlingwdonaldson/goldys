@@ -66,7 +66,7 @@ function IssueControl({ notices, label, scope, recovery, evidence, days }: { not
   return <>
     <HoverCard open={hint && !open} onOpenChange={setHint} openDelay={150} closeDelay={300}>
       <HoverCardTrigger asChild>
-        <Button ref={trigger} variant="ghost" size="sm" className="h-auto min-h-0 gap-1 self-start px-1 py-0.5 text-[11px] font-normal leading-none text-status-conflict hover:bg-status-conflict-soft hover:text-status-conflict" aria-label={`${label}: incomplete — view issue`} aria-haspopup="dialog" onFocus={() => setHint(true)} onBlur={() => setHint(false)} onClick={inspect} onKeyDown={event => { if (event.key === "Escape") { setHint(false); event.stopPropagation(); } }}>
+        <Button ref={trigger} variant="ghost" size="sm" className="h-auto min-h-0 gap-2 self-start px-2 py-0.5 text-[11px] font-normal leading-none text-status-conflict hover:bg-status-conflict-soft hover:text-status-conflict" aria-label={`${label}: incomplete — view issue`} aria-haspopup="dialog" onFocus={() => setHint(true)} onBlur={() => setHint(false)} onClick={inspect} onKeyDown={event => { if (event.key === "Escape") { setHint(false); event.stopPropagation(); } }}>
           <CircleAlert className="size-3 shrink-0" aria-hidden="true" />
           <span>Partial data</span>
         </Button>
@@ -81,10 +81,10 @@ function IssueControl({ notices, label, scope, recovery, evidence, days }: { not
       <SheetContent className="overflow-y-auto sm:max-w-xl" onCloseAutoFocus={event => { setHint(false); panel.restoreFocus(event, trigger.current); }}>
         <SheetHeader><SheetTitle>{label}: incomplete data</SheetTitle><SheetDescription>{scope ?? "The current reporting scope shown on this page."}</SheetDescription></SheetHeader>
         <div className="mt-6 space-y-6 text-sm">
-          {days ? <section className="space-y-3"><h3 className="font-medium">Affected days</h3><DayCoverageHeatmap coverage={days} /></section> : null}
-          <section className="space-y-3">
+          {days ? <section className="space-y-4"><h3 className="font-medium">Affected days</h3><DayCoverageHeatmap coverage={days} /></section> : null}
+          <section className="space-y-4">
             <h3 className="font-medium">What is affected</h3>
-            <ul className="space-y-3">{notices.map(notice => <NoticeCard key={notice} notice={notice} withoutDates={Boolean(days)} />)}</ul>
+            <ul className="space-y-4">{notices.map(notice => <NoticeCard key={notice} notice={notice} withoutDates={Boolean(days)} />)}</ul>
           </section>
           {evidence ? <section className="space-y-2"><h3 className="font-medium">Known values — incomplete</h3>{evidence}</section> : null}
           {recovery ? <Button asChild variant="outline"><Link href={recovery.href}>{recovery.label}</Link></Button> : null}
@@ -109,8 +109,8 @@ export function splitNotice(notice: string, withoutDates = false) {
 
 function NoticeCard({ notice, withoutDates }: { notice: string; withoutDates: boolean }) {
   const { title, sentences } = splitNotice(notice, withoutDates);
-  return <li className="rounded-md border border-status-conflict/20 bg-status-conflict-soft/50 px-4 py-3">
+  return <li className="rounded-md border border-status-conflict/20 bg-status-conflict-soft/50 px-4 py-4">
     {title ? <p className="font-medium text-foreground">{title}</p> : null}
-    <ul className={title ? "mt-1.5 space-y-1 text-muted-foreground" : "space-y-1"}>{sentences.map(sentence => <li key={sentence}>{sentence}</li>)}</ul>
+    <ul className={title ? "mt-2 space-y-2 text-muted-foreground" : "space-y-2"}>{sentences.map(sentence => <li key={sentence}>{sentence}</li>)}</ul>
   </li>;
 }

@@ -64,7 +64,7 @@ export function QuerySelect({
 }) {
   const id = useId();
   return (
-    <div className="min-w-0 space-y-1.5">
+    <div className="min-w-0 space-y-2">
       <Label htmlFor={id}>{label}</Label>
       <Select value={value} onValueChange={onChange} disabled={disabled}>
         <SelectTrigger
@@ -101,9 +101,9 @@ export function FieldSelector({
         return (
           <div
             key={field.name}
-            className={`min-w-0 rounded-lg border p-3 ${selected ? "border-primary/30 bg-muted/30" : ""}`}
+            className={`min-w-0 rounded-lg border p-4 ${selected ? "border-primary/30 bg-muted/30" : ""}`}
           >
-            <label className="flex cursor-pointer items-start gap-3">
+            <label className="flex cursor-pointer items-start gap-4">
               <Checkbox
                 aria-label={`Select ${field.name}`}
                 checked={!!selected}
@@ -116,8 +116,8 @@ export function FieldSelector({
                 }
               />
               <span className="min-w-0 text-sm font-medium">
-                <span className="break-words">{humanizeKey(field.name)}</span>
-                <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                <span className="wrap-break-word">{humanizeKey(field.name)}</span>
+                <span className="mt-2 block text-xs font-normal text-muted-foreground">
                   {humanizeKey(field.type)}
                   {field.unit ? ` · ${field.unit}` : ""} ·{" "}
                   {field.nullable ? "May be empty" : "Required by schema"}
@@ -125,7 +125,7 @@ export function FieldSelector({
               </span>
             </label>
             {selected ? (
-              <div className="mt-3 pl-7">
+              <div className="mt-4 pl-8">
                 <QuerySelect
                   label={`Calculation for ${humanizeKey(field.name)}`}
                   value={selected.aggregate ?? "NONE"}
@@ -161,7 +161,7 @@ export function FieldSelector({
                     ))}
                 </QuerySelect>
                 {selected.distinct ? (
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-2 text-xs text-muted-foreground">
                     Saved calculation uses distinct values. Choosing a
                     calculation resets this.
                   </p>
@@ -270,12 +270,12 @@ export function FilterBuilder({
     );
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
         {predicates.map((predicate, index) => (
           <div
             key={index}
-            className="flex max-w-full items-center gap-2 rounded-md border bg-muted/30 px-3 py-1 text-sm"
+            className="flex max-w-full items-center gap-2 rounded-md border bg-muted/30 px-4 py-2 text-sm"
           >
             <span className="break-all">
               {humanizeKey(predicate.field)} {OPS[predicate.op].toLowerCase()}{" "}
@@ -295,7 +295,7 @@ export function FilterBuilder({
           </div>
         ))}
       </div>
-      <div className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <QuerySelect
           label="Filter field"
           value={field}
@@ -335,7 +335,7 @@ export function FilterBuilder({
               <SelectItem value="false">False</SelectItem>
             </QuerySelect>
           ) : (
-            <label className="space-y-1.5 text-sm font-medium">
+            <label className="space-y-2 text-sm font-medium">
               <span>{op === "BETWEEN" ? "From (inclusive)" : "Value"}</span>
               <Input
                 aria-label="Filter value"
@@ -355,12 +355,12 @@ export function FilterBuilder({
             </label>
           )
         ) : (
-          <p className="pt-7 text-xs text-muted-foreground">
+          <p className="pt-8 text-xs text-muted-foreground">
             Matches missing values. No value needed.
           </p>
         )}
         {op === "BETWEEN" ? (
-          <label className="space-y-1.5 text-sm font-medium">
+          <label className="space-y-2 text-sm font-medium">
             To (inclusive)
             <Input
               aria-label="Filter value 2"
@@ -378,7 +378,7 @@ export function FilterBuilder({
         </p>
       ) : null}
       <Button variant="outline" size="sm" onClick={add} disabled={!ready}>
-        <Plus className="mr-1.5 size-4" />
+        <Plus className="mr-2 size-4" />
         Add filter
       </Button>
     </div>
@@ -395,7 +395,7 @@ export function GroupByPicker({
   onChange: (items: QueryGroupByItem[]) => void;
 }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <p className="text-xs text-muted-foreground">
         Combine rows with the same values into one summary. Choose a calculation
         on a column first; every original-value column must be grouped.
@@ -467,7 +467,7 @@ export function OrderByPicker({
   const [field, setField] = useState("");
   const [direction, setDirection] = useState<"ASC" | "DESC">("DESC");
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <p className="text-xs text-muted-foreground">
         Sort selected columns before applying the row limit. Ascending puts
         smallest or earliest first; descending puts largest or latest first.
@@ -525,7 +525,7 @@ export function OrderByPicker({
           setField("");
         }}
       >
-        <Plus className="mr-1.5 size-4" />
+        <Plus className="mr-2 size-4" />
         Add sort
       </Button>
     </div>

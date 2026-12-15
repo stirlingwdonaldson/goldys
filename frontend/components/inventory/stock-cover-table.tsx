@@ -24,7 +24,7 @@ export function OpenOrderList({ orders, supplierName }: { orders: StockCoverOpen
   return <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
     {orders.map(order => <li key={order.orderNo}>
       Open order #{order.orderNo}{supplierName ? ` from ${supplierName}` : ""}, {formatDay(order.orderDate)}
-      {order.total !== null ? ` · ${formatCurrency(order.total)}` : ""} · <span className="font-medium text-foreground">quantity unknown</span>
+      {order.total !== null ? `, ${formatCurrency(order.total)}` : ""}, <span className="font-medium text-foreground">quantity unknown</span>
     </li>)}
   </ul>;
 }
@@ -49,10 +49,10 @@ export function StockCoverTable({ items, horizonDays, onOpen }: { items: StockCo
       cell: ({ row: { original: i } }) => <div className="flex min-w-44 max-w-64 flex-col items-start gap-0.5 whitespace-normal">
         <Button variant="link" className="h-auto whitespace-normal p-0 text-left" aria-label={`Day by day for ${i.description}`}
           onClick={event => { event.stopPropagation(); onOpen(i); }}>{i.description}</Button>
-        <span className="text-xs text-muted-foreground">{[packLabel(i), i.supplierName ?? "Supplier unknown", `Code ${i.stockCode}`].filter(Boolean).join(" · ")}</span>
+        <span className="text-xs text-muted-foreground">{[packLabel(i), i.supplierName ?? "Supplier unknown", `Code ${i.stockCode}`].filter(Boolean).join(", ")}</span>
       </div> },
     { id: "status", accessorFn: i => STOCK_COVER_STATUS[i.status].label, header: "Status", meta: { title: "Status" }, enableHiding: false,
-      cell: ({ row: { original: i } }) => <div className="flex min-w-40 max-w-56 flex-col items-start gap-1 whitespace-normal">
+      cell: ({ row: { original: i } }) => <div className="flex min-w-40 max-w-56 flex-col items-start gap-2 whitespace-normal">
         <StockCoverStatusBadge status={i.status} />
         {i.status === "SHORTFALL_OPEN_ORDER" ? <OpenOrderList orders={i.openOrders} supplierName={i.supplierName} /> : null}
       </div> },
@@ -68,9 +68,6 @@ export function StockCoverTable({ items, horizonDays, onOpen }: { items: StockCo
         ? <FigureValue value={null} text="" missing="no sale items linked by recipe" />
         : <ul className="flex min-w-40 max-w-64 flex-col gap-0.5 whitespace-normal text-xs">{i.saleItems.map(s => <li key={s.name}>{saleItemLabel(s)}</li>)}</ul> },
   ];
-  return <div className="flex flex-col gap-2">
-    <p className="text-xs text-muted-foreground">Quantities are in packs (kegs, bottles, cartons), the unit stock is counted and invoiced in. For a 50 l keg, 1 pack is 50 l.</p>
-    <DataTable columns={columns} data={items} getRowId={i => i.stockCode} pageSize={false}
-      initialSorting={[{ id: "rank", desc: false }]} onRowClick={onOpen} emptyMessage="No stock items to show." />
-  </div>;
+  return <DataTable columns={columns} data={items} getRowId={i => i.stockCode} pageSize={false}
+      initialSorting={[{ id: "rank", desc: false }]} onRowClick={onOpen} emptyMessage="No stock items to show." />;
 }

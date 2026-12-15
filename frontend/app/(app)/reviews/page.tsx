@@ -8,6 +8,7 @@ import { QueryRegion } from "@/components/states/query-region";
 import { PageHeader } from "@/components/layout/page-header";
 import { Section } from "@/components/layout/section";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TimeRangeSelector, defaultRange } from "@/components/ui/time-range-selector";
 import { humanizeKey } from "@/lib/format";
@@ -55,13 +56,14 @@ export default function ReviewsPage() {
   const header = (
     <PageHeader
       title="Reviews"
-      description="Guest sentiment, ratings and themes across OpenTable, Google and TripAdvisor."
+      description="How guests rate us, and what they're saying."
+      help="Reviews from OpenTable, Google and TripAdvisor. Sentiment and themes are classified automatically from each comment."
+      actions={<TimeRangeSelector value={range} onChange={setRange} />}
     />
   );
 
   const filterBar = (
-    <div className="flex flex-wrap items-end gap-3">
-      <TimeRangeSelector value={range} onChange={setRange} />
+    <div className="flex flex-wrap items-end gap-4">
       <Field label="Source" htmlFor="reviews-source">
         <Select value={source || "all"} onValueChange={(v) => setSource(v === "all" ? "" : v)}>
           <SelectTrigger id="reviews-source" aria-label="Source" className="w-44">
@@ -92,13 +94,13 @@ export default function ReviewsPage() {
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Aspect" htmlFor="reviews-aspect">
+      <Field label="Theme" htmlFor="reviews-aspect">
         <Select value={aspect || "all"} onValueChange={(v) => setAspect(v === "all" ? "" : v)}>
-          <SelectTrigger id="reviews-aspect" aria-label="Aspect" className="w-44">
-            <SelectValue placeholder="All aspects" />
+          <SelectTrigger id="reviews-aspect" aria-label="Theme" className="w-44">
+            <SelectValue placeholder="All themes" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All aspects</SelectItem>
+            <SelectItem value="all">All themes</SelectItem>
             {aspectOptions.map((a) => (
               <SelectItem key={a.aspect} value={a.aspect}>
                 {humanizeKey(a.aspect)}
@@ -121,50 +123,47 @@ export default function ReviewsPage() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       {header}
-      {filterBar}
 
-      <QueryRegion query={overview} subject="Review overview"><OverviewStrip overview={overview.data ?? null} /></QueryRegion>
+      <QueryRegion query={overview} subject="Review overview"><OverviewStrip overview={overview.data ?? null} ratingTrend={ratingTrend.data ?? []} /></QueryRegion>
 
-      <Section
-        title="Sentiment trend"
-        description="Positive, neutral and negative reviews over time, stacked per week."
-      >
-        <QueryRegion query={trend} subject="Sentiment trend"><SentimentTrend buckets={trend.data ?? []} /></QueryRegion>
-      </Section>
+      <div className="grid gap-8 lg:grid-cols-5">
+        <Section className="lg:col-span-3" title="Average rating and recommend share, week by week">
+          <QueryRegion query={ratingTrend} subject="Rating trend"><RatingTrend buckets={ratingTrend.data ?? []} /></QueryRegion>
+        </Section>
+        <Section className="lg:col-span-2" title="What guests are saying" help="Themes are picked out of each comment. Bars show the share of positive, neutral and negative mentions.">
+          <QueryRegion query={aspects} subject="Aspects and filter options"><AspectBreakdown aspects={aspectOptions} /></QueryRegion>
+        </Section>
+      </div>
 
-      <Section
-        title="Rating & recommend"
-        description="Average star rating and the share of guests who would recommend, over time."
-      >
-        <QueryRegion query={ratingTrend} subject="Rating trend"><RatingTrend buckets={ratingTrend.data ?? []} /></QueryRegion>
-      </Section>
-
-      <Section
-        title="Aspects"
-        description="How often each theme is mentioned, and the sentiment behind it."
-      >
-        <QueryRegion query={aspects} subject="Aspects and filter options"><AspectBreakdown aspects={aspectOptions} /></QueryRegion>
-      </Section>
-
-      <Section
-        title="Ratings"
-        description="The stars guests gave against the classifier's prediction."
-      >
-        <QueryRegion query={ratings} subject="Ratings"><RatingDistribution buckets={ratings.data ?? []} /></QueryRegion>
-      </Section>
-
-      <Section title="Sources" description="Reviews and average rating per source.">
-        <QueryRegion query={sources} subject="Sources and filter options"><SourceComparison sources={sourceOptions} /></QueryRegion>
-      </Section>
-
-      <Section
-        title="Review explorer"
-        description="Browse full reviews, ratings and per-aspect sentiment, scoped by the filters above."
-      >
-        <QueryRegion query={reviews} subject="Review explorer"><ReviewExplorer key={JSON.stringify(reviewFilter)} reviews={reviews.data ?? []} /></QueryRegion>
-      </Section>
+      <Tabs defaultValue="reviews" className="flex flex-col gap-4">
+        <TabsList className="h-auto flex-wrap justify-start" aria-label="Review details">
+          <TabsTrigger value="reviews">Review explorer</TabsTrigger>
+          <TabsTrigger value="sentiment">Sentiment trend</TabsTrigger>
+          <TabsTrigger value="ratings">Ratings</TabsTrigger>
+          <TabsTrigger value="sources">Sources</TabsTrigger>
+        </TabsList>
+        <TabsContent value="reviews" className="flex flex-col gap-4">
+          {filterBar}
+          <QueryRegion query={reviews} subject="Review explorer"><ReviewExplorer key={JSON.stringify(reviewFilter)} reviews={reviews.data ?? []} /></QueryRegion>
+        </TabsContent>
+        <TabsContent value="sentiment">
+          <Section title="Positive, neutral and negative reviews by week">
+            <QueryRegion query={trend} subject="Sentiment trend"><SentimentTrend buckets={trend.data ?? []} /></QueryRegion>
+          </Section>
+        </TabsContent>
+        <TabsContent value="ratings">
+          <Section title="Stars guests gave, against the stars their comments suggest">
+            <QueryRegion query={ratings} subject="Ratings"><RatingDistribution buckets={ratings.data ?? []} /></QueryRegion>
+          </Section>
+        </TabsContent>
+        <TabsContent value="sources">
+          <Section title="Reviews and average rating by site">
+            <QueryRegion query={sources} subject="Sources and filter options"><SourceComparison sources={sourceOptions} /></QueryRegion>
+          </Section>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
@@ -179,7 +178,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <label htmlFor={htmlFor} className="text-xs text-muted-foreground">
         {label}
       </label>

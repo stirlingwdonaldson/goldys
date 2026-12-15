@@ -23,7 +23,7 @@ export function TableWidgetView({ widget }: { widget: TableWidget }) {
           <thead>
             <tr>
               {widget.columns.map((c) => (
-                <th key={c.key} className="border-b px-2 py-1 text-left font-medium">
+                <th key={c.key} className="border-b px-2 py-2 text-left font-medium">
                   {c.label}
                 </th>
               ))}
@@ -33,7 +33,7 @@ export function TableWidgetView({ widget }: { widget: TableWidget }) {
             {pageRows.map((row, i) => (
               <tr key={i}>
                 {widget.columns.map((c) => (
-                  <td key={c.key} className="border-b px-2 py-1">
+                  <td key={c.key} className="border-b px-2 py-2">
                     {String(row[c.key] ?? "")}
                   </td>
                 ))}
@@ -42,7 +42,7 @@ export function TableWidgetView({ widget }: { widget: TableWidget }) {
           </tbody>
         </Table>
       </div>
-      <TablePagination {...pagination} className="mt-3" />
+      <TablePagination {...pagination} className="mt-4" />
     </WidgetShell>
   );
 }

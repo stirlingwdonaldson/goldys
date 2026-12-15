@@ -30,7 +30,7 @@ export function TimeSeriesWidgetView({ widget }: { widget: TimeSeriesWidget }) {
       <div role="img" aria-label={widget.title} className="h-48 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+            <CartesianGrid vertical={false} stroke="var(--color-border)" />
             <XAxis dataKey="x" tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={16} tickFormatter={formatXTick} />
             <YAxis
               tick={AXIS_TICK}
@@ -66,7 +66,7 @@ export function TimeSeriesWidgetView({ widget }: { widget: TimeSeriesWidget }) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      {widget.series.length > 1 ? <ul aria-label="Chart legend" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      {widget.series.length > 1 ? <ul aria-label="Chart legend" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
         {widget.series.map((series, index) => <li key={series.key} className="inline-flex items-center gap-2">
           <span aria-hidden="true" className="h-0.5 w-4" style={{ backgroundColor: SERIES_COLORS[index % SERIES_COLORS.length] }} />
           {series.label}

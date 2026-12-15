@@ -21,8 +21,8 @@ import {
 import { formatNumber } from "@/lib/format";
 import type { BacktestRow } from "@/lib/api/types";
 
-const POSITIVE = "hsl(var(--chart-5))";
-const NEGATIVE = "hsl(var(--chart-2))";
+const POSITIVE = "var(--color-chart-5)";
+const NEGATIVE = "var(--color-chart-2)";
 
 export function ResidualChart({ rows }: { rows: BacktestRow[] }) {
   if (rows.length === 0) {
@@ -43,7 +43,7 @@ export function ResidualChart({ rows }: { rows: BacktestRow[] }) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-          <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+          <CartesianGrid vertical={false} stroke="var(--color-border)" />
           <XAxis
             dataKey="date"
             tick={AXIS_TICK}
@@ -64,7 +64,7 @@ export function ResidualChart({ rows }: { rows: BacktestRow[] }) {
             labelFormatter={formatXTick}
             formatter={(v: number) => formatNumber(v)}
           />
-          <ReferenceLine y={0} stroke="hsl(var(--border))" />
+          <ReferenceLine y={0} stroke="var(--color-border)" />
           <Bar dataKey="error" name="Predicted − actual">
             {data.map((row, index) => (
               <Cell key={index} fill={row.error == null || row.error >= 0 ? POSITIVE : NEGATIVE} />

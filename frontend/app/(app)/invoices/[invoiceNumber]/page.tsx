@@ -30,7 +30,7 @@ function InvoiceContent() {
     <div className="flex flex-col gap-6">
       <Button asChild variant="ghost" size="sm" className="-ml-2 self-start text-muted-foreground">
         <Link href={listHref}>
-          <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
           Invoices
         </Link>
       </Button>
@@ -40,7 +40,7 @@ function InvoiceContent() {
         actions={
           <>
             <Button variant="ghost" size="sm" onClick={copyLink}>
-              <Link2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              <Link2 className="mr-2 h-4 w-4" aria-hidden="true" />
               Copy link
             </Button>
             {invoice ? <InvoicePdfActions invoice={invoice} /> : null}

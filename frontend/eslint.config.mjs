@@ -17,6 +17,10 @@ const eslintConfig = [
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   { rules: { "no-empty": ["error", { allowEmptyCatch: true }] } },
+  {
+    files: ["components/base/avatar/avatar.tsx"],
+    rules: { "@next/next/no-img-element": "off" },
+  },
 ];
 
 export default eslintConfig;
