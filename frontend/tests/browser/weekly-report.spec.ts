@@ -21,7 +21,7 @@ for (const width of [1280, 800, 390]) {
         : [] }));
     await page.goto("/weekly-report?from=2026-10-19&weeks=2");
     await expect(page.getByRole("heading", { name: "Weekly report", exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "2026-10-26 – 2026-11-01", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mon 26 Oct – Sun 1 Nov 2026", exact: true })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("weekly-report-overview.png"), fullPage: false });
     await page.screenshot({ path: test.info().outputPath("weekly-report-collapsed.png"), fullPage: true });
     const summary = page.getByRole("region", { name: "Selected week summary" });
@@ -30,16 +30,19 @@ for (const width of [1280, 800, 390]) {
     const targets = page.getByRole("table", { name: "Effective weekly targets", exact: true });
     await expect(targets.getByText("Below target", { exact: true })).toHaveCount(3);
     await expect(targets.getByText("Incomplete comparison evidence", { exact: true })).toHaveCount(3);
-    await page.getByRole("button", { name: "2026-10-19 – 2026-10-25", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "2026-10-19 – 2026-10-25", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Previous week", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Mon 19 – Sun 25 Oct 2026", exact: true })).toBeVisible();
     await expect(summary.getByText("$90,000.00", { exact: true })).toBeVisible();
     await expect(targets.getByText("Below target", { exact: true })).toHaveCount(0);
     await expect(targets.getByText("Incomplete comparison evidence", { exact: true })).toHaveCount(4);
 
     await expect(page.getByRole("dialog", { name: "Report detail", exact: true })).not.toBeVisible();
+    const reportViews = page.getByRole("tablist", { name: "Report detail", exact: true });
+    await reportViews.getByRole("tab", { name: "Any date range", exact: true }).click();
     const actualDisclosure = page.getByRole("region", { name: "Actual observations for any date range" }).locator("details");
     await expect(actualDisclosure).toHaveCount(1);
     await expect(actualDisclosure).not.toHaveAttribute("open");
+    await reportViews.getByRole("tab", { name: "Targets", exact: true }).click();
     await page.getByRole("button", { name: /Wastage reasons.*recorded lines/ }).click();
     let detail = page.getByRole("dialog", { name: "Report detail", exact: true });
     await expect(detail.getByRole("cell", { name: /^No reason recorded/ })).toBeVisible();
@@ -47,7 +50,7 @@ for (const width of [1280, 800, 390]) {
     await expect(detail.getByRole("heading", { name: "Stock counts", exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(detail).not.toBeVisible();
-    const browse = page.getByRole("button", { name: /All report fields.*weekly and daily/ });
+    const browse = page.getByRole("button", { name: /^All report fields/ });
     await browse.click();
     detail = page.getByRole("dialog", { name: "Report detail", exact: true });
     let fieldCount = 0;
@@ -62,7 +65,7 @@ for (const width of [1280, 800, 390]) {
     await expect.poll(() => new URL(page.url()).searchParams.get("reportTab")).toBe("Cost of goods");
     await page.reload();
     await expect(detail.getByText("Food COGS YTD %", { exact: true })).toBeVisible();
-    const notes = detail.getByRole("button", { name: "Source notes for Food COGS YTD %, week of 2026-10-19", exact: true });
+    const notes = detail.getByRole("button", { name: "Source notes for Food COGS YTD %, week of Mon 19 – Sun 25 Oct 2026", exact: true });
     await notes.hover();
     await expect(page.getByRole("tooltip")).toBeVisible();
     await notes.focus();
@@ -144,9 +147,9 @@ test("retained real completed week matches API snapshot and Excel download", asy
   });
   await page.goto("/weekly-report?from=2026-10-26&weeks=1");
   await expect(
-    page.getByRole("heading", { name: "2026-10-26 – 2026-11-01", exact: true }),
+    page.getByRole("heading", { name: "Mon 26 Oct – Sun 1 Nov 2026", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: /All report fields.*weekly and daily/ }).click();
+  await page.getByRole("button", { name: /^All report fields/ }).click();
   const detail = page.getByRole("dialog", { name: "Report detail", exact: true });
   async function reportRow(label: string) {
     const section = snapshot.weeks[0].rows.find((row: { label: string }) => row.label.toLowerCase() === label.toLowerCase())?.section;
@@ -226,8 +229,9 @@ test("loading, request failure, retry and refresh use only the loaded snapshot",
   await expect(page.getByRole("button", { name: "Download Excel", exact: true })).toBeDisabled();
   await page.screenshot({ path: test.info().outputPath("weekly-report-error.png"), fullPage: true });
   await page.getByRole("button", { name: "Retry", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "2026-10-26 – 2026-11-01", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Mon 26 Oct – Sun 1 Nov 2026", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "More report actions", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Refresh figures", exact: true }).click();
   await expect.poll(() => requests).toBe(3);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download Excel", exact: true }).click();
@@ -256,9 +260,9 @@ test("missing values remain explicit and URL week controls still select the repo
     return fulfillOtherApi(route);
   });
   await page.goto("/weekly-report?from=2026-10-26&weeks=1");
-  await expect(page.getByText("85 / 85 fields unavailable", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "85 of 85 figures have no value this week", exact: true })).toBeVisible();
   const summary = page.getByRole("region", { name: "Selected week summary" });
-  await expect(summary.getByText("—", { exact: true })).toHaveCount(3);
+  await expect(summary.getByText("—", { exact: true })).toHaveCount(4);
   await expect(summary.getByText("$0.00", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("table", { name: "Effective weekly targets", exact: true }).locator("tbody tr > td:nth-child(4)").getByText("Unavailable", { exact: true })).toHaveCount(6);
   await page.getByRole("button", { name: /Wastage reasons.*recorded lines/ }).click();
@@ -268,8 +272,11 @@ test("missing values remain explicit and URL week controls still select the repo
   await page.getByRole("dialog", { name: "Report detail", exact: true }).getByRole("button", { name: "Close", exact: true }).click();
   await page.screenshot({ path: test.info().outputPath("weekly-report-missing.png"), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByLabel("First week (Monday)", { exact: true }).fill("2026-10-19");
+  await page.getByRole("button", { name: "1 week from 26 Oct", exact: true }).click();
+  await page.getByLabel("First week (Monday)", { exact: true }).click();
+  await page.getByRole("button", { name: /October 19th, 2026/ }).click();
   await expect(page).toHaveURL(/from=2026-10-19&weeks=1/);
-  await page.getByLabel("Number of weeks", { exact: true }).selectOption("2");
+  await page.getByLabel("Number of weeks", { exact: true }).click();
+  await page.getByRole("option", { name: "2 weeks", exact: true }).click();
   await expect(page).toHaveURL(/from=2026-10-19&weeks=2/);
 });
