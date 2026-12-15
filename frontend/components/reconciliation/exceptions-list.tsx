@@ -136,7 +136,7 @@ export function ExceptionsList({
               const label = humanizeKey(ex.field);
               const selected = selectedId === ex.recordId || selectedId === ex.id;
               return (
-                <li key={ex.id} data-surface-row data-status={ex.status} className="border-t first:border-t-0">
+                <li key={ex.id} data-surface-row className="border-t first:border-t-0">
                   <button
                     type="button"
                     ref={(el) => {

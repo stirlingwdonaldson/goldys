@@ -82,9 +82,6 @@ interface DataTableProps<TData, TValue> {
 
   selectable?: boolean;
 
-  /** A row's state (e.g. "conflict", "missing"), exposed as data-status so the table look can tint it. */
-  rowStatus?: (row: TData) => string | undefined;
-
   onSelectedRowsChange?: (rows: TData[]) => void;
 }
 
@@ -104,7 +101,6 @@ export function DataTable<TData, TValue>({
   onRowOrderChange,
   rowActions,
   selectable = false,
-  rowStatus,
   onSelectedRowsChange,
   sorting: controlledSorting,
   onSortingChange,
@@ -303,7 +299,6 @@ export function DataTable<TData, TValue>({
                 <DataTableRow
                   key={row.id}
                   row={row}
-                  rowStatus={rowStatus}
                   onRowClick={onRowClick}
                   isRowSelected={isRowSelected}
                 />
@@ -339,10 +334,8 @@ function DataTableRow<TData>({
   row,
   onRowClick,
   isRowSelected,
-  rowStatus,
 }: {
   row: Row<TData>;
-  rowStatus?: (row: TData) => string | undefined;
   onRowClick?: (row: TData) => void;
   isRowSelected?: (row: TData) => boolean;
 }) {
@@ -350,7 +343,6 @@ function DataTableRow<TData>({
   return (
     <TableRow
       data-state={selected ? "selected" : undefined}
-      data-status={rowStatus?.(row.original)}
       className={onRowClick ? "cursor-pointer" : undefined}
       onClick={onRowClick ? () => onRowClick(row.original) : undefined}
     >

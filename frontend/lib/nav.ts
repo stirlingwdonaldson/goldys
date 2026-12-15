@@ -14,7 +14,6 @@ import {
   ScrollText,
   Settings,
   Shapes,
-  Table2,
   ShieldCheck,
   TrendingUp,
   Users,
@@ -105,7 +104,6 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Style guide",
     items: [
       { title: "Components", href: "/design", icon: Shapes, keywords: ["design system", "gallery", "style guide"] },
-      { title: "Table looks", href: "/design/tables", icon: Table2, keywords: ["table", "prototype"] },
     ],
   },
 ];

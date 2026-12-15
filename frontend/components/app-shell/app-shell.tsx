@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ScreenErrorBoundary } from "@/components/states/error-boundary";
@@ -17,18 +17,8 @@ interface AppShellProps {
   defaultSidebarOpen?: boolean;
 }
 
-/** The app's table look (frosted). /design/tables sets a look per table instead, so the page carries none. */
-function useTableLook(pathname: string) {
-  useEffect(() => {
-    const root = document.documentElement;
-    if (pathname.startsWith("/design/tables")) delete root.dataset.tables;
-    else root.dataset.tables = "frosted";
-  }, [pathname]);
-}
-
 export function AppShell({ children, defaultSidebarOpen = true }: AppShellProps) {
   const pathname = usePathname();
-  useTableLook(pathname);
 
   return (
     <ShellStatusProvider>
