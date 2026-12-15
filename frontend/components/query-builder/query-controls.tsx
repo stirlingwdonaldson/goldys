@@ -116,7 +116,7 @@ export function FieldSelector({
                 }
               />
               <span className="min-w-0 text-sm font-medium">
-                <span className="break-words">{humanizeKey(field.name)}</span>
+                <span className="wrap-break-word">{humanizeKey(field.name)}</span>
                 <span className="mt-1 block text-xs font-normal text-muted-foreground">
                   {humanizeKey(field.type)}
                   {field.unit ? ` · ${field.unit}` : ""} ·{" "}

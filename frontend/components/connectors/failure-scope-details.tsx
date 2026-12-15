@@ -12,7 +12,7 @@ export function FailureScopeDetails({ scopes = [], total = scopes.length, runId 
       <p>These identify failed processing scopes, not a verified missing business population. Later successful runs do not resolve them automatically.</p>
       {total > scopes.length ? <p>Showing {scopes.length} of {total} recorded scopes. The complete evidence remains retained with this run; use the run reference for investigation.</p> : null}
       <ul className="space-y-3">{scopes.map((scope, index) => <li key={`${scope.scope}:${index}`}>
-        <p className="break-words font-medium text-foreground">{scope.scope}</p>
+        <p className="wrap-break-word font-medium text-foreground">{scope.scope}</p>
         <p>{humanizeKey(scope.failureType)}</p>
         {scope.retainedRawIds.length ? <><p>Retained raw references</p><ul className="space-y-1">{scope.retainedRawIds.map(id => <li key={id} className="break-all font-mono text-xs">{id}</li>)}</ul></> : <p>No retained raw reference recorded.</p>}
       </li>)}</ul>

@@ -24,7 +24,7 @@ export function AppShell({ children, defaultSidebarOpen = true }: AppShellProps)
     <ShellStatusProvider>
       <CommandPaletteProvider>
         <SidebarProvider defaultOpen={defaultSidebarOpen} className={pathname === "/ask-goldys" ? "min-h-0 flex-1 overflow-hidden" : undefined}>
-          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-background focus:p-3" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to main content</a>
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-md focus:bg-background focus:p-3" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to main content</a>
           <AppSidebar />
 
           <SidebarInset className={cn("min-w-0 overflow-hidden", pathname === "/ask-goldys" && "min-h-0")}>

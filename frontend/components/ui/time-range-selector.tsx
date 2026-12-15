@@ -67,7 +67,7 @@ export function TimeRangeSelector({ value, onChange, className }: TimeRangeSelec
           type="button"
           size="sm"
           aria-pressed={active === p.id}
-          variant={active === p.id ? "default" : "outline"}
+          variant={active === p.id ? "default" : "outline-solid"}
           onClick={() => onChange(presetRange(p.id))}
         >
           {p.label}
@@ -78,7 +78,7 @@ export function TimeRangeSelector({ value, onChange, className }: TimeRangeSelec
           <Button
             type="button"
             size="sm"
-            variant={active === "custom" ? "default" : "outline"}
+            variant={active === "custom" ? "default" : "outline-solid"}
             aria-label={`Custom date range: ${parseIsoDate(value.from)?.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })} to ${parseIsoDate(value.to)?.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}, inclusive`}
             className="h-auto min-h-8 max-w-full gap-1.5 whitespace-normal py-1 text-left"
           >

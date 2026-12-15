@@ -160,7 +160,7 @@ function SalesPanel({ trend }: { trend: DashboardData["trend"] }) {
 function SellersPanel({ items }: { items: DashboardData["topSellers"] }) {
   const max = Math.max(...items.map((i) => i.amount ?? 0), 1);
   return (
-    <div className="rounded-[28px] border border-white/60 bg-white/35 p-6 backdrop-blur-sm">
+    <div className="rounded-[28px] border border-white/60 bg-white/35 p-6 backdrop-blur-xs">
       <div className="flex items-baseline justify-between">
         <span className="text-lg font-medium">Top sellers</span>
         <Link href="/products" className="text-sm text-[#7a7268] hover:text-[#26231f]">All products →</Link>

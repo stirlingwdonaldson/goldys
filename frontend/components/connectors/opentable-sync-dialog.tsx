@@ -271,7 +271,7 @@ export function OpenTableSyncDialog({
                 onKeyDown={keyDown}
                 onKeyUp={keyUp}
                 onPaste={paste}
-                className="overflow-hidden rounded-lg border bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="overflow-hidden rounded-lg border bg-muted outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {frame ? (
                   // eslint-disable-next-line @next/next/no-img-element -- live data: URL frames, not a static asset
@@ -288,7 +288,7 @@ export function OpenTableSyncDialog({
                     onContextMenu={(e) => e.preventDefault()}
                   />
                 ) : (
-                  <div className="flex aspect-[16/10] items-center justify-center text-sm text-muted-foreground">
+                  <div className="flex aspect-16/10 items-center justify-center text-sm text-muted-foreground">
                     <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
                     Opening OpenTable…
                   </div>
@@ -302,7 +302,7 @@ export function OpenTableSyncDialog({
                 <Button
                   type="button"
                   size="sm"
-                  variant={mode === "INCREMENTAL" ? "default" : "outline"}
+                  variant={mode === "INCREMENTAL" ? "default" : "outline-solid"}
                   aria-pressed={mode === "INCREMENTAL"}
                   onClick={() => setMode("INCREMENTAL")}
                 >
@@ -311,7 +311,7 @@ export function OpenTableSyncDialog({
                 <Button
                   type="button"
                   size="sm"
-                  variant={mode === "FULL" ? "default" : "outline"}
+                  variant={mode === "FULL" ? "default" : "outline-solid"}
                   aria-pressed={mode === "FULL"}
                   onClick={() => setMode("FULL")}
                 >

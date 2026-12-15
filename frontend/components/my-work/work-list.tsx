@@ -35,7 +35,7 @@ export function WorkItemRow({ item }: { item: WorkItem }) {
     <li>
       <Link
         href={item.href}
-        className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         <IconTile tone={severity.tone === "neutral" ? "neutral" : severity.tone}>
           <Icon />

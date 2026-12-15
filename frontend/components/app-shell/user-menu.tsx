@@ -80,7 +80,7 @@ export function UserMenu() {
     return (
       <div className="space-y-2 px-2 py-1.5">
         <InlineError className="p-2 text-xs">{error?.message ?? "Couldn't verify your profile."}</InlineError>
-        {error?.correlationId ? <p className="break-words text-xs text-muted-foreground">Reference: {error.correlationId}</p> : null}
+        {error?.correlationId ? <p className="wrap-break-word text-xs text-muted-foreground">Reference: {error.correlationId}</p> : null}
         <Button variant="ghost" size="sm" onClick={refresh}>Retry profile</Button>
       </div>
     );

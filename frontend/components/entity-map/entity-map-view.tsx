@@ -84,7 +84,7 @@ export function EntityMapView() {
         />
       </div>
       {matches.length > 0 ? (
-        <ul className="max-h-56 overflow-y-auto rounded-lg border bg-popover/95 p-1 shadow-lg backdrop-blur">
+        <ul className="max-h-56 overflow-y-auto rounded-lg border bg-popover/95 p-1 shadow-lg backdrop-blur-sm">
           {matches.map((entity) => (
             <li key={entity.id}>
               <Button
@@ -140,7 +140,7 @@ export function EntityMapView() {
 
           <div className="absolute left-3 top-3 z-10 w-72 max-w-[calc(100%-1.5rem)]">{search}</div>
 
-          <div className="absolute right-3 top-3 z-10 hidden w-44 rounded-lg border bg-popover/95 p-2.5 text-popover-foreground shadow-lg backdrop-blur sm:block">
+          <div className="absolute right-3 top-3 z-10 hidden w-44 rounded-lg border bg-popover/95 p-2.5 text-popover-foreground shadow-lg backdrop-blur-sm sm:block">
             <p className="mb-1.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">Entity groups</p>
             <ul className="flex flex-col gap-1">
               {ENTITY_GROUPS.map((group) => (
@@ -268,7 +268,7 @@ function FocusCard({
       aria-label={`${entity.label} details`}
       aria-live="polite"
       className={cn(
-        "flex flex-col gap-3 rounded-lg border bg-popover/95 p-3 text-sm shadow-lg backdrop-blur",
+        "flex flex-col gap-3 rounded-lg border bg-popover/95 p-3 text-sm shadow-lg backdrop-blur-sm",
         floating && "absolute bottom-3 left-3 z-10 max-h-[calc(100%-1.5rem)] w-80 overflow-y-auto",
       )}
     >

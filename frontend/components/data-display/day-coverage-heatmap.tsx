@@ -140,7 +140,7 @@ function WeekRow({ row, weeks, coverage, cellSize, compact }: { row: number; wee
             aria-label={lines.join(". ")}
             tabIndex={isProblem(status) ? 0 : -1}
             data-status={status}
-            className={cn("block rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1", cellSize, TONE[status])}
+            className={cn("block rounded-[3px] outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1", cellSize, TONE[status])}
           />
         </TooltipTrigger>
         <TooltipContent className="space-y-0.5 text-xs tabular-nums">

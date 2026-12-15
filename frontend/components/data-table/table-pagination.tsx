@@ -35,7 +35,7 @@ export function TablePagination({ page, pageSize, total, onPageChange, onPageSiz
       <div className="flex flex-wrap items-center gap-2">
         <span id="rows-per-page-label">Rows per page</span>
         <Select value={String(pageSize)} onValueChange={(v) => onPageSizeChange(Number(v))}>
-          <SelectTrigger className="h-8 w-[4.5rem]" aria-labelledby="rows-per-page-label">
+          <SelectTrigger className="h-8 w-18" aria-labelledby="rows-per-page-label">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

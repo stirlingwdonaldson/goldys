@@ -192,7 +192,7 @@ function ProblemList({
           >
             <HoverCard openDelay={150} closeDelay={50}>
               <HoverCardTrigger asChild>
-                <button type="button" className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => onOpen(problem)}>
+                <button type="button" className="block w-full text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" onClick={() => onOpen(problem)}>
                   <span className="flex gap-2 font-mono text-sm">
                     <span aria-hidden="true" className="select-none text-destructive">-</span>
                     <span className="min-w-0 flex-1">
@@ -228,7 +228,7 @@ function StepLogs({ logs }: { logs: RunStepLog[] }) {
               <p className={cn("text-sm font-medium", TONE_TEXT[log.tone])}>{log.title}</p>
               {log.at ? <time className="text-xs text-muted-foreground" dateTime={log.at}>{formatDateTime(log.at)}</time> : null}
             </div>
-            {log.detail ? <p className="mt-1 break-words text-xs text-muted-foreground">{log.detail}</p> : null}
+            {log.detail ? <p className="mt-1 wrap-break-word text-xs text-muted-foreground">{log.detail}</p> : null}
           </li>
         ))}
       </ol>
@@ -244,7 +244,7 @@ function ProblemDialog({ problem, onOpenChange }: { problem: RunProblem | null; 
         {problem && guidance ? (
           <>
             <DialogHeader>
-              <DialogTitle className="pr-8 break-words">{problem.scope}</DialogTitle>
+              <DialogTitle className="pr-8 wrap-break-word">{problem.scope}</DialogTitle>
               <DialogDescription>{guidance.title}</DialogDescription>
             </DialogHeader>
             <div className="space-y-3 text-sm">

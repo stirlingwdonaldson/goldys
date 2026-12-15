@@ -23,15 +23,15 @@ import { formatCurrency } from "@/lib/format";
 // See docs/design/ideation-loop.md. 404s in production builds.
 
 const COLOUR_GROUPS: { title: string; tokens: string[] }[] = [
-  { title: "Core", tokens: ["background", "foreground", "primary", "brand", "secondary", "muted", "muted-foreground", "border", "ring", "destructive"] },
+  { title: "Core", tokens: ["background", "foreground", "primary", "brand", "secondary", "muted", "muted-foreground", "border", "ring-3", "destructive"] },
   { title: "Status", tokens: ["status-success", "status-success-soft", "status-conflict", "status-conflict-soft", "status-missing", "status-missing-soft", "status-info", "status-info-soft"] },
   { title: "Source identity", tokens: ["source-lightspeed", "source-lightspeed-soft", "source-ctb", "source-ctb-soft", "source-opentable", "source-opentable-soft", "source-deputy", "source-deputy-soft"] },
   { title: "Charts", tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] },
 ];
 
 const TYPE_STEPS = ["text-2xs", "text-xs", "text-ui", "text-nav", "text-sm", "text-base", "text-lg", "text-xl", "text-2xl", "text-kpi"];
-const BUTTONS: NonNullable<ButtonProps["variant"]>[] = ["default", "brand", "secondary", "outline", "ghost", "destructive", "link"];
-const BADGES: NonNullable<BadgeProps["variant"]>[] = ["default", "secondary", "outline", "success", "conflict", "missing", "info", "failed", "neutral", "brand"];
+const BUTTONS: NonNullable<ButtonProps["variant"]>[] = ["default", "brand", "secondary", "outline-solid", "ghost", "destructive", "link"];
+const BADGES: NonNullable<BadgeProps["variant"]>[] = ["default", "secondary", "outline-solid", "success", "conflict", "missing", "info", "failed", "neutral", "brand"];
 const SPARK = [4210, 3980, 5120, null, 6230, 7110, 5890, 4420, 4870, 5300, 6980, 7420];
 
 export default function DesignGalleryPage() {

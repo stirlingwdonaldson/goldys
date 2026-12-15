@@ -32,7 +32,7 @@ function QueueItem({ item, busy, edit, remove }: {
       <Textarea id={`queue-${item.id}`} maxLength={16000} value={text} onChange={event => setText(event.target.value)} disabled={busy} />
       <Button size="sm" disabled={busy || !text.trim()} onClick={() => edit(item.id, text.trim(), () => setEditing(false))}>Save message</Button>
       <Button size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(false)}>Cancel edit</Button>
-    </> : <p className="whitespace-pre-wrap break-words text-sm">{item.prompt}</p>}
+    </> : <p className="whitespace-pre-wrap wrap-break-word text-sm">{item.prompt}</p>}
     {item.state === "QUEUED" && !editing ? <div className="flex gap-2">
       <Button variant="outline" size="sm" disabled={busy} onClick={() => { setText(item.prompt); setEditing(true); }}>Edit message</Button>
       <Button variant="ghost" size="sm" disabled={busy} onClick={() => remove(item.id)}>Remove message</Button>

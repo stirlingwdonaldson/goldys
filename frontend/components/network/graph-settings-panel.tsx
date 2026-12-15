@@ -28,7 +28,7 @@ export function GraphSettingsPanel({
         size="icon"
         onClick={() => onOpenChange(true)}
         aria-label="Graph settings"
-        className="absolute right-3 top-3 z-10 size-8 bg-popover/95 shadow-md backdrop-blur"
+        className="absolute right-3 top-3 z-10 size-8 bg-popover/95 shadow-md backdrop-blur-sm"
       >
         <SlidersHorizontal />
       </Button>
@@ -37,7 +37,7 @@ export function GraphSettingsPanel({
   return (
     <aside
       aria-label="Graph settings"
-      className="absolute right-3 top-3 z-10 flex max-h-[calc(100%-1.5rem)] w-64 flex-col overflow-hidden rounded-lg border bg-popover/95 text-popover-foreground shadow-lg backdrop-blur"
+      className="absolute right-3 top-3 z-10 flex max-h-[calc(100%-1.5rem)] w-64 flex-col overflow-hidden rounded-lg border bg-popover/95 text-popover-foreground shadow-lg backdrop-blur-sm"
     >
       <div className="flex items-center gap-1.5 border-b bg-muted/40 px-3 py-2">
         <SlidersHorizontal className="text-muted-foreground" aria-hidden="true" />

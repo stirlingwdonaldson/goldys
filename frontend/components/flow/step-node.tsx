@@ -49,14 +49,14 @@ function CornerBadge({ tone }: { tone: FlowTone }) {
 }
 
 const handleClass =
-  "!h-2.5 !w-2.5 !border-2 !border-muted-foreground/50 !bg-background";
+  "h-2.5! w-2.5! border-2! border-muted-foreground/50! bg-background!";
 
 function StepNodeComponent({ data, selected }: NodeProps<StepNode>) {
   const Icon = data.icon;
   return (
     <div
       className={cn(
-        "relative flex items-center gap-3 rounded-lg border bg-card px-3 text-card-foreground shadow-sm transition-shadow",
+        "relative flex items-center gap-3 rounded-lg border bg-card px-3 text-card-foreground shadow-xs transition-shadow",
         BORDER_CLASS[data.tone],
         (data.href || data.drill) && "cursor-pointer hover:shadow-md",
         data.emphasis && "border-2 border-foreground",

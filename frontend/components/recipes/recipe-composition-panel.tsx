@@ -284,7 +284,7 @@ function RecipeCostingSection({ data }: { data: RecipeComposition }) {
             <summary className="cursor-pointer">
               Calculation checks ({data.issues.length})
             </summary>
-            <ul className="mt-2 list-inside list-disc break-words text-xs">
+            <ul className="mt-2 list-inside list-disc wrap-break-word text-xs">
               {data.issues.map((issue, index) => (
                 <li key={`${issue}:${index}`}>{issue}</li>
               ))}

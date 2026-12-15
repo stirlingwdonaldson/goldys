@@ -50,7 +50,7 @@ export function BlockWidthHandle({ width, label, min = 3, onChange }: {
     onKeyDown={onKeyDown}
     className={cn(
       "group/handle absolute -right-3.5 top-10 bottom-0 hidden w-3 cursor-col-resize touch-none items-center justify-center md:flex",
-      "focus-visible:outline-none",
+      "focus-visible:outline-hidden",
     )}
   >
     <span className="h-10 w-1 rounded-full bg-border opacity-0 transition-opacity group-hover:opacity-100 group-hover/handle:bg-muted-foreground group-focus-visible/handle:bg-ring group-focus-visible/handle:opacity-100" />

@@ -135,7 +135,7 @@ export function ReportingReviewQueuePanel({
             {data.items.map((item) => (
               <li
                 key={`${item.scope}/${item.sourceSystem}/${item.entityKey}`}
-                className="rounded border p-3 min-w-0 break-words"
+                className="rounded border p-3 min-w-0 wrap-break-word"
               >
                 <p className="font-medium">{item.names}</p>
                 <p>
@@ -155,12 +155,12 @@ export function ReportingReviewQueuePanel({
                   {item.unresolved}.
                 </p>
                 <p>Held: {item.holds}</p>
-                <pre className="whitespace-pre-wrap break-words text-sm">
+                <pre className="whitespace-pre-wrap wrap-break-word text-sm">
                   {item.policies}
                 </pre>
                 <details>
                   <summary>Source evidence and qualifications</summary>
-                  <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-sm">
+                  <pre className="max-h-80 overflow-auto whitespace-pre-wrap wrap-break-word text-sm">
                     {item.evidence}
                   </pre>
                 </details>

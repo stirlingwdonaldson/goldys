@@ -84,7 +84,7 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, staleMessag
           </div> : null}
           {text ? editing ? <TextBlockInput widget={w} index={index} onChange={content => patch(w.id, { content })}
               onSlash={() => insert(index, w.id)} onRemoveEmpty={() => remove(w.id)} /> :
-            w.renderType === "heading" ? <h2 className="break-words text-xl font-semibold tracking-tight">{w.content}</h2> : <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{w.content}</p>
+            w.renderType === "heading" ? <h2 className="wrap-break-word text-xl font-semibold tracking-tight">{w.content}</h2> : <p className="max-w-prose whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-muted-foreground">{w.content}</p>
             : stale(w) ? <div className="rounded-xl border border-dashed p-6"><h3 className="text-sm font-medium">{blockLabel(w, metrics)}</h3><p className="mt-2 text-sm text-muted-foreground">{staleMessage}</p></div>
             : result?.deniedResource ? <PermissionDenied subject={metricLabel(result.deniedResource)} />
             : result?.widget ? <DataQualifications label={result.widget.title} scope={result.widget.id} notices={result.notices}><WidgetRenderer widget={result.widget} trust={result.trust} /></DataQualifications>
@@ -106,7 +106,7 @@ function SortableBlock({ id, span, disabled, drop, children }: {
   const { setNodeRef, setActivatorNodeRef, listeners, transform, isDragging } = useSortable({ id, disabled });
   const horizontal = span === 12;
   return <li ref={setNodeRef} data-block-id={id} style={{"--block-span": span, transform: CSS.Translate.toString(transform)} as React.CSSProperties}
-    className={cn("group relative min-w-0 md:[grid-column:span_var(--block-span)]", isDragging && "z-10 rounded-xl bg-background opacity-80 shadow-lg")}>
+    className={cn("group relative min-w-0 md:col-[span_var(--block-span)]", isDragging && "z-10 rounded-xl bg-background opacity-80 shadow-lg")}>
     {drop ? <span aria-hidden className={cn("pointer-events-none absolute rounded-full bg-ring",
       horizontal ? cn("inset-x-0 h-0.5", drop === "before" ? "-top-3" : "-bottom-3") : cn("inset-y-0 w-0.5", drop === "before" ? "-left-2.5" : "-right-2.5"))} /> : null}
     {children({ ref: setActivatorNodeRef, onPointerDown: listeners?.onPointerDown as BlockHandle["onPointerDown"] })}

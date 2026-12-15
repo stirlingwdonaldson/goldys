@@ -25,7 +25,7 @@ export function RankedListWidgetView({ widget }: { widget: RankedListWidget }) {
               <span className="truncate">{item.label}</span>
               {item.badge ? <Badge variant="conflict">{item.badge}</Badge> : null}
             </span>
-            <span className="min-w-0 text-sm tabular-nums text-muted-foreground [overflow-wrap:anywhere]">{values(item)}</span>
+            <span className="min-w-0 text-sm tabular-nums text-muted-foreground wrap-anywhere">{values(item)}</span>
           </li>
         ))}
       </ol>

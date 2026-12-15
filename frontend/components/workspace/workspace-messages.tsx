@@ -26,7 +26,7 @@ function exchanges(messages: WorkspaceMessage[]) {
 
 export function WorkspaceMessages({ job }: { job: WorkspaceJob }) {
   return <section aria-label="Investigation history" className="space-y-6">
-    {!job.messages.some(message => message.role === "user" && message.text === job.prompt) ? <div className="ml-auto max-w-full space-y-1 rounded-2xl bg-muted px-4 py-3 sm:max-w-xl"><h3 className="text-xs font-medium text-muted-foreground">You</h3><p className="whitespace-pre-wrap break-words text-sm">{job.prompt}</p></div> : null}
+    {!job.messages.some(message => message.role === "user" && message.text === job.prompt) ? <div className="ml-auto max-w-full space-y-1 rounded-2xl bg-muted px-4 py-3 sm:max-w-xl"><h3 className="text-xs font-medium text-muted-foreground">You</h3><p className="whitespace-pre-wrap wrap-break-word text-sm">{job.prompt}</p></div> : null}
     {exchanges(job.messages).map(group => <WorkspaceExchange key={group[0].id} messages={group} />)}
   </section>;
 }
@@ -40,7 +40,7 @@ function WorkspaceExchange({ messages }: { messages: WorkspaceMessage[] }) {
   const activity = messages.filter(message => message.role !== "user" && message !== latest && (message.text || (message.reporting && !charts.includes(message))));
   const qualified = messages.filter(message => message.reporting && (message.reporting.notices.length || message.reporting.provenance.length));
   return <div className="min-w-0 space-y-3">
-    {messages.filter(message => message.role === "user").map(message => <p key={message.id} className="ml-auto max-w-full whitespace-pre-wrap break-words rounded-2xl bg-muted px-4 py-3 text-sm sm:max-w-xl">{message.text}</p>)}
+    {messages.filter(message => message.role === "user").map(message => <p key={message.id} className="ml-auto max-w-full whitespace-pre-wrap wrap-break-word rounded-2xl bg-muted px-4 py-3 text-sm sm:max-w-xl">{message.text}</p>)}
     {activity.length ? <Collapsible className="min-w-0">
       <CollapsibleTrigger asChild><Button variant="ghost" size="sm" className="group gap-2 text-muted-foreground">Investigation activity ({activity.length})<ChevronDown aria-hidden="true" className="size-4 group-data-[state=open]:rotate-180" /></Button></CollapsibleTrigger>
       <CollapsibleContent className="space-y-4 border-l pl-4 pt-3">

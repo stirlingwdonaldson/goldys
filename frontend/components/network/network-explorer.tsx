@@ -340,7 +340,7 @@ function FocusCard({
       aria-label={`${node.label} details`}
       aria-live="polite"
       className={cn(
-        "flex flex-col gap-3 rounded-lg border bg-popover/95 p-3 text-sm shadow-lg backdrop-blur",
+        "flex flex-col gap-3 rounded-lg border bg-popover/95 p-3 text-sm shadow-lg backdrop-blur-sm",
         floating && "absolute bottom-3 left-3 z-10 max-h-[calc(100%-1.5rem)] w-72 overflow-y-auto",
       )}
     >

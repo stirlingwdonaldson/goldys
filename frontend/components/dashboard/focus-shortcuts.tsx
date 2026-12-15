@@ -54,7 +54,7 @@ export function FocusShortcuts({ focus }: { focus: Focus }) {
         <Link
           key={s.href}
           href={s.href}
-          className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <IconTile>
             <s.icon />

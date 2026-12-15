@@ -51,7 +51,7 @@ function ReviewDetail({ review }: { review: ReviewView }) {
               {formatDay(review.reviewedAt.slice(0, 10))}
             </span>
           </div>
-          <h3 className="break-words text-sm font-semibold">{review.guestName ?? "Anonymous"}</h3>
+          <h3 className="wrap-break-word text-sm font-semibold">{review.guestName ?? "Anonymous"}</h3>
         </div>
         <div className="shrink-0 text-right">
           <p className="text-xs text-muted-foreground">Overall rating</p>
@@ -61,7 +61,7 @@ function ReviewDetail({ review }: { review: ReviewView }) {
         </div>
       </div>
 
-      <blockquote className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+      <blockquote className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed">
         {review.comment ?? "No comment"}
       </blockquote>
 

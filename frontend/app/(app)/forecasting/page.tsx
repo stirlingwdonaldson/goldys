@@ -400,7 +400,7 @@ export default function ForecastingPage() {
                       <Button
                         key={d}
                         type="button"
-                        variant={horizon === d ? "default" : "outline"}
+                        variant={horizon === d ? "default" : "outline-solid"}
                         aria-pressed={horizon === d}
                         onClick={() => setHorizon(d)}
                       >

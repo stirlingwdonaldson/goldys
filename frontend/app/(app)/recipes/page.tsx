@@ -59,7 +59,7 @@ function RecipeCoverage({ recipe }: { recipe: RecipeCosting }) {
             : "at an unknown time"}
           .
         </p>
-        <p className="break-words text-muted-foreground">
+        <p className="wrap-break-word text-muted-foreground">
           {recipe.costSource ?? "Source details unavailable"}
         </p>
         <p className="text-xs text-muted-foreground">

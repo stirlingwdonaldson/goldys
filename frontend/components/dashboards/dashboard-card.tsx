@@ -36,7 +36,7 @@ export function DashboardCard({ dashboard, onOpen, onTogglePin }: DashboardCardP
             <button
               type="button"
               onClick={onOpen}
-              className="text-left font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+              className="text-left font-semibold hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
             >
               {dashboard.title}
             </button>

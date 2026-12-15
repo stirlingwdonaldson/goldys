@@ -77,7 +77,7 @@ function VariantBar({
   return (
     <div
       data-prototype-bar
-      className="fixed bottom-5 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-1 rounded-full bg-fuchsia-600 px-1.5 py-1 text-sm text-white shadow-lg ring-2 ring-white"
+      className="fixed bottom-5 left-1/2 z-100 flex -translate-x-1/2 items-center gap-1 rounded-full bg-fuchsia-600 px-1.5 py-1 text-sm text-white shadow-lg ring-2 ring-white"
     >
       <button type="button" aria-label="Previous variant" onClick={() => step(-1)} className="rounded-full p-1.5 hover:bg-white/20">
         <ChevronLeft className="size-4" />

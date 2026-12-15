@@ -26,7 +26,7 @@ const VIEWS = [
 ] as const;
 type View = (typeof VIEWS)[number]["value"];
 
-const STATUS: Record<CountChangeStatus, { label: string; variant: "info" | "missing" | "conflict" | "outline" | "neutral" }> = {
+const STATUS: Record<CountChangeStatus, { label: string; variant: "info" | "missing" | "conflict" | "outline-solid" | "neutral" }> = {
   CHANGED: { label: "Changed", variant: "info" },
   UNCHANGED: { label: "Same", variant: "outline" },
   NEW: { label: "Not in earlier count", variant: "info" },

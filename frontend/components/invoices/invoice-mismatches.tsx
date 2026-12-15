@@ -18,7 +18,7 @@ const columns: ColumnDef<InvoiceIngestFlag>[] = [
     header: "Mismatch", cell: ({ row }) => invoiceFlagLabel(row.original.flagType), meta: { title: "Mismatch" }, enableHiding: false },
   ...([ ["invoiceNumber", "Invoice"], ["stockCode", "Stock code"], ["pdfFilename", "PDF"], ["detail", "Detail"] ] as const).map(([key, title]): ColumnDef<InvoiceIngestFlag> => ({
     accessorKey: key, header: ({ column }) => <DataTableColumnHeader column={column} title={title} />,
-    cell: ({ row }) => <span className="block max-w-96 whitespace-normal break-words">{row.original[key] ?? "—"}</span>, meta: { title },
+    cell: ({ row }) => <span className="block max-w-96 whitespace-normal wrap-break-word">{row.original[key] ?? "—"}</span>, meta: { title },
   })),
   { accessorKey: "occurredAt", header: ({ column }) => <DataTableColumnHeader column={column} title="Detected" />,
     cell: ({ row }) => formatDateTime(row.original.occurredAt), meta: { title: "Detected" } },

@@ -230,7 +230,7 @@ function Section({
               >
                 {label(field.path)}
               </dt>
-              <dd className="whitespace-pre-wrap break-words">
+              <dd className="whitespace-pre-wrap wrap-break-word">
                 {recipeFieldValue(field)}
               </dd>
             </div>

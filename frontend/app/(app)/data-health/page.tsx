@@ -302,7 +302,7 @@ function ConnectorCard({
 
   const action = isSync ? (
     <>
-      <Button variant={failed ? "default" : "outline"} size="sm" onClick={onSync}>
+      <Button variant={failed ? "default" : "outline-solid"} size="sm" onClick={onSync}>
         <LogIn aria-hidden="true" />
         Sync OpenTable
       </Button>
@@ -323,7 +323,7 @@ function ConnectorCard({
       </DropdownMenu>
     </>
   ) : group.runnable ? (
-    <Button variant={failed ? "default" : "outline"} size="sm" onClick={onRun} disabled={busy}>
+    <Button variant={failed ? "default" : "outline-solid"} size="sm" onClick={onRun} disabled={busy}>
       <RefreshCw className={running ? "animate-spin" : undefined} aria-hidden="true" />
       {running ? "Running…" : failed ? "Run again" : "Run now"}
     </Button>
@@ -372,7 +372,7 @@ function ConnectorCard({
       {group.connectors.map(connector => <ConnectorIncidentSummary key={connector.connectorName} connector={connector} />)}
       {notes.length > 0 ? (
         <details className="rounded-lg bg-muted/40 p-3 text-sm">
-          <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
             Source notes ({notes.length})
           </summary>
           <p className="mt-2 text-xs text-muted-foreground">Coverage and metadata limitations. These do not indicate an import failure.</p>
