@@ -9,6 +9,9 @@ Entry point for design tools and agents. The approved, authoritative design docs
   dashboard and admin explanations, edits or drill-ins, use its
   [information hints, actions and detail panels](docs/design/design-system.md#information-hints-actions-and-detail-panels).
 
+For a fast local loop (no backend, design gallery, variant switcher, screenshots) see
+[`docs/design/ideation-loop.md`](docs/design/ideation-loop.md).
+
 Read both before changing UI. Refinement preserves this direction; replacing it needs an
 approved spec first.
 

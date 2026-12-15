@@ -5,6 +5,9 @@
   "packageManager": "bun@1.4.2",
   "scripts": {
     "dev": "next dev",
+    "dev:fast": "next dev --turbopack",
+    "design": "DESIGN_PREVIEW=1 NEXT_PUBLIC_DEMO_MODE=true next dev --turbopack",
+    "shots": "bun scripts/shots.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
