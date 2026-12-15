@@ -59,6 +59,37 @@ class InvoicePdfEnrichmentServiceTest {
   }
 
   @Test
+  void selectedInvoiceRetryCannotFollowAChangedModelInvoiceNumber() {
+    UUID selected = UUID.randomUUID();
+    when(invoiceQuery.currentInvoice(selected))
+        .thenReturn(
+            Optional.of(
+                new com.goldys.platform.canonical.InvoiceMetadataView(
+                    "Supplier",
+                    "INV-1",
+                    null,
+                    null,
+                    null,
+                    null,
+                    "a.pdf",
+                    null,
+                    null,
+                    null,
+                    selected,
+                    null)));
+    var parsed =
+        new PdfExtractedInvoice(
+            "OTHER-INVOICE",
+            List.of(new PdfExtractedLine("CODE", "desc", null, "KG", null, null, null, null)));
+    service().enrichSelectedInvoice(selected, "a.pdf", PDF_RAW_ID, parsed, "text");
+    verify(pdfLinkService)
+        .linkToInvoice(selected, "INV-1", PDF_RAW_ID, "a.pdf", InvoicePdfLinkSource.ENRICHMENT);
+    verify(invoiceQuery, never()).invoiceNumberForPdfFilename(any());
+    verify(flags).resolveExtractionFailures("INV-1", "a.pdf");
+    org.mockito.Mockito.verifyNoInteractions(gapRecovery);
+  }
+
+  @Test
   void successfulReplayClearsExtractionFailuresUsingTheStoredFilename() {
     when(extractor.extractText(any(), eq("application/pdf"))).thenReturn("text");
     when(parser.extract("text"))

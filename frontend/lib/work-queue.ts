@@ -174,6 +174,10 @@ const FLAG_LABEL: Record<string, string> = {
   CSV_ONLY_LINE: "Invoice line only in the export",
   MISSING_PDF: "Invoice PDF missing",
   AMBIGUOUS_PDF: "Invoice PDF not linked to one invoice",
+  INVOICE_AMOUNT_BASIS_UNVERIFIED: "Invoice amount basis unverified",
+  INVOICE_HELD_FOR_REVIEW: "Invoice held for review",
+  LLM_EXTRACTION_FAILED: "Invoice extraction failed",
+  PDF_UNPARSEABLE: "Invoice PDF could not be read",
 };
 
 export function invoiceFlagLabel(flagType: string): string {
@@ -181,7 +185,7 @@ export function invoiceFlagLabel(flagType: string): string {
 }
 
 function invoiceItems(input: WorkQueueInput): WorkItem[] {
-  return (input.invoiceFlags ?? []).filter((flag) => flag.flagType !== "PDF_ONLY_LINE").map<WorkItem>((f, i) => ({
+  return (input.invoiceFlags ?? []).filter((flag) => flag.flagType !== "PDF_ONLY_LINE" && !flag.acceptedAt).map<WorkItem>((f, i) => ({
     id: `invoice:${f.flagType}:${f.invoiceNumber ?? f.pdfFilename ?? i}:${f.stockCode ?? ""}`,
     category: "invoice",
     severity: "medium",
@@ -189,7 +193,7 @@ function invoiceItems(input: WorkQueueInput): WorkItem[] {
       f.invoiceNumber ? ` · ${f.invoiceNumber}` : ""
     }`,
     detail: f.detail ?? "Check the invoice against the supplier's copy.",
-    href: "/invoices#mismatches",
+    href: `/invoices?check=${encodeURIComponent(f.flagType)}${f.id ? `&review=${encodeURIComponent(f.id)}` : ""}#mismatches`,
     at: f.occurredAt,
     focus: ["kitchen", "venue"],
   }));

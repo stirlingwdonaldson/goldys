@@ -52,10 +52,16 @@ public class IngestionRunHistoryService {
 
   @Transactional(readOnly = true, timeout = 30)
   public IngestionRunHistory history(UserRole role, int days) {
+    return history(role, days, null);
+  }
+
+  @Transactional(readOnly = true, timeout = 30)
+  public IngestionRunHistory history(UserRole role, int days, String outcome) {
     permissions.require(role, new ResourceKey("connectors"), PermissionAction.READ);
     if (days < 1 || days > MAX_DAYS) {
       throw new IllegalArgumentException("History days must be between 1 and " + MAX_DAYS);
     }
+    String outcomeSql = outcomeFilter(outcome);
     Instant to = Instant.now();
     Instant from = to.minusSeconds(days * 86_400L);
 
@@ -69,11 +75,25 @@ public class IngestionRunHistoryService {
         causes(from, to, false),
         causes(from, to, true),
         daily(from, to),
-        recentRuns(from, to),
+        recentRuns(from, to, outcomeSql),
         recentFailures(from, to),
-        recentRunsTruncated(from, to),
+        recentRunsTruncated(from, to, outcomeSql),
         recentFailuresTruncated(from, to),
         sourceDaily(from, to));
+  }
+
+  private static String outcomeFilter(String outcome) {
+    if (outcome == null || outcome.isBlank()) return "";
+    return switch (outcome) {
+      case "SUCCESS" -> " and r.status='SUCCESS' ";
+      case "FAILED" -> " and r.status='FAILED' ";
+      case "PARTIAL" -> " and r.status='PARTIAL' ";
+      case "NO_NEW_DATA" -> " and r.status='NO_NEW_DATA' ";
+      case "RUNNING" -> " and r.status='RUNNING' ";
+      case "problems" -> " and r.status in ('PARTIAL','FAILED') ";
+      case "clean" -> " and r.status in ('SUCCESS','NO_NEW_DATA') ";
+      default -> throw new IllegalArgumentException("Unknown run outcome");
+    };
   }
 
   private long totalRuns(Instant from, Instant to) {
@@ -326,7 +346,7 @@ public class IngestionRunHistoryService {
             .toList());
   }
 
-  private List<IngestionRunHistory.Run> recentRuns(Instant from, Instant to) {
+  private List<IngestionRunHistory.Run> recentRuns(Instant from, Instant to, String outcomeSql) {
     List<RunRow> rows =
         jdbc.query(
             """
@@ -337,6 +357,7 @@ public class IngestionRunHistoryService {
             left join ingestion_incident_resolution resolution on resolution.failed_run_id=r.id
             where """
                 + IN_WINDOW
+                + outcomeSql
                 + """
             order by started_at desc,id desc limit ?
             """,
@@ -478,11 +499,12 @@ public class IngestionRunHistoryService {
         .toList();
   }
 
-  private boolean recentRunsTruncated(Instant from, Instant to) {
+  private boolean recentRunsTruncated(Instant from, Instant to, String outcomeSql) {
     Long count =
         jdbc.queryForObject(
             "select count(*) from (select 1 from ingestion_run r where "
                 + IN_WINDOW
+                + outcomeSql
                 + " limit ?) x",
             Long.class,
             ts(from),

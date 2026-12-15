@@ -17,10 +17,69 @@ class InvoiceIngestFlagIntegrationTest {
 
   @Autowired JdbcTemplate jdbc;
   @Autowired InvoiceIngestFlagService flags;
+  @Autowired InvoiceExceptionReviewService reviews;
 
   @BeforeEach
   void clean() {
     jdbc.update("truncate table invoice_ingest_flag");
+  }
+
+  @Test
+  void acceptanceRetainsFinancialHoldAndRawAuditWithoutResolvingTheFlag() {
+    flags.flag(
+        InvoiceIngestFlagType.INVOICE_AMOUNT_BASIS_UNVERIFIED,
+        "INV-REVIEW",
+        null,
+        null,
+        "Unknown basis");
+    var flag = flags.listOpenFlags().getFirst();
+    var actor = java.util.UUID.randomUUID();
+    var owner =
+        new com.goldys.platform.auth.UserRole(
+            new com.goldys.platform.auth.DepartmentCode("ALL"),
+            new com.goldys.platform.auth.SeniorityCode("OWNER"));
+    reviews.accept(
+        owner, actor, flag.id(), "Checked supplier original; accepted qualified evidence");
+    var accepted = flags.listOpenFlags().getFirst();
+    assertThat(accepted.acceptedAt()).isNotNull();
+    assertThat(accepted.acceptedBy()).isEqualTo(actor);
+    assertThat(accepted.acceptanceReason()).contains("supplier original");
+    assertThat(flags.hasUnverifiedAmountBasis("INV-REVIEW")).isTrue();
+    String evidence =
+        jdbc.queryForObject(
+            "select convert_from(r.payload_bytes, 'UTF8') from raw_record r join invoice_ingest_flag f on f.acceptance_raw_id=r.id where f.id=?",
+            String.class,
+            flag.id());
+    assertThat(evidence)
+        .contains(actor.toString(), flag.id().toString(), "ACCEPT_EXCEPTION", "supplier original");
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> reviews.accept(owner, actor, flag.id(), "Overwrite audit"))
+        .isInstanceOf(IllegalArgumentException.class);
+    flags.flag(
+        InvoiceIngestFlagType.INVOICE_AMOUNT_BASIS_UNVERIFIED,
+        "INV-REVIEW",
+        null,
+        null,
+        "Unknown basis");
+    assertThat(flags.listOpenFlags()).hasSize(1);
+  }
+
+  @Test
+  void nonOwnerCannotAcceptAnException() {
+    flags.flag(InvoiceIngestFlagType.MISSING_PDF, "INV-REVIEW", null, null, "Missing");
+    var role =
+        new com.goldys.platform.auth.UserRole(
+            new com.goldys.platform.auth.DepartmentCode("BOH"),
+            new com.goldys.platform.auth.SeniorityCode("MANAGER"));
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () ->
+                reviews.accept(
+                    role,
+                    java.util.UUID.randomUUID(),
+                    flags.listOpenFlags().getFirst().id(),
+                    "Reviewed"))
+        .isInstanceOf(com.goldys.platform.auth.AccessDeniedException.class);
+    assertThat(flags.listOpenFlags().getFirst().acceptedAt()).isNull();
   }
 
   @Test

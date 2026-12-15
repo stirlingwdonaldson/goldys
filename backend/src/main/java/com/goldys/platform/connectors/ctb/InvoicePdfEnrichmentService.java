@@ -59,6 +59,15 @@ public class InvoicePdfEnrichmentService {
     }
     String text = extractor.extractText(pdf, "application/pdf");
     PdfExtractedInvoice parsed = parser.extract(text);
+    return enrichExtracted(pdf, pdfFilename, pdfRawRecordId, parsed, text);
+  }
+
+  boolean enrichExtracted(
+      byte[] pdf,
+      String pdfFilename,
+      UUID pdfRawRecordId,
+      PdfExtractedInvoice parsed,
+      String text) {
     String invoiceNumber =
         invoiceQuery.invoiceNumberForPdfFilename(pdfFilename).orElse(parsed.invoiceNumber());
     if (invoiceQuery.hasAmbiguousInvoiceNumber(invoiceNumber)) {
@@ -121,6 +130,22 @@ public class InvoicePdfEnrichmentService {
     }
     flags.resolveExtractionFailures(invoiceNumber, flagFilename);
     return true;
+  }
+
+  boolean enrichSelectedInvoice(
+      UUID invoiceId,
+      String pdfFilename,
+      UUID pdfRawRecordId,
+      PdfExtractedInvoice parsed,
+      String text) {
+    var invoice =
+        invoiceQuery
+            .currentInvoice(invoiceId)
+            .orElseThrow(() -> new IllegalArgumentException("Invoice is no longer current"));
+    if (pdfFilename == null || !pdfFilename.equals(invoice.pdfFilename()))
+      throw new IllegalArgumentException(
+          "The invoice now names a different PDF; inspect current evidence before retrying");
+    return enrichNamedInvoice(invoice, pdfFilename, pdfRawRecordId, parsed, text);
   }
 
   private boolean enrichNamedInvoice(

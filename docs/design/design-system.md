@@ -264,6 +264,22 @@ reload and shared URLs; check desktop and narrow widths, permission denial and
 missing data. Document-only pattern changes do not imply other screens have been
 migrated.
 
+### Actionable issue summaries
+
+Problem counts use the shared `StatCard` action: activate any part of the card to
+open a URL-backed filtered list or evidence panel. Keep a visible task label,
+keyboard focus, a clear filter reset, and the original reporting scope. Source
+qualification panels include the relevant recovery link, or Data health when no
+more specific recovery route exists. Definitions remain explanatory popovers.
+
+Invoice mismatch cards filter checks by type. Each check opens a right-hand review
+sheet with its evidence, next step, and permitted actions. Owner acceptance needs
+a reason and records the actor; it accepts a documented exception, never verifies
+amounts, releases held invoices or resolves missing evidence. Accepted exceptions
+remain discoverable and invoice detail keeps the data qualification. Extraction
+retry requires an explicitly selected attributable PDF and a reason, and reports
+whether processing applied; a failed retry never implies resolution.
+
 ### Relational query builder
 
 The Data explorer Query tab starts with the first authorised dataset and up to four

@@ -108,6 +108,6 @@ it("does not claim coverage notes skipped records, while retaining genuine holds
 it("keeps PDF-only lines out of attention without suppressing other invoice checks", () => {
   const flag = { invoiceNumber: "INV-2", pdfFilename: null, stockCode: "CB-1", detail: null, occurredAt: "2026-10-08T00:00:00Z" };
   const flags = [{ ...flag, flagType: "PDF_ONLY_LINE" }, { ...flag, flagType: "CSV_ONLY_LINE" }];
-  expect(buildWorkQueue({ ...empty, invoiceFlags: flags })).toMatchObject([{ href: "/invoices#mismatches", title: "Invoice line only in the export · INV-2" }]);
+  expect(buildWorkQueue({ ...empty, invoiceFlags: flags })).toMatchObject([{ href: "/invoices?check=CSV_ONLY_LINE#mismatches", title: "Invoice line only in the export · INV-2" }]);
   expect(flags).toHaveLength(2);
 });

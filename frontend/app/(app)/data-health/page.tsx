@@ -184,7 +184,7 @@ export default function DataHealthPage() {
           }}
         />
 
-        <section className="grid gap-4 lg:grid-cols-2" aria-label="Sources">
+        <section id="invoice-recovery" className="grid scroll-mt-6 gap-4 lg:grid-cols-2" aria-label="Sources">
           {groups.map((group) => {
             const anyRunning = group.connectors.some((c) => c.status === "running");
             return (
@@ -215,7 +215,7 @@ export default function DataHealthPage() {
           ) : (
             <>
               <StatCard
-                label="Ingestion completeness"
+                label="Ingestion completeness" action={{ label: "Inspect run outcomes", href: "/data-health#run-history" }}
                 value={
                   summary.data?.ingestionCompleteness == null
                     ? "—"
@@ -225,13 +225,13 @@ export default function DataHealthPage() {
                 icon={Activity}
               />
               <StatCard
-                label="Time to detect failure"
+                label="Time to detect failure" action={{ label: "Inspect failed runs", href: "/data-health?runOutcome=problems#run-results" }}
                 value={summary.data?.timeToDetectFailure ?? "—"}
                 hint="How quickly a failed run becomes visible"
                 icon={Timer}
               />
               <StatCard
-                label="Manual overrides"
+                label="Manual overrides" action={{ label: "Review reconciliation decisions", href: "/reconciliation" }}
                 value={summary.data?.overrideUsage ? String(summary.data.overrideUsage.count) : "—"}
                 hint={summary.data?.overrideUsage?.period ?? "How often staff resolve by hand"}
                 icon={Wrench}

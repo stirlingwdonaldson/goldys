@@ -209,7 +209,7 @@ function InvoicesContent() {
         </QueryRegion>
       </div>
 
-      <InvoiceMismatches />
+      <InvoiceMismatches onOpen={openInvoice} />
 
       <InvoiceSheet
         invoiceNumber={selected}

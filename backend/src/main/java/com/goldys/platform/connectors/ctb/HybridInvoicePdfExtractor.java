@@ -38,7 +38,7 @@ public class HybridInvoicePdfExtractor implements InvoicePdfExtractor {
     return sanitize(out);
   }
 
-  private static PdfExtractedInvoice sanitize(PdfExtractedInvoice out) {
+  static PdfExtractedInvoice sanitize(PdfExtractedInvoice out) {
     List<PdfExtractedLine> lines = new ArrayList<>();
     List<String> annotations = new ArrayList<>();
     for (PdfExtractedLine line : out.lines()) {

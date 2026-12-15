@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useInvestigationUrl } from "@/lib/use-investigation-url";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Box, ChevronDown } from "lucide-react";
 import {
@@ -336,6 +337,9 @@ function CategoriesTab({
   onMove: (productNameKey: string, categoryId: string) => void;
   onClear: (productNameKey: string) => void;
 }) {
+  const url = useInvestigationUrl();
+  const status = url.params.get("assignmentStatus");
+  function filterStatus(value: string | null) { url.update({ assignmentStatus: value }, "push"); requestAnimationFrame(() => document.getElementById("assignment-results")?.focus()); }
   const needsReview = rows.filter((row) => row.status === "NEEDS_REVIEW").length;
   const unassigned = rows.filter((row) => row.status === "UNASSIGNED").length;
   const selected = categories.find((category) => category.id === selectedCategoryId) ?? null;
@@ -350,8 +354,8 @@ function CategoriesTab({
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatCard label="Categories" value={String(categories.length)} />
         <StatCard label="Products" value={String(rows.length)} />
-        <StatCard label="Needs review" value={String(needsReview)} hint="Low-confidence assignments" />
-        <StatCard label="Unassigned" value={String(unassigned)} hint="No category yet" />
+        <StatCard label="Needs review" value={String(needsReview)} hint="Low-confidence assignments" action={{ label: "Review assignments", onClick: () => filterStatus("NEEDS_REVIEW"), selected: status === "NEEDS_REVIEW" }} />
+        <StatCard label="Unassigned" value={String(unassigned)} hint="No category yet" action={{ label: "Assign categories", onClick: () => filterStatus("UNASSIGNED"), selected: status === "UNASSIGNED" }} />
       </div>
 
       <Section
@@ -376,9 +380,12 @@ function CategoriesTab({
         />
       ) : null}
 
+      <div id="assignment-results" tabIndex={-1} className="scroll-mt-6 outline-none">
       <Section title="Assignments" description="Every product's category, confidence and status. Move a product to fix it.">
-        <AssignmentsTable rows={rows} categories={categories} onMove={onMove} onClear={onClear} />
+        {status ? <div className="flex items-center gap-3"><span className="text-sm">{humanizeKey(status)}</span><Button variant="outline" onClick={() => filterStatus(null)}>Show all assignments</Button></div> : null}
+        <AssignmentsTable rows={status ? rows.filter(row => row.status === status) : rows} categories={categories} onMove={onMove} onClear={onClear} />
       </Section>
+      </div>
     </div>
   );
 }
@@ -532,7 +539,9 @@ function RunClassificationMenu({
   );
 }
 
-export default function ProductsPage() {
+export default function ProductsPage() { return <Suspense fallback={<LoadingState />}><ProductsContent /></Suspense>; }
+
+function ProductsContent() {
   const queryApi = useApi();
 
   const taxonomy = useQuery({ queryKey: ["getCategoryTaxonomy"], queryFn: ({ signal }) => queryApi.getCategoryTaxonomy({ signal }) });

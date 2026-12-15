@@ -1217,6 +1217,8 @@ let demoVenueSettings: VenueSettings = {
 
 const weeklyReportArchiveDemo = createWeeklyReportArchiveDemo(() => delay(300));
 
+const demoInvoiceAcceptances = new Map<string, { acceptedAt: string; acceptedBy: string; acceptanceReason: string }>();
+
 export const demoApi: Api = {
   ...weeklyReportArchiveDemo,
   async getActualObservationReport(from, to) {
@@ -1374,7 +1376,9 @@ export const demoApi: Api = {
 
   async getConnectorRunHistory(days, options) {
     await delay(400, options?.signal);
-    return demoRunHistory(days);
+    const history = demoRunHistory(days);
+    const outcome = options?.outcome;
+    return { ...history, recentRuns: history.recentRuns.filter(run => !outcome || run.status === outcome || (outcome === "problems" && ["PARTIAL", "FAILED"].includes(run.status)) || (outcome === "clean" && ["SUCCESS", "NO_NEW_DATA"].includes(run.status))) };
   },
 
   async getDataCompleteness(range, options) {
@@ -1808,11 +1812,24 @@ export const demoApi: Api = {
     return demoPlatformMap();
   },
 
+  async getInvoiceCheck(id, options) {
+    const flag = (await this.listInvoiceFlags(options)).find(flag => flag.id === id);
+    if (!flag) throw new ApiError("NOT_FOUND", "Invoice check not found");
+    return { flag, invoiceId: null, documents: [], canAccept: !flag.acceptedAt, canRetry: false, sourceAccess: true };
+  },
+  async acceptInvoiceCheck(id, reason) {
+    if (!reason.trim() || reason.length > 2000) throw new ApiError("VALIDATION_FAILED", "Give a reason of 1 to 2000 characters");
+    await this.getInvoiceCheck(id);
+    demoInvoiceAcceptances.set(id, { acceptedAt: new Date().toISOString(), acceptedBy: "Demo owner", acceptanceReason: reason.trim() });
+  },
+  async retryInvoiceCheck() {
+    throw new ApiError("VALIDATION_FAILED", "No retained PDF is available for this demo check");
+  },
   async listInvoiceFlags(options?: { signal?: AbortSignal }): Promise<InvoiceIngestFlag[]> {
     await delay(300, options?.signal);
     return [
-      { flagType: "PDF_ONLY_LINE", invoiceNumber: "INV-1042", pdfFilename: "inv-1042.pdf", stockCode: "CB-1", detail: "PDF line has no matching CSV line", occurredAt: "2026-10-08T18:30:00Z" },
-      { flagType: "MISSING_PDF", invoiceNumber: "INV-1091", pdfFilename: null, stockCode: null, detail: "no PDF filename in CSV", occurredAt: "2026-10-09T00:24:00Z" },
+      { id: "demo-check-1", ...demoInvoiceAcceptances.get("demo-check-1"), flagType: "PDF_ONLY_LINE", invoiceNumber: "INV-1042", pdfFilename: "inv-1042.pdf", stockCode: "CB-1", detail: "PDF line has no matching CSV line", occurredAt: "2026-10-08T18:30:00Z" },
+      { id: "demo-check-2", ...demoInvoiceAcceptances.get("demo-check-2"), flagType: "MISSING_PDF", invoiceNumber: "INV-1091", pdfFilename: null, stockCode: null, detail: "no PDF filename in CSV", occurredAt: "2026-10-09T00:24:00Z" },
     ];
   },
 

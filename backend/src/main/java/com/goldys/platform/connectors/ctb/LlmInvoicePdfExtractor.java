@@ -91,6 +91,22 @@ public class LlmInvoicePdfExtractor implements InvoicePdfExtractor {
     return result;
   }
 
+  public boolean available() {
+    return chatModel.getIfAvailable() != null;
+  }
+
+  public PdfExtractedInvoice extractFresh(String text) {
+    ChatModel model = chatModel.getIfAvailable();
+    if (model == null)
+      return new PdfExtractedInvoice(null, List.of(), "Invoice extraction model is not configured");
+    PdfExtractedInvoice result = callLlm(model, text);
+    if (result.extractionError() == null && !result.lines().isEmpty())
+      cache.save(
+          LlmExtractionCache.create(
+              sha256Hex(SCHEMA_VERSION + "\n" + text), toJson(result), Instant.now(CLOCK)));
+    return result;
+  }
+
   private PdfExtractedInvoice callLlm(ChatModel model, String text) {
     try {
       ChatResponse response =

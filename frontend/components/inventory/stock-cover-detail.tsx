@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { StockCoverDay, StockCoverItem } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +37,7 @@ export function StockCoverDetail({ item, horizonDays, stocktakeDate }: { item: S
     <div className="flex flex-col gap-1.5">
       <StockCoverStatusBadge status={item.status} />
       <p className="text-sm text-muted-foreground">{status.description}</p>
+      {item.status !== "OK" ? <div className="space-y-2"><p className="text-sm text-muted-foreground">Confirm the physical count and expected deliveries with your supplier. Place or adjust orders in your purchasing system; Goldy’s does not send orders.</p><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href="/stocktakes">Check stock counts</Link></Button><Button asChild variant="outline"><Link href="/invoices">Check invoiced deliveries</Link></Button></div></div> : null}
       {item.openOrders.length ? <OpenOrderList orders={item.openOrders} supplierName={item.supplierName} /> : null}
     </div>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

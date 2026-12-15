@@ -119,14 +119,18 @@ public class InvoiceIngestFlagService {
             });
   }
 
-  private static InvoiceIngestFlagView toView(InvoiceIngestFlag f) {
+  static InvoiceIngestFlagView toView(InvoiceIngestFlag f) {
     return new InvoiceIngestFlagView(
         f.flagType().name(),
         f.invoiceNumber(),
         f.pdfFilename(),
         f.stockCode(),
         f.detail(),
-        f.occurredAt());
+        f.occurredAt(),
+        f.id(),
+        f.acceptedAt(),
+        f.acceptedBy(),
+        f.acceptanceReason());
   }
 
   public record OpenFlag(UUID id, String invoiceNumber, String stockCode, String detail) {}

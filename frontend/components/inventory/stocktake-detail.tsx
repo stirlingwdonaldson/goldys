@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useQuery } from "@tanstack/react-query";
@@ -68,6 +70,7 @@ export function StocktakeDetail({ stocktake, all, compareId, onCompareChange }: 
     .map(s => ({ value: String(s.stocktakeId), label: `${formatDay(s.date)} · ${stocktakeName(s)}${assessment.get(s.stocktakeId)?.complete ? "" : " (looks incomplete)"}` }));
 
   return <div className="flex flex-col gap-4 p-4">
+    <div className="space-y-2 text-sm"><p className="text-muted-foreground">Compare missing counts and values with Cooking the Books. Correct the source count there, then refresh collection to bring the evidence into Goldy’s.</p><Button asChild variant="outline"><Link href="/data-health#invoice-recovery">Refresh stocktake collection</Link></Button></div>
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <CompletenessBadge assessment={assessment.get(stocktake.stocktakeId)} /><CoverageBadge partial={stocktake.partial} /><LockBadge locked={stocktake.locked} />
       {stocktake.outletName ? <span className="text-muted-foreground">{stocktake.outletName}</span> : null}

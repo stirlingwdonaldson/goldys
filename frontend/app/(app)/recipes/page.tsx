@@ -62,6 +62,7 @@ function RecipeCoverage({ recipe }: { recipe: RecipeCosting }) {
         <p className="break-words text-muted-foreground">
           {recipe.costSource ?? "Source details unavailable"}
         </p>
+        <Button asChild variant="outline"><Link href="/data-health#invoice-recovery">Refresh source collection</Link></Button>
         <p className="text-xs text-muted-foreground">
           Received details do not establish cost accuracy or current menu
           availability.
@@ -82,6 +83,7 @@ function RecipesContent() {
   const search = params.get("search") ?? "";
   const folder = params.get("folder") ?? "";
   const status = params.get("status") ?? "";
+  const overdue = params.get("refresh") === "overdue";
   function filter(key: string, value: string) {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
@@ -114,7 +116,7 @@ function RecipesContent() {
       (!search ||
         (r.name ?? "").toLowerCase().includes(search.toLowerCase())) &&
       (!folder || r.folder?.trim() === folder) &&
-      (!status || recipeCoverage(r) === status),
+      (!status || recipeCoverage(r) === status) && (!overdue || r.stale),
   );
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -141,10 +143,13 @@ function RecipesContent() {
             />
             <StatCard
               label="Refresh overdue"
+              action={{ label: "Review overdue recipes", href: "/recipes?refresh=overdue#recipe-results" }}
               value={String(rows.filter((r) => r.stale).length)}
             />
           </div>
           <RecipeFolderDiagram recipes={rows} listHref={returnTo}/>
+          <div id="recipe-results" className="scroll-mt-6">
+          {overdue ? <div className="mb-3 flex flex-wrap gap-3"><Button variant="outline" onClick={() => filter("refresh", "")}>Show all recipes</Button><Button asChild variant="outline"><Link href="/data-health#invoice-recovery">Refresh recipe collection</Link></Button></div> : null}
           <Section
             title="Recipe catalogue"
             description="CTB source costs and separate POS price observations. POS observations do not establish current menu availability."
@@ -227,6 +232,7 @@ function RecipesContent() {
               for ingredients, method, related recipes and source evidence.
             </p>
           </Section>
+          </div>
         </>
       )}
     </div>

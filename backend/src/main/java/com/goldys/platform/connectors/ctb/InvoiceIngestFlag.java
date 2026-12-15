@@ -38,6 +38,34 @@ class InvoiceIngestFlag {
   @Column(name = "resolved_at")
   private Instant resolvedAt;
 
+  @Column(name = "accepted_at")
+  private Instant acceptedAt;
+
+  @Column(name = "accepted_by")
+  private UUID acceptedBy;
+
+  @Column(name = "acceptance_reason")
+  private String acceptanceReason;
+
+  @Column(name = "acceptance_raw_id")
+  private UUID acceptanceRawId;
+
+  Instant acceptedAt() {
+    return acceptedAt;
+  }
+
+  UUID acceptedBy() {
+    return acceptedBy;
+  }
+
+  String acceptanceReason() {
+    return acceptanceReason;
+  }
+
+  Instant resolvedAt() {
+    return resolvedAt;
+  }
+
   protected InvoiceIngestFlag() {}
 
   private InvoiceIngestFlag(

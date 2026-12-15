@@ -148,7 +148,7 @@ export const liveApi: Api = {
   getProductRecord: (date: string, product: string, options?: { signal?: AbortSignal }) =>
     fetchApi<ReconciliationRecord>(`/api/reconciliation/products/${date}/${product}`, { signal: options?.signal }),
   getIngestionRun: (runId, options) => fetchApi(`/api/connectors/runs/${encodeURIComponent(runId)}`, { signal: options?.signal }),
-  getConnectorRunHistory: (days, options) => fetchApi<import("./types").ConnectorRunHistory>(`/api/connectors/runs/history?days=${days}`, { signal: options?.signal }),
+  getConnectorRunHistory: (days, options) => fetchApi<import("./types").ConnectorRunHistory>(`/api/connectors/runs/history?days=${days}${options?.outcome ? `&outcome=${encodeURIComponent(options.outcome)}` : ""}`, { signal: options?.signal }),
   getDataCompleteness: (range, options) => {
     const params = new URLSearchParams();
     if (range.from) params.set("from", range.from);
@@ -289,7 +289,10 @@ export const liveApi: Api = {
   getInvoiceDocuments: (id: string, options?: { signal?: AbortSignal }) => fetchApi<import("./types").InvoiceDocument[]>(`/api/invoices/by-id/${encodeURIComponent(id)}/documents`, { signal: options?.signal }),
   getInvoice: (invoiceNumber: string, options?: { signal?: AbortSignal }) =>
     fetchApi<import("./types").InvoiceDetail>(`/api/invoices/${encodeURIComponent(invoiceNumber)}`, { signal: options?.signal }),
-  listInvoiceFlags: (options?: { signal?: AbortSignal }) => fetchApi<import("./types").InvoiceIngestFlag[]>("/api/inventory/flags", { signal: options?.signal }),
+  getInvoiceCheck: (id, options) => fetchApi<import("./types").InvoiceCheckDetail>(`/api/invoice-checks/${encodeURIComponent(id)}`, { signal: options?.signal }),
+  acceptInvoiceCheck: (id, reason) => fetchApi<void>(`/api/invoice-checks/${encodeURIComponent(id)}/accept`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }) }, { responseType: "void" }),
+  retryInvoiceCheck: (id, documentId, reason) => fetchApi<{ applied: boolean; message: string }>(`/api/invoice-checks/${encodeURIComponent(id)}/retry`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documentId, reason }) }),
+  listInvoiceFlags: (options) => fetchApi<import("./types").InvoiceIngestFlag[]>(`/api/inventory/flags?status=${options?.status ?? "open"}`, { signal: options?.signal }),
   getPlatformMap: (options?: { signal?: AbortSignal }) => fetchApi<import("./types").NetworkGraphDto>("/api/platform-map", { signal: options?.signal }),
   getTopSellers: (from?: string, to?: string, limit?: number, options?: { signal?: AbortSignal }) => {
     const q = new URLSearchParams();

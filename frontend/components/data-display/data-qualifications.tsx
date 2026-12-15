@@ -51,7 +51,7 @@ export function DataQualifications({ notices, label = "Data quality", scope, chi
     </Suspense> : null}
     {visible.length ? <div role="status" className="flex items-start justify-between gap-2 text-xs leading-relaxed text-muted-foreground">
       <span>{qualificationSummary(visible)}</span>
-      <InformationHint label={`${label}: source notes`}><ul className="list-inside list-disc space-y-2">{visible.map(notice => <li key={notice}>{notice}</li>)}</ul></InformationHint>
+      <InformationHint label={`${label}: source notes`}><ul className="list-inside list-disc space-y-2">{visible.map(notice => <li key={notice}>{notice}</li>)}</ul>{recovery ? <Button asChild variant="outline"><Link href={recovery.href}>{recovery.label}</Link></Button> : <Button asChild variant="outline"><Link href="/data-health">Investigate source data</Link></Button>}</InformationHint>
     </div> : null}
   </>;
 }
@@ -66,7 +66,7 @@ function IssueControl({ notices, label, scope, recovery, evidence, days }: { not
   return <>
     <HoverCard open={hint && !open} onOpenChange={setHint} openDelay={150} closeDelay={300}>
       <HoverCardTrigger asChild>
-        <Button ref={trigger} variant="ghost" size="sm" className="h-auto min-h-0 gap-1 self-start px-1 py-0.5 text-[11px] font-normal leading-none text-status-conflict hover:bg-status-conflict-soft hover:text-status-conflict" aria-label={`${label}: incomplete — view issue`} aria-haspopup="dialog" onFocus={() => setHint(true)} onBlur={() => setHint(false)} onClick={inspect} onKeyDown={event => { if (event.key === "Escape") { setHint(false); event.stopPropagation(); } }}>
+        <Button ref={trigger} variant="ghost" size="sm" className="relative z-10 h-auto min-h-0 gap-1 self-start px-1 py-0.5 text-[11px] font-normal leading-none text-status-conflict hover:bg-status-conflict-soft hover:text-status-conflict" aria-label={`${label}: incomplete — view issue`} aria-haspopup="dialog" onFocus={() => setHint(true)} onBlur={() => setHint(false)} onClick={inspect} onKeyDown={event => { if (event.key === "Escape") { setHint(false); event.stopPropagation(); } }}>
           <CircleAlert className="size-3 shrink-0" aria-hidden="true" />
           <span>Partial data</span>
         </Button>
@@ -87,7 +87,7 @@ function IssueControl({ notices, label, scope, recovery, evidence, days }: { not
             <ul className="space-y-3">{notices.map(notice => <NoticeCard key={notice} notice={notice} withoutDates={Boolean(days)} />)}</ul>
           </section>
           {evidence ? <section className="space-y-2"><h3 className="font-medium">Known values — incomplete</h3>{evidence}</section> : null}
-          {recovery ? <Button asChild variant="outline"><Link href={recovery.href}>{recovery.label}</Link></Button> : null}
+          <Button asChild variant="outline"><Link href={recovery?.href ?? "/data-health"}>{recovery?.label ?? "Investigate source data"}</Link></Button>
           <p className="border-t pt-4 text-xs leading-relaxed text-muted-foreground">Missing or disputed inputs prevent a complete result. Known observations are not a complete total; unavailable values are not zero.</p>
         </div>
       </SheetContent>

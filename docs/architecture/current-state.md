@@ -30,6 +30,21 @@ slots and historical unknowns. Source completeness and semantic readiness remain
 independent of execution outcomes. This adds no general workflow engine or source
 connector port.
 
+### Invoice exception review
+
+V159 adds owner-only `invoice.review` permission and separate acceptance metadata
+on invoice checks. Acceptance retains a manual raw-ledger decision with actor and
+reason; it never sets `resolved_at`, so amount-basis guards and held canonical
+records remain unchanged. The UI separates needs-review tasks from accepted
+exceptions, while invoice evidence continues to expose the qualification.
+
+Targeted invoice extraction retry validates a selected attributable retained PDF,
+requires review and connector write grants, bypasses the LLM cache for that call,
+and replaces a successful cached extraction. Its manual request and terminal
+processing outcome are retained. The existing enrichment/matching rules still
+control publication and actual extraction-flag resolution. Ambiguous or absent
+PDF ownership cannot be bypassed by supplying a raw-record ID.
+
 ## Data flow
 
 ```

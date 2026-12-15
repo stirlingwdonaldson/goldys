@@ -29,8 +29,9 @@ public class IngestionIncidentController {
   @GetMapping("/history")
   IngestionRunHistory runHistory(
       @RequestParam(defaultValue = "30") int days,
+      @RequestParam(required = false) String outcome,
       @AuthenticationPrincipal AccountUserDetails user) {
-    return history.history(users.roleOf(user), days);
+    return history.history(users.roleOf(user), days, outcome);
   }
 
   @GetMapping

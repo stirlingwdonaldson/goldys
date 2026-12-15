@@ -28,6 +28,19 @@ class IngestionRunHistoryIntegrationTest {
   @Autowired JdbcTemplate jdbc;
 
   @Test
+  void filtersRunsBeforeApplyingTheRecentRunLimit() {
+    String connector = "outcome-drill-" + UUID.randomUUID();
+    UUID failed = insertRun(connector, "FAILED", 3);
+    for (int i = 0; i < 105; i++) insertRun(connector, "SUCCESS", 1);
+    var filtered = history.history(OWNER, 7, "FAILED");
+    assertThat(filtered.recentRuns()).extracting(IngestionRunHistory.Run::runId).contains(failed);
+    assertThat(filtered.recentRuns()).allMatch(run -> run.status().equals("FAILED"));
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> history.history(OWNER, 7, "FAILED' OR 1=1"))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
   void aggregatesOutcomesDatasetsAndFailureScopesForTheWindow() {
     String connector = "history-" + UUID.randomUUID();
     String waste = "history-waste-" + UUID.randomUUID();

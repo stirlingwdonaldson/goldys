@@ -663,7 +663,19 @@ export interface CategorySuggestion {
   hint: string | null;
 }
 
+export interface InvoiceCheckDetail {
+  flag: InvoiceIngestFlag;
+  invoiceId: string | null;
+  documents: { documentId: string; filename: string | null; linkedAt: string }[];
+  canAccept: boolean;
+  canRetry: boolean;
+  sourceAccess: boolean;
+}
 export interface InvoiceIngestFlag {
+  id?: string;
+  acceptedAt?: string | null;
+  acceptedBy?: string | null;
+  acceptanceReason?: string | null;
   flagType: string;
   invoiceNumber: string | null;
   pdfFilename: string | null;
@@ -1454,7 +1466,7 @@ export interface Api extends WorkspaceApi {
   getIngestionRun(runId: string, options?: { signal?: AbortSignal }): Promise<IngestionRunEvidence>;
   listConnectorFailures(page: number, options?: { signal?: AbortSignal }): Promise<{ items: ConnectorFailureEvidence[]; hasMore: boolean }>;
   listConnectorStatuses(options?: { signal?: AbortSignal }): Promise<ConnectorStatus[]>;
-  getConnectorRunHistory(days: number, options?: { signal?: AbortSignal }): Promise<ConnectorRunHistory>;
+  getConnectorRunHistory(days: number, options?: { signal?: AbortSignal; outcome?: string }): Promise<ConnectorRunHistory>;
   getDataCompleteness(range: { from?: string; to?: string }, options?: { signal?: AbortSignal }): Promise<DataCompleteness>;
   runConnector(source: string): Promise<ConnectorStatus>;
   retryInvoiceFiles(): Promise<void>;
@@ -1503,7 +1515,10 @@ export interface Api extends WorkspaceApi {
   getInvoice(invoiceNumber: string, options?: { signal?: AbortSignal }): Promise<InvoiceDetail>;
   getInvoiceById(invoiceId: string, options?: { signal?: AbortSignal }): Promise<InvoiceDetail>;
   getInvoiceDocuments(invoiceId: string, options?: { signal?: AbortSignal }): Promise<InvoiceDocument[]>;
-  listInvoiceFlags(options?: { signal?: AbortSignal }): Promise<InvoiceIngestFlag[]>;
+  getInvoiceCheck(id: string, options?: { signal?: AbortSignal }): Promise<InvoiceCheckDetail>;
+  acceptInvoiceCheck(id: string, reason: string): Promise<void>;
+  retryInvoiceCheck(id: string, documentId: string, reason: string): Promise<{ applied: boolean; message: string }>;
+  listInvoiceFlags(options?: { signal?: AbortSignal; status?: "open" | "all" }): Promise<InvoiceIngestFlag[]>;
 
   getPlatformMap(options?: { signal?: AbortSignal }): Promise<NetworkGraphDto>;
   getLabourSummary(from: string, to: string, options?: { signal?: AbortSignal }): Promise<LabourSummary>;

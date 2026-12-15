@@ -1,5 +1,6 @@
 "use client";
 
+import { useInvestigationUrl } from "@/lib/use-investigation-url";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { StocktakeHeader } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +53,8 @@ function signedCurrency(v: number | null) {
 }
 
 export function StocktakeExplorer({ stocktakes, onOpen }: { stocktakes: StocktakeHeader[]; onOpen: (id: number) => void }) {
+  const url = useInvestigationUrl();
+  const incompleteOnly = url.params.get("counts") === "incomplete";
   const sorted = [...stocktakes].sort((a, b) => b.date.localeCompare(a.date) || b.stocktakeId - a.stocktakeId);
   const latest = sorted[0];
   const assessment = assessStocktakes(sorted);
@@ -90,11 +93,14 @@ export function StocktakeExplorer({ stocktakes, onOpen }: { stocktakes: Stocktak
         hint={latestFull ? `${formatDay(latestFull.date)}${latestFull.linesWithoutValue ? ` · ${missingHint(latestFull.linesWithoutValue, "value")}` : ""}` : "No complete count in range"} />
       <StatCard label="Change since previous complete count" value={signedCurrency(latestFull && previous ? change(latestFull.knownLineValue, previous.knownLineValue) : null)}
         hint={previous ? `Against ${formatDay(previous.date)}. Counted value, not a stock movement or cost of sales.` : "Needs two stocktakes in range"} />
-      <StatCard label="Stocktakes in range" value={formatNumber(sorted.length)} hint={incomplete ? `${incomplete} ${incomplete === 1 ? "looks" : "look"} incomplete and ${incomplete === 1 ? "is" : "are"} left out of the totals and chart` : "All look complete"} />
+      <StatCard action={incomplete ? { label: "Review incomplete counts", selected: incompleteOnly, onClick: () => { url.update({ counts: "incomplete" }, "push"); requestAnimationFrame(() => document.getElementById("stocktake-results")?.focus()); } } : undefined} label="Stocktakes in range" value={formatNumber(sorted.length)} hint={incomplete ? `${incomplete} ${incomplete === 1 ? "looks" : "look"} incomplete and ${incomplete === 1 ? "is" : "are"} left out of the totals and chart` : "All look complete"} />
     </div>
     {full.length >= 2 ? <BarChartWidgetView widget={chart} /> : null}
-    <DataTable columns={columns} data={sorted} getRowId={s => `${s.sourceSystem}:${s.stocktakeId}`}
+    <div id="stocktake-results" tabIndex={-1} className="space-y-3 scroll-mt-6 outline-none">
+    {incompleteOnly ? <div className="flex items-center gap-3"><span className="text-sm">Incomplete counts</span><Button variant="outline" onClick={() => url.update({ counts: null }, "push")}>Show all counts</Button></div> : null}
+    <DataTable columns={columns} data={incompleteOnly ? sorted.filter(s => !isComplete(s)) : sorted} getRowId={s => `${s.sourceSystem}:${s.stocktakeId}`}
       filterColumn="name" filterPlaceholder="Filter stocktakes" onRowClick={s => onOpen(s.stocktakeId)}
-      emptyMessage="No stocktakes in this range." />
+      emptyMessage="No stocktakes match this filter." />
+    </div>
   </div>;
 }

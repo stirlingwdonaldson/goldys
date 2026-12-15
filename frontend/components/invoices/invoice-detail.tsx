@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Table } from "@/components/ui/table";
 
 import { useState } from "react";
@@ -129,7 +130,7 @@ export function InvoiceFlags({ flags }: { flags: InvoiceIngestFlag[] }) {
       <ul className="mt-2 flex flex-col gap-1 pl-6">
         {flags.map((f, i) => (
           <li key={`${f.flagType}-${f.stockCode ?? ""}-${i}`}>
-            <span className="font-medium">{invoiceFlagLabel(f.flagType)}</span>
+            <span className="font-medium">{f.id ? <Link className="underline underline-offset-2" href={`/invoices?check=${encodeURIComponent(f.flagType)}&review=${encodeURIComponent(f.id)}${f.acceptedAt ? "&reviewStatus=accepted" : ""}`}>{invoiceFlagLabel(f.flagType)}</Link> : invoiceFlagLabel(f.flagType)}</span>{f.acceptedAt ? <span className="text-muted-foreground"> · Accepted exception; data qualification remains</span> : null}
             {f.stockCode ? <span className="font-mono text-xs"> · {f.stockCode}</span> : null}
             {f.detail ? <span className="text-muted-foreground"> — {f.detail}</span> : null}
           </li>

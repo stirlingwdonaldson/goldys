@@ -39,6 +39,47 @@ class LlmInvoicePdfExtractorTest {
   }
 
   @Test
+  void normalExtractionUsesTheSuccessfulFreshResult() {
+    ChatModel model = mock(ChatModel.class);
+    when(model.call(any(Prompt.class)))
+        .thenReturn(
+            new ChatResponse(
+                List.of(
+                    new Generation(
+                        new AssistantMessage(
+                            "{\"invoiceNumber\":\"CORRECTED\",\"lines\":[{\"description\":\"Correct item\"}]}")))));
+    when(cache.save(any()))
+        .thenAnswer(
+            invocation -> {
+              LlmExtractionCache saved = invocation.getArgument(0);
+              when(cache.findById(any())).thenReturn(Optional.of(saved));
+              return saved;
+            });
+    var extractor = extractor(model);
+    extractor.extractFresh("Same PDF");
+    assertThat(extractor.extract("Same PDF").invoiceNumber()).isEqualTo("CORRECTED");
+    verify(model).call(any(Prompt.class));
+  }
+
+  @Test
+  void explicitRetryBypassesCacheAndRequiresConfiguredModel() {
+    ChatModel model = mock(ChatModel.class);
+    when(model.call(any(Prompt.class)))
+        .thenReturn(
+            new ChatResponse(
+                List.of(
+                    new Generation(
+                        new AssistantMessage("{\"invoiceNumber\":\"INV-1\",\"lines\":[]}")))));
+    assertThat(extractor(model).extractFresh("Retained PDF text").invoiceNumber())
+        .isEqualTo("INV-1");
+    verify(model).call(any(Prompt.class));
+    verify(cache, never()).findById(any());
+    verify(cache, never()).save(any());
+    assertThat(extractor(null).extractFresh("Retained PDF text").extractionError())
+        .contains("not configured");
+  }
+
+  @Test
   void parsesSchemaJsonIntoTheContract() {
     ChatModel model = mock(ChatModel.class);
     when(model.call(any(Prompt.class)))

@@ -8,6 +8,27 @@ function show() {
   return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><InvoiceMismatches /></QueryClientProvider>);
 }
 describe("Invoice mismatches", () => {
+  it("filters by the selected check and preserves reporting scope in the URL", async () => {
+    window.history.replaceState(null, "", "/invoices?from=2026-01-01&supplier=Acme");
+    listInvoiceFlags.mockResolvedValue([
+      { flagType: "MISSING_PDF", invoiceNumber: "INV-A", occurredAt: "2026-12-01T00:00:00Z" },
+      { flagType: "PDF_ONLY_LINE", invoiceNumber: "INV-B", occurredAt: "2026-12-01T00:00:00Z" },
+    ]);
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: "Review Invoice PDF missing" }));
+    expect(window.location.search).toContain("check=MISSING_PDF");
+    expect(window.location.search).toContain("supplier=Acme");
+    expect(within(screen.getByRole("table")).queryByText("INV-B")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show all checks" }));
+    expect(within(screen.getByRole("table")).getByText("INV-B")).toBeVisible();
+  });
+  it("keeps accepted exceptions out of needs-review counts but makes them discoverable", async () => {
+    listInvoiceFlags.mockResolvedValue([{ flagType: "MISSING_PDF", invoiceNumber: "INV-A", acceptedAt: "2026-12-01T00:00:00Z", occurredAt: "2026-12-01T00:00:00Z" }]);
+    window.history.replaceState(null, "", "/invoices?reviewStatus=accepted");
+    show();
+    expect(await screen.findByText("INV-A")).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Review status" })).toHaveTextContent("Accepted exceptions");
+  });
   it("retains PDF-only evidence, unknown fields and searchable detail", async () => {
     listInvoiceFlags.mockResolvedValue([
       { flagType: "PDF_ONLY_LINE", invoiceNumber: "INV-A", stockCode: "BEEF", pdfFilename: "a.pdf", detail: "PDF observation", occurredAt: "2026-12-01T00:00:00Z" },

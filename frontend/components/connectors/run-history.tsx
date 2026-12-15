@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense } from "react";
+import { useInvestigationUrl } from "@/lib/use-investigation-url";
+import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/states/loading-state";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, AlertTriangle, BarChart3, CheckCircle2, Clock, Gauge, Timer, XCircle } from "lucide-react";
@@ -33,16 +36,21 @@ import type {
 
 const RANGES = [7, 30, 90] as const;
 
-export function ConnectorRunHistory() {
+export function ConnectorRunHistory() { return <Suspense fallback={<LoadingState />}><RunHistory /></Suspense>; }
+
+function RunHistory() {
   const api = useApi();
-  const [days, setDays] = useState<number>(30);
+  const url = useInvestigationUrl();
+  const requestedDays = Number(url.params.get("runDays"));
+  const days = RANGES.some(value => value === requestedDays) ? requestedDays : 30;
+  const setDays = (value: number) => url.update({ runDays: String(value) }, "push");
   const query = useQuery({
-    queryKey: ["connectorRunHistory", days],
-    queryFn: ({ signal }) => api.getConnectorRunHistory(days, { signal }),
+    queryKey: ["connectorRunHistory", days, url.params.get("runOutcome")],
+    queryFn: ({ signal }) => api.getConnectorRunHistory(days, { signal, outcome: url.params.get("runOutcome") ?? undefined }),
   });
 
   return (
-    <div className="flex flex-col gap-4" aria-labelledby="run-history-title">
+    <div id="run-history" className="flex scroll-mt-6 flex-col gap-4" aria-labelledby="run-history-title">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h2 id="run-history-title" className="text-lg font-semibold">Run history</h2>
@@ -65,6 +73,12 @@ export function ConnectorRunHistory() {
 }
 
 function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
+  const url = useInvestigationUrl();
+  const outcome = url.params.get("runOutcome");
+  const matches = (status: string) => !outcome || status === outcome || (outcome === "problems" && ["FAILED", "PARTIAL"].includes(status)) || (outcome === "clean" && ["SUCCESS", "NO_NEW_DATA"].includes(status));
+  function action(label: string, value: string | null) {
+    return { label, selected: outcome === value, onClick: () => { url.update({ runOutcome: value }, "push"); requestAnimationFrame(() => document.getElementById("run-results")?.focus()); } };
+  }
   const success = sum(data.connectors, (c) => c.success);
   const partial = sum(data.connectors, (c) => c.partial);
   const failed = sum(data.connectors, (c) => c.failed);
@@ -89,27 +103,27 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
     <>
       <p className="text-xs text-muted-foreground">
         {formatDateTime(data.from)} to {formatDateTime(data.to)} · {formatNumber(data.totalRuns)} recorded runs ·{" "}
-        {data.recentRunsTruncated ? `latest ${data.recentRuns.length} runs shown in detail` : "all runs shown in detail"}
+        {data.recentRunsTruncated ? `latest ${data.recentRuns.length} runs shown in detail` : outcome ? "all matching runs shown in detail" : "all runs shown in detail"}
         {data.recentFailuresTruncated ? ` · latest ${data.recentFailures.length} failures listed` : ""}
       </p>
 
       <RunDayHeatmaps daily={data.sourceDaily} />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Run outcomes">
-        <StatCard label="Total runs" value={formatNumber(data.totalRuns)} hint={`${formatNumber(running)} still running`} icon={Activity} />
+        <StatCard label="Total runs" action={action("Inspect total runs", null)} value={formatNumber(data.totalRuns)} hint={`${formatNumber(running)} still running`} icon={Activity} />
         <StatCard
-          label="Successful"
+          label="Successful" action={action("Inspect successful", "SUCCESS")}
           value={formatNumber(success)}
           hint={withNotes > 0 ? `${rate(success, completed)} · ${formatNumber(withNotes)} with data notes` : rate(success, completed)}
           icon={CheckCircle2}
         />
-        <StatCard label="Partial" value={formatNumber(partial)} hint={rate(partial, completed)} icon={AlertTriangle} />
-        <StatCard label="Failed" value={formatNumber(failed)} hint={rate(failed, completed)} icon={XCircle} />
-        <StatCard label="No new data" value={formatNumber(noNewData)} hint="Expected quiet runs, not a fault" icon={Clock} />
-        <StatCard label="Clean rate" value={rate(clean, completed)} hint="Success plus no-new-data over completed runs" icon={Gauge} />
-        <StatCard label="Failure rate" value={rate(partial + failed, completed)} hint="Partial plus failed over completed runs" icon={BarChart3} />
+        <StatCard label="Partial" action={action("Inspect partial", "PARTIAL")} value={formatNumber(partial)} hint={rate(partial, completed)} icon={AlertTriangle} />
+        <StatCard label="Failed" action={action("Inspect failed", "FAILED")} value={formatNumber(failed)} hint={rate(failed, completed)} icon={XCircle} />
+        <StatCard label="No new data" action={action("Inspect no new data", "NO_NEW_DATA")} value={formatNumber(noNewData)} hint="Expected quiet runs, not a fault" icon={Clock} />
+        <StatCard label="Clean rate" action={action("Inspect clean rate", "clean")} value={rate(clean, completed)} hint="Success plus no-new-data over completed runs" icon={Gauge} />
+        <StatCard label="Failure rate" action={action("Inspect failure rate", "problems")} value={rate(partial + failed, completed)} hint="Partial plus failed over completed runs" icon={BarChart3} />
         <StatCard
-          label="Mean failed-run duration"
+          label="Mean failed-run duration" action={action("Inspect mean failed-run duration", "problems")}
           value={formatDurationSeconds(failureDurations.runs > 0 ? failureDurations.weighted / failureDurations.runs : null)}
           hint="How long a failing run takes to become visible"
           icon={Timer}
@@ -269,12 +283,15 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
         {data.recentFailuresTruncated ? <p className="text-xs text-muted-foreground">Showing the latest {data.recentFailures.length} failures. The cause breakdown above covers the whole window.</p> : null}
       </Section>
 
+      <div id="run-results" tabIndex={-1} className="space-y-3 scroll-mt-6 outline-none">
+      {outcome ? <div className="flex items-center gap-3"><span className="text-sm">Run outcome: {outcome.toLowerCase().replaceAll("_", " ")}</span><Button variant="outline" onClick={() => url.update({ runOutcome: null }, "push")}>Show all runs</Button></div> : null}
+      <Button asChild variant="outline"><Link href="/data-health#invoice-recovery">Source controls and retries</Link></Button>
       <Section title="Recent runs" description="The latest run evidence, including how long each took and which datasets it retained." card>
         <DataTable<RunHistoryRun, unknown>
-          data={data.recentRuns}
+          data={data.recentRuns.filter(run => matches(run.status))}
           pageSize={10}
           getRowId={(row) => row.runId}
-          emptyMessage="No runs recorded in this window."
+          emptyMessage="No runs match this outcome in the selected window."
           filterColumn="connectorName"
           filterPlaceholder="Filter runs…"
           columns={[
@@ -294,6 +311,7 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
         />
         {data.recentRunsTruncated ? <p className="text-xs text-muted-foreground">Showing the latest {data.recentRuns.length} runs. The breakdowns above cover the whole window.</p> : null}
       </Section>
+      </div>
     </>
   );
 }

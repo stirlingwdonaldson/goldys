@@ -18,7 +18,7 @@ import { StockCoverMethod } from "@/components/inventory/stock-cover-method";
 import { StockCoverTable } from "@/components/inventory/stock-cover-table";
 import { StockCoverDetail } from "@/components/inventory/stock-cover-detail";
 import { EMPTY, formatDay, formatNumber, formatShortDay } from "@/lib/format";
-import { HORIZON_OPTIONS, parseHorizon, shortfallCount } from "@/lib/inventory/stock-cover";
+import { HORIZON_OPTIONS, parseHorizon, shortfallCount, isShortfall } from "@/lib/inventory/stock-cover";
 
 export default function StockCoverPage() {
   return <Suspense fallback={<LoadingState rows={4} />}><StockCover /></Suspense>;
@@ -34,6 +34,7 @@ function StockCover() {
   const items = data?.items ?? [];
   const open = items.find(i => i.stockCode === selected) ?? null;
   const shortfalls = shortfallCount(items);
+  const shortfallsOnly = params.get("cover") === "shortfalls";
 
   return <div className="flex flex-col gap-6">
     <PageHeader title="Top item stock cover"
@@ -46,9 +47,9 @@ function StockCover() {
     <QueryRegion query={query} subject="stock cover">
       {data ? <div className="flex flex-col gap-6">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Shortfalls" value={formatNumber(shortfalls)}
+          <StatCard label="Shortfalls" value={formatNumber(shortfalls)} action={{ label: "Review stock shortfalls", onClick: () => { update({ cover: "shortfalls" }, "push"); requestAnimationFrame(() => document.getElementById("stock-cover-results")?.focus()); }, selected: shortfallsOnly }}
             hint={`Of ${items.length} items within ${data.horizonDays} ${data.horizonDays === 1 ? "day" : "days"} from ${formatDay(data.asOf)}`} />
-          <StatCard label="Latest complete stocktake" value={data.stocktakeDate ? formatDay(data.stocktakeDate) : EMPTY}
+          <StatCard action={{ label: "Inspect stocktakes", href: "/stocktakes" }} label="Latest complete stocktake" value={data.stocktakeDate ? formatDay(data.stocktakeDate) : EMPTY}
             hint={data.stocktakeDate ? `Stocktake #${data.stocktakeId ?? EMPTY}; expected on hand starts here` : "No complete stocktake: stock on hand is unknown"} />
           <StatCard label="Ranking window" value={`${formatShortDay(data.rankingFrom)} – ${formatShortDay(data.rankingTo)}`} hint="Ranked by stock volume used" />
           <StatCard label="Forecast model" value={data.modelVersion ?? "Unavailable"}
@@ -57,11 +58,14 @@ function StockCover() {
         {data.notices.length ? <Section title="Notes on this forecast">
           <ul role="status" className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">{data.notices.map(notice => <li key={notice}>{notice}</li>)}</ul>
         </Section> : null}
+        <div id="stock-cover-results" tabIndex={-1} className="space-y-3 scroll-mt-6 outline-none">
+        {shortfallsOnly ? <div className="flex items-center gap-3"><span className="text-sm">Stock shortfalls</span><Button variant="outline" onClick={() => update({ cover: null }, "push")}>Show all items</Button></div> : null}
         {items.length === 0
           ? <EmptyState title="No stock items to forecast"
               description="No purchased stock item had recipe usage in the ranking window. Check that Cooking the Books stocktakes, invoices and recipes are collecting."
               action={<Button asChild variant="outline"><Link href="/data-health">Check source collection</Link></Button>} />
-          : <StockCoverTable items={items} horizonDays={data.horizonDays} onOpen={item => openPanel("item", item.stockCode, { horizon: String(horizon) })} />}
+          : <StockCoverTable items={shortfallsOnly ? items.filter(item => isShortfall(item.status)) : items} horizonDays={data.horizonDays} onOpen={item => openPanel("item", item.stockCode, { horizon: String(horizon) })} />}
+        </div>
       </div> : null}
     </QueryRegion>
 

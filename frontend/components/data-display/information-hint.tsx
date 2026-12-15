@@ -14,7 +14,7 @@ export function InformationHint({ label, children }: { label: string; children: 
   return <Popover open={open} onOpenChange={setOpen}>
     <TooltipProvider delayDuration={200}><Tooltip open={hint && !open} onOpenChange={setHint}><TooltipTrigger asChild>
     <PopoverTrigger asChild>
-      <Button ref={trigger} variant="ghost" size="icon" className="size-8 shrink-0 text-muted-foreground" aria-label={label} onFocus={() => setHint(true)} onBlur={() => setHint(false)}>
+      <Button ref={trigger} variant="ghost" size="icon" className="relative z-10 size-8 shrink-0 text-muted-foreground" aria-label={label} onFocus={() => setHint(true)} onBlur={() => setHint(false)}>
         <Info className="size-4" aria-hidden="true" />
       </Button>
     </PopoverTrigger>

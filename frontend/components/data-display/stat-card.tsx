@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
@@ -17,6 +20,7 @@ export interface StatDelta {
 interface StatCardProps {
   label: string;
   value: string;
+  action?: { label: string; href: string } | { label: string; onClick: () => void; selected?: boolean };
   hint?: string;
   icon?: LucideIcon;
 
@@ -33,13 +37,13 @@ interface StatCardProps {
   };
 }
 
-export function StatCard({ label, value, hint, icon: Icon, help, delta, spark, footer, qualifications }: StatCardProps) {
+export function StatCard({ label, value, hint, icon: Icon, help, delta, spark, footer, qualifications, action }: StatCardProps) {
   return (
-    <Card className="flex h-full min-w-0 flex-col gap-3 p-4">
+    <Card className={cn("relative flex h-full min-w-0 flex-col gap-3 p-4", action && "transition-colors hover:bg-muted/40 focus-within:ring-2 focus-within:ring-ring", action && "selected" in action && action.selected && "border-primary bg-muted/40")}>
       <div className="flex items-center gap-2 text-ui text-muted-foreground">
         {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
         <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
-        {help ? <InformationHint label={`What is ${label}?`}>{help}</InformationHint> : null}
+        {help ? <span className="relative z-10"><InformationHint label={`What is ${label}?`}>{help}</InformationHint></span> : null}
       </div>
       <DataQualifications label={label} {...qualifications}>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -51,9 +55,12 @@ export function StatCard({ label, value, hint, icon: Icon, help, delta, spark, f
             </div>
           ) : null}
           {spark ? <Sparkline values={spark} className="mt-1 h-9 w-full" /> : null}
-          {footer ? <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1.5">{footer}</div> : null}
+          {footer ? <div className="relative z-10 mt-auto flex flex-wrap items-center justify-between gap-2 pt-1.5">{footer}</div> : null}
         </div>
       </DataQualifications>
+      {action ? <Button variant="link" className="h-auto self-start whitespace-normal p-0 text-left after:absolute after:inset-0 after:rounded-xl" asChild={"href" in action} onClick={"onClick" in action ? action.onClick : undefined} aria-pressed={"selected" in action ? action.selected : undefined}>
+        {"href" in action ? <Link href={action.href}>{action.label}</Link> : action.label}
+      </Button> : null}
     </Card>
   );
 }
