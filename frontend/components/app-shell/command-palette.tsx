@@ -12,7 +12,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
-import { NAV_GROUPS, SECONDARY_ITEMS, SETTINGS_ITEM } from "@/lib/nav";
+import { NAV_GROUPS, SETTINGS_ITEM, groupPages } from "@/lib/nav";
 import { isOwner } from "@/lib/roles";
 import { useCurrentUser } from "./current-user-provider";
 import { OPEN_ASK_EVENT } from "@/components/ask-goldys/ask-goldys-link";
@@ -74,17 +74,21 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
             </CommandGroup>
           ) : null}
           {NAV_GROUPS.map((group) => (
-            <CommandGroup key={group.label || "start"} heading={group.label || "Go to"}>
-              {[...group.items, ...(group.label ? [] : SECONDARY_ITEMS.map((s) => s.item))].map((item) => (
-                <CommandItem
-                  key={item.href}
-                  value={[item.title, ...(item.keywords ?? [])].join(" ")}
-                  onSelect={() => go(item.href)}
-                >
-                  <item.icon />
-                  {item.title}
-                </CommandItem>
-              ))}
+            <CommandGroup key={group.label} heading={group.label}>
+              {groupPages(group).map(({ item, folder }) => {
+                const Icon = item.icon ?? folder?.icon;
+                const title = folder && item.title === "Overview" ? `${folder.title} overview` : item.title;
+                return (
+                  <CommandItem
+                    key={item.href}
+                    value={[title, folder?.title ?? "", ...(item.keywords ?? [])].join(" ")}
+                    onSelect={() => go(item.href)}
+                  >
+                    {Icon ? <Icon /> : null}
+                    {title}
+                  </CommandItem>
+                );
+              })}
             </CommandGroup>
           ))}
           <CommandGroup heading="Account">

@@ -162,6 +162,8 @@ const Sidebar = React.forwardRef<
     side?: "left" | "right"
     variant?: "sidebar" | "floating" | "inset"
     collapsible?: "offcanvas" | "icon" | "none"
+    /** Classes for the visible panel (background, radius, shadow) on desktop. */
+    surfaceClassName?: string
   }
 >(
   (
@@ -169,6 +171,7 @@ const Sidebar = React.forwardRef<
       side = "left",
       variant = "sidebar",
       collapsible = "offcanvas",
+      surfaceClassName,
       className,
       children,
       ...props
@@ -252,7 +255,7 @@ const Sidebar = React.forwardRef<
         >
           <div
             data-sidebar="sidebar"
-            className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:overflow-hidden group-data-[variant=floating]:rounded-card group-data-[variant=floating]:shadow-panel group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-ink/8"
+            className={cn("flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:overflow-hidden group-data-[variant=floating]:rounded-card group-data-[variant=floating]:shadow-panel group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-ink/8", surfaceClassName)}
           >
             {children}
           </div>

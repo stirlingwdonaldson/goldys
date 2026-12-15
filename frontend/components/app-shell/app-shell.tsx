@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ScreenErrorBoundary } from "@/components/states/error-boundary";
@@ -23,7 +23,7 @@ export function AppShell({ children, defaultSidebarOpen = true }: AppShellProps)
   return (
     <ShellStatusProvider>
       <CommandPaletteProvider>
-        <SidebarProvider defaultOpen={defaultSidebarOpen} className={pathname === "/ask-goldys" ? "min-h-0 flex-1 overflow-hidden" : undefined}>
+        <SidebarProvider defaultOpen={defaultSidebarOpen} style={{ "--sidebar-width": "17rem" } as CSSProperties} className={pathname === "/ask-goldys" ? "min-h-0 flex-1 overflow-hidden" : undefined}>
           <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-md focus:bg-background focus:p-4" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to main content</a>
           <AppSidebar />
 
