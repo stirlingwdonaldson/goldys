@@ -76,7 +76,7 @@ function MoveToCategory({
         onMove(productNameKey, next);
       }}
     >
-      <SelectTrigger aria-label={`Move ${productNameKey} to a category`} className="h-8 w-56">
+      <SelectTrigger aria-label={`Move ${productNameKey} to a category`} className="w-56">
         <SelectValue placeholder="Uncategorised" />
       </SelectTrigger>
       <SelectContent>
@@ -112,7 +112,7 @@ function RenameCategoryForm({
         onKeyDown={(event) => {
           if (event.key === "Enter" && dirty) onSave(name.trim());
         }}
-        className="h-8 w-56"
+        className="w-56"
       />
       <Button size="sm" disabled={!dirty} onClick={() => onSave(name.trim())}>
         Save name
@@ -154,7 +154,7 @@ function CategoryDetail({
           value={category.groupName ?? "none"}
           onValueChange={(next) => onRegroup(category.id, next === "none" ? "" : next)}
         >
-          <SelectTrigger id="category-group" aria-label="Category group" className="h-8 w-56">
+          <SelectTrigger id="category-group" aria-label="Category group" className="w-56">
             <SelectValue placeholder="No group" />
           </SelectTrigger>
           <SelectContent>

@@ -1,4 +1,6 @@
 "use client";
+import { NATIVE_SELECT } from "@/components/ui/surfaces";
+import { cn } from "@/lib/utils";
 import type {
   ReportingReviewItem,
   ReportingReviewQueue,
@@ -65,7 +67,7 @@ export function ReportingReviewQueuePanel({
         <label>
           Review domain
           <select
-            className="block rounded border bg-background p-2"
+            className={cn("block", NATIVE_SELECT)}
             value={domain}
             disabled={busy}
             onChange={(e) =>

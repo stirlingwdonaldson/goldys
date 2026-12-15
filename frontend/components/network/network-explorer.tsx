@@ -356,7 +356,7 @@ function FocusCard({
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {node.href && (
-            <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
+            <Button asChild variant="outline" size="sm">
               <Link href={node.href}>Open</Link>
             </Button>
           )}

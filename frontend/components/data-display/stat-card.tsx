@@ -35,7 +35,7 @@ interface StatCardProps {
 
 export function StatCard({ label, value, hint, icon: Icon, help, delta, spark, footer, qualifications }: StatCardProps) {
   return (
-    <Card className="flex h-full min-w-0 flex-col gap-4 p-6">
+    <Card className="@container flex h-full min-w-0 flex-col gap-4 p-6">
       <div className="flex items-center gap-2 text-body-medium text-text-secondary">
         {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
         <span className="min-w-0 wrap-anywhere">{label}</span>
@@ -43,7 +43,7 @@ export function StatCard({ label, value, hint, icon: Icon, help, delta, spark, f
       </div>
       <DataQualifications label={label} {...qualifications}>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="wrap-break-word text-kpi tabular-nums text-text-primary">{value}</p>
+          <p className="wrap-break-word text-kpi tabular-nums text-text-primary @max-[15rem]:text-[min(2.25rem,13cqi)]">{value}</p>
           {delta || hint ? (
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {delta ? <DeltaPill delta={delta} /> : null}

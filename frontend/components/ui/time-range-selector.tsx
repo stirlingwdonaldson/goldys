@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { parseIsoDate, toIsoDate } from "@/components/ui/date-picker";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
+import { SEGMENTED_ITEM, SEGMENTED_TRACK } from "./surfaces";
 
 export interface DateRange {
   from: string;
@@ -61,14 +62,14 @@ export function TimeRangeSelector({ value, onChange, className }: TimeRangeSelec
 
   return (
     <div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-2", className)}>
-      <div className="inline-flex flex-wrap items-center gap-0.5 rounded-2lg bg-background-tertiary-default p-2">
+      <div className={cn(SEGMENTED_TRACK, "flex-wrap")}>
         {PRESETS.map((p) => (
           <button
             key={p.id}
             type="button"
             aria-pressed={active === p.id}
             onClick={() => onChange(presetRange(p.id))}
-            className="rounded-md px-2 py-2 text-body-regular text-text-secondary transition-[background-color,color,box-shadow] hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring aria-pressed:bg-segmented-control-selected-background aria-pressed:text-body-medium aria-pressed:text-text-primary aria-pressed:shadow-2xs"
+            className={cn(SEGMENTED_ITEM, "aria-pressed:bg-card aria-pressed:text-text-primary aria-pressed:shadow-xs")}
           >
             {p.label}
           </button>
@@ -82,7 +83,7 @@ export function TimeRangeSelector({ value, onChange, className }: TimeRangeSelec
             variant="outline"
             aria-pressed={active === "custom"}
             aria-label={`Custom date range: ${parseIsoDate(value.from)?.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })} to ${parseIsoDate(value.to)?.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}, inclusive`}
-            className="h-auto min-h-9 max-w-full gap-2 whitespace-normal py-2 text-left aria-pressed:border-accent-500 aria-pressed:ring-1 aria-pressed:ring-accent-500"
+            className="h-auto min-h-10 max-w-full gap-2 whitespace-normal py-2 text-left aria-pressed:ring-2 aria-pressed:ring-accent-500"
           >
             <CalendarIcon className="size-4" aria-hidden="true" />
             {formatRangeLabel(value)}

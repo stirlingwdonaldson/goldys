@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail, useSidebar } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Kbd } from "@/components/ui/kbd";
@@ -70,13 +70,16 @@ export function AppSidebar() {
   return (
     <Sidebar variant="floating" collapsible="icon" surfaceClassName={style.surface}>
       <SidebarHeader className="gap-4 p-4 group-data-[collapsible=icon]:px-2">
-        <Link href="/dashboard" aria-label="Goldy's Data Platform, Today" className="flex items-center gap-2 rounded-2lg">
+        <div className="flex items-center gap-2 group-data-[collapsible=icon]:flex-col">
+        <Link href="/dashboard" aria-label="Goldy's Data Platform, Today" className="flex min-w-0 items-center gap-2 rounded-2lg">
           <IconTile tone="brand" className="text-base font-bold">G</IconTile>
           <span className={cn("grid leading-tight group-data-[collapsible=icon]:hidden")}>
             <span className={cn("truncate text-body-medium", "text-stone")}>Goldy&apos;s</span>
             <span className={cn("truncate text-caption-1-regular", "text-stone/55")}>Data platform</span>
           </span>
         </Link>
+        <SidebarTrigger className="ml-auto size-8 rounded-lg text-stone/60 hover:bg-white/8 hover:text-stone group-data-[collapsible=icon]:ml-0" />
+        </div>
         <button
           type="button"
           onClick={() => openPalette(true)}

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
  * BoardUI look. `default` and `brand` are BoardUI primary (the orange action).
  */
 type Variant = "default" | "brand" | "destructive" | "outline" | "secondary" | "ghost" | "link"
-type Size = "default" | "sm" | "lg" | "icon"
+type Size = "default" | "sm" | "lg" | "icon" | "icon-sm"
 
 const VARIANT: Record<Variant, string> = {
   default: buttonStyles.variant.primary,
@@ -23,10 +23,11 @@ const VARIANT: Record<Variant, string> = {
 }
 
 const SIZE: Record<Size, string> = {
-  default: "h-9 rounded-2lg px-4 text-body-medium",
+  default: "h-10 rounded-xl px-4 text-body-medium",
   sm: "h-8 rounded-lg px-2 text-body-medium",
-  lg: "h-10 rounded-xl px-4 text-body-medium",
-  icon: "size-9 shrink-0 rounded-2lg p-0",
+  lg: "h-12 rounded-xl px-6 text-body-medium",
+  icon: "size-10 shrink-0 rounded-xl p-0",
+  "icon-sm": "size-8 shrink-0 rounded-lg p-0",
 }
 
 function buttonVariants({

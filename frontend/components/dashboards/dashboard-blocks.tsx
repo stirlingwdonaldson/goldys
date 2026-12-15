@@ -75,7 +75,7 @@ export function DashboardBlocks({ widgets, rendered, editing, stale, staleMessag
         const span = text ? 12 : w.layout.w;
         return <SortableBlock key={w.id} id={w.id} span={span} disabled={!editing} drop={drop?.id === w.id ? drop.side : null}>{handle => <>
           {editing ? <div className="mb-2 flex items-center gap-2 text-muted-foreground">
-            <Button size="icon" variant="ghost" className="h-8 w-8 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100" aria-label={`Insert block after block ${index + 1}`} onClick={() => insert(index + 1)}><Plus className="size-4" /></Button>
+            <Button size="icon-sm" variant="ghost" className="md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100" aria-label={`Insert block after block ${index + 1}`} onClick={() => insert(index + 1)}><Plus className="size-4" /></Button>
             <BlockMenu index={index} count={widgets.length} text={text} handle={handle} recentlyDragged={() => Date.now() - draggedAt.current < 250}
               configure={() => configure(w.id)} duplicate={() => duplicate(w.id)} remove={() => remove(w.id)}
               move={direction => { move(w.id, direction); setAnnouncement(`Block moved to position ${index + 1 + direction}.`); }} />
@@ -119,7 +119,7 @@ function BlockMenu({ index, count, text, handle, recentlyDragged, configure, mov
 }) {
   const [open, setOpen] = useState(false);
   return <DropdownMenu modal={false} open={open} onOpenChange={setOpen}><DropdownMenuTrigger asChild>
-    <Button ref={handle.ref} size="icon" variant="ghost" className="h-8 w-8 cursor-grab touch-none active:cursor-grabbing" data-block-actions aria-label={`Block ${index + 1} actions`}
+    <Button ref={handle.ref} size="icon-sm" variant="ghost" className="cursor-grab touch-none active:cursor-grabbing" data-block-actions aria-label={`Block ${index + 1} actions`}
       onPointerDown={event => { handle.onPointerDown?.(event); event.preventDefault(); }}
       onClick={() => { if (!recentlyDragged()) setOpen(value => !value); }}><GripVertical className="size-4" /></Button>
   </DropdownMenuTrigger>

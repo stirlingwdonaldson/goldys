@@ -18,5 +18,5 @@ export const SIDEBAR_STYLE = {
   subItem: `${SUB} text-stone/65 hover:text-stone`,
   subActive: `${SUB} text-body-medium text-brand`,
   search: "bg-white/8 text-stone/70",
-  footer: "border-white/10 text-stone [&_.text-muted-foreground]:text-stone/55 [&_button]:text-stone [&_button:hover]:bg-white/8",
+  footer: "border-white/10 text-stone [&_.bg-muted]:bg-white/12 [&_.text-muted-foreground]:text-stone/55 [&_button]:text-stone [&_button:hover]:bg-white/8",
 } as const;

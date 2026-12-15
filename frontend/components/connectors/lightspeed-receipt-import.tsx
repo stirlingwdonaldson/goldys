@@ -7,6 +7,8 @@ import { isApiError } from "@/lib/api";
 import { invalidateBusinessReads } from "@/lib/query/invalidation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NATIVE_SELECT } from "@/components/ui/surfaces";
+import { cn } from "@/lib/utils";
 
 export function LightspeedReceiptImport() {
   const api = useApi();
@@ -39,7 +41,7 @@ export function LightspeedReceiptImport() {
     <p className="mt-2 text-sm text-muted-foreground">Import merchandise, receipt mappings and Sales Feed transactions separately. Imports do not change Lightspeed reports or schedules. Receipt numbers identify groups; individual transaction associations remain unverified.</p>
     <form onSubmit={submit} className="mt-4 grid gap-4 sm:grid-cols-2">
       <label className="text-sm">Dataset
-        <select name="dataset" value={dataset} onChange={e => { setDataset(e.target.value); setMessage(null); }} disabled={mutation.isPending} className="mt-2 block w-full rounded-md border bg-background p-2">
+        <select name="dataset" value={dataset} onChange={e => { setDataset(e.target.value); setMessage(null); }} disabled={mutation.isPending} className={cn("mt-2 block w-full", NATIVE_SELECT)}>
           <option value="transactions">Sales Feed transactions</option>
           <option value="mapping">Receipt-number mapping</option>
           <option value="financial">Merchandise financial lines</option>

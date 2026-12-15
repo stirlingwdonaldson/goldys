@@ -1,4 +1,5 @@
 "use client";
+import { NATIVE_SELECT } from "@/components/ui/surfaces";
 import { useRef, useState } from "react";
 import { useApi } from "@/lib/demo-mode";
 import type {
@@ -174,7 +175,7 @@ export function ReportingMappingEditor() {
           <label key={key} className="flex flex-col gap-2 text-sm">
             {labels[key as keyof typeof labels]}
             <select
-              className="rounded border bg-background p-2"
+              className={NATIVE_SELECT}
               value={mapping[key as keyof typeof choices]}
               disabled={busy}
               onChange={(e) => {
