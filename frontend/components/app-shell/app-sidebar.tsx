@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { isFailing, useShellStatus } from "./shell-status";
 import { useCommandPalette } from "./command-palette";
 import { UserMenu } from "./user-menu";
-import { SIDEBAR_STYLES, useSidebarStyle, type SidebarStyle } from "./sidebar-styles";
+import { SIDEBAR_STYLE as style } from "./sidebar-styles";
 
 const NO_SCROLLBAR = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
@@ -25,7 +25,6 @@ export function AppSidebar() {
   const failing = connectors?.filter(isFailing).length ?? 0;
   const { open, setOpen, state } = useSidebar();
   const collapsed = state === "collapsed";
-  const [style, selectStyle] = useSidebarStyle();
 
   // Auto-collapse to icons below 1024px and restore when the window widens again.
   const setOpenRef = useRef(setOpen);
@@ -69,14 +68,13 @@ export function AppSidebar() {
   }
 
   return (
-    <>
     <Sidebar variant="floating" collapsible="icon" surfaceClassName={style.surface}>
       <SidebarHeader className="gap-4 p-4 group-data-[collapsible=icon]:px-2">
         <Link href="/dashboard" aria-label="Goldy's Data Platform, Today" className="flex items-center gap-2 rounded-2lg">
           <IconTile tone="brand" className="text-base font-bold">G</IconTile>
           <span className={cn("grid leading-tight group-data-[collapsible=icon]:hidden")}>
-            <span className={cn("truncate text-body-medium", style.key === "ink" ? "text-stone" : "text-text-primary")}>Goldy&apos;s</span>
-            <span className={cn("truncate text-caption-1-regular", style.key === "ink" ? "text-stone/55" : "text-text-secondary")}>Data platform</span>
+            <span className={cn("truncate text-body-medium", "text-stone")}>Goldy&apos;s</span>
+            <span className={cn("truncate text-caption-1-regular", "text-stone/55")}>Data platform</span>
           </span>
         </Link>
         <button
@@ -84,7 +82,7 @@ export function AppSidebar() {
           onClick={() => openPalette(true)}
           aria-label="Search or jump to a page (⌘K)"
           className={cn(
-            "flex h-9 items-center gap-2 whitespace-nowrap rounded-2lg px-2 text-body-regular text-text-secondary transition-colors hover:text-text-primary group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0",
+            "flex h-9 items-center gap-2 whitespace-nowrap rounded-2lg px-2 text-body-regular transition-colors hover:text-stone group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0",
             style.search,
           )}
         >
@@ -96,26 +94,23 @@ export function AppSidebar() {
 
       <SidebarContent className={cn("gap-6 px-4 pb-4 group-data-[collapsible=icon]:px-2", NO_SCROLLBAR)}>
         {NAV_GROUPS.map((group) => (
-          <NavSection key={group.label} group={group} pathname={pathname} style={style} collapsed={collapsed} badgeFor={badgeFor} />
+          <NavSection key={group.label} group={group} pathname={pathname} collapsed={collapsed} badgeFor={badgeFor} />
         ))}
       </SidebarContent>
 
-      <SidebarFooter className={cn("gap-2 border-t p-4 group-data-[collapsible=icon]:px-2", style.footer, style.key === "ink" && "text-stone [&_.text-muted-foreground]:text-stone/55 [&_button]:text-stone [&_button:hover]:bg-white/8")}>
-        <NavLink entry={SETTINGS_ITEM} pathname={pathname} style={style} collapsed={collapsed} />
+      <SidebarFooter className={cn("gap-2 border-t p-4 group-data-[collapsible=icon]:px-2", style.footer)}>
+        <NavLink entry={SETTINGS_ITEM} pathname={pathname} collapsed={collapsed} />
         <UserMenu />
       </SidebarFooter>
 
       <SidebarRail />
     </Sidebar>
-    {process.env.NODE_ENV !== "production" ? <StyleSwitcher current={style.key} onSelect={selectStyle} /> : null}
-    </>
   );
 }
 
-function NavSection({ group, pathname, style, collapsed, badgeFor }: {
+function NavSection({ group, pathname, collapsed, badgeFor }: {
   group: NavGroup;
   pathname: string;
-  style: SidebarStyle;
   collapsed: boolean;
   badgeFor: (href: string) => ReactNode;
 }) {
@@ -136,9 +131,9 @@ function NavSection({ group, pathname, style, collapsed, badgeFor }: {
       {open || collapsed
         ? group.items.map((entry) =>
             entry.children && !collapsed ? (
-              <NavFolder key={entry.title} entry={entry} pathname={pathname} style={style} />
+              <NavFolder key={entry.title} entry={entry} pathname={pathname} />
             ) : (
-              <NavLink key={entry.href} entry={entry} pathname={pathname} style={style} collapsed={collapsed} badge={badgeFor(entry.href)} />
+              <NavLink key={entry.href} entry={entry} pathname={pathname} collapsed={collapsed} badge={badgeFor(entry.href)} />
             ),
           )
         : null}
@@ -146,7 +141,7 @@ function NavSection({ group, pathname, style, collapsed, badgeFor }: {
   );
 }
 
-function NavLink({ entry, pathname, style, collapsed, badge }: { entry: NavEntry; pathname: string; style: SidebarStyle; collapsed: boolean; badge?: ReactNode }) {
+function NavLink({ entry, pathname, collapsed, badge }: { entry: NavEntry; pathname: string; collapsed: boolean; badge?: ReactNode }) {
   const active = isActive(pathname, entry.href) || !!entry.children?.some((c) => isActive(pathname, c.href));
   const link = (
     <Link href={entry.href} aria-current={active ? "page" : undefined} className={cn(active ? style.itemActive : style.item, collapsed && "size-9 justify-center px-0")}>
@@ -164,7 +159,7 @@ function NavLink({ entry, pathname, style, collapsed, badge }: { entry: NavEntry
   );
 }
 
-function NavFolder({ entry, pathname, style }: { entry: NavEntry; pathname: string; style: SidebarStyle }) {
+function NavFolder({ entry, pathname }: { entry: NavEntry; pathname: string }) {
   const containsActive = !!entry.children?.some((c) => isActive(pathname, c.href));
   const [open, setOpen] = useState(containsActive);
   useEffect(() => {
@@ -191,19 +186,6 @@ function NavFolder({ entry, pathname, style }: { entry: NavEntry; pathname: stri
           })}
         </ul>
       ) : null}
-    </div>
-  );
-}
-
-/** Prototype-only: flip between sidebar looks while comparing them. */
-function StyleSwitcher({ current, onSelect }: { current: string; onSelect: (key: string) => void }) {
-  return (
-    <div role="group" aria-label="Sidebar style" className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-0.5 rounded-full bg-ink p-0.5 text-caption-1-medium text-stone shadow-panel">
-      {SIDEBAR_STYLES.map((s, i) => (
-        <button key={s.key} type="button" aria-pressed={s.key === current} onClick={() => onSelect(s.key)} className="rounded-full px-4 py-2 aria-pressed:bg-brand aria-pressed:text-white">
-          {String.fromCharCode(65 + i)} · {s.name}
-        </button>
-      ))}
     </div>
   );
 }

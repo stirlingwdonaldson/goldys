@@ -25,19 +25,20 @@ first screen answers its question without scrolling at 1440×900.
 
 ## Navigation
 
-The sidebar is grouped by the job, not by the source system, in order of frequency:
+The sidebar is grouped by what the owner is doing, in order of frequency:
 
-1. **No label:** Home, My work, Ask Goldy's.
-2. **Reports:** Weekly report, Sales, Transactions, Forecasts, Custom dashboards.
-3. **Guests:** Reservations, Reviews.
-4. **Kitchen and stock:** Kitchen costs, Wastage, Stock cover, Stocktakes, Invoices,
-   Products, Recipes.
-5. **Team:** Staff and labour.
-6. **Data quality:** Reconciliation, Data health, Resolution rules. Badges show open
-   conflicts and failing sources.
-7. **Tools** (collapsed): Data explorer, Logs, Flow lab, Entity map.
+1. **Read:** Today (Home), The week (weekly report), Outlook (forecasts).
+2. **Act:** Needs you (My work), Reconciliation, Ask Goldy's.
+3. **Desks:** Sales (Overview, Sales detail), Floor (Reservations, Reviews), Kitchen
+   (Overview, Stock cover, Stocktakes, Wastage, Invoices, Products, Recipes), Labour.
+   Folders expand in place.
+4. **Back office** (collapsed unless needed): Data health, Resolution rules, Data
+   explorer, Logs, Custom dashboards, Conversations, Flow lab, Entity map.
+5. **Style guide:** Components.
 
-Chat history lives inside Ask Goldy's. Every page stays reachable from ⌘K. The source
+Badges show open conflicts and failing sources. The sidebar is an ink panel with no
+visible scrollbar, chosen from four compared looks (2026-12-16).
+Every page stays reachable from ⌘K. The source
 of truth is `frontend/lib/nav.ts`.
 
 ## Page template
@@ -64,6 +65,6 @@ Every report page answers its question top to bottom:
   enforces this.
 - Labels are sentence case. Small uppercase eyebrows are not used.
 - The dotted stone background is fixed; content scrolls over it.
-- The sidebar floats in its own white panel, separate from the page.
+- The sidebar floats in its own ink panel, separate from the page.
 - One orange action per page. Teal means good or healthy, red means failed, amber
   means a conflict to resolve.
