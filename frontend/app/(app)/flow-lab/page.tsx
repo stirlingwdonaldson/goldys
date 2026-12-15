@@ -31,8 +31,8 @@ function FlowLabContent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Flow lab"
-        description="Concept diagrams for dependencies, automations and data lineage across the venue."
-        status={<Badge variant="neutral">Concepts · illustrative data</Badge>}
+        description="Concept diagrams of how the venue’s systems, automations and data depend on each other."
+        status={<Badge variant="neutral">Illustrative data</Badge>}
       />
       <FlowLabView diagram={diagram} onSelect={select} />
     </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChevronRight, FileWarning, Plug, RefreshCcw, Scale, type LucideIcon } from "lucide-react";
 import { IconTile } from "@/components/ui/icon-tile";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatAgo, formatDay } from "@/lib/format";
@@ -21,13 +22,27 @@ const SEVERITY: Record<WorkSeverity, { label: string; tone: "failed" | "conflict
   low: { label: "When you can", tone: "neutral" },
 };
 
+/** Why each kind of item matters, and the one thing to do about it. */
+export const CATEGORY_GUIDE: Record<WorkCategory, { why: string; action: string }> = {
+  decision: { why: "Sales figures stay unconfirmed in reports until you choose which source is right.", action: "Choose the right figure" },
+  source: { why: "Reports that use this feed may be incomplete until it delivers again.", action: "Check the feed" },
+  invoice: { why: "Kitchen costs from this invoice may be wrong until it matches the supplier's copy.", action: "Check the invoice" },
+  recompute: { why: "Figures may still use the old rule until the change applies.", action: "Retry the rule change" },
+};
+
+const PRIORITY: { severity: WorkSeverity; title: string }[] = [
+  { severity: "high", title: "Do now" },
+  { severity: "medium", title: "Do soon" },
+  { severity: "low", title: "When you can" },
+];
+
 function when(at: string | null): string | null {
   if (!at) return null;
 
   return /^\d{4}-\d{2}-\d{2}$/.test(at) ? formatDay(at) : formatAgo(at);
 }
 
-export function WorkItemRow({ item }: { item: WorkItem }) {
+export function WorkItemRow({ item, explain = false }: { item: WorkItem; explain?: boolean }) {
   const Icon = CATEGORY_ICON[item.category];
   const severity = SEVERITY[item.severity];
   const at = when(item.at);
@@ -43,9 +58,11 @@ export function WorkItemRow({ item }: { item: WorkItem }) {
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-medium sm:truncate">{item.title}</p>
           <p className="truncate text-xs text-muted-foreground">{item.detail}</p>
+          {explain ? <p className="mt-0.5 text-xs text-text-secondary">{CATEGORY_GUIDE[item.category].why}</p> : null}
         </div>
-        <div className="hidden shrink-0 flex-col items-end gap-2 sm:flex">
-          <Badge variant={severity.tone}>{severity.label}</Badge>
+        {explain ? <span className="hidden shrink-0 text-sm font-medium text-text-primary underline-offset-4 group-hover:underline md:inline">{CATEGORY_GUIDE[item.category].action}</span> : null}
+        <div className={cn("hidden shrink-0 flex-col items-end gap-2 sm:flex", explain && "w-24")}>
+          {explain ? null : <Badge variant={severity.tone}>{severity.label}</Badge>}
           {at ? <span className="text-[11px] text-muted-foreground">{at}</span> : null}
         </div>
         <ChevronRight
@@ -64,6 +81,29 @@ export function WorkList({ items, label }: { items: WorkItem[]; label: string })
         <WorkItemRow key={item.id} item={item} />
       ))}
     </ul>
+  );
+}
+
+/** My work's to-do list: items grouped by how soon they need doing, each with why it matters and one action. */
+export function PrioritisedWorkList({ items }: { items: WorkItem[] }) {
+  return (
+    <div className="flex flex-col gap-8">
+      {PRIORITY.map(({ severity, title }) => {
+        const group = items.filter(item => item.severity === severity);
+        if (!group.length) return null;
+        const id = `priority-${severity}`;
+        return (
+          <section key={severity} aria-labelledby={id} className="flex flex-col gap-2">
+            <h2 id={id} className="flex items-center gap-2 text-lg font-medium tracking-tight text-text-primary">
+              {title}<Badge variant={SEVERITY[severity].tone}>{group.length}</Badge>
+            </h2>
+            <ul aria-label={title} className="-mx-4 flex flex-col">
+              {group.map(item => <WorkItemRow key={item.id} item={item} explain />)}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 

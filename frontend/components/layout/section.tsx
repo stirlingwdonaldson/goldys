@@ -19,7 +19,7 @@ export function Section({ title, description, help, actions, card = false, class
       <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1 basis-56">
           <div className="flex items-center gap-2"><h2 className="text-lg font-medium tracking-tight text-text-primary">{title}</h2>{help ? <InformationHint label={`About ${title}`}>{help}</InformationHint> : null}</div>
-          {description ? <p className="mt-1 max-w-[72ch] text-body-regular text-text-secondary">{description}</p> : null}
+          {description ? <p className="mt-2 max-w-[72ch] text-body-regular text-text-secondary">{description}</p> : null}
         </div>
         {actions ? <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div> : null}
       </div>

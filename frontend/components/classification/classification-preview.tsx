@@ -49,13 +49,15 @@ export function ClassificationPreviewPanel({ runId }: { runId: string }) {
 
   return (
     <section aria-label="Classification review preview" className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">
-        New runs propose changes for review. Existing assignments stay in place.
-        Reporting mappings are reviewed separately from menu categories.
-      </p>
-      <Button variant="outline" disabled={loading} onClick={() => void load()}>
-        {loading ? "Loading preview…" : "View review preview"}
-      </Button>
+      <div className="flex flex-wrap items-center gap-4">
+        <p className="min-w-0 flex-1 basis-80 text-sm text-muted-foreground">
+          New runs propose changes for review. Existing assignments stay in place.
+          Reporting mappings are reviewed separately from menu categories.
+        </p>
+        <Button variant="outline" size="sm" disabled={loading} onClick={() => void load()}>
+          {loading ? "Loading preview…" : "View review preview"}
+        </Button>
+      </div>
       {error ? <InlineError>{error}</InlineError> : null}
       {review ? (
         <>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowUp, MessageSquarePlus } from "lucide-react";
+import { ArrowUp, History, MessageSquarePlus } from "lucide-react";
+import { RecentChats } from "./recent-chats";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -36,11 +37,15 @@ export function AskGoldysChat() {
         <div className="shrink-0 border-b px-4 py-4 md:px-6">
           <div className="flex items-center justify-between gap-4">
             <h1 className="text-lg font-semibold tracking-tight">Ask Goldy&apos;s</h1>
-            <Button variant="ghost" size="sm" disabled={!turns.length} onClick={() => { reset(); setQuestion(""); composer.current?.focus(); }}>
-              <MessageSquarePlus aria-hidden="true" />New chat
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" disabled={!turns.length} onClick={() => { reset(); setQuestion(""); composer.current?.focus(); }}>
+                <MessageSquarePlus aria-hidden="true" />New chat
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/conversations"><History aria-hidden="true" />Chat history</Link>
+              </Button>
+            </div>
           </div>
-          <Link href="/conversations" className="text-xs text-muted-foreground underline underline-offset-4">Chat history</Link>
         </div>
 
         <MessageScrollerProvider autoScroll key={turns[0]?.id ?? "empty"}>
@@ -58,6 +63,7 @@ export function AskGoldysChat() {
                         <Button key={suggestion} variant="outline" className="h-auto whitespace-normal py-4 text-left" onClick={() => submitQuestion(suggestion)}>{suggestion}</Button>
                       ))}
                     </div>
+                    <RecentChats api={api} />
                   </div>
                 ) : null}
                 {turns.map(turn => (

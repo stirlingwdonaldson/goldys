@@ -13,7 +13,10 @@ import { AwaitingData } from "@/components/states/awaiting-data";
 import { PageHeader } from "@/components/layout/page-header";
 import { Section } from "@/components/layout/section";
 import { StatCard } from "@/components/data-display/stat-card";
-import { formatNumber, formatPercent } from "@/lib/format";
+import { formatFullDay, formatNumber, formatPercent } from "@/lib/format";
+import { AnalysisChart } from "@/components/widgets/analysis-chart";
+import type { ChartWidget } from "@/components/widgets/types";
+import { AttentionCallout } from "@/components/data-display/attention-callout";
 import { EmptyState } from "@/components/states/empty-state";
 import { DataTable } from "@/components/data-table/data-table";
 import { dateColumn, numberColumn, sourceColumn, traceColumn } from "@/components/data-table/columns";
@@ -53,15 +56,11 @@ function coversColumns(onTrace: (row: DailyCovers) => void): ColumnDef<DailyCove
 
 function SummaryStats({ s }: { s: ReservationSummary }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-4 md:grid-cols-4">
-      <StatCard label="Bookings" value={formatNumber(s.bookings)} />
-      <StatCard label="Attendance proxy" value={formatNumber(s.covers)} />
-      <StatCard label="No-shows" value={formatNumber(s.noShows)} />
-      <StatCard label="Avg party size" value={formatNumber(s.avgPartySize, 2)} />
-      <StatCard label="Walk-ins" value={formatNumber(s.walkIns)} />
-      <StatCard label="Cancelled" value={formatNumber(s.cancelled)} />
-      <StatCard label="Declared no-show rate" value={formatPercent(s.noShowRate)} />
-      <StatCard label="Booking→cover" value={formatPercent(s.bookingToCoverConversion)} />
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <StatCard label="Bookings" value={formatNumber(s.bookings)} hint={`${formatNumber(s.walkIns)} walk-ins, ${formatNumber(s.cancelled)} cancelled`} />
+      <StatCard label="Covers" value={formatNumber(s.covers)} hint={s.avgPartySize == null ? "Average party size unavailable" : `${formatNumber(s.avgPartySize, 1)} guests per booking`} help="Covers come from booking sizes, so they estimate attendance rather than count heads." />
+      <StatCard label="No-shows" value={formatNumber(s.noShows)} hint={s.noShowRate == null ? "Rate unavailable" : `${formatPercent(s.noShowRate)} of bookings`} />
+      <StatCard label="Bookings that arrived" value={formatPercent(s.bookingToCoverConversion)} help="The share of bookings that turned into covers." />
     </div>
   );
 }
@@ -97,11 +96,21 @@ function ReservationsContent() {
     );
   }
 
-  return (
-    <div ref={container} tabIndex={-1} className="flex min-w-0 flex-col gap-6">
-      <PageHeader help={<> <p className="mt-2 text-muted-foreground">Bookings count reservations; covers are an attendance proxy, not a verified headcount. Declared no-shows and cancelled bookings are separate states. Rates without a usable denominator are unavailable. Trace a daily covers row to inspect its sources and resolution before using the figure.</p> </>} title="Reservations" description="Bookings and attendance proxies for a stated calendar date; daily covers are shown separately." />
+  const conflicts = (covers.data ?? []).filter(day => day.hasConflict).length;
+  const coversChart: ChartWidget = {
+    schemaVersion: 2, id: "reservations-covers", type: "chart", kind: "BAR", title: "Covers by day, last 30 days", yFormat: "number", stacked: false, horizontal: false,
+    series: [{ key: "covers", label: "Covers", points: [...(covers.data ?? [])].sort((a, b) => a.date.localeCompare(b.date)).map(day => ({ x: day.date, y: day.covers })) }],
+  };
 
-      <p className="text-sm text-muted-foreground">Summary for {summary.data?.date ?? summaryDate}. Requests use the browser&apos;s calendar, not a configured trading-day calendar. No prior-period comparison is shown.</p>
+  return (
+    <div ref={container} tabIndex={-1} className="flex min-w-0 flex-col gap-8">
+      <PageHeader help={<p>Bookings count reservations; covers are estimated from booking sizes, not a verified headcount. Declared no-shows and cancelled bookings are separate states. Rates without a usable denominator are unavailable. Trace a daily covers row to inspect its sources and resolution before using the figure.</p>} title="Reservations" description={`Who is booked in for ${formatFullDay(summary.data?.date ?? summaryDate)}, and how covers ran over the last 30 days.`} />
+
+      {conflicts ? (
+        <AttentionCallout title={`OpenTable and another source disagree on covers for ${conflicts} ${conflicts === 1 ? "day" : "days"}`} action={{ href: "/reconciliation", label: "Resolve in Reconciliation" }}>
+          Those days are marked in the table below. Covers may change once the conflict is resolved.
+        </AttentionCallout>
+      ) : null}
 
       {summary.data ? (
         <SummaryStats s={summary.data} />
@@ -114,23 +123,23 @@ function ReservationsContent() {
         />
       )}
 
-      <Section title="Covers, last 30 days">
-        <p className="text-sm text-muted-foreground">{from} to {to}, inclusive · browser calendar dates. This range differs from the single-date summary above. Column sorting applies to the whole range.</p>
-        {covers.isPending ? <LoadingState rows={4} /> : null}
-        {covers.error ? (
-          <ErrorState
-            title="Couldn't load daily covers"
-            message={covers.error.message}
-            onRetry={covers.refetch}
-          />
-        ) : null}
-        {covers.data && covers.data.length === 0 ? (
-          <EmptyState
-            title="No covers yet"
-            description="Daily covers appear here once OpenTable data is resolved."
-          />
-        ) : null}
-        {covers.data && covers.data.length > 0 ? (
+      {covers.isPending ? <LoadingState rows={4} /> : null}
+      {covers.error ? (
+        <ErrorState
+          title="Couldn't load daily covers"
+          message={covers.error.message}
+          onRetry={covers.refetch}
+        />
+      ) : null}
+      {covers.data && covers.data.length === 0 ? (
+        <EmptyState
+          title="No covers yet"
+          description="Daily covers appear here once OpenTable data is resolved."
+        />
+      ) : null}
+      {covers.data && covers.data.length > 0 ? <>
+        <AnalysisChart widget={coversChart} />
+        <Section title="Daily covers" description={`${formatFullDay(from)} to ${formatFullDay(to)}. Sorting applies to the whole range.`}>
           <DataTable
             columns={columns}
             data={covers.data}
@@ -141,8 +150,10 @@ function ReservationsContent() {
             onSortingChange={change => { const next = typeof change === "function" ? change(sorting) : change; update({ sort: next[0]?.id ?? "date", direction: next[0]?.desc ? "desc" : "asc", page: null }); }}
             getRowId={(r) => r.date}
           />
-        ) : null}
-      </Section>
+        </Section>
+      </> : null}
+
+      <p className="border-t border-border pt-4 text-xs text-muted-foreground">Dates follow this browser&apos;s calendar, not a configured trading-day calendar. The summary covers one date; the chart and table cover the last 30 days. No prior-period comparison is available yet.</p>
 
       <ProvenanceSheet target={target} onClose={closeTrace} onRestoreFocus={restoreFocus} />
     </div>

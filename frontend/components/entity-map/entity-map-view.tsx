@@ -165,12 +165,12 @@ export function EntityMapView() {
             />
           ) : (
             <p className="pointer-events-none absolute bottom-3 left-3 z-10 max-w-xs text-xs text-primary-foreground/50">
-              Hover to identify · Select to open · Search or use the index to jump.
+              Hover to identify, select to open, or search to jump to one.
             </p>
           )}
 
           <p className="pointer-events-none absolute bottom-3 right-3 z-10 text-2xs text-primary-foreground/45">
-            Drag to orbit · Scroll to zoom · Right-drag to pan
+            Drag to orbit, scroll to zoom, right-drag to pan.
           </p>
         </Card>
       ) : null}

@@ -16,8 +16,8 @@ import { StatCard } from "@/components/data-display/stat-card";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { TimeRangeSelector, defaultRange } from "@/components/ui/time-range-selector";
-import { isWastageView, quantityLabel, WastageExplorer, WastageLineTable, wastageSummaryLine, type WastageItemRef } from "@/components/inventory/wastage-explorer";
-import { formatCurrency, formatNumber } from "@/lib/format";
+import { isWastageView, previousRange, quantityLabel, WastageExplorer, WastageLineTable, wastageSummaryLine, type WastageItemRef } from "@/components/inventory/wastage-explorer";
+import { formatCurrency, formatDay, formatNumber } from "@/lib/format";
 import { groupWastage, missingHint } from "@/lib/inventory/stock-wastage";
 
 export default function WastagePage() {
@@ -36,6 +36,8 @@ function Wastage() {
   const item: WastageItemRef | null = itemName ? { name: itemName, unit: params.get("unit") || null } : null;
   const query = useQuery({ queryKey: ["getWastage", range.from, range.to], queryFn: ({ signal }) => api.getWastage(range.from, range.to, { signal }) });
   const lines = query.data?.lines ?? [];
+  const before = previousRange(range.from, range.to);
+  const previous = useQuery({ queryKey: ["getWastage", before.from, before.to], queryFn: ({ signal }) => api.getWastage(before.from, before.to, { signal }) });
 
   function openItem(ref: WastageItemRef) {
     openPanel("item", ref.name, { view, ...range, record: "", unit: ref.unit ?? "" });
@@ -43,16 +45,16 @@ function Wastage() {
   function openRecord(id: number) { openPanel("record", String(id), { view, ...range, item: "", unit: "" }); }
   function close() { closePanel(item ? "item" : "record"); }
 
-  return <div className="flex flex-col gap-6">
-    <PageHeader title="Wastage" description="What was thrown out, why, and what it cost, as recorded in Cooking the Books." />
-    <TimeRangeSelector value={range} onChange={value => update({ ...value })} />
+  return <div className="flex flex-col gap-8">
+    <PageHeader title="Wastage" description="How much did we throw out, and why? As recorded in Cooking the Books."
+      actions={<TimeRangeSelector value={range} onChange={value => update({ ...value })} />} />
     <QueryRegion query={query} subject="wastage">
-      {query.data ? <DataQualifications label="Wastage" scope={`${range.from} to ${range.to}`} notices={query.data.notices}>
+      {query.data ? <DataQualifications label="Wastage" scope={`${formatDay(range.from)} to ${formatDay(range.to)}`} notices={query.data.notices}>
         {lines.length === 0
           ? <EmptyState title="No waste recorded in this range"
               description="Nothing was entered in Cooking the Books for these dates. That does not mean nothing was wasted. Try a longer range, or check that the source is collecting."
               action={<Button asChild variant="outline"><Link href="/data-health">Check source collection</Link></Button>} />
-          : <WastageExplorer lines={lines} from={range.from} to={range.to} view={view}
+          : <WastageExplorer lines={lines} previous={previous.data?.lines ?? null} from={range.from} to={range.to} view={view}
               onViewChange={value => update({ view: value })} onOpenItem={openItem} onOpenRecord={openRecord} />}
       </DataQualifications> : null}
     </QueryRegion>
@@ -84,7 +86,7 @@ function ItemDetail({ item, lines, loading, onOpenRecord }: { item: WastageItemR
           </div>
           <Section title="Reasons">
             <ul className="flex flex-col gap-2 text-sm">
-              {reasons.map(r => <li key={r.key} className="flex justify-between gap-4"><span>{r.label}</span><span className="tabular-nums text-muted-foreground">{r.lines}× · {formatCurrency(r.value)}</span></li>)}
+              {reasons.map(r => <li key={r.key} className="flex justify-between gap-4"><span>{r.label}</span><span className="tabular-nums text-muted-foreground">{r.lines} {r.lines === 1 ? "time" : "times"}, {formatCurrency(r.value)}</span></li>)}
             </ul>
           </Section>
           <Section title="Waste lines"><WastageLineTable lines={lines} onOpenRecord={onOpenRecord} /></Section>

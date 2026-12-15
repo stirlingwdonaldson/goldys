@@ -4,7 +4,8 @@ import type { ColumnDef } from "@tanstack/react-table";
 import type { WastageLine } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { StatCard } from "@/components/data-display/stat-card";
+import { StatCard, type StatDelta } from "@/components/data-display/stat-card";
+import { Section } from "@/components/layout/section";
 import { DataTable } from "@/components/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { currencyColumn, dateColumn, numberColumn } from "@/components/data-table/columns";
@@ -19,6 +20,7 @@ import {
 export const WASTAGE_VIEWS = [
   { value: "items", label: "By item" },
   { value: "reasons", label: "By reason" },
+  { value: "weeks", label: "By week" },
   { value: "types", label: "Food and drinks" },
   { value: "records", label: "Records" },
   { value: "lines", label: "All lines" },
@@ -38,8 +40,28 @@ export function quantityLabel(quantity: number | null, unit: string | null) {
 }
 
 
-export function WastageExplorer({ lines, from, to, view, onViewChange, onOpenItem, onOpenRecord }: {
+/** The same number of days immediately before `from`, for the period comparison. */
+export function previousRange(from: string, to: string) {
+  const day = 86_400_000;
+  const start = Date.parse(`${from}T00:00:00Z`);
+  const length = Math.round((Date.parse(`${to}T00:00:00Z`) - start) / day) + 1;
+  const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  return { from: iso(start - length * day), to: iso(start - day), days: length };
+}
+
+/** Waste value against the previous period, in words; none when either side has no costed waste. */
+export function wasteDelta(current: number | null, previous: number | null, days: number): StatDelta | undefined {
+  if (current === null || previous === null || previous <= 0) return undefined;
+  const change = (current - previous) / previous;
+  const period = `the previous ${days} ${days === 1 ? "day" : "days"}`;
+  if (Math.abs(change) < 0.005) return { label: `Same as ${period}`, direction: "flat", tone: "neutral" };
+  return { label: `${change > 0 ? "Up" : "Down"} ${formatPercent(Math.abs(change))} on ${period}`, direction: change > 0 ? "up" : "down", tone: change > 0 ? "bad" : "good" };
+}
+
+export function WastageExplorer({ lines, previous, from, to, view, onViewChange, onOpenItem, onOpenRecord }: {
   lines: WastageLine[];
+  /** Lines from the previous period of the same length, when loaded. */
+  previous?: WastageLine[] | null;
   from: string;
   to: string;
   view: WastageView;
@@ -61,18 +83,22 @@ export function WastageExplorer({ lines, from, to, view, onViewChange, onOpenIte
   };
   const topItem = items.find(i => i.value !== null);
   const topReason = reasons.find(r => r.value !== null);
+  const delta = previous ? wasteDelta(total.value, sumKnown(previous.map(l => l.lineValue)).value, previousRange(from, to).days) : undefined;
 
-  return <div className="flex flex-col gap-6">
+  return <div className="flex flex-col gap-8">
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard label="Waste value" value={formatCurrency(total.value)} hint={missingHint(total.missing, "cost")} />
-      <StatCard label="Wastage records" value={formatNumber(records.length)} hint={`${formatNumber(lines.length)} lines · ${recordedWeeks.length} weeks with records`} />
-      <StatCard label="Costliest item" value={topItem?.label ?? EMPTY}
-        hint={topItem ? `${formatCurrency(topItem.value)} · ${formatPercent(topItem.share)} of waste value · wasted ${topItem.lines}×` : "No costed waste"} />
+      <StatCard label="Waste value" value={formatCurrency(total.value)} delta={delta} hint={missingHint(total.missing, "cost")} />
       <StatCard label="Main reason" value={topReason?.label ?? EMPTY}
-        hint={topReason ? `${formatCurrency(topReason.value)} · ${formatPercent(topReason.share)} of waste value` : "No costed waste"} />
+        hint={topReason ? `${formatCurrency(topReason.value)}, ${formatPercent(topReason.share)} of waste value` : "No costed waste"} />
+      <StatCard label="Costliest item" value={topItem?.label ?? EMPTY}
+        hint={topItem ? `${formatCurrency(topItem.value)}, ${formatPercent(topItem.share)} of waste value, wasted ${topItem.lines} ${topItem.lines === 1 ? "time" : "times"}` : "No costed waste"} />
+      <StatCard label="Wastage records" value={formatNumber(records.length)} hint={`${formatNumber(lines.length)} lines across ${recordedWeeks.length} ${recordedWeeks.length === 1 ? "week" : "weeks"}`} />
     </div>
 
-    {recordedWeeks.length > 0 ? <BarChartWidgetView widget={chart} /> : null}
+    <Section card title={topReason ? `${topReason.label} was the main reason, ${formatPercent(topReason.share)} of waste value` : "Waste value by reason"}
+      description="Each reason as recorded in Cooking the Books, largest first.">
+      <WasteReasonBars reasons={reasons} />
+    </Section>
 
     <Tabs value={view} onValueChange={value => { if (isWastageView(value)) onViewChange(value); }}>
       <TabsList aria-label="Wastage view">
@@ -81,8 +107,27 @@ export function WastageExplorer({ lines, from, to, view, onViewChange, onOpenIte
     </Tabs>
 
     {GROUPING[view] ? <GroupTable key={view} rows={groupWastage(lines, GROUPING[view]!)} by={GROUPING[view]!} onOpenItem={onOpenItem} /> : null}
+    {view === "weeks" ? recordedWeeks.length > 0 ? <BarChartWidgetView widget={chart} /> : <p className="text-sm text-text-secondary">No week in this range has waste recorded.</p> : null}
     {view === "records" ? <RecordTable rows={records} onOpenRecord={onOpenRecord} /> : null}
     {view === "lines" ? <WastageLineTable lines={lines} onOpenRecord={onOpenRecord} onOpenItem={onOpenItem} /> : null}
+  </div>;
+}
+
+/** Ranked bars of waste value by reason; reasons without a cost stay listed with a dash. */
+export function WasteReasonBars({ reasons, limit = 6 }: { reasons: WasteGroup[]; limit?: number }) {
+  const shown = reasons.slice(0, limit);
+  const rest = reasons.length - shown.length;
+  return <div className="flex flex-col gap-4">
+    <ul className="flex flex-col gap-4">
+      {shown.map(r => <li key={r.key} className="grid grid-cols-[minmax(8rem,14rem)_1fr_10rem] items-center gap-4 text-sm">
+        <span className={r.label === NO_REASON ? "text-text-secondary" : "text-text-primary"}>{r.label}</span>
+        <span className="h-2 overflow-hidden rounded-full bg-background-tertiary-default" aria-hidden="true">
+          <span className="block h-full rounded-full bg-chart-1" style={{ width: `${Math.max(0, Math.min(1, r.share ?? 0)) * 100}%` }} />
+        </span>
+        <span className="whitespace-nowrap text-right tabular-nums">{formatCurrency(r.value)} <span className="text-text-secondary">({formatPercent(r.share)})</span></span>
+      </li>)}
+    </ul>
+    {rest > 0 ? <p className="text-sm text-text-secondary">{rest} more {rest === 1 ? "reason" : "reasons"} in the By reason tab.</p> : null}
   </div>;
 }
 

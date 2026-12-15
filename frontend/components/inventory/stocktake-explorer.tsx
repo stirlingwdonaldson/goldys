@@ -4,7 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import type { StocktakeHeader } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { StatCard } from "@/components/data-display/stat-card";
+import { StatCard, type StatDelta } from "@/components/data-display/stat-card";
 import { DataTable } from "@/components/data-table/data-table";
 import { currencyColumn, dateColumn, numberColumn } from "@/components/data-table/columns";
 import { BarChartWidgetView } from "@/components/widgets/bar-chart-widget";
@@ -61,7 +61,7 @@ export function StocktakeExplorer({ stocktakes, onOpen }: { stocktakes: Stocktak
   const full = sorted.filter(isComplete).reverse();
   const incomplete = sorted.length - full.length;
   const chart: BarChartWidget = {
-    schemaVersion: 2, id: "stocktake-value", type: "bar-chart", title: "Counted stock value by complete count",
+    schemaVersion: 2, id: "stocktake-value", type: "bar-chart", title: "Counted stock value at each complete count",
     description: "Sum of valued count lines. Counts that look incomplete (far fewer lines or far less value than usual, or valued at $0) are left out so the bars compare like with like.",
     yFormat: "currency",
     series: [{ key: "value", label: "Counted value", points: full.map(s => ({
@@ -74,22 +74,26 @@ export function StocktakeExplorer({ stocktakes, onOpen }: { stocktakes: Stocktak
       cell: ({ row: { original: s } }) => <Button variant="link" className="h-auto p-0 text-left" aria-label={`View stocktake ${stocktakeName(s)} on ${formatDay(s.date)}`} onClick={() => onOpen(s.stocktakeId)}>{stocktakeName(s)}</Button> },
     { id: "completeness", accessorFn: s => (isComplete(s) ? "Complete count" : "Looks incomplete"), header: "Completeness", meta: { title: "Completeness" },
       cell: ({ row }) => <CompletenessBadge assessment={assessment.get(row.original.stocktakeId)} /> },
-    { id: "coverage", accessorFn: s => (s.partial === null ? "Not stated" : s.partial ? "Partial" : "Full"), header: "CTB flag", meta: { title: "CTB flag" },
+    { id: "coverage", accessorFn: s => (s.partial === null ? "Not stated" : s.partial ? "Partial" : "Full"), header: "Cooking the Books says", meta: { title: "Cooking the Books says" },
       cell: ({ row }) => <CoverageBadge partial={row.original.partial} /> },
-    { id: "locked", accessorFn: s => String(s.locked), header: "Status", meta: { title: "Status" }, cell: ({ row }) => <LockBadge locked={row.original.locked} /> },
+    { id: "locked", accessorFn: s => String(s.locked), header: "Locked", meta: { title: "Locked" }, cell: ({ row }) => <LockBadge locked={row.original.locked} /> },
     numberColumn("lineCount", "Lines", s => s.lineCount),
     numberColumn("areaCount", "Areas", s => s.areaCount),
     currencyColumn("knownLineValue", "Counted value", s => s.knownLineValue),
-    currencyColumn("sourceTotalValue", "CTB total", s => s.sourceTotalValue),
+    currencyColumn("sourceTotalValue", "Cooking the Books total", s => s.sourceTotalValue),
     numberColumn("linesWithoutValue", "Lines without value", s => s.linesWithoutValue),
   ];
-  return <div className="flex flex-col gap-6">
+  const diff = latestFull && previous ? change(latestFull.knownLineValue, previous.knownLineValue) : null;
+  const delta: StatDelta | undefined = diff === null || !previous ? undefined
+    : { label: diff === 0 ? `Same as ${formatDay(previous.date)}` : `${diff > 0 ? "Up" : "Down"} ${formatCurrency(Math.abs(diff))} on ${formatDay(previous.date)}`,
+      direction: diff > 0 ? "up" : diff < 0 ? "down" : "flat", tone: "neutral" };
+  return <div className="flex flex-col gap-8">
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard label="Latest stocktake" value={latest ? formatDay(latest.date) : EMPTY} hint={latest ? `${stocktakeName(latest)} · ${formatNumber(latest.lineCount)} lines` : undefined} />
-      <StatCard label="Latest complete count value" value={formatCurrency(latestFull?.knownLineValue ?? null)}
-        hint={latestFull ? `${formatDay(latestFull.date)}${latestFull.linesWithoutValue ? ` · ${missingHint(latestFull.linesWithoutValue, "value")}` : ""}` : "No complete count in range"} />
-      <StatCard label="Change since previous complete count" value={signedCurrency(latestFull && previous ? change(latestFull.knownLineValue, previous.knownLineValue) : null)}
-        hint={previous ? `Against ${formatDay(previous.date)}. Counted value, not a stock movement or cost of sales.` : "Needs two stocktakes in range"} />
+      <StatCard label="Stock value at the last complete count" value={formatCurrency(latestFull?.knownLineValue ?? null)} delta={delta}
+        hint={latestFull ? `Counted ${formatDay(latestFull.date)}${latestFull.linesWithoutValue ? `; ${missingHint(latestFull.linesWithoutValue, "value")}` : ""}` : "No complete count in range"} />
+      <StatCard label="Change since previous complete count" value={signedCurrency(diff)}
+        hint={previous ? "Counted value, not a stock movement or cost of sales" : "Needs two complete stocktakes in range"} />
+      <StatCard label="Latest stocktake" value={latest ? formatDay(latest.date) : EMPTY} hint={latest ? `${stocktakeName(latest)}, ${formatNumber(latest.lineCount)} lines` : undefined} />
       <StatCard label="Stocktakes in range" value={formatNumber(sorted.length)} hint={incomplete ? `${incomplete} ${incomplete === 1 ? "looks" : "look"} incomplete and ${incomplete === 1 ? "is" : "are"} left out of the totals and chart` : "All look complete"} />
     </div>
     {full.length >= 2 ? <BarChartWidgetView widget={chart} /> : null}

@@ -13,20 +13,22 @@ interface RuleListProps {
   rows: RuleRow[];
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
-  onNew: () => void;
+  onNew?: () => void;
 }
 
 export function RuleList({ rows, onEdit, onDelete, onNew }: RuleListProps) {
   let lastEntity: string | null = null;
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-muted-foreground">Rules by entity</h2>
-        <Button size="sm" onClick={onNew}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          New rule
-        </Button>
-      </div>
+      {onNew ? (
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-muted-foreground">Rules by entity</h2>
+          <Button size="sm" onClick={onNew}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            New rule
+          </Button>
+        </div>
+      ) : null}
 
       <div className="rounded-lg border">
         {rows.map((r, i) => {
@@ -35,7 +37,7 @@ export function RuleList({ rows, onEdit, onDelete, onNew }: RuleListProps) {
           return (
             <div key={`${r.entityType}:${r.fieldKey}`}>
               {header ? (
-                <div className="border-b bg-muted/40 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <div className="border-b bg-muted/40 px-4 py-2 text-sm font-medium text-text-secondary">
                   {header}
                 </div>
               ) : null}

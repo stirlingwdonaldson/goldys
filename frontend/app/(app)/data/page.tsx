@@ -58,7 +58,16 @@ function DataExplorer() {
   const deepLinkEntity = params.get("entity");
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Data explorer" description="Browse raw ingested records, canonical entities, and resolved views." />
+      <PageHeader
+        title="Data explorer"
+        description="Look up any record: as a source sent it, after matching, or as your reports use it."
+        help={<>
+          <p>Raw: exactly what each source sent, kept unchanged.</p>
+          <p>Canonical: records matched into one shape across sources.</p>
+          <p>Resolved: the figures your reports use, after your rules and decisions.</p>
+          <p>Query: ask the resolved figures a structured question.</p>
+        </>}
+      />
 
       <Tabs value={section} onValueChange={(v) => update({ layer: v, page: "0", entity: null, id: null })}>
         <TabsList aria-label="Data layer">

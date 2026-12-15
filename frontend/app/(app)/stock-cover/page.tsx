@@ -17,8 +17,11 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { StockCoverMethod } from "@/components/inventory/stock-cover-method";
 import { StockCoverTable } from "@/components/inventory/stock-cover-table";
 import { StockCoverDetail } from "@/components/inventory/stock-cover-detail";
-import { EMPTY, formatDay, formatNumber, formatShortDay } from "@/lib/format";
-import { HORIZON_OPTIONS, parseHorizon, shortfallCount } from "@/lib/inventory/stock-cover";
+import { StockRunOutList, runOuts } from "@/components/inventory/stock-cover-runout";
+import { AttentionCallout } from "@/components/data-display/attention-callout";
+import type { StockCoverItem } from "@/lib/api";
+import { EMPTY, formatDay, formatNumber } from "@/lib/format";
+import { HORIZON_OPTIONS, parseHorizon } from "@/lib/inventory/stock-cover";
 
 export default function StockCoverPage() {
   return <Suspense fallback={<LoadingState rows={4} />}><StockCover /></Suspense>;
@@ -33,35 +36,50 @@ function StockCover() {
   const data = query.data;
   const items = data?.items ?? [];
   const open = items.find(i => i.stockCode === selected) ?? null;
-  const shortfalls = shortfallCount(items);
 
-  return <div className="flex flex-col gap-6">
-    <PageHeader title="Top item stock cover"
-      description="Will the stock you use most last? Daily usage forecasts for the top purchased stock items, against stock expected on hand."
+  const rows = runOuts(items);
+  const beforeDelivery = rows.filter(row => row.beforeDelivery).length;
+  const covered = items.filter(item => item.status === "OK").length;
+  const unchecked = items.filter(item => item.status === "NO_COUNT" || item.status === "NO_FORECAST").length;
+  const days = data ? `${data.horizonDays} ${data.horizonDays === 1 ? "day" : "days"}` : "";
+  const openItem = (item: StockCoverItem) => openPanel("item", item.stockCode, { horizon: String(horizon) });
+
+  return <div className="flex flex-col gap-8">
+    <PageHeader title="Stock cover"
+      description="Which of the stock we use most will run out before the next delivery?"
       actions={<>
-        <OptionSelect label="Forecast horizon" value={String(horizon)} options={HORIZON_OPTIONS} onChange={value => update({ horizon: value, item: null })} />
-        <Button asChild variant="outline" className="self-end"><Link href="/stocktakes">Stocktakes</Link></Button>
+        <OptionSelect label="Look ahead" value={String(horizon)} options={HORIZON_OPTIONS} onChange={value => update({ horizon: value, item: null })} />
+        <Button asChild variant="ghost" className="self-end"><Link href="/stocktakes">Stocktakes</Link></Button>
       </>} />
-    <StockCoverMethod />
     <QueryRegion query={query} subject="stock cover">
-      {data ? <div className="flex flex-col gap-6">
+      {data ? <div className="flex flex-col gap-8">
+        {!data.stocktakeDate ? <AttentionCallout title="No complete stocktake to start from" action={{ href: "/stocktakes", label: "Open stocktakes" }}>
+          Stock on hand is unknown until a complete stocktake is recorded in Cooking the Books, so run-out dates cannot be worked out.
+        </AttentionCallout> : !data.modelVersion ? <AttentionCallout title="No usage forecast this time" action={{ href: "/data-health", label: "Check data health" }}>
+          The forecast model was unavailable, so no item can be checked for running out.
+        </AttentionCallout> : null}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Shortfalls" value={formatNumber(shortfalls)}
-            hint={`Of ${items.length} items within ${data.horizonDays} ${data.horizonDays === 1 ? "day" : "days"} from ${formatDay(data.asOf)}`} />
-          <StatCard label="Latest complete stocktake" value={data.stocktakeDate ? formatDay(data.stocktakeDate) : EMPTY}
-            hint={data.stocktakeDate ? `Stocktake #${data.stocktakeId ?? EMPTY}; expected on hand starts here` : "No complete stocktake: stock on hand is unknown"} />
-          <StatCard label="Ranking window" value={`${formatShortDay(data.rankingFrom)} – ${formatShortDay(data.rankingTo)}`} hint="Ranked by stock volume used" />
-          <StatCard label="Forecast model" value={data.modelVersion ?? "Unavailable"}
-            hint={data.modelVersion ? `Daily usage, at most ${data.maxHorizonDays} days ahead` : "No usage forecasts could be produced"} />
+          <StatCard label="Run out before the next delivery" value={formatNumber(beforeDelivery)}
+            hint={rows.length > beforeDelivery ? `${rows.length - beforeDelivery} more still short after a delivery` : `Of ${items.length} items, next ${days}`} />
+          <StatCard label="Covered" value={formatNumber(covered)} hint={`Enough stock for all ${days}`} />
+          <StatCard label="Can't be checked" value={formatNumber(unchecked)} hint={unchecked ? "Not in the latest count, or no forecast" : "Every item could be checked"} />
+          <StatCard label="Last complete stocktake" value={data.stocktakeDate ? formatDay(data.stocktakeDate) : EMPTY}
+            hint={data.stocktakeDate ? `Stocktake #${data.stocktakeId ?? EMPTY}; stock on hand counts from here` : "None: stock on hand is unknown"} />
         </div>
-        {data.notices.length ? <Section title="Notes on this forecast">
-          <ul role="status" className="list-disc space-y-2 pl-6 text-sm text-muted-foreground">{data.notices.map(notice => <li key={notice}>{notice}</li>)}</ul>
-        </Section> : null}
         {items.length === 0
           ? <EmptyState title="No stock items to forecast"
               description="No purchased stock item had recipe usage in the ranking window. Check that Cooking the Books stocktakes, invoices and recipes are collecting."
               action={<Button asChild variant="outline"><Link href="/data-health">Check source collection</Link></Button>} />
-          : <StockCoverTable items={items} horizonDays={data.horizonDays} onOpen={item => openPanel("item", item.stockCode, { horizon: String(horizon) })} />}
+          : <>
+            <Section card title={rows.length ? `${formatNumber(rows.length)} ${rows.length === 1 ? "item runs" : "items run"} short in the next ${days}` : `Nothing runs short in the next ${days}`}
+              description={rows.length ? `Soonest first, from ${formatDay(data.asOf)}. Open an item for its day-by-day forecast.` : unchecked ? `${unchecked} ${unchecked === 1 ? "item" : "items"} could not be checked; see the table below.` : "Expected stock covers the forecast for every item."}>
+              {rows.length ? <StockRunOutList rows={rows} horizonDays={data.horizonDays} onOpen={openItem} /> : null}
+            </Section>
+            <Section title="All top items" description="Our most-used stock, ranked by volume. Select a row for its day-by-day forecast.">
+              <StockCoverTable items={items} horizonDays={data.horizonDays} onOpen={openItem} />
+            </Section>
+          </>}
+        <StockCoverMethod data={data} />
       </div> : null}
     </QueryRegion>
 

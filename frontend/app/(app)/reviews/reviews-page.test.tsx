@@ -109,17 +109,24 @@ describe("ReviewsPage", () => {
     mocks.api.getReviews.mockResolvedValue(reviews);
   });
 
-  it("renders all six analytics views", async () => {
+  it("leads with rating and themes, and keeps every analytics view one tab away", async () => {
     render(<ReviewsPage />);
 
     expect(await screen.findByText("Total reviews")).toBeInTheDocument();
     expect(screen.getByText("Average rating")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What guests are saying" })).toBeInTheDocument();
+    expect(await screen.findByText(/most complaints are about service \(2 negative\)/)).toBeInTheDocument();
 
-    expect(screen.getByText("Sentiment trend")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Aspects" })).toBeInTheDocument();
-    expect(screen.getByText("Ratings")).toBeInTheDocument();
-    expect(screen.getByText("Sources")).toBeInTheDocument();
-    expect(screen.getByText("Review explorer")).toBeInTheDocument();
+    for (const name of ["Review explorer", "Sentiment trend", "Ratings", "Sources"]) {
+      expect(screen.getByRole("tab", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("shows no average rating, not zero, when there are no reviews", async () => {
+    mocks.api.getReviewOverview.mockResolvedValue({ ...overview, total: 0, averageRating: 0 });
+    render(<ReviewsPage />);
+    expect(await screen.findByText("No reviews in this period")).toBeInTheDocument();
+    expect(screen.queryByText("0 / 5")).not.toBeInTheDocument();
   });
 
   it("shows the service aspect row with its negative count", async () => {

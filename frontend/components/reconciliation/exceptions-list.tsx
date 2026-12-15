@@ -195,7 +195,7 @@ export function ExceptionsList({
       })} />
       <p className="hidden items-center gap-2 px-2 text-xs text-muted-foreground md:flex">
         <Kbd>J</Kbd>
-        <Kbd>K</Kbd> move · <Kbd>Enter</Kbd> open · <Kbd>Esc</Kbd> close
+        <Kbd>K</Kbd> move, <Kbd>Enter</Kbd> open, <Kbd>Esc</Kbd> close
       </p>
     </div>
   );

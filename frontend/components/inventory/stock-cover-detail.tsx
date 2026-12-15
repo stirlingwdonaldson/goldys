@@ -53,7 +53,7 @@ export function StockCoverDetail({ item, horizonDays, stocktakeDate }: { item: S
       {item.saleItems.length
         ? <ul className="flex flex-col gap-2 text-sm">{item.saleItems.map(s => <li key={s.name}>{saleItemLabel(s)}</li>)}</ul>
         : <p className="text-sm text-muted-foreground">No sale items are linked to this stock item by recipe.</p>}
-      <p className="text-xs text-muted-foreground">{[packLabel(item), item.supplierName ? `Supplier: ${item.supplierName}` : "Supplier unknown", `Stock code ${item.stockCode}`].filter(Boolean).join(" · ")}</p>
+      <p className="text-xs text-muted-foreground">{[packLabel(item), item.supplierName ? `Supplier: ${item.supplierName}` : "Supplier unknown", `Stock code ${item.stockCode}`].filter(Boolean).join(", ")}</p>
     </Section>
   </div>;
 }

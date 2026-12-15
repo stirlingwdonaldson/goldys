@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { RecipeFolderDiagram } from "@/components/recipes/recipe-folder-diagram";
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ColumnDef } from "@tanstack/react-table";
 import { BookOpen } from "lucide-react";
@@ -35,6 +35,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { recipeCoverage } from "@/components/recipes/recipe-presentation";
+import { AttentionCallout } from "@/components/data-display/attention-callout";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 function RecipeCoverage({ recipe }: { recipe: RecipeCosting }) {
   return (
@@ -92,6 +94,7 @@ function RecipesContent() {
       `${pathname}${next.size ? `?${next}` : ""}`,
     );
   }
+  const [tab, setTab] = useState("catalogue");
   const returnTo = `/recipes${params.size ? `?${params}` : ""}`;
   const columns = useMemo(() => recipeColumns(returnTo), [returnTo]);
   if (recipes.isPending) return <LoadingState rows={5} />;
@@ -116,11 +119,14 @@ function RecipesContent() {
       (!folder || r.folder?.trim() === folder) &&
       (!status || recipeCoverage(r) === status),
   );
+  const complete = rows.filter((r) => r.coverage === "COMPLETE").length;
+  const overdue = rows.filter((r) => r.stale).length;
+  const unpriced = rows.filter((r) => r.priceSource === "NONE").length;
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-8">
       <PageHeader
         title="Recipes"
-        description="Find a recipe, explore its ingredients and batches, and review CTB costing."
+        description="What does each dish cost to make, and what does it sell for? Open a recipe for its ingredients and batches."
       />
       {!rows.length ? (
         <AwaitingData
@@ -131,24 +137,27 @@ function RecipesContent() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-            <StatCard label="Recipes" value={String(rows.length)} />
-            <StatCard
-              label="Details received"
-              value={String(
-                rows.filter((r) => r.coverage === "COMPLETE").length,
-              )}
-            />
-            <StatCard
-              label="Refresh overdue"
-              value={String(rows.filter((r) => r.stale).length)}
-            />
+          {overdue ? (
+            <AttentionCallout title={`${overdue} ${overdue === 1 ? "recipe's" : "recipes'"} costing is overdue for a refresh`}
+              action={{ href: "/data-health", label: "Check data health" }}>
+              Costs for {overdue === 1 ? "this recipe" : "these recipes"} may be out of date until Cooking the Books sends fresh details. They are marked Overdue in the list.
+            </AttentionCallout>
+          ) : null}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard label="Recipes with full costing" value={String(complete)} hint={`Of ${rows.length} recipes from Cooking the Books`} />
+            <StatCard label="Costing overdue" value={String(overdue)} hint={overdue ? "Waiting for a refresh from Cooking the Books" : "All up to date"} />
+            <StatCard label="No selling price matched" value={String(unpriced)} hint="No till price found for the recipe" />
+            <StatCard label="Folders" value={String(folders.length)} hint="As organised in Cooking the Books" />
           </div>
-          <RecipeFolderDiagram recipes={rows} listHref={returnTo}/>
-          <Section
-            title="Recipe catalogue"
-            description="CTB source costs and separate POS price observations. POS observations do not establish current menu availability."
-          >
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList aria-label="Recipe view">
+              <TabsTrigger value="catalogue">All recipes</TabsTrigger>
+              <TabsTrigger value="folders">By folder</TabsTrigger>
+            </TabsList>
+            <TabsContent value="folders">
+              <RecipeFolderDiagram recipes={rows} listHref={returnTo}/>
+            </TabsContent>
+            <TabsContent value="catalogue" className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-2">
               <Input
                 aria-label="Search recipes"
@@ -222,10 +231,13 @@ function RecipesContent() {
               stateKey="recipes"
               getRowId={(r) => String(r.recipeId)}
             />
-            <p className="text-xs text-muted-foreground">
-              Historical observations retain their last-sold date. Open a recipe
-              for ingredients, method, related recipes and source evidence.
-            </p>
+            </TabsContent>
+          </Tabs>
+          <Section title="About these figures">
+            <ul className="list-disc space-y-2 pl-6 text-sm text-text-secondary">
+              <li>Cost per portion comes from Cooking the Books. Selling prices are what the till recorded; a price from an item no longer sold keeps its last-sold date.</li>
+              <li>A till price does not prove the dish is on the current menu, and received details do not prove the costing is accurate.</li>
+            </ul>
           </Section>
         </>
       )}
@@ -280,7 +292,7 @@ function recipeColumns(returnTo: string): ColumnDef<RecipeCosting>[] {
     },
     currencyColumn(
       "costPerPortion",
-      "CTB cost / portion",
+      "Cost per portion",
       (r) => r.costPerPortion,
     ),
     {
@@ -288,7 +300,7 @@ function recipeColumns(returnTo: string): ColumnDef<RecipeCosting>[] {
       accessorFn: (r) =>
         r.priceSource === "HISTORICAL" ? r.lastSoldPrice : r.menuPrice,
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="POS price observation" />
+        <DataTableColumnHeader column={column} title="Selling price" />
       ),
       cell: ({ row }) => {
         const r = row.original;
@@ -315,12 +327,12 @@ function recipeColumns(returnTo: string): ColumnDef<RecipeCosting>[] {
           </span>
         );
       },
-      meta: { title: "POS price observation", align: "right" },
+      meta: { title: "Selling price", align: "right" },
     },
     {
       id: "coverage",
       accessorFn: recipeCoverage,
-      header: "Data coverage",
+      header: "Costing details",
       cell: ({ row }) => <RecipeCoverage recipe={row.original} />,
     },
   ];

@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ApiError } from "@/lib/api/errors";
 import { demoStockCover } from "@/lib/api/demo-stock-cover";
+import { runOuts } from "@/components/inventory/stock-cover-runout";
 import StockCoverPage from "./page";
 
 const api = vi.hoisted(() => ({ getTopItemStockCover: vi.fn() }));
@@ -13,12 +14,15 @@ const TODAY = new Date(2026, 11, 12);
 describe("StockCoverPage", () => {
   beforeEach(() => { api.getTopItemStockCover.mockReset(); });
 
-  it("states the 14-day limit, renders every notice, and flags shortfalls", async () => {
+  it("leads with what runs out, states the 14-day limit, renders every notice, and flags shortfalls", async () => {
     const data = demoStockCover(14, TODAY);
     api.getTopItemStockCover.mockResolvedValue(data);
     render(<StockCoverPage />);
+    await screen.findAllByText("Carlton Draught Keg");
     expect(screen.getByText("Forecasts are limited to 2 weeks (14 days) ahead.")).toBeInTheDocument();
-    await screen.findByText("Carlton Draught Keg");
+    const lead = screen.getByRole("heading", { name: /run short in the next 14 days/ }).closest("section")!;
+    expect(within(lead).getAllByRole("listitem").length).toBe(runOuts(data.items).length);
+    expect(screen.getByText("Run out before the next delivery")).toBeInTheDocument();
     expect(api.getTopItemStockCover).toHaveBeenCalledWith(14, expect.anything());
     for (const notice of data.notices) expect(screen.getByText(notice)).toBeInTheDocument();
     expect(screen.getAllByText("Shortfall").length).toBeGreaterThan(0);
@@ -37,6 +41,12 @@ describe("StockCoverPage", () => {
     expect(within(sheet).getByText("Smirnoff Red Vodka")).toBeInTheDocument();
     expect(within(sheet).getAllByRole("row").length).toBe(15);
     expect(window.location.search).toContain("item=VOD700");
+  });
+
+  it("calls out a missing stocktake instead of inventing stock on hand", async () => {
+    api.getTopItemStockCover.mockResolvedValue({ ...demoStockCover(14, TODAY), stocktakeDate: null, stocktakeId: null });
+    render(<StockCoverPage />);
+    expect(await screen.findByRole("region", { name: "No complete stocktake to start from" })).toBeInTheDocument();
   });
 
   it("shows the denied state on 403", async () => {

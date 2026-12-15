@@ -350,8 +350,8 @@ export default function ForecastingPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Forecasting"
-        description="Forecast revenue forward from the bookings, covers and demand signals the pub knows ahead of time."
+        title="Forecasts"
+        description="What the pub is likely to take in the coming days, from bookings, covers and other signals known ahead of time."
         actions={<Button asChild variant="outline"><Link href="/stock-cover">Top item stock cover</Link></Button>}
       />
 

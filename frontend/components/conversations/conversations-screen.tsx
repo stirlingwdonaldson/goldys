@@ -2,7 +2,8 @@
 
 import { stopThreadStream } from "@/lib/stream-lifecycle";
 import { useState } from "react";
-import { ArrowLeft, MessageSquareText, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, MessageSquarePlus, MessageSquareText, Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,13 +40,13 @@ function sortThreads(list: ConversationThreadSummary[]): ConversationThreadSumma
   return [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-export function ConversationsScreen({ api }: { api: Api }) {
+export function ConversationsScreen({ api, initialThreadId = null }: { api: Api; initialThreadId?: string | null }) {
   const list = useQuery({
     queryKey: ["listThreads"], queryFn: ({ signal }) => api.listThreads({ signal }),
     refetchOnMount: "always", staleTime: 0, gcTime: 0, retry: false,
     refetchInterval: query => query.state.error ? false : 10000,
   });
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialThreadId);
 
   if (list.isError) {
     if (list.error.code === "NOT_PERMITTED") return <PermissionDenied subject="conversations" />;
@@ -66,18 +67,29 @@ export function ConversationsScreen({ api }: { api: Api }) {
 
   const threads = sortThreads(list.data ?? []);
 
+  const header = (
+    <PageHeader
+      title="Chat history"
+      description="Pick up an earlier Ask Goldy’s conversation."
+      actions={<Button asChild variant="brand"><Link href="/ask-goldys"><MessageSquarePlus aria-hidden="true" />New chat</Link></Button>}
+    />
+  );
+
   if (threads.length === 0) {
     return (
-      <EmptyState
-        title="No conversations yet"
-        description="Ask Goldy's a question and your threads will appear here."
-      />
+      <div className="flex flex-col gap-8">
+        {header}
+        <EmptyState
+          title="No conversations yet"
+          description="Ask Goldy's a question and your threads will appear here."
+        />
+      </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Conversations" description="Your Ask Goldy’s history." />
+    <div className="flex flex-col gap-8">
+      {header}
 
       <ul className="flex flex-col gap-2">
         {threads.map((t) => (

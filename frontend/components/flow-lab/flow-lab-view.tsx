@@ -52,9 +52,9 @@ export function FlowLabView({ diagram, onSelect }: FlowLabViewProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {DIAGRAMS.map((d, i) => (
+            {DIAGRAMS.map((d) => (
               <SelectItem key={d.id} value={d.id}>
-                {String(i + 1).padStart(2, "0")} · {d.title}
+                {d.title}
               </SelectItem>
             ))}
           </SelectContent>
@@ -69,12 +69,12 @@ export function FlowLabView({ diagram, onSelect }: FlowLabViewProps) {
         </Button>
       </div>
 
-      <DiagramPanel key={diagram.id} diagram={diagram} index={index} />
+      <DiagramPanel key={diagram.id} diagram={diagram} />
     </div>
   );
 }
 
-function DiagramPanel({ diagram, index }: { diagram: ConceptDiagram; index: number }) {
+function DiagramPanel({ diagram }: { diagram: ConceptDiagram }) {
   const graph = useMemo(() => toColumnGraph(diagram), [diagram]);
 
   const direction = useMemo(() => bestDirection(graph, { width: 1100, height: CANVAS_HEIGHT }), [graph]);
@@ -92,7 +92,7 @@ function DiagramPanel({ diagram, index }: { diagram: ConceptDiagram; index: numb
           ))}
         </div>
         <h2 className="text-lg font-semibold tracking-tight">
-          {String(index + 1).padStart(2, "0")} · {diagram.title}
+          {diagram.title}
         </h2>
         <p className="text-sm font-medium">&ldquo;{diagram.question}&rdquo;</p>
         <p className="max-w-3xl text-sm text-muted-foreground">{diagram.summary}</p>

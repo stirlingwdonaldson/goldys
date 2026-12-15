@@ -137,53 +137,42 @@ export function DashboardsPageView({ api }: { api: Api }) {
     );
   }
 
-  if (!list.data || list.data.length === 0) {
-    return (
-      <>
-        {actionError ? <p role="alert">{actionError}</p> : null}
-        <EmptyState
-          title="No saved dashboards"
-          description="Create a page of reports and notes, or start from a template."
-          action={<div className="flex flex-wrap gap-2">{newButton}
+  const sorted = sortDashboards(list.data ?? []);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        title="Custom dashboards"
+        description="Your own pages of live charts and notes, for the figures you check most."
+        actions={
+          <>
             <Button variant="outline" onClick={() => setTemplatesOpen(true)}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               New from template
-            </Button></div>
-          }
-        />
-        {templateDialog}
-      </>
-    );
-  }
-
-  const sorted = sortDashboards(list.data);
-
-  return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Custom dashboards"
-        description="Saved reporting views, rendered live."
-        actions={
-          <>{newButton}
-            <Button variant="outline" onClick={() => setTemplatesOpen(true)}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          New from template
-        </Button>
+            </Button>
+            {newButton}
           </>
         }
       />
 
       {actionError ? <p role="alert">{actionError}</p> : null}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {sorted.map((d) => (
-          <DashboardCard
-            key={d.id}
-            dashboard={d}
-            onOpen={() => openDashboard(d.id)}
-            onTogglePin={() => togglePin(d.id)}
-          />
-        ))}
-      </div>
+      {sorted.length === 0 ? (
+        <EmptyState
+          title="No saved dashboards"
+          description="Create a page of reports and notes, or start from a template."
+        />
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {sorted.map((d) => (
+            <DashboardCard
+              key={d.id}
+              dashboard={d}
+              onOpen={() => openDashboard(d.id)}
+              onTogglePin={() => togglePin(d.id)}
+            />
+          ))}
+        </div>
+      )}
 
       {templateDialog}
     </div>

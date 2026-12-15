@@ -10,6 +10,20 @@ const SENTIMENT_COLORS = {
   negative: "var(--color-chart-2)",
 };
 
+/** One sentence on what guests praise and complain about most. An aspect counts only where that side outweighs the other. */
+export function themeSummary(aspects: AspectSentimentSummary[]): string | null {
+  const other = { positive: "negative", negative: "positive" } as const;
+  const top = (key: "positive" | "negative") => [...aspects].filter(a => a[key] > a[other[key]]).sort((a, b) => b[key] - a[key] || b.mentions - a.mentions)[0];
+  const praised = top("positive");
+  const complained = top("negative");
+  const name = (a: AspectSentimentSummary) => humanizeKey(a.aspect).toLowerCase();
+  const parts = [
+    praised ? `Guests praise ${name(praised)} most (${praised.positive} positive)` : null,
+    complained ? `${praised ? "the" : "The"} most complaints are about ${name(complained)} (${complained.negative} negative)` : null,
+  ].filter(Boolean);
+  return parts.length ? `${parts.join("; ")}.` : null;
+}
+
 export function AspectBreakdown({ aspects }: { aspects: AspectSentimentSummary[] }) {
   if (aspects.length === 0) {
     return (
@@ -19,7 +33,10 @@ export function AspectBreakdown({ aspects }: { aspects: AspectSentimentSummary[]
       />
     );
   }
+  const summary = themeSummary(aspects);
   return (
+    <div className="flex flex-col gap-4">
+    {summary ? <p className="text-body-regular text-text-primary">{summary}</p> : null}
     <ul data-testid="aspect-breakdown" className="flex flex-col gap-2" aria-label="Review aspects">
       {aspects.map((a) => {
         const total = a.positive + a.neutral + a.negative;
@@ -39,5 +56,6 @@ export function AspectBreakdown({ aspects }: { aspects: AspectSentimentSummary[]
         );
       })}
     </ul>
+    </div>
   );
 }

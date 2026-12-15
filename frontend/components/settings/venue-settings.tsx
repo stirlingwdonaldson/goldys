@@ -42,7 +42,7 @@ export function VenueSettingsForm({ initial, api, onSaved }: { initial: VenueSet
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn't save venue details. Try again."); }
     finally { setSaving(false); }
   }
-  return <Section title="Venue" description="Public address and regular opening hours · Australia/Melbourne" help={<p>These hours describe when the venue opens. Reporting-day attribution is managed separately. Holiday and special-event overrides are not included.</p>} card>
+  return <Section title="Venue details" description="Address and regular opening hours, in Melbourne time." help={<p>These hours describe when the venue opens. Reporting-day attribution is managed separately. Holiday and special-event overrides are not included.</p>} card>
     <form onSubmit={save} className="space-y-6">
       <fieldset disabled={saving} className="space-y-6">
         <div className="space-y-2"><Label htmlFor="venue-address">Address</Label><Input id="venue-address" value={draft.address} required maxLength={500} onChange={e => { setSaved(false); setDraft({ ...draft, address: e.target.value }); }} /></div>

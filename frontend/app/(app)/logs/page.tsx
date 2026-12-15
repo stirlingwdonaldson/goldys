@@ -18,6 +18,7 @@ import type { ConnectorStatus } from "@/lib/api";
 import { PageHeader } from "@/components/layout/page-header";
 import { SourceLabel } from "@/components/sources/source-tile";
 import { sourceIdentity } from "@/lib/sources";
+import { formatDateTime } from "@/lib/format";
 
 function stackTraceOf(c: ConnectorStatus): string {
   return c.failure?.stackTrace ?? "";
@@ -49,13 +50,13 @@ export default function LogsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Logs"
-        description="Current connector health and retained failure evidence."
+        description="What each connector last did, with the full error text to copy for support."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={() => copy(allText)} disabled={!allText}>
-          <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
-          Copy all
-        </Button>
+              <Copy aria-hidden="true" />
+              Copy all errors
+            </Button>
           </>
         }
       />
@@ -122,7 +123,7 @@ function FragmentRow({
           <ConnectorStatusBadge status={c.status} />
         </td>
         <td className="px-4 py-2 text-muted-foreground">
-          {c.lastRunAt ? new Date(c.lastRunAt).toLocaleString() : "—"}
+          {c.lastRunAt ? formatDateTime(c.lastRunAt) : "—"}
         </td>
         <td className="px-4 py-2 text-destructive">
           {c.failure ? `${c.failure.type}: ${c.failure.message ?? ""}` : "—"}

@@ -97,7 +97,7 @@ function NeedsYou({ data }: { data: DashboardData }) {
     <section aria-labelledby="needs-you" className="flex flex-col rounded-card bg-ink p-8 text-stone shadow-panel">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="needs-you" className="text-xl font-medium">Before the report goes out</h2>
-        <span className={cn("rounded-full px-4 py-1 text-body-medium", rows.length ? "bg-brand text-white" : "bg-[#12b3ad] text-white")}>
+        <span className={cn("rounded-full px-4 py-2 text-body-medium", rows.length ? "bg-brand text-white" : "bg-[#12b3ad] text-white")}>
           {rows.length ? `${rows.length} to do` : "All clear"}
         </span>
       </div>

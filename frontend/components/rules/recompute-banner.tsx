@@ -1,5 +1,6 @@
 import { AlertCircle, CheckCircle2, RefreshCw } from "lucide-react";
 import type { RecomputeStatus } from "@/lib/api";
+import { formatDateTime } from "@/lib/format";
 
 interface RecomputeBannerProps {
   status: RecomputeStatus;
@@ -11,7 +12,7 @@ export function RecomputeBanner({ status }: RecomputeBannerProps) {
     return (
       <div className="flex items-center gap-2 rounded-xl border border-transparent bg-status-info-soft p-4 text-sm text-status-info">
         <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
-        <span>Rules changed — recomputing resolved views…</span>
+        <span>Rules changed. Recomputing your figures…</span>
       </div>
     );
   }
@@ -20,7 +21,7 @@ export function RecomputeBanner({ status }: RecomputeBannerProps) {
     return (
       <div className="flex items-center gap-2 rounded-xl border border-transparent bg-destructive-soft p-4 text-sm text-destructive">
         <AlertCircle className="h-4 w-4" aria-hidden="true" />
-        <span>Recompute failed. Resolved views may be stale.</span>
+        <span>Recompute failed. Figures may not reflect your latest rules yet.</span>
       </div>
     );
   }
@@ -29,7 +30,7 @@ export function RecomputeBanner({ status }: RecomputeBannerProps) {
     return (
       <div className="flex items-center gap-2 rounded-xl border border-transparent bg-status-success-soft p-4 text-sm text-status-success">
         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-        <span>Last recomputed {new Date(status.lastChangedAt).toLocaleString()}</span>
+        <span>Figures last recomputed {formatDateTime(status.lastChangedAt)}</span>
       </div>
     );
   }
@@ -37,7 +38,7 @@ export function RecomputeBanner({ status }: RecomputeBannerProps) {
   return (
     <div className="flex items-center gap-2 rounded-xl border p-4 text-sm text-muted-foreground">
       <RefreshCw className="h-4 w-4" aria-hidden="true" />
-      <span>Resolved views have never been recomputed.</span>
+      <span>Figures have never been recomputed from these rules.</span>
     </div>
   );
 }

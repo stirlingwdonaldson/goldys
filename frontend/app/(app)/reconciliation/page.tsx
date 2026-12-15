@@ -18,7 +18,9 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ErrorState } from "@/components/states/error-state";
 import { LoadingState } from "@/components/states/loading-state";
 import { ReconciliationDrillIn } from "@/components/reconciliation/drill-in";
-import { type StatusFilter } from "@/components/reconciliation/exceptions-list";
+import { filterExceptions, type StatusFilter } from "@/components/reconciliation/exceptions-list";
+import { DecisionBand } from "@/components/reconciliation/decision-band";
+import { InformationHint } from "@/components/data-display/information-hint";
 import { ReconciliationAudit } from "@/components/reconciliation/reconciliation-audit";
 import { TablePagination, usePageState } from "@/components/data-table/table-pagination";
 import { useExceptionPages, ExceptionStatus, ExceptionResults } from "@/components/reconciliation/exception-page";
@@ -82,14 +84,24 @@ function ReconciliationContent() {
     if (page > last) setParams({ page: String(last) });
   }, [currentQuery.data, page, pageSize, setParams]);
 
-  const openRecord = useCallback(
-    (ex: ReconciliationException) => {
+  const openRecordOf = useCallback(
+    (kind: "daily" | "product", ex: ReconciliationException) => {
       pushedRecord.current = true;
-      if (tab === "product") setParams({ record: null, date: ex.id.split(":")[0], product: ex.recordId }, "push");
-      else setParams({ record: ex.recordId, date: null, product: null }, "push");
+      const switching: Record<string, string | null> = kind === tab ? {} : { tab: kind === "daily" ? null : kind, page: null, status: null };
+      if (kind === "product") setParams({ ...switching, record: null, date: ex.id.split(":")[0], product: ex.recordId }, "push");
+      else setParams({ ...switching, record: ex.recordId, date: null, product: null }, "push");
     },
     [setParams, tab],
   );
+  const openRecord = useCallback((ex: ReconciliationException) => openRecordOf(tab, ex), [openRecordOf, tab]);
+
+  function resolveNext() {
+    const visible = filterExceptions(currentQuery.data?.items ?? [], status, query);
+    const other = tab === "daily" ? productQuery : dailyQuery;
+    const next = visible[0] ?? currentQuery.data?.items[0];
+    if (next) openRecord(next);
+    else if (other.data?.items[0]) openRecordOf(tab === "daily" ? "product" : "daily", other.data.items[0]);
+  }
 
   function closeRecord() {
     if (pushedRecord.current) {
@@ -137,17 +149,22 @@ function ReconciliationContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader help={<> <p className="mt-2 text-muted-foreground">Conflict means sources report different values; missing means a source has no value. Review the source evidence before deciding. Saving a choice changes Goldy&apos;s resolved view and records your reason; it does not correct the source system.</p> </>}
+      <PageHeader
         title="Reconciliation"
         status={<ExceptionStatus daily={dailyQuery} product={productQuery} />}
-        description="Figures where your sources disagree or one is missing. Fields that agree are hidden. Open totals cover these exception lists, not source completeness."
+        description="Figures where your sources disagree or one is missing. Pick the source to trust and your reports use it."
+        help={<p>Conflict means sources report different values; missing means a source has no value. Fields that agree are hidden. Saving a choice changes Goldy&apos;s resolved view and records your reason; it does not correct the source system.</p>}
         actions={
-          <Button variant="ghost" size="sm" onClick={() => setHistoryOpen(true)}>
+          <Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>
             <History aria-hidden="true" />
             Change history
           </Button>
         }
       />
+
+      {dailyQuery.data && productQuery.data ? (
+        <DecisionBand daily={dailyQuery.data.total} product={productQuery.data.total} onResolveNext={resolveNext} />
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-4">
         <Tabs className="max-w-full" value={tab} onValueChange={(v) => setParams({ tab: v === "daily" ? null : v, status: null, page: null })}>
@@ -175,6 +192,9 @@ function ReconciliationContent() {
           <ToggleGroupItem value="conflict">Conflicts {counts.conflict}</ToggleGroupItem>
           <ToggleGroupItem value="missing">Missing {counts.missing}</ToggleGroupItem>
         </ToggleGroup>
+        <InformationHint label="About these filters">
+          <p>Status counts and search apply to this page of results only. Use the page controls to see other exceptions; no matches here does not mean the other pages have none.</p>
+        </InformationHint>
 
         <div className="relative ml-auto w-full sm:w-64">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -189,7 +209,6 @@ function ReconciliationContent() {
         </div>
       </div>
 
-      <p className="text-sm text-muted-foreground">Status counts and search apply to this page only. Use the page controls to inspect other exceptions. A page with no matches does not establish that the other pages have no matches.</p>
       <ExceptionResults result={currentQuery}
         kind={tab}
         status={status}

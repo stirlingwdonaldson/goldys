@@ -9,7 +9,6 @@ import { completenessRows, parseCellKey, statusCounts } from "@/lib/data-complet
 import { useInvestigationUrl } from "@/lib/use-investigation-url";
 import { CompletenessDaySheet } from "./completeness-day-sheet";
 import { DataCompletenessMatrix } from "./data-completeness-matrix";
-import { SourceFreshnessSummary } from "./source-freshness-summary";
 
 const WINDOWS = ["14", "31", "92"] as const;
 
@@ -18,11 +17,15 @@ function isoDay(date: Date): string {
   return local.toISOString().slice(0, 10);
 }
 
+export function completenessFrom(windowDays: string, now: Date = new Date()): string {
+  return isoDay(new Date(now.getTime() - (Number(windowDays) - 1) * 86_400_000));
+}
+
 export function DataCompletenessSection() {
   const api = useApi();
   const panel = useInvestigationUrl();
   const windowDays = WINDOWS.find((w) => w === panel.params.get("completenessDays")) ?? "14";
-  const from = isoDay(new Date(Date.now() - (Number(windowDays) - 1) * 86_400_000));
+  const from = completenessFrom(windowDays);
   const query = useQuery({
     queryKey: ["getDataCompleteness", from],
     queryFn: ({ signal }) => api.getDataCompleteness({ from }, { signal }),
@@ -35,9 +38,9 @@ export function DataCompletenessSection() {
   const selectedDay = cell && selectedRow ? selectedRow.days.get(cell.date) ?? null : null;
 
   return <Section
-    title="Completeness by day"
+    title="What arrived each day"
     description={counts
-      ? `${counts.FAILED} failed, ${counts.MISSING} missing and ${counts.NEEDS_REVIEW} held source-days in this window. Select a day for what landed, what was published and why.`
+      ? `${counts.FAILED} failed, ${counts.MISSING} missing and ${counts.NEEDS_REVIEW} held source-days in this window. Select a day to see what landed, what was published and why.`
       : "Per source and trading day: what landed, what was published, what is held, failed or missing, and why."}
     help={<>
       <p>Runs, landed raw records, holds and failures are counted by the venue day each run started. Published records and missing days use the trading day the data describes.</p>
@@ -52,14 +55,11 @@ export function DataCompletenessSection() {
     card
   >
     <QueryRegion query={query} subject="data completeness">
-      {data ? <div className="flex flex-col gap-4">
-        <SourceFreshnessSummary sources={data.sources} />
-        <DataCompletenessMatrix
-          data={data}
-          selected={cell ? `${cell.source}:${cell.date}` : null}
-          onOpen={(source, date) => panel.openPanel("completeness", `${source}:${date}`)}
-        />
-      </div> : null}
+      {data ? <DataCompletenessMatrix
+        data={data}
+        selected={cell ? `${cell.source}:${cell.date}` : null}
+        onOpen={(source, date) => panel.openPanel("completeness", `${source}:${date}`)}
+      /> : null}
     </QueryRegion>
     <CompletenessDaySheet
       day={selectedDay}
