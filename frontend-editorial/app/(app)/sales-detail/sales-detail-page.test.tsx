@@ -1,0 +1,84 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import SalesDetailPage from "./page";
+
+vi.mock("@/components/sales-detail/payments-tab", () => ({
+  PaymentsTab: () => <div data-testid="payments-tab" />,
+}));
+
+vi.mock("@/components/sales-detail/deleted-orders-tab", () => ({
+  DeletedOrdersTab: () => <div data-testid="deleted-orders-tab" />,
+}));
+
+vi.mock("@/components/sales-detail/sale-items-tab", () => ({
+  SaleItemsTab: () => <div data-testid="sale-items-tab" />,
+}));
+
+vi.mock("@/components/sales-detail/lineage-graph-view", () => ({
+  LineageGraphView: () => <div data-testid="lineage-graph" />,
+}));
+
+vi.mock("@/components/sales-detail/sale-summary-view", () => ({
+  SaleSummaryView: () => <div data-testid="sale-summary" />,
+}));
+
+vi.mock("@/components/sales-detail/settlement-flow-view", () => ({
+  SettlementFlowView: () => <div data-testid="settlement-flow" />,
+}));
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "/sales-detail");
+});
+
+describe("SalesDetailPage", () => {
+  it("renders the Sales detail header and the three tabs", () => {
+    render(<SalesDetailPage />);
+    expect(screen.getByRole("heading", { name: "Sales detail" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Payments" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Deleted orders" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Sale items" })).toBeInTheDocument();
+  });
+
+  it("opens on the Payments tab by default", () => {
+    render(<SalesDetailPage />);
+    expect(screen.getByTestId("payments-tab")).toBeInTheDocument();
+    expect(screen.queryByTestId("deleted-orders-tab")).not.toBeInTheDocument();
+  });
+
+  it("switches the visible tab when another tab is selected", () => {
+    render(<SalesDetailPage />);
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Deleted orders" }), { button: 0 });
+    expect(screen.getByTestId("deleted-orders-tab")).toBeInTheDocument();
+    expect(screen.queryByTestId("payments-tab")).not.toBeInTheDocument();
+  });
+
+  it("deep-links the active tab from the ?tab= search param", () => {
+    window.history.replaceState(null, "", "/sales-detail?tab=sale-items");
+    render(<SalesDetailPage />);
+    expect(screen.getByTestId("sale-items-tab")).toBeInTheDocument();
+    expect(screen.queryByTestId("payments-tab")).not.toBeInTheDocument();
+  });
+
+  it("renders the shared time-range selector", () => {
+    render(<SalesDetailPage />);
+    expect(screen.getByRole("button", { name: "Today" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Past week" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Past month" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Past year" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Custom date range:/ })).toBeInTheDocument();
+  });
+
+  it("shows the data lineage section and hides the sale summary until a sale is drilled", () => {
+    render(<SalesDetailPage />);
+    expect(screen.getByRole("heading", { name: "Data lineage" })).toBeInTheDocument();
+    expect(screen.getByTestId("lineage-graph")).toBeInTheDocument();
+    expect(screen.queryByTestId("sale-summary")).not.toBeInTheDocument();
+  });
+
+  it("shows the sales/payment comparison above the tabs", () => {
+    render(<SalesDetailPage />);
+    expect(screen.getByRole("heading", { name: "Sales and POS payments" })).toBeInTheDocument();
+    expect(screen.getByTestId("settlement-flow")).toBeInTheDocument();
+  });
+});

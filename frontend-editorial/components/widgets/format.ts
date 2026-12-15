@@ -1,0 +1,17 @@
+import { formatCurrency, formatPercent } from "@/lib/format";
+import type { WidgetFormat } from "./types";
+
+export function formatValue(value: number | null, format?: string | null): string {
+  if (value == null || !Number.isFinite(value)) return "—";
+  switch (format as WidgetFormat | undefined) {
+    case "currency":
+      return formatCurrency(value);
+    case "percent":
+      return formatPercent(value);
+    case "number":
+      return value.toLocaleString("en-AU", { maximumFractionDigits: 2 });
+    case "text":
+    default:
+      return String(value);
+  }
+}

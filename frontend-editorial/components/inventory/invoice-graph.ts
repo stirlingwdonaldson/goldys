@@ -1,0 +1,175 @@
+import { Inbox, Package, Receipt, Truck } from "lucide-react";
+import type { ColumnGraph, StepNodeData } from "@/components/flow/types";
+import type { InvoiceGraphNode, LineGraphNode, SupplierGraphNode } from "@/lib/api/types";
+import { formatCurrency } from "@/lib/format";
+
+export const SUPPLIER_TOP_N = 8;
+export const INVOICE_TOP_N = 8;
+export const LINE_TOP_N = 10;
+export const UNKNOWN_SUPPLIER = "Unknown";
+
+export function supplierDrillId(name: string): string {
+  return `supplier:${name}`;
+}
+
+export function invoiceDrillId(number: string): string {
+  return `invoice:${number}`;
+}
+
+export interface InvoiceGraphInput {
+  suppliers: SupplierGraphNode[];
+  invoices: InvoiceGraphNode[] | null;
+  lines: LineGraphNode[] | null;
+  focusedSupplier: string | null;
+  focusedInvoice: string | null;
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+function split<T>(items: T[], n: number): { shown: T[]; rest: T[] } {
+  if (items.length <= n + 1) {
+    return { shown: items, rest: [] };
+  }
+  return { shown: items.slice(0, n), rest: items.slice(n) };
+}
+
+export function buildInvoiceGraph(input: InvoiceGraphInput): ColumnGraph {
+  const real = input.suppliers
+    .filter((s) => s.supplierId != null || s.name !== UNKNOWN_SUPPLIER)
+    .slice()
+    .sort((a, b) => (b.totalSpend ?? -1) - (a.totalSpend ?? -1));
+  const unknown = input.suppliers.find((s) => s.supplierId == null && s.name === UNKNOWN_SUPPLIER);
+
+  const { shown: topSuppliers, rest: restSuppliers } = split(real, SUPPLIER_TOP_N);
+
+  const supplierNodes = topSuppliers.map(supplierNode);
+
+  if (restSuppliers.length > 0) {
+    supplierNodes.push({
+      id: "sup:__other__",
+      data: {
+        title: `Other ${plural(restSuppliers.length, "supplier", "suppliers")}`,
+        subtitle: `Known subtotal ${formatCurrency(knownSubtotal(restSuppliers, s => s.totalSpend))} ex GST`,
+        icon: Truck,
+        tone: "neutral",
+      },
+    });
+  }
+
+  if (unknown) {
+    supplierNodes.push({
+      id: "sup:unknown",
+      data: {
+        title: "Unknown supplier",
+        subtitle: formatCurrency(unknown.totalSpend),
+        detail: "Lines with no matching invoice",
+        icon: Truck,
+        tone: "warn",
+      },
+    });
+  }
+
+  if (supplierNodes.length === 0) {
+    return {
+      columns: [[{
+        id: "empty",
+        data: {
+          title: "No invoices in range",
+          subtitle: "Nothing ingested for this period",
+          icon: Inbox,
+          tone: "missing",
+        },
+      }]],
+      edges: [],
+    };
+  }
+
+  const columns: { id: string; data: StepNodeData }[][] = [supplierNodes];
+  const edges: ColumnGraph["edges"] = [];
+
+  if (input.focusedSupplier && input.invoices) {
+    const sorted = input.invoices
+      .slice()
+      .sort((a, b) => b.invoiceDate.localeCompare(a.invoiceDate));
+    const { shown: topInvoices, rest: restInvoices } = split(sorted, INVOICE_TOP_N);
+
+    const invoiceNodes = topInvoices.map(invoiceNode);
+
+    if (restInvoices.length > 0) {
+      invoiceNodes.push({
+        id: "inv:__other__",
+        data: {
+          title: `Other ${plural(restInvoices.length, "invoice", "invoices")}`,
+          subtitle: `Known header subtotal ${formatCurrency(knownSubtotal(restInvoices, i => i.amountExTax))} ex GST`,
+          icon: Receipt,
+          tone: "neutral",
+        },
+      });
+    }
+
+    columns.push(invoiceNodes);
+    for (const n of invoiceNodes) {
+      edges.push({ source: `sup:${input.focusedSupplier}`, target: n.id });
+    }
+  }
+
+  if (input.focusedInvoice && input.lines) {
+    const deduped = input.lines.slice().sort((a, b) => b.lineTotal - a.lineTotal);
+    const { shown: topLines, rest: restLines } = split(deduped, LINE_TOP_N);
+
+    const lineNodes: { id: string; data: StepNodeData }[] = topLines.map((l, index) => ({
+      id: `line:${input.focusedInvoice}:${index}:${l.productNameKey ?? l.stockCode ?? "(unnamed)"}`,
+      data: {
+        title: l.productNameKey ?? l.stockCode ?? "(unnamed)",
+        subtitle: `${l.quantity == null ? "Unknown quantity" : l.quantity} × ${formatCurrency(l.unitCost)}`,
+        detail: l.uom ?? undefined,
+        icon: Package,
+        tone: "neutral",
+      },
+    }));
+
+    if (restLines.length > 0) {
+      lineNodes.push({
+        id: "line:__other__",
+        data: {
+          title: `Other ${plural(restLines.length, "line", "lines")}`,
+          subtitle: formatCurrency(restLines.reduce((sum, l) => sum + l.lineTotal, 0)),
+          icon: Package,
+          tone: "neutral",
+        },
+      });
+    }
+
+    columns.push(lineNodes);
+    for (const n of lineNodes) {
+      edges.push({ source: `inv:${input.focusedInvoice}`, target: n.id });
+    }
+  }
+
+  return { columns, edges };
+}
+
+function supplierNode(s: SupplierGraphNode): { id: string; data: StepNodeData } {
+  const key = s.supplierId ? "id:" + s.supplierId : s.name;
+  return { id: `sup:${key}`, data: {
+    title: s.name,
+    subtitle: `${formatCurrency(s.totalSpend)} ex GST · ${plural(s.invoiceCount, "invoice", "invoices")}`,
+    detail: s.notices?.join("; "), icon: Truck,
+    tone: s.totalSpend == null ? "missing" : "neutral",
+    drill: supplierDrillId(key),
+  }};
+}
+function invoiceNode(inv: InvoiceGraphNode): { id: string; data: StepNodeData } {
+  const key = inv.invoiceId ? "id:" + inv.invoiceId : inv.invoiceNumber;
+  return {id: `inv:${key}`, data: {
+    title: inv.invoiceNumber, subtitle: `${inv.invoiceDate} · ${formatCurrency(inv.amountExTax)}`,
+    detail: "Source ex-tax header amount; line subtotal may differ", icon: Receipt,
+    tone: "neutral", drill: invoiceDrillId(key),
+  }};
+}
+function knownSubtotal<T>(items: T[], pick: (item: T) => number | null | undefined): number | null {
+  const values = items.map(pick).filter((value): value is number => value != null);
+  return values.length ? values.reduce((sum, value) => sum + value, 0) : null;
+}
