@@ -7,7 +7,6 @@ const parse = (iso: string) => {
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
 };
 
-/** "Mon 7 – Sun 13 Dec 2026", repeating the month or year only when the week crosses one. */
 export function formatWeekRange(start: string, end: string): string {
   const a = parse(start);
   const b = parse(end);
@@ -25,10 +24,6 @@ export function formatWeekRange(start: string, end: string): string {
 const known = (row: WeeklyReportRow | undefined): row is WeeklyReportRow & { total: number } =>
   !!row && row.status === "QUALIFIED" && row.total !== null;
 
-/**
- * Week-on-week comparison in words. Returns undefined when either week has no value,
- * so a missing week is never compared as zero.
- */
 export function weekOnWeek(current: WeeklyReportRow | undefined, previous: WeeklyReportRow | undefined, better: "up" | "down"): StatDelta | undefined {
   if (!known(current) || !known(previous)) return undefined;
   const change = current.total - previous.total;

@@ -1,7 +1,6 @@
 import type { SalesTrendResult } from "@/lib/api";
 import { toNumber } from "@/lib/format";
 
-/** Net sales for the range, only when every day in it has a figure; a partial sum is not a total. */
 export function completeNetSales(trend: SalesTrendResult | null | undefined, from: string, to: string): number | null {
   if (!trend) return null;
   const days = Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;

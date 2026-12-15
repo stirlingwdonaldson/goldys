@@ -7,13 +7,10 @@ import { weeklyReportWorkbook } from "@/lib/weekly-report-export";
 import type { WeeklyReportWeek } from "@/lib/api/types";
 import type { StatDelta } from "@/components/data-display/stat-card";
 
-/** Last completed week from the weekly report, with the week before for comparison. */
 export function useLastWeek() {
   const api = useApi();
   const { demo } = useDemoMode();
   const [exportError, setExportError] = useState<string | null>(null);
-  // Same query key shape as the weekly report page for its default 4 weeks, so the
-  // report opens instantly after Home.
   const query = useQuery({
     queryKey: ["weeklyReport", undefined, 4, demo],
     queryFn: ({ signal }) => api.getWeeklyReport(undefined, 4, { signal }),
@@ -56,7 +53,6 @@ export function rowTotal(week: WeeklyReportWeek | undefined, id: string): number
   return row && row.status !== "UNAVAILABLE" ? row.total : null;
 }
 
-/** "Up 8% on the week before", coloured by whether a rise is good. Null when either side is missing. */
 export function weekDelta(now: number | null, before: number | null, riseIsGood: boolean): StatDelta | undefined {
   if (now == null || before == null || before === 0) return undefined;
   const change = (now - before) / Math.abs(before);

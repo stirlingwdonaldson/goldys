@@ -16,17 +16,6 @@ import type { CalendarCellRenderProps } from "react-aria-components";
 import { CalendarDate, endOfWeek, getLocalTimeZone, isSameDay, startOfWeek } from "@internationalized/date";
 import { cx } from "@/utils/cx";
 
-/**
- * Shared building blocks for the base/date-picker family — `DateRangePicker`
- * (dual-month, node 3871:5738) and `DatePicker` (single-month, node
- * 3879:6708) are the same visual system (month panel, day cell, editable
- * date chip) around two different react-aria-components roots
- * (`RangeCalendar` vs `Calendar`). Keeping the pieces here means a Figma
- * fidelity fix only has to happen once.
- */
-
-/** Exact paths from Figma's month-nav chevrons (node 3869:5461 / 3869:5528) — a
- *  16×16 glyph, 2px round-capped stroke, mirrored around x=8. */
 export function ChevronLeft16({ className }: { className?: string }) {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className={cx("rtl:rotate-180", className)} aria-hidden>
@@ -63,10 +52,6 @@ export function formatChipDate(date: CalendarDate) {
   return `${String(date.day).padStart(2, "0")}/${String(date.month).padStart(2, "0")}/${date.year}`;
 }
 
-/** Parses the chip's own "DD/MM/YYYY" format back into a CalendarDate, or
- *  null if the text isn't a valid date (out-of-range day/month is rejected
- *  up front; CalendarDate itself constrains impossible day-in-month combos
- *  like Feb 30). */
 export function parseChipDate(text: string): CalendarDate | null {
   const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
   if (!match) return null;
@@ -88,32 +73,12 @@ export function DayCell(props: CalendarCellRenderProps & { isRange: boolean; sho
   const isWeekStart = isSameDay(date, startOfWeek(date, locale));
   const isWeekEnd = isSameDay(date, endOfWeek(date, locale));
 
-  // A plain (non-range) Calendar never sets isSelectionStart/isSelectionEnd —
-  // those are range-only concepts, so they stay false even for the one
-  // selected day. Without isRange, that day would fall through to the
-  // "middle of a range" backdrop path instead of rendering as its own pill.
   const isSingleDay = isRange ? isSelectionStart && isSelectionEnd : isSelected;
   const isEdge = isRange ? isSelectionStart || isSelectionEnd : isSelected;
 
-  // Cells sit 12px apart (Figma's row/column gap). A selected range should
-  // still read as one continuous band, so the background bridges that gap by
-  // extending half of it (6px) toward each selected neighbor — never past
-  // the first/last column of a row, where there's no neighbor to bridge to.
-  // Only meaningful for a RangeCalendar; a plain Calendar never bridges.
-  // Full width, the columns touch (no horizontal gap), so there is nothing to
-  // bridge: the band runs edge to edge of each cell.
   const extendStart = !fullWidth && isRange && isSelected && !isSelectionStart && !isWeekStart;
   const extendEnd = !fullWidth && isRange && isSelected && !isSelectionEnd && !isWeekEnd;
 
-  // The blue backgrounds fade in/out on opacity instead of popping instantly.
-  // Both layers always render (geometry computed regardless of selection) so
-  // toggling opacity is a plain CSS transition, not a mount/unmount — that
-  // keeps ~70 cells worth of range changes cheap and reliably animated.
-  // border-radius rides the same transition as opacity: the rounding classes
-  // still flip instantly on deselect (the shape a cell "should" have has no
-  // in-between state), but transitioning the property means it eases toward
-  // square in sync with the fade instead of snapping to square immediately
-  // while the color is still visible.
   return (
     <div className={fullWidth ? "relative flex h-9 w-full justify-center" : "relative size-8"}>
       <span
@@ -150,14 +115,11 @@ export function DayCell(props: CalendarCellRenderProps & { isRange: boolean; sho
           className={cx(
             "relative text-body-medium text-text-primary",
             (isDisabled || isUnavailable) && "text-text-tertiary",
-            // Unavailable days (isDateUnavailable) can be focused but not
-            // picked, so they read as struck out rather than just faded.
             isUnavailable && "line-through",
           )}
         >
           {formattedDate}
         </span>
-        {/* Opt-in (the standalone Calendar): a dot under today's date. */}
         {showToday && isToday ? (
           <span
             aria-hidden
@@ -181,26 +143,12 @@ export function MonthPanel({
   offset: number;
   showPrev?: boolean;
   showNext?: boolean;
-  /** Skip the panel's own card chrome (width, bg, padding, shadow) so it can
-   *  be embedded directly inside a caller-styled container instead — used by
-   *  the calendar template's inline month switcher, which supplies its own
-   *  card (matching a different surface's border/shadow). */
   bare?: boolean;
-  /** Skip the title + prev/next row entirely — used when a caller already
-   *  renders its own single month title/nav (the calendar template's month
-   *  switcher pill) and only needs the day grid underneath it. */
   hideHeader?: boolean;
-  /** Mark today with a dot under its date (the standalone Calendar does). */
   showToday?: boolean;
-  /** Stretch to the container: the seven columns share the width equally,
-   *  the day cells grow to 36px, and the range band runs unbroken across
-   *  each week. Off, the panel keeps its fixed 326px. */
   fullWidth?: boolean;
 }) {
   const { locale } = useLocale();
-  // Works inside either a RangeCalendar (DateRangePicker) or a plain Calendar
-  // (DatePicker) — exactly one of these contexts is non-null depending on
-  // which root rendered it, and both expose the same `visibleRange` shape.
   const rangeState = useContext(RangeCalendarStateContext);
   const singleState = useContext(CalendarStateContext);
   const state = rangeState ?? singleState;
@@ -209,9 +157,6 @@ export function MonthPanel({
   const title = panelDate
     ? new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(panelDate.toDate(getLocalTimeZone()))
     : "";
-  // Two-letter weekdays ("Su", "Mo") only work in Latin scripts: cut down,
-  // every Arabic name keeps just its article. Other scripts take the
-  // locale's narrow names instead.
   const latinWeekdays = /^\p{Script=Latin}/u.test(
     new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, 7)),
   );
@@ -280,9 +225,6 @@ export function MonthPanel({
   );
 }
 
-/** One editable "DD/MM/YYYY" chip. Keeps its own draft text while typing so
- *  the field doesn't reformat on every keystroke; commits on blur/Enter,
- *  reverting to the last valid value if the text doesn't parse. */
 export function DateChipInput({
   date,
   label,
@@ -326,8 +268,6 @@ export function DateChipInput({
   );
 }
 
-/** Shared trigger-button chrome for both pickers (Figma's "Primary" button —
- *  calendar icon + formatted-value text, white surface, radius/2lg). */
 export const triggerButtonClassName = cx(
   "inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-2lg border border-border-button-default bg-background-primary-default p-2 shadow-xs outline-none",
   "transition-[background-color,border-color,box-shadow] duration-150 ease",
@@ -336,10 +276,7 @@ export const triggerButtonClassName = cx(
   "disabled:cursor-not-allowed disabled:bg-background-primary-disabled disabled:text-text-tertiary disabled:shadow-none",
 );
 
-/** Shared popover chrome (Figma's rounded/3xl, background/secondary/default
- *  "Calendar component" surface) for both pickers. */
 export const popoverClassName = cx(
-  // Above the modal layer (z-100), like the menu surfaces.
   "z-110 origin-top rounded-3xl bg-background-secondary-default shadow-dropdown",
   "transition duration-150 ease-out",
   "data-[entering]:opacity-0 data-[entering]:scale-95 data-[entering]:blur-[2px]",

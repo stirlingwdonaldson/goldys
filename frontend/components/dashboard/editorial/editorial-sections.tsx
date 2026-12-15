@@ -1,7 +1,5 @@
 "use client";
 
-// PROTOTYPE · extra sections for Variant B "Editorial, warm": numbered editorial
-// sections (floor, labour, guests, kitchen, data) using the same warm language.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { DashboardData } from "./use-dashboard-data";

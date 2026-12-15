@@ -71,29 +71,15 @@ export interface NotificationProps
   description?: ReactNode;
   timestamp?: ReactNode;
   status?: NotificationStatus;
-  /** Custom leading icon. Defaults to the icon associated with `status`. */
   icon?: IconComponent;
-  /** Avatar leading visual. When set, it takes precedence over `icon`. */
   avatar?: NotificationAvatar;
-  /** Optional small BoardUI action buttons rendered below the message. */
   actions?: NotificationAction[];
   dismissible?: boolean;
   closeLabel?: string;
-  /** Called after the dismiss animation completes. */
   onDismiss?: () => void;
-  /**
-   * Automatically dismiss after this many milliseconds. A 3px blue countdown
-   * bar is rendered along the full bottom edge for the same duration.
-   */
   autoDismissDuration?: number;
-  /**
-   * Hold the auto-dismiss countdown and its bar, e.g. while the pointer or
-   * focus is in a toast stack. The countdown resumes where it stopped.
-   */
   paused?: boolean;
-  /** Dismiss from outside: plays the exit animation, then calls `onDismiss`. */
   dismissed?: boolean;
-  /** Optional entrance delay in seconds. */
   introDelay?: number;
   ref?: Ref<HTMLDivElement>;
 }
@@ -109,9 +95,7 @@ export interface NotificationViewportProps
     | "onAnimationEnd"
   > {
   children?: ReactNode;
-  /** Edge or corner where the notification stack is anchored. */
   position?: NotificationPosition;
-  /** @deprecated Use `position` instead. */
   placement?: Extract<NotificationPosition, "bottom-left" | "bottom-right">;
 }
 
@@ -217,15 +201,11 @@ export function Notification({
   const [dismissedState, setDismissed] = useState(false);
   const dismissed = dismissedProp || dismissedState;
   const Icon = icon ?? STATUS_ICON[status];
-  // A title with nothing under it sits level with the icon, and so does the close button.
   const titleOnly = !description && !actions?.length;
   const hasIntro = introDelay !== undefined;
   const introDelayMs = (introDelay ?? 0) * 1000;
   const timed = Boolean(autoDismissDuration && autoDismissDuration > 0);
 
-  // The countdown bar runs as one native Web Animation so `paused` can hold
-  // and resume it in step with the timer below. (Motion's standalone
-  // animate() on this child cancelled the card's own enter animation.)
   const barRef = useRef<HTMLSpanElement>(null);
   const bar = useRef<Animation | null>(null);
   const remaining = useRef((autoDismissDuration ?? 0) + introDelayMs);
@@ -344,11 +324,6 @@ export function Notification({
   );
 }
 
-/**
- * Viewport-level notification region. Anchor the stack to any corner or
- * horizontal center with `position`; children with stable keys move smoothly
- * as notifications enter and leave.
- */
 export function NotificationViewport({
   children,
   position,

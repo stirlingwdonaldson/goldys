@@ -6,7 +6,6 @@ import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
 import { CheckboxGlyph } from "@/components/base/checkbox/checkbox-glyph"
 import { cn } from "@/lib/utils"
 
-/** Radix checkbox behaviour (checked / onCheckedChange) drawn with BoardUI's glyph. */
 const Checkbox = React.forwardRef<
   React.ElementRef<typeof CheckboxPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>

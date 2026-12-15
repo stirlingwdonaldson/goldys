@@ -1,19 +1,6 @@
 import type { HTMLAttributes, Ref } from "react";
 import { cx, sortCx } from "@/utils/cx";
 
-/**
- * Figma source: Board UI → dashboard 1 sidebar counters (nodes 3731:2964,
- * 3731:2982).
- *
- * Small numeric counter pill (nav item counts, unread totals). Called Badge
- * until Nov 2026; `components/base/badges/badge.tsx` re-exports it under that
- * name so existing imports keep working.
- *   - 12/16 semibold, tracking 0 (Figma uses font/size/xs + font/leading/4)
- *   - px 4, py 1, radius/sm (4px)
- *   - primary → bg color/blue/400, white text (sits on the selected nav item)
- *   - neutral → bg color/neutral/200, text/secondary
- */
-
 export type CounterColor = "primary" | "neutral";
 
 export interface CounterProps extends HTMLAttributes<HTMLSpanElement> {

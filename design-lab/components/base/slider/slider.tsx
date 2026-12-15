@@ -16,22 +16,17 @@ type SliderBaseProps<T extends SliderValue> = Omit<
   AriaSliderProps<T>,
   "children" | "className" | "orientation"
 > & {
-  /** Optional visible label associated with every thumb. */
   label?: ReactNode;
-  /** Show the exact value in a persistent bubble above each thumb. Default `true`. */
   showTooltip?: boolean;
-  /** Custom visual formatter for the value bubbles. */
   formatValue?: (value: number, index: number) => ReactNode;
   className?: string;
 };
 
 export type SliderProps = SliderBaseProps<number> & {
-  /** Accessible name for the single thumb. */
   thumbLabel?: string;
 };
 
 export type RangeSliderProps = SliderBaseProps<number[]> & {
-  /** Accessible names for the lower and upper thumbs. */
   thumbLabels?: [string, string];
 };
 
@@ -39,13 +34,6 @@ type SliderBaseInternalProps<T extends SliderValue> = SliderBaseProps<T> & {
   thumbLabels: string[];
 };
 
-/**
- * Shared single and multi-thumb slider presentation.
- *
- * React Aria owns the value model, drag behavior, hidden range inputs,
- * keyboard controls, RTL handling, and collision rules. BoardUI owns the
- * visual track, selected range, thumbs, and exact-value bubbles.
- */
 function SliderBase<T extends SliderValue>({
   className,
   label,
@@ -183,12 +171,10 @@ function SliderBase<T extends SliderValue>({
   );
 }
 
-/** A single-value slider with an exact-value bubble above the thumb. */
 export function Slider({ thumbLabel = "Value", ...props }: SliderProps) {
   return <SliderBase {...props} thumbLabels={[thumbLabel]} />;
 }
 
-/** A two-thumb slider for selecting a minimum and maximum value. */
 export function RangeSlider({
   thumbLabels = ["Minimum", "Maximum"],
   ...props

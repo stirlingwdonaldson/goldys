@@ -5,7 +5,6 @@ export interface SettingsSectionLink {
   label: string;
 }
 
-/** Short in-page navigation for Settings: one link per section, kept in view while the sections scroll. */
 export function SettingsNav({ sections }: { sections: SettingsSectionLink[] }) {
   return (
     <nav aria-label="Settings sections" className="lg:sticky lg:top-8 lg:self-start">

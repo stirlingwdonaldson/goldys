@@ -1,10 +1,3 @@
-// Screenshot routes from a running dev server into .shots/<timestamp>/ with an
-// index.html contact sheet for side-by-side comparison. See docs/design/ideation-loop.md.
-//
-//   bun run shots                                  # default key screens
-//   bun run shots /sales /weekly-report            # chosen routes
-//   bun run shots /design/example --variants A,B,C # one shot per ?variant=
-//   bun run shots /sales --widths 1440,1024 --base http://localhost:3000
 import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -40,7 +33,6 @@ for (const width of widths) {
       if (variant) url.searchParams.set("variant", variant);
       await page.goto(url.toString(), { waitUntil: "networkidle" }).catch(() => {});
       await page.addStyleTag({ content: "[data-prototype-bar], nextjs-portal { display: none !important; }" });
-      // Demo data resolves on timers, not network: wait for loading text and skeletons to clear.
       await page.waitForFunction(() => !/Loading…|Checking your sign-in/.test(document.body.innerText) && !document.querySelector("[aria-busy='true']"), null, { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(600);
       const file = `${route.replace(/^\//, "").replace(/[^a-z0-9]+/gi, "_") || "home"}${variant ? `.${variant}` : ""}.${width}.png`;

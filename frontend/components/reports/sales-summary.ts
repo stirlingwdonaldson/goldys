@@ -3,7 +3,6 @@ import type { SalesTrendPoint } from "@/lib/api";
 import { formatShortDay, toNumber } from "@/lib/format";
 
 export interface SalesWindow {
-  /** Sum of recorded days only; null when no day in the window has a value. */
   total: number | null;
   recorded: number;
   days: number;
@@ -22,11 +21,6 @@ function change(now: number | null, before: number | null, label: string): StatD
   return { label: `${up ? "Up" : "Down"} ${Math.round(Math.abs(ratio) * 100)}% on ${label}`, direction: up ? "up" : "down", tone: up ? "good" : "bad" };
 }
 
-/**
- * Headline takings from the resolved daily trend: the latest recorded day against the same
- * weekday a week earlier, and the last seven days against the seven before. Comparisons are
- * only made between fully recorded windows, so a missing day never reads as a fall in sales.
- */
 export function summariseSales(points: SalesTrendPoint[]) {
   const lastIndex = points.findLastIndex(p => toNumber(p.total) !== null);
   const latest = lastIndex >= 0 ? points[lastIndex] : undefined;

@@ -29,7 +29,6 @@ export interface NavItem {
   keywords?: string[];
 }
 
-/** A sidebar entry: a page, or a folder of pages that expands in place. */
 export interface NavEntry extends NavItem {
   icon: LucideIcon;
   children?: NavItem[];
@@ -108,7 +107,6 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** Every page in a group, folders flattened, with the folder it sits in. */
 export function groupPages(group: NavGroup): { item: NavItem; folder: NavEntry | null }[] {
   return group.items.flatMap((entry): { item: NavItem; folder: NavEntry | null }[] =>
     entry.children ? entry.children.map((item) => ({ item, folder: entry })) : [{ item: entry, folder: null }],

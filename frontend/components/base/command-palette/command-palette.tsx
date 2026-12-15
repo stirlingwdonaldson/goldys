@@ -24,44 +24,8 @@ import { ScrollFade, useScrollFade } from "@/components/foundations/scroll-fade/
 import { useTemplateCopy } from "@/components/foundations/template-copy/template-copy";
 import { cx } from "@/utils/cx";
 
-/**
- * Command palette — a searchable list of actions and destinations, opened
- * with ⌘K / Ctrl+K: jump to a page, run a command, find a record.
- *
- *   <CommandPalette isOpen={open} onOpenChange={setOpen}>
- *     <CommandPaletteSection title="Navigation">
- *       <CommandPaletteItem id="home" icon={RiHome5Line} onAction={…}>Dashboard</CommandPaletteItem>
- *     </CommandPaletteSection>
- *   </CommandPalette>
- *
- * Promoted from the docs site's component search: a black/20 scrim and a
- * compact radius/2xl panel 12vh from the top that fades in, lifts 10px and
- * sharpens from a 4px blur over 200ms; a 40px search row over 32px rows
- * (the 10px rows sit concentric 6px inside the 16px panel) in a scrolling
- * list with the shared progressive top blur; and a footer of key hints.
- * Every Kbd inside the panel, a custom footer's too, takes the lighter
- * `kbd-subtle-background` chip, since it sits on white and the hover grey
- * rather than on a grey search pill.
- *
- * Micro-motion while searching, in CSS so it adds no dependency: one
- * highlight glides between rows as the keys or the pointer move it, the list
- * eases to its new height as results come and go, rows that appear fade and
- * rise 4px in (`@starting-style`), and a clear button pops in once there is
- * a query. Reduced motion keeps every change and drops the movement.
- *
- * Built on React Aria's Autocomplete and Menu in a modal dialog, so the
- * input keeps focus while arrows move a virtual highlight through the list,
- * Enter runs the highlighted command, Escape clears the query and then
- * closes, and focus returns to wherever it was. Items filter by their text
- * with a locale-aware contains match; pass `filter={null}` and filter the
- * children yourself for custom ranking. The palette's own copy (label,
- * placeholder, empty state, hints) goes through `useTemplateCopy`, so a
- * TemplateCopyProvider translates it.
- */
-
 type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 
-/** The highlighted row hands its element to the palette's gliding highlight, and takes it back. */
 const HighlightContext = createContext<{ show: (row: HTMLElement) => void; release: (row: HTMLElement) => void } | null>(null);
 
 function HighlightAnchor() {
@@ -80,21 +44,14 @@ export interface CommandPaletteProps {
   isOpen?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
-  /** Letter that opens and closes it with ⌘ / Ctrl. `false` turns the shortcut off. Default "k". */
   shortcut?: string | false;
-  /** Accessible name of the dialog. Default "Command palette". */
   "aria-label"?: string;
   placeholder?: string;
-  /** Controlled query. */
   inputValue?: string;
   onInputChange?: (value: string) => void;
-  /** Match items against the query; `null` shows the children as given. Default: contains, ignoring case and accents. */
   filter?: ((textValue: string, inputValue: string) => boolean) | null;
-  /** Called with the id of the item run from the keyboard or the pointer, after the palette closes. */
   onAction?: (key: Key) => void;
-  /** Shown when nothing matches. */
   emptyState?: ReactNode;
-  /** The hint row under the list; `false` hides it. */
   footer?: ReactNode | false;
   className?: string;
   children: ReactNode;
@@ -126,9 +83,6 @@ export function CommandPalette({
   const isOpen = controlledOpen ?? uncontrolledOpen;
   const inputValue = controlledInput ?? uncontrolledInput;
 
-  // The list frame eases between heights; the highlight is one element that
-  // glides between rows. Both are written straight to the DOM, so a keystroke
-  // or a scroll never re-renders the rows to move them.
   const frameRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -147,7 +101,6 @@ export function CommandPalette({
     }
     const geometry = `translate(${row.offsetLeft}px, ${row.offsetTop}px)`;
     if (!shownRef.current) {
-      // Appearing: land on the row, then fade in, rather than sliding in from the last spot.
       glow.style.transition = "none";
       glow.style.transform = geometry;
       glow.style.width = `${row.offsetWidth}px`;
@@ -165,8 +118,6 @@ export function CommandPalette({
   const resize = useCallback((animate: boolean) => {
     const frame = frameRef.current;
     if (!frame) return;
-    // Measure the list at its natural height (capped by the frame's max-height),
-    // then ease from the old height to it.
     const from = frame.style.height;
     frame.style.height = "auto";
     const to = `${frame.offsetHeight}px`;
@@ -191,7 +142,6 @@ export function CommandPalette({
     },
   }).current;
 
-  // Filtering can update the rows a commit after the query does, so follow the DOM.
   useLayoutEffect(() => {
     if (!isOpen) return;
     const list = listRef.current;
@@ -199,9 +149,6 @@ export function CommandPalette({
     shownRef.current = false;
     resize(false);
     place();
-    // React Aria fills the list a frame or two after the panel mounts. Until
-    // the panel's 200ms entrance is over the list takes its height at once,
-    // so the first open never grows from the empty state.
     let settled = false;
     const settle = window.setTimeout(() => {
       settled = true;
@@ -226,7 +173,6 @@ export function CommandPalette({
     setUncontrolledOpen(next);
     onOpenChange?.(next);
     if (next) {
-      // Every opening starts fresh: an empty query and the list at its top.
       setUncontrolledInput("");
       onInputChange?.("");
       fade.reset();
@@ -310,8 +256,6 @@ export function CommandPalette({
               ref={frameRef}
               className="relative flex min-h-0 flex-col transition-[height] duration-200 ease-out motion-reduce:transition-none"
             >
-              {/* The highlight rides a track that follows the list's scroll,
-                  behind the transparent list. */}
               <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
                 <div ref={trackRef} className="absolute inset-x-0 top-0">
                   <div
@@ -377,11 +321,8 @@ export function CommandPalette({
 }
 
 export interface CommandPaletteItemProps extends Omit<AriaMenuItemProps, "children" | "className"> {
-  /** Remix Icon before the label. */
   icon?: IconComponent;
-  /** Muted text at the end of the row, e.g. the section or a path. */
   description?: ReactNode;
-  /** Keyboard shortcut shown at the end of the row, e.g. "⌘N". */
   shortcut?: string;
   className?: string;
   children: ReactNode;
@@ -393,7 +334,6 @@ export function CommandPaletteItem({ icon: Icon, description, shortcut, classNam
       {...props}
       textValue={props.textValue ?? (typeof children === "string" ? children : undefined)}
       className={cx(
-        // The highlight is the palette's gliding layer behind the list, so rows stay transparent.
         "flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-2lg px-2 py-2 text-start outline-none",
         "transition-[opacity,translate] duration-200 ease-out starting:opacity-0 motion-safe:starting:translate-y-1",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
@@ -416,7 +356,6 @@ export function CommandPaletteItem({ icon: Icon, description, shortcut, classNam
 }
 
 export interface CommandPaletteSectionProps {
-  /** Muted heading above the section's items. */
   title?: ReactNode;
   className?: string;
   children: ReactNode;

@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "@/utils/cx";
 
-/* Goldy's editorial-warm composites. Plain markup on BoardUI tokens, so they
- * sit beside BoardUI components without a second design system. */
-
 export const ORANGE = "#f07a3a";
 export const TEAL = "#12b3ad";
 
@@ -66,7 +63,6 @@ export function Panel({
   );
 }
 
-/** A large figure split into whole and fractional parts. `null` reads as missing, never as zero. */
 export function BigFigure({ value, unit, caption }: { value: number | null; unit?: string; caption: string }) {
   const [whole, frac] = value == null ? ["—", ""] : value.toLocaleString("en-AU", { maximumFractionDigits: 2 }).split(".");
   return (
@@ -81,7 +77,6 @@ export function BigFigure({ value, unit, caption }: { value: number | null; unit
   );
 }
 
-/** Row of ticks; filled ticks show the share done. */
 export function TickBar({ done, total, color = ORANGE }: { done: number; total: number; color?: string }) {
   return (
     <div className="flex h-8 items-end gap-1.5" role="img" aria-label={`${done} of ${total}`}>
@@ -96,7 +91,6 @@ export function TickBar({ done, total, color = ORANGE }: { done: number; total: 
   );
 }
 
-/** Columns with hatched remainder, the style of B's top-seller chart. */
 export function HatchColumns({ items }: { items: { label: string; value: number | null }[] }) {
   const max = Math.max(...items.map((i) => i.value ?? 0), 1);
   return (
@@ -119,7 +113,6 @@ export function HatchColumns({ items }: { items: { label: string; value: number 
   );
 }
 
-/** Seven-day strip; each day is resolved, partial or missing. */
 export function WeekStrip({ days }: { days: { day: string; date: number; state: "resolved" | "partial" | "missing" }[] }) {
   return (
     <div className="grid grid-cols-7 gap-2">
@@ -142,7 +135,6 @@ export function WeekStrip({ days }: { days: { day: string; date: number; state: 
   );
 }
 
-/** Half-circle gauge. `null` shows the empty arc with a dash. */
 export function Gauge({ value, label }: { value: number | null; label: string }) {
   const r = 70;
   const len = Math.PI * r;
@@ -168,7 +160,6 @@ export function Gauge({ value, label }: { value: number | null; label: string })
   );
 }
 
-/** Line in a numbered list; delta is shown as a signed pill. */
 export function VarianceRow({
   n,
   label,
@@ -201,7 +192,6 @@ export function VarianceRow({
   );
 }
 
-/** Small horizontal split bar (e.g. FOH vs BOH). */
 export function SplitBar({ parts }: { parts: { label: string; value: number; color: string }[] }) {
   const total = parts.reduce((s, p) => s + p.value, 0) || 1;
   return (

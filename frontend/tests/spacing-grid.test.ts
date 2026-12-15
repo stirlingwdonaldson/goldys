@@ -2,8 +2,6 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Layout spacing sits on an 8px grid: padding, margin, gap and space utilities
-// use even Tailwind steps (1 step = 4px). 0.5 (a 2px optical nudge) is allowed.
 const SPACING =
   /(?<![\w\-[])-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y|space-x|space-y)-(\d+(?:\.\d+)?)(?![\w.\-/%\]])/g;
 

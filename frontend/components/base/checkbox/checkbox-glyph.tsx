@@ -18,10 +18,6 @@ export interface CheckboxGlyphState {
   isHovered: boolean;
 }
 
-/**
- * The 16px (or 14px) checkbox box + tick/indeterminate glyph. Shared by the
- * standalone Checkbox and the CheckboxCard so their visuals stay identical.
- */
 export function CheckboxGlyph({
   state,
   size = "md",

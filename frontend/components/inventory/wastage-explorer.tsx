@@ -39,8 +39,6 @@ export function quantityLabel(quantity: number | null, unit: string | null) {
   return `${formatNumber(quantity, 3)} ${unit ?? "(no unit)"}`;
 }
 
-
-/** The same number of days immediately before `from`, for the period comparison. */
 export function previousRange(from: string, to: string) {
   const day = 86_400_000;
   const start = Date.parse(`${from}T00:00:00Z`);
@@ -49,7 +47,6 @@ export function previousRange(from: string, to: string) {
   return { from: iso(start - length * day), to: iso(start - day), days: length };
 }
 
-/** Waste value against the previous period, in words; none when either side has no costed waste. */
 export function wasteDelta(current: number | null, previous: number | null, days: number): StatDelta | undefined {
   if (current === null || previous === null || previous <= 0) return undefined;
   const change = (current - previous) / previous;
@@ -60,7 +57,6 @@ export function wasteDelta(current: number | null, previous: number | null, days
 
 export function WastageExplorer({ lines, previous, from, to, view, onViewChange, onOpenItem, onOpenRecord }: {
   lines: WastageLine[];
-  /** Lines from the previous period of the same length, when loaded. */
   previous?: WastageLine[] | null;
   from: string;
   to: string;
@@ -113,7 +109,6 @@ export function WastageExplorer({ lines, previous, from, to, view, onViewChange,
   </div>;
 }
 
-/** Ranked bars of waste value by reason; reasons without a cost stay listed with a dash. */
 export function WasteReasonBars({ reasons, limit = 6 }: { reasons: WasteGroup[]; limit?: number }) {
   const shown = reasons.slice(0, limit);
   const rest = reasons.length - shown.length;

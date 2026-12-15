@@ -39,7 +39,6 @@ function isEmpty(s: LabourSummary): boolean {
   ].every((v) => v == null);
 }
 
-/** Worked hours against roster, in words. More hours are not automatically good or bad, so the tone stays neutral. */
 export function rosterDelta(variance: number | null): StatDelta | undefined {
   if (variance == null) return undefined;
   if (Math.abs(variance) < 0.05) return { label: "On roster", direction: "flat", tone: "neutral" };

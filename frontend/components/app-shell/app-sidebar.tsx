@@ -26,7 +26,6 @@ export function AppSidebar() {
   const { open, setOpen, state } = useSidebar();
   const collapsed = state === "collapsed";
 
-  // Auto-collapse to icons below 1024px and restore when the window widens again.
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
   const openRef = useRef(open);

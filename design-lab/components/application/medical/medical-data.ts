@@ -1,10 +1,3 @@
-/**
- * Shared mock-activity data for the medical profile template — the Most
- * active days calendar and the Activity rings card both read from here so
- * a day's mini rings and the big Activity chart always show the same
- * fractions when that day is selected.
- */
-
 export const YEAR = 2026;
 
 export const MONTHS = [
@@ -12,10 +5,6 @@ export const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-/** Same small hash-combine technique used elsewhere in this codebase
- *  (`calendar-data.ts`'s `hashString`, `ContributionsCard`'s `hashCell`) —
- *  deterministic per (month, day, ring) so values are stable across
- *  renders/SSR instead of using `Math.random`. */
 export function hash(seed: number) {
   let h = Math.imul(seed ^ 0x9e3779b9, 2654435761);
   h = Math.imul(h ^ (h >>> 16), 2246822507);
@@ -23,27 +12,14 @@ export function hash(seed: number) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Ring fill fraction for a given day. Ring 0 = Move (pink), 1 = Exercise
- *  (lime), 2 = Running (sky).
- *
- *  Move is squared to skew the distribution toward low/mid values — a
- *  uniform 0.3–1.0 made almost every day's pink ring look nearly closed.
- *  Nothing ever reaches 1.0 (both formulas cap at ~0.95), matching the
- *  "no ring is ever fully completed" rule.
- */
-/** Monday of the week the dashboard's week pills show at offset 0 (the Figma "29 Jun - 5 Jul" week). */
 export const BASE_WEEK_START = new Date(YEAR, 5, 29);
 
-/** First day of the week `offset` weeks from the base week. */
 export function weekStart(offset: number) {
   const start = new Date(BASE_WEEK_START);
   start.setDate(start.getDate() + offset * 7);
   return start;
 }
 
-/** "29 Jun - 5 Jul"-style label for a given week offset. A week inside one
- *  month names it once ("6 - 12 Jul"): spelled out twice, weeks like
- *  "24 May - 30 May" run wider than the pill's 151px. */
 export function weekLabel(offset: number) {
   const start = weekStart(offset);
   const end = new Date(start);
@@ -71,8 +47,6 @@ export interface DayActivity {
   running: { pct: number; value: string };
 }
 
-/** Mocked-but-deterministic stats for one day, derived from the same ring
- *  fractions the calendar's mini rings draw. */
 export function dayActivity(month: number, day: number): DayActivity {
   const movePct = ringPct(month, day, 0);
   const exercisePct = ringPct(month, day, 1);

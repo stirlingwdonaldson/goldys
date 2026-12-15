@@ -1,9 +1,3 @@
-/*
- * Goldy's "editorial warm" (variant B) skin over BoardUI.
- * BoardUI's semantic tokens all reference the neutral and accent ramps, so
- * re-pointing those two ramps re-tints every component. Loaded after
- * globals.css so these :root values win.
- */
 :root {
   --color-neutral-50: #faf9f7;
   --color-neutral-100: #f4f2ee;
@@ -30,7 +24,6 @@
   --color-accent-900: #763419;
   --color-accent-950: #40180a;
 
-  /* Charts: orange leads, teal is the second series, stone is "last year". */
   --color-chart-1: #4fd1c5;
   --color-chart-1-active: #12b3ad;
   --color-chart-2: #f8aa7a;
@@ -43,8 +36,6 @@
   --goldys-teal: #12b3ad;
 }
 
-/* The editorial page ground: warm stone with a faint dot grid on an 8px
- * rhythm. Fixed, so content scrolls over a still background. */
 body,
 .goldys-dots {
   background-color: #f3f1ed;
@@ -61,9 +52,6 @@ body,
   );
 }
 
-/* Tables are frosted glass: translucent white with a blur, so the dotted ground
- * shows through softly without fighting the figures. A "surface" is a DataTable,
- * the reconciliation list, or a bare Table outside either. */
 [data-surface="table"],
 .bui-table-wrap:not([data-surface="table"] *) {
   border-radius: 1rem;

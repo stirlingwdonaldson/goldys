@@ -1,7 +1,5 @@
 "use client";
 
-// Home, ordered by the owner's jobs: how last week went and the report action, what
-// blocks the report, the week's shape, then the other areas (docs/design/information-architecture.md).
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronRight, Download } from "lucide-react";
@@ -29,7 +27,6 @@ export function EditorialDashboard({ data }: { data: DashboardData }) {
   const salesDelta = weekDelta(sales, salesBefore, true);
   return (
     <div className="flex flex-col gap-12">
-      {/* 1. The answer to "how did last week go?", and the report action it leads to. */}
       <header className="flex flex-wrap items-end justify-between gap-8">
         <div className="min-w-0">
           <p className="text-body-medium text-text-secondary">{new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" })}</p>
@@ -56,13 +53,11 @@ export function EditorialDashboard({ data }: { data: DashboardData }) {
         </div>
       </header>
 
-      {/* 2. What needs the owner before the report goes out, then the week's shape. */}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <NeedsYou data={data} />
         <SalesPanel trend={trend} known={coverage.known} total={coverage.total} />
       </div>
 
-      {/* 3. Last week's other headline figures and today. */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Wastage last week" value={formatCurrency(wastage)} delta={weekDelta(wastage, rowTotal(last.prior, "total_wastage"), false)} hint={wastage == null ? "Not recorded" : "Recorded in Cooking the Books"} footer={<CardLink href="/wastage">See what was wasted</CardLink>} />
         <StatCard label="Review rating last week" value={rating == null ? "—" : `${formatNumber(rating, 1)} stars`} delta={weekDelta(rating, rowTotal(last.prior, "review_average"), true)} hint={rating == null ? "No reviews that week" : undefined} footer={<CardLink href="/reviews">Read reviews</CardLink>} />
@@ -84,7 +79,6 @@ function CardLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** Everything blocking a trustworthy weekly report, each with the one place to fix it. */
 function NeedsYou({ data }: { data: DashboardData }) {
   const { openConflicts } = useShellStatus();
   const failing = data.sources.filter((s) => s.status !== "success");
@@ -152,7 +146,6 @@ function SalesPanel({ trend, known, total }: { trend: DashboardData["trend"]; kn
   );
 }
 
-/** Ranked bars: easier to compare than columns, and names stay readable. */
 function TopSellers({ items }: { items: DashboardData["topSellers"] }) {
   const max = Math.max(...items.map((i) => i.amount ?? 0), 1);
   return (

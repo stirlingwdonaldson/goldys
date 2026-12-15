@@ -10,7 +10,6 @@ interface SwitchProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>
   onCheckedChange: (checked: boolean) => void
 }
 
-/** Controlled switch drawn with BoardUI's track and thumb. */
 const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
   ({ checked, onCheckedChange, className, disabled, ...props }, ref) => (
     <button

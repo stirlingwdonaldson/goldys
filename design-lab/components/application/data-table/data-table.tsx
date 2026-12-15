@@ -56,19 +56,6 @@ import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
 import { ChevronSortDown } from "@/components/foundations/icons/chevrons";
 import { cx } from "@/utils/cx";
 
-/**
- * Advanced Data Table - the react-aria `Table` primitive rendered from a
- * @tanstack/react-table instance, styled to match the dashboard template's
- * customers table (node 3731:3201). TanStack owns sorting / pagination / row
- * selection; the price/product/region/search filters pre-filter the rows.
- *
- * `isLoading` swaps the body for a page of Skeleton rows: the header stays,
- * and each cell holds a placeholder the size of what lands there (checkbox,
- * avatar and name, the purchase select, the status and price chips, the date,
- * the three actions) at either density, so the rows keep their 59px / 45px
- * height and nothing moves when the data arrives. The rows then fade in.
- */
-
 type StatusColor = "lime" | "yellow" | "rose" | "cyan";
 type Status = { label: string; color: StatusColor };
 
@@ -179,8 +166,6 @@ const CUSTOMERS: Customer[] = (() => {
 
 const PER_PAGE = 8;
 
-/** Placeholder widths per loading row, varied a little so the rows read as
- *  data on its way rather than one stamped shape. */
 const LOADING_WIDTHS = [
   { nameWidth: "w-28", statusWidth: "w-[108px]", priceWidth: "w-[57px]" },
   { nameWidth: "w-24", statusWidth: "w-[124px]", priceWidth: "w-12" },
@@ -238,9 +223,6 @@ function SortChevron({ dir }: { dir: false | "asc" | "desc" }) {
   ));
 }
 
-/** Icon-only row action with a tooltip label - the icon-only `Button` (a plain
- *  `<button>`) is wrapped in `Focusable` so react-aria's `TooltipTrigger`
- *  can attach hover/focus behavior. */
 function RowActionButton({
   icon,
   label,
@@ -266,9 +248,6 @@ const MORE_MENU_ACTIONS = [
   { icon: RiArchiveLine, label: "Archive customer" },
 ] as const;
 
-/** The "⋮" action: tooltip on hover, contextual dropdown menu on click. The
- *  trigger is styled to match the small secondary icon-only `Button` (nesting
- *  the real Button inside DropdownTrigger would nest <button>s). */
 function RowMoreMenu({ name }: { name: string }) {
   const localize = useTemplateCopy();
   const [isOpen, setIsOpen] = useState(false);
@@ -308,11 +287,8 @@ export function DataTableExample({
   pageSize = PER_PAGE,
   isLoading = false,
 }: {
-  /** Show the Normal / Compact density control below the table. */
   showSizeToggle?: boolean;
-  /** Rows per page - the landing collage shows the 5-row crop from Figma. */
   pageSize?: number;
-  /** Shows a page of Skeleton rows in place of the data, with the header in place. */
   isLoading?: boolean;
 } = {}) {
   const localize = useTemplateCopy();
@@ -325,8 +301,6 @@ export function DataTableExample({
   const [query, setQuery] = useState("");
   const [size, setSize] = useState<TableSize>("md");
   const avatarSize = size === "sm" ? "xs" : "sm";
-  // Rows fade in once data replaces the placeholders, and only then: paging
-  // through loaded data stays instant.
   const [lastLoading, setLastLoading] = useState(isLoading);
   const [revealRows, setRevealRows] = useState(false);
   if (lastLoading !== isLoading) {
@@ -457,7 +431,6 @@ export function DataTableExample({
         totalPages > 1 ? "pb-3" : "pb-0",
       )}
     >
-      {/* Toolbar */}
       <div className="flex w-full flex-col items-start gap-3 px-3 py-1 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col justify-center">
           <p className="text-body-medium whitespace-nowrap text-text-tertiary">Total Results</p>
@@ -541,7 +514,6 @@ export function DataTableExample({
         </div>
       </div>
 
-      {/* Table */}
       <div className="mt-2">
         <Table aria-label="Customers" size={size} selectionMode="none" className="min-w-[1000px]">
           <TableHeader>
@@ -594,8 +566,6 @@ export function DataTableExample({
             )}
           >
             {isLoading ? LOADING_WIDTHS.slice(0, pageSize).map((widths, index) => (
-              // Cells carry no ids: one shared with a column replaces that
-              // column in React Aria's collection.
               <TableRow key={`loading-${index}`} id={`loading-${index}`}>
                 <TableCell className={colWidths.name}>
                   <div className="flex items-center gap-2">
@@ -649,7 +619,6 @@ export function DataTableExample({
         </Table>
       </div>
 
-      {/* Pagination footer */}
       {totalPages > 1 && (
         <div
           inert={isLoading}

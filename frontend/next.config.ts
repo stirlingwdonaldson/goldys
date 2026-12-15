@@ -2,8 +2,6 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const backendOrigin = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
-// `bun run design`: answer /api/me from a local stub so the app renders signed in
-// with demo data and no backend. Never set in production.
 const designPreview = process.env.DESIGN_PREVIEW === "1";
 
 const nextConfig: NextConfig = {

@@ -7,7 +7,6 @@ import { formatRecentTime } from "@/lib/format";
 
 const SHOWN = 3;
 
-/** The latest few conversations, each one click from a fresh chat. Stays quiet when history can't be read. */
 export function RecentChats({ api }: { api: Pick<Api, "listThreads"> }) {
   const threads = useQuery({ queryKey: ["listThreads"], queryFn: ({ signal }) => api.listThreads({ signal }), retry: false });
   const recent = [...(threads.data ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, SHOWN);

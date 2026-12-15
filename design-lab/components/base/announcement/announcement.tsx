@@ -8,41 +8,6 @@ import { Button } from "@/components/base/buttons/button";
 import { CloseButton } from "@/components/base/buttons/close-button";
 import { cx, sortCx } from "@/utils/cx";
 
-/**
- * Figma source: Board UI → "Event card" (node 3718:2317).
- *
- * A compact announcement / onboarding card sized for the sidebar (fills its
- * container — 236px inside the 260px sidebar). Structure, 1:1 with Figma:
- *
- *   card            flex-col, gap 12, p 12, radius 12, border, white, no shadow
- *   ├─ content      flex-col, gap 4
- *   │  ├─ icon      shield-star-fill, 20×20 (RiShieldStarFill)
- *   │  ├─ close     CloseButton size="xs" (absolute, top-right)
- *   │  └─ text      flex-col, gap 2
- *   │     ├─ title  Body 1/Medium (14/20), text/primary
- *   │     └─ desc   Body 2/Medium (13/18), text/secondary
- *   └─ action       Button secondary / small, full width
- *
- * Height math: 12 + 20 + 4 + (20 + 2 + 36) + 12 + 32 + 12 = 150 (matches frame).
- *
- * Everything after the title is optional:
- *   - `description` omitted → text block is title-only.
- *   - `actionLabel` omitted → no CTA button.
- *   - `dismissible` false → no close button.
- *
- * Dismissal is self-managed: clicking the close button plays a soft blur +
- * scale-down (0.85) exit via `motion/react`, then unmounts and fires the
- * optional `onClose` callback. The leading `icon` defaults to the shield used
- * in the frame; pass any Remix Icon component reference (`RiSparklingFill`,
- * not `<RiSparklingFill />`).
- *
- * `introDelay` opts into a matching entrance: blur + fade + scale up from
- * 0.85, rising 15px up from below into place, after the given delay (seconds).
- * Off by default (card just appears) — set it for placements where the
- * banner should call attention after the surrounding UI has settled, e.g. the
- * sidebar slot in `DashboardSidebar`.
- */
-
 type IconComponent = ComponentType<{
   className?: string;
   "aria-hidden"?: boolean | "true" | "false";
@@ -55,21 +20,12 @@ export interface AnnouncementProps
   > {
   title: ReactNode;
   description?: ReactNode;
-  /** Leading icon. Defaults to the shield-star from the Figma frame. */
   icon?: IconComponent;
-  /** CTA label. When set, a full-width secondary button is rendered. */
   actionLabel?: ReactNode;
   onAction?: () => void;
-  /** Show a dismiss button in the top-right corner. */
   dismissible?: boolean;
-  /** Called once the dismiss exit animation finishes. */
   onClose?: () => void;
-  /** Accessible name for the dismiss button. */
   closeLabel?: string;
-  /**
-   * Seconds to wait before playing the blur/fade/scale-up entrance. Omit to
-   * skip the entrance entirely (card just appears).
-   */
   introDelay?: number;
   ref?: Ref<HTMLDivElement>;
 }

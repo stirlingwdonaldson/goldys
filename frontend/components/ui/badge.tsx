@@ -3,11 +3,6 @@ import * as React from "react"
 import { CHIP_COLORS } from "@/components/base/badges/chip"
 import { cn } from "@/lib/utils"
 
-/*
- * Badge keeps its variant names (status words the screens already use) and
- * draws as a BoardUI Chip. Goldy's status variants use the app status tokens
- * so success, conflict, missing and failed read the same everywhere.
- */
 const VARIANT = {
   default: "bg-ink text-stone",
   secondary: CHIP_COLORS.gray,

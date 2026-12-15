@@ -1,7 +1,5 @@
 "use client";
 
-// PROTOTYPE: shared data for the dashboard style variants. Same queries (and query
-// keys) as the real Home page, so every variant shows the same demo/live figures.
 import { useQuery } from "@tanstack/react-query";
 import { useApi } from "@/lib/demo-mode";
 import { useCurrentUser } from "@/components/app-shell/current-user-provider";
@@ -23,7 +21,6 @@ export function useDashboardData() {
   const connectors = useQuery({ queryKey: ["listConnectorStatuses"], queryFn: ({ signal }) => api.listConnectorStatuses({ signal }), staleTime: 30_000 });
   const queue = useWorkQueue();
 
-  // Extra panels for the richer prototypes, all over the same trend range.
   const from = dashboard.data?.salesTrend.provenance?.range.from;
   const to = dashboard.data?.salesTrend.provenance?.range.to;
   const on = !!from && !!to;
@@ -63,7 +60,6 @@ export function useDashboardData() {
     coverage: { known, total: trend.length },
     wages: canSeeWages ? toNumber(labour.data?.labourCost) : undefined,
     labour: labour.data,
-    // One row per source; a source with several connectors shows its worst status.
     sources: Object.values(
       (connectors.data ?? []).reduce<Record<string, { key: string; name: string; source: string; status: string; failures: number; lastRunAt: string | null }>>((acc, c) => {
         const name = connectorDisplayName(c.source, c.connectorName);
@@ -84,7 +80,6 @@ export function useDashboardData() {
 
 export type DashboardData = ReturnType<typeof useDashboardData>;
 
-/** "$9,880" and ".28", or null when missing (render a dash, never 0). */
 export function splitMoney(v: Numeric): { whole: string; cents: string } | null {
   const n = toNumber(v);
   if (n == null) return null;
@@ -108,7 +103,6 @@ export function longDate(iso: string | null | undefined) {
   return new Date(y, m - 1, d).toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
-/** SVG path for a series with gaps (nulls break the line). */
 export function linePath(values: (number | null)[], w: number, h: number, pad = 4) {
   const nums = values.filter((v): v is number => v != null);
   const max = Math.max(...nums, 1);
@@ -128,7 +122,6 @@ export function linePath(values: (number | null)[], w: number, h: number, pad = 
   return { path: path.trim(), pts, max, min };
 }
 
-/** A smooth (Catmull-Rom) path; breaks at nulls so missing days are never bridged. */
 export function smoothPath(values: (number | null)[], w: number, h: number, pad = 8) {
   const { pts } = linePath(values, w, h, pad);
   const runs: { x: number; y: number }[][] = [[]];

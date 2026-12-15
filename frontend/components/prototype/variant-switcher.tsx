@@ -4,10 +4,6 @@ import { useCallback, useEffect, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-// Prototype-only tooling (see docs/design/ideation-loop.md). Renders one of several
-// design variants on an existing route, chosen by `?variant=`, with a floating bar
-// and ←/→ keys to flip between them. The bar never renders in production builds.
-
 export interface PrototypeVariant {
   key: string;
   name: string;

@@ -23,24 +23,6 @@ import { Tooltip, TooltipTrigger } from "@/components/base/tooltip/tooltip";
 import { useCountUp } from "@/hooks/use-count-up";
 import { cx } from "@/utils/cx";
 
-/**
- * Figma source: Board UI → dashboard 1 → Frame 20 (node 3731:3160) for the
- * plain cards; the footer variant follows the same inner-tile recipe as the
- * recent hires card.
- *
- * KPI stat cards in three looks:
- *
- *   plain      icon tile, label, value, delta chip — the compact dashboard row
- *   footer     tinted gradient icon tile beside the label (plus an optional
- *              info tooltip), a display-size value, and a white footer band
- *              carrying the comparison caption and a delta pill
- *   sparkline  no fill at all: one outlined strip ruled into a cell per stat,
- *              each a label, the value with its delta chip, and a small
- *              chart of `series`: a line, or with `chart="bars"` a row of
- *              thin pills. Under the pointer the chart marks a point and
- *              the value rolls to it.
- */
-
 type IconComponent = ComponentType<{
   className?: string;
   "aria-hidden"?: boolean | "true" | "false";
@@ -48,10 +30,8 @@ type IconComponent = ComponentType<{
 
 export type StatCardsVariant = "plain" | "footer" | "sparkline";
 
-/** What the sparkline variant draws: a line (default) or thin bars. */
 export type StatCardsChart = "line" | "bars";
 
-/** Tint of the footer variant's gradient icon tile. */
 export type StatTone = "blue" | "orange" | "purple" | "pink" | "sky" | "emerald";
 
 export type Stat = {
@@ -60,28 +40,15 @@ export type Stat = {
   value: string;
   delta: string;
   deltaColor: "lime" | "rose" | "neutral";
-  /** Footer variant: icon tile tint (defaults to blue). */
   tone?: StatTone;
-  /** Footer variant: comparison caption in the band ("From last month"). */
   caption?: string;
-  /** Footer variant: shows an info glyph with this text on hover. */
   hint?: string;
-  /** Footer variant: which way the pill's arrow points, for when the
-   *  direction and the colour differ (fewer open tickets is a drop and good
-   *  news). Follows `deltaColor` when omitted. */
   trend?: "up" | "down";
-  /** Sparkline variant: what the small chart draws, oldest first. The last
-   *  point is the stat's own value. */
   series?: number[];
-  /** Sparkline variant: a name per point ("Jul"), shown at the cell's top
-   *  corner while that point is under the pointer. */
   seriesLabels?: string[];
-  /** Sparkline variant: writes a hovered point's value. Default: grouped
-   *  digits ("14,592"). */
   format?: (value: number) => string;
 };
 
-/** The last eight months, for the demo metrics' charts. */
 const DEMO_MONTHS = ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const DEFAULT_STATS: Stat[] = [
@@ -162,7 +129,6 @@ const DEFAULT_FOOTER_STATS: Stat[] = [
   },
 ];
 
-/** Gradient stops for the footer variant's icon tile, keyed by tone. */
 const TILE_TONES: Record<StatTone, string> = {
   blue: "from-blue-500 to-blue-600",
   orange: "from-orange-400 to-orange-500",
@@ -193,8 +159,6 @@ const DELTA_STYLES: Record<
   },
 };
 
-/** Tinted pill with a direction glyph — the footer band's delta readout, in
- *  the same lime and rose the chart cards use for their trend chips. */
 function DeltaPill({ delta, deltaColor, trend }: Pick<Stat, "delta" | "deltaColor" | "trend">) {
   const localize = useTemplateCopy();
   const { icon, className, pill } = DELTA_STYLES[deltaColor];
@@ -214,9 +178,6 @@ function DeltaPill({ delta, deltaColor, trend }: Pick<Stat, "delta" | "deltaColo
   ));
 }
 
-/** Bare info glyph with a tooltip — the footer header's trailing control.
- *  Opens on hover and focus as tooltips do, and on click as well, since a
- *  glyph this small reads as a button and gets tapped. */
 function StatHint({ label, hint }: { label: string; hint: string }) {
   const localize = useTemplateCopy();
   const [open, setOpen] = useState(false);
@@ -261,7 +222,6 @@ function FooterStatCard({ stat }: { stat: Stat }) {
   const localize = useTemplateCopy();
   return localize((
     <section className="flex min-w-0 flex-col rounded-2xl bg-background-secondary-default p-2">
-      {/* Icon tile + optional info glyph, both hanging from the same top inset */}
       <div className="flex w-full items-start justify-between gap-2.5 p-2">
         <span
           className={cx(
@@ -274,7 +234,6 @@ function FooterStatCard({ stat }: { stat: Stat }) {
         {stat.hint && <StatHint label={stat.label} hint={stat.hint} />}
       </div>
 
-      {/* Label sits directly over the number, as on the plain cards */}
       <div className="flex flex-col gap-0.5 px-2 pt-2.5 pb-3.5">
         <p className="truncate text-body-medium text-text-secondary">{stat.label}</p>
         <p className="text-display-4-medium whitespace-nowrap text-text-primary tabular-nums">
@@ -282,7 +241,6 @@ function FooterStatCard({ stat }: { stat: Stat }) {
         </p>
       </div>
 
-      {/* Footer band: comparison caption + delta pill on an inner tile */}
       <div className="mt-auto flex w-full items-center justify-between gap-2 rounded-2lg bg-background-inner-default py-1.5 pe-1.5 ps-2.5 shadow-card">
         <p className="truncate text-body-regular text-text-secondary">
           {stat.caption ?? "From last month"}
@@ -293,17 +251,12 @@ function FooterStatCard({ stat }: { stat: Stat }) {
   ));
 }
 
-/* -------------------------------------------------------------- sparkline */
-
-/** The chart's box in its own units; it stretches to the cell's width. */
 const SPARK_WIDTH = 100;
 const SPARK_HEIGHT = 40;
-/** Room above and below the line, so its stroke and the dot are never cut. */
 const SPARK_INSET = 4;
 
 const formatGrouped = (value: number) => value.toLocaleString("en-US");
 
-/** Where each value sits in the chart's box. A flat series runs along the middle. */
 function sparkPoints(series: number[]) {
   const low = Math.min(...series);
   const high = Math.max(...series);
@@ -317,10 +270,6 @@ function sparkPoints(series: number[]) {
   }));
 }
 
-/**
- * A smooth line through the points that never swings past one (a monotone
- * cubic), so a count that only ever grew is not drawn dipping on the way.
- */
 function sparkLine(points: { x: number; y: number }[]) {
   const last = points.length - 1;
   if (last < 1) return "";
@@ -350,11 +299,6 @@ function sparkLine(points: { x: number; y: number }[]) {
   return path;
 }
 
-/**
- * The small chart: an accent line over a fade of the same colour, with a dot
- * on the latest point, or on the hovered one beside a hairline. Time runs
- * left to right in every language, as on the chart cards.
- */
 function Sparkline({
   series,
   active,
@@ -422,26 +366,14 @@ function Sparkline({
   );
 }
 
-/** Each bar is a 4px pill, with at least 4px before the next one. */
 const SPARK_BAR = 4;
 const SPARK_BAR_GAP = 4;
-/** The shortest bar, as a share of the chart's height. */
 const SPARK_BAR_FLOOR = 0.25;
 
-/** How many of the latest points fit a chart this wide, a pill each. */
 function sparkBarCount(width: number, points: number) {
   return Math.min(points, Math.max(1, Math.floor((width + SPARK_BAR_GAP) / (SPARK_BAR + SPARK_BAR_GAP))));
 }
 
-/**
- * The small chart as bars: one accent pill per point, as tall as its value
- * sits between the series' lowest and highest. Under the pointer one pill
- * keeps its colour and the rest step back.
- *
- * It needs no measuring. The pills are laid out newest first from the right
- * and wrap; only the first line shows, so a narrow cell draws as many of the
- * latest points as fit and spreads them edge to edge.
- */
 function SparkBars({
   series,
   active,
@@ -475,8 +407,6 @@ function SparkBars({
     >
       {series
         .map((value, index) => (
-          // A full-height slot, so the line the pills share is the chart's
-          // own height and the wrapped ones fall outside it.
           <span key={index} className="flex shrink-0 items-end" style={{ width: SPARK_BAR, height: SPARK_HEIGHT }}>
             <span
               className={cx(
@@ -500,20 +430,14 @@ function SparklineStatCard({ stat, chart, className }: { stat: Stat; chart: Stat
   const series = stat.series ?? [];
   const latest = series[series.length - 1] ?? 0;
   const hovering = active !== null && active < series.length;
-  // Rolls to the hovered point and back. At rest it shows the stat's own
-  // text, which may be written in a way `format` is not ("$1.2M").
   const shown = useCountUp(hovering ? series[active] : latest);
   const resting = !hovering && shown === latest;
   const pointLabel = hovering ? stat.seriesLabels?.[active] : undefined;
   const bars = chart === "bars";
 
   return localize((
-    // The chart keeps to the cell's foot (`mt-auto`), so a row's charts line up
-    // when one cell's delta chip wraps under its value and another's does not.
     <section className={cx("flex min-w-0 flex-col gap-3 border-separator-border p-4", className)}>
       <div className="flex w-full flex-col gap-0.5">
-        {/* The hovered point's name sits at the cell's top corner, across
-            from the label, so the value and the chart never move for it. */}
         <div className="flex w-full items-baseline justify-between gap-2">
           <p className="min-w-0 truncate text-body-medium text-text-secondary">{stat.label}</p>
           {pointLabel && (
@@ -526,7 +450,6 @@ function SparklineStatCard({ stat, chart, className }: { stat: Stat; chart: Stat
           <p className="text-title-1-medium whitespace-nowrap text-text-primary tabular-nums">
             {resting ? stat.value : (stat.format ?? formatGrouped)(shown)}
           </p>
-          {/* The change is the latest value's, so it steps out while another is read. */}
           <Chip variant="bold" color={stat.deltaColor} className={hovering ? "invisible" : undefined}>
             {stat.delta}
           </Chip>
@@ -551,15 +474,9 @@ export function StatCards({
   className,
 }: {
   variant?: StatCardsVariant;
-  /** Sparkline variant: draw `series` as a line (default) or as thin bars. */
   chart?: StatCardsChart;
-  /** KPI cards to render; defaults to demo metrics matching the variant. */
   stats?: Stat[];
-  /** How many KPI cards to render (from the start of the list). */
   count?: number;
-  /** Columns at the widest breakpoint - 2 keeps the grid two-up for
-   *  narrower hosts (docs previews, split layouts), 1 pins a single
-   *  column at every width. */
   columns?: 1 | 2 | 4;
   className?: string;
 } = {}) {
@@ -601,8 +518,6 @@ export function StatCards({
     <div
       className={cx(
         "grid w-full gap-4",
-        // The footer cards carry a display-size value, so they go one per
-        // row on phones where the plain cards still fit two up.
         columns === 1
           ? "grid-cols-1"
           : variant === "footer"

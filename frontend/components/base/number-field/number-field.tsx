@@ -10,35 +10,15 @@ import type { InputSize } from "@/components/base/input/input";
 import { Label } from "@/components/base/input/label";
 import { cx } from "@/utils/cx";
 
-/**
- * Number field — a number typed or stepped: seats, a price, a percentage,
- * a weight.
- *
- *   <NumberField label="Seats" defaultValue={5} minValue={1} maxValue={50} />
- *   <NumberField label="Price" defaultValue={49} formatOptions={{ style: "currency", currency: "USD" }} />
- *
- * Input's field (surface, hover and focus rings, invalid and disabled
- * states, two sizes) with minus and plus steppers at its end. Built on React
- * Aria's NumberField, so the value is formatted and parsed for the locale
- * (currency, percent and unit styles through `formatOptions`), stays within
- * `minValue` and `maxValue` on blur, and the steppers switch off at either
- * limit. Up and Down step it, Home and End jump to the limits, the scroll
- * wheel steps it while it has focus (`isWheelDisabled` turns that off), and
- * holding a stepper repeats it.
- */
-
 type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 
 export interface NumberFieldProps extends Omit<AriaNumberFieldProps, "className" | "children"> {
   label?: ReactNode;
   hint?: ReactNode;
-  /** Show an info icon next to the label. */
   tooltip?: boolean | string;
   placeholder?: string;
-  /** 36px (default) or 32px. */
   size?: InputSize;
   leadingIcon?: IconComponent;
-  /** Hide the minus and plus buttons; the keys still step the value. */
   hideSteppers?: boolean;
   className?: string;
   fieldClassName?: string;

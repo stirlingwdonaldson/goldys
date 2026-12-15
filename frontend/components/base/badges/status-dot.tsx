@@ -1,25 +1,10 @@
 import type { HTMLAttributes, Ref } from "react";
 import { cx, sortCx } from "@/utils/cx";
 
-/**
- * Figma source: Board UI → dashboard 1 status dropdown dots (node 3731:3266).
- *
- * 12×12 status indicator: a 6px solid dot centered on a tinted halo.
- * Color pairs from Figma variables:
- *   green  → halo color/green/100,  dot color/green/500
- *   yellow → halo color/yellow/200, dot color/yellow/500
- *   indigo → halo color/indigo/100, dot color/indigo/500
- * In dark mode only the halo drops to 40% opacity; the center dot stays solid.
- *
- * `halo={false}` leaves the 6px dot on its own, for dense rows (a table cell
- * beside its label) where the ring reads as a second mark.
- */
-
 type StatusDotColor = "green" | "yellow" | "indigo";
 
 export interface StatusDotProps extends HTMLAttributes<HTMLSpanElement> {
   color?: StatusDotColor;
-  /** The tinted ring around the dot. Without it the mark is the 6px dot alone. */
   halo?: boolean;
   ref?: Ref<HTMLSpanElement>;
 }

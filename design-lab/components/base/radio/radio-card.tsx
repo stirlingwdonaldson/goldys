@@ -6,20 +6,6 @@ import type { RadioProps as AriaRadioProps } from "react-aria-components";
 import { cx } from "@/utils/cx";
 import { RadioDot } from "./radio";
 
-/**
- * Selectable radio card — the radio flavor of CheckboxCard (Figma checkbox
- * items, node 3793:2966): title + optional description on the left, the
- * radio dot on the right.
- *   card    radius/2lg (10px), 1px border/button/default, pl 16 pr 20 py 12
- *   hover   bg background/primary/hover (#f7f7f7)
- *   title   Body 1/Medium, text/primary
- *   desc    Body 1/Regular, text/secondary
- *
- * The whole card selects the radio (react-aria Radio renders the label).
- * Must live inside a `RadioGroup`, which provides single-selection and
- * arrow-key navigation across cards.
- */
-
 export interface RadioCardProps extends Omit<AriaRadioProps, "children"> {
   title: ReactNode;
   description?: ReactNode;

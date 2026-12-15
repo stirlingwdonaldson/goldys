@@ -6,19 +6,6 @@ import type { CheckboxProps as AriaCheckboxProps } from "react-aria-components";
 import { cx } from "@/utils/cx";
 import { CheckboxGlyph } from "./checkbox-glyph";
 
-/**
- * Figma source: Board UI → Checkbox items (node 3793:2966).
- *
- * Selectable card: title + description on the left, checkbox on the right.
- *   card    radius/2lg (10px), 1px border/button/default, pl 16 pr 20 py 12
- *   hover   bg background/primary/hover (#f7f7f7)
- *   title   Body 1/Medium, text/primary
- *   desc    Body 1/Regular, text/secondary
- *
- * The whole card toggles the checkbox (react-aria Checkbox renders the label),
- * so a click anywhere flips the state.
- */
-
 export interface CheckboxCardProps extends Omit<AriaCheckboxProps, "children"> {
   title: ReactNode;
   description?: ReactNode;

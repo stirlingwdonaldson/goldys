@@ -28,20 +28,12 @@ type IconComponent = ComponentType<{
 }>;
 
 export interface TreeViewProps<T extends object> extends AriaTreeProps<T> {
-  /** Medium rows are 36px tall; small rows are 32px. */
   size?: "sm" | "md";
-  /** Show connected trunks and curved branches beside nested rows. */
   showGuides?: boolean;
   onKeyDownCapture?: KeyboardEventHandler<HTMLDivElement>;
   ref?: Ref<HTMLDivElement>;
 }
 
-/**
- * A source-owned tree for nested folders and structured content. React Aria
- * manages expansion, selection, typeahead, and locale-aware keyboard navigation.
- * Supply an aria-label or aria-labelledby and stable, unique item ids.
- * The tree grows with its content, leaving scrolling to the enclosing page.
- */
 export function TreeView<T extends object>({
   size = "md",
   showGuides = true,
@@ -68,9 +60,6 @@ export function TreeView<T extends object>({
         const row = event.target;
         if (!(row instanceof HTMLElement) || row.getAttribute("role") !== "row" || row.getAttribute("aria-expanded") !== "true") return;
 
-        // React Aria expands closed branches and handles parent navigation.
-        // Complete forward navigation for an already-expanded branch, skipping
-        // disabled rows. Focusing the child also updates React Aria's focus state.
         const level = Number(row.getAttribute("aria-level"));
         const tree = row.closest('[role="treegrid"]');
         const rows = Array.from(tree?.querySelectorAll<HTMLElement>('[role="row"][data-key]') ?? [])
@@ -110,17 +99,12 @@ export function TreeView<T extends object>({
 
 export interface TreeViewItemProps<T extends object = object>
   extends Omit<AriaTreeItemProps<T>, "textValue" | "children"> {
-  /** Visible label, also used for accessible naming and typeahead by default. */
   label: string;
   textValue?: string;
-  /** Defaults to a folder for branches and a file for leaves. null hides it. */
   icon?: IconComponent | null;
-  /** Optional replacement icon while a branch is open. */
   expandedIcon?: IconComponent;
   iconClassName?: string;
-  /** Optional metadata or a badge at the end of the row. */
   trailingContent?: ReactNode;
-  /** Nested TreeViewItem elements or a TreeViewCollection. */
   children?: ReactNode;
   ref?: Ref<HTMLDivElement>;
 }
@@ -187,8 +171,6 @@ export function TreeViewItem<T extends object = object>({
                     />
                   </AriaButton>
                 ) : (
-                  // Leaves need less disclosure space. Keep root icons aligned,
-                  // and pull nested leaves in so their branch stays compact.
                   <span aria-hidden className={cx("h-5 shrink-0", level > 1 ? "w-2" : "w-5")} />
                 )}
                 {Icon && <Icon aria-hidden className={cx(
@@ -210,7 +192,6 @@ export function TreeViewItem<T extends object = object>({
   );
 }
 
-/** Use Collection for recursive rendering of data-driven trees. */
 export { Collection as TreeViewCollection } from "react-aria-components";
 
 const TREE_VIEW_RENDERER = {
@@ -246,9 +227,6 @@ function TreeGuides({ state, id, level, expanded, branchWidth, direction }: {
   const node = state.collection.getItem(id);
   if (!node) return null;
 
-  // A descendant carries an outer trunk only when its ancestor has a sibling
-  // still to come. This keeps the line connected through an expanded subtree,
-  // while the final child's elbow closes that level of the tree.
   const continuingLevels: number[] = [];
   let ancestor = node.parentKey != null ? state.collection.getItem(node.parentKey) : null;
   let ancestorLevel = level - 1;
@@ -298,8 +276,6 @@ function AnimatedTreeRow({ state, children }: { state: TreeState; children: Reac
   const [lastPresentState, setLastPresentState] = useState(state);
   if (isPresent && lastPresentState !== state) setLastPresentState(state);
 
-  // Preserve the row's last collection while it fades out. The live tree has
-  // already removed it from keyboard navigation; the retained visual is inert.
   return (
     <motion.div
       role="presentation"

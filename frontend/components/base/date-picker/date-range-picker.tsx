@@ -33,38 +33,6 @@ import {
 import { cx } from "@/utils/cx";
 import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-on-outside-press";
 
-/**
- * Figma source: Board UI → "Calendar" (node 3871:5738).
- *
- * A dual-month date range picker: trigger button opens a popover with a
- * quick-select sidebar, two adjacent months (react-aria's
- * `visibleDuration={{ months: 2 }}`), and a footer with read-only date chips,
- * a "N days selected" pill, and Cancel/Apply.
- *
- * Two deliberate departures from the raw Figma frame:
- *  - The prev/next chevrons in Figma appear on *both* sides of *both* month
- *    headers (4 total), pre-rotated generic vector exports. A dual-month
- *    calendar only has one navigation state (the two months always stay
- *    adjacent), so only the outer two chevrons (prev on month 1, next on
- *    month 2) are wired up; the inner two slots are kept as invisible
- *    spacers rather than dead click targets, preserving Figma's header
- *    spacing without fake buttons.
- *  - The connecting range background (Figma: one hardcoded `bg-blue-100`
- *    rectangle sized for the one example range shown) is generalized into a
- *    per-cell layered background driven by react-aria's `isSelectionStart` /
- *    `isSelectionEnd` state, so any range length/position renders correctly.
- *
- * Colors/radii/spacing (semantic range-selection blues, blue-500/600,
- * radius/2lg/xl/2xl/3xl,
- * shadow-xs, background/secondary/default, background/tertiary/default,
- * border/button/default) are Tailwind v4 defaults or existing semantic
- * tokens — see styles/theme.css.
- *
- * Shared chrome (chevrons, day cell, month panel, editable date chip, trigger
- * + popover surfaces) lives in `./shared` — `DatePicker` (single-month,
- * non-range) reuses the same pieces.
- */
-
 export interface DateRangeValue {
   start: CalendarDate;
   end: CalendarDate;
@@ -76,10 +44,8 @@ export interface DateRangePickerProps {
   onChange?: (value: DateRangeValue | null) => void;
   isDisabled?: boolean;
   className?: string;
-  /** Extra classes for the portalled calendar, such as a locale-specific font. */
   popoverClassName?: string;
   "aria-label"?: string;
-  /** Trigger text shown when no range is committed yet. Default "Select date range". */
   placeholder?: string;
 }
 
@@ -230,7 +196,6 @@ export function DateRangePicker({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
   useDismissOnOutsidePress(isOpen, () => setIsOpen(false), [triggerRef, popoverRef]);
-  // Pressing the trigger while open closes the popover instead of reopening
   const allowOpenChange = useTriggerToggle(isOpen, triggerRef);
 
   return localize((

@@ -17,7 +17,6 @@ import { TopSellers } from "@/components/dashboard/top-sellers";
 import { SalesTrend } from "@/components/dashboard/sales-trend";
 import { PageHeader } from "@/components/layout/page-header";
 
-// The production Home, set aside while the editorial (B) prototype is the Home page.
 export function ProductionDashboard() {
   const queryApi = useApi();
 

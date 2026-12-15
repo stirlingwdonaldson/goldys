@@ -12,45 +12,19 @@ import {
 } from "@/components/base/notification/notification";
 import { cx } from "@/utils/cx";
 
-/**
- * Toast — fire-and-forget notifications from anywhere in the app:
- *
- *   toast.success("Changes saved");
- *   toast.error("Upload failed", { description: "The file is over 20MB." });
- *   const id = toast("Exporting…", { duration: Infinity });
- *   toast.update(id, { title: "Export ready", status: "success", duration: 4000 });
- *   toast.dismiss(id);
- *
- * Render one <Toaster /> near the root of the app. It draws each toast as a
- * Notification card inside a NotificationViewport, so toasts share the
- * card, status icons, countdown bar, enter and exit motion, and the spring
- * that closes the stack's gaps. Extra Toasters render nothing, so a second
- * one in a nested layout never doubles every toast.
- *
- * The region is a polite live region (errors are announced as alerts). Every
- * countdown pauses while the pointer or keyboard focus is inside the stack,
- * so nobody loses a toast while reading it or reaching for its action.
- */
-
 type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 
 export type ToastId = string | number;
 
 export interface ToastOptions {
-  /** Reuse an id to replace a toast that is still showing. */
   id?: ToastId;
   description?: ReactNode;
   status?: NotificationStatus;
-  /** Custom leading icon; defaults to the status icon. */
   icon?: IconComponent;
   avatar?: NotificationAvatar;
-  /** Small buttons under the message. Pressing one also dismisses the toast. */
   actions?: NotificationAction[];
-  /** Milliseconds before it dismisses itself; `Infinity` keeps it until closed. Default from the Toaster (5000). */
   duration?: number;
-  /** Show the close button. Default true. */
   dismissible?: boolean;
-  /** Called once the toast has left the screen. */
   onDismiss?: () => void;
 }
 
@@ -59,8 +33,6 @@ interface ToastRecord extends ToastOptions {
   title: ReactNode;
   dismissed: boolean;
 }
-
-/* -------------------------------------------------------------------- store */
 
 let toasts: ToastRecord[] = [];
 let nextId = 1;
@@ -93,7 +65,6 @@ function remove(id: ToastId) {
   record?.onDismiss?.();
 }
 
-/** Show a toast. Returns its id, for `toast.update` and `toast.dismiss`. */
 export function toast(title: ReactNode, options?: ToastOptions): ToastId {
   return show(title, options);
 }
@@ -102,7 +73,6 @@ toast.success = (title: ReactNode, options?: Omit<ToastOptions, "status">) => sh
 toast.error = (title: ReactNode, options?: Omit<ToastOptions, "status">) => show(title, { ...options, status: "error" });
 toast.info = (title: ReactNode, options?: Omit<ToastOptions, "status">) => show(title, { ...options, status: "information" });
 
-/** Change a toast that is showing. A new `duration` restarts its countdown. */
 toast.update = (id: ToastId, options: ToastOptions & { title?: ReactNode }) => {
   const current = toasts.find((item) => item.id === id && !item.dismissed);
   if (!current) return;
@@ -110,16 +80,11 @@ toast.update = (id: ToastId, options: ToastOptions & { title?: ReactNode }) => {
   show(title, { ...current, ...rest, id });
 };
 
-/** Dismiss one toast, or every toast when called without an id. */
 toast.dismiss = (id?: ToastId) => {
   toasts = toasts.map((item) => (id === undefined || item.id === id ? { ...item, dismissed: true } : item));
   emit();
 };
 
-/* ------------------------------------------------------------------ toaster */
-
-// Only the first mounted Toaster draws the stack; the rest stand by and take
-// over if it unmounts.
 let owners: string[] = [];
 const ownerListeners = new Set<() => void>();
 
@@ -131,15 +96,10 @@ function subscribeOwners(listener: () => void) {
 }
 
 export interface ToasterProps {
-  /** Edge or corner the stack is anchored to. Default `bottom-end`. */
   position?: NotificationPosition;
-  /** How many toasts show at once; older ones leave as new ones arrive. Default 3. */
   limit?: number;
-  /** Default countdown in milliseconds. Default 5000. */
   duration?: number;
-  /** Accessible name of the region. */
   "aria-label"?: string;
-  /** Accessible name of each toast's close button. */
   closeLabel?: string;
   className?: string;
 }
@@ -167,7 +127,6 @@ export function Toaster({
     };
   }, [ownerId]);
 
-  // Past the limit, the oldest toasts play their exit and make room.
   useEffect(() => {
     if (!isOwner) return;
     const active = items.filter((item) => !item.dismissed);
@@ -178,8 +137,6 @@ export function Toaster({
     }
   }, [items, limit, isOwner]);
 
-  // A toast removed from under the pointer or focus fires no leave or blur,
-  // so an emptied stack resets both, or the next toast would start paused.
   const empty = items.length === 0;
   const [wasEmpty, setWasEmpty] = useState(empty);
   if (empty !== wasEmpty) {

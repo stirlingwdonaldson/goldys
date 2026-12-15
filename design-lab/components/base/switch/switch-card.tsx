@@ -12,22 +12,9 @@ type IconComponent = ComponentType<{
   "aria-hidden"?: boolean | "true" | "false";
 }>;
 
-/**
- * Selectable settings card: title + description on the left, Switch on the
- * right. The whole card toggles (react-aria Switch renders the label), so a
- * click anywhere flips the state — the switch counterpart to CheckboxCard.
- *
- * Card chrome mirrors CheckboxCard, but with rounded-xl (12px) corners:
- *   card   rounded-xl (12px), 1px border/button/default, pl 16 pr 20 py 12
- *   hover  bg background/primary/hover (#f7f7f7)
- *   title  Body 1/Medium, text/primary
- *   desc   Body 1/Regular, text/secondary
- */
-
 export interface SwitchCardProps extends Omit<AriaSwitchProps, "children"> {
   title: ReactNode;
   description?: ReactNode;
-  /** Optional 24×24 leading icon — pass a Remix Icon component (`RiMailLine`, not `<RiMailLine />`). */
   icon?: IconComponent;
   size?: SwitchSize;
   shape?: SwitchShape;

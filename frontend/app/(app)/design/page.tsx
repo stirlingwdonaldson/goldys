@@ -18,10 +18,6 @@ import { PermissionDenied } from "@/components/states/permission-denied";
 import { AwaitingData } from "@/components/states/awaiting-data";
 import { formatCurrency } from "@/lib/format";
 
-// Dev-only design gallery: tokens and shared Goldy's components in one place, so a
-// tweak to globals.css or a component shows up here across every state at once.
-// See docs/design/ideation-loop.md. 404s in production builds.
-
 const COLOUR_GROUPS: { title: string; tokens: string[] }[] = [
   { title: "Core", tokens: ["background", "foreground", "primary", "brand", "secondary", "muted", "muted-foreground", "border", "ring-3", "destructive"] },
   { title: "Status", tokens: ["status-success", "status-success-soft", "status-conflict", "status-conflict-soft", "status-missing", "status-missing-soft", "status-info", "status-info-soft"] },

@@ -7,16 +7,6 @@ import { Chip } from "@/components/base/badges/chip";
 import { useCountUp } from "@/hooks/use-count-up";
 import { cx } from "@/utils/cx";
 
-/**
- * Revenue Chart Card: a year of monthly revenue drawn against the year before.
- *
- * The current year is the filled area and solid line, last year the dashed
- * line behind it, so the gap between them is the story. Hovering a month
- * swaps the headline for that month's figure and shows what it was a year
- * earlier. The frame, the count-up headline and the delta chip follow the
- * stat cards and the other chart cards, so it sits in any dashboard row.
- */
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_FULL = [
   "January",
@@ -34,15 +24,11 @@ const MONTHS_FULL = [
 ];
 
 export type RevenuePoint = {
-  /** Short month label on the axis. */
   label: string;
-  /** Revenue this year, in the card's currency. */
   current: number;
-  /** Revenue for the same month a year earlier. */
   previous: number;
 };
 
-/** Twelve months that add up to the stat cards' total revenue. */
 export const REVENUE_DATA: RevenuePoint[] = [
   { label: "Jan", current: 9840, previous: 8210 },
   { label: "Feb", current: 10120, previous: 8460 },
@@ -73,7 +59,6 @@ function describeDelta(current: number, previous: number) {
   };
 }
 
-/** The active month's marker on the current-year line. */
 function ActiveDot({ cx: x, cy: y }: { cx?: number; cy?: number }) {
   if (x === undefined || y === undefined) return null;
   return (
@@ -89,9 +74,7 @@ export function RevenueChartCard({
   title = "Revenue",
   className,
 }: {
-  /** Twelve points, one per month; defaults to the demo year. */
   data?: RevenuePoint[];
-  /** Headline label when no month is hovered. */
   title?: string;
   className?: string;
 } = {}) {
@@ -119,7 +102,6 @@ export function RevenueChartCard({
         className,
       )}
     >
-      {/* Header: label over the count-up figure and its delta; legend on the right */}
       <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="w-full text-body-medium text-text-secondary">{label}</p>
@@ -150,7 +132,6 @@ export function RevenueChartCard({
         </dl>
       </div>
 
-      {/* Chart */}
       <div className="min-h-0 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart

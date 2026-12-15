@@ -5,10 +5,6 @@ import { Button } from "@/components/ui/button";
 
 export type AttentionAction = { label: string; href: string } | { label: string; onClick: () => void };
 
-/**
- * The page template's single "what needs attention" callout: what limits trust in the
- * figures, and one way to where it is fixed (docs/design/information-architecture.md).
- */
 export function AttentionCallout({ title, children, action }: { title: string; children?: ReactNode; action?: AttentionAction | ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-wrap items-start gap-4 rounded-card bg-status-conflict-soft p-4 ring-1 ring-status-conflict/20">

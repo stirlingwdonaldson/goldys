@@ -4,11 +4,6 @@ import { Slot } from "@radix-ui/react-slot"
 import { buttonStyles } from "@/components/base/buttons/button"
 import { cn } from "@/lib/utils"
 
-/*
- * The app's Button keeps its shadcn-style API (variant, size, asChild) and
- * draws with BoardUI's button recipe, so every existing call site picks up the
- * BoardUI look. `default` and `brand` are BoardUI primary (the orange action).
- */
 type Variant = "default" | "brand" | "destructive" | "outline" | "secondary" | "ghost" | "link"
 type Size = "default" | "sm" | "lg" | "icon" | "icon-sm"
 

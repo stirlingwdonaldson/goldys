@@ -1,9 +1,3 @@
-/*
- * Goldy's styles: BoardUI (styles/globals.css) re-tinted to the editorial warm
- * palette (styles/goldys.css), plus the app-level tokens the existing screens
- * use (background, card, muted, status, source, sidebar). App tokens are plain
- * colours so they can be read from JS (charts, graphs) without conversion.
- */
 @import "../styles/globals.css";
 @import "../styles/goldys.css";
 @import "tw-animate-css";
@@ -90,8 +84,6 @@
   --radius-card: 1.75rem;
 }
 
-/* Chart series keep their meaning: chart-1 is good or healthy (teal), chart-2
- * is bad or failed (red), and further series use the source hues. */
 :root {
   --color-chart-1: #12b3ad;
   --color-chart-2: #c4372a;

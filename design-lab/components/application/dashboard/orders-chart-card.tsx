@@ -7,14 +7,6 @@ import { Chip } from "@/components/base/badges/chip";
 import { useCountUp } from "@/hooks/use-count-up";
 import { cx } from "@/utils/cx";
 
-/**
- * Orders Chart Card: a year of monthly orders as bars, this year beside last
- * year for every month, so the comparison is read bar to bar rather than
- * against a line. The header is the same as the revenue chart's: a count-up
- * total with a delta chip, the year-earlier figure under it, and a legend.
- * Hovering a month swaps the headline for that month.
- */
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_FULL = [
   "January",
@@ -32,15 +24,11 @@ const MONTHS_FULL = [
 ];
 
 export type OrdersPoint = {
-  /** Short month label on the axis. */
   label: string;
-  /** Orders this year. */
   current: number;
-  /** Orders in the same month a year earlier. */
   previous: number;
 };
 
-/** Twelve months that add up to the stat cards' total orders. */
 export const ORDERS_DATA: OrdersPoint[] = [
   { label: "Jan", current: 1680, previous: 1510 },
   { label: "Feb", current: 1740, previous: 1480 },
@@ -74,9 +62,7 @@ export function OrdersChartCard({
   title = "Orders",
   className,
 }: {
-  /** Twelve points, one per month; defaults to the demo year. */
   data?: OrdersPoint[];
-  /** Headline label when no month is hovered. */
   title?: string;
   className?: string;
 } = {}) {
@@ -103,7 +89,6 @@ export function OrdersChartCard({
         className,
       )}
     >
-      {/* Header: label over the count-up figure and its delta; legend on the right */}
       <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="w-full text-body-medium text-text-secondary">{label}</p>
@@ -134,7 +119,6 @@ export function OrdersChartCard({
         </dl>
       </div>
 
-      {/* Chart */}
       <div className="min-h-0 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart

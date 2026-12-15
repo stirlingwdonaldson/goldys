@@ -3,7 +3,6 @@ import { Section } from "@/components/layout/section";
 import { formatShortDay } from "@/lib/format";
 import { STOCK_COVER_MAX_HORIZON_DAYS } from "@/lib/inventory/stock-cover";
 
-/** Fine print for stock cover: how the figures are worked out, and the forecast's own notes. */
 export function StockCoverMethod({ data }: { data?: Pick<StockCoverForecast, "rankingFrom" | "rankingTo" | "modelVersion" | "notices"> }) {
   return <Section title="How stock cover is worked out">
     <div role="note" aria-label="How stock cover is worked out" className="flex flex-col gap-2 text-sm text-text-secondary">

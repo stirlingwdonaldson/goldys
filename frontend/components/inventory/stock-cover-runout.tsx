@@ -12,7 +12,6 @@ export interface RunOut {
   beforeDelivery: boolean;
 }
 
-/** Items forecast to run short, soonest first, and whether the next invoiced delivery arrives in time. */
 export function runOuts(items: StockCoverItem[]): RunOut[] {
   return items.flatMap(item => {
     if (!item.firstShortfallDate) return [];

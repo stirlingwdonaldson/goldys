@@ -72,7 +72,6 @@ export function FieldCatalogue({ week }: { week: WeeklyReportWeek }) {
 
 const unavailableCount = (week: WeeklyReportWeek) => week.rows.filter(row => row.status === "UNAVAILABLE" || row.total === null).length;
 
-/** The page's one attention callout: figures with no value limit what the report (and its Excel) can say. */
 export function MissingFiguresCallout({ week }: { week: WeeklyReportWeek }) {
   const panel = useReportPanel("details", week.start);
   const count = unavailableCount(week);

@@ -7,31 +7,12 @@ import { RiArrowLeftLine, RiArrowRightLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { cx } from "@/utils/cx";
 
-/**
- * Pagination — designed to match the Board UI dashboard style (no dedicated
- * Figma frame yet, so it reuses shipped tokens/components):
- *   - Previous / Next use the secondary small `Button` (same as the Recent
- *     hires card pager) with arrow icons.
- *   - Page numbers are 32×32 (radius/lg) cells. Active cell borrows the
- *     secondary-button surface (white + border/button/default + shadow/xs);
- *     inactive cells are ghost with a secondary-hover background on hover.
- *   - Overflow collapses to leading/trailing dots around a sibling window.
- *
- * Below `COMPACT_WIDTH`, a `ResizeObserver` on the nav switches to a compact
- * layout — icon-only Previous/Next and `siblingCount` clamped to 0 — so the
- * row never overflows a narrow container instead of clipping mid-label.
- *
- * Controlled: pass `page`, `totalPages`, and `onChange`.
- */
-
 export interface PaginationProps {
   page: number;
   totalPages: number;
   onChange: (page: number) => void;
-  /** Page numbers shown on each side of the current page. Default 1. */
   siblingCount?: number;
   className?: string;
-  /** Visible and accessible navigation labels for the application's locale. */
   previousLabel?: string;
   nextLabel?: string;
   "aria-label"?: string;
@@ -48,7 +29,6 @@ function paginationRange(
   total: number,
   sibling: number,
 ): (number | typeof DOTS)[] {
-  // first + last + current + 2*sibling + 2 dots
   const totalPageNumbers = sibling * 2 + 5;
   if (totalPageNumbers >= total) return range(1, total);
 
@@ -66,13 +46,8 @@ function paginationRange(
   return [1, DOTS, ...range(leftSibling, rightSibling), DOTS, total];
 }
 
-// No transition on the cells: animating background/shadow/color makes the
-// previously-active number visibly fade out ("flicker") on every page change.
 const cell = "flex size-8 shrink-0 items-center justify-center rounded-lg text-body-medium";
 
-/** Below this nav width, Previous/Next drop their labels and siblingCount
- *  clamps to 0 — the full-label, full-sibling layout starts clipping
- *  somewhere around 380–420px depending on totalPages' digit count. */
 const COMPACT_WIDTH = 420;
 
 function useIsCompact() {

@@ -11,7 +11,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 
 const WEEK_OPTIONS = Array.from({ length: 13 }, (_, i) => ({ value: String(i + 1), label: `${i + 1} week${i ? "s" : ""}` }));
 
-/** Steps the reviewed week through the loaded weeks; the week shown is the one the stat cards and tabs describe. */
 export function WeekStepper({ weeks, selected, onSelect }: { weeks: { start: string; end: string }[]; selected?: string; onSelect: (start: string) => void }) {
   const index = weeks.findIndex(week => week.start === selected);
   const current = weeks[index];
@@ -22,7 +21,6 @@ export function WeekStepper({ weeks, selected, onSelect }: { weeks: { start: str
   </div>;
 }
 
-/** Chooses which Monday–Sunday weeks are loaded for comparison and included in the Excel. */
 export function ReportRange({ from, weeks, onChange }: { from: string; weeks: number; onChange: (key: "from" | "weeks", value: string) => void }) {
   return <Popover>
     <PopoverTrigger asChild>

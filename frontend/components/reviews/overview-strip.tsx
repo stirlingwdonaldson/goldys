@@ -4,7 +4,6 @@ import { StatCard, type StatDelta } from "@/components/data-display/stat-card";
 import { formatNumber } from "@/lib/format";
 import type { RatingTrendBucket, ReviewOverview } from "@/lib/api";
 
-/** Change between the last two weeks that both have a value, in words. Missing weeks give no comparison. */
 export function trendDelta(buckets: RatingTrendBucket[], key: "avgRating" | "recommendPercent"): StatDelta | undefined {
   const known = buckets.filter(bucket => bucket[key] != null);
   if (known.length < 2) return undefined;

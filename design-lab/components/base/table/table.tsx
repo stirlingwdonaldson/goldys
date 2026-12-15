@@ -13,56 +13,20 @@ import {
 import type { TableProps as AriaTableProps } from "react-aria-components";
 import { cx } from "@/utils/cx";
 
-/**
- * Table primitive — built on react-aria-components `Table` for semantic markup,
- * keyboard navigation, row selection and sortable columns.
- *
- * React Aria's `Column`, `Row`, `Cell`, `TableHeader` and `TableBody` are
- * *collection* components: React Aria introspects them at build time, so they
- * can't be wrapped in custom components without losing that behaviour. We
- * therefore re-export them as-is and apply BoardUI styling through scoped CSS
- * keyed on `.bui-table` (see styles/globals.css). Only the root `<Table>` is
- * wrapped — to add the scroll container and the size flag.
- *
- * Sizes: `md` (h-16 rows) and `sm` (h-12 rows), set once via `data-size`.
- *
- * Horizontal overflow: when the columns outgrow the container, the native
- * scrollbar is hidden in favour of an overlay one. Its track is transparent and
- * reserves no space; a thin thumb floats over the bottom edge, shows only while
- * the table scrolls sideways (and while the pointer rests on it, so it can be
- * grabbed and dragged). Whichever side still hides columns fades out, so the
- * overflow reads while the thumb is away.
- * Trackpad, shift + wheel, touch and keyboard scrolling are untouched.
- *
- * Pair with @tanstack/react-table when you need sorting / filtering /
- * pagination logic (see the advanced Data Table example).
- */
-
 export type TableSize = "sm" | "md";
 
 export interface TableProps extends Omit<AriaTableProps, "className"> {
   size?: TableSize;
   className?: string;
-  /** Class for the scroll container that wraps the table. */
   containerClassName?: string;
   ref?: Ref<HTMLTableElement>;
 }
 
-/** Width, in px, of an edge fade once fully in. */
 const EDGE_FADE_WIDTH = 32;
-/** Scroll distance, in px, over which an edge fade ramps from 0 to full. */
 const EDGE_FADE_DISTANCE = 24;
-/** The thumb never shrinks below this, however wide the table. */
 const MIN_THUMB_WIDTH = 32;
-/** How long the thumb stays after the last scroll event. */
 const SCROLL_IDLE_MS = 800;
 
-/**
- * Drives the overlay scrollbar without React state: every scroll writes the
- * thumb geometry and the fade widths straight to the DOM, and the visibility
- * flags (`data-overflow`, `data-scrolling`, `data-dragging`) go on the root,
- * so a scrolling table never re-renders its rows.
- */
 function useOverlayScrollbar(
   rootRef: RefObject<HTMLDivElement | null>,
   scrollerRef: RefObject<HTMLDivElement | null>,
@@ -89,8 +53,6 @@ function useOverlayScrollbar(
       }
       root.dataset.overflow = "";
 
-      // Physical sides, so RTL (where scrollLeft runs from 0 down to -max)
-      // needs no separate branch below.
       const hiddenLeft = Math.min(max, Math.max(0, rtl ? max + scroller.scrollLeft : scroller.scrollLeft));
       const hiddenRight = max - hiddenLeft;
       const fade = (hidden: number) => `${Math.min(1, hidden / EDGE_FADE_DISTANCE) * EDGE_FADE_WIDTH}px`;
@@ -112,8 +74,6 @@ function useOverlayScrollbar(
     };
 
     const onScroll = () => {
-      // Only sideways movement reveals the thumb; a vertical scroll (when the
-      // container is given a max height) leaves it hidden.
       if (scroller.scrollLeft === lastScrollLeft) return;
       lastScrollLeft = scroller.scrollLeft;
       update();
@@ -135,7 +95,6 @@ function useOverlayScrollbar(
       const max = scroller.scrollWidth - scroller.clientWidth;
       const range = track.clientWidth - thumb.offsetWidth;
       if (max < 1 || range <= 0) return;
-      // Moving the thumb right always raises scrollLeft, in LTR and RTL alike.
       scroller.scrollLeft = drag.startScroll + ((event.clientX - drag.startX) * max) / range;
     };
 
@@ -152,8 +111,6 @@ function useOverlayScrollbar(
     thumb.addEventListener("pointercancel", endDrag);
     thumb.addEventListener("lostpointercapture", endDrag);
 
-    // The scroller resizes with its container; the table inside resizes with
-    // its content (columns, density, rows). Either can start or end overflow.
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
     if (scroller.firstElementChild) observer.observe(scroller.firstElementChild);

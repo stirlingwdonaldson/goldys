@@ -5,7 +5,6 @@ import type { TimeSeriesWidget } from "@/components/widgets/types";
 import type { SalesTrendPoint } from "@/lib/api";
 import { toNumber } from "@/lib/format";
 
-/** The Sales page's main chart: resolved net sales per day, with gaps where a day has no value. */
 export function SalesByDayChart({ points }: { points: SalesTrendPoint[] }) {
   const widget: TimeSeriesWidget = {
     schemaVersion: 2,

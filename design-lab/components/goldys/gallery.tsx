@@ -78,8 +78,6 @@ import {
   WeekStrip,
 } from "@/components/goldys/editorial";
 
-/* All figures below are illustrative sample values for the design lab. */
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const NET_SALES = [148, 139, 162, 171, 158, 166, 181, 176, 169, 188, 194, 221].map((v, i) => ({
   label: MONTHS[i],
@@ -171,7 +169,6 @@ export function Gallery() {
     <main className="mx-auto max-w-[1280px] px-10 pb-24 pt-12">
       <Toaster />
 
-      {/* Masthead */}
       <header className="grid grid-cols-12 items-end gap-8">
         <div className="col-span-8">
           <p className="text-xs uppercase tracking-[0.2em] text-text-secondary">Goldy&apos;s · Design lab · BoardUI</p>
@@ -195,7 +192,6 @@ export function Gallery() {
         </Panel>
       </header>
 
-      {/* 01 Goldy's composites */}
       <Section index="01" title="Editorial pieces" kicker="Goldy's own components in the B style. Missing values stay visible as dashes and hatching.">
         <div className="grid grid-cols-12 gap-5">
           <Panel className="col-span-4 text-text-primary" label="Net sales · week">
@@ -238,7 +234,6 @@ export function Gallery() {
         </div>
       </Section>
 
-      {/* 02 Metrics */}
       <Section index="02" title="Metrics & charts" kicker="BoardUI stat cards and chart cards, fed Goldy's figures.">
         <StatCards variant="footer" stats={STATS} />
         <div className="mt-5">
@@ -279,7 +274,6 @@ export function Gallery() {
         </div>
       </Section>
 
-      {/* 03 Actions */}
       <Section index="03" title="Actions" kicker="Primary is the one orange action on a screen.">
         <div className="grid grid-cols-2 gap-5">
           <Panel label="Buttons">
@@ -325,7 +319,6 @@ export function Gallery() {
         </div>
       </Section>
 
-      {/* 04 Labels */}
       <Section index="04" title="Labels & people">
         <div className="grid grid-cols-3 gap-5">
           <Panel label="Chips">
@@ -376,7 +369,6 @@ export function Gallery() {
         </div>
       </Section>
 
-      {/* 05 Inputs */}
       <Section index="05" title="Inputs & filters" kicker="Report filters, settings and forms.">
         <div className="grid grid-cols-3 gap-5">
           <Panel label="Fields">
@@ -433,7 +425,6 @@ export function Gallery() {
         </div>
       </Section>
 
-      {/* 06 Navigation */}
       <Section index="06" title="Navigation">
         <div className="grid grid-cols-2 gap-5">
           <Panel label="Tabs">
@@ -470,7 +461,6 @@ export function Gallery() {
         </div>
       </Section>
 
-      {/* 07 Table */}
       <Section index="07" title="Tables" kicker="Missing figures show a dash and a Missing chip, never zero.">
         <Panel>
           <Table aria-label="Top items this week" size="sm">
@@ -498,7 +488,6 @@ export function Gallery() {
         </Panel>
       </Section>
 
-      {/* 08 Feedback */}
       <Section index="08" title="Notices & feedback">
         <div className="grid grid-cols-12 gap-5">
           <div className="col-span-7 flex flex-col gap-4">
@@ -527,7 +516,6 @@ export function Gallery() {
         </div>
       </Section>
 
-      {/* 09 Overlays */}
       <Section index="09" title="Overlays">
         <Panel>
           <div className="flex flex-wrap gap-3">
@@ -578,7 +566,6 @@ export function Gallery() {
         </Panel>
       </Section>
 
-      {/* 10 Tokens */}
       <Section index="10" title="Palette">
         <Panel>
           <div className="grid grid-cols-4 gap-6">

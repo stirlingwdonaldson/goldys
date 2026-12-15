@@ -22,7 +22,6 @@ const SEVERITY: Record<WorkSeverity, { label: string; tone: "failed" | "conflict
   low: { label: "When you can", tone: "neutral" },
 };
 
-/** Why each kind of item matters, and the one thing to do about it. */
 export const CATEGORY_GUIDE: Record<WorkCategory, { why: string; action: string }> = {
   decision: { why: "Sales figures stay unconfirmed in reports until you choose which source is right.", action: "Choose the right figure" },
   source: { why: "Reports that use this feed may be incomplete until it delivers again.", action: "Check the feed" },
@@ -84,7 +83,6 @@ export function WorkList({ items, label }: { items: WorkItem[]; label: string })
   );
 }
 
-/** My work's to-do list: items grouped by how soon they need doing, each with why it matters and one action. */
 export function PrioritisedWorkList({ items }: { items: WorkItem[] }) {
   return (
     <div className="flex flex-col gap-8">

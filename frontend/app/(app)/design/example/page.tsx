@@ -12,10 +12,6 @@ import { Sparkline } from "@/components/data-display/sparkline";
 import { PrototypeVariants } from "@/components/prototype/variant-switcher";
 import { formatCurrency } from "@/lib/format";
 
-// Template for a variant prototype. On a real page, keep the page's data fetching
-// where it is and swap only the rendered subtree with <PrototypeVariants>.
-// Flip with the floating bar or ←/→; the choice lives in ?variant= so it is shareable.
-
 const DATA = {
   sales: 48210,
   labour: 14980,

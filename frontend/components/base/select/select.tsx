@@ -30,36 +30,6 @@ import { ChevronDownSmall } from "@/components/foundations/icons/chevrons";
 import { cx } from "@/utils/cx";
 import { useDismissOnOutsidePress, useTriggerToggle } from "@/utils/use-dismiss-on-outside-press";
 
-/**
- * Figma source: Board UI → dashboard 1 dropdown triggers ("All prices" filter
- * node 3731:3208, table status dropdown node 3731:3264).
- *
- * Select with a button trigger styled 1:1 with Figma:
- *   trigger  bg color/white, 1px border/button/default, shadow/xs,
- *            px 10 py 8, radius/2lg (10px), gap 6,
- *            Body 1/Medium text color/neutral/950,
- *            16px chevron (custom stroke glyph) in text/secondary
- *
- * The open popover/listbox shares the BoardUI menu recipe with Dropdown
- * (surface, shadow/dropdown, 150ms fade/scale/blur motion, row hover and
- * selected surface) in one of two densities:
- *   compact      (default) BoardUI's compact dropdown, as the canvas editor's
- *                menus wear it: a 14px panel at 4px padding over px-2 py-2
- *                rows 4px apart, as wide as the trigger (or its longest row)
- *   comfortable  the roomy menu: a 266px radius/2xl panel at 8px padding
- *                over p-2 rows
- *
- * A long list scrolls inside the panel under the progressive top blur
- * (ScrollFade), and rows scrolled in from above land below it.
- *
- * Item content is free-form: pass a `StatusDot` + text for status selects.
- *
- * `label` renders Input's field label above the trigger through React Aria's
- * Label, which names the select for assistive technology. Without it, pass
- * `aria-label` (or `aria-labelledby`) instead. `placeholder` is React Aria's:
- * the trigger shows it until something is selected.
- */
-
 export type SelectSize = "sm" | "md";
 
 export type SelectVariant = "compact" | "comfortable";
@@ -71,21 +41,14 @@ const SelectStyleContext = createContext<{ size: SelectSize; variant: SelectVari
 
 export interface SelectProps<T extends object>
   extends Omit<AriaSelectProps<T>, "children"> {
-  /** Visible label above the trigger; React Aria wires it as the select's accessible name. */
   label?: ReactNode;
-  /** Trigger width. Defaults to hug content; the compact menu is at least as wide as the trigger. */
   className?: string;
   triggerClassName?: string;
-  /** Classes for the open popover (e.g. constrain its width). */
   popoverClassName?: string;
-  /** `md` (default) or `sm` for compact/dense contexts (e.g. compact tables). */
   size?: SelectSize;
-  /** The open menu's density: `compact` (default) or the roomier `comfortable`. */
   variant?: SelectVariant;
   children: ReactNode;
   items?: Iterable<T>;
-  /** Customise the trigger's rendered value (e.g. a compact flag + dial code).
-   *  Falls back to the selected item's own content when omitted. */
   renderValue?: ReactNode | ((values: AriaSelectValueRenderProps<T>) => ReactNode);
   ref?: Ref<HTMLDivElement>;
 }
@@ -103,19 +66,10 @@ export function Select<T extends object>({
   ref,
   ...props
 }: SelectProps<T>) {
-  // The popover is `isNonModal`: react-aria's modal scroll lock puts
-  // `overflow: hidden` on <html>, which — with this app's `h-full` root —
-  // collapses the page scroll position and visibly yanks the sticky
-  // sidebar upward every time a select opens. Non-modal skips the lock,
-  // but also disables react-aria's outside-press dismissal (`isDismissable`
-  // is hard-coupled to `!isNonModal` in usePopover), so open state is
-  // controlled here and dismissal restored manually — the same fix as the
-  // date-picker family (see utils/use-dismiss-on-outside-press.ts).
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   useDismissOnOutsidePress(isOpen, () => setIsOpen(false), [triggerRef, popoverRef]);
-  // Pressing the trigger while open closes the popover instead of reopening
   const allowOpenChange = useTriggerToggle(isOpen, triggerRef);
   const compact = variant === "compact";
 
@@ -152,7 +106,7 @@ export function Select<T extends object>({
                 size === "sm" ? "gap-2" : "gap-[5px]",
               )}
             >
-              {renderValue as never /* RAC accepts node or render-prop */}
+              {renderValue as never}
             </AriaSelectValue>
             <ChevronDownSmall
               className={cx(
@@ -170,11 +124,8 @@ export function Select<T extends object>({
               MENU_POPOVER_SURFACE,
               "flex flex-col",
               compact
-                ? // As wide as the trigger, or as its longest row.
-                  [MENU_POPOVER_COMPACT, "w-max min-w-(--trigger-width)"]
-                : // Listbox rows already space themselves 4px apart, so the
-                  // surface sits a touch tighter than the action-menu Dropdown.
-                  [MENU_POPOVER_WIDTH, "p-2"],
+                ? [MENU_POPOVER_COMPACT, "w-max min-w-(--trigger-width)"]
+                : [MENU_POPOVER_WIDTH, "p-2"],
               popoverClassName,
             )}
           >
@@ -188,14 +139,6 @@ export function Select<T extends object>({
   );
 }
 
-/**
- * The listbox and its top blur. Mounted with the popover, so every opening
- * starts with a fresh fade, and a list opened at its top shows none.
- *
- * A long list opens with its selected row centred (a year list opens on the
- * chosen year, not on its first). React Aria's own scroll on open does not
- * run for a pointer open here; it still keeps the keyboard's row in view.
- */
 function SelectList<T extends object>({ items, children }: { items?: Iterable<T>; children: ReactNode }) {
   const { size, variant } = useContext(SelectStyleContext);
   const fade = useScrollFade();
@@ -204,7 +147,6 @@ function SelectList<T extends object>({ items, children }: { items?: Iterable<T>
     const list = listRef.current;
     const selected = list?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]');
     if (!list || !selected || list.scrollHeight <= list.clientHeight) return;
-    // Layout offsets, not client rects: the panel is still scaled while it enters.
     const top = selected.offsetTop - list.offsetTop;
     list.scrollTop = top - (list.clientHeight - selected.offsetHeight) / 2;
   }, []);
@@ -217,8 +159,6 @@ function SelectList<T extends object>({ items, children }: { items?: Iterable<T>
         className={cx(
           MENU_ITEMS_CONTAINER,
           "min-h-0 overflow-y-auto overscroll-contain scroll-pt-6",
-          // Six rows and half of the seventh, so a longer list reads as one
-          // that scrolls; the comfortable menu keeps its 240px.
           variant === "comfortable" ? "max-h-[240px]" : size === "sm" ? "max-h-[219px]" : "max-h-[232px]",
         )}
       >

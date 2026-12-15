@@ -23,7 +23,6 @@ const columns: ColumnDef<InvoiceIngestFlag>[] = [
     cell: ({ row }) => formatDateTime(row.original.occurredAt), meta: { title: "Detected" } },
 ];
 
-/** Open invoice checks. PDF-only lines are kept for comparison but do not need review. */
 export function useInvoiceFlags() {
   const api = useApi();
   const query = useQuery({ queryKey: ["listInvoiceFlags"], queryFn: ({ signal }) => api.listInvoiceFlags({ signal }) });
@@ -38,7 +37,6 @@ export function invoiceCheckCounts(flags: InvoiceIngestFlag[]) {
   return [...counts].sort(([a], [b]) => a.localeCompare(b));
 }
 
-/** The table of open invoice checks, with a one-line count by kind. */
 export function InvoiceMismatches() {
   const { query, flags } = useInvoiceFlags();
   return <div id="mismatches" className="flex scroll-mt-6 flex-col gap-4">

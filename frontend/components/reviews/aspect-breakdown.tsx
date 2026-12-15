@@ -10,7 +10,6 @@ const SENTIMENT_COLORS = {
   negative: "var(--color-chart-2)",
 };
 
-/** One sentence on what guests praise and complain about most. An aspect counts only where that side outweighs the other. */
 export function themeSummary(aspects: AspectSentimentSummary[]): string | null {
   const other = { positive: "negative", negative: "positive" } as const;
   const top = (key: "positive" | "negative") => [...aspects].filter(a => a[key] > a[other[key]]).sort((a, b) => b[key] - a[key] || b.mentions - a.mentions)[0];

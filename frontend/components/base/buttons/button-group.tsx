@@ -7,23 +7,6 @@ import type {
 import { cx, sortCx } from "@/utils/cx";
 import { directionalIconClass } from "@/utils/directional-icon";
 
-/**
- * Button group — a row of secondary-style buttons fused into one control:
- * shared 1px border/button/default container with radius/2lg and shadow/xs,
- * items divided by 1px hairlines, only the outer corners rounded. The classic
- * toolbar / filter pattern ("Left | Center | Right").
- *
- * Sizing follows Button's secondary sizes:
- *   medium  h=36, px=12, Body 1/Medium, 20px icons
- *   small   h=32, px=10, Body 1/Medium, 18px icons
- *
- * Items can be text, icon + text, or icon-only (pass `iconOnly` +
- * `aria-label`). A pressed/selected item (`selected`) keeps the hover fill —
- * drive it from state for single or multi select toolbars, or leave every
- * item unselected for pure action rows. For a full segmented switcher with
- * animated thumb, see SegmentedControl instead.
- */
-
 type ButtonGroupSize = "medium" | "small";
 
 type IconComponent = ComponentType<{
@@ -35,7 +18,6 @@ const styles = sortCx({
   group: [
     "inline-flex items-stretch isolate",
     "rounded-2lg border border-border-button-group bg-background-primary-default shadow-xs",
-    // Hairlines between items, outer corners rounded on the first/last item
     "divide-x divide-border-button-default overflow-hidden",
   ].join(" "),
 
@@ -66,11 +48,8 @@ const styles = sortCx({
   selected: "bg-background-primary-hover",
 });
 
-/* ------------------------------------------------------------------- group */
-
 export interface ButtonGroupProps {
   size?: ButtonGroupSize;
-  /** ButtonGroupItem children. */
   children: ReactNode;
   className?: string;
   "aria-label"?: string;
@@ -85,12 +64,9 @@ export function ButtonGroup({ size = "medium", children, className, ref, ...prop
   );
 }
 
-/* -------------------------------------------------------------------- item */
-
 export interface ButtonGroupItemProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   size?: ButtonGroupSize;
-  /** Highlights the item like its hover state; sets aria-pressed. */
   selected?: boolean;
   iconOnly?: boolean;
   leadingIcon?: IconComponent;

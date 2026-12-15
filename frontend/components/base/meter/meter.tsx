@@ -7,29 +7,6 @@ import { Label } from "@/components/base/input/label";
 import { ProgressTrack, type ProgressSize } from "@/components/base/progress/progress";
 import { cx, sortCx } from "@/utils/cx";
 
-/**
- * Meter — a quantity within a known range: storage used, seats taken, a
- * password's strength. Unlike ProgressBar it describes a level rather than
- * a task moving towards done, and React Aria's Meter announces it that way
- * (role="meter").
- *
- *   <Meter label="Storage" value={72} valueLabel="7.2 of 10 GB" />
- *   <Meter label="Seats" value={19} maxValue={20} tone="warning" />
- *
- * It is drawn on ProgressBar's track: the same rail, fill, and eased
- * translate when the value changes. `tone` colours the fill from semantic
- * tokens, so a meter can turn amber or red as it fills up.
- *
- * `variant="dashes"` draws the level as a row of upright pills instead of
- * one bar, and the pills rise under the pointer:
- *
- *   <Meter label="Credits" value={61} variant="dashes" />
- *
- * `onHoverValueChange` reports the level under the pointer, so a reading
- * beside the meter can follow it the way a chart's headline follows the
- * hovered bar.
- */
-
 export type MeterTone = "accent" | "success" | "warning" | "error";
 
 export type MeterVariant = "bar" | "dashes";
@@ -43,48 +20,24 @@ const tones = sortCx({
 
 export interface MeterProps extends Omit<AriaMeterProps, "children" | "className"> {
   label?: ReactNode;
-  /** Show the formatted value at the end of the label row. Default: shown with a label. */
   showValueLabel?: boolean;
-  /** Helper text under the bar. */
   description?: ReactNode;
-  /** Colour of the fill. Default `accent`. */
   tone?: MeterTone;
-  /** One continuous bar (default), or a row of upright dashes. */
   variant?: MeterVariant;
-  /** Bar thickness: 4, 6 (default), or 8px. Dash height: 12, 16 (default), or 20px. */
   size?: ProgressSize;
-  /**
-   * Dashes only. Called with the level of the dash under the pointer, in the
-   * meter's own units, and with `null` when the pointer leaves. The last lit
-   * dash reports `value` itself and the last dash `maxValue`.
-   */
   onHoverValueChange?: (value: number | null) => void;
   className?: string;
 }
 
-/** Each dash is 4px thick, with at least 4px before the next one. */
 const DASH = 4;
 const DASH_GAP = 4;
 const DASH_HEIGHTS: Record<ProgressSize, number> = { sm: 12, md: 16, lg: 20 };
 
-/** Where the pointer sits when it is not over the track: out of every dash's reach. */
 const POINTER_AWAY = "-9999";
 
-/**
- * How far a dash rises: half as tall again right under the pointer, easing
- * to nothing 44px away. The track holds the pointer's place in `--pointer`
- * and each dash its own centre in `--dash`, both as plain pixel counts, so
- * a pointer move writes one property and CSS works out the rest.
- */
 const REACH = "max(0, 1 - max(var(--pointer) - var(--dash), var(--dash) - var(--pointer)) / 44)";
 const RISE = `1 calc(1 + 0.5 * ${REACH} * ${REACH})`;
 
-/**
- * One pill and the gap after it, repeated along the track. `space` fits as
- * many whole pills as the width holds and shares what is left between them.
- * It stands in for the dashes in the server's HTML, before the width is
- * known, and lays them out exactly where the measured ones will sit.
- */
 function dashMask(height: number): CSSProperties {
   const tile = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${DASH + DASH_GAP}' height='${height}'%3E%3Crect width='${DASH}' height='${height}' rx='${DASH / 2}'/%3E%3C/svg%3E")`;
   const size = `${DASH + DASH_GAP}px ${height}px`;
@@ -98,12 +51,6 @@ function dashMask(height: number): CSSProperties {
   };
 }
 
-/**
- * The dashed track. As many 4px pills as fit, spread edge to edge, with the
- * first ones in the tone: any level above zero lights at least one, and only
- * a full meter lights the last. Under the pointer the pills rise from the
- * baseline. Laid out left to right and mirrored as a whole for RTL.
- */
 function DashTrack({
   percentage,
   size,
@@ -112,7 +59,6 @@ function DashTrack({
 }: {
   percentage: number;
   size: ProgressSize;
-  /** The hovered dash's level as a percentage, or `null` once the pointer leaves. */
   onHoverLevelChange?: (level: number | null) => void;
   className?: string;
 }) {
@@ -136,11 +82,6 @@ function DashTrack({
   const pitch = width !== null && count > 1 ? (width - DASH) / (count - 1) : 0;
   const lit = level <= 0 ? 0 : level >= 100 ? count : Math.min(count - 1, Math.max(1, Math.round((level / 100) * count)));
 
-  /**
-   * The level a dash stands for. The lit ones share out the meter's own
-   * level and the rest what is left of the range, so the last lit dash reads
-   * exactly the level and the last dash exactly 100.
-   */
   const levelAt = (index: number) =>
     index < lit ? ((index + 1) / lit) * level : level + ((index - lit + 1) / (count - lit)) * (100 - level);
 
@@ -152,7 +93,6 @@ function DashTrack({
   const follow = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const x = mirrored.current ? box.right - event.clientX : event.clientX - box.left;
-    // The rise is motion and waits for the reader's setting; the reading is not.
     if (rising.current) event.currentTarget.style.setProperty("--pointer", x.toFixed(1));
     if (count > 0) report(pitch > 0 ? Math.min(count - 1, Math.max(0, Math.round((x - DASH / 2) / pitch))) : 0);
   };
@@ -168,8 +108,6 @@ function DashTrack({
 
   let dashes: ReactNode;
   if (width === null) {
-    // Both layers run one gap past the track, which clips it, so the last
-    // pill ends flush with the track's edge.
     const mask = dashMask(height);
     const layer = "absolute inset-y-0 left-0 w-[calc(100%+4px)]";
     dashes = (
@@ -179,7 +117,6 @@ function DashTrack({
       </span>
     );
   } else {
-    // Snapped to the screen's own pixels, so every pill has crisp edges.
     const ratio = window.devicePixelRatio || 1;
     dashes = Array.from({ length: count }, (_, index) => {
       const left = Math.round(index * pitch * ratio) / ratio;

@@ -25,34 +25,11 @@ import { useDirection } from "@/components/foundations/direction/direction";
 import { useCountUp } from "@/hooks/use-count-up";
 import { cx } from "@/utils/cx";
 
-/**
- * Figma source: Board UI → medical profile dashboard → Frame 126 (node
- * 3950:5936). Alert feed: tinted icon circle, title + description, and a
- * soft date pill absolutely pinned to the row's top-right corner.
- *
- * The feed runs flush to the card's bottom edge and clips there (the card
- * keeps its 10px inset on the other three sides only) — per Figma, where
- * the third alert row is visibly cut off by the card bounds. The scroll
- * content itself ends with a 10px pad so the last alert doesn't sit hard
- * against that edge once you reach the bottom, and a card-colored gradient
- * fades in over the top edge while scrolled so rows dissolve out instead
- * of being sharply cut by the header.
- *
- * The week pill steps through earlier weeks and back, up to the current one.
- * Each week has its own alerts (seeded, so stable across renders and SSR),
- * dated inside that week, and its own count, which counts up like the Steps
- * card's total. Switching, the shown alerts slide 12px toward the week being
- * left and fade out, then the new week's alerts slide in from the other side,
- * 50ms apart, sharpening from a 2px blur; the feed returns to its top.
- * Reduced motion keeps the fades only.
- */
-
 type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 
 type AlertKind = { icon: IconComponent; iconBg: string; title: string; description: string };
 type Alert = AlertKind & { date: string };
 
-/** The Figma feed's six alerts first (the current week shows them in this order), then the rest of the pool. */
 const ALERT_KINDS: AlertKind[] = [
   {
     icon: RiHeartPulseFill,
@@ -134,14 +111,10 @@ const ALERT_KINDS: AlertKind[] = [
   },
 ];
 
-/** "July, 4": the feed's date pill format. */
 function alertDate(date: Date) {
   return `${MONTHS[date.getMonth()]}, ${date.getDate()}`;
 }
 
-/** The current week keeps the Figma feed (six alerts, 12 logged); earlier
- *  weeks draw three to six alerts from the pool, newest first, and log a few
- *  more than they list, as the full history would. */
 function weekAlerts(offset: number): { alerts: Alert[]; count: number } {
   const start = weekStart(offset);
   const day = (index: number) => {
@@ -166,15 +139,12 @@ function weekAlerts(offset: number): { alerts: Alert[]; count: number } {
   };
 }
 
-/** How long the outgoing alerts take to leave before the new week's arrive. */
 const LEAVE_MS = 150;
 
 export function ImportantAlertsCard({ className }: { className?: string } = {}) {
   const localize = useTemplateCopy();
   const direction = useDirection();
   const [scrolled, setScrolled] = useState(false);
-  // `week` follows the pill at once; `shown` is the week whose alerts are on
-  // screen, which trails it by the leave. `step` is the last move: -1 back, 1 forward.
   const [week, setWeek] = useState(0);
   const [shown, setShown] = useState(0);
   const [step, setStep] = useState(-1);
@@ -196,8 +166,6 @@ export function ImportantAlertsCard({ className }: { className?: string } = {}) 
   const { count: weekCount } = useMemo(() => weekAlerts(week), [week]);
   const display = useCountUp(weekCount);
 
-  // Back in time, alerts leave toward the end side and arrive from the start
-  // side (forward, the reverse), mirrored in RTL, like the pill's chevrons.
   const towardEnd = (step < 0 ? 1 : -1) * (direction === "rtl" ? -1 : 1);
   const shift = { "--alert-in": `${-12 * towardEnd}px`, "--alert-out": `${12 * towardEnd}px` } as CSSProperties;
 
@@ -209,10 +177,6 @@ export function ImportantAlertsCard({ className }: { className?: string } = {}) 
   return localize((
     <section
       className={cx(
-        // The 1px border matches the card's own bg — invisible as a line,
-        // but content clips at the padding box (inside the border), so the
-        // white alert rows stop 1px shy of the rounded edge instead of
-        // touching it when scrolled to the bottom.
         "flex h-[330px] w-full min-w-0 flex-col gap-4 overflow-hidden rounded-[20px] border border-background-secondary-default bg-background-secondary-default px-2.5 pt-2.5",
         className,
       )}
@@ -268,8 +232,6 @@ export function ImportantAlertsCard({ className }: { className?: string } = {}) 
             </div>
           ))}
         </div>
-        {/* Top fade — card-colored gradient that eases in once the feed is
-            scrolled, so rows dissolve under the header instead of cutting. */}
         <div
           aria-hidden
           className={cx(

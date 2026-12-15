@@ -162,7 +162,6 @@ const Sidebar = React.forwardRef<
     side?: "left" | "right"
     variant?: "sidebar" | "floating" | "inset"
     collapsible?: "offcanvas" | "icon" | "none"
-    /** Classes for the visible panel (background, radius, shadow) on desktop. */
     surfaceClassName?: string
   }
 >(

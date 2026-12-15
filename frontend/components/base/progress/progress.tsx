@@ -8,27 +8,6 @@ import { SpinnerGlyph } from "@/components/base/spinner/spinner";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { cx, sortCx } from "@/utils/cx";
 
-/**
- * Progress — how far along a task is: an upload, an import, an onboarding
- * checklist. Built on React Aria's ProgressBar, so it is announced with its
- * label and value, and formats the value for the locale.
- *
- *   <ProgressBar label="Uploading Q3-report.pdf" value={64} />
- *   <ProgressBar label="Preparing export" isIndeterminate />
- *   <ProgressCircle value={64} aria-label="Upload" />
- *
- * The bar is the agent limits card's rounded rail with an accent fill, on
- * File Upload's track colour. The fill moves by translate rather than width, so it eases
- * to each new value on the compositor (500ms, the card's ease-out).
- *
- * Indeterminate, a band of light sweeps the track, drawn like Spinner and
- * Composer Loader: a crisp core with a rounded head, a tight glow and a wide
- * bloom that bleed a few pixels past the rail, the soft layers pulled back
- * so the sharp head leads. It runs right to left in RTL. The ring's
- * indeterminate state is Spinner's orbiting light. Reduced motion slows the
- * sweep rather than stopping it.
- */
-
 export type ProgressSize = "sm" | "md" | "lg";
 
 const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
@@ -46,24 +25,16 @@ const styles = sortCx({
   },
 });
 
-/* -------------------------------------------------------------------- bar */
-
 export interface ProgressBarProps extends Omit<AriaProgressBarProps, "children" | "className"> {
   label?: ReactNode;
-  /** Show the formatted value at the end of the label row. Default: shown with a label. */
   showValueLabel?: boolean;
-  /** Helper text under the bar. */
   description?: ReactNode;
-  /** Track thickness: 4, 6 (default), or 8px. */
   size?: ProgressSize;
   className?: string;
 }
 
-/** The sweeping band of light for an indeterminate bar. */
 function Sweep() {
   return (
-    // The clip keeps the light inside the rail's length but lets the glow
-    // and bloom bleed past its thickness.
     <span aria-hidden className="absolute inset-0 [clip-path:inset(-8px_0_round_9999px)]">
       <span
         className={cx(
@@ -83,21 +54,15 @@ function Sweep() {
 }
 
 export interface ProgressTrackProps {
-  /** 0 to 100. */
   percentage: number;
   size?: ProgressSize;
-  /** Draw the indeterminate sweep instead of a fill. */
   isIndeterminate?: boolean;
-  /** Colour of the fill, from the text colour. Default accent. */
   className?: string;
 }
 
-/** The rail and its fill, shared by ProgressBar and Meter. */
 export function ProgressTrack({ percentage, size = "md", isIndeterminate = false, className }: ProgressTrackProps) {
   const direction = useDirection();
   return (
-    // The rail is File Upload's ring track colour, which keeps an edge on
-    // every surface in both themes (chart-track matches dark cards).
     <div className={cx("relative w-full rounded-full bg-border-button-default text-accent-500", styles.track[size], className)}>
       {isIndeterminate ? (
         <Sweep />
@@ -144,20 +109,11 @@ export function ProgressBar({
   );
 }
 
-/* ------------------------------------------------------------------- ring */
-
 export interface ProgressCircleProps extends Omit<AriaProgressBarProps, "children" | "className"> {
-  /** 16, 24 (default), or 32px. */
   size?: ProgressSize;
-  /** Colour of the arc, from the text colour. Default accent. */
   className?: string;
 }
 
-/**
- * A ring for tight spots: a file tile, a table cell, a checklist header. Name
- * it with `aria-label`. The arc draws by stroke-dashoffset, a paint-only
- * change on a few pixels of SVG, eased like the bar.
- */
 export function ProgressCircle({ size = "md", isIndeterminate, className, ...props }: ProgressCircleProps) {
   const { box, line, spinner } = styles.ring[size];
   const radius = (box - line) / 2;

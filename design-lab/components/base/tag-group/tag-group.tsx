@@ -16,29 +16,6 @@ import { HintText } from "@/components/base/input/hint-text";
 import { Label } from "@/components/base/input/label";
 import { cx } from "@/utils/cx";
 
-/**
- * Tag group — a set of tags to filter by, pick from, or prune: topics,
- * skills, recipients, labels on a ticket.
- *
- *   <TagGroup label="Topics" selectionMode="multiple" defaultSelectedKeys={["design"]}>
- *     <Tag id="design">Design</Tag>
- *     <Tag id="engineering">Engineering</Tag>
- *   </TagGroup>
- *
- *   <TagGroup label="Skills" items={skills} onRemove={(keys) => drop(keys)}>
- *     {(skill) => <Tag>{skill.name}</Tag>}
- *   </TagGroup>
- *
- * Tags take Chip's colour pairs (neutral by default) at 28px, or 24px with
- * `size="small"`. With a `selectionMode`, tags toggle and a selected tag fills
- * with the accent colour. With `onRemove`, each tag gets a small remove
- * button and Backspace or Delete removes the focused tag.
- *
- * Built on React Aria's TagGroup, a grid: Tab enters it once, arrows move
- * between tags, Space and Enter toggle selection, and screen readers hear
- * the tag count, each label and whether it is selected.
- */
-
 type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 
 export type TagSize = "medium" | "small";
@@ -48,11 +25,8 @@ const SizeContext = createContext<TagSize>("medium");
 export interface TagGroupProps<T extends object> extends Omit<AriaTagGroupProps, "className" | "children"> {
   label?: ReactNode;
   hint?: ReactNode;
-  /** Shown in place of the tags when there are none. */
   emptyState?: ReactNode;
-  /** 28px tags (default) or 24px. */
   size?: TagSize;
-  /** Tags from data; render each with the children function. */
   items?: Iterable<T>;
   children: ReactNode | ((item: T) => ReactNode);
   className?: string;
@@ -86,9 +60,7 @@ export function TagGroup<T extends object>({
 }
 
 export interface TagProps extends Omit<AriaTagProps, "className" | "children"> {
-  /** Chip's colour pairs. Default neutral. */
   color?: ChipColor;
-  /** Remix Icon before the label. */
   icon?: IconComponent;
   className?: string;
   children: ReactNode;
