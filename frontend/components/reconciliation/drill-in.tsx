@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { useApi } from "@/lib/demo-mode";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +13,7 @@ import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/compon
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorState } from "@/components/states/error-state";
 import { LoadingState } from "@/components/states/loading-state";
+import { GlobalRuleAction } from "@/components/reconciliation/global-rule-action";
 import { DisagreementExplanation } from "@/components/reconciliation/disagreement-explanation";
 import { SourceLabel } from "@/components/sources/source-tile";
 import { sourceIdentity } from "@/lib/sources";
@@ -32,7 +32,7 @@ interface DrillInProps {
 export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: DrillInProps) {
   const queryApi = useApi();
   const { data: record, isPending: loading, error, refetch: reload } = useQuery({ queryKey: ["drill-in", ...deps], queryFn: ({ signal }) => (fetchRecord)(queryApi, signal) });
-  const { data: rules } = useQuery({ queryKey: ["listResolutionRules"], queryFn: ({ signal }) => queryApi.listResolutionRules({ signal }) });
+  const { data: rules, error: rulesError, isPending: rulesLoading } = useQuery({ queryKey: ["listResolutionRules"], queryFn: ({ signal }) => queryApi.listResolutionRules({ signal }) });
 
   if (loading) {
     return (
@@ -86,6 +86,9 @@ export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: Dri
             key={field.name}
             field={field}
             rule={matchingRule(rules ?? [], entityType, field.name)}
+            entityType={entityType}
+            rules={rules ?? []}
+            rulesUnavailable={rulesLoading || !!rulesError}
             saving={saving}
             onSave={onSave}
           />
@@ -119,16 +122,22 @@ export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: Dri
 
 function FieldDecision({
   field,
+  entityType,
+  rules,
+  rulesUnavailable,
   rule,
   saving,
   onSave,
 }: {
   field: ReconciliationField;
+  entityType: string;
+  rules: ResolutionRule[];
+  rulesUnavailable: boolean;
   rule: ResolutionRule | null;
   saving: boolean;
   onSave: (field: string, source: string, reason: string, label: string) => Promise<void>;
 }) {
-  const [source, setSource] = useState<string>("");
+  const [source, setSource] = useState<string>(field.authoritativeSource ?? "");
   const [reason, setReason] = useState("");
   const [attempted, setAttempted] = useState(false);
   const decide = needsDecision(field);
@@ -158,16 +167,6 @@ function FieldDecision({
 
       {decide ? (
         <>
-
-          {!rule ? (
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
-              <Link href="/resolution-rules" className="font-medium text-foreground underline underline-offset-2">
-                Create a rule
-              </Link>
-              so this is decided automatically next time.
-            </p>
-          ) : null}
 
           <RadioGroup value={source} onValueChange={setSource} aria-label={`Authoritative source for ${field.label}`}>
             {field.sources.map((s) => {
@@ -227,6 +226,15 @@ function FieldDecision({
           </SheetFooter>
         </>
       ) : null}
+      <GlobalRuleAction
+        entityType={entityType}
+        fieldKey={entityType === "daily_sales" ? "daily_sales" : field.name}
+        source={source}
+        sources={field.sources.map((s) => s.source)}
+        rules={rules}
+        disabled={saving || rulesUnavailable}
+      />
+      {rulesUnavailable ? <p role="status" className="text-xs text-muted-foreground">Global rules are unavailable until existing rules can be loaded.</p> : null}
     </section>
   );
 }
