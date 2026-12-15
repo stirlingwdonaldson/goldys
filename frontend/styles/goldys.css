@@ -144,3 +144,9 @@ body,
 [data-tables="status"] .bui-table tbody tr:hover { background: #fdf1e8; }
 [data-tables="status"] .bui-table th,
 [data-tables="status"] .bui-table th * { color: #f3f1ed !important; }
+[data-tables="status"] .bui-table tbody tr[data-status="conflict"] td { background: #fffaf0; }
+[data-tables="status"] .bui-table tbody tr[data-status="conflict"] td:first-child { box-shadow: inset 4px 0 0 #a86b00; }
+[data-tables="status"] .bui-table tbody tr[data-status="failed"] td { background: #fdf2f1; }
+[data-tables="status"] .bui-table tbody tr[data-status="failed"] td:first-child { box-shadow: inset 4px 0 0 #c2362b; }
+[data-tables="status"] .bui-table tbody tr[data-status="missing"] td { background: #f7f5f2; }
+[data-tables="status"] .bui-table tbody tr[data-status="missing"] td:first-child { box-shadow: inset 4px 0 0 #7a7268; }
