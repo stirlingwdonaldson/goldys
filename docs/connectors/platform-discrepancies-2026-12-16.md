@@ -32,9 +32,9 @@ and what is and is not established about why.
     brewery and wine suppliers. The largest gaps are Love Shack Brewing Co (+$1,760.23 over three
     invoices), The Mill Brewery (+$273.00) and Hop Nation (+$203.94).
   - Probable causes are WET, keg deposits or freight sitting in line totals. Not established.
-- Consequence: the comparison wired on 16 December (CTB purchases against resolved purchases)
-  reports `DISAGREES` every week because the two use different bases, not because data is
-  missing. It needs a same-basis counterpart.
+- Consequence: CTB purchases are now compared with our invoice totals inc GST (same basis).
+  Invoices whose lines do not sum to their header are listed by
+  `GET /api/platform-figures/invoice-line-mismatches`.
 
 ## Stocktake values
 
@@ -76,16 +76,19 @@ and what is and is not established about why.
 | 7 Dec | 173,502.02 | 173,472.81 | 173,296.81 | 172,264.94 |
 
 - **Our Lightspeed webhook is lower than the Lightspeed portal on 20 of 37 days, and never
-  higher.**
-  - Gaps range from $7.00 to $133.74 a day, often round ($10, $16, $20, $30).
-  - Over the 37 days it is $762.53.
-  - Probable cause: sales closed, edited or re-dated after the scheduled export ran. The export is
-    not re-sent for earlier days. Not established.
+  higher: these are refunds, not missing sales.**
+  - Gaps range from $7.00 to $133.74 a day and total $762.53 over the 37 days.
+  - The 20 days are exactly the days with refund lines in our sale items, and each gap equals that
+    day's refunds to the cent (for example 14 December: $20.00 gross, $18.18 net, $1.82 GST).
+  - The portal's Sales Summary (and Hourly Sales) show sales **before refunds**; our export nets
+    refunds into the day. Correction made 16 December, after this table was first written: the
+    earlier reading ("sales closed or edited after the export ran") was wrong.
+  - The comparison now adds our refunds back before comparing, so these days agree.
 - Our resolved daily sales sit another $135–$247 a week below our own Lightspeed webhook.
   This is consistent with excluding `CASH OUT` items (V146). Resolved against the portal is
   therefore $205–$431 a week lower.
-  - The wired comparison (portal against resolved) mixes both effects. It will flag almost every
-    day, and the flags cannot tell missing sales apart from a deliberate exclusion.
+  - The comparison now uses our raw Lightspeed figures (plus refunds) and reports resolved minus raw
+    separately, so the CASH OUT exclusion no longer reads as a disagreement.
 - **CTB's sales are $657–$1,667 a week below the portal.** Day by day, CTB moves revenue between
   days. For example:
   - 11 December: CTB +$4,921
@@ -102,5 +105,5 @@ and what is and is not established about why.
 | CTB invoices reach us | Yes, to the cent, except the most recent week ($792.08 short) |
 | Our purchase figure matches any platform figure | No: line totals are on their own basis |
 | Stocktake edits reach us | No: stocktake 45 changed after our pull |
-| Lightspeed sales reach us | Short by $7–$134 on about half of days; never over |
+| Lightspeed sales reach us | Yes: every daily gap is that day's refunds, which the portal's Sales Summary leaves out |
 | CTB revenue matches Lightspeed | No: $657–$1,667 a week lower, and shifted between days |

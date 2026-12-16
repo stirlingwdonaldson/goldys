@@ -41,6 +41,12 @@ is kept under `PLATFORM_SCRAPER`.
 | CTB | Food P&L and stocktakes (COGS) | `FoodPLReport/GetReportDataByDateRange` (`startDate`, `endDate` ISO, `PLFoodReportId=-1`; read only, nothing saved) + `Stocktake/SearchStocktakes` (`start=0`, `limit=60`), stored together as one JSON document | Per complete Monday–Sunday week (last five): purchases, requisitions in/out, gross (inc. tax) and net (ex tax) revenue in total and per department, and where both stocks are counted opening stock, closing stock, COGS = opening + purchases + req in − req out − closing, COGS ÷ net revenue. Each stocktake's total value on its date (`stocktake:<id>`) | Departments sum to the gross and net totals; weeks are consecutive Monday–Sunday; each opening stock is the previous week's closing stock; every closing stock equals a stocktake total value |
 | Lightspeed | Sales Summary | `GET /report/salesummary?DateFrom&DateTo&TabId&SiteID&TerminalID&hideDeleted` | Per day: sale count, net, tax, gross (inc. tax) | Every column's days sum to its TOTAL row; net + tax = total per day; headline total = table TOTAL; no repeated or out-of-range dates |
 | Lightspeed | Taxes | `GET /report/taxes` (same query) | Per sale type (Sale, Refund): net, tax, total for the window | Rows sum to the total row |
+| CTB | Missing revenue dates | `Report/MissingRevenueReport` (`startDate`, `endDate` ISO) returns a report token in `Info`; `GET /aspx/DisplayReportXLS.aspx?r_id=<token>` returns the workbook | Per outlet: each date CTB holds no revenue for (`revenue-missing`, DAY) and the count for the window (`missing-revenue-days`, PERIOD) | Workbook date range equals the request; every outlet block lists dates or "No missing revenue", within range, no repeats; `Goldy's Tavern - DTP` present |
+| Lightspeed | Reconciliation (Z report) | `GET /report/searchzreport?type=list&reportType=reports&siteId&registerId=0&staffId=0&fromDate=<d> 00:00:00&toDate=<d> 23:59:59`, paged with `page` (the `/report/zreport` page itself holds no data) | Per register close (`close:<number>`, dated by the close's own timestamp): counted, recorded and variance takings | counted − recorded = variance on every close; columns sum to the Total row; rows read equal the grid's item count |
+| Lightspeed | Sales by category | `GET /report/salesummarybycategory?DateFrom=DateTo=<d>&TabId=week&TypeId=category&SiteID&TerminalID=0&hideDeleted=1`, one request per day (`TabId=custom` returns HTTP 500 here) | Per day and category (`category:<name>`): net, tax, gross, quantity | Positions run 1..n, names unique, net + tax = total per row; one report for every day |
+| Lightspeed | Hourly sales | `GET /report/salesummarybyhour` (`TabId=week`, window dates) | Per day and hour (`hour:00`–`hour:23`): gross sales | One column per day of the window, no repeats; exactly the 24 rows 12 am–11 pm |
+| Lightspeed | Refunds | `GET /report/refunds?ajax=refunds-grid&cboReason=&cboSite&cboUser=0&dateFrom=dateTo=<d>&hideDeleted=1`, per day, paged (`DateFrom`/`DateTo` are ignored by this report) | Per day: refund amount and count | Amount and count rows sum to the Total row; every page read |
+| Lightspeed | Wastage | `GET /report/wastage?ajax=wastage-grid&cboReason=0&cboSite&cboUser=0&dateFrom=dateTo=<d>&hideDeleted=1&tags=`, per day, paged | Per day: net cost, tax, total cost, lost sales | Each column sums to the Total row; net + tax = total; every page read |
 
 Period semantics: `DAY` is one complete day; `PERIOD` a closed range; `TO_DATE` a running
 figure as of the capture's venue date (its identity includes that date, so each day's reading
@@ -48,7 +54,15 @@ is kept). A later capture of the same figure with a different value supersedes t
 an older or replayed capture never overwrites a newer reading.
 
 CTB period headers are written `1/11/26 to 1/12/26`; the end date is exclusive (that column is
-November). Purchases and revenue tax bases are not stated by CTB and are recorded `UNKNOWN`.
+November). Live Food Cost purchases and revenue tax bases are not stated by CTB and are recorded
+`UNKNOWN`. Food P&L purchases are invoice totals including GST (they equal
+`canonical_invoice.total_amount` to the cent) and are recorded `INC_TAX`.
+
+Lightspeed's paged reports are Yii grids: the `.summary` line (`1-10 of 57 items`) gives the page
+count, every page is fetched, and the rows read must equal the item count. Multi-request reports are
+stored as one JSON document of `{"pages": [{"path", "params", "html", "day"}]}`. Lightspeed's Sales
+Summary and Hourly Sales **exclude refunds**; Sales by Category and the Reconciliation's recorded
+takings include them.
 
 CTB's Food P&L closes each week with the first stocktake after it (the week of 7–13 December
 closes at the 15 December count) and opens with the previous week's close. A week with no
@@ -65,17 +79,33 @@ Measured differences against our data: [platform discrepancies, 16 December 2026
 |---|---|
 | `AGREES` / `DISAGREES` | We compute the same figure; difference within / beyond 0.05 |
 | `OURS_MISSING` | We compute it but have no value for that period: the platform figure is the fallback |
-| `PLATFORM_ONLY` | **Scraper-only data, no other source.** CTB kitchen revenue (plain, ex promos), promos, every food cost ratio, and Food P&L COGS and COGS ratio (we compute only theoretical COGS) |
-| `NOT_COMPARED` | We hold related data but no comparison is wired yet |
+| `PLATFORM_ONLY` | **Scraper-only data, no other source.** CTB kitchen revenue (plain, ex promos), promos, every food cost ratio, Food P&L COGS and COGS ratio (we compute only theoretical COGS), Lightspeed recorded takings and variance, Lightspeed wastage tax, total cost and lost sales, and CTB missing revenue dates for `Goldy's Tavern - DTP` |
+| `DIFFERENCE` | Two different measures put side by side; the difference is reported, not judged (Lightspeed bar wastage against CTB kitchen wastage) |
+| `NOT_COMPARED` | We hold related data but no comparison is wired yet, or the figure is for a CTB outlet that is not the venue |
 
-Wired comparisons: Lightspeed Sales Summary gross, net and tax per day against resolved
-daily sales; CTB Food P&L weekly purchases against resolved inventory purchases (only once
-the CTB invoice pull has run past the week's end, otherwise `OURS_MISSING`); CTB stocktake
-values against our stock count of the same stocktake. Not yet wired (`NOT_COMPARED`): Live
-Food Cost outlet purchases, Food P&L revenue by department, opening and closing stock (covered
-by stocktake values), CTB wastage vs
-canonical wastage, Lightspeed sale count vs sale transactions, Lightspeed taxes by sale type,
-CTB items sold vs product sales.
+Wired comparisons:
+
+| Platform figure | Ours | Notes |
+|---|---|---|
+| Lightspeed Sales Summary gross, net, tax per day | Raw Lightspeed daily sales (`canonical_daily_sales`, `LIGHTSPEED`) **plus that day's refunds** from our sale items, as `lightspeed-daily-sales.*-before-refunds` | The portal excludes refunds and our export nets them; with refunds added back the two agree to the cent. `resolvedMinusOurs` carries resolved minus raw: the CASH OUT exclusion |
+| CTB Food P&L weekly purchases (inc GST) | Sum of current `canonical_invoice.total_amount` by `invoice_date` over the week (`invoice.total-inc-tax`) | `OURS_MISSING` until the CTB invoice pull has run past the week's end |
+| CTB stocktake values | Our stock count of the same stocktake | |
+| Lightspeed counted takings per close | The same close's recorded takings | Variance beyond 0.05 is `DISAGREES` |
+| Lightspeed category gross per day | Our Lightspeed sale items by `category_name` (`Products in multiple categories` = our `Multiple Categories`) | Per-category agreement is what makes our food/bev split comparable with Lightspeed's categories |
+| Lightspeed hourly gross per day | Our Lightspeed sale items, refunds excluded, by hour of `sale_closed_ten_minute_time` | |
+| Lightspeed refund amount per day | Our Lightspeed refund lines (`sale_type = 'Refund'`), sign reversed | |
+| Lightspeed wastage net cost per day | CTB wastage cost (`canonical_wastage`) on the same date | `DIFFERENCE`: bar wastage and kitchen wastage are different things |
+
+Where a day has any Lightspeed sale items, a category, hour or refund with none of ours is 0;
+a day with no sale items is `OURS_MISSING`.
+
+Not yet wired (`NOT_COMPARED`): Live Food Cost outlet purchases, Food P&L revenue by department,
+opening and closing stock (covered by stocktake values), CTB wastage in Live Food Cost, Lightspeed
+sale count, taxes by sale type, category net, tax and quantity, refund count, CTB items sold.
+
+`GET /api/platform-figures/invoice-line-mismatches?from&to` (same resource) lists CTB invoices
+whose current line totals differ from the header `amount_ex_tax` by more than 0.05: supplier,
+number, date, header, line sum and difference.
 
 ## Running
 
@@ -87,6 +117,14 @@ docker compose -f docker-compose.prod.yml run --rm platform-scraper \
 cd platform-scraper && python -m pytest -q
 ```
 
+CTB's budget calendar (`Invoice/GetBoard_BudgetCalendar`) is deliberately not read.
+Only `Goldy's Tavern - DTP` is the venue among CTB outlets; `Goldy's - CTB`, `Goldy's - IR` and
+`Goldy's Tavern` are leftovers whose figures are kept but never compared.
+
+The Lightspeed layouts above were read on 16 December 2026 in the owner's signed-in browser; the
+scraper's own Lightspeed sign-in (`YII_CSRF_TOKEN` → `POST /website/login`) has not yet run live,
+because the VM has no Lightspeed credentials.
+
 Configuration: `PLATFORM_SCRAPER_TOKEN` (backend and scraper), `CTB_EMAIL`/`CTB_PASSWORD`,
 `LIGHTSPEED_EMAIL`/`LIGHTSPEED_PASSWORD`, `LIGHTSPEED_SITE_ID` (96181), optional
 `LIGHTSPEED_COMPANY_ID`, `SCRAPER_RUN_AT`, `VENUE_TIMEZONE`.
@@ -95,6 +133,7 @@ Configuration: `PLATFORM_SCRAPER_TOKEN` (backend and scraper), `CTB_EMAIL`/`CTB_
 
 From CTB's app bundles (December 2026): `Report/ShowPurchasesToRevenueFoodCostReport`,
 `Invoice/GetChartData_FoodCost{Week,Month,Year}`, `Invoice/GetBoard_FoodCostLiveCalendar`
-(`month`, `year`), `Invoice/GetBoard_BudgetCalendar`, `FoodCostPredictor/GetFoodCostPredictorData`,
-`Sale/GetBoard_SaleReportWithPeriodByDate`. Lightspeed: Reconciliation (`/report/zreport`,
-loaded separately from its page), Sales By category, Hourly Sales, Comparison, Wastage, Refunds.
+(`month`, `year`), `FoodCostPredictor/GetFoodCostPredictorData`,
+`Sale/GetBoard_SaleReportWithPeriodByDate`. CTB report tokens (`Info` of a `Report/Show*` call)
+download through `/aspx/DisplayReportXLS.aspx?r_id=<token>`. Lightspeed: Comparison, Adjustments,
+Purchases, Sales by product (`/report/salesummarybyproduct`, needs `CategoryID`) and by user.
