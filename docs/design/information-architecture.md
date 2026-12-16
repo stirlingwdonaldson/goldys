@@ -63,6 +63,9 @@ Use these to judge any change:
   When no target is set, last year becomes the primary comparison.
 - **Food / Bev / Both:** every headline and area figure can be viewed as Food, Bev or
   Both. This is the first breakdown, ahead of day, category or anything else.
+  - Labour is the exception: Labour % exists only for Both. Under Food or Bev its tile
+    keeps its place and says "Labour isn't split by Food and Bev"
+    ([decision](../decisions/2026-12-16-labour-percent-not-split-by-food-and-bev.md)).
 - **Unfinished periods are judged like-for-like.** Actual to date is compared with target
   to date. The target is split into days using last year's day-of-week shape, so
   Saturday carries more than Monday.
