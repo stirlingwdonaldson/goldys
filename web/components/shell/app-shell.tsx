@@ -17,7 +17,7 @@ export function AppShell({ user, demo, sidebarOpen, children }: {
     <SidebarProvider defaultOpen={sidebarOpen}>
       <AskPanelProvider>
         <AppSidebar user={user} />
-        <SidebarInset className="min-w-0">
+        <SidebarInset className="min-w-0 bg-transparent">
           <AppHeader demo={demo} />
           <div className="flex-1 p-4 sm:p-6">{children}</div>
         </SidebarInset>

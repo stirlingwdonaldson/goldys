@@ -7,7 +7,7 @@ export function UnderDevelopment({ title, description, children }: {
   children?: React.ReactNode;
 }) {
   return (
-    <Empty className="border" aria-label={`${title}: under development`}>
+    <Empty className="glass border bg-card" aria-label={`${title}: under development`}>
       <EmptyHeader>
         <EmptyMedia variant="icon"><RiHammerLine /></EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>

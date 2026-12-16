@@ -51,7 +51,7 @@ export function AskPanel() {
   }
   if (!open) return null;
   return (
-    <aside aria-label="Ask Goldy's" className="sticky top-0 flex h-svh w-96 shrink-0 flex-col gap-4 border-l bg-background p-4">
+    <aside aria-label="Ask Goldy's" className="sticky top-0 flex h-svh w-96 shrink-0 flex-col gap-4 glass border-l border-sidebar-border bg-sidebar p-4">
       <AskPanelBody title={<h2 className="font-medium">Ask Goldy&apos;s</h2>} />
     </aside>
   );
