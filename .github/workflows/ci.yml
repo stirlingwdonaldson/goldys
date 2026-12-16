@@ -104,6 +104,30 @@ jobs:
           tests/browser/weekly-report-issuance.spec.ts
           tests/browser/ingestion-recovery.spec.ts
 
+  web:
+    name: Web owner view (typecheck, lint, test, build)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.22.1"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
+
+      - name: Install dependencies
+        working-directory: web
+        run: bun install --frozen-lockfile
+
+      - name: Type check, lint, test, and build
+        working-directory: web
+        run: bun run typecheck && bun run lint && bun run test && bun run build
+
   agent-worker:
     name: Pi adapter (synthetic contracts)
     runs-on: ubuntu-24.04
@@ -168,6 +192,9 @@ jobs:
 
       - name: Build frontend image
         run: docker build --build-arg NEXT_PUBLIC_WORKSPACE_ENABLED=true -t goldys-frontend:ci ./frontend
+
+      - name: Build web image
+        run: docker build -t goldys-web:ci ./web
 
       - name: Build Pi worker image (synthetic tests, no provider credentials)
         run: docker build -t goldys-agent-worker:ci ./agent-worker
