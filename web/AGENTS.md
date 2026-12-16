@@ -14,7 +14,8 @@ The owner/GM app that replaces `frontend/`. The root `AGENTS.md` still applies.
 Structure is fixed by [the information architecture](../docs/design/information-architecture.md);
 stack and guardrails by [the stack decision](../docs/decisions/2026-12-16-owner-view-rebuild-stack.md);
 the skeleton's seams by [the skeleton decision](../docs/decisions/2026-12-16-owner-view-skeleton.md).
-The visual language is undecided: keep shadcn's stock theme until a decision says otherwise.
+The visual language is [restrained glass](../docs/decisions/2026-12-16-owner-view-visual-language.md):
+change it through the theme tokens in `app/globals.css`, never per page.
 
 ## Run and verify
 

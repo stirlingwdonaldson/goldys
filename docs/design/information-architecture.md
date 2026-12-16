@@ -8,9 +8,10 @@ in a first-principles design session with the owner.
 **Scope: structure, not appearance.** This document fixes what is on each page, in what
 order, how pages connect and how many clicks each job takes. It deliberately says nothing
 about visual design: colour, typography, spacing, radii, shadows, motion and every other
-value that would be declared in CSS are **undecided** for the rebuilt app. Words such as
-"primary action", "largest" or "partial indication" describe a role or a rank, not a
-specific style. The visual language will be chosen separately.
+value that would be declared in CSS belongs to
+[the visual-language decision](../decisions/2026-12-16-owner-view-visual-language.md). Words
+such as "primary action", "largest" or "partial indication" describe a role or a rank, not a
+specific style.
 
 ## Who and when
 

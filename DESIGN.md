@@ -13,9 +13,10 @@ owner/GM view.
 - **Stack** is in [the rebuild decision](docs/decisions/2026-12-16-owner-view-rebuild-stack.md):
   Next.js with guardrails, shadcn on Base UI, Remix Icon, and shadcn Charts with ECharts as
   the fallback.
-- **The rebuild's visual language is undecided.** Colour, type, spacing and every other
-  CSS-level choice are open. Do not carry over the editorial-warm look, BoardUI, Inter or
-  the 8px grid unless a later decision adopts them.
+- **The rebuild's visual language is restrained glass**, set as theme tokens in
+  `web/app/globals.css`: see [the visual-language decision](docs/decisions/2026-12-16-owner-view-visual-language.md).
+  Style through those tokens and the shared components, never per page. Do not carry over
+  the editorial-warm look, BoardUI or Inter; a spacing grid is not decided yet.
 
 These rules apply to **both** apps:
 
