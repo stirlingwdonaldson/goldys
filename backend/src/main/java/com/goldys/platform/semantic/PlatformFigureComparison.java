@@ -18,6 +18,7 @@ public record PlatformFigureComparison(
     String ourMetric,
     BigDecimal ourValue,
     BigDecimal difference,
+    BigDecimal resolvedMinusOurs,
     Status status,
     Instant capturedAt) {
 
@@ -26,6 +27,7 @@ public record PlatformFigureComparison(
     DISAGREES,
     OURS_MISSING,
     PLATFORM_ONLY,
+    DIFFERENCE,
     NOT_COMPARED
   }
 }

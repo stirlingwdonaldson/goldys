@@ -29,6 +29,20 @@ public class PlatformFigureService {
 
   public List<PlatformFigureComparison> compare(UserRole role, LocalDate from, LocalDate to) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
+    Window window = window(from, to);
+    return figures.compare(window.start(), window.end());
+  }
+
+  public List<PlatformFigureQuery.InvoiceLineMismatch> invoiceLineMismatches(
+      UserRole role, LocalDate from, LocalDate to) {
+    permissions.require(role, RESOURCE, PermissionAction.READ);
+    Window window = window(from, to);
+    return figures.invoiceLineMismatches(window.start(), window.end());
+  }
+
+  private record Window(LocalDate start, LocalDate end) {}
+
+  private Window window(LocalDate from, LocalDate to) {
     LocalDate today = clock.today();
     LocalDate end = to == null ? today : to;
     LocalDate start = from == null ? end.minusDays(13) : from;
@@ -37,6 +51,6 @@ public class PlatformFigureService {
       throw new IllegalArgumentException(
           "Choose a past or current window of 1 to " + PlatformFigureQuery.MAX_DAYS + " days");
     }
-    return figures.compare(start, end);
+    return new Window(start, end);
   }
 }

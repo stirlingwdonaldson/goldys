@@ -4,6 +4,7 @@ import com.goldys.platform.application.PlatformFigureService;
 import com.goldys.platform.auth.AccountUserDetails;
 import com.goldys.platform.auth.CurrentUserService;
 import com.goldys.platform.semantic.PlatformFigureComparison;
+import com.goldys.platform.semantic.PlatformFigureQuery;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,5 +30,13 @@ public class PlatformFigureController {
       @RequestParam(required = false) LocalDate from,
       @RequestParam(required = false) LocalDate to) {
     return figures.compare(users.roleOf(user), from, to);
+  }
+
+  @GetMapping("/invoice-line-mismatches")
+  List<PlatformFigureQuery.InvoiceLineMismatch> invoiceLineMismatches(
+      @AuthenticationPrincipal AccountUserDetails user,
+      @RequestParam(required = false) LocalDate from,
+      @RequestParam(required = false) LocalDate to) {
+    return figures.invoiceLineMismatches(users.roleOf(user), from, to);
   }
 }
