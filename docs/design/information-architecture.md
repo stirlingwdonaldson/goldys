@@ -55,6 +55,9 @@ Use these to judge any change:
 - **Headline metrics (the verdict):** Net sales, Labour % and Prime cost %.
   - Prime cost % shows a placeholder until COGS exists.
   - Labour % carries its qualification until labour is validated for the weekly report.
+    Labour data starts in November 2026, so Labour % has no last year until November 2027.
+    Until a Labour % target exists it shows no comparison, only "No target set" linking to
+    Plan › Targets; it is never compared with earlier weeks instead.
   - COGS % sits one level below prime cost.
 - **Comparison order:** target first and most prominent, then last year, then forecast.
   When no target is set, last year becomes the primary comparison.
@@ -216,7 +219,7 @@ Default period: **this week to date.** Blocks in order, with size decreasing dow
 | 4 | Needs you | Only items out of target or out of band (stock variance, cash variance, wastage, labour over budget, data conflicts that change a headline). Each item has **Open** (the area page, filtered to the problem) and **Add a note** (kept against the week and included in the report). When empty: one line, "Nothing needs you". At most five items; beyond that, "and N more" expands the list in place, with the expanded state in the URL. | The daily glance ("is anything on fire?") is answered beside the verdict; exceptions, not a standing workload |
 | 5 | What moved | One variance bridge: what explains the gap between target to date and actual, by Food vs Bev and then by day (each day against its share of the target). Covers and spend per head show as not yet available until a count of guests served exists; booked covers are not used. | "Why?" comes straight after "how" |
 | 6 | Rest of the week | Booked covers for the remaining days vs last year, and rostered labour cost as a share of forecast sales vs the Labour % target. Until the forecast is validated and labour targets exist, the labour half is not yet available and says what unlocks it. When top items may run out before the next delivery, one line says so and links to Stock & COGS › Stock cover. | What the owner can still change |
-| 7 | Areas at a glance | One compact row per area for the period in view: one key figure, an in/out-of-target status, and a link. The figure is not a headline already in the verdict: Sales & menu shows the Food/Bev mix vs last year; Labour, Labour % by department vs last year until labour targets exist; Stock & COGS, wastage % vs its band; Guests, booked covers vs last year. Cash & takings is not yet available and Team is under development; each says so. | Everything else, one click away |
+| 7 | Areas at a glance | One compact row per area for the period in view: one key figure, an in/out-of-target status, and a link. The figure is not a headline already in the verdict: Sales & menu shows the Food/Bev mix vs last year; Labour, Labour % by department, with no comparison until labour targets exist; Stock & COGS, wastage % vs its band; Guests, booked covers vs last year. Cash & takings is not yet available and Team is under development; each says so. | Everything else, one click away |
 
 Blocks 1–3, plus Needs you's heading and its first three items (or "Nothing needs you"),
 must fit in the first screen at 1440×900. This caps the verdict's height: trend charts
