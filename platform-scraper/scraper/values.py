@@ -6,7 +6,7 @@ from decimal import Decimal, InvalidOperation
 
 from .model import ExtractionError
 
-_MONEY = re.compile(r"^(?P<neg>-|\()?\s*\$?\s*(?P<num>[0-9][0-9,]*(?:\.[0-9]+)?)\s*\)?$")
+_MONEY = re.compile(r"^(?P<neg>-|\()?\s*\$?\s*(?P<neg2>-)?\s*(?P<num>[0-9][0-9,]*(?:\.[0-9]+)?)\s*\)?$")
 
 
 def label(text: str | None) -> str:
@@ -19,7 +19,7 @@ def money(text: str) -> Decimal:
     if not match:
         raise ExtractionError(f"Not a money or number value: {raw[:40]!r}")
     value = Decimal(match.group("num").replace(",", ""))
-    return -value if match.group("neg") else value
+    return -value if match.group("neg") or match.group("neg2") else value
 
 
 def number(value: object) -> Decimal:

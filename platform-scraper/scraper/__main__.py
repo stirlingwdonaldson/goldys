@@ -51,6 +51,11 @@ def collect(source: str, days: int, venue_date: date):
             ) as ls:
                 yield ls.sales_summary(start, end, venue_date)
                 yield ls.taxes(start, end, venue_date)
+                yield ls.reconciliation(start, end, venue_date)
+                yield ls.sales_by_category(start, end, venue_date)
+                yield ls.hourly_sales(start, end, venue_date)
+                yield ls.refunds(start, end, venue_date)
+                yield ls.wastage(start, end, venue_date)
         except SourceError as e:
             yield _source_failure("LIGHTSPEED_PORTAL", e, venue_date)
 

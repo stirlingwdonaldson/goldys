@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+import json
+import math
 import re
 from collections.abc import Iterable
-from datetime import date
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from scrapling.fetchers import FetcherSession
 from scrapling.parser import Selector
 
 from .model import Capture, ExtractionError, Figure, SourceError
-from .values import close, day, label, money
+from .values import close, day, label, money, number
 
 BASE = "https://my.kounta.com"
 SOURCE = "LIGHTSPEED_PORTAL"
@@ -53,21 +55,46 @@ class LightspeedPortal:
             if switched.status >= 400:
                 raise SourceError("COMPANY_SWITCH_FAILED", f"Company switch returned HTTP {switched.status}")
 
-    def _report(self, path: str, start: date, end: date) -> tuple[dict, Selector, bytes]:
+    def _get(self, path: str, params: dict, xhr: bool = False) -> tuple[Selector, bytes]:
+        headers = {"X-Requested-With": "XMLHttpRequest", "Referer": f"{BASE}{path}"} if xhr else None
+        page = self._client.get(f"{BASE}{path}", params=params, headers=headers)
+        if page.status != 200:
+            raise SourceError("HTTP_ERROR", f"{path} returned HTTP {page.status}")
+        if "/login" in str(page.url) or page.css("input[type=password]"):
+            raise SourceError("SESSION_REJECTED", f"{path} redirected to sign-in")
+        return page, page.body
+
+    def _report(self, path: str, start: date, end: date, tab: str = "custom", **extra) -> tuple[dict, Selector, bytes]:
         params = {
             "DateFrom": start.isoformat(),
             "DateTo": end.isoformat(),
-            "TabId": "custom",
+            "TabId": tab,
+            **extra,
             "SiteID": self._site_id,
             "TerminalID": "0",
             "hideDeleted": "1",
         }
-        page = self._client.get(f"{BASE}/report/{path}", params=params)
-        if page.status != 200:
-            raise SourceError("HTTP_ERROR", f"/report/{path} returned HTTP {page.status}")
-        if "/login" in str(page.url) or page.css("input[type=password]"):
-            raise SourceError("SESSION_REJECTED", f"/report/{path} redirected to sign-in")
-        return {"path": f"/report/{path}", "params": params}, page, page.body
+        page, body = self._get(f"/report/{path}", params)
+        return {"path": f"/report/{path}", "params": params}, page, body
+
+    def _grid(self, path: str, params: dict) -> list[dict]:
+        page, body = self._get(path, params, xhr=True)
+        pages = [{"path": path, "params": params, "html": body.decode("utf-8", "replace")}]
+        try:
+            count = grid_page_count(page)
+        except ExtractionError:
+            return pages
+        for number in range(2, count + 1):
+            query = {**params, "page": str(number)}
+            _, more = self._get(path, query, xhr=True)
+            pages.append({"path": path, "params": query, "html": more.decode("utf-8", "replace")})
+        return pages
+
+    def _bundle(self, report: str, venue_date: date, request: dict, pages: list[dict], parse) -> Capture:
+        document = json.dumps({"pages": pages}, sort_keys=True).encode()
+        capture = Capture(SOURCE, report, venue_date, request, "application/json", document)
+        _guard(capture, lambda: parse({"pages": pages}))
+        return capture
 
     def sales_summary(self, start: date, end: date, venue_date: date) -> Capture:
         request, page, body = self._report("salesummary", start, end)
@@ -80,6 +107,63 @@ class LightspeedPortal:
         capture = Capture(SOURCE, "taxes", venue_date, request, "text/html", body)
         _guard(capture, lambda: parse_taxes(page, start, end, f"site:{self._site_id}"))
         return capture
+
+    def hourly_sales(self, start: date, end: date, venue_date: date) -> Capture:
+        request, page, body = self._report("salesummarybyhour", start, end, tab="week")
+        capture = Capture(SOURCE, "hourly-sales", venue_date, request, "text/html", body)
+        _guard(capture, lambda: parse_hourly_sales(page, start, end))
+        return capture
+
+    def reconciliation(self, start: date, end: date, venue_date: date) -> Capture:
+        params = {
+            "type": "list",
+            "reportType": "reports",
+            "siteId": self._site_id,
+            "registerId": "0",
+            "staffId": "0",
+            "fromDate": f"{start.isoformat()} 00:00:00",
+            "toDate": f"{end.isoformat()} 23:59:59",
+        }
+        pages = self._grid("/report/searchzreport", params)
+        request = {"path": "/report/searchzreport", "params": params}
+        return self._bundle("reconciliation", venue_date, request, pages,
+                            lambda doc: parse_reconciliation(_pages(doc), start, end))
+
+    def _daily(self, start: date, end: date, fetch) -> list[dict]:
+        pages = []
+        for offset in range((end - start).days + 1):
+            pages += fetch(start + timedelta(days=offset))
+        return pages
+
+    def sales_by_category(self, start: date, end: date, venue_date: date) -> Capture:
+        def fetch(d: date) -> list[dict]:
+            request, _, body = self._report("salesummarybycategory", d, d, tab="week", TypeId="category")
+            return [{**request, "day": d.isoformat(), "html": body.decode("utf-8", "replace")}]
+
+        pages = self._daily(start, end, fetch)
+        request = {"path": "/report/salesummarybycategory", "days": [start.isoformat(), end.isoformat()]}
+        return self._bundle("sales-by-category", venue_date, request, pages,
+                            lambda doc: parse_sales_by_category(_days(doc), start, end))
+
+    def _daily_grid(self, path: str, grid: str, start: date, end: date, extra: dict) -> list[dict]:
+        def fetch(d: date) -> list[dict]:
+            params = {"ajax": grid, **extra, "cboSite": self._site_id, "cboUser": "0",
+                      "dateFrom": d.isoformat(), "dateTo": d.isoformat(), "hideDeleted": "1"}
+            return [{**p, "day": d.isoformat()} for p in self._grid(path, params)]
+
+        return self._daily(start, end, fetch)
+
+    def refunds(self, start: date, end: date, venue_date: date) -> Capture:
+        pages = self._daily_grid("/report/refunds", "refunds-grid", start, end, {"cboReason": ""})
+        request = {"path": "/report/refunds", "days": [start.isoformat(), end.isoformat()]}
+        return self._bundle("refunds", venue_date, request, pages,
+                            lambda doc: parse_refunds(_days(doc, many=True), start, end, f"site:{self._site_id}"))
+
+    def wastage(self, start: date, end: date, venue_date: date) -> Capture:
+        pages = self._daily_grid("/report/wastage", "wastage-grid", start, end, {"cboReason": "0", "tags": ""})
+        request = {"path": "/report/wastage", "days": [start.isoformat(), end.isoformat()]}
+        return self._bundle("wastage", venue_date, request, pages,
+                            lambda doc: parse_wastage(_days(doc, many=True), start, end, f"site:{self._site_id}"))
 
 
 def _guard(capture: Capture, parse) -> None:
@@ -204,3 +288,235 @@ def parse_taxes(page: Selector, start: date, end: date, scope: str) -> tuple[lis
         Figure("taxes-total", scope, "PERIOD", start, end, totals[-1], "AUD", "INC_TAX"),
     ]
     return figures, ["sale-type rows reconcile to the total row"]
+
+
+_SUMMARY = re.compile(r"(\d[\d,]*)\s*-\s*(\d[\d,]*)\s+of\s+(\d[\d,]*)\s+items?", re.I)
+_HOURS = [f"{12 if h % 12 == 0 else h % 12} {'am' if h < 12 else 'pm'}" for h in range(24)]
+MAX_GRID_PAGES = 40
+
+
+def _pages(doc: dict) -> list[Selector]:
+    return [Selector(p["html"]) for p in doc["pages"]]
+
+
+def _days(doc: dict, many: bool = False) -> dict[date, list[Selector] | Selector]:
+    out: dict[date, list[Selector]] = {}
+    for p in doc["pages"]:
+        out.setdefault(date.fromisoformat(p["day"]), []).append(Selector(p["html"]))
+    if many:
+        return out
+    if any(len(v) != 1 for v in out.values()):
+        raise ExtractionError("A day was fetched more than once")
+    return {d: v[0] for d, v in out.items()}
+
+
+def _summary(page: Selector) -> tuple[int, int, int] | None:
+    nodes = page.css(".summary")
+    text = _text(nodes[0]) if nodes else ""
+    if not text:
+        return None
+    match = _SUMMARY.search(text)
+    if not match:
+        raise ExtractionError(f"Unrecognised grid summary {text[:40]!r}")
+    first, last, total = (int(g.replace(",", "")) for g in match.groups())
+    return first, last, total
+
+
+def grid_page_count(page: Selector) -> int:
+    summary = _summary(page)
+    if summary is None:
+        return 1
+    first, last, total = summary
+    count = math.ceil(total / max(last - first + 1, 1))
+    if count > MAX_GRID_PAGES:
+        raise ExtractionError(f"Grid has {count} pages, more than {MAX_GRID_PAGES}")
+    return count
+
+
+def read_grid(pages: list[Selector], required: list[str]) -> tuple[list[str], list[list[str]], list[str]]:
+    headers: list[str] | None = None
+    rows: list[list[str]] = []
+    footer: list[str] | None = None
+    for page in pages:
+        table, labels = find_table(page, required)
+        if headers is not None and labels != headers:
+            raise ExtractionError("Grid pages have different headers")
+        headers = labels
+        for tr in table.css(":scope > tbody > tr"):
+            cells = tr.css(":scope > td")
+            if len(cells) == 1 and (cells[0].attrib.get("colspan") or "empty" in (cells[0].attrib.get("class") or "")):
+                continue
+            if len(cells) < len(required):
+                raise ExtractionError(f"Grid row has {len(cells)} cells")
+            rows.append([_text(c) for c in cells])
+        foot = [_text(c) for c in table.css(":scope > tfoot > tr > td")]
+        if footer is not None and foot != footer:
+            raise ExtractionError("Grid pages have different totals")
+        footer = foot
+    summary = _summary(pages[0]) if pages else None
+    expected = summary[2] if summary else None
+    if expected is None and len(pages) > 1:
+        raise ExtractionError("Grid has several pages but no item count")
+    if expected is not None and expected != len(rows):
+        raise ExtractionError(f"Grid lists {expected} items, read {len(rows)}")
+    return headers or [], rows, footer or []
+
+
+def _column(headers: list[str], name: str) -> int:
+    key = label(name)
+    if key not in headers:
+        raise ExtractionError(f"Grid has no {name!r} column")
+    return headers.index(key)
+
+
+def _footer_total(headers: list[str], footer: list[str], rows: list[list[str]], name: str, parse=money) -> Decimal:
+    index = _column(headers, name)
+    if index >= len(footer) or "total" not in [label(c) for c in footer]:
+        raise ExtractionError(f"Grid has no Total row for {name!r}")
+    total = parse(footer[index])
+    summed = sum((parse(r[index]) for r in rows), Decimal(0))
+    if not close(summed, total):
+        raise ExtractionError(f"{name} rows sum to {summed}, Total row {total}")
+    return total
+
+
+def _expect_days(days: Iterable[date], start: date, end: date, report: str) -> list[date]:
+    found = sorted(days)
+    wanted = [start + timedelta(days=i) for i in range((end - start).days + 1)]
+    if found != wanted:
+        raise ExtractionError(f"{report} covers {[d.isoformat() for d in found][:3]}..., expected {start}..{end}")
+    return found
+
+
+def parse_reconciliation(pages: list[Selector], start: date, end: date) -> tuple[list[Figure], list[str]]:
+    required = ["Date", "Site", "Register", "Counted", "Recorded", "Variance"]
+    headers, rows, footer = read_grid(pages, required)
+    if headers[0] != "":
+        raise ExtractionError("Reconciliation first column is not the close number")
+    at, counted, recorded, variance = (_column(headers, n) for n in ("Date", "Counted", "Recorded", "Variance"))
+    figures: list[Figure] = []
+    seen = set()
+    for row in rows:
+        number_text = row[0]
+        if not re.fullmatch(r"\d+", number_text) or number_text in seen:
+            raise ExtractionError(f"Reconciliation close number {number_text[:12]!r} is missing or repeated")
+        seen.add(number_text)
+        try:
+            closed = datetime.strptime(row[at], "%a %d/%m/%Y %H:%M")
+        except ValueError as e:
+            raise ExtractionError(f"Unrecognised close time {row[at][:30]!r}") from e
+        if not start <= closed.date() <= end:
+            raise ExtractionError(f"Close {number_text} at {closed} is outside {start}..{end}")
+        values = {name: money(row[i]) for name, i in (("counted", counted), ("recorded", recorded), ("variance", variance))}
+        if not close(values["counted"] - values["recorded"], values["variance"]):
+            raise ExtractionError(f"Close {number_text}: counted - recorded != variance")
+        d = closed.date()
+        figures += [Figure(f"takings-{name}", f"close:{number_text}", "DAY", d, d, v, "AUD", "INC_TAX")
+                    for name, v in values.items()]
+    for name in ("Counted", "Recorded", "Variance"):
+        _footer_total(headers, footer, rows, name)
+    if not figures:
+        raise ExtractionError("Reconciliation lists no closes")
+    return figures, [
+        f"{len(rows)} closes match the grid item count",
+        "counted - recorded = variance on every close",
+        "counted, recorded and variance reconcile to the Total row",
+    ]
+
+
+def parse_sales_by_category(days: dict[date, Selector], start: date, end: date) -> tuple[list[Figure], list[str]]:
+    required = ["Position", "Category", "Net Amount", "Tax Amount", "Total", "Quantity"]
+    figures: list[Figure] = []
+    for d in _expect_days(days, start, end, "Sales by category"):
+        headers, rows, _ = read_grid([days[d]], required)
+        cols = {n: _column(headers, n) for n in required}
+        names = set()
+        for position, row in enumerate(rows, start=1):
+            name = row[cols["Category"]]
+            if row[cols["Position"]] != str(position) or not name or name in names:
+                raise ExtractionError(f"{d}: category rows are out of order, unnamed or repeated")
+            names.add(name)
+            net, tax, total = (money(row[cols[n]]) for n in ("Net Amount", "Tax Amount", "Total"))
+            if not close(net + tax, total):
+                raise ExtractionError(f"{d} {name}: net + tax != total")
+            scope = f"category:{name}"
+            figures += [
+                Figure("category-net-sales", scope, "DAY", d, d, net, "AUD", "EX_TAX"),
+                Figure("category-sales-tax", scope, "DAY", d, d, tax, "AUD", "TAX_ONLY"),
+                Figure("category-gross-sales", scope, "DAY", d, d, total, "AUD", "INC_TAX"),
+                Figure("category-quantity", scope, "DAY", d, d, number(row[cols["Quantity"]]), "COUNT", "NOT_APPLICABLE"),
+            ]
+    if not figures:
+        raise ExtractionError("Sales by category lists no categories on any day")
+    return figures, [
+        "one report per day, every day of the window",
+        "positions run 1..n with unique category names",
+        "net + tax = total on every category row",
+    ]
+
+
+def parse_hourly_sales(page: Selector, start: date, end: date) -> tuple[list[Figure], list[str]]:
+    for table in page.css("table"):
+        rows = table.css(":scope > tr, :scope > tbody > tr")
+        if not rows:
+            continue
+        head = rows[0].css(":scope > th")
+        if len(head) < 2 or _text(head[0]):
+            continue
+        try:
+            days = [day(_text(th), _DATE_FORMATS) for th in head[1:]]
+        except ExtractionError:
+            continue
+        break
+    else:
+        raise ExtractionError("No hourly table with a row of dates")
+    if len(set(days)) != len(days):
+        raise ExtractionError("Hourly sales repeats a date")
+    _expect_days(days, start, end, "Hourly sales")
+    body = rows[1:]
+    hours = [label(_text(r.css(":scope > td")[0])) if r.css(":scope > td") else "" for r in body]
+    if hours != _HOURS:
+        raise ExtractionError(f"Hourly sales rows are not the 24 hours 12 am..11 pm: {hours[:3]}")
+    figures: list[Figure] = []
+    for hour, row in enumerate(body):
+        cells = row.css(":scope > td")
+        if len(cells) != len(days) + 1:
+            raise ExtractionError(f"Hourly sales row {_HOURS[hour]} has {len(cells) - 1} values for {len(days)} days")
+        for d, cell in zip(days, cells[1:]):
+            figures.append(Figure("hourly-gross-sales", f"hour:{hour:02d}", "DAY", d, d, money(_text(cell)), "AUD", "INC_TAX"))
+    return figures, [
+        "one column per day of the window, no repeats",
+        "24 hour rows from 12 am to 11 pm with a value for every day",
+    ]
+
+
+def parse_refunds(days: dict[date, list[Selector]], start: date, end: date, scope: str) -> tuple[list[Figure], list[str]]:
+    required = ["Staff Name", "Reason", "# Refunds", "Refund Amount"]
+    figures: list[Figure] = []
+    for d in _expect_days(days, start, end, "Refunds"):
+        headers, rows, footer = read_grid(days[d], required)
+        amount = _footer_total(headers, footer, rows, "Refund Amount")
+        count = _footer_total(headers, footer, rows, "# Refunds", number)
+        figures += [
+            Figure("refund-amount", scope, "DAY", d, d, amount, "AUD", "INC_TAX"),
+            Figure("refund-count", scope, "DAY", d, d, count, "COUNT", "NOT_APPLICABLE"),
+        ]
+    return figures, ["one grid per day, every page read", "refund count and amount rows reconcile to the Total row"]
+
+
+def parse_wastage(days: dict[date, list[Selector]], start: date, end: date, scope: str) -> tuple[list[Figure], list[str]]:
+    required = ["Product", "Reason", "Qty", "Net Cost", "Tax Amount", "Total Cost", "Lost Sales(Inc.)"]
+    metrics = {
+        "Net Cost": ("wastage-net-cost", "EX_TAX"),
+        "Tax Amount": ("wastage-tax", "TAX_ONLY"),
+        "Total Cost": ("wastage-total-cost", "INC_TAX"),
+        "Lost Sales(Inc.)": ("wastage-lost-sales", "INC_TAX"),
+    }
+    figures: list[Figure] = []
+    for d in _expect_days(days, start, end, "Wastage"):
+        headers, rows, footer = read_grid(days[d], required)
+        totals = {name: _footer_total(headers, footer, rows, name) for name in metrics}
+        if not close(totals["Net Cost"] + totals["Tax Amount"], totals["Total Cost"]):
+            raise ExtractionError(f"{d}: wastage net cost + tax != total cost")
+        figures += [Figure(metric, scope, "DAY", d, d, totals[name], "AUD", tax) for name, (metric, tax) in metrics.items()]
+    return figures, ["one grid per day, every page read", "cost columns reconcile to the Total row; net + tax = total"]
