@@ -20,7 +20,7 @@ export function AreaPage(slots: AreaPageSlots) {
       <TemplateSlot name="Main chart">{slots.chart}</TemplateSlot>
       <TemplateSlot name="Drivers">{slots.drivers}</TemplateSlot>
       {slots.outOfTarget ? <TemplateSlot name="Out of target">{slots.outOfTarget}</TemplateSlot> : null}
-      <TemplateSlot name="Detail table">{slots.table}</TemplateSlot>
+      <TemplateSlot name="Detail tables">{slots.table}</TemplateSlot>
       {slots.underDevelopment}
     </div>
   );

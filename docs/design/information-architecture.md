@@ -18,7 +18,8 @@ specific style.
 - **One persona: the accountable lead.** This is the owner or general manager who runs
   the pub. They need oversight of everything, but they think about strategy: are we on track,
   why not, and what do we change? Owner and GM share one layout; differences between them
-  are permissions, not structure. Floor and shift-manager views come later.
+  are permissions, not structure. As of December 2026 they are the only people who sign
+  in, so kitchen, stock and data jobs are theirs too. Floor and shift-manager views come later.
 - **Primary moment: the weekly review.** A desk, 10–20 minutes. The daily glance ("is
   anything on fire?") must be answered by the top of Home without a click.
 - **Desktop-first.** The top of Home must also read on a phone.
@@ -30,8 +31,8 @@ Use these to judge any change:
 - **Frequency and importance set position and size.** More frequent jobs take fewer
   clicks. Higher-level, more important information comes first on the page and is
   larger. Size decreases down the page.
-- **Home is an answer, not a menu.** It reads as a briefing: verdict → why → what
-  needs you → what you can still change → everything else. A grid of equal-weight tiles
+- **Home is an answer, not a menu.** It reads as a briefing: verdict → what needs
+  you → why → what you can still change → everything else. A grid of equal-weight tiles
   that the user has to interpret does not meet this.
 - **Information scent and recognition over recall.** Navigation labels name the things
   the owner already talks about.
@@ -79,7 +80,7 @@ These are three distinct states. Each needs its own shared component.
 | **Under development** | A section is planned but needs connectors not yet scoped | A section or page labelled "Under development", with one line on what it will show. Used once, at the section, never repeated on individual controls. |
 
 A data problem appears on Home only as the small note next to the affected number. Fixing
-data problems happens under Data, usually by a manager.
+data problems happens under Data, by the owner or GM.
 
 ## Navigation
 
@@ -95,6 +96,10 @@ the only one that does well on information scent, frequency ordering and growth 
 **Ask Goldy's** opens as a right-hand panel on any page (⌘J). It knows the page, period and
 Food/Bev/Both selection the user is looking at. The panel has an expand control that opens
 the full-page view, used for long sessions and history.
+
+All six areas stay in the sidebar even before they have data. An area with nothing to
+show opens a page with a single not-yet-available or under-development state, which says
+what it will show and what unlocks it.
 
 **Growth rule:** a new domain becomes a new item under Areas. A new owner job is added to
 Jobs only if it is frequent enough to rank there. A Reports item will be added to Jobs when
@@ -116,13 +121,16 @@ Out of scope for now: opex vs budget (P&L lines), anything Asana-related, and a 
 ## Click budgets
 
 These are binding, counted from Home. Any design that exceeds a budget must justify it in
-this document.
+this document. A budget counts the clicks from Home to the screen or sheet where the job is
+done, including expanding a collapsed group; the final action itself (Save, Resolve,
+Download) is not counted, except where the button is the destination.
 
 | Job | Clicks |
 |---|---|
 | This week: am I on track? | 0 |
 | Last week's closed result | 0 |
 | Download the report for the period in view | 1 |
+| Download last week's closed report | 1 (from Home's Last week block) |
 | Why is a headline off? (that metric's analysis page) | 1 |
 | Switch Food / Bev / Both, or the period | 1 |
 | Ask Goldy's about what I'm looking at | 1 |
@@ -131,7 +139,7 @@ this document.
 | Adjust a target or budget | 2 |
 | Run a what-if scenario | 2 |
 | Compare saved scenarios | 2 |
-| Fix a data conflict | 2–3 (a manager's job, so it is allowed to be deeper) |
+| Fix a data conflict | 2–3 via Data; 1 from Needs you when the conflict changes a headline |
 
 ## Navigation behaviour
 
@@ -155,13 +163,15 @@ Default period: **this week to date.** Blocks in order, with size decreasing dow
 |---|---|---|---|
 | 1 | Header | Period switcher, Food/Bev/Both toggle, and the page's one primary action: **Download report** for the period in view | Controls before content |
 | 2 | Verdict | The three headline metrics, like-for-like vs target, then last year, with partial indications and notes where needed. These are the largest elements on the page. | "Am I OK?" is the first question |
-| 3 | Last week, closed | The same three metrics, final, vs target | The weekly review with zero clicks |
-| 4 | What moved | One variance bridge: what explains the gap between target to date and actual (covers, spend per head, food vs bev) | "Why?" comes straight after "how" |
-| 5 | Needs you | Only items out of target or out of band (stock variance, cash variance, wastage, labour over budget, data conflicts that change a headline). Each item has **Open** (the area page, filtered to the problem) and **Add a note** (kept against the week and included in the report). When empty: one line, "Nothing needs you". | Exceptions, not a standing workload |
-| 6 | Rest of the week | Bookings for the remaining days vs last year, and rostered hours vs budget | What the owner can still change |
+| 3 | Last week, closed | One compact row: the same three metrics, final, vs target, with its own **Download** for last week. The header's period, label and Download apply to the verdict only, so this block must read as separate from it. | The weekly review with zero clicks; the old app's main action was downloading last week |
+| 4 | Needs you | Only items out of target or out of band (stock variance, cash variance, wastage, labour over budget, data conflicts that change a headline). Each item has **Open** (the area page, filtered to the problem) and **Add a note** (kept against the week and included in the report). When empty: one line, "Nothing needs you". At most five items; beyond that, "and N more" expands the list in place, with the expanded state in the URL. | The daily glance ("is anything on fire?") is answered beside the verdict; exceptions, not a standing workload |
+| 5 | What moved | One variance bridge: what explains the gap between target to date and actual, by Food vs Bev and then by day (each day against its share of the target). Covers and spend per head show as not yet available until a count of guests served exists; booked covers are not used. | "Why?" comes straight after "how" |
+| 6 | Rest of the week | Booked covers for the remaining days vs last year, and rostered labour cost as a share of forecast sales vs the Labour % target. Until the forecast is validated and labour targets exist, the labour half is not yet available and says what unlocks it. | What the owner can still change |
 | 7 | Areas at a glance | One compact row per area: one key figure, an in/out-of-target status, and a link. Under-development areas say so. | Everything else, one click away |
 
-Blocks 1–3 must fit in the first screen at 1440×900.
+Blocks 1–3, plus Needs you's heading and its first three items (or "Nothing needs you"),
+must fit in the first screen at 1440×900. This caps the verdict's height: trend charts
+belong on the metric's analysis page, not in the verdict.
 
 ### Area page
 
@@ -169,14 +179,14 @@ Blocks 1–3 must fit in the first screen at 1440×900.
 |---|---|---|
 | 1 | Header | Area name, period switcher, Food/Bev/Both toggle (where it applies), at most one primary action |
 | 2 | Area verdict | 1–3 headline figures vs target, or vs band |
-| 3 | Main chart | Trend vs target vs last year |
+| 3 | Main chart | The trend of the first headline figure against its comparison: a target line, or a band drawn as a shaded range, plus last year where it exists. Points are weeks, or stocktakes (spaced by date) where the figure only exists per count. |
 | 4 | Drivers | What explains the gap: a small bridge or breakdown |
 | 5 | Out of target / out of band | Only when there is something |
-| 6 | Detail table | Weekly or daily rows. Clicking a row opens the record sheet. |
+| 6 | Detail tables | Tabbed record tables. The first tab is always weekly or daily rows; further tabs hold the area's record kinds (e.g. Invoices, Stocktakes, Wastage). A tab with exceptions shows their count. Clicking a row opens its record sheet. The chosen tab is in the URL. |
 
 ### Plan
 
-Tabs: **Targets · Scenarios · Forecast.**
+Tabs: **Targets · Scenarios · Forecast.** Plan opens on Targets, its most frequent job.
 
 **Targets** is a year-grid:
 - Rows are metrics; columns are the 52 weeks of the financial year, grouped by month.
@@ -208,6 +218,9 @@ weekly and for the year, against target.
      staff hours.
 - Each scenario shows its assumptions beside its result.
 - Scenarios can be saved and compared side by side.
+
+**Forecast** shows the forecast for the remaining weeks of the financial year against
+target, with its uncertainty band. Model diagnostics (model, backtest, runs) live under Data.
 
 ## Reports and downloads
 
