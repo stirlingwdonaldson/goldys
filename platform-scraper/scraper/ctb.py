@@ -10,7 +10,7 @@ import openpyxl
 from scrapling.fetchers import FetcherSession
 
 from .model import Capture, ExtractionError, Figure, SourceError
-from .values import close, label, number
+from .values import close, day, label, number
 
 BASE = "https://web.cookingthebooks.com.au"
 SOURCE = "CTB_PORTAL"
@@ -35,6 +35,14 @@ ROWS = {
     "no of items sold": ("items-sold", "COUNT", "NOT_APPLICABLE"),
 }
 REQUIRED_ROWS = {"purchase", "kitchen revenue", "food cost", "wastage"}
+WEEK_VALUES = {
+    "value_OpeningStock": "opening-stock",
+    "value_Purchases": "purchases",
+    "value_ReqIn": "requisitions-in",
+    "value_ReqOut": "requisitions-out",
+    "value_ClosingStock": "closing-stock",
+}
+FOOD_PL_WEEKS = 5
 
 
 class CtbPortal:
@@ -84,6 +92,27 @@ class CtbPortal:
         capture = Capture(SOURCE, "live-food-cost", venue_date, request, XLSX, download.body)
         try:
             capture.figures, capture.checks = parse_live_food_cost(download.body, venue_date)
+        except ExtractionError as e:
+            capture.error = str(e)
+        return capture
+
+    def food_pl(self, venue_date: date) -> Capture:
+        last_sunday = venue_date - timedelta(days=venue_date.isoweekday())
+        start = last_sunday - timedelta(days=7 * FOOD_PL_WEEKS - 1)
+        params = {"startDate": start.isoformat(), "endDate": (venue_date - timedelta(days=1)).isoformat(), "PLFoodReportId": -1}
+        stocktake_params = {"start": 0, "limit": 60}
+        request = {
+            "actions": ["FoodPLReport/GetReportDataByDateRange", "Stocktake/SearchStocktakes"],
+            "params": [params, stocktake_params],
+        }
+        bundle = {
+            "foodPl": self._post("FoodPLReport/GetReportDataByDateRange", params),
+            "stocktakes": self._post("Stocktake/SearchStocktakes", stocktake_params),
+        }
+        document = json.dumps(bundle, sort_keys=True).encode()
+        capture = Capture(SOURCE, "food-pl", venue_date, request, "application/json", document)
+        try:
+            capture.figures, capture.checks = parse_food_pl(bundle, venue_date, start)
         except ExtractionError as e:
             capture.error = str(e)
         return capture
@@ -198,3 +227,104 @@ def _check_outlet(outlet: str, rows: dict[str, dict[int, Decimal]], columns: dic
         if revenue and purchases is not None and ratio is not None and revenue != 0:
             if not close(purchases / revenue, ratio, Decimal("0.0005")):
                 raise ExtractionError(f"{outlet}: food cost ratio disagrees with purchases / revenue")
+
+
+def _stocktakes(payload: dict, since: date) -> tuple[list[Figure], list[Decimal]]:
+    rows = payload.get("data")
+    if not isinstance(rows, list) or not rows:
+        raise ExtractionError("Stocktake search returned no stocktakes")
+    figures, values, seen = [], [], set()
+    for row in rows:
+        try:
+            ident, value = int(row["stocktakeId"]), number(row["totalStockValue"])
+            taken = day(row["stocktakeDate"], ("%A, %d %B %Y",))
+        except (KeyError, TypeError, ValueError) as e:
+            raise ExtractionError(f"Stocktake row is missing a field: {e}") from e
+        if ident in seen:
+            raise ExtractionError(f"Stocktake {ident} listed twice")
+        seen.add(ident)
+        values.append(value)
+        if taken >= since:
+            figures.append(Figure("stock-value", f"stocktake:{ident}", "DAY", taken, taken, value, "AUD", "UNKNOWN"))
+    return figures, values
+
+
+def _department_totals(data: dict, key: str, value_key: str, total_key: str, weeks: int) -> dict[str, list[Decimal]]:
+    rows = data.get(key)
+    totals = (data.get(total_key) or {}).get("weekData")
+    if not isinstance(rows, list) or not rows or not isinstance(totals, list) or len(totals) != weeks:
+        raise ExtractionError(f"Food P&L {key} is missing or not {weeks} weeks long")
+    departments: dict[str, list[Decimal]] = {}
+    for row in rows:
+        slug = label(row.get("businessDepartmentName")).replace(" ", "-")
+        cells = sorted(row.get("weekData") or [], key=lambda w: w.get("weekIndex", 0))
+        if not slug or slug in departments or [w.get("weekIndex") for w in cells] != list(range(1, weeks + 1)):
+            raise ExtractionError(f"Food P&L {key} has an unnamed, repeated or incomplete department")
+        departments[slug] = [number(w[value_key]) for w in cells]
+    for i, total in enumerate(totals):
+        summed = sum((values[i] for values in departments.values()), Decimal(0))
+        if not close(summed, number(total["totalValue"]), Decimal("0.05")):
+            raise ExtractionError(f"Food P&L {key} departments do not sum to the week {i + 1} total")
+    departments["all"] = [number(t["totalValue"]) for t in totals]
+    return departments
+
+
+def parse_food_pl(bundle: dict, venue_date: date, since: date) -> tuple[list[Figure], list[str]]:
+    data = (bundle.get("foodPl") or {}).get("data") or {}
+    header = data.get("headerRow") or {}
+    venue = (header.get("venueName") or "").strip()
+    weeks = sorted(header.get("weekData") or [], key=lambda w: w.get("weekIndex", 0))
+    if not venue or not weeks:
+        raise ExtractionError("Food P&L has no venue or weeks")
+    stock_figures, stock_values = _stocktakes(bundle.get("stocktakes") or {}, since)
+    gross = _department_totals(data, "grossFoodRows", "grossRevenueValue", "totalGrossFoodSaleRow", len(weeks))
+    net = _department_totals(data, "netFoodRows", "netRevenueValue", "totalNetFoodSaleRow", len(weeks))
+    figures: list[Figure] = list(stock_figures)
+    previous_close: Decimal | None = None
+    previous_end: date | None = None
+    for i, week in enumerate(weeks):
+        start = day(week.get("startDateOfTheWeek", ""), ("%d/%m/%Y",))
+        end = day(week.get("endDateOfTheWeek", ""), ("%d/%m/%Y",))
+        if week.get("weekIndex") != i + 1 or (end - start).days != 6 or start.isoweekday() != 1:
+            raise ExtractionError(f"Food P&L week {i + 1} is not a Monday-to-Sunday week")
+        if previous_end and (start - previous_end).days != 1:
+            raise ExtractionError(f"Food P&L week {i + 1} does not follow the previous week")
+        try:
+            values = {metric: number(week[key]) for key, metric in WEEK_VALUES.items()}
+        except KeyError as e:
+            raise ExtractionError(f"Food P&L week {i + 1} is missing {e}") from e
+        opening = values["opening-stock"] if i == 0 else previous_close
+        closing = values["closing-stock"]
+        if i > 0 and values["opening-stock"] not in (Decimal(0), opening):
+            raise ExtractionError(f"Food P&L week {i + 1} opening stock is not the previous closing stock")
+        if closing and not any(close(closing, v, Decimal("0.01")) for v in stock_values):
+            raise ExtractionError(f"Food P&L week {i + 1} closing stock matches no stocktake value")
+        previous_close, previous_end = closing, end
+        if end >= venue_date:
+            continue
+        values["opening-stock"] = opening
+
+        def add(metric: str, value: Decimal, unit: str = "AUD", tax: str = "UNKNOWN") -> None:
+            figures.append(Figure(metric, venue, "PERIOD", start, end, value, unit, tax))
+
+        for metric in ("purchases", "requisitions-in", "requisitions-out"):
+            add(metric, values[metric])
+        for name, series in gross.items():
+            add("gross-revenue" if name == "all" else f"gross-revenue-{name}", series[i], tax="INC_TAX")
+        for name, series in net.items():
+            add("net-revenue" if name == "all" else f"net-revenue-{name}", series[i], tax="EX_TAX")
+        if not opening or not closing:
+            continue
+        cogs = opening + values["purchases"] + values["requisitions-in"] - values["requisitions-out"] - closing
+        add("opening-stock", opening)
+        add("closing-stock", closing)
+        add("cogs", cogs)
+        if net["all"][i] > 0:
+            add("cogs-ratio", (cogs / net["all"][i]).quantize(Decimal("0.000001")), "RATIO", "NOT_APPLICABLE")
+    checks = [
+        "departments sum to gross and net revenue totals each week",
+        "weeks are consecutive Monday-to-Sunday and each opening stock is the previous closing stock",
+        "every closing stock equals a stocktake total value",
+        "cogs = opening stock + purchases + requisitions in - requisitions out - closing stock",
+    ]
+    return figures, checks

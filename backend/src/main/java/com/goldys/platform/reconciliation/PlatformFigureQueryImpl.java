@@ -1,10 +1,13 @@
 package com.goldys.platform.reconciliation;
 
 import com.goldys.platform.semantic.DailySalesMetric;
+import com.goldys.platform.semantic.InventoryMetric;
+import com.goldys.platform.semantic.InventoryMetricsQuery;
 import com.goldys.platform.semantic.PlatformFigureComparison;
 import com.goldys.platform.semantic.PlatformFigureComparison.Status;
 import com.goldys.platform.semantic.PlatformFigureQuery;
 import com.goldys.platform.semantic.SalesMetricsQuery;
+import com.goldys.platform.semantic.WeeklyInventoryQuery;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDate;
@@ -38,14 +41,24 @@ public class PlatformFigureQueryImpl implements PlatformFigureQuery {
           "CTB_PORTAL|live-food-cost|wastage-food-cost-effect",
           "CTB_PORTAL|live-food-cost|kitchen-revenue",
           "CTB_PORTAL|live-food-cost|kitchen-revenue-ex-promos",
-          "CTB_PORTAL|live-food-cost|promos");
+          "CTB_PORTAL|live-food-cost|promos",
+          "CTB_PORTAL|food-pl|cogs",
+          "CTB_PORTAL|food-pl|cogs-ratio");
 
   private final JdbcTemplate jdbc;
   private final SalesMetricsQuery sales;
+  private final InventoryMetricsQuery inventory;
+  private final WeeklyInventoryQuery stock;
 
-  public PlatformFigureQueryImpl(JdbcTemplate jdbc, SalesMetricsQuery sales) {
+  public PlatformFigureQueryImpl(
+      JdbcTemplate jdbc,
+      SalesMetricsQuery sales,
+      InventoryMetricsQuery inventory,
+      WeeklyInventoryQuery stock) {
     this.jdbc = jdbc;
     this.sales = sales;
+    this.inventory = inventory;
+    this.stock = stock;
   }
 
   private record Row(
@@ -99,6 +112,21 @@ public class PlatformFigureQueryImpl implements PlatformFigureQuery {
                   && "DAY".equals(row.kind())
               ? LIGHTSPEED_DAILY.get(row.metric())
               : null;
+      if (counterpart == null
+          && "CTB_PORTAL".equals(row.source())
+          && "food-pl".equals(row.report())) {
+        if ("purchases".equals(row.metric()) && "PERIOD".equals(row.kind())) {
+          BigDecimal mine = purchases(row.start(), row.end());
+          out.add(compared(row, "inventory.purchases", mine, status(row.value(), mine)));
+          continue;
+        }
+        if ("stock-value".equals(row.metric()) && row.scope().startsWith("stocktake:")) {
+          BigDecimal mine =
+              stocktakeValue(row.scope().substring("stocktake:".length()), row.start());
+          out.add(compared(row, "stock-count.value", mine, status(row.value(), mine)));
+          continue;
+        }
+      }
       if (counterpart == null) {
         String key = row.source() + "|" + row.report() + "|" + row.metric();
         Status status = PLATFORM_ONLY.contains(key) ? Status.PLATFORM_ONLY : Status.NOT_COMPARED;
@@ -110,6 +138,25 @@ public class PlatformFigureQueryImpl implements PlatformFigureQuery {
       out.add(compared(row, counterpart.ourMetric(), mine, status(row.value(), mine)));
     }
     return out;
+  }
+
+  private BigDecimal purchases(LocalDate start, LocalDate end) {
+    var recordedThrough = inventory.purchasesRecordedThrough();
+    if (recordedThrough.isEmpty() || recordedThrough.get().isBefore(end)) return null;
+    List<BigDecimal> days =
+        inventory.dailyInventory(start, end).stream()
+            .map(InventoryMetric::purchases)
+            .filter(java.util.Objects::nonNull)
+            .toList();
+    return days.isEmpty() ? null : days.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
+
+  private BigDecimal stocktakeValue(String stocktakeId, LocalDate date) {
+    return stock.stockCounts(date, date).stream()
+        .filter(c -> String.valueOf(c.stocktakeId()).equals(stocktakeId))
+        .map(WeeklyInventoryQuery.StockCount::value)
+        .findFirst()
+        .orElse(null);
   }
 
   static Status status(BigDecimal platform, BigDecimal ours) {

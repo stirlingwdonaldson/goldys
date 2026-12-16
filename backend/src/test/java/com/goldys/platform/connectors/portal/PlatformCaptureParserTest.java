@@ -58,6 +58,12 @@ class PlatformCaptureParserTest {
   }
 
   @Test
+  void storesValuesAtTheColumnScaleSoRepeatCapturesAreTheSameFact() throws Exception {
+    var figures = parse(bundle(null, "OK", ONE.replace("16042.73", "43268.94268960326")));
+    assertThat(figures.getFirst().value()).isEqualTo(new BigDecimal("43268.942690"));
+  }
+
+  @Test
   void rejectsATamperedDocument() throws Exception {
     assertThatThrownBy(() -> parse(bundle("0".repeat(64), "OK", ONE)))
         .isInstanceOf(ConnectorFetchException.class)

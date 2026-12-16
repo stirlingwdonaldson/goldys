@@ -6,6 +6,7 @@ import com.goldys.platform.canonical.PlatformFigureInput;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
@@ -90,7 +91,7 @@ final class PlatformCaptureParser {
     if (start.isAfter(end)) throw invalid("Figure period starts after it ends");
     BigDecimal value;
     try {
-      value = new BigDecimal(text(f, "value"));
+      value = new BigDecimal(text(f, "value")).setScale(6, RoundingMode.HALF_UP);
     } catch (NumberFormatException | NullPointerException e) {
       throw invalid("Figure value is not a decimal");
     }
