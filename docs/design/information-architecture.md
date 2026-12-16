@@ -1,70 +1,235 @@
-# Information architecture and page rules
+# Information architecture: owner view
 
-**Status:** Accepted 2026-12-16 (local, `design/boardui-global`). Goes with
-[the editorial warm decision](../decisions/2026-12-15-editorial-warm-boardui.md).
+**Status:** Accepted 2026-12-16. Replaces the earlier version of this document,
+which described the current `frontend/` app. This document governs the rebuilt app (see
+[the stack decision](../decisions/2026-12-16-owner-view-rebuild-stack.md)) and was settled
+in a first-principles design session with the owner.
 
-## Who uses Goldy's and what they come to do
+**Scope: structure, not appearance.** This document fixes what is on each page, in what
+order, how pages connect and how many clicks each job takes. It deliberately says nothing
+about visual design: colour, typography, spacing, radii, shadows, motion and every other
+value that would be declared in CSS are **undecided** for the rebuilt app. Words such as
+"primary action", "largest" or "partial indication" describe a role or a rank, not a
+specific style. The visual language will be chosen separately.
 
-Goldy's has two kinds of user: the pub's **owner** and its **managers**. Both are busy,
-usually on a laptop between services, and want an answer more than a tool. Ranked by how
-often they come and how much is riding on it ([PRD](../prd.md) puts weekly reporting first):
+## Who and when
 
-| # | Job | Where it is done | Clicks from Home (before → target) |
-|---|---|---|---|
-| 1 | See how last week went and send the weekly report | Weekly report, Excel export | 2 → 1 (export on Home) |
-| 2 | Clear what is blocking the report (conflicts, failing sources) | Reconciliation, Data health | 1–2 → 1 (listed on Home with links) |
-| 3 | Check how today and this week are trading | Sales | 1 → 0 (on Home) |
-| 4 | Follow up their own tasks | My work | 1 → 1 |
-| 5 | Ask a one-off question | Ask Goldy's | 1 → 1 (header, ⌘K) |
-| 6 | Watch costs: wages, wastage, stock, invoices | Team, Kitchen and stock pages | 1 → 1 |
-| 7 | Look after guests: bookings, reviews | Guests pages | 1 → 1 |
-| 8 | Set up and audit data | Data quality and Tools | 1–2 → 1–2 |
+- **One persona: the accountable lead.** This is the owner or general manager who runs
+  the pub. They need oversight of everything, but they think about strategy: are we on track,
+  why not, and what do we change? Owner and GM share one layout; differences between them
+  are permissions, not structure. Floor and shift-manager views come later.
+- **Primary moment: the weekly review.** A desk, 10–20 minutes. The daily glance ("is
+  anything on fire?") must be answered by the top of Home without a click.
+- **Desktop-first.** The top of Home must also read on a phone.
 
-Success measures: clicks from Home to each job's answer (table above), and whether a page's
-first screen answers its question without scrolling at 1440×900.
+## Design heuristics this structure follows
+
+Use these to judge any change:
+
+- **Frequency and importance set position and size.** More frequent jobs take fewer
+  clicks. Higher-level, more important information comes first on the page and is
+  larger. Size decreases down the page.
+- **Home is an answer, not a menu.** It reads as a briefing: verdict → why → what
+  needs you → what you can still change → everything else. A grid of equal-weight tiles
+  that the user has to interpret does not meet this.
+- **Information scent and recognition over recall.** Navigation labels name the things
+  the owner already talks about.
+- **Consistency.** Every area page uses the same template, so the user learns positions once.
+- **Progressive disclosure.** Data plumbing (sources, conflicts, audit) is present but
+  last and collapsed.
+- **Don't tell people what they already know.** Every label, qualifier and note must carry
+  new information. Ask: would they miss it if it were gone? (Example: "4 of 7 trading days"
+  on this week's header is redundant.)
+- **Never hide absence or conflict.** A missing value is never shown as zero.
+
+## Calendar
+
+- Weeks run Monday to Sunday.
+- The financial year runs 1 July to 30 June.
+- A trading day ends at close, not midnight. Sales at 12:40am Sunday count as Saturday.
+
+## Comparisons and the verdict
+
+- **Headline metrics (the verdict):** Net sales, Labour % and Prime cost %.
+  - Prime cost % shows a placeholder until COGS exists.
+  - Labour % carries its qualification until labour is validated for the weekly report.
+  - COGS % sits one level below prime cost.
+- **Comparison order:** target first and most prominent, then last year, then forecast.
+  When no target is set, last year becomes the primary comparison.
+- **Food / Bev / Both:** every headline and area figure can be viewed as Food, Bev or
+  Both. This is the first breakdown, ahead of day, category or anything else.
+- **Unfinished periods are judged like-for-like.** Actual to date is compared with target
+  to date. The target is split into days using last year's day-of-week shape, so
+  Saturday carries more than Monday.
+  - Two methods are never used: partial actual vs the full-period target, and a
+    straight-line run rate.
+  - A projected landing ("on pace for $107k vs $105k") appears under the headline,
+    clearly marked as a projection. It stays hidden until the forecast is validated.
+  - Ratios (Labour %, Prime cost %) count only days where every input is complete.
+
+## Data trust states
+
+These are three distinct states. Each needs its own shared component.
+
+| State | When | Treatment |
+|---|---|---|
+| **Partial** | A figure is missing data it should have, e.g. Tanda has not sent Thursday | Show the partial figure, with a visual indication that it is partial and a short note next to the affected number ("Wages: Thursday missing"). The normal, still-in-progress current week is **not** partial. |
+| **Not yet available** | A capability in target scope has no data source or calculation yet, e.g. Prime cost % | Same size and position as the real element. No number, no fake chart, no loading skeleton. States what is missing and what unlocks it ("Needs stock valuation from Cooking the Books"). |
+| **Under development** | A section is planned but needs connectors not yet scoped | A section or page labelled "Under development", with one line on what it will show. Used once, at the section, never repeated on individual controls. |
+
+A data problem appears on Home only as the small note next to the affected number. Fixing
+data problems happens under Data, usually by a manager.
 
 ## Navigation
 
-The sidebar is grouped by what the owner is doing, in order of frequency:
+Model: **jobs first, then areas, then data.** The model was chosen over five alternatives
+(question-based, domain-only, time-horizon, hub-and-spoke, department-based), because it is
+the only one that does well on information scent, frequency ordering and growth at once.
 
-1. **Read:** Today (Home), The week (weekly report), Outlook (forecasts).
-2. **Act:** Needs you (My work), Reconciliation, Ask Goldy's.
-3. **Desks:** Sales (Overview, Sales detail), Floor (Reservations, Reviews), Kitchen
-   (Overview, Stock cover, Stocktakes, Wastage, Invoices, Products, Recipes), Labour.
-   Folders expand in place.
-4. **Back office** (collapsed unless needed): Data health, Resolution rules, Data
-   explorer, Logs, Custom dashboards, Conversations, Flow lab, Entity map.
-5. **Style guide:** Components.
+1. **Jobs:** Home · Plan
+2. **Areas:** Sales & menu · Labour · Stock & COGS · Cash & takings · Guests · Team
+3. **Data** (collapsed): sources, conflicts and rules, audit
+4. Settings stays outside the groups.
 
-Badges show open conflicts and failing sources. The sidebar is an ink panel with no
-visible scrollbar, chosen from four compared looks (2026-12-16).
-Every page stays reachable from ⌘K. The source
-of truth is `frontend/lib/nav.ts`.
+**Ask Goldy's** opens as a right-hand panel on any page (⌘J). It knows the page, period and
+Food/Bev/Both selection the user is looking at. The panel has an expand control that opens
+the full-page view, used for long sessions and history.
 
-## Page template
+**Growth rule:** a new domain becomes a new item under Areas. A new owner job is added to
+Jobs only if it is frequent enough to rank there. A Reports item will be added to Jobs when
+report history, corrections or scheduled delivery have a UI.
 
-Every report page answers its question top to bottom:
+### Area contents and scope
 
-1. **Header.** Title, one sentence on what the page answers, and on the right the period
-   control and at most one orange (primary) action. Other actions are outline buttons.
-2. **What needs attention.** If anything blocks trust in the figures (conflicts, missing
-   sources, qualifications), one callout says what and links to where it is fixed. No
-   callout when nothing is wrong.
-3. **The answer.** Up to four stat cards, most important first. Each card names its
-   figure in sentence case, shows the value, and when possible compares it with the
-   previous period in words ("Up 8% on last week"), coloured by whether that is good.
-   Missing stays a dash with the reason, never zero.
-4. **The shape.** One main chart. Its title states what it shows ("Net sales by day").
-5. **The detail.** Tables and breakdowns, in tabs when there is more than one.
-6. **Fine print.** Source notes and qualifications at the bottom.
+| Area | Contents | Under development |
+|---|---|---|
+| Sales & menu | Sales, product mix, top sellers | Menu mix and specials (category mix, parma/steak night counts) |
+| Labour | Hours and cost vs budget by department (BOH/FOH) | |
+| Stock & COGS | Stock variance by category, wastage, COGS | |
+| Cash & takings | Takings variance (counted vs recorded), cash variance vs band | Not yet available until the takings source exists |
+| Guests | Bookings, covers, reviews | Functions and events pipeline; Marketing |
+| Team | Staff happiness | Whole section. How happiness is captured is undecided. |
 
-## Visual rules
+Out of scope for now: opex vs budget (P&L lines), anything Asana-related, and a Reports page.
 
-- Spacing, padding and gaps use multiples of 8px (Tailwind steps 2, 4, 6, 8, 10, 12…).
-  Only `0.5` (2px) is allowed off-grid, for optical nudges. `frontend/tests/spacing-grid.test.ts`
-  enforces this.
-- Labels are sentence case. Small uppercase eyebrows are not used.
-- The dotted stone background is fixed; content scrolls over it.
-- The sidebar floats in its own ink panel, separate from the page.
-- One orange action per page. Teal means good or healthy, red means failed, amber
-  means a conflict to resolve.
+## Click budgets
+
+These are binding, counted from Home. Any design that exceeds a budget must justify it in
+this document.
+
+| Job | Clicks |
+|---|---|
+| This week: am I on track? | 0 |
+| Last week's closed result | 0 |
+| Download the report for the period in view | 1 |
+| Why is a headline off? (that metric's analysis page) | 1 |
+| Switch Food / Bev / Both, or the period | 1 |
+| Ask Goldy's about what I'm looking at | 1 |
+| Any area page | 1 |
+| Look at a single record (shift, invoice, booking) | 2 |
+| Adjust a target or budget | 2 |
+| Run a what-if scenario | 2 |
+| Compare saved scenarios | 2 |
+| Fix a data conflict | 2–3 (a manager's job, so it is allowed to be deeper) |
+
+## Navigation behaviour
+
+- **A headline figure opens a full analysis page** for that metric: trend vs target, the
+  Food/Bev split, drivers and a weekly table. It has its own URL so it can be shared.
+- **A single record opens in a right-hand sheet**, so the user does not lose their place.
+  Its state is kept in the URL.
+- **Period, Food/Bev/Both and open sheets live in the URL** on every page.
+
+## Templates
+
+Each template is **one named layout component with fixed slots**. To change a template,
+change that component and the section below; pages do not encode the layout themselves.
+The owner or GM may ask for any of these to change. Record the change and its reason here.
+
+### Home briefing
+
+Default period: **this week to date.** Blocks in order, with size decreasing down the page:
+
+| # | Slot | Contents | Why here |
+|---|---|---|---|
+| 1 | Header | Period switcher, Food/Bev/Both toggle, and the page's one primary action: **Download report** for the period in view | Controls before content |
+| 2 | Verdict | The three headline metrics, like-for-like vs target, then last year, with partial indications and notes where needed. These are the largest elements on the page. | "Am I OK?" is the first question |
+| 3 | Last week, closed | The same three metrics, final, vs target | The weekly review with zero clicks |
+| 4 | What moved | One variance bridge: what explains the gap between target to date and actual (covers, spend per head, food vs bev) | "Why?" comes straight after "how" |
+| 5 | Needs you | Only items out of target or out of band (stock variance, cash variance, wastage, labour over budget, data conflicts that change a headline). Each item has **Open** (the area page, filtered to the problem) and **Add a note** (kept against the week and included in the report). When empty: one line, "Nothing needs you". | Exceptions, not a standing workload |
+| 6 | Rest of the week | Bookings for the remaining days vs last year, and rostered hours vs budget | What the owner can still change |
+| 7 | Areas at a glance | One compact row per area: one key figure, an in/out-of-target status, and a link. Under-development areas say so. | Everything else, one click away |
+
+Blocks 1–3 must fit in the first screen at 1440×900.
+
+### Area page
+
+| # | Slot | Contents |
+|---|---|---|
+| 1 | Header | Area name, period switcher, Food/Bev/Both toggle (where it applies), at most one primary action |
+| 2 | Area verdict | 1–3 headline figures vs target, or vs band |
+| 3 | Main chart | Trend vs target vs last year |
+| 4 | Drivers | What explains the gap: a small bridge or breakdown |
+| 5 | Out of target / out of band | Only when there is something |
+| 6 | Detail table | Weekly or daily rows. Clicking a row opens the record sheet. |
+
+### Plan
+
+Tabs: **Targets · Scenarios · Forecast.**
+
+**Targets** is a year-grid:
+- Rows are metrics; columns are the 52 weeks of the financial year, grouped by month.
+- Each target kind has its own cell editor.
+- **Fill from rule** fills a range, e.g. "last year +20%" or "step $100k → $135k by
+  December", and the user then overrides individual cells.
+- Every change keeps a note and history.
+
+Target kinds:
+1. **Amount per period:** weekly $ sales targets.
+2. **Percent of sales:** labour by department, COGS %, prime cost %. These become dollar
+   budgets as sales move.
+3. **Acceptable band:** min–max for stock variance, cash variance and wastage. The verdict
+   is in or out of band, not over or under.
+4. **Budget line with a note:** an amount with its rationale.
+
+Target values themselves stay open per metric. Weekly food, bev and total sales targets are
+already stored in `weekly_report_target`, seeded from the 2025/26 KPI workbook. The grid
+edits that store and extends it for the other kinds.
+
+**Scenarios** change inputs and show the effect on sales, Labour % and Prime cost %,
+weekly and for the year, against target.
+- v1 levers:
+  1. Price change: % or $ per item or category, with an optional volume drop-off.
+  2. Covers / traffic change: ± % on given days.
+  3. Spend per head change.
+  4. Labour change: hours per department per day, or a rate change.
+  5. Add or remove a trading session, e.g. a new trivia night with its covers, spend and
+     staff hours.
+- Each scenario shows its assumptions beside its result.
+- Scenarios can be saved and compared side by side.
+
+## Reports and downloads
+
+- **Download report** exports the report for the period in view.
+  - On an unfinished week, the file says **"Week to date"**; inside the app that is
+    implied by the view.
+  - Every download is recorded as an issued report in the existing retained-report store
+    (`weekly_report_snapshot`, `weekly_report_issue`). A new migration adds a
+    `complete_week` boolean to the snapshot.
+- There is no Reports page for now. It returns when report history, corrections or
+  scheduled delivery have a UI.
+
+## Build order
+
+1. App shell: navigation, header, period switcher, Food/Bev/Both toggle, and the Ask
+   Goldy's panel with its expand control.
+2. Home, all seven blocks, with not-yet-available and under-development states.
+3. Plan → Targets, because the verdict needs targets to judge against.
+4. Sales & menu, the first area page and proof of the area template. Sales is the only
+   fully validated domain.
+5. The remaining areas: Labour, Stock & COGS, Cash & takings, Guests, Team.
+6. Plan → Scenarios.
+
+Success measures:
+- every job meets its click budget;
+- each page's first screen answers its question at 1440×900 without scrolling.
