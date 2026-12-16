@@ -740,3 +740,18 @@ zero unit-cost placeholders, inconsistent multiplication or signs withhold the a
 cost. Source estimates remain distinct from current recipe costing and actual inventory
 COGS. Coverage/subtotals and seven-date completeness are described in the
 [weekly-report audit](../audits/ctb-stock-cogs-2026-11-03/README.md).
+
+## Platform portal figures (16 December 2026)
+
+`canonical_platform_figure` holds figures as CTB and Lightspeed report them, read by the
+[platform scraper](platform-scraper.md). Identity is
+`(source_system, report, metric, scope, period_kind, period_start, period_end)`; the
+`source_record_ref` is those fields joined with `|`. Source systems are `CTB_PORTAL` and
+`LIGHTSPEED_PORTAL`, distinct from connector data. Scope is the portal's own label (CTB outlet
+name, `site:<Lightspeed site id>`, `stocktake:<CTB stocktakeId>`, which matches the
+`parent_source_id` of our stock count lines, `close:<Lightspeed register close number>`,
+`category:<Lightspeed category name>` or `hour:<00–23>`); no outlet is matched to a venue entity.
+Of the CTB outlets only `Goldy's Tavern - DTP` is the venue; the others are never compared. Values are
+stored at six decimal places, so a repeated capture is the same fact. A later capture with a
+different value supersedes the current fact; an older or identical one is a no-op. A figure is
+never merged with, or substituted into, our own canonical facts: comparison happens at read time.

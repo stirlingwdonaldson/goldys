@@ -30,6 +30,14 @@ class FailureTaxonomyTest {
   private static final Set<String> NOT_INGESTION_FAILURE_TYPES =
       Set.of(
           "ACK_PENDING",
+          "CTB_PORTAL",
+          "LIGHTSPEED_PORTAL",
+          "PLATFORM_SCRAPER",
+          "INC_TAX",
+          "EX_TAX",
+          "TAX_ONLY",
+          "NOT_APPLICABLE",
+          "TO_DATE",
           "COOKING_METHOD",
           "DISH_TYPE",
           "EQUIPMENT_OPTIONS",

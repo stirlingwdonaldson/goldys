@@ -55,6 +55,8 @@ public final class FailureTaxonomy {
           Map.entry("CONNECTOR_SCHEMA_MISMATCH", FailureClass.RECOVERABLE),
           Map.entry("CONNECTOR_TRUNCATED", FailureClass.RECOVERABLE),
           Map.entry("CONNECTOR_FETCH_TRUNCATED", FailureClass.RECOVERABLE),
+          Map.entry("PORTAL_EXTRACTION_FAILED", FailureClass.RECOVERABLE),
+          Map.entry("PORTAL_CAPTURE_INVALID", FailureClass.RECOVERABLE),
           Map.entry("UNSAFE_REPORT_GRAIN", FailureClass.RECOVERABLE),
           Map.entry("UNSAFE_DAILY_SALES_BASIS", FailureClass.RECOVERABLE),
           Map.entry("UNSAFE_PAYMENT_GRAIN", FailureClass.RECOVERABLE),
