@@ -20,11 +20,14 @@ import { NavUser } from "./nav-user";
 export function AppSidebar({ user }: { user: CurrentUser }) {
   const { hrefWithState } = useUrlState();
   return (
-    <Sidebar className="top-(--header-height) h-[calc(100svh-var(--header-height))]!">
+    <Sidebar variant="floating" collapsible="icon">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href={hrefWithState("/")} />}>
+            <SidebarMenuButton size="lg" tooltip="Home" render={<Link href={hrefWithState("/")} />}>
+              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary font-semibold text-sidebar-primary-foreground">
+                G
+              </div>
               <span className="truncate font-semibold">Goldy&apos;s</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
