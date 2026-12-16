@@ -63,8 +63,8 @@ Goldy's components compose them in a feature folder under `components/`.
 Responsive layout: anything inside the shell sizes by its container (`@container` and
 `@md:`-style variants), because the sidebar and the docked Ask panel change its width.
 Use viewport breakpoints (`sm:`, `useMediaQuery`) only for what the viewport itself
-bounds: popovers, sheets and whether a panel docks. Check 375, 768, 1024, 1280 and
-1440px wide, with the sidebar open and collapsed and Ask open.
+bounds: popovers, sheets and whether a panel docks. Check layout with the
+responsive-layout-check skill.
 
 Base UI composes with the `render` prop, not Radix's `asChild`:
 

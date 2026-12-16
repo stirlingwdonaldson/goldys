@@ -30,6 +30,8 @@ licence preserves attribution.
   installed. Supporting references stay available on demand.
 - The local [`delete-comment`](../../.claude/skills/delete-comment/SKILL.md) skill
   classifies comments, moves decisions to ADRs and shrinks the comment baseline.
+- The local [`responsive-layout-check`](../../.claude/skills/responsive-layout-check/SKILL.md)
+  skill checks overflow, clipping, wrapping and stacking across widths, shell states and themes.
 
 [`refero-design`](../../.claude/skills/refero-design/SKILL.md) is vendored from
 [referodesign/refero_skill](https://github.com/referodesign/refero_skill/tree/89174b88275f271584e65c6ee121252de818e5a8)
