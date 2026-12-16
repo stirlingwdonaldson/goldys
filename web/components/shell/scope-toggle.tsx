@@ -6,11 +6,12 @@ import { useUrlState } from "@/lib/url-state/hooks";
 
 const LABELS: Record<Scope, string> = { food: "Food", bev: "Bev", both: "Both" };
 
-export function ScopeToggle() {
+export function ScopeToggle({ className }: { className?: string }) {
   const { scope, setScope } = useUrlState();
   return (
     <ToggleGroup
       aria-label="Food, Bev or Both"
+      className={className}
       variant="outline"
       spacing={0}
       value={[scope]}

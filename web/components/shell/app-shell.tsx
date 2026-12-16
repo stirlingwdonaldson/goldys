@@ -19,7 +19,7 @@ export function AppShell({ user, demo, sidebarOpen, children }: {
         <AppSidebar user={user} />
         <SidebarInset className="min-w-0">
           <AppHeader demo={demo} />
-          <div className="flex-1 p-6">{children}</div>
+          <div className="flex-1 p-4 sm:p-6">{children}</div>
         </SidebarInset>
         <AskPanel />
       </AskPanelProvider>

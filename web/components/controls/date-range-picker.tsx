@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { rangeDays, type DateRange } from "@/lib/url-state/period";
 import { formatDmy, isoToLocalDate, localDateToIso, nextDraft, parseDmy, type Draft } from "./date-range";
 
@@ -44,13 +45,15 @@ function DateField({ label, value, onCommit }: { label: string; value: string; o
   );
 }
 
-export function DateRangePicker({ value, label, presets, onChange, ariaLabel }: {
+export function DateRangePicker({ value, label, presets, onChange, ariaLabel, className }: {
   value: DateRange;
   label: string;
   presets: DateRangePreset[];
   onChange: (range: DateRange) => void;
   ariaLabel: string;
+  className?: string;
 }) {
+  const twoMonths = useMediaQuery("(min-width: 768px)");
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(value);
   const [month, setMonth] = useState(() => isoToLocalDate(value.start));
@@ -69,18 +72,21 @@ export function DateRangePicker({ value, label, presets, onChange, ariaLabel }: 
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger render={<Button variant="outline" aria-label={`${ariaLabel}: ${label}`} />}>
+      <PopoverTrigger render={<Button variant="outline" aria-label={`${ariaLabel}: ${label}`} className={className} />}>
         <RiCalendarLine data-icon="inline-start" />
-        {label}
+        <span className="truncate">{label}</span>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto max-w-[calc(100vw-2rem)] flex-row gap-0 p-0">
-        <div role="group" aria-label="Presets" className="flex w-44 shrink-0 flex-col gap-1 border-r p-2 max-sm:hidden">
+      <PopoverContent align="start"
+        className="max-h-(--available-height) w-auto max-w-(--available-width) gap-0 overflow-y-auto p-0 sm:flex-row">
+        <div role="group" aria-label="Presets"
+          className="flex shrink-0 flex-wrap gap-1 border-b p-2 sm:w-44 sm:flex-col sm:flex-nowrap sm:border-r sm:border-b-0">
           {presets.map(preset => (
             <Button
               key={preset.label}
               variant={sameRange(draft, preset.range) ? "secondary" : "ghost"}
               aria-pressed={sameRange(draft, preset.range)}
-              className="justify-start"
+              size="sm"
+              className="sm:justify-start"
               onClick={() => show(preset.range)}
             >
               {preset.label}
@@ -92,7 +98,7 @@ export function DateRangePicker({ value, label, presets, onChange, ariaLabel }: 
             mode="range"
             locale={enAU}
             weekStartsOn={1}
-            numberOfMonths={2}
+            numberOfMonths={twoMonths ? 2 : 1}
             showOutsideDays={false}
             month={month}
             onMonthChange={setMonth}
@@ -101,7 +107,7 @@ export function DateRangePicker({ value, label, presets, onChange, ariaLabel }: 
               to: draft.end ? isoToLocalDate(draft.end) : undefined,
             }}
             onSelect={(_, day) => setDraft(current => nextDraft(current, localDateToIso(day)))}
-            className="p-3 [--cell-size:--spacing(9)]"
+            className="p-3 [--cell-size:--spacing(9)] max-sm:w-full"
           />
           <div className="flex flex-wrap items-center gap-2 border-t p-3">
             {draft.start ? (

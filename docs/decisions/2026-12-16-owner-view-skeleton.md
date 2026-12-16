@@ -61,3 +61,8 @@ in `web/`, under [the stack decision](2026-12-16-owner-view-rebuild-stack.md).
 - Ask Goldy's panel open/closed lives in memory, not the URL, because a shared link should
   not open someone else's panel. The full page receives the originating page as `from`.
 - Ask itself uses the Under development state until the streaming endpoint is ported.
+- Ask docks beside the page only from 1280px wide; narrower windows show it as a sheet,
+  so a docked panel never squeezes the page to phone width on a small laptop.
+- The header lays itself out by its own width (container queries), not the window's,
+  because that width changes with the sidebar and the docked Ask panel. Below 672px it
+  takes two rows, and Ask shows its label and shortcut only from 896px.
