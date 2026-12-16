@@ -90,7 +90,9 @@ the only one that does well on information scent, frequency ordering and growth 
 
 1. **Jobs:** Home · Plan
 2. **Areas:** Sales & menu · Labour · Stock & COGS · Cash & takings · Guests · Team
-3. **Data** (collapsed): sources, conflicts and rules, audit
+3. **Data** (collapsed, showing the To review count): To review · Sources · Conflicts and
+   rules · Products and categories · Issued reports · Explorer · Saved views · Forecast
+   diagnostics · Audit
 4. Settings stays outside the groups.
 
 **Ask Goldy's** opens as a right-hand panel on any page (⌘J). It knows the page, period and
@@ -109,14 +111,53 @@ report history, corrections or scheduled delivery have a UI.
 
 | Area | Contents | Under development |
 |---|---|---|
-| Sales & menu | Sales, product mix, top sellers | Menu mix and specials (category mix, parma/steak night counts) |
+| Sales & menu | Sales, product mix, top sellers; payments, deleted orders and sale items as record tabs | Menu mix and specials (category mix, parma/steak night counts) |
 | Labour | Hours and cost vs budget by department (BOH/FOH) | |
-| Stock & COGS | Stock variance by category, wastage, COGS | |
+| Stock & COGS | Stock variance by category, wastage, COGS; invoices, stocktakes, recipes and stock cover as record tabs | |
 | Cash & takings | Takings variance (counted vs recorded), cash variance vs band | Not yet available until the takings source exists |
-| Guests | Bookings, covers, reviews | Functions and events pipeline; Marketing |
+| Guests | Booked covers, bookings, reviews | Functions and events pipeline; Marketing |
 | Team | Staff happiness | Whole section. How happiness is captured is undecided. |
 
-Out of scope for now: opex vs budget (P&L lines), anything Asana-related, and a Reports page.
+Out of scope for now: opex vs budget (P&L lines), anything Asana-related, and a Reports page
+(issued reports are under Data until then).
+
+## Old app route map
+
+Where each route in `frontend/app/(app)/` goes in this app. Only the owner and GM sign in
+to the old app, so every route is theirs. Retired routes are recorded in
+[the route-map decision](../decisions/2026-12-16-old-app-route-map.md). No route stays in
+the old app.
+
+| Old route | Goes to |
+|---|---|
+| `/dashboard` | Home. Its stat cards become Areas at a glance; top sellers go to Sales & menu; source delivery goes to Data › Sources. |
+| `/weekly-report` | Week and range: the period switcher. Download: Home and every page's Download. Targets: Plan › Targets. Week and day tables: the metric analysis pages. Issued-report archive and corrections: Data › Issued reports. |
+| `/forecasting` | Plan › Forecast; model, backtest and runs go to Data › Forecast diagnostics. |
+| `/my-work` | Data › To review: every open exception in one queue, each row opening where it is fixed. Headline exceptions also show in Home's Needs you. |
+| `/ask-goldys` | The Ask Goldy's panel and its full page. |
+| `/conversations` | The Ask Goldy's full page, as its history. |
+| `/sales` | Sales & menu. |
+| `/sales-detail` | Sales & menu record tabs (payments, deleted orders, sale items) with a sale record sheet. Payments move to Cash & takings when it exists. |
+| `/reservations` | Guests. |
+| `/reviews` | Guests. |
+| `/staff` | Labour. |
+| `/kitchen` | Stock & COGS. |
+| `/stocktakes` | Stock & COGS › Stocktakes, with a record sheet. |
+| `/wastage` | Stock & COGS › Wastage. |
+| `/invoices`, `/invoices/[invoiceNumber]`, `/invoices/id/[invoiceId]` | Stock & COGS › Invoices, with an invoice record sheet. Old invoice links redirect to it. |
+| `/stock-cover` | Stock & COGS › Stock cover, plus a "may run out" line in Home's Rest of the week. |
+| `/recipes`, `/recipes/[recipeId]` | Stock & COGS › Recipes, with a recipe record sheet. Costing-overdue and unmatched-price counts feed Data › To review. |
+| `/reconciliation` | Data › Conflicts and rules. |
+| `/resolution-rules` | Data › Conflicts and rules. |
+| `/data-health`, `/logs` | Data › Sources. |
+| `/data` | Data › Explorer. |
+| `/products` | Data › Products and categories. |
+| `/dashboards` | Data › Saved views. |
+| `/settings` | Settings (venue settings; the demo toggle goes, as demo mode is a server setting). |
+| `/settings/users` | Settings › Users. |
+| `/change-password` | The account menu; also forced at first sign-in. |
+| `/entity-map`, `/flow-lab` | Retired. |
+| `/design`, `/design/example` | Retired; `/components` replaces them. |
 
 ## Click budgets
 
@@ -166,7 +207,7 @@ Default period: **this week to date.** Blocks in order, with size decreasing dow
 | 3 | Last week, closed | One compact row: the same three metrics, final, vs target, with its own **Download** for last week. The header's period, label and Download apply to the verdict only, so this block must read as separate from it. | The weekly review with zero clicks; the old app's main action was downloading last week |
 | 4 | Needs you | Only items out of target or out of band (stock variance, cash variance, wastage, labour over budget, data conflicts that change a headline). Each item has **Open** (the area page, filtered to the problem) and **Add a note** (kept against the week and included in the report). When empty: one line, "Nothing needs you". At most five items; beyond that, "and N more" expands the list in place, with the expanded state in the URL. | The daily glance ("is anything on fire?") is answered beside the verdict; exceptions, not a standing workload |
 | 5 | What moved | One variance bridge: what explains the gap between target to date and actual, by Food vs Bev and then by day (each day against its share of the target). Covers and spend per head show as not yet available until a count of guests served exists; booked covers are not used. | "Why?" comes straight after "how" |
-| 6 | Rest of the week | Booked covers for the remaining days vs last year, and rostered labour cost as a share of forecast sales vs the Labour % target. Until the forecast is validated and labour targets exist, the labour half is not yet available and says what unlocks it. | What the owner can still change |
+| 6 | Rest of the week | Booked covers for the remaining days vs last year, and rostered labour cost as a share of forecast sales vs the Labour % target. Until the forecast is validated and labour targets exist, the labour half is not yet available and says what unlocks it. When top items may run out before the next delivery, one line says so and links to Stock & COGS › Stock cover. | What the owner can still change |
 | 7 | Areas at a glance | One compact row per area: one key figure, an in/out-of-target status, and a link. Under-development areas say so. | Everything else, one click away |
 
 Blocks 1–3, plus Needs you's heading and its first three items (or "Nothing needs you"),
