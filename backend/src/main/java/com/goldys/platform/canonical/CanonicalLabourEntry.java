@@ -147,14 +147,18 @@ class CanonicalLabourEntry extends BitemporalEntity {
   }
 
   boolean sameObservation(LabourInput input) {
+    return sameObservationExceptCost(input)
+        && sameAmount(scheduledCost, input.scheduledCost())
+        && sameAmount(actualCost, input.actualCost());
+  }
+
+  boolean sameObservationExceptCost(LabourInput input) {
     return Objects.equals(nativeTeamId, input.nativeTeamId())
         && measure == input.measure()
         && Objects.equals(staffRef, input.staffRef())
         && Objects.equals(labourDate, input.labourDate())
         && sameAmount(scheduledHours, input.scheduledHours())
         && sameAmount(actualHours, input.actualHours())
-        && sameAmount(scheduledCost, input.scheduledCost())
-        && sameAmount(actualCost, input.actualCost())
         && Objects.equals(shiftStart, input.shiftStart())
         && Objects.equals(shiftEnd, input.shiftEnd());
   }

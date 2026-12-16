@@ -243,7 +243,7 @@ class CanonicalLabourEntryService {
       if (legacy(existing)) continue;
       int revision = input.sourceUpdatedAt().compareTo(existing.sourceUpdatedAt());
       if (revision < 0) return "Source revision is older than the published fact";
-      if (revision == 0 && !existing.sameObservation(input))
+      if (revision == 0 && !existing.sameObservationExceptCost(input))
         return "Equal source revisions conflict";
       int teamRevision = input.teamUpdatedAt().compareTo(existing.teamUpdatedAt());
       if (existing.nativeTeamId().equals(input.nativeTeamId())
