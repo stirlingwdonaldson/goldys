@@ -8,7 +8,7 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-LOCAL_SKILLS = {'cleanup-audit', 'delete-comment', 'spec-to-code-compliance'}
+LOCAL_SKILLS = {'cleanup-audit', 'delete-comment', 'responsive-layout-check', 'spec-to-code-compliance'}
 VENDORED_SKILLS = {'refero-design'}
 RECIPES = {
     'new-connector', 'add-domain', 'add-metric', 'add-reporting-tool',

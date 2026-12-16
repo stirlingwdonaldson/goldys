@@ -1,0 +1,83 @@
+import "server-only";
+import { currentUserSchema } from "./auth-schema";
+import { parseSetCookie, type CookieJar } from "./cookies";
+import { ApiError, isAbortError } from "./errors";
+import { readApiResponse, type JsonResponseOptions, type VoidResponseOptions } from "./response";
+import type { Api, CurrentUser, LoginInput } from "./types";
+
+const SESSION_COOKIE = "JSESSIONID";
+const CSRF_COOKIE = "XSRF-TOKEN";
+
+export function createLiveApi(jar: CookieJar, origin: string): Api {
+  async function send(path: string, init: RequestInit = {}, cookieHeader = jar.header()): Promise<Response> {
+    const headers = new Headers(init.headers);
+    headers.set("Accept", "application/json");
+    if (cookieHeader) headers.set("Cookie", cookieHeader);
+    try {
+      return await fetch(new URL(path, origin), { ...init, headers, cache: "no-store", redirect: "manual" });
+    } catch (cause) {
+      if (isAbortError(cause)) throw cause;
+      throw new ApiError("NETWORK_ERROR", "Could not reach the Goldy's API. Try again shortly.", undefined, undefined,
+        { kind: "network", cause });
+    }
+  }
+
+  function relayCookies(response: Response): void {
+    for (const header of response.headers.getSetCookie()) {
+      const cookie = parseSetCookie(header);
+      if (cookie) jar.set(cookie);
+    }
+  }
+
+  async function read<T>(response: Response, options: JsonResponseOptions<T>): Promise<T>;
+  async function read(response: Response, options: VoidResponseOptions): Promise<void>;
+  async function read(response: Response, options: JsonResponseOptions<unknown> | VoidResponseOptions) {
+    return readApiResponse(response, options);
+  }
+
+  async function csrfToken(): Promise<string | undefined> {
+    const stored = jar.get(CSRF_COOKIE);
+    if (stored) return stored;
+    const response = await send("/api/me");
+    await response.body?.cancel();
+    return response.headers.getSetCookie().map(parseSetCookie).find(cookie => cookie?.name === CSRF_COOKIE)?.value;
+  }
+
+  return {
+    async currentUser(): Promise<CurrentUser | null> {
+      try {
+        return await read(await send("/api/me"), { schema: currentUserSchema });
+      } catch (error) {
+        if (error instanceof ApiError && (error.status === 401 || error.code === "AUTH_REQUIRED")) return null;
+        throw error;
+      }
+    },
+
+    async login(input: LoginInput): Promise<CurrentUser> {
+      const response = await send("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ email: input.email, password: input.password }).toString(),
+      });
+      const user = await read(response, { schema: currentUserSchema });
+      relayCookies(response);
+      return user;
+    },
+
+    async logout(): Promise<void> {
+      try {
+        const token = await csrfToken();
+        const cookieHeader = [jar.header(), token && !jar.get(CSRF_COOKIE) ? `${CSRF_COOKIE}=${token}` : ""]
+          .filter(Boolean).join("; ");
+        const response = await send("/api/auth/logout", {
+          method: "POST",
+          headers: token ? { "X-XSRF-TOKEN": token } : undefined,
+        }, cookieHeader);
+        relayCookies(response);
+        await read(response, { responseType: "void" });
+      } finally {
+        jar.delete(SESSION_COOKIE);
+      }
+    },
+  };
+}

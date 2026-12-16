@@ -1,0 +1,37 @@
+import "server-only";
+import type { CookieJar } from "./cookies";
+import { ApiError } from "./errors";
+import type { Api, CurrentUser, LoginInput } from "./types";
+
+export const DEMO_SESSION_COOKIE = "goldys-demo-session";
+
+export const DEMO_USER: CurrentUser = {
+  displayName: "Demo Owner",
+  department: "MANAGEMENT",
+  seniority: "OWNER",
+  mustChangePassword: false,
+};
+
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+export function createDemoApi(jar: CookieJar): Api {
+  return {
+    async currentUser() {
+      return jar.get(DEMO_SESSION_COOKIE) ? DEMO_USER : null;
+    },
+
+    async login(input: LoginInput) {
+      await delay(300);
+      if (!input.email.trim() || !input.password) {
+        throw new ApiError("INVALID_CREDENTIALS", "Invalid email or password.", undefined, undefined,
+          { status: 401, kind: "http" });
+      }
+      jar.set({ name: DEMO_SESSION_COOKIE, value: "1", path: "/", httpOnly: true, sameSite: "lax" });
+      return DEMO_USER;
+    },
+
+    async logout() {
+      jar.delete(DEMO_SESSION_COOKIE);
+    },
+  };
+}

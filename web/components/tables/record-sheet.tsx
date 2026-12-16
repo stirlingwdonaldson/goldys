@@ -1,0 +1,39 @@
+"use client";
+
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+
+export interface RecordField {
+  label: string;
+  value: React.ReactNode;
+}
+
+export function RecordSheet({ open, onClose, title, description, fields, children }: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  fields: RecordField[];
+  children?: React.ReactNode;
+}) {
+  return (
+    <Sheet open={open} onOpenChange={next => { if (!next) onClose(); }}>
+      <SheetContent side="right" className="w-full gap-0 sm:max-w-md data-[side=right]:sm:max-w-md">
+        <SheetHeader className="border-b">
+          <SheetTitle>{title}</SheetTitle>
+          {description ? <SheetDescription>{description}</SheetDescription> : null}
+        </SheetHeader>
+        <div className="flex flex-col gap-6 overflow-y-auto p-4">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
+            {fields.map(field => (
+              <div key={field.label} className="contents">
+                <dt className="text-muted-foreground">{field.label}</dt>
+                <dd className="text-right font-medium">{field.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {children}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

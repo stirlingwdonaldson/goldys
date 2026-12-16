@@ -1,6 +1,41 @@
 # DESIGN.md
 
-Entry point for design tools and agents. The approved, authoritative design docs are:
+Entry point for design tools and agents.
+
+## Two apps: the owner-view rebuild and the current app
+
+The frontend is being rebuilt from first principles as a fresh app, starting with the
+owner/GM view.
+
+- **Structure** for the rebuild is in
+  [`docs/design/information-architecture.md`](docs/design/information-architecture.md):
+  navigation, page templates, click budgets, comparisons and data-trust states.
+- **Stack** is in [the rebuild decision](docs/decisions/2026-12-16-owner-view-rebuild-stack.md):
+  Next.js with guardrails, shadcn on Base UI, Remix Icon, and shadcn Charts with ECharts as
+  the fallback.
+- **The rebuild's visual language is restrained glass**, set as theme tokens in
+  `web/app/globals.css`: see [the visual-language decision](docs/decisions/2026-12-16-owner-view-visual-language.md).
+  Style through those tokens and the shared components, never per page. Do not carry over
+  the editorial-warm look, BoardUI or Inter; a spacing grid is not decided yet.
+
+These rules apply to **both** apps:
+
+- **Don't tell people what they already know.** Every label, qualifier and note must
+  carry information the owner or manager doesn't already have. Leave out
+  "4 of 7 trading days" (they know what day it is), "This week" repeated on every card
+  under a page header that already says it, and explanations of the obvious.
+  - Partial-data indications flag *unexpected* gaps, such as Tanda missing Thursday.
+  - They never flag the normal fact that the current week is still in progress;
+    like-for-like comparisons already handle that.
+  - Before adding text, ask: would they miss it if it were gone?
+- **Never hide absence or conflict.** "No data from source X", conflicts and permission
+  denials are first-class visible states. A missing value is never rendered as 0.
+- **Component-first implementation** (below).
+
+## The current app (`frontend/`)
+
+Everything from here to the component-first section describes the current app only. Its
+approved design docs are:
 
 - [`docs/design/ui-direction.md`](docs/design/ui-direction.md): visual direction, tokens,
   responsive rules, shared building blocks. Tokens live in `frontend/app/globals.css`.
@@ -12,8 +47,8 @@ Entry point for design tools and agents. The approved, authoritative design docs
 For a fast local loop (no backend, design gallery, variant switcher, screenshots) see
 [`docs/design/ideation-loop.md`](docs/design/ideation-loop.md).
 
-Navigation groups, the page template, the 8px grid and clicks-to-goal targets are in
-[`docs/design/information-architecture.md`](docs/design/information-architecture.md).
+The current app's navigation source of truth is `frontend/lib/nav.ts`. Its 8px
+spacing rule is enforced by `frontend/tests/spacing-grid.test.ts`.
 
 Where `ui-direction.md` names Geist, gold or HSL tokens, the editorial warm decision
 above supersedes it. Read both before changing UI. Refinement preserves this direction; replacing it needs an
@@ -29,8 +64,6 @@ approved spec first.
   text and light display headings. Orange (`--color-brand`, BoardUI's accent ramp,
   `Button` `default`/`brand`) is for the action that matters on a screen. Teal is the
   second data colour. See [the decision](docs/decisions/2026-12-15-editorial-warm-boardui.md).
-- **Never hide absence or conflict.** "No data from source X", conflicts and permission
-  denials are first-class visible states. A missing value is never rendered as 0.
 - **Status vs identity colours.** Status pills (`success`, `conflict`, `missing`,
   `info`, `failed`) carry state; source tiles (Lightspeed violet, CTB teal, OpenTable
   magenta, Tanda blue via the `source-deputy` token) carry identity only. Conflicts
@@ -43,6 +76,10 @@ approved spec first.
 - Platform: `web` only.
 
 ## Component-first implementation
+
+This applies to both apps. Paths below name the current app; in the rebuild, use its own
+component folders. The rebuild's foundations are shadcn on Base UI instead of BoardUI on
+Radix.
 
 For every frontend change, including small fixes and API-driven screens:
 
