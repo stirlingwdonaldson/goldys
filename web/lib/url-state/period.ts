@@ -138,23 +138,40 @@ export function periodPresets(today: string): { label: string; period: Period }[
   ];
 }
 
-const dayMonth = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
-const fullDate = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const monthYear = new Intl.DateTimeFormat("en-AU", { month: "long", year: "numeric", timeZone: "UTC" });
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+function dateParts(iso: string): { day: number; month: string; year: number } {
+  const [year, month, day] = iso.split("-").map(Number);
+  return { day, month: MONTHS[month - 1].slice(0, 3), year };
+}
+
+function formatDay(iso: string, withYear: boolean): string {
+  const { day, month, year } = dateParts(iso);
+  return withYear ? `${day} ${month} ${year}` : `${day} ${month}`;
+}
+
+function formatRange(start: string, end: string): string {
+  if (start === end) return formatDay(start, true);
+  const a = dateParts(start);
+  const b = dateParts(end);
+  if (a.year !== b.year) return `${formatDay(start, true)} – ${formatDay(end, true)}`;
+  if (a.month !== b.month) return `${formatDay(start, false)} – ${formatDay(end, true)}`;
+  return `${a.day}–${b.day} ${b.month} ${b.year}`;
+}
 
 export function periodLabel(period: Period, today: string): string {
   const preset = periodPresets(today).find(candidate => samePeriod(candidate.period, period));
   if (preset) return preset.label;
   switch (period.grain) {
     case "week":
-      return `Week of ${dayMonth.format(toDate(period.start)!)}`;
-    case "month":
-      return monthYear.format(toDate(`${period.month}-01`)!);
+      return `Week of ${formatDay(period.start, false)}`;
+    case "month": {
+      const [year, month] = period.month.split("-").map(Number);
+      return `${MONTHS[month - 1]} ${year}`;
+    }
     case "fy":
       return `FY ${period.endYear - 1}/${String(period.endYear).slice(2)}`;
     case "range":
-      return period.start === period.end
-        ? fullDate.format(toDate(period.start)!)
-        : fullDate.formatRange(toDate(period.start)!, toDate(period.end)!);
+      return formatRange(period.start, period.end);
   }
 }

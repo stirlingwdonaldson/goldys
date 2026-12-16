@@ -68,7 +68,10 @@ describe("presets and labels", () => {
     expect(periodLabel({ grain: "week", start: "2026-11-30" }, today)).toBe("Week of 30 Nov");
     expect(periodLabel({ grain: "fy", endYear: 2025 }, today)).toBe("FY 2024/25");
     expect(periodLabel({ grain: "range", start: "2026-12-03", end: "2026-12-03" }, today)).toBe("3 Dec 2026");
-    expect(periodLabel({ grain: "range", start: "2026-12-03", end: "2026-12-10" }, today)).toMatch(/^3\D+10 Dec 2026$/);
+    expect(periodLabel({ grain: "range", start: "2026-12-03", end: "2026-12-10" }, today)).toBe("3–10 Dec 2026");
+    expect(periodLabel({ grain: "range", start: "2026-11-23", end: "2026-12-10" }, today)).toBe("23 Nov – 10 Dec 2026");
+    expect(periodLabel({ grain: "range", start: "2026-12-28", end: "2027-01-03" }, today)).toBe("28 Dec 2026 – 3 Jan 2027");
+    expect(periodLabel({ grain: "month", month: "2026-09" }, today)).toBe("September 2026");
   });
 });
 
