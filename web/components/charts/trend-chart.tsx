@@ -1,0 +1,40 @@
+"use client";
+
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import { ChartContainer } from "@/components/ui/chart";
+import { formatValue, type Unit } from "@/lib/format";
+import { ValueTooltip } from "./chart-tooltip";
+import { chartConfig, SERIES } from "./series";
+
+export interface TrendPoint {
+  label: string;
+  actual: number | null;
+  target?: number | null;
+  lastYear?: number | null;
+  forecast?: number | null;
+}
+
+export function TrendChart({ data, unit, ariaLabel }: { data: TrendPoint[]; unit: Unit; ariaLabel: string }) {
+  const series = [SERIES.actual, SERIES.target, SERIES.lastYear, SERIES.forecast]
+    .filter(item => data.some(point => point[item.key] != null));
+  return (
+    <ChartContainer config={chartConfig(series)} className="aspect-auto size-full" role="img" aria-label={ariaLabel}>
+      <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
+        <YAxis width={60} domain={["auto", "auto"]} tickLine={false} axisLine={false} tickFormatter={value => formatValue(Number(value), unit, { compact: true })} />
+        <ValueTooltip unit={unit} />
+        {series.some(item => item.key === "lastYear") ? (
+          <Line dataKey="lastYear" name="Last year" stroke="var(--color-lastYear)" strokeWidth={1.5} dot={false} />
+        ) : null}
+        {series.some(item => item.key === "target") ? (
+          <Line dataKey="target" name="Target" stroke="var(--color-target)" strokeWidth={1.5} strokeDasharray="5 4" dot={false} />
+        ) : null}
+        {series.some(item => item.key === "forecast") ? (
+          <Line dataKey="forecast" name="Forecast" stroke="var(--color-forecast)" strokeWidth={2} strokeDasharray="2 3" dot={false} />
+        ) : null}
+        <Line dataKey="actual" name="Actual" stroke="var(--color-actual)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
+      </LineChart>
+    </ChartContainer>
+  );
+}

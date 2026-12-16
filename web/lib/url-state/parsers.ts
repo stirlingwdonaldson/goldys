@@ -22,3 +22,7 @@ export const loadUrlState = createLoader(urlStateParsers);
 export const withUrlState = createSerializer(urlStateParsers);
 
 export const parseAsAskFrom = parseAsString;
+
+export const RECORD_KEY = "record";
+
+export const parseAsRecord = parseAsString;

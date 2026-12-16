@@ -3,7 +3,7 @@
 import { useQueryState, useQueryStates } from "nuqs";
 import { useMemo } from "react";
 import { samePeriod, venueToday, weekOf, type Period } from "./period";
-import { parseAsAskFrom, urlStateParsers, withUrlState, type Scope } from "./parsers";
+import { parseAsAskFrom, parseAsRecord, RECORD_KEY, urlStateParsers, withUrlState, type Scope } from "./parsers";
 
 export function useUrlState() {
   const [state, setState] = useQueryStates(urlStateParsers, { shallow: false });
@@ -22,4 +22,13 @@ export function useUrlState() {
 export function useAskFrom(): string | null {
   const [from] = useQueryState("from", parseAsAskFrom);
   return from;
+}
+
+export function useOpenRecord() {
+  const [record, setRecord] = useQueryState(RECORD_KEY, parseAsRecord);
+  return {
+    record,
+    openRecord: (id: string) => void setRecord(id),
+    closeRecord: () => void setRecord(null),
+  };
 }

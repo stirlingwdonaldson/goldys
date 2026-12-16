@@ -43,6 +43,11 @@ From `web/`, with Bun:
   (`HomeBriefing`, `AreaPage`, `PlanTabs`). Change a layout in its template and in the IA
   doc's Templates section, never in a page.
 - **Navigation:** `lib/nav.ts`. **States:** `components/states/`.
+- **Shared Goldy's components:** `components/metrics/` (MetricTile, DeltaChip, VerdictBlock,
+  BandIndicator), `components/charts/` (ChartCard and the charts), `components/tables/`
+  (DataTable, MatrixTable, RecordSheet), `components/briefing/` (Home blocks),
+  `components/controls/`, `components/layout/` and `components/states/`. Every one is shown
+  at `/components`; check there before building a new one. Format figures with `lib/format.ts`.
 
 Lint enforces: `fetch` only inside `lib/api/live.ts`, no `"use server"`, nuqs hooks only
 via `lib/url-state/hooks.ts`, Remix Icon only, Base UI only.
