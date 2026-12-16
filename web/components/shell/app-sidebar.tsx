@@ -11,7 +11,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import type { CurrentUser } from "@/lib/api";
-import { AREAS, DATA, JOBS, SETTINGS } from "@/lib/nav";
+import { AREAS, COMPONENTS, DATA, JOBS, SETTINGS } from "@/lib/nav";
 import { useUrlState } from "@/lib/url-state/hooks";
 import { NavMain } from "./nav-main";
 import { NavSecondary } from "./nav-secondary";
@@ -37,7 +37,7 @@ export function AppSidebar({ user }: { user: CurrentUser }) {
         <NavMain items={JOBS} />
         <NavMain label="Areas" items={AREAS} />
         <NavMain items={[DATA]} />
-        <NavSecondary items={[SETTINGS]} className="mt-auto" />
+        <NavSecondary items={[SETTINGS, COMPONENTS]} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

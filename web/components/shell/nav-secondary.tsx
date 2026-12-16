@@ -23,7 +23,7 @@ export function NavSecondary({ items, ...props }: { items: NavItem[] } & React.C
             const Icon = item.icon;
             return (
               <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton size="sm" isActive={isActive(pathname, item.href)}
+                <SidebarMenuButton size="sm" tooltip={item.label} isActive={isActive(pathname, item.href)}
                   render={<Link href={hrefWithState(item.href)} />}>
                   {Icon ? <Icon /> : null}
                   <span>{item.label}</span>

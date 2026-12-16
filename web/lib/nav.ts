@@ -2,6 +2,7 @@ import {
   RiCalendarScheduleLine,
   RiDatabase2Line,
   RiHome5Line,
+  RiLayoutMasonryLine,
   RiMoneyDollarBoxLine,
   RiQuestionAnswerLine,
   RiRestaurantLine,
@@ -46,9 +47,11 @@ export const DATA: NavItem & { children: NavItem[] } = {
 
 export const SETTINGS: NavItem = { label: "Settings", href: "/settings", icon: RiSettings3Line };
 
+export const COMPONENTS: NavItem = { label: "Components", href: "/components", icon: RiLayoutMasonryLine };
+
 export const ASK_HREF = "/ask";
 
-const ALL: NavItem[] = [...JOBS, ...AREAS, ...DATA.children, DATA, SETTINGS, { label: "Ask Goldy's", href: ASK_HREF, icon: RiQuestionAnswerLine }];
+const ALL: NavItem[] = [...JOBS, ...AREAS, ...DATA.children, DATA, SETTINGS, COMPONENTS, { label: "Ask Goldy's", href: ASK_HREF, icon: RiQuestionAnswerLine }];
 
 export function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";

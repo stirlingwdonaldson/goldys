@@ -16,6 +16,7 @@ describe("navItemFor", () => {
   it("names the most specific destination", () => {
     expect(navItemFor("/data/conflicts")?.label).toBe("Conflicts and rules");
     expect(navItemFor("/plan/forecast")?.label).toBe("Plan");
+    expect(navItemFor("/components")?.label).toBe("Components");
     expect(navItemFor("/nowhere")).toBeUndefined();
   });
 });
