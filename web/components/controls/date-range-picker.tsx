@@ -30,7 +30,7 @@ function DateField({ label, value, onCommit }: { label: string; value: string; o
       aria-invalid={!valid || undefined}
       placeholder="dd/mm/yyyy"
       inputMode="numeric"
-      className="w-32"
+      className="w-full min-w-0 sm:w-32"
       value={text}
       onChange={event => setText(event.target.value)}
       onBlur={() => {
@@ -72,21 +72,21 @@ export function DateRangePicker({ value, label, presets, onChange, ariaLabel, cl
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger render={<Button variant="outline" aria-label={`${ariaLabel}: ${label}`} className={className} />}>
+      <PopoverTrigger render={<Button variant="outline" aria-label={`${ariaLabel}: ${label}`} title={label} className={className} />}>
         <RiCalendarLine data-icon="inline-start" />
         <span className="truncate">{label}</span>
       </PopoverTrigger>
       <PopoverContent align="start"
-        className="max-h-(--available-height) w-auto max-w-(--available-width) gap-0 overflow-y-auto p-0 sm:flex-row">
+        className="max-h-(--available-height) w-min max-w-(--available-width) gap-0 overflow-y-auto p-0 sm:w-auto sm:flex-row">
         <div role="group" aria-label="Presets"
-          className="flex shrink-0 flex-wrap gap-1 border-b p-2 sm:w-44 sm:flex-col sm:flex-nowrap sm:border-r sm:border-b-0">
+          className="grid shrink-0 grid-cols-2 gap-1 border-b p-2 sm:flex sm:w-44 sm:flex-col sm:border-r sm:border-b-0">
           {presets.map(preset => (
             <Button
               key={preset.label}
               variant={sameRange(draft, preset.range) ? "secondary" : "ghost"}
               aria-pressed={sameRange(draft, preset.range)}
               size="sm"
-              className="sm:justify-start"
+              className="justify-start"
               onClick={() => show(preset.range)}
             >
               {preset.label}
@@ -107,11 +107,11 @@ export function DateRangePicker({ value, label, presets, onChange, ariaLabel, cl
               to: draft.end ? isoToLocalDate(draft.end) : undefined,
             }}
             onSelect={(_, day) => setDraft(current => nextDraft(current, localDateToIso(day)))}
-            className="p-3 [--cell-size:--spacing(9)] max-sm:w-full"
+            className="mx-auto p-3 [--cell-size:--spacing(9)]"
           />
-          <div className="flex flex-wrap items-center gap-2 border-t p-3">
+          <div className="flex flex-col gap-3 border-t p-3 sm:flex-row sm:items-center">
             {draft.start ? (
-              <>
+              <div className="flex items-center gap-2">
                 <DateField key={`start-${draft.start}`} label="Start date" value={draft.start}
                   onCommit={start => show({ start, end: draft.end && draft.end >= start ? draft.end : start })} />
                 <span aria-hidden>–</span>
@@ -119,14 +119,14 @@ export function DateRangePicker({ value, label, presets, onChange, ariaLabel, cl
                   <DateField key={`end-${draft.end}`} label="End date" value={draft.end}
                     onCommit={end => setDraft({ start: end < draft.start! ? end : draft.start, end })} />
                 ) : null}
-                {complete ? (
-                  <Badge variant="secondary">
-                    {rangeDays(complete)} {rangeDays(complete) === 1 ? "day" : "days"} selected
-                  </Badge>
-                ) : null}
-              </>
+              </div>
             ) : null}
-            <div className="ml-auto flex gap-2">
+            <div className="flex items-center gap-2 sm:ml-auto">
+              {complete ? (
+                <Badge variant="secondary" className="mr-auto sm:mr-2">
+                  {rangeDays(complete)} {rangeDays(complete) === 1 ? "day" : "days"} selected
+                </Badge>
+              ) : null}
               <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
               <Button
                 disabled={!complete}
