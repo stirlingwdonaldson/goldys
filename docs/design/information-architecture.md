@@ -186,6 +186,11 @@ Download) is not counted, except where the button is the destination.
 
 - **A headline figure opens a full analysis page** for that metric: trend vs target, the
   Food/Bev split, drivers and a weekly table. It has its own URL so it can be shared.
+  - Until metric analysis pages are built, Home's headlines open their area page, whose
+    template already shows the trend vs target, drivers and weekly rows: Net sales →
+    Sales & menu, Labour % → Labour, Prime cost % → Stock & COGS. Prime cost % covers
+    labour and COGS, so its area page shows only the COGS half (agreed with the owner
+    2026-12-16).
 - **A single record opens in a right-hand sheet**, so the user does not lose their place.
   Its state is kept in the URL.
 - **Period, Food/Bev/Both and open sheets live in the URL** on every page.
