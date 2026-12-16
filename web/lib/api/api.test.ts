@@ -63,6 +63,17 @@ describe("live api", () => {
     expect(new Headers(init.headers).get("Cookie")).toBe("JSESSIONID=abc");
   });
 
+  it("reads reporting endpoints with their query and treats no reservation summary as missing", async () => {
+    const fetchSpy = vi.fn(async (url: URL) => url.pathname === "/api/reservations/summary"
+      ? new Response(null, { status: 204 })
+      : json({ from: "2026-12-07", to: "2026-12-13", weeks: [] }));
+    vi.stubGlobal("fetch", fetchSpy);
+    const api = createApi("live", memoryJar({ JSESSIONID: "abc" }), "http://java.test");
+    await api.getWeeklyReport("2026-12-07", 1);
+    expect(String(fetchSpy.mock.calls[0][0])).toBe("http://java.test/api/reports/weekly?from=2026-12-07&weeks=1");
+    expect(await api.getReservationSummary("2026-12-17")).toBeNull();
+  });
+
   it("treats a 401 as signed out", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json({ code: "AUTH_REQUIRED", message: "Sign in to continue." }, { status: 401 })));
     expect(await createApi("live", memoryJar(), "http://java.test").currentUser()).toBeNull();

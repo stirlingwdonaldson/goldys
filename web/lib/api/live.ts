@@ -3,7 +3,7 @@ import { currentUserSchema } from "./auth-schema";
 import { parseSetCookie, type CookieJar } from "./cookies";
 import { ApiError, isAbortError } from "./errors";
 import { readApiResponse, type JsonResponseOptions, type VoidResponseOptions } from "./response";
-import type { Api, CurrentUser, LoginInput } from "./types";
+import type { Api, CurrentUser, DataCompleteness, LabourSummary, LoginInput, ReservationSummary, StockCoverForecast, WeeklyReport, WeeklyReportWorkbook } from "./types";
 
 const SESSION_COOKIE = "JSESSIONID";
 const CSRF_COOKIE = "XSRF-TOKEN";
@@ -43,7 +43,43 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     return response.headers.getSetCookie().map(parseSetCookie).find(cookie => cookie?.name === CSRF_COOKIE)?.value;
   }
 
+  async function getJson<T>(path: string, params: Record<string, string>): Promise<T> {
+    const query = new URLSearchParams(params).toString();
+    return await read(await send(query ? `${path}?${query}` : path), {}) as T;
+  }
+
+  async function postJson<T>(path: string, body: unknown): Promise<T> {
+    const token = await csrfToken();
+    const cookieHeader = [jar.header(), token && !jar.get(CSRF_COOKIE) ? `${CSRF_COOKIE}=${token}` : ""]
+      .filter(Boolean).join("; ");
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (token) headers["X-XSRF-TOKEN"] = token;
+    const response = await send(path, { method: "POST", headers, body: JSON.stringify(body) }, cookieHeader);
+    return await read(response, {}) as T;
+  }
+
   return {
+    getWeeklyReport: (from, weeks) =>
+      getJson<WeeklyReport>("/api/reports/weekly", { from, weeks: String(weeks) }),
+
+    async createWeeklyReportWorkbook(from, weeks) {
+      const draft = await postJson<{ id: string }>("/api/reports/weekly/drafts", { from, weeks });
+      return getJson<WeeklyReportWorkbook>(`/api/reports/weekly/drafts/${encodeURIComponent(draft.id)}/workbook`, {});
+    },
+
+    getLabourSummary: (from, to) => getJson<LabourSummary>("/api/labour/summary", { from, to }),
+
+    getDataCompleteness: (from, to) => getJson<DataCompleteness>("/api/data-completeness", { from, to }),
+
+    getTopItemStockCover: horizonDays =>
+      getJson<StockCoverForecast>("/api/stock-cover/top-items", { horizonDays: String(horizonDays) }),
+
+    async getReservationSummary(date) {
+      const response = await send(`/api/reservations/summary?${new URLSearchParams({ date })}`);
+      if (response.status === 204) return null;
+      return await read(response, {}) as ReservationSummary;
+    },
+
     async currentUser(): Promise<CurrentUser | null> {
       try {
         return await read(await send("/api/me"), { schema: currentUserSchema });
