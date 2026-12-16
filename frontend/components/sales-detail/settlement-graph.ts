@@ -93,7 +93,6 @@ export interface SettlementSummary {
   deletedOrders: string;
 }
 
-/** An amount that counts in the totals but cannot be drawn as a flow. */
 export interface UndrawnAmount {
   label: string;
   amount: string;
@@ -117,8 +116,6 @@ export function buildSettlementSankey(input: SettlementInput): SettlementSankey 
   const tone = comparisonTone(difference, Boolean(input.hasConflict || input.hasCoverageGap));
 
   const undrawn: UndrawnAmount[] = [];
-  // Sankey widths cannot be negative or absent: those amounts stay in the totals
-  // and are listed beside the chart instead of being drawn or treated as zero.
   const drawable = (item: SettlementItem): item is SettlementItem & { value: number } => {
     if (item.value !== null && item.value > 0) return true;
     undrawn.push({

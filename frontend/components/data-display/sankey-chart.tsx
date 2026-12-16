@@ -10,9 +10,7 @@ export type SankeyTone = "neutral" | "ok" | "warn" | "missing";
 export interface SankeyStageNode {
   id: string;
   label: string;
-  /** Zero-based column. Every link must go from one stage to the next. */
   stage: number;
-  /** The node's own figure, which may differ from the drawn flow width (e.g. net of refunds). */
   valueLabel: string;
   tone?: SankeyTone;
 }
@@ -20,7 +18,6 @@ export interface SankeyStageNode {
 export interface SankeyFlowLink {
   source: string;
   target: string;
-  /** Positive amount; the caller reports anything it could not draw. */
   value: number;
 }
 
@@ -67,11 +64,6 @@ interface RenderedLink {
   index: number;
 }
 
-/**
- * A staged Sankey: nodes sit in fixed columns (stages) in the order given, and
- * links carry positive amounts from one stage to the next. Labels show each
- * node's own figure; a table of every flow follows for keyboard and screen-reader use.
- */
 export function SankeyChart({
   flow,
   ariaLabel,
@@ -108,7 +100,6 @@ export function SankeyChart({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Four columns plus side labels need room; narrow layouts scroll rather than overlap. */}
       <div className="overflow-x-auto">
       <div role="img" aria-label={ariaLabel} style={{ height, minWidth: MIN_WIDTH }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
@@ -117,7 +108,6 @@ export function SankeyChart({
             margin={MARGIN}
             nodeWidth={NODE_WIDTH}
             nodePadding={NODE_PADDING}
-            // Keep the caller's order (largest first) instead of relaxing positions.
             iterations={0}
             sort={false}
             node={(props: RenderedNode) => <StageNode {...props} />}
@@ -169,12 +159,9 @@ export function SankeyChart({
 function StageNode({ x, y, width, height, payload }: RenderedNode) {
   const fill = TONE_FILL[payload.tone ?? "neutral"];
   const firstStage = payload.stage === 0;
-  // First column labels sit left of the bars, all others to the right.
   const labelX = firstStage ? x - 8 : x + width + 8;
   const anchor = firstStage ? "end" : "start";
   const middle = y + height / 2;
-  // Middle-column labels share space with the next column's bars, so they stack
-  // name over value to stay narrow.
   const middleStage = !firstStage && !payload.lastStage;
   const stacked = middleStage && height >= 24;
   const name = truncate(payload.label, middleStage && !stacked ? 16 : MAX_LABEL);
@@ -199,7 +186,6 @@ function StageNode({ x, y, width, height, payload }: RenderedNode) {
         textAnchor={anchor}
         fontSize={12}
         className="tabular-nums"
-        // A halo keeps labels legible where they cross links.
         stroke="var(--color-background)"
         strokeWidth={firstStage ? 0 : 3}
         paintOrder="stroke"
