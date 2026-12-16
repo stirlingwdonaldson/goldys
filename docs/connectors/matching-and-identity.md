@@ -98,7 +98,8 @@ so a second source can be added later without re-deriving these decisions.
   installation lock; corrections/moves reproject old/new dates. A prior fact inside the
   window of a complete verified capture but absent from it is withdrawn and recorded in
   `tanda_labour_capture_withdrawal`. Empty membership and stale/equal-conflicting or
-  missing revisions hold the whole capture. Older generations hold after any newer
+  missing revisions hold the whole capture; a cost-only difference at an equal revision
+  supersedes as a correction ([decision](../decisions/2026-12-16-tanda-cost-corrections.md)). Older generations hold after any newer
   publication, conservatively including disjoint windows. Direct unreceipted Tanda writes
   reject. Capture and projection start at the coverage start (23 November 2026).
 - **Legacy baseline:** pre-V128 facts (null revision or native team) were accepted as the

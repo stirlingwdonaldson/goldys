@@ -169,12 +169,18 @@ class TandaStaleWindowCharacterizationIntegrationTest {
     changeShift(
         conflicting,
         original.sourceRecordRef(),
-        r -> r.put("cost", original.actualCost().add(BigDecimal.ONE)));
+        r -> {
+          r.put("cost", original.actualCost().add(BigDecimal.ONE));
+          r.put("finish", r.path("finish").asLong() + 900);
+        });
     held(capture(conflicting, FROM, TO), "Equal source revisions conflict");
     changeShift(
         conflicting,
         original.sourceRecordRef(),
-        r -> r.put("updated_at", r.path("updated_at").asLong() + 100));
+        r -> {
+          r.put("finish", r.path("finish").asLong() - 900);
+          r.put("updated_at", r.path("updated_at").asLong() + 100);
+        });
     UUID corrected = capture(conflicting, FROM, TO);
     publication.publish(corrected);
     publication.publish(corrected);
@@ -188,6 +194,32 @@ class TandaStaleWindowCharacterizationIntegrationTest {
         .isEqualByComparingTo(original.actualCost().add(BigDecimal.ONE));
     assertThat(
             count("select count(*) from tanda_labour_capture_member where capture_id=?", corrected))
+        .isEqualTo(229);
+  }
+
+  @Test
+  void costOnlyChangeAtEqualRevisionPublishesAsCorrectionAndKeepsHistory() throws Exception {
+    ArrayNode rows = fixture();
+    var original = worked(mapped(rows));
+    publication.publish(capture(rows, FROM, TO));
+    BigDecimal recalculated = original.actualCost().add(new BigDecimal("1.4143"));
+    ArrayNode recosted = rows.deepCopy();
+    changeShift(recosted, original.sourceRecordRef(), r -> r.put("cost", recalculated));
+    UUID correction = capture(recosted, FROM, TO);
+    publication.publish(correction);
+    assertThat(status(correction)).isEqualTo("PUBLISHED");
+    assertThat(currentCost(original.sourceRecordRef())).isEqualByComparingTo(recalculated);
+    assertThat(
+            jdbc.queryForObject(
+                "select actual_cost from canonical_labour_entry where source_record_ref=? and superseded_at is not null",
+                BigDecimal.class,
+                original.sourceRecordRef()))
+        .isEqualByComparingTo(original.actualCost());
+    assertThat(count("select count(*) from canonical_labour_entry where superseded_at is null"))
+        .isEqualTo(229);
+    assertThat(
+            count(
+                "select count(*) from tanda_labour_capture_member where capture_id=?", correction))
         .isEqualTo(229);
   }
 
