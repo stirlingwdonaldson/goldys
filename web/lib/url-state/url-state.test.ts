@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { loadUrlState, withUrlState } from "./parsers";
-import { parsePeriod, periodLabel, periodOptions, serializePeriod, weekOf, type Period } from "./period";
+import { parsePeriod, periodFromRange, periodLabel, periodPresets, periodRange, rangeDays, serializePeriod, weekOf, type Period } from "./period";
 
 describe("period parser", () => {
   it.each<[string, Period]>([
     ["week:2026-12-07", { grain: "week", start: "2026-12-07" }],
     ["month:2026-02", { grain: "month", month: "2026-02" }],
     ["fy:2027", { grain: "fy", endYear: 2027 }],
+    ["range:2026-12-03..2026-12-16", { grain: "range", start: "2026-12-03", end: "2026-12-16" }],
   ])("round-trips %s", (value, period) => {
     expect(parsePeriod(value)).toEqual(period);
     expect(serializePeriod(period)).toBe(value);
   });
 
-  it.each(["week:2026-12-08", "week:2026-02-30", "month:2026-13", "fy:27", "this-week", ""])(
+  it.each(["week:2026-12-08", "week:2026-02-30", "month:2026-13", "fy:27", "this-week", "", "range:2026-12-16..2026-12-03", "range:2026-12-01..2026-12-32"])(
     "rejects %j",
     value => expect(parsePeriod(value)).toBeNull(),
   );
@@ -26,17 +27,48 @@ describe("weeks", () => {
   });
 });
 
-describe("period options and labels", () => {
-  const today = "2026-12-16";
-  it("offers recent weeks, months and financial years ending 30 June", () => {
-    const labels = periodOptions(today).map(period => periodLabel(period, today));
-    expect(labels.slice(0, 3)).toEqual(["This week", "Last week", "Week of 30 Nov"]);
-    expect(labels).toContain("December 2026");
-    expect(labels).toContain("November 2026");
-    expect(labels.slice(-2)).toEqual(["FY 2026/27", "FY 2025/26"]);
+describe("ranges", () => {
+  it("collapse to the week, month or financial year they cover", () => {
+    expect(periodFromRange({ start: "2026-12-07", end: "2026-12-13" })).toEqual({ grain: "week", start: "2026-12-07" });
+    expect(periodFromRange({ start: "2026-02-01", end: "2026-02-28" })).toEqual({ grain: "month", month: "2026-02" });
+    expect(periodFromRange({ start: "2026-07-01", end: "2027-06-30" })).toEqual({ grain: "fy", endYear: 2027 });
+    expect(parsePeriod("range:2026-12-01..2026-12-31")).toEqual({ grain: "month", month: "2026-12" });
   });
-  it("rolls the month back across a year", () => {
-    expect(periodOptions("2027-01-05").map(p => periodLabel(p, "2027-01-05"))).toContain("December 2026");
+  it("keep other spans as custom ranges", () => {
+    expect(periodFromRange({ start: "2026-12-08", end: "2026-12-14" })).toEqual({ grain: "range", start: "2026-12-08", end: "2026-12-14" });
+  });
+  it("round-trip through their bounds", () => {
+    for (const { period } of periodPresets("2026-12-16")) expect(periodFromRange(periodRange(period))).toEqual(period);
+  });
+  it("count days inclusively", () => {
+    expect(rangeDays({ start: "2026-12-01", end: "2026-12-31" })).toBe(31);
+    expect(rangeDays({ start: "2026-12-15", end: "2026-12-15" })).toBe(1);
+  });
+});
+
+describe("presets and labels", () => {
+  const today = "2026-12-16";
+  it("follow the venue calendar: weeks from Monday, financial years ending 30 June", () => {
+    expect(periodPresets(today).map(p => [p.label, periodRange(p.period)])).toEqual([
+      ["Today", { start: "2026-12-16", end: "2026-12-16" }],
+      ["Yesterday", { start: "2026-12-15", end: "2026-12-15" }],
+      ["This week", { start: "2026-12-14", end: "2026-12-20" }],
+      ["Last week", { start: "2026-12-07", end: "2026-12-13" }],
+      ["This month", { start: "2026-12-01", end: "2026-12-31" }],
+      ["Last month", { start: "2026-11-01", end: "2026-11-30" }],
+      ["This financial year", { start: "2026-07-01", end: "2027-06-30" }],
+      ["Last financial year", { start: "2025-07-01", end: "2026-06-30" }],
+    ]);
+  });
+  it("roll the month back across a year", () => {
+    expect(periodRange(periodPresets("2027-01-05")[5].period)).toEqual({ start: "2026-12-01", end: "2026-12-31" });
+  });
+  it("name presets, then fall back to dates", () => {
+    expect(periodLabel({ grain: "week", start: "2026-12-07" }, today)).toBe("Last week");
+    expect(periodLabel({ grain: "week", start: "2026-11-30" }, today)).toBe("Week of 30 Nov");
+    expect(periodLabel({ grain: "fy", endYear: 2025 }, today)).toBe("FY 2024/25");
+    expect(periodLabel({ grain: "range", start: "2026-12-03", end: "2026-12-03" }, today)).toBe("3 Dec 2026");
+    expect(periodLabel({ grain: "range", start: "2026-12-03", end: "2026-12-10" }, today)).toMatch(/^3\D+10 Dec 2026$/);
   });
 });
 
