@@ -33,9 +33,14 @@ in `web/`, under [the stack decision](2026-12-16-owner-view-rebuild-stack.md).
 
 ## URL state
 
-- Period is `week:<Monday>`, `month:<YYYY-MM>` or `fy:<year it ends>`; Food/Bev/Both is
-  `scope=food|bev|both`. Absent means this week and Both, and the defaults are left out of
-  URLs.
+- Period is `week:<Monday>`, `month:<YYYY-MM>`, `fy:<year it ends>` or
+  `range:<start>..<end>`; Food/Bev/Both is `scope=food|bev|both`. Absent means this week
+  and Both, and the defaults are left out of URLs. A range that covers exactly one week,
+  month or financial year is stored as that period, so each span has one URL and one label.
+- The period picker is Goldy's `DateRangePicker` (`components/controls/`), built from
+  shadcn's calendar and popover because shadcn has no range picker with presets. Its
+  presets follow the venue calendar (weeks from Monday, financial years) instead of
+  calendar years, and there is no "All time", which has no like-for-like comparison.
 - A copied link names an absolute period, except "this week", which stays relative.
 - Navigation links carry the current period and scope.
 - "Today" is the date in Australia/Melbourne. The trading-day rule (a day ends at close)
