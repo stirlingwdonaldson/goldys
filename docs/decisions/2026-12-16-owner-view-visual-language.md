@@ -31,6 +31,10 @@ All of it lives in `web/app/globals.css`, as shadcn theme variables for light an
   "Helvetica Neue", Helvetica, Arial, sans-serif`. SF Pro cannot be self-hosted, so Geist
   was removed rather than kept as a web font. Tabular numerals are set on `html`, so every
   figure lines up.
+- **Card surface:** cards carry a white glass edge (`--surface-edge`) and a soft shadow
+  (`--surface-shadow`) instead of a dark hairline, with 24px padding (16px for small cards),
+  matching the chosen mock-up. An unlayered rule keyed on `data-slot="card"` sets them, so the
+  stock `Card` stays unedited.
 - **Radius:** base 10px for controls; cards 16px (`--radius-xl` is 1.6× the base), with
   the rest of the scale stepping evenly from it.
 - **Shadows:** `--shadow-xs` to `--shadow-lg` are softer, longer and cooler than

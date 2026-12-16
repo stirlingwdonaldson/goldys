@@ -8,6 +8,8 @@ import { Sparkline } from "@/components/charts/sparkline";
 import { StackedBarsChart } from "@/components/charts/stacked-bars-chart";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { VarianceBridgeChart } from "@/components/charts/variance-bridge-chart";
+import { compare } from "@/components/metrics/delta";
+import { DeltaChip } from "@/components/metrics/delta-chip";
 import { BandIndicator } from "@/components/metrics/band-indicator";
 import { MetricTile } from "@/components/metrics/metric-tile";
 import { MetricGrid } from "@/components/metrics/metric-grid";
@@ -32,7 +34,7 @@ export function ChartsSection() {
       description="ChartCard with TrendChart, DailyBarsChart, VarianceBridgeChart, StackedBarsChart, MixSplit, Sparkline and BandIndicator. Built on shadcn Charts; pages never import the chart library.">
       <Specimen label="ChartCard height lg · TrendChart · actual vs target vs last year">
         <ChartCard title="Net sales by week" height="lg" legend={[SERIES.actual, SERIES.target, SERIES.lastYear]}
-          headline={<p className="text-2xl font-semibold">{formatValue(109_800, "currency")}</p>}>
+          headline={<span className="font-semibold">{formatValue(109_800, "currency")}</span>}>
           <TrendChart data={SAMPLE_TREND} unit="currency" ariaLabel="Net sales by week against target and last year" />
         </ChartCard>
       </Specimen>
@@ -43,7 +45,11 @@ export function ChartsSection() {
           </ChartCard>
         </Specimen>
         <Specimen label="DailyBarsChart · target marks · a missing day">
-          <ChartCard title="Net sales by day" legend={[SERIES.actual, { ...SERIES.target, style: "mark" }]}>
+          <ChartCard title="Net sales by day" legend={[SERIES.actual, { ...SERIES.target, style: "mark" }]}
+            headline={<>
+              <span className="font-semibold">{formatValue(95_620, "currency")}</span>
+              <DeltaChip size="sm" delta={compare({ actual: 95_620, reference: 93_400, unit: "currency", polarity: "higherIsBetter", format: { compact: true } })} />
+            </>}>
             <DailyBarsChart data={SAMPLE_DAILY} unit="currency" ariaLabel="Net sales by day against each day's target. Thursday has no data." />
           </ChartCard>
         </Specimen>

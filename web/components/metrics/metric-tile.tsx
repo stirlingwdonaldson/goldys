@@ -25,8 +25,8 @@ export interface MetricTileProps {
   footer?: React.ReactNode;
 }
 
-const VALUE_SIZE: Record<MetricTileSize, string> = { lg: "text-4xl", md: "text-3xl", sm: "text-xl" };
-const MIN_HEIGHT: Record<MetricTileSize, string> = { lg: "min-h-44", md: "min-h-36", sm: "min-h-24" };
+const VALUE_SIZE: Record<MetricTileSize, string> = { lg: "text-5xl", md: "text-4xl", sm: "text-2xl" };
+const MIN_HEIGHT: Record<MetricTileSize, string> = { lg: "min-h-48", md: "min-h-40", sm: "min-h-24" };
 
 function Comparisons({ actual, comparisons, unit, polarity, size }: {
   actual: number;
@@ -40,20 +40,20 @@ function Comparisons({ actual, comparisons, unit, polarity, size }: {
   const [primary, ...rest] = resolved;
   const shown = size === "sm" ? [] : rest;
   return (
-    <dl className="flex flex-col gap-1.5">
+    <dl className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <dt className="sr-only">{COMPARISON_LABELS[primary.kind]}</dt>
         <dd className="contents">
           <DeltaChip delta={primary.delta} size={size === "sm" ? "sm" : "default"} />
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             vs {COMPARISON_LABELS[primary.kind].toLowerCase()} {formatValue(primary.value, unit, { compact: true })}
           </span>
         </dd>
       </div>
       {shown.map(comparison => (
-        <div key={comparison.kind} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-          <dt>{COMPARISON_LABELS[comparison.kind]} {formatValue(comparison.value, unit, { compact: true })}</dt>
-          <dd><DeltaChip delta={comparison.delta} size="sm" /></dd>
+        <div key={comparison.kind} className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
+          <dd><DeltaChip delta={comparison.delta} variant="plain" /></dd>
+          <dt>vs {COMPARISON_LABELS[comparison.kind].toLowerCase()} {formatValue(comparison.value, unit, { compact: true })}</dt>
         </div>
       ))}
     </dl>
@@ -77,7 +77,7 @@ function Body({ figure, unit, polarity, comparisons, size }: Pick<MetricTileProp
     case "missing":
       return (
         <div className="flex flex-col gap-1">
-          <p className={cn("font-semibold tracking-tight text-muted-foreground", VALUE_SIZE[size])}>
+          <p className={cn("leading-none font-semibold tracking-tight text-muted-foreground", VALUE_SIZE[size])}>
             <span aria-hidden>—</span><span className="sr-only">No value</span>
           </p>
           <p className="text-xs text-muted-foreground">{figure.reason}</p>
@@ -85,8 +85,8 @@ function Body({ figure, unit, polarity, comparisons, size }: Pick<MetricTileProp
       );
     case "value":
       return (
-        <div className="flex flex-col gap-2">
-          <p className={cn("font-semibold tracking-tight", VALUE_SIZE[size],
+        <div className="flex flex-col gap-3">
+          <p className={cn("leading-none font-semibold tracking-tight", VALUE_SIZE[size],
             figure.note && "underline decoration-caution decoration-dotted decoration-2 underline-offset-[6px]")}>
             {formatValue(figure.value, unit, { compact: unit === "currency" && size !== "lg" })}
           </p>
@@ -100,14 +100,16 @@ function Body({ figure, unit, polarity, comparisons, size }: Pick<MetricTileProp
 export function MetricTile({ label, unit, polarity, figure, comparisons, qualification, href, size = "md", footer }: MetricTileProps) {
   const heading = (
     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-      <h3 className={cn("font-medium", size === "sm" ? "text-xs text-muted-foreground" : "text-sm")}>{label}</h3>
+      <h3 className={cn("text-muted-foreground", size === "sm" ? "text-xs" : "text-sm")}>{label}</h3>
       {qualification ? <span className="text-xs text-muted-foreground">{qualification}</span> : null}
     </div>
   );
   const content = (
     <>
-      {heading}
-      <Body figure={figure} unit={unit} polarity={polarity} comparisons={comparisons} size={size} />
+      <div className="flex flex-col gap-3">
+        {heading}
+        <Body figure={figure} unit={unit} polarity={polarity} comparisons={comparisons} size={size} />
+      </div>
       {footer}
     </>
   );

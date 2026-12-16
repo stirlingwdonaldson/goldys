@@ -21,16 +21,19 @@ export function ChartCard({ title, description, headline, action, legend, status
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <CardTitle className="font-semibold">{title}</CardTitle>
+          {headline && ready ? headline : null}
+        </div>
         {description ? <CardDescription>{description}</CardDescription> : null}
-        {action ? <CardAction>{action}</CardAction> : null}
+        {action ? <CardAction>{action}</CardAction> : legend && ready ? (
+          <CardAction><SeriesLegend series={legend} className="justify-end" /></CardAction>
+        ) : null}
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {headline && ready ? headline : null}
+      <CardContent>
         <div className={cn(CHART_HEIGHT[height], "min-w-0")}>
           {ready ? children : <SectionStatusView status={status} />}
         </div>
-        {legend && ready ? <SeriesLegend series={legend} /> : null}
       </CardContent>
     </Card>
   );
