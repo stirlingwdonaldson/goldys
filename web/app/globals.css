@@ -17,6 +17,14 @@
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar: var(--sidebar);
     --color-chart-5: var(--chart-5);
+    --color-chart-target: var(--chart-target);
+    --color-chart-last-year: var(--chart-last-year);
+    --color-chart-forecast: var(--chart-forecast);
+    --color-chart-food: var(--chart-food);
+    --color-chart-bev: var(--chart-bev);
+    --color-good: var(--good);
+    --color-bad: var(--bad);
+    --color-caution: var(--caution);
     --color-chart-4: var(--chart-4);
     --color-chart-3: var(--chart-3);
     --color-chart-2: var(--chart-2);
@@ -85,6 +93,14 @@
     --chart-3: #b54708;
     --chart-4: #7a5af8;
     --chart-5: #475467;
+    --chart-target: #344054;
+    --chart-last-year: #667085;
+    --chart-forecast: #7a5af8;
+    --chart-food: var(--chart-2);
+    --chart-bev: var(--chart-3);
+    --good: #0f6b3c;
+    --bad: #b42318;
+    --caution: #8a4b08;
     --radius: 0.625rem;
     --sidebar: rgb(255 255 255 / 0.62);
     --sidebar-foreground: #1d2939;
@@ -125,6 +141,12 @@
     --chart-3: #f7b27a;
     --chart-4: #b9a6ff;
     --chart-5: #a9b4c6;
+    --chart-target: #d0d5dd;
+    --chart-last-year: #8e99ab;
+    --chart-forecast: #b9a6ff;
+    --good: #7ee2a8;
+    --bad: #ff9b8f;
+    --caution: #fdc77a;
     --sidebar: rgb(20 26 42 / 0.6);
     --sidebar-foreground: #dbe2ee;
     --sidebar-primary: #8cb0ff;
@@ -160,6 +182,7 @@
     [data-slot="popover-content"],
     [data-slot="dropdown-menu-content"],
     [data-slot="dropdown-menu-sub-content"],
+    [data-slot="dialog-content"],
     [data-slot="select-content"],
     [data-slot="sheet-content"],
     [data-slot="sidebar-inner"] {

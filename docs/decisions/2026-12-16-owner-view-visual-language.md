@@ -40,11 +40,22 @@ Contrast was checked against the brightest and darkest points of each backdrop w
 surfaces composited over them. The weakest text pair is muted text straight on the dark
 backdrop at 5.4:1; everything else is 5.5:1 or better.
 
-## Not yet tokens
+## Delta, status and chart tokens
 
-The direction mock-ups also used good and bad delta colours (light `#0f6b3c` / `#b42318`
-on pale chips; dark `#7ee2a8` / `#ff9b8f`), always paired with ▲/▼ and a word. They become
-tokens with the first component that shows a delta, not before.
+Added with the first components that show deltas and charts (the `/components` gallery):
+
+- **Delta and status:** `--good` (`#0f6b3c` / `#7ee2a8`), `--bad` (`#b42318` / `#ff9b8f`) and
+  `--caution` (`#8a4b08` / `#fdc77a`, for partial and conflict). Chips draw them as text on a
+  12% tint of the same colour, and always carry ▲/▼/● and a word, never colour alone.
+- **Chart series:** `--chart-target` (`#344054` / `#d0d5dd`, dashed or a mark),
+  `--chart-last-year` (`#667085` / `#8e99ab`, thin), `--chart-forecast` (`#7a5af8` / `#b9a6ff`,
+  dotted) and `--chart-food` / `--chart-bev`, which alias `--chart-2` / `--chart-3` so Food and
+  Bev keep one colour everywhere. Actual is `--chart-1`, the accent.
+
+Checked against the brightest backdrop point with the card composited over it: chip text is
+5.0:1 or better in light and 6.0:1 or better in dark; the last-year line is 4.6:1 in light.
+
+Dialogs (`dialog-content`) joined the base-layer glass rule.
 
 ## Consequences
 
