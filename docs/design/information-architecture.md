@@ -82,6 +82,9 @@ These are three distinct states. Each needs its own shared component.
 A data problem appears on Home only as the small note next to the affected number. Fixing
 data problems happens under Data, by the owner or GM.
 
+Freshness has no standing timestamp on the page. A late or missing source shows as that
+partial note; each verdict figure's tooltip says when it was last updated.
+
 ## Navigation
 
 Model: **jobs first, then areas, then data.** The model was chosen over five alternatives
