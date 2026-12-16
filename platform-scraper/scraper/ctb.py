@@ -43,6 +43,7 @@ WEEK_VALUES = {
     "value_ClosingStock": "closing-stock",
 }
 FOOD_PL_WEEKS = 5
+VENUE_OUTLET = "Goldy's Tavern - DTP"
 
 
 class CtbPortal:
@@ -113,6 +114,28 @@ class CtbPortal:
         capture = Capture(SOURCE, "food-pl", venue_date, request, "application/json", document)
         try:
             capture.figures, capture.checks = parse_food_pl(bundle, venue_date, start)
+        except ExtractionError as e:
+            capture.error = str(e)
+        return capture
+
+
+    def missing_revenue(self, start: date, end: date, venue_date: date) -> Capture:
+        params = {"startDate": start.isoformat(), "endDate": end.isoformat()}
+        request = {"actions": ["Report/MissingRevenueReport", "aspx/DisplayReportXLS.aspx"], "params": params}
+        response = self._client.post(f"{BASE}/Report/MissingRevenueReport", data=params, headers=_XHR)
+        if response.status != 200:
+            raise SourceError("HTTP_ERROR", f"Report/MissingRevenueReport returned HTTP {response.status}")
+        payload = _json(response.body)
+        token = str(payload.get("Info") or "")
+        if not payload.get("IsSuccess") or not re.fullmatch(r"[0-9A-Fa-f]{16,64}", token):
+            raise SourceError("SOURCE_ERROR", "Missing revenue report returned no report token")
+        download = self._client.get(f"{BASE}/aspx/DisplayReportXLS.aspx", params={"r_id": token},
+                                    headers={"Referer": f"{BASE}/Default/Home2"})
+        if download.status != 200 or not download.body.startswith(b"PK"):
+            raise SourceError("HTTP_ERROR", f"Missing revenue download returned HTTP {download.status}, not a workbook")
+        capture = Capture(SOURCE, "missing-revenue", venue_date, request, XLSX, download.body)
+        try:
+            capture.figures, capture.checks = parse_missing_revenue(download.body, start, end)
         except ExtractionError as e:
             capture.error = str(e)
         return capture
@@ -307,7 +330,8 @@ def parse_food_pl(bundle: dict, venue_date: date, since: date) -> tuple[list[Fig
         def add(metric: str, value: Decimal, unit: str = "AUD", tax: str = "UNKNOWN") -> None:
             figures.append(Figure(metric, venue, "PERIOD", start, end, value, unit, tax))
 
-        for metric in ("purchases", "requisitions-in", "requisitions-out"):
+        add("purchases", values["purchases"], tax="INC_TAX")
+        for metric in ("requisitions-in", "requisitions-out"):
             add(metric, values[metric])
         for name, series in gross.items():
             add("gross-revenue" if name == "all" else f"gross-revenue-{name}", series[i], tax="INC_TAX")
@@ -328,3 +352,64 @@ def parse_food_pl(bundle: dict, venue_date: date, since: date) -> tuple[list[Fig
         "cogs = opening stock + purchases + requisitions in - requisitions out - closing stock",
     ]
     return figures, checks
+
+
+def parse_missing_revenue(workbook: bytes, start: date, end: date) -> tuple[list[Figure], list[str]]:
+    try:
+        ws = openpyxl.load_workbook(io.BytesIO(workbook), data_only=True).worksheets[0]
+    except Exception as e:
+        raise ExtractionError(f"Missing revenue workbook unreadable: {type(e).__name__}") from e
+    lines = []
+    for row in ws.iter_rows(values_only=True):
+        cells = [(i, _cell_text(v)) for i, v in enumerate(row, start=1) if _cell_text(v)]
+        if cells:
+            lines.append(cells)
+    if not lines or label(lines[0][0][1]) != "missing revenue dates":
+        raise ExtractionError("Not a Missing Revenue Dates workbook")
+    texts = [" ".join(t for _, t in line) for line in lines]
+    ranges = [t for t in texts if t.lower().startswith("date range:")]
+    if len(ranges) != 1:
+        raise ExtractionError("Missing revenue workbook has no single date range line")
+    m = re.fullmatch(r"date range:\s*(\S+)\s*-\s*(\S+)", ranges[0].strip(), flags=re.I)
+    if not m or (_dmy(m.group(1)), _dmy(m.group(2))) != (start, end):
+        raise ExtractionError(f"Missing revenue covers {ranges[0][:40]!r}, expected {start}..{end}")
+    if not any(re.fullmatch(r"Page \d+/\d+", t.strip()) for t in texts):
+        raise ExtractionError("Missing revenue workbook has no page footer")
+    body = texts.index(next(t for t in texts if t.lower().startswith("not including")))
+    outlets: dict[str, list[date] | None] = {}
+    current: str | None = None
+    for line, text in zip(lines[body + 1:], texts[body + 1:]):
+        column = line[0][0]
+        if re.fullmatch(r"Page \d+/\d+", text.strip()):
+            break
+        if column == 2 and len(line) == 1:
+            if text in outlets:
+                raise ExtractionError(f"Outlet {text!r} listed twice")
+            current = text
+            outlets[current] = None
+        elif current is None or column != 3 or len(line) != 1:
+            raise ExtractionError(f"Unrecognised missing revenue line {text[:40]!r}")
+        elif label(text) == "missing date":
+            if outlets[current] is not None:
+                raise ExtractionError(f"{current}: repeated Missing Date header")
+            outlets[current] = []
+        elif outlets[current] is None:
+            raise ExtractionError(f"{current}: date before the Missing Date header")
+        elif label(text) == "no missing revenue":
+            if outlets[current]:
+                raise ExtractionError(f"{current}: dates and 'No missing revenue' together")
+        else:
+            d = day(text, ("%A, %d %B %Y",))
+            if not start <= d <= end or d in outlets[current]:
+                raise ExtractionError(f"{current}: missing date {d} repeated or outside {start}..{end}")
+            outlets[current].append(d)
+    if VENUE_OUTLET not in outlets or any(v is None for v in outlets.values()):
+        raise ExtractionError(f"Missing revenue workbook lacks {VENUE_OUTLET!r} or an outlet's date list")
+    figures: list[Figure] = []
+    for outlet, days in outlets.items():
+        figures.append(Figure("missing-revenue-days", outlet, "PERIOD", start, end, Decimal(len(days)), "COUNT", "NOT_APPLICABLE"))
+        figures += [Figure("revenue-missing", outlet, "DAY", d, d, Decimal(1), "COUNT", "NOT_APPLICABLE") for d in days]
+    return figures, [
+        "workbook date range equals the requested range",
+        f"{len(outlets)} outlets each list dates or 'No missing revenue', within range, no repeats",
+    ]

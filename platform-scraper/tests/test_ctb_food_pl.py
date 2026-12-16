@@ -76,6 +76,7 @@ def test_weekly_cogs_from_chained_stock_and_purchases():
     assert cogs[date(2026, 12, 7)] == Decimal("40323.61") + Decimal("30993.18") - Decimal("43268.94")
     assert by_week(figures, "opening-stock")[date(2026, 12, 7)] == Decimal("40323.61")
     assert date(2026, 12, 14) not in by_week(figures, "purchases")
+    assert {f.tax_basis for f in figures if f.metric == "purchases"} == {"INC_TAX"}
     assert by_week(figures, "net-revenue-food")[date(2026, 12, 7)] == Decimal("53918.1095")
     ratio = by_week(figures, "cogs-ratio")[date(2026, 12, 7)]
     assert ratio == (cogs[date(2026, 12, 7)] / by_week(figures, "net-revenue")[date(2026, 12, 7)]).quantize(Decimal("0.000001"))

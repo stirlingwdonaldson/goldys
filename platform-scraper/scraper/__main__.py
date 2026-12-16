@@ -38,6 +38,7 @@ def collect(source: str, days: int, venue_date: date):
             with CtbPortal(_env("CTB_EMAIL"), _env("CTB_PASSWORD")) as ctb:
                 yield ctb.live_food_cost(venue_date)
                 yield ctb.food_pl(venue_date)
+                yield ctb.missing_revenue(start, end, venue_date)
         except SourceError as e:
             yield _source_failure("CTB_PORTAL", e, venue_date)
     if source in ("lightspeed", "all"):
