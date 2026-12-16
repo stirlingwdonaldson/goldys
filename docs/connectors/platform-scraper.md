@@ -57,6 +57,8 @@ CTB's Gross Profit / Food Cost Summary report (`Report/ShowFoodCostSummary`) is 
 so it is not read. Food P&L purchases cover the whole venue and differ from the Live Food
 Cost outlet purchases (14 December week to date: 1,873.30 against DTP 1,703).
 
+Measured differences against our data: [platform discrepancies, 16 December 2026](platform-discrepancies-2026-12-16.md).
+
 ## Comparison statuses
 
 | Status | Meaning |
