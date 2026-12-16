@@ -1,0 +1,23 @@
+"use client";
+
+import { AskPanel } from "@/components/ask/ask-panel";
+import { AskPanelProvider } from "@/components/ask/ask-panel-provider";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import type { CurrentUser } from "@/lib/api";
+import { AppHeader } from "./app-header";
+import { AppSidebar } from "./app-sidebar";
+
+export function AppShell({ user, demo, children }: { user: CurrentUser; demo: boolean; children: React.ReactNode }) {
+  return (
+    <SidebarProvider>
+      <AskPanelProvider>
+        <AppSidebar user={user} />
+        <SidebarInset className="min-w-0">
+          <AppHeader demo={demo} />
+          <div className="flex-1 p-6">{children}</div>
+        </SidebarInset>
+        <AskPanel />
+      </AskPanelProvider>
+    </SidebarProvider>
+  );
+}
