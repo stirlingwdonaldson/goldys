@@ -43,6 +43,11 @@ in `web/`, under [the stack decision](2026-12-16-owner-view-rebuild-stack.md).
 
 ## Shell and templates
 
+- The shell is shadcn's `sidebar-16` block: a sticky full-width header above the sidebar,
+  the page and the Ask panel. The block's search form, breadcrumb and sample project list
+  were left out: the IA has no search, and a breadcrumb would repeat the page title.
+- Settings holds the light/dark theme, defaulting to the device's setting. The choice is
+  kept per browser (next-themes local storage), not on the user's account.
 - The period switcher and Food/Bev/Both toggle sit in the shared header on every page.
   The templates' header slot holds only the title and the page's primary action. An area
   where Food/Bev/Both does not apply will need a way to hide the toggle.
