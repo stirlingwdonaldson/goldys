@@ -25,7 +25,11 @@ export interface MetricTileProps {
   footer?: React.ReactNode;
 }
 
-const VALUE_SIZE: Record<MetricTileSize, string> = { lg: "text-5xl", md: "text-4xl", sm: "text-2xl" };
+const VALUE_SIZE: Record<MetricTileSize, string> = {
+  lg: "text-[clamp(1.5rem,19cqi,3rem)]/none",
+  md: "text-[clamp(1.25rem,22cqi,2.25rem)]/none",
+  sm: "text-[clamp(1rem,22cqi,1.5rem)]/none",
+};
 const MIN_HEIGHT: Record<MetricTileSize, string> = { lg: "min-h-48", md: "min-h-40", sm: "min-h-24" };
 
 function Comparisons({ actual, comparisons, unit, polarity, size }: {
@@ -77,7 +81,7 @@ function Body({ figure, unit, polarity, comparisons, size }: Pick<MetricTileProp
     case "missing":
       return (
         <div className="flex flex-col gap-1">
-          <p className={cn("leading-none font-semibold tracking-tight text-muted-foreground", VALUE_SIZE[size])}>
+          <p className={cn("font-semibold tracking-tight text-muted-foreground", VALUE_SIZE[size])}>
             <span aria-hidden>—</span><span className="sr-only">No value</span>
           </p>
           <p className="text-xs text-muted-foreground">{figure.reason}</p>
@@ -86,7 +90,7 @@ function Body({ figure, unit, polarity, comparisons, size }: Pick<MetricTileProp
     case "value":
       return (
         <div className="flex flex-col gap-3">
-          <p className={cn("leading-none font-semibold tracking-tight", VALUE_SIZE[size],
+          <p className={cn("font-semibold tracking-tight", VALUE_SIZE[size],
             figure.note && "underline decoration-caution decoration-dotted decoration-2 underline-offset-[6px]")}>
             {formatValue(figure.value, unit, { compact: unit === "currency" && size !== "lg" })}
           </p>
@@ -114,7 +118,7 @@ export function MetricTile({ label, unit, polarity, figure, comparisons, qualifi
     </>
   );
   return (
-    <Card size={size === "sm" ? "sm" : "default"} className={cn("relative px-(--card-spacing)", MIN_HEIGHT[size],
+    <Card size={size === "sm" ? "sm" : "default"} className={cn("@container relative px-(--card-spacing)", MIN_HEIGHT[size],
       href && "transition-shadow has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring hover:shadow-md")}>
       {href ? (
         <Link href={href} className="flex flex-1 flex-col gap-(--card-spacing) outline-none">

@@ -194,6 +194,22 @@
     }
 }
 
+@layer base {
+    @media (pointer: coarse) {
+        :is([data-slot="button"], [data-slot="toggle-group-item"], [data-slot="select-trigger"], [data-slot="popover-trigger"],
+            [data-slot="dropdown-menu-trigger"], [data-slot="tooltip-trigger"], [data-slot="sidebar-trigger"]) {
+            position: relative;
+        }
+        :is([data-slot="button"], [data-slot="toggle-group-item"], [data-slot="select-trigger"], [data-slot="popover-trigger"],
+            [data-slot="dropdown-menu-trigger"], [data-slot="tooltip-trigger"], [data-slot="sidebar-trigger"])::after {
+            content: "";
+            position: absolute;
+            inset-block: min(0px, calc(50% - 22px));
+            inset-inline: min(0px, calc(50% - 22px));
+        }
+    }
+}
+
 [data-slot="card"] {
     --card-spacing: 1.5rem;
     --tw-ring-color: var(--surface-edge);

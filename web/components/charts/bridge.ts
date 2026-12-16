@@ -26,3 +26,13 @@ export function bridgeBars({ start, steps, end }: {
   bars.push({ label: end.label, base: 0, size: running, value: running, kind: "total" });
   return bars;
 }
+
+export function wrapLabel(label: string, maxChars: number): string[] {
+  const lines: string[] = [];
+  for (const word of label.split(" ")) {
+    const last = lines.at(-1);
+    if (last !== undefined && `${last} ${word}`.length <= maxChars) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}

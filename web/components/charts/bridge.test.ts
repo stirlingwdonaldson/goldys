@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bridgeBars } from "./bridge";
+import { bridgeBars, wrapLabel } from "./bridge";
 
 describe("bridgeBars", () => {
   it("floats each step from the running total and ends on the sum", () => {
@@ -14,5 +14,17 @@ describe("bridgeBars", () => {
       { label: "Spend", base: 105, size: 3, value: -3, kind: "decrease" },
       { label: "Actual", base: 0, size: 105, value: 105, kind: "total" },
     ]);
+  });
+});
+
+describe("wrapLabel", () => {
+  it("keeps a label on one line when it fits the band", () => {
+    expect(wrapLabel("Spend per head", 20)).toEqual(["Spend per head"]);
+  });
+
+  it("breaks between words when the band is narrow, never inside a word", () => {
+    expect(wrapLabel("Spend per head", 9)).toEqual(["Spend per", "head"]);
+    expect(wrapLabel("Spend per head", 6)).toEqual(["Spend", "per", "head"]);
+    expect(wrapLabel("Covers", 3)).toEqual(["Covers"]);
   });
 });

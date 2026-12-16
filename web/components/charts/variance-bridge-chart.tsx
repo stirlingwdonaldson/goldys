@@ -3,11 +3,11 @@
 import { Bar, CartesianGrid, Cell, ComposedChart, LabelList, XAxis, YAxis } from "recharts";
 import { ChartContainer } from "@/components/ui/chart";
 import { formatValue, type Unit } from "@/lib/format";
-import { bridgeBars, type BridgeStep } from "./bridge";
+import { bridgeBars, wrapLabel, type BridgeStep } from "./bridge";
 
-function WrappedTick(props: { x?: number | string; y?: number | string; payload?: { value: string } }) {
-  const words = String(props.payload?.value ?? "").split(" ");
-  const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : words;
+function WrappedTick(props: { x?: number | string; y?: number | string; width?: number | string; visibleTicksCount?: number; payload?: { value: string } }) {
+  const band = Number(props.width ?? 0) / Math.max(1, props.visibleTicksCount ?? 1);
+  const lines = wrapLabel(String(props.payload?.value ?? ""), Math.max(1, Math.floor((band - 4) / 6)));
   return (
     <text x={props.x} y={props.y} textAnchor="middle" className="fill-muted-foreground text-[11px]">
       {lines.map((line, index) => <tspan key={line} x={props.x} dy={index === 0 ? 12 : 13}>{line}</tspan>)}
@@ -41,7 +41,7 @@ export function VarianceBridgeChart({ start, steps, end, unit, ariaLabel }: {
     <ChartContainer config={{}} className="aspect-auto size-full" role="img" aria-label={ariaLabel}>
       <ComposedChart data={data} margin={{ top: 24, right: 8, bottom: 0, left: 0 }}>
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} height={36} tick={<WrappedTick />} />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} height={52} tick={<WrappedTick />} />
         <YAxis width={60} domain={[floor, high + pad * 0.4]} tickLine={false} axisLine={false} allowDataOverflow
           tickFormatter={value => formatValue(Number(value), unit, { compact: true })} />
         <Bar dataKey="base" stackId="bridge" fill="transparent" isAnimationActive={false} />
