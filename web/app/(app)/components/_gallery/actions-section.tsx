@@ -70,7 +70,7 @@ export function ListsSection() {
   const [notes, setNotes] = useState<Record<string, string>>({ labour: "Two functions on Saturday; extra floor staff agreed." });
   const items = sampleNeedsYou(hrefWithState).map(item => ({ ...item, note: notes[item.id] }));
   return (
-    <GallerySection id="lists" title="Lists" description="NeedsYouList (Open and Add a note, with NoteDialog), its empty state, and RestOfWeek.">
+    <GallerySection id="lists" title="Lists" description="NeedsYouList (Open and Add a note, with NoteDialog; notes are optional; past its limit, and N more expands in place with ?needs=all), its empty state, and RestOfWeek (labour column only when rostered hours are given).">
       <Specimen label="NeedsYouList">
         <SectionCard title="Needs you">
           <NeedsYouList items={items} onSaveNote={(id, note) => setNotes(current => ({ ...current, [id]: note }))} />
@@ -82,6 +82,16 @@ export function ListsSection() {
         </Specimen>
         <Specimen label="RestOfWeek · Sunday bookings missing">
           <SectionCard title="Rest of the week" flush><RestOfWeek days={SAMPLE_REST_OF_WEEK} /></SectionCard>
+        </Specimen>
+        <Specimen label="RestOfWeek · booked covers only, labour not yet available">
+          <SectionCard title="Rest of the week" flush>
+            <RestOfWeek days={SAMPLE_REST_OF_WEEK.map(({ day, bookings, bookingsLastYear }) => ({ day, bookings, bookingsLastYear }))} />
+          </SectionCard>
+        </Specimen>
+        <Specimen label="NeedsYouList · more than the limit, no notes yet · and N more expands (?needs=all)">
+          <SectionCard title="Needs you">
+            <NeedsYouList limit={2} items={sampleNeedsYou(hrefWithState)} />
+          </SectionCard>
         </Specimen>
       </SpecimenGrid>
     </GallerySection>

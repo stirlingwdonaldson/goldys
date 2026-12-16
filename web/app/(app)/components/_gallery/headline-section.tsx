@@ -3,6 +3,7 @@
 import { compare, compareToBand } from "@/components/metrics/delta";
 import { DeltaChip } from "@/components/metrics/delta-chip";
 import { MetricGrid } from "@/components/metrics/metric-grid";
+import { LastWeekRow } from "@/components/briefing/last-week-row";
 import { MetricTile } from "@/components/metrics/metric-tile";
 import { ProjectedLanding } from "@/components/metrics/projected-landing";
 import { VerdictBlock } from "@/components/metrics/verdict-block";
@@ -44,6 +45,15 @@ export function HeadlineSection() {
             </div>
           ))}
         </div>
+      </Specimen>
+      <Specimen label="MetricTile updatedAt · hover or focus the tile for its freshness">
+        <MetricGrid columns={3}>
+          <MetricTile {...withState(SAMPLE_HEADLINES[0])} size="lg" updatedAt="9:40am" />
+        </MetricGrid>
+      </Specimen>
+      <Specimen label="LastWeekRow · the closed week as one compact row, with its own action">
+        <LastWeekRow headlines={SAMPLE_HEADLINES.map(withState)}
+          action={<span className="text-sm text-muted-foreground">Download</span>} />
       </Specimen>
       <SpecimenGrid>
         <Specimen label="ProjectedLanding · ahead">

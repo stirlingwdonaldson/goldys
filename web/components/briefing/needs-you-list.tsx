@@ -6,6 +6,7 @@ import { useState } from "react";
 import { DeltaChip } from "@/components/metrics/delta-chip";
 import type { Delta } from "@/components/metrics/delta";
 import { EmptyState } from "@/components/states/empty-state";
+import { useNeedsYouExpanded } from "@/lib/url-state/hooks";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { NoteDialog } from "./note-dialog";
@@ -19,17 +20,21 @@ export interface NeedsYouItem {
   note?: string;
 }
 
-export function NeedsYouList({ items, onSaveNote, density = "comfortable" }: {
+export function NeedsYouList({ items, onSaveNote, density = "comfortable", limit = 5 }: {
   items: NeedsYouItem[];
-  onSaveNote: (id: string, note: string) => void;
+  onSaveNote?: (id: string, note: string) => void;
   density?: "comfortable" | "compact";
+  limit?: number;
 }) {
   const [noting, setNoting] = useState<NeedsYouItem | null>(null);
+  const [expanded, setExpanded] = useNeedsYouExpanded();
   if (!items.length) return <EmptyState message="Nothing needs you" className="p-3" />;
+  const hidden = expanded ? 0 : Math.max(0, items.length - limit);
+  const shown = hidden ? items.slice(0, limit) : items;
   return (
     <>
       <ul className="flex flex-col divide-y">
-        {items.map(item => (
+        {shown.map(item => (
           <li key={item.id} className={cn("@container flex flex-col gap-2", density === "compact" ? "py-2" : "py-3", "first:pt-0 last:pb-0")}>
             <div className="flex flex-col gap-2 @lg:flex-row @lg:items-center @lg:justify-between">
               <div className="flex min-w-0 flex-col gap-1">
@@ -40,10 +45,12 @@ export function NeedsYouList({ items, onSaveNote, density = "comfortable" }: {
                 {density === "comfortable" ? <p className="text-sm text-muted-foreground">{item.detail}</p> : null}
               </div>
               <div className="flex shrink-0 gap-2">
-                <Button variant="ghost" size="sm" onClick={() => setNoting(item)}>
-                  <RiStickyNoteAddLine data-icon="inline-start" />
-                  {item.note ? "Edit note" : "Add a note"}
-                </Button>
+                {onSaveNote ? (
+                  <Button variant="ghost" size="sm" onClick={() => setNoting(item)}>
+                    <RiStickyNoteAddLine data-icon="inline-start" />
+                    {item.note ? "Edit note" : "Add a note"}
+                  </Button>
+                ) : null}
                 <Link href={item.href} className={buttonVariants({ variant: "outline", size: "sm" })}>
                   Open
                   <RiArrowRightLine data-icon="inline-end" />
@@ -54,9 +61,14 @@ export function NeedsYouList({ items, onSaveNote, density = "comfortable" }: {
           </li>
         ))}
       </ul>
+      {hidden ? (
+        <Button variant="link" size="sm" className="self-start px-0" onClick={() => setExpanded(true)}>
+          and {hidden} more
+        </Button>
+      ) : null}
       <NoteDialog key={noting?.id} open={noting !== null} onOpenChange={open => { if (!open) setNoting(null); }}
         subject={noting?.title ?? ""} initialNote={noting?.note}
-        onSave={note => { if (noting) onSaveNote(noting.id, note); }} />
+        onSave={note => { if (noting) onSaveNote?.(noting.id, note); }} />
     </>
   );
 }

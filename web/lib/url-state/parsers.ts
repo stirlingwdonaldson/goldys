@@ -26,3 +26,7 @@ export const parseAsAskFrom = parseAsString;
 export const RECORD_KEY = "record";
 
 export const parseAsRecord = parseAsString;
+
+export const NEEDS_YOU_KEY = "needs";
+
+export const parseAsNeedsYou = parseAsStringLiteral(["all"] as const);
