@@ -48,3 +48,9 @@ recipe filter URLs written with `history.replaceState`, and copied invoice links
   from either app take one proxy hop, as before.
 - Rolling back means publishing the port on `frontend` again and building it without
   `NEXT_BASE_PATH`.
+
+## Old bookmarks
+
+Routes that exist only in the classic app (listed in `CLASSIC_ONLY_ROUTES` in
+`web/next.config.ts`) redirect temporarily to the same path under `/classic`, so owners'
+bookmarks keep working. Remove a route from the list when the owner view gains its page.
