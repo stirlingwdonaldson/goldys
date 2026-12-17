@@ -29,3 +29,16 @@ describe("rewrites", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("redirects", () => {
+  it("send old-app bookmarks without an owner-view page to /classic", async () => {
+    const { default: nextConfig } = await import("./next.config");
+    const redirects = await nextConfig.redirects!();
+    expect(redirects).toContainEqual({ source: "/weekly-report", destination: "/classic/weekly-report", permanent: false });
+    expect(redirects).toContainEqual({ source: "/dashboard/:path*", destination: "/classic/dashboard/:path*", permanent: false });
+    const sources = redirects.map(r => r.source);
+    for (const ownerViewRoute of ["/", "/sales", "/settings", "/stock", "/invoices/:path*", "/data", "/data/:path*"]) {
+      expect(sources).not.toContain(ownerViewRoute);
+    }
+  });
+});
