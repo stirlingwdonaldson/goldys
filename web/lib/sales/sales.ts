@@ -60,7 +60,6 @@ export interface CategoryShare { name: string; amount: number; share: number; la
 
 export type RecordRows =
   | { tab: "items"; page: number; data: Loaded<DataPage<SaleItemRow>> }
-  | { tab: "payments"; page: number; data: Loaded<DataPage<PaymentRow>> }
   | { tab: "deleted"; page: number; data: Loaded<DataPage<DeletedSaleRow>> }
   | { tab: "rows" };
 
@@ -413,7 +412,6 @@ async function loadRecords(api: ReportingApi, window: SalesWindow, tab: RecordTa
   const filter = { from: window.start, to: window.cutoff, ...(search?.trim() ? { saleNumber: search.trim() } : {}) };
   const index = Math.max(0, page - 1);
   if (tab === "items") return { tab, page, data: await load(api.listSaleItems(filter, index, PAGE_SIZE)) };
-  if (tab === "payments") return { tab, page, data: await load(api.listPayments(filter, index, PAGE_SIZE)) };
   return { tab, page, data: await load(api.listDeletedSales(filter, index, PAGE_SIZE)) };
 }
 

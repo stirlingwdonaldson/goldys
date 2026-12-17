@@ -26,6 +26,7 @@ export interface MetricTileProps {
   footer?: React.ReactNode;
   note?: React.ReactNode;
   updatedAt?: string;
+  precise?: boolean;
 }
 
 const VALUE_SIZE: Record<MetricTileSize, string> = {
@@ -67,7 +68,7 @@ function Comparisons({ actual, comparisons, unit, polarity, size }: {
   );
 }
 
-function Body({ figure, unit, polarity, comparisons, size }: Pick<MetricTileProps, "figure" | "unit" | "polarity" | "comparisons"> & { size: MetricTileSize }) {
+function Body({ figure, unit, polarity, comparisons, size, precise }: Pick<MetricTileProps, "figure" | "unit" | "polarity" | "comparisons" | "precise"> & { size: MetricTileSize }) {
   switch (figure.kind) {
     case "loading":
       return (
@@ -95,7 +96,7 @@ function Body({ figure, unit, polarity, comparisons, size }: Pick<MetricTileProp
         <div className="flex flex-col gap-3">
           <p className={cn("font-semibold tracking-tight", VALUE_SIZE[size],
             figure.note && "underline decoration-caution decoration-dotted decoration-2 underline-offset-[6px]")}>
-            {formatValue(figure.value, unit, { compact: unit === "currency" && size !== "lg" })}
+            {formatValue(figure.value, unit, { compact: unit === "currency" && size !== "lg", precise })}
           </p>
           {figure.note ? <TrustNote kind={figure.note.kind}>{figure.note.text}</TrustNote> : null}
           {comparisons?.length ? <Comparisons actual={figure.value} comparisons={comparisons} unit={unit} polarity={polarity} size={size} /> : null}
@@ -104,7 +105,7 @@ function Body({ figure, unit, polarity, comparisons, size }: Pick<MetricTileProp
   }
 }
 
-export function MetricTile({ label, unit, polarity, figure, comparisons, qualification, href, size = "md", footer, note, updatedAt }: MetricTileProps) {
+export function MetricTile({ label, unit, polarity, figure, comparisons, qualification, href, size = "md", footer, note, updatedAt, precise }: MetricTileProps) {
   const heading = (
     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
       <h3 className={cn("text-muted-foreground", size === "sm" ? "text-xs" : "text-sm")}>{label}</h3>
@@ -114,7 +115,7 @@ export function MetricTile({ label, unit, polarity, figure, comparisons, qualifi
   const content = (
     <div className="flex flex-col gap-3">
       {heading}
-      <Body figure={figure} unit={unit} polarity={polarity} comparisons={comparisons} size={size} />
+      <Body figure={figure} unit={unit} polarity={polarity} comparisons={comparisons} size={size} precise={precise} />
     </div>
   );
   const link = href ? (

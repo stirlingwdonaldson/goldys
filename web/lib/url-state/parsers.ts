@@ -65,7 +65,7 @@ export const SCENARIO_URL_KEYS = {
   trafficDays: "on", sessionDay: "session", sessionCovers: "covers", sessionSpend: "spend",
 } as const;
 
-export const SALES_TABS = ["rows", "items", "payments", "deleted"] as const;
+export const SALES_TABS = ["rows", "items", "deleted"] as const;
 
 export type SalesTab = (typeof SALES_TABS)[number];
 
@@ -112,3 +112,17 @@ export const stockRecordParsers = {
 export const loadStockRecords = createLoader(stockRecordParsers);
 
 export const withStockState = createSerializer({ ...urlStateParsers, ...stockRecordParsers });
+
+export const CASH_TABS = ["days", "closes", "payments"] as const;
+
+export type CashTab = (typeof CASH_TABS)[number];
+
+export const cashRecordParsers = {
+  tab: parseAsStringLiteral(CASH_TABS).withDefault("days"),
+  page: parseAsInteger.withDefault(1),
+  ptype: parseAsString,
+};
+
+export const loadCashRecords = createLoader(cashRecordParsers);
+
+export const withCashState = createSerializer({ ...urlStateParsers, ...cashRecordParsers });

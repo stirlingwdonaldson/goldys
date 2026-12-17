@@ -13,7 +13,7 @@ export interface Api extends ReportingApi {
   logout(): Promise<void>;
 }
 
-export interface ReportingApi extends SalesApi, StockApi {
+export interface ReportingApi extends SalesApi, StockApi, CashApi {
   getWeeklyReport(from: string, weeks: number): Promise<WeeklyReport>;
   createWeeklyReportWorkbook(from: string, weeks: number): Promise<WeeklyReportWorkbook>;
   getLabourSummary(from: string, to: string): Promise<LabourSummary>;
@@ -24,6 +24,12 @@ export interface ReportingApi extends SalesApi, StockApi {
   saveWeeklyTargets(edit: WeeklyTargetEdit): Promise<WeeklyTarget[]>;
   listForecastRuns(): Promise<ForecastRun[]>;
   createForecastRun(input: CreateForecastInput): Promise<ForecastRun>;
+}
+
+export interface CashApi {
+  getPaymentMix(from: string, to: string): Promise<PaymentMix[]>;
+  getPaymentImportQualification(from: string, to: string): Promise<PaymentImportQualification>;
+  getPlatformFigures(from: string, to: string): Promise<PlatformFigureComparison[]>;
 }
 
 export interface StockApi {
@@ -53,7 +59,7 @@ export type Amount = number | string | null;
 
 export interface DataPage<T> { items: T[]; total: number; page: number; size: number }
 
-export interface RecordFilter { from: string; to: string; saleNumber?: string }
+export interface RecordFilter { from: string; to: string; saleNumber?: string; paymentType?: string }
 
 export interface MetricCoverage {
   from: string;
@@ -92,9 +98,14 @@ export interface PaymentRow {
   tradingDate: string;
   saleNumber: string;
   paymentTypeName: string | null;
+  paymentTypeCode?: string | null;
+  lspayPaymentMode?: string | null;
+  reconciled?: string | null;
   amount: Amount;
   tip: Amount;
+  tendered?: Amount;
   surcharge: Amount;
+  paymentCount?: number | null;
   registerName: string | null;
   staffName: string | null;
   customerName: string | null;
@@ -527,4 +538,43 @@ export interface RecipeComposition {
   difference: number | null;
   issues: string[];
   stale: boolean;
+}
+
+export interface PaymentImportQualification {
+  unresolvedRows: number;
+  affectedDates: string[];
+  hasUndatedRows: boolean;
+  notices: string[];
+  days: { date: string; count: number }[];
+  undatedRows: number;
+}
+
+export interface PaymentMix {
+  tradingDate: string;
+  paymentTypeName: string;
+  amount: number | string;
+  tip: number | string;
+  count: number;
+  hasConflict: boolean;
+}
+
+export type PlatformFigureStatus = "AGREES" | "DISAGREES" | "OURS_MISSING" | "PLATFORM_ONLY" | "DIFFERENCE" | "NOT_COMPARED";
+
+export interface PlatformFigureComparison {
+  source: string;
+  report: string;
+  metric: string;
+  scope: string;
+  periodKind: string;
+  periodStart: string;
+  periodEnd: string;
+  unit: string;
+  taxBasis: string | null;
+  platformValue: number | string | null;
+  ourMetric: string | null;
+  ourValue: number | string | null;
+  difference: number | string | null;
+  resolvedMinusOurs: number | string | null;
+  status: PlatformFigureStatus;
+  capturedAt: string;
 }

@@ -120,10 +120,10 @@ report history, corrections or scheduled delivery have a UI.
 
 | Area | Contents | Under development |
 |---|---|---|
-| Sales & menu | Sales, category mix, top sellers; payments, deleted orders and sale items as record tabs | Specials (parma/steak night counts) |
+| Sales & menu | Sales, category mix, top sellers; deleted orders and sale items as record tabs | Specials (parma/steak night counts) |
 | Labour | Labour %, wages and hours by department (FOH/BOH/Admin) and team, against the roster; days, team-days and the roster ahead as record tabs | Shifts and timesheets; a comparison with labour targets |
 | Stock & COGS | Wastage % against its limit, invoice purchases (not COGS), wastage by reason and item, purchases by supplier, items that may run out; wastage records, invoices, stocktakes, stock cover and recipes as record tabs | COGS and stock variance by Food and Bev, once counts are valued and verified |
-| Cash & takings | Takings variance (counted vs recorded), cash variance vs band | Not yet available until the takings source exists |
+| Cash & takings | Takings variance and cash variance % from Lightspeed register closes, POS payments and tips, payments against sales rung; days, register closes and payments as record tabs | Cash to bank and card payouts, until a bank or processor source exists |
 | Guests | Booked covers, bookings, reviews | Functions and events pipeline; Marketing |
 | Team | Staff happiness | Whole section. How happiness is captured is undecided. |
 
@@ -161,6 +161,21 @@ before super.
   stock item and unit; a count in a different unit is listed, not compared.
 - Invoices needing a check and recipes overdue for costing are counted in the out-of-target
   line, which links to their record tab, until Data › To review exists.
+
+**Cash & takings** headlines are takings variance, cash variance %, POS payments and
+payments against sales.
+- Takings variance is counted − recorded takings, summed over Lightspeed's register closes.
+  Counted takings are what staff enter at close; nothing else confirms them until a bank
+  source exists, so the tile says "Counted at close in Lightspeed".
+- A close is dated by when the register closed, so one after midnight falls on the next day.
+  A day with payments but no close makes the variance partial and is named.
+- Cash variance % is variance ÷ recorded takings, to two decimals. No cash-variance band is
+  set yet, so it shows "No target set", linking to Plan › Targets.
+- Payments against sales keeps the old settlement rule: POS payments − sales rung, both incl.
+  GST, compared in cents. Deleted orders are counted, not added. Payment rows Lightspeed sent
+  that couldn't be matched to a sale make payments partial on that day.
+- Takings aren't split by Food and Bev, so under Food or Bev the tiles say so and one line
+  replaces the chart and breakdowns, as on Labour and Stock.
 - FOH and BOH percentages come from the labour report; Admin's is what is left of
   Labour %. Teams keep their Tanda names without the leading number.
 - Rostered ahead lists the next 14 days of the published roster.
@@ -184,7 +199,7 @@ the old app.
 | `/ask-goldys` | The Ask Goldy's panel and its full page. |
 | `/conversations` | The Ask Goldy's full page, as its history. |
 | `/sales` | Sales & menu. |
-| `/sales-detail` | Sales & menu record tabs (payments, deleted orders, sale items) with a sale record sheet. Payments move to Cash & takings when it exists. |
+| `/sales-detail` | Sales & menu record tabs (deleted orders, sale items) with a sale record sheet. Payments are in Cash & takings › Payments; opening one opens its sale. |
 | `/reservations` | Guests. |
 | `/reviews` | Guests. |
 | `/staff` | Labour. |

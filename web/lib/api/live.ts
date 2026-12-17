@@ -5,6 +5,9 @@ import { ApiError, isAbortError } from "./errors";
 import { readApiResponse, type JsonResponseOptions, type VoidResponseOptions } from "./response";
 import type {
   Api,
+  PaymentImportQualification,
+  PaymentMix,
+  PlatformFigureComparison,
   CurrentUser,
   DataCompleteness,
   DataPage,
@@ -85,6 +88,7 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
       page: String(page),
       size: String(size),
       ...(filter.saleNumber ? { saleNumber: filter.saleNumber } : {}),
+      ...(filter.paymentType ? { paymentType: filter.paymentType } : {}),
     };
   }
 
@@ -143,6 +147,12 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
 
     listDeletedSales: (filter, page, size) =>
       getJson<DataPage<DeletedSaleRow>>("/api/deleted-sales", recordQuery(filter, page, size)),
+
+    getPaymentMix: (from, to) => getJson<PaymentMix[]>("/api/payments/mix", { from, to }),
+
+    getPaymentImportQualification: (from, to) => getJson<PaymentImportQualification>("/api/payments/qualification", { from, to }),
+
+    getPlatformFigures: (from, to) => getJson<PlatformFigureComparison[]>("/api/platform-figures/comparison", { from, to }),
 
     getInventorySummary: (from, to) => getJson<InventorySummary>("/api/inventory/summary", { from, to }),
 

@@ -52,6 +52,11 @@ export function useServerRecord() {
   };
 }
 
+export function usePaymentTypeFilter(): [string | null, (value: string | null) => void] {
+  const [state, setState] = useQueryStates({ ptype: parseAsAskFrom, page: parseAsAskFrom }, { shallow: false, scroll: false });
+  return [state.ptype, value => void setState({ ptype: value, page: null })];
+}
+
 export function useCardView<T extends string>(key: string, views: readonly T[]): [T, (view: T) => void] {
   const [value, setValue] = useQueryState(key, parseAsAskFrom.withOptions({ scroll: false }));
   const view = views.find(candidate => candidate === value) ?? views[0];

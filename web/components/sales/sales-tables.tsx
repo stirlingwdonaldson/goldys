@@ -4,7 +4,7 @@ import { DeltaChip } from "@/components/metrics/delta-chip";
 import { compare } from "@/components/metrics/delta";
 import { MissingValue } from "@/components/states/missing-value";
 import { DataTable, type Column, type ServerPagination } from "@/components/tables/data-table";
-import type { Amount, DeletedSaleRow, PaymentRow, SaleItemRow } from "@/lib/api/types";
+import type { Amount, DeletedSaleRow, SaleItemRow } from "@/lib/api/types";
 import { formatValue } from "@/lib/format";
 import { amount, type SalesRow } from "@/lib/sales/sales";
 import { useOpenSale, useSaleSearch } from "@/lib/url-state/hooks";
@@ -60,16 +60,6 @@ const ITEM_COLUMNS = unsorted<SaleItemRow>([
   { id: "staff", header: "Staff", value: row => row.staffName, cell: row => text(row.staffName) },
 ]);
 
-const PAYMENT_COLUMNS = unsorted<PaymentRow>([
-  { id: "date", header: "Day", value: row => row.tradingDate, cell: row => dayLabel(row.tradingDate) },
-  { id: "sale", header: "Sale", value: row => row.saleNumber, cell: row => row.saleNumber },
-  { id: "type", header: "Type", value: row => row.paymentTypeName, cell: row => text(row.paymentTypeName) },
-  { id: "amount", header: "Amount", numeric: true, value: row => amount(row.amount), cell: row => cents(row.amount) },
-  { id: "tip", header: "Tip", numeric: true, value: row => amount(row.tip), cell: row => cents(row.tip) },
-  { id: "register", header: "Register", value: row => row.registerName, cell: row => text(row.registerName) },
-  { id: "staff", header: "Staff", value: row => row.staffName, cell: row => text(row.staffName) },
-]);
-
 const DELETED_COLUMNS = unsorted<DeletedSaleRow>([
   { id: "date", header: "Day", value: row => row.tradingDate, cell: row => dayLabel(row.tradingDate) },
   { id: "sale", header: "Sale", value: row => row.saleNumber, cell: row => row.saleNumber },
@@ -90,11 +80,6 @@ export function SaleItemsTable({ rows, pagination }: { rows: readonly SaleItemRo
     onOpenRow={row => row.saleNumber && openSale(row.saleNumber)} openLabel={row => `Open sale ${row.saleNumber ?? ""}`} />;
 }
 
-export function PaymentsTable({ rows, pagination }: { rows: readonly PaymentRow[]; pagination: ServerPagination }) {
-  const { openSale } = useOpenSale();
-  return <DataTable {...useServerTable(pagination)} columns={PAYMENT_COLUMNS} rows={rows} rowKey={row => `${row.saleNumber}-${row.paymentTypeName}-${row.amount}`} caption="Payments" density="compact"
-    onOpenRow={row => openSale(row.saleNumber)} openLabel={row => `Open sale ${row.saleNumber}`} />;
-}
 
 export function DeletedOrdersTable({ rows, pagination }: { rows: readonly DeletedSaleRow[]; pagination: ServerPagination }) {
   const { openSale } = useOpenSale();

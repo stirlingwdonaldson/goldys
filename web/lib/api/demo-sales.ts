@@ -94,6 +94,11 @@ function itemAmounts(date: string, today: string): { item: MenuItem; amount: num
   });
 }
 
+export function demoSalesRung(date: string, today = venueToday()): number | null {
+  const amounts = itemAmounts(date, today);
+  return amounts.length ? round2(amounts.reduce((sum, row) => sum + row.amount, 0)) : null;
+}
+
 export function demoSaleItemMix(from: string, to: string, today = venueToday()): SaleItemMix[] {
   return datesOf(from, to).flatMap(date => {
     const byCategory = new Map<string, { quantity: number; amount: number }>();
@@ -187,14 +192,19 @@ function paymentOf(date: string, index: number): PaymentRow {
   const number = saleNumber(date, index);
   const total = round2(linesOf(date, index).reduce((sum, line) => sum + Number(line.amount), 0));
   const kind = hash(`p${number}`);
-  const type = kind < 0.78 ? "Card" : kind < 0.93 ? "Cash" : "Amex";
+  const type = kind < 0.71 ? "Card" : kind < 0.85 ? "Cash" : kind < 0.92 ? "Amex" : kind < 0.97 ? "Gift card" : "Account";
   return {
     tradingDate: date,
     saleNumber: number,
     paymentTypeName: type,
+    paymentTypeCode: type.toUpperCase().replace(" ", "_"),
+    lspayPaymentMode: type === "Card" || type === "Amex" ? "INTEGRATED" : null,
+    reconciled: hash(`rec${number}`) < 0.97 ? "Yes" : "No",
     amount: total,
     tip: hash(`tip${number}`) < 0.08 ? 5 : 0,
+    tendered: type === "Cash" ? Math.ceil(total / 10) * 10 : total,
     surcharge: type === "Amex" ? round2(total * 0.015) : 0,
+    paymentCount: 1,
     registerName: linesOf(date, index)[0].registerName,
     staffName: linesOf(date, index)[0].staffName,
     customerName: null,
@@ -280,8 +290,10 @@ export function demoPayments(filter: RecordFilter, page: number, size: number, t
     const items = sale ? [paymentOf(sale.date, sale.index)] : [];
     return { items, total: items.length, page: 0, size };
   }
-  const rowsOn = (date: string) => Array.from({ length: salesOn(date, today) }, (_, index) => paymentOf(date, salesOn(date, today) - 1 - index));
-  return pageOf(page, size, newestFirst(filter, today), date => salesOn(date, today), rowsOn);
+  const all = (date: string) => Array.from({ length: salesOn(date, today) }, (_, index) => paymentOf(date, salesOn(date, today) - 1 - index));
+  const rowsOn = filter.paymentType ? (date: string) => all(date).filter(row => row.paymentTypeName === filter.paymentType) : all;
+  const countOn = filter.paymentType ? (date: string) => rowsOn(date).length : (date: string) => salesOn(date, today);
+  return pageOf(page, size, newestFirst(filter, today), countOn, rowsOn);
 }
 
 export function createDemoSalesApi(): SalesApi {

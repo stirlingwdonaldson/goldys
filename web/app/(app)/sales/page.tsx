@@ -11,7 +11,7 @@ import { SectionCard } from "@/components/layout/section-card";
 import { MetricGrid } from "@/components/metrics/metric-grid";
 import { MetricTile } from "@/components/metrics/metric-tile";
 import { SaleSheet } from "@/components/sales/sale-sheet";
-import { DeletedOrdersTable, PaymentsTable, SaleItemsTable, SalesRowsTable } from "@/components/sales/sales-tables";
+import { DeletedOrdersTable, SaleItemsTable, SalesRowsTable } from "@/components/sales/sales-tables";
 import { SalesTrend } from "@/components/sales/sales-trend";
 import { Notice } from "@/components/states/notice";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
@@ -92,7 +92,6 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   const tabs = [
     { value: "rows", label: model.rowGrain === "day" ? "Days" : "Weeks", href: hrefFor({ tab: "rows" }) },
     { value: "items", label: "Sale items", href: hrefFor({ tab: "items" }) },
-    { value: "payments", label: "Payments", href: hrefFor({ tab: "payments" }) },
     { value: "deleted", label: "Deleted orders", href: hrefFor({ tab: "deleted" }), count: model.deletedCount },
   ];
 
@@ -105,13 +104,13 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         ? <SalesRowsTable rows={model.rows.value} grain={model.rowGrain} label={label} />
         : <SectionStatusView status={empty as Exclude<SectionStatus, { kind: "ready" }>} />;
     }
-    const what = rows.tab === "items" ? "sale items" : rows.tab === "payments" ? "payments" : "deleted orders";
+    const what = rows.tab === "items" ? "sale items" : "deleted orders";
     if (rows.data.kind !== "ok") return <SectionStatusView status={rows.data.kind === "denied" ? { kind: "denied", what } : { kind: "error", what }} />;
     if (!rows.data.value.items.length && !records.q) {
       return <SectionStatusView status={{ kind: "empty", message: rows.tab === "deleted" ? "No orders were deleted in this period" : "Nothing recorded in this period" }} />;
     }
     const total = rows.data.value.total;
-    const noun = rows.tab === "deleted" ? "orders" : rows.tab === "items" ? "lines" : "payments";
+    const noun = rows.tab === "deleted" ? "orders" : "lines";
     const first = total ? (rows.page - 1) * PAGE_SIZE + 1 : 0;
     const pagination = {
       summary: total ? `${first.toLocaleString("en-AU")}–${Math.min(total, rows.page * PAGE_SIZE).toLocaleString("en-AU")} of ${total.toLocaleString("en-AU")} ${noun}` : `No ${noun} match`,
@@ -119,7 +118,6 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
       nextHref: rows.page * PAGE_SIZE < total ? hrefFor({ page: rows.page + 1 }) : null,
     };
     if (rows.tab === "items") return <SaleItemsTable rows={rows.data.value.items} pagination={pagination} />;
-    if (rows.tab === "payments") return <PaymentsTable rows={rows.data.value.items} pagination={pagination} />;
     return <DeletedOrdersTable rows={rows.data.value.items} pagination={pagination} />;
   })();
 

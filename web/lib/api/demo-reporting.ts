@@ -12,6 +12,7 @@ import type {
   LabourDay,
   LabourSummary,
   ReportingApi,
+  CashApi,
   SalesApi,
   StockApi,
   ReservationSummary,
@@ -434,7 +435,7 @@ export function demoCreateForecastRun(input: CreateForecastInput, today = venueT
   return run;
 }
 
-export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | keyof StockApi> {
+export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | keyof StockApi | keyof CashApi> {
   return {
     async getWeeklyReport(from, weeks) {
       return demoWeeklyReport(from, weeks);

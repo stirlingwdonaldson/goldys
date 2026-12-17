@@ -2,6 +2,7 @@ import "server-only";
 import type { CookieJar } from "./cookies";
 import { ApiError } from "./errors";
 import { createDemoReportingApi } from "./demo-reporting";
+import { createDemoCashApi } from "./demo-cash";
 import { createDemoSalesApi } from "./demo-sales";
 import { createDemoStockApi } from "./demo-stock";
 import type { Api, CurrentUser, LoginInput } from "./types";
@@ -22,6 +23,7 @@ export function createDemoApi(jar: CookieJar): Api {
     ...createDemoReportingApi(),
     ...createDemoSalesApi(),
     ...createDemoStockApi(),
+    ...createDemoCashApi(),
     async currentUser() {
       return jar.get(DEMO_SESSION_COOKIE) ? DEMO_USER : null;
     },

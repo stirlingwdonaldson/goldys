@@ -8,6 +8,7 @@ import {
   demoStockCover,
   demoWeeklyReport,
 } from "@/lib/api/demo-reporting";
+import { createDemoCashApi } from "@/lib/api/demo-cash";
 import { createDemoStockApi } from "@/lib/api/demo-stock";
 import type { ReportingApi } from "@/lib/api/types";
 import { addDays } from "@/lib/url-state/period";
@@ -18,6 +19,7 @@ const MONDAY = "2026-12-14";
 
 const api: ReportingApi = {
   ...createDemoStockApi(TODAY),
+  ...createDemoCashApi(TODAY),
   getWeeklyReport: async (from, weeks) => demoWeeklyReport(from, weeks, TODAY),
   createWeeklyReportWorkbook: async () => { throw new Error("not used"); },
   getLabourSummary: async (from, to) => demoLabourSummary(from, to, TODAY),
