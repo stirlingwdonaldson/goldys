@@ -41,10 +41,14 @@ cp .env.example .env.prod                 # fill in POSTGRES_PASSWORD and any co
 docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
 ```
 
-This builds and runs the full stack — `frontend` (published on `${PORT:-3000}`),
-`backend`, `postgres`, `sftp`, and the `timesfm`, `opentable-browser` and
-`product-classify` sidecars. Only `frontend` is reachable from the host; it proxies
-`/api` to `backend` over the internal network.
+This builds and runs the full stack — `web` (published on `${PORT:-3000}`),
+`frontend`, `backend`, `postgres`, `sftp`, and the `timesfm`, `opentable-browser` and
+`product-classify` sidecars. Only `web`, the owner view, is reachable from the host. It
+serves `/`, proxies `/api` to `backend` and `/classic` to `frontend`, the previous app,
+which is built with `NEXT_BASE_PATH=/classic` and publishes no port. Both apps share the
+backend session cookie. The proxy origins are baked into the `web` image at build time,
+so rebuild `web` after renaming either service. See
+[the routing decision](../decisions/2026-12-17-owner-view-default-route.md).
 
 ## Replace Ask Goldy's with Pi
 
