@@ -51,6 +51,19 @@ class DeploymentTest(unittest.TestCase):
         self.assertEqual(backend['SPRING_DATASOURCE_URL'], 'jdbc:postgresql://postgres:5432/goldys')
         self.assertNotIn('ports', services['backend'])
 
+    def test_owner_view_is_public_and_classic_frontend_sits_under_it(self):
+        env = {'PATH': os.environ['PATH'], 'POSTGRES_PASSWORD': 'synthetic-only',
+               'SFTP_PASSWORD': 'synthetic-only', 'SENTRY_AUTH_TOKEN': ''}
+        raw = subprocess.check_output(['docker', 'compose', '--env-file', '/dev/null',
+            '--project-name', 'goldys-routing-check', '-f', str(ROOT / 'docker-compose.prod.yml'),
+            'config', '--format', 'json'], env=env)
+        services = json.loads(raw)['services']
+        self.assertEqual([port['target'] for port in services['web']['ports']], [3000])
+        self.assertNotIn('ports', services['frontend'])
+        self.assertEqual(services['frontend']['build']['args']['NEXT_BASE_PATH'], '/classic')
+        self.assertEqual(services['web']['build']['args']['CLASSIC_ORIGIN'], 'http://frontend:3000')
+        self.assertEqual(services['web']['build']['args']['BACKEND_ORIGIN'], 'http://backend:8080')
+
     def test_spring_destination_rejects_private_dns_and_url_credentials(self):
         for url in ['http://platform.swd.sh', 'https://user:pass@platform.swd.sh',
                     'https://platform.swd.sh/private', 'https://platform.swd.sh?q=x']:
