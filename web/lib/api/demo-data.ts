@@ -17,8 +17,9 @@ import type {
 
 interface Decision { source: string; reason: string | null; by: string; at: string }
 
-const decisions = new Map<string, Decision>();
-let audit: ReconciliationAuditEntry[] = [];
+const store = ((globalThis as { goldysDemoDecisions?: { decisions: Map<string, Decision>; audit: ReconciliationAuditEntry[] } })
+  .goldysDemoDecisions ??= { decisions: new Map(), audit: [] });
+const decisions = store.decisions;
 
 const at = (date: string, time: string) => `${date}T${time}Z`;
 
@@ -95,7 +96,7 @@ function notFound(what: string): ApiError {
 function decide(key: string, entityType: string, fieldKey: string, source: string, reason: string | undefined) {
   const decision = { source, reason: reason?.trim() || null, by: "Demo Owner", at: new Date().toISOString() };
   decisions.set(key, decision);
-  audit = [{ kind: "override", change: "set", entityType, fieldKey, source, reason: decision.reason, by: decision.by, at: decision.at }, ...audit];
+  store.audit = [{ kind: "override", change: "set", entityType, fieldKey, source, reason: decision.reason, by: decision.by, at: decision.at }, ...store.audit];
 }
 
 function withDecision(record: ReconciliationRecord, key: string): ReconciliationRecord {
@@ -165,7 +166,7 @@ export function createDemoDataApi(today = venueToday()): DataApi {
       return { state: "complete", lastChangedAt: "2026-11-29T07:02:00Z" };
     },
     async listReconciliationAudit(page, size) {
-      return pageOf([...audit, ...baseAudit()], page, size);
+      return pageOf([...store.audit, ...baseAudit()], page, size);
     },
   };
 }
