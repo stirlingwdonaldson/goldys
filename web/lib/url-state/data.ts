@@ -46,3 +46,9 @@ export const reviewParsers = {
 export const loadReviewState = createLoader(reviewParsers);
 
 export const withReviewState = createSerializer({ ...urlStateParsers, ...reviewParsers });
+
+export const auditParsers = { page: parseAsInteger.withDefault(1) };
+
+export const loadAuditState = createLoader(auditParsers);
+
+export const withAuditState = createSerializer({ ...urlStateParsers, ...auditParsers });

@@ -62,9 +62,13 @@ const ENTITY: Record<string, string> = { daily_sales: "Daily sales", product_sal
 
 export interface RuleLine { id: string; subject: string; rule: string; updatedAt: string; updatedBy: string }
 
+export function subjectOf(entityType: string, fieldKey: string): string {
+  const entity = ENTITY[entityType] ?? entityType;
+  return fieldKey === "*" ? `${entity}, every item` : fieldKey === entityType ? entity : `${entity}, ${fieldKey}`;
+}
+
 export function ruleLine(rule: ResolutionRule): RuleLine {
-  const entity = ENTITY[rule.entityType] ?? rule.entityType;
-  const subject = rule.fieldKey === "*" ? `${entity}, every item` : rule.fieldKey === rule.entityType ? entity : `${entity}, ${rule.fieldKey}`;
+  const subject = subjectOf(rule.entityType, rule.fieldKey);
   const order = rule.sourcePriority?.map(sourceName) ?? [];
   const tolerance = rule.agreementTolerance ? `; differences up to $${rule.agreementTolerance} count as agreeing` : "";
   const text = rule.strategy === "priority" && order.length
