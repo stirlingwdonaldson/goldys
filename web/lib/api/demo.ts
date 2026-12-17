@@ -3,6 +3,7 @@ import type { CookieJar } from "./cookies";
 import { ApiError } from "./errors";
 import { createDemoReportingApi } from "./demo-reporting";
 import { createDemoCashApi } from "./demo-cash";
+import { createDemoDataApi } from "./demo-data";
 import { createDemoGuestsApi } from "./demo-guests";
 import { createDemoAskApi } from "./demo-ask";
 import { createDemoSalesApi } from "./demo-sales";
@@ -28,6 +29,7 @@ export function createDemoApi(jar: CookieJar): Api {
     ...createDemoStockApi(),
     ...createDemoCashApi(),
     ...createDemoGuestsApi(),
+    ...createDemoDataApi(),
     async currentUser() {
       const session = jar.get(DEMO_SESSION_COOKIE);
       if (!session) return null;
