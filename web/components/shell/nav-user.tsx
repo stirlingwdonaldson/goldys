@@ -1,6 +1,8 @@
 "use client";
 
-import { RiArrowUpDownLine, RiLogoutBoxLine } from "@remixicon/react";
+import { RiArrowUpDownLine, RiLockPasswordLine, RiLogoutBoxLine } from "@remixicon/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -13,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { changePasswordHref } from "@/lib/account/password";
 import type { CurrentUser } from "@/lib/api";
 
 const ROLE_LABELS: Record<string, string> = { OWNER: "Owner", MANAGER: "Manager" };
@@ -38,6 +41,7 @@ function UserSummary({ user }: { user: CurrentUser }) {
 export function NavUser({ user }: { user: CurrentUser }) {
   const { isMobile } = useSidebar();
   const signOut = useRef<HTMLFormElement>(null);
+  const pathname = usePathname();
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -59,6 +63,10 @@ export function NavUser({ user }: { user: CurrentUser }) {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+              <DropdownMenuItem render={<Link href={changePasswordHref(pathname)} />}>
+                <RiLockPasswordLine />
+                Change password
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => signOut.current?.requestSubmit()}>
                 <RiLogoutBoxLine />
                 Sign out
