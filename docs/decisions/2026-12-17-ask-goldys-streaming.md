@@ -42,3 +42,26 @@ Ask Goldy's in `web/` under [the skeleton decision](2026-12-16-owner-view-skelet
 - Renaming and deleting saved conversations.
 - Full Markdown in answers: paragraphs, bulleted lists and bold are rendered; other
   Markdown shows as plain text.
+
+## Outstanding backend work
+
+Recorded 2026-12-17. Ask works end to end in demo mode; these are what Java still needs
+before the owner view's Ask does everything this note describes.
+
+1. **Accept page context on a question.** `ChatRequest` (`backend/.../conversational/ChatRequest.java`)
+   takes only `threadId` and `message`. Add an optional context: the page, the period
+   (`week:`, `month:`, `fy:` or `range:` as in the skeleton decision) and Food/Bev/Both.
+   The web side already sends it; `backendAskInput` in `web/app/(app)/ask/chat/route.ts`
+   is the one place to stop dropping it.
+2. **Use that context when answering.** Missing period or scope in a question should
+   default to the page's, and the reporting tools should be called with them. Until then,
+   "how did we go?" asked on Labour for last month is answered for the assistant's own
+   default period and scope, not the one on screen.
+3. **Store it with the message**, so a saved conversation can say which page and period
+   each question was asked from when it is reopened.
+4. **Check live mode.** The live adapter's stream and thread shapes were matched to Java by
+   reading the code; they have not run against a real backend.
+
+Not backend work: renaming and deleting saved conversations already have endpoints
+(`PATCH` and `DELETE /api/conversational/threads/{id}`); only the web controls are missing.
+Saving a dashboard draft from an answer waits for Data › Saved views.
