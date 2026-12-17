@@ -14,6 +14,16 @@ export interface TrendPoint {
   forecast?: number | null;
 }
 
+function loneDot(data: readonly TrendPoint[]) {
+  return function LoneDot({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) {
+    const at = index ?? -1;
+    const lone = data[at]?.actual != null && data[at - 1]?.actual == null && data[at + 1]?.actual == null;
+    return lone && cx !== undefined && cy !== undefined
+      ? <circle key={at} cx={cx} cy={cy} r={3.5} fill="var(--color-actual)" />
+      : <g key={at} />;
+  };
+}
+
 export function TrendChart({ data, unit, ariaLabel }: { data: TrendPoint[]; unit: Unit; ariaLabel: string }) {
   const series = [SERIES.actual, SERIES.target, SERIES.lastYear, SERIES.forecast]
     .filter(item => data.some(point => point[item.key] != null));
@@ -33,7 +43,7 @@ export function TrendChart({ data, unit, ariaLabel }: { data: TrendPoint[]; unit
         {series.some(item => item.key === "forecast") ? (
           <Line dataKey="forecast" name="Forecast" stroke="var(--color-forecast)" strokeWidth={2} strokeDasharray="2 3" dot={false} />
         ) : null}
-        <Line dataKey="actual" name="Actual" stroke="var(--color-actual)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
+        <Line dataKey="actual" name="Actual" stroke="var(--color-actual)" strokeWidth={2.5} dot={loneDot(data)} activeDot={{ r: 4 }} />
       </LineChart>
     </ChartContainer>
   );

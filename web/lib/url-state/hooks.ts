@@ -3,7 +3,8 @@
 import { useQueryState, useQueryStates } from "nuqs";
 import { useMemo } from "react";
 import { samePeriod, venueToday, weekOf, type Period } from "./period";
-import { NEEDS_YOU_KEY, parseAsAskFrom, parseAsNeedsYou, parseAsRecord, RECORD_KEY, urlStateParsers, withUrlState, type Scope } from "./parsers";
+import type { Scenario } from "@/lib/plan/scenario";
+import { NEEDS_YOU_KEY, parseAsAskFrom, parseAsNeedsYou, parseAsRecord, RECORD_KEY, SCENARIO_URL_KEYS, scenarioParsers, urlStateParsers, withUrlState, type Scope } from "./parsers";
 
 export function useUrlState() {
   const [state, setState] = useQueryStates(urlStateParsers, { shallow: false });
@@ -33,7 +34,48 @@ export function useOpenRecord() {
   };
 }
 
+export function useOpenSale() {
+  const [record, setRecord] = useQueryState(RECORD_KEY, parseAsRecord.withOptions({ shallow: false, history: "push" }));
+  return {
+    sale: record,
+    openSale: (saleNumber: string) => void setRecord(saleNumber),
+    closeSale: () => void setRecord(null),
+  };
+}
+
+export function useCardView<T extends string>(key: string, views: readonly T[]): [T, (view: T) => void] {
+  const [value, setValue] = useQueryState(key, parseAsAskFrom.withOptions({ scroll: false }));
+  const view = views.find(candidate => candidate === value) ?? views[0];
+  return [view, next => void setValue(next === views[0] ? null : next)];
+}
+
+export function useSaleSearch(): [string, (value: string) => void] {
+  const [state, setState] = useQueryStates(
+    { q: parseAsAskFrom, page: parseAsAskFrom },
+    { shallow: false, scroll: false, throttleMs: 400 },
+  );
+  return [state.q ?? "", value => void setState({ q: value.trim() ? value : null, page: null })];
+}
+
 export function useNeedsYouExpanded(): [boolean, (expanded: boolean) => void] {
   const [value, setValue] = useQueryState(NEEDS_YOU_KEY, parseAsNeedsYou);
   return [value === "all", expanded => void setValue(expanded ? "all" : null)];
+}
+
+function validDay(day: number | null): number | null {
+  return day !== null && Number.isInteger(day) && day >= 0 && day <= 6 ? day : null;
+}
+
+export function useScenario() {
+  const [state, setState] = useQueryStates(scenarioParsers, { urlKeys: SCENARIO_URL_KEYS, throttleMs: 300 });
+  const scenario: Scenario = {
+    ...state,
+    trafficDays: state.trafficDays.filter(day => validDay(day) !== null),
+    sessionDay: validDay(state.sessionDay),
+  };
+  return {
+    scenario,
+    update: ({ trafficDays, ...rest }: Partial<Scenario>) => void setState(trafficDays ? { ...rest, trafficDays: [...trafficDays] } : rest),
+    reset: () => void setState(null),
+  };
 }

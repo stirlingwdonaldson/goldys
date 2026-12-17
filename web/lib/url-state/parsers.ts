@@ -1,4 +1,4 @@
-import { createLoader, createParser, createSerializer, parseAsString, parseAsStringLiteral } from "nuqs/server";
+import { createLoader, createParser, createSerializer, parseAsArrayOf, parseAsFloat, parseAsInteger, parseAsString, parseAsStringLiteral } from "nuqs/server";
 import { parsePeriod, serializePeriod, samePeriod } from "./period";
 
 export const SCOPES = ["food", "bev", "both"] as const;
@@ -30,3 +30,54 @@ export const parseAsRecord = parseAsString;
 export const NEEDS_YOU_KEY = "needs";
 
 export const parseAsNeedsYou = parseAsStringLiteral(["all"] as const);
+
+export const TARGETS_RESULT_KEY = "targets";
+
+export const TARGETS_RESULTS = ["saved", "filled", "filledSome", "invalid", "denied", "failed"] as const;
+
+export type TargetsResult = (typeof TARGETS_RESULTS)[number];
+
+export const parseAsTargetsResult = parseAsStringLiteral(TARGETS_RESULTS);
+
+export const loadTargetsResult = createLoader({ [TARGETS_RESULT_KEY]: parseAsTargetsResult });
+
+export const FORECAST_RESULT_KEY = "forecast";
+
+export const FORECAST_RESULTS = ["started", "denied", "failed"] as const;
+
+export type ForecastResult = (typeof FORECAST_RESULTS)[number];
+
+export const loadForecastResult = createLoader({ [FORECAST_RESULT_KEY]: parseAsStringLiteral(FORECAST_RESULTS) });
+
+export const scenarioParsers = {
+  foodPrice: parseAsFloat.withDefault(0),
+  bevPrice: parseAsFloat.withDefault(0),
+  dropOff: parseAsFloat.withDefault(0),
+  traffic: parseAsFloat.withDefault(0),
+  trafficDays: parseAsArrayOf(parseAsInteger).withDefault([]),
+  sessionDay: parseAsInteger,
+  sessionCovers: parseAsInteger.withDefault(0),
+  sessionSpend: parseAsFloat.withDefault(0),
+};
+
+export const SCENARIO_URL_KEYS = {
+  foodPrice: "food", bevPrice: "bev", dropOff: "drop", traffic: "traffic",
+  trafficDays: "on", sessionDay: "session", sessionCovers: "covers", sessionSpend: "spend",
+} as const;
+
+export const SALES_TABS = ["rows", "items", "payments", "deleted"] as const;
+
+export type SalesTab = (typeof SALES_TABS)[number];
+
+export const salesRecordParsers = {
+  tab: parseAsStringLiteral(SALES_TABS).withDefault("rows"),
+  page: parseAsInteger.withDefault(1),
+  q: parseAsString,
+  sellers: parseAsString,
+  mix: parseAsString,
+  [RECORD_KEY]: parseAsRecord,
+};
+
+export const loadSalesRecords = createLoader(salesRecordParsers);
+
+export const withSalesState = createSerializer({ ...urlStateParsers, ...salesRecordParsers });

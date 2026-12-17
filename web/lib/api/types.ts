@@ -13,14 +13,125 @@ export interface Api extends ReportingApi {
   logout(): Promise<void>;
 }
 
-export interface ReportingApi {
+export interface ReportingApi extends SalesApi {
   getWeeklyReport(from: string, weeks: number): Promise<WeeklyReport>;
   createWeeklyReportWorkbook(from: string, weeks: number): Promise<WeeklyReportWorkbook>;
   getLabourSummary(from: string, to: string): Promise<LabourSummary>;
   getDataCompleteness(from: string, to: string): Promise<DataCompleteness>;
   getTopItemStockCover(horizonDays: number): Promise<StockCoverForecast>;
   getReservationSummary(date: string): Promise<ReservationSummary | null>;
+  getWeeklyTargets(week: string): Promise<WeeklyTarget[]>;
+  saveWeeklyTargets(edit: WeeklyTargetEdit): Promise<WeeklyTarget[]>;
+  listForecastRuns(): Promise<ForecastRun[]>;
+  createForecastRun(input: CreateForecastInput): Promise<ForecastRun>;
 }
+
+export interface SalesApi {
+  getTopSellers(from: string, to: string, limit: number): Promise<TopSellersResult>;
+  getSaleItemMix(from: string, to: string): Promise<SaleItemMix[]>;
+  getDeletedSaleTotals(from: string, to: string): Promise<DeletedSaleDay[]>;
+  listSaleItems(filter: RecordFilter, page: number, size: number): Promise<DataPage<SaleItemRow>>;
+  listPayments(filter: RecordFilter, page: number, size: number): Promise<DataPage<PaymentRow>>;
+  listDeletedSales(filter: RecordFilter, page: number, size: number): Promise<DataPage<DeletedSaleRow>>;
+}
+
+export type Amount = number | string | null;
+
+export interface DataPage<T> { items: T[]; total: number; page: number; size: number }
+
+export interface RecordFilter { from: string; to: string; saleNumber?: string }
+
+export interface MetricCoverage {
+  from: string;
+  to: string;
+  observedDates: string[];
+  unresolvedDates: string[];
+  absentDates: string[];
+  expectedTradingPopulationKnown: boolean;
+}
+
+export interface TopSeller { name: string; quantitySold: Amount; amount: Amount; hasConflict: boolean }
+
+export interface TopSellersResult { items: TopSeller[]; notices: string[]; coverage: MetricCoverage }
+
+export interface SaleItemMix { tradingDate: string; categoryName: string; quantity: Amount; amount: Amount; hasConflict: boolean }
+
+export interface DeletedSaleDay { tradingDate: string; count: number; totalIncTax: Amount; totalTax: Amount; hasConflict: boolean }
+
+export interface SaleItemRow {
+  tradingDate: string;
+  saleNumber: string | null;
+  receiptLineId: string;
+  itemName: string | null;
+  categoryName: string | null;
+  quantitySold: number | null;
+  amount: Amount;
+  soldPriceIncTax: Amount;
+  totalTax: Amount;
+  orderType: string | null;
+  staffName: string | null;
+  registerName: string | null;
+  tableNumber: string | null;
+}
+
+export interface PaymentRow {
+  tradingDate: string;
+  saleNumber: string;
+  paymentTypeName: string | null;
+  amount: Amount;
+  tip: Amount;
+  surcharge: Amount;
+  registerName: string | null;
+  staffName: string | null;
+  customerName: string | null;
+}
+
+export interface DeletedSaleRow {
+  tradingDate: string;
+  saleNumber: string;
+  orderType: string | null;
+  note: string | null;
+  totalIncTax: Amount;
+  totalExTax: Amount;
+  openedRegisterName: string | null;
+  staffName: string | null;
+  deletedByStaffName: string | null;
+  tableNumber: string | null;
+}
+
+export type ForecastRunStatus = "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED";
+
+export interface ForecastDay {
+  date: string;
+  median: number | null;
+  p10: number | null;
+  p90: number | null;
+  food: number | null;
+  bev: number | null;
+}
+
+export interface ForecastDiagnostics {
+  reliable: boolean | null;
+  beatsBaseline: boolean | null;
+  warnings: string[] | null;
+}
+
+export interface ForecastRun {
+  id: string;
+  status: ForecastRunStatus;
+  targetMetric: string;
+  historyFrom: string;
+  historyTo: string;
+  horizonDays: number;
+  createdAt: string;
+  series: ForecastDay[] | null;
+  errorMessage: string | null;
+  diagnostics: ForecastDiagnostics | null;
+}
+
+export interface CreateForecastInput { target: string; covariates: string[]; historyFrom: string; horizonDays: number }
+
+export interface WeeklyTargetEdit { effectiveFrom: string; values: Record<string, number> }
 
 export interface WeeklyReportRow {
   id: string;

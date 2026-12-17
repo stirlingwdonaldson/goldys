@@ -22,6 +22,16 @@ const api: ReportingApi = {
   getDataCompleteness: async (from, to) => demoDataCompleteness(from, to, TODAY),
   getTopItemStockCover: async days => demoStockCover(days, TODAY),
   getReservationSummary: async date => demoReservationSummary(date),
+  getWeeklyTargets: async () => [],
+  listForecastRuns: async () => [],
+  createForecastRun: async () => { throw new Error("unused"); },
+  saveWeeklyTargets: async () => [],
+  getTopSellers: async () => { throw new Error("unused"); },
+  getSaleItemMix: async () => [],
+  getDeletedSaleTotals: async () => [],
+  listSaleItems: async () => { throw new Error("unused"); },
+  listPayments: async () => { throw new Error("unused"); },
+  listDeletedSales: async () => { throw new Error("unused"); },
 };
 
 describe("weekWindow", () => {

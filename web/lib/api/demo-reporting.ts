@@ -5,9 +5,13 @@ import { ApiError } from "./errors";
 import fields from "./weekly-report-fields.json";
 import type {
   CompletenessSourceDay,
+  CreateForecastInput,
+  ForecastDay,
+  ForecastRun,
   DataCompleteness,
   LabourSummary,
   ReportingApi,
+  SalesApi,
   ReservationSummary,
   SalesAgreementDay,
   StockCoverForecast,
@@ -15,6 +19,8 @@ import type {
   WeeklyReportAssessment,
   WeeklyReportRow,
   WeeklyReportWeek,
+  WeeklyTarget,
+  WeeklyTargetEdit,
 } from "./types";
 
 const WEEKDAY_SALES = [6200, 7100, 9400, 10800, 19600, 28800, 15400];
@@ -77,9 +83,92 @@ function datesOf(from: string, to: string): string[] {
   return dates;
 }
 
-function weeklyTarget(start: string, today: string): number {
+function seededSalesTarget(start: string, today: string): number {
   const lastYear = sum(Array.from({ length: 7 }, (_, day) => demoNetSales(addDays(start, day - 364), today))) ?? 0;
   return Math.round((lastYear * 1.06) / 500) * 500;
+}
+
+export const DEMO_TARGET_IDS = [
+  "sales_target", "food_target", "beverage_target",
+  "food_wastage_target_percent", "beverage_wastage_target_percent", "total_wastage_target_percent",
+  "food_cogs_target_percent", "beverage_cogs_target_percent",
+  "food_variance_target_min", "food_variance_target_max", "beverage_variance_target_min", "beverage_variance_target_max",
+] as const;
+const MONEY_TARGETS = new Set(["sales_target", "food_target", "beverage_target"]);
+const DEMO_WORKBOOK = "DEMO KPI workbook";
+
+type TargetEntry = WeeklyTarget & { recordedAt: number };
+const shared = globalThis as typeof globalThis & { goldysDemoTargets?: Map<string, TargetEntry[]> };
+
+function seedTargets(today: string): Map<string, TargetEntry[]> {
+  const store = new Map<string, TargetEntry[]>(DEMO_TARGET_IDS.map(id => [id, []]));
+  const add = (id: string, effectiveFrom: string, value: number) =>
+    store.get(id)!.push({ id, value, effectiveFrom, source: DEMO_WORKBOOK, recordedAt: 0 });
+  for (let monday = "2025-07-07"; monday <= "2027-06-28"; monday = addDays(monday, 7)) {
+    if (monday >= "2026-08-03" && monday < "2026-09-07") continue;
+    const total = seededSalesTarget(monday, today);
+    add("sales_target", monday, total);
+    add("food_target", monday, Math.round((total * FOOD_SHARE) / 100) * 100);
+    add("beverage_target", monday, Math.round((total * BEV_SHARE) / 100) * 100);
+  }
+  for (const [id, value] of [
+    ["food_wastage_target_percent", 0.005], ["beverage_wastage_target_percent", 0.0025], ["total_wastage_target_percent", WASTAGE_LIMIT],
+    ["food_cogs_target_percent", 0.25], ["beverage_cogs_target_percent", 0.22],
+    ["food_variance_target_min", -0.0025], ["food_variance_target_max", 0.0025],
+    ["beverage_variance_target_min", -0.0025], ["beverage_variance_target_max", 0.0025],
+  ] as const) add(id, "2025-07-07", value);
+  add("food_cogs_target_percent", "2026-07-06", 0.27);
+  return store;
+}
+
+function targets(today = venueToday()): Map<string, TargetEntry[]> {
+  shared.goldysDemoTargets ??= seedTargets(today);
+  return shared.goldysDemoTargets;
+}
+
+export function demoWeeklyTargets(week: string, today = venueToday()): WeeklyTarget[] {
+  return [...targets(today).values()].flatMap(entries => {
+    const effective = entries
+      .filter(entry => entry.effectiveFrom <= week)
+      .sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom) || a.recordedAt - b.recordedAt)
+      .at(-1);
+    return effective ? [{ id: effective.id, value: effective.value, effectiveFrom: effective.effectiveFrom, source: effective.source }] : [];
+  });
+}
+
+function invalidTargets(message: string): ApiError {
+  return new ApiError("VALIDATION_FAILED", message, undefined, undefined, { status: 400, kind: "http" });
+}
+
+export function demoSaveWeeklyTargets(edit: WeeklyTargetEdit, today = venueToday()): WeeklyTarget[] {
+  if (weekOf(edit.effectiveFrom).start !== edit.effectiveFrom) throw invalidTargets("Select a Monday between 2000 and 2100");
+  const entries = Object.entries(edit.values);
+  if (!entries.length || entries.some(([id]) => !(DEMO_TARGET_IDS as readonly string[]).includes(id))) throw invalidTargets("Choose recognised target fields");
+  for (const [id, value] of entries) {
+    if (!Number.isFinite(value) || Math.abs(value) > (MONEY_TARGETS.has(id) ? 9_999_999_999 : 1) || (value < 0 && !id.endsWith("_min"))) {
+      throw invalidTargets(`Invalid target value for ${id}`);
+    }
+  }
+  const merged = new Map(demoWeeklyTargets(edit.effectiveFrom, today).map(target => [target.id, target.value]));
+  for (const [id, value] of entries) merged.set(id, value);
+  for (const prefix of ["food_variance_target", "beverage_variance_target"]) {
+    const min = merged.get(`${prefix}_min`), max = merged.get(`${prefix}_max`);
+    if (min !== undefined && max !== undefined && min > max) throw invalidTargets("Minimum target must not exceed maximum");
+  }
+  const store = targets(today);
+  const recordedAt = Date.now();
+  for (const [id, value] of entries) {
+    store.get(id)!.push({ id, value, effectiveFrom: edit.effectiveFrom, source: "Edited in Goldy's", recordedAt });
+  }
+  return demoWeeklyTargets(edit.effectiveFrom, today);
+}
+
+export function resetDemoTargets() {
+  shared.goldysDemoTargets = undefined;
+}
+
+function targetValue(effective: WeeklyTarget[], id: string): number | null {
+  return effective.find(target => target.id === id)?.value ?? null;
 }
 
 function row(id: string, patch: Partial<WeeklyReportRow>): WeeklyReportRow {
@@ -100,7 +189,9 @@ function demoWeek(start: string, today: string): WeeklyReportWeek {
   const dates = Array.from({ length: 7 }, (_, day) => addDays(start, day));
   const net = dates.map(date => demoNetSales(date, today));
   const share = (factor: number) => net.map(value => value === null ? null : Math.round(value * factor));
-  const target = weeklyTarget(start, today);
+  const effective = demoWeeklyTargets(start, today);
+  const target = targetValue(effective, "sales_target");
+  const wastageLimit = targetValue(effective, "total_wastage_target_percent");
   const complete = dates[6] < today;
   const wastagePercent = complete || net.some(value => value !== null)
     ? (start === demoGaps(today).wastageOutOfBandWeek ? 0.034 : 0.016 + hash(`x${start}`) * 0.007)
@@ -110,10 +201,10 @@ function demoWeek(start: string, today: string): WeeklyReportWeek {
     food_sales: { days: share(FOOD_SHARE), total: sum(share(FOOD_SHARE)) },
     beverage_sales: { days: share(BEV_SHARE), total: sum(share(BEV_SHARE)) },
     sales_target: { total: target },
-    food_target: { total: Math.round(target * FOOD_SHARE) },
-    beverage_target: { total: Math.round(target * BEV_SHARE) },
+    food_target: { total: targetValue(effective, "food_target") },
+    beverage_target: { total: targetValue(effective, "beverage_target") },
     total_wastage_percent: { total: wastagePercent },
-    total_wastage_target_percent: { total: WASTAGE_LIMIT },
+    total_wastage_target_percent: { total: wastageLimit },
   };
   const rows = fields.map(field => {
     const patch = values[field.id];
@@ -129,10 +220,12 @@ function demoWeek(start: string, today: string): WeeklyReportWeek {
   const assessments: Record<string, WeeklyReportAssessment> = {
     net_sales: !complete || salesTotal === null
       ? { outcome: "WITHHELD", reason: "INCOMPLETE_EVIDENCE" }
+      : target === null ? { outcome: "UNAVAILABLE", reason: "NO_EFFECTIVE_TARGET" }
       : { outcome: salesTotal >= target ? "MEETS_TARGET" : "BELOW_TARGET", reason: null },
     total_wastage_percent: wastagePercent === null
       ? { outcome: "UNAVAILABLE", reason: null }
-      : { outcome: wastagePercent > WASTAGE_LIMIT ? "ABOVE_LIMIT" : "SOURCE_QUALIFIED", reason: null },
+      : wastageLimit === null ? { outcome: "UNAVAILABLE", reason: "NO_EFFECTIVE_TARGET" }
+      : { outcome: wastagePercent > wastageLimit ? "ABOVE_LIMIT" : "SOURCE_QUALIFIED", reason: null },
   };
   return {
     start,
@@ -140,10 +233,7 @@ function demoWeek(start: string, today: string): WeeklyReportWeek {
     dates,
     rows,
     assessments,
-    targets: [
-      { id: "sales_target", value: target, effectiveFrom: start, source: "DEMO" },
-      { id: "total_wastage_target_percent", value: WASTAGE_LIMIT, effectiveFrom: start, source: "DEMO" },
-    ],
+    targets: effective,
     wastage: { lines: 0, valuedLines: 0, value: null, reasonCoverageLines: null, reasonCoverageValue: null, reasons: [] },
     stockCounts: [],
   };
@@ -227,7 +317,63 @@ export function demoStockCover(horizonDays: number, today = venueToday()): Stock
   };
 }
 
-export function createDemoReportingApi(): ReportingApi {
+const FORECAST_HORIZON = 90;
+
+export function demoForecastSeries(historyTo: string, horizonDays: number): ForecastDay[] {
+  return Array.from({ length: horizonDays }, (_, index) => {
+    const date = addDays(historyTo, index + 1);
+    const median = Math.round(WEEKDAY_SALES[weekday(date)] * (1.02 + index * 0.0004) * (0.96 + hash(`f${date}`) * 0.08));
+    const spread = 0.07 + index * 0.0009;
+    return {
+      date,
+      median,
+      p10: Math.round(median * (1 - spread)),
+      p90: Math.round(median * (1 + spread)),
+      food: Math.round(median * FOOD_SHARE),
+      bev: Math.round(median * BEV_SHARE),
+    };
+  });
+}
+
+function demoForecastRun(id: string, input: CreateForecastInput, today: string, createdAt: string): ForecastRun {
+  const historyTo = addDays(today, -1);
+  return {
+    id,
+    status: "SUCCEEDED",
+    targetMetric: input.target,
+    historyFrom: input.historyFrom,
+    historyTo,
+    horizonDays: input.horizonDays,
+    createdAt,
+    series: demoForecastSeries(historyTo, input.horizonDays),
+    errorMessage: null,
+    diagnostics: { reliable: true, beatsBaseline: true, warnings: [] },
+  };
+}
+
+const forecastStore = globalThis as typeof globalThis & { goldysDemoForecastRuns?: ForecastRun[] };
+
+export function demoForecastRuns(today = venueToday()): ForecastRun[] {
+  forecastStore.goldysDemoForecastRuns ??= [demoForecastRun(
+    "demo-forecast-1",
+    { target: "sales.net", covariates: [], historyFrom: addDays(today, -365), horizonDays: FORECAST_HORIZON },
+    today,
+    `${addDays(today, -1)}T19:00:00Z`,
+  )];
+  return forecastStore.goldysDemoForecastRuns;
+}
+
+export function demoCreateForecastRun(input: CreateForecastInput, today = venueToday()): ForecastRun {
+  if (!Number.isInteger(input.horizonDays) || input.horizonDays < 1 || input.horizonDays > FORECAST_HORIZON) {
+    throw invalidTargets("horizon must be between 1 and 90 days");
+  }
+  const runs = demoForecastRuns(today);
+  const run = demoForecastRun(`demo-forecast-${runs.length + 1}`, input, today, new Date().toISOString());
+  runs.unshift(run);
+  return run;
+}
+
+export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi> {
   return {
     async getWeeklyReport(from, weeks) {
       return demoWeeklyReport(from, weeks);
@@ -242,6 +388,13 @@ export function createDemoReportingApi(): ReportingApi {
         sha256: "",
       };
     },
+    async getWeeklyTargets(week) {
+      if (weekOf(week).start !== week) throw invalidTargets("Select a Monday between 2000 and 2100");
+      return demoWeeklyTargets(week);
+    },
+    async saveWeeklyTargets(edit) {
+      return demoSaveWeeklyTargets(edit);
+    },
     async getLabourSummary(from, to) {
       return demoLabourSummary(from, to);
     },
@@ -253,6 +406,12 @@ export function createDemoReportingApi(): ReportingApi {
     },
     async getReservationSummary(date) {
       return demoReservationSummary(date);
+    },
+    async listForecastRuns() {
+      return demoForecastRuns();
+    },
+    async createForecastRun(input) {
+      return demoCreateForecastRun(input);
     },
   };
 }

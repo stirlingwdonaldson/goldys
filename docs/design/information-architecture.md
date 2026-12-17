@@ -120,12 +120,20 @@ report history, corrections or scheduled delivery have a UI.
 
 | Area | Contents | Under development |
 |---|---|---|
-| Sales & menu | Sales, product mix, top sellers; payments, deleted orders and sale items as record tabs | Menu mix and specials (category mix, parma/steak night counts) |
+| Sales & menu | Sales, category mix, top sellers; payments, deleted orders and sale items as record tabs | Specials (parma/steak night counts) |
 | Labour | Hours and cost vs budget by department (BOH/FOH) | |
 | Stock & COGS | Stock variance by category, wastage, COGS; invoices, stocktakes, recipes and stock cover as record tabs | |
 | Cash & takings | Takings variance (counted vs recorded), cash variance vs band | Not yet available until the takings source exists |
 | Guests | Booked covers, bookings, reviews | Functions and events pipeline; Marketing |
 | Team | Staff happiness | Whole section. How happiness is captured is undecided. |
+
+**Sales & menu** headlines are net sales, the Food (or Bev) share of sales, and deleted
+orders, each against last year; net sales also against target.
+- A target is compared only over whole, finished weeks. A month, a range that starts or ends
+  mid-week, or a period still under way shows last year only, until targets are split by day.
+- Category mix and top sellers come from items sold, which include GST, and say so. They
+  aren't split by Food and Bev yet, so under Food or Bev they show every category.
+- The chart shows at least eight weeks, ending with the period in view.
 
 Out of scope for now: opex vs budget (P&L lines), anything Asana-related, and a Reports page
 (issued reports are under Data until then).
@@ -246,6 +254,8 @@ Tabs: **Targets · Scenarios · Forecast.** Plan opens on Targets, its most freq
 **Targets** is a year-grid:
 - Rows are metrics; columns are the 52 weeks of the financial year, grouped by month.
 - Each target kind has its own cell editor.
+- Editing a cell changes that week only; the weeks after it keep their values. Changing
+  a range is what **Fill from rule** is for.
 - **Fill from rule** fills a range, e.g. "last year +20%" or "step $100k → $135k by
   December", and the user then overrides individual cells.
 - Every change keeps a note and history.
@@ -273,9 +283,19 @@ weekly and for the year, against target.
      staff hours.
 - Each scenario shows its assumptions beside its result.
 - Scenarios can be saved and compared side by side.
+- Until then, a scenario applies its levers to the latest forecast, week by week, for the
+  weeks the forecast covers. Its levers live in the URL, so a link reopens it.
+  - Price and traffic changes and a new session work now. Spend per head, labour, Labour %,
+    Prime cost %, the year total and save-and-compare are not yet available, each saying
+    what unlocks it.
 
 **Forecast** shows the forecast for the remaining weeks of the financial year against
 target, with its uncertainty band. Model diagnostics (model, backtest, runs) live under Data.
+- It starts next week; this week is judged on Home.
+- The forecast reaches 90 days. Later weeks show their target only, and the rest-of-year
+  total is not yet available.
+- A week the forecast only partly covers has no forecast, never a partial one.
+- The uncertainty band is shown for net sales only. Food and Bev have no band.
 
 ## Reports and downloads
 

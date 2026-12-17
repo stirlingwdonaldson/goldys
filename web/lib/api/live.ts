@@ -3,7 +3,27 @@ import { currentUserSchema } from "./auth-schema";
 import { parseSetCookie, type CookieJar } from "./cookies";
 import { ApiError, isAbortError } from "./errors";
 import { readApiResponse, type JsonResponseOptions, type VoidResponseOptions } from "./response";
-import type { Api, CurrentUser, DataCompleteness, LabourSummary, LoginInput, ReservationSummary, StockCoverForecast, WeeklyReport, WeeklyReportWorkbook } from "./types";
+import type {
+  Api,
+  CurrentUser,
+  DataCompleteness,
+  DataPage,
+  DeletedSaleDay,
+  DeletedSaleRow,
+  ForecastRun,
+  LabourSummary,
+  LoginInput,
+  PaymentRow,
+  RecordFilter,
+  ReservationSummary,
+  SaleItemMix,
+  SaleItemRow,
+  StockCoverForecast,
+  TopSellersResult,
+  WeeklyReport,
+  WeeklyReportWorkbook,
+  WeeklyTarget,
+} from "./types";
 
 const SESSION_COOKIE = "JSESSIONID";
 const CSRF_COOKIE = "XSRF-TOKEN";
@@ -48,13 +68,23 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     return await read(await send(query ? `${path}?${query}` : path), {}) as T;
   }
 
-  async function postJson<T>(path: string, body: unknown): Promise<T> {
+  function recordQuery(filter: RecordFilter, page: number, size: number): Record<string, string> {
+    return {
+      from: filter.from,
+      to: filter.to,
+      page: String(page),
+      size: String(size),
+      ...(filter.saleNumber ? { saleNumber: filter.saleNumber } : {}),
+    };
+  }
+
+  async function postJson<T>(path: string, body: unknown, method: "POST" | "PUT" = "POST"): Promise<T> {
     const token = await csrfToken();
     const cookieHeader = [jar.header(), token && !jar.get(CSRF_COOKIE) ? `${CSRF_COOKIE}=${token}` : ""]
       .filter(Boolean).join("; ");
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (token) headers["X-XSRF-TOKEN"] = token;
-    const response = await send(path, { method: "POST", headers, body: JSON.stringify(body) }, cookieHeader);
+    const response = await send(path, { method, headers, body: JSON.stringify(body) }, cookieHeader);
     return await read(response, {}) as T;
   }
 
@@ -79,6 +109,30 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
       if (response.status === 204) return null;
       return await read(response, {}) as ReservationSummary;
     },
+
+    getWeeklyTargets: week => getJson<WeeklyTarget[]>("/api/reports/weekly/targets", { week }),
+
+    saveWeeklyTargets: edit => postJson<WeeklyTarget[]>("/api/reports/weekly/targets", edit, "PUT"),
+
+    listForecastRuns: () => getJson<ForecastRun[]>("/api/forecasting/runs", {}),
+
+    createForecastRun: input => postJson<ForecastRun>("/api/forecasting/runs", input),
+
+    getTopSellers: (from, to, limit) =>
+      getJson<TopSellersResult>("/api/dashboard/top-sellers", { from, to, limit: String(limit) }),
+
+    getSaleItemMix: (from, to) => getJson<SaleItemMix[]>("/api/sale-items/mix", { from, to }),
+
+    getDeletedSaleTotals: (from, to) => getJson<DeletedSaleDay[]>("/api/deleted-sales/totals", { from, to }),
+
+    listSaleItems: (filter, page, size) =>
+      getJson<DataPage<SaleItemRow>>("/api/sale-items", recordQuery(filter, page, size)),
+
+    listPayments: (filter, page, size) =>
+      getJson<DataPage<PaymentRow>>("/api/payments", recordQuery(filter, page, size)),
+
+    listDeletedSales: (filter, page, size) =>
+      getJson<DataPage<DeletedSaleRow>>("/api/deleted-sales", recordQuery(filter, page, size)),
 
     async currentUser(): Promise<CurrentUser | null> {
       try {
