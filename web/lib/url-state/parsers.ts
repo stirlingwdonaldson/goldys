@@ -144,3 +144,7 @@ export const guestsRecordParsers = {
 export const loadGuestsRecords = createLoader(guestsRecordParsers);
 
 export const withGuestsState = createSerializer({ ...urlStateParsers, ...guestsRecordParsers });
+
+export const ASK_THREAD_KEY = "thread";
+
+export const loadAskThread = createLoader({ [ASK_THREAD_KEY]: parseAsString, from: parseAsAskFrom });

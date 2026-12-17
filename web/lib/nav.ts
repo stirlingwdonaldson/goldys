@@ -39,6 +39,7 @@ export const DATA: NavItem & { children: NavItem[] } = {
   href: "/data",
   icon: RiDatabase2Line,
   children: [
+    { label: "To review", href: "/data/review" },
     { label: "Sources", href: "/data/sources" },
     { label: "Conflicts and rules", href: "/data/conflicts" },
     { label: "Audit", href: "/data/audit" },

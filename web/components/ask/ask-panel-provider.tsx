@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { ASK_HREF } from "@/lib/nav";
+import { useAskSession, type AskSession } from "./ask-session";
 
 interface AskPanelContextValue {
   available: boolean;
@@ -12,6 +13,13 @@ interface AskPanelContextValue {
 }
 
 const AskPanelContext = createContext<AskPanelContextValue | null>(null);
+const AskSessionContext = createContext<AskSession | null>(null);
+
+export function useAskSessionContext(): AskSession {
+  const context = useContext(AskSessionContext);
+  if (!context) throw new Error("useAskSessionContext must be used within AskPanelProvider");
+  return context;
+}
 
 export function useAskPanel(): AskPanelContextValue {
   const context = useContext(AskPanelContext);
@@ -23,6 +31,7 @@ export function AskPanelProvider({ children }: { children: React.ReactNode }) {
   const available = usePathname() !== ASK_HREF;
   const [open, setOpen] = useState(false);
   const toggle = useCallback(() => setOpen(current => !current), []);
+  const session = useAskSession();
 
   useEffect(() => {
     if (!available) return;
@@ -37,5 +46,9 @@ export function AskPanelProvider({ children }: { children: React.ReactNode }) {
   }, [available, toggle]);
 
   const value = useMemo(() => ({ available, open: available && open, setOpen, toggle }), [available, open, toggle]);
-  return <AskPanelContext.Provider value={value}>{children}</AskPanelContext.Provider>;
+  return (
+    <AskPanelContext.Provider value={value}>
+      <AskSessionContext.Provider value={session}>{children}</AskSessionContext.Provider>
+    </AskPanelContext.Provider>
+  );
 }
