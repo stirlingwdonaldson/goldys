@@ -38,7 +38,7 @@ export function formatValue(value: number, unit: Unit, options: FormatOptions = 
     case "count":
       return signed(value, magnitude => whole.format(magnitude));
     case "hours":
-      return signed(value, magnitude => `${trimZero(oneDecimal.format(magnitude))} h`);
+      return signed(value, magnitude => `${trimZero(oneDecimal.format(magnitude))}\u00a0h`);
   }
 }
 
