@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.goldys.platform.canonical.CanonicalDailySalesQuery;
@@ -339,6 +341,26 @@ class TrustServiceTest {
             .trustFor(METRIC, range);
 
     assertThat(summary.state()).isEqualTo(TrustState.INCOMPLETE);
+  }
+
+  @Test
+  void trustReadsConnectorHealthOncePerMetric() {
+    LocalDate day = LocalDate.of(2026, 9, 1);
+    TimeRange range = range(day);
+    ResolutionStateQuery resolution = mock(ResolutionStateQuery.class);
+    when(resolution.states(METRIC, day, day)).thenReturn(List.of(state(day, "agreed", SOURCE)));
+    ConnectorHealthQuery connectors = mock(ConnectorHealthQuery.class);
+    when(connectors.health()).thenReturn(healthy(SOURCE));
+    new TrustService(
+            resolution,
+            connectors,
+            new FreshnessProperties(Map.of(), Map.of()),
+            catalog,
+            mock(CanonicalDailySalesQuery.class),
+            mock(DailySalesOverrideService.class),
+            mock(ResolutionRuleService.class))
+        .trustFor(METRIC, range);
+    verify(connectors, times(1)).health();
   }
 
   @Test

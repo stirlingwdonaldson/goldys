@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   demoDataCompleteness,
   demoGaps,
@@ -99,6 +99,21 @@ describe("loadHomeBriefing", () => {
   it("keeps Labour % to Both", async () => {
     const model = await loadHomeBriefing(api, { period: { grain: "week", start: MONDAY }, scope: "food", today: TODAY });
     expect(model.verdict[1].figure).toEqual({ kind: "missing", reason: "Labour isn't split by Food and Bev" });
+  });
+
+  it("loads a week's bookings and last year's with one range call each", async () => {
+    const getReservationDays = vi.fn(api.getReservationDays);
+    const getReservationSummary = vi.fn(api.getReservationSummary);
+    await loadHomeBriefing({ ...api, getReservationDays, getReservationSummary }, { period: { grain: "week", start: MONDAY }, scope: "both", today: TODAY });
+    expect(getReservationSummary).not.toHaveBeenCalled();
+    expect(getReservationDays.mock.calls).toEqual([[MONDAY, "2026-12-20"], [addDays(MONDAY, -364), addDays("2026-12-20", -364)]]);
+  });
+
+  it("keeps a day without a reservation summary missing rather than zero", async () => {
+    const getReservationDays = async (from: string, to: string) => (await api.getReservationDays(from, to)).filter(day => day.date !== "2026-12-18");
+    const model = await loadHomeBriefing({ ...api, getReservationDays }, { period: { grain: "week", start: MONDAY }, scope: "both", today: TODAY });
+    expect(model.restOfWeek?.days.find(day => day.date === "2026-12-18")?.booked).toBeNull();
+    expect(model.areas.bookedCovers).toBeNull();
   });
 
   it("shows one week at a time for other periods", async () => {

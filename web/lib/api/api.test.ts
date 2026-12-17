@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseSetCookie, type CookieJar, type SetCookie } from "./cookies";
 import { DEMO_SESSION_COOKIE } from "./demo";
 import { apiMode, createApi, isApiError } from "./index";
+import { BACKEND_TIMEOUT_MS } from "./live";
 
 function memoryJar(initial: Record<string, string> = {}): CookieJar & { values: Map<string, SetCookie> } {
   const values = new Map(Object.entries(initial).map(([name, value]) => [name, { name, value }]));
@@ -62,6 +63,23 @@ describe("demo api", () => {
 });
 
 describe("live api", () => {
+  it("gives up on a stalled backend request so it frees its slot", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchSpy = vi.fn((_url: URL, init: RequestInit) => new Promise<Response>((_resolve, reject) => {
+        init.signal!.addEventListener("abort", () => reject(init.signal!.reason));
+      }));
+      vi.stubGlobal("fetch", fetchSpy);
+      const api = createApi("live", memoryJar({ JSESSIONID: "abc" }), "http://java.test");
+      const pending = api.currentUser().catch(error => error);
+      await vi.advanceTimersByTimeAsync(BACKEND_TIMEOUT_MS);
+      const error = await pending;
+      expect(isApiError(error) && error.code).toBe("NETWORK_ERROR");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("forwards the browser's session cookie to the Java API", async () => {
     const fetchSpy = vi.fn(async () => json(profile));
     vi.stubGlobal("fetch", fetchSpy);
@@ -81,6 +99,27 @@ describe("live api", () => {
     await api.getWeeklyReport("2026-12-07", 1);
     expect(String(fetchSpy.mock.calls[0][0])).toBe("http://java.test/api/reports/weekly?from=2026-12-07&weeks=1");
     expect(await api.getReservationSummary("2026-12-17")).toBeNull();
+  });
+
+  it("keeps at most four backend requests in flight across Api instances", async () => {
+    const pending: (() => void)[] = [];
+    let running = 0;
+    let peak = 0;
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      running += 1;
+      peak = Math.max(peak, running);
+      await new Promise<void>(resolve => pending.push(resolve));
+      running -= 1;
+      return json({ from: "2026-12-07", to: "2026-12-13", weeks: [] });
+    }));
+    const apis = [createApi("live", memoryJar(), "http://java.test"), createApi("live", memoryJar(), "http://java.test")];
+    const reports = Array.from({ length: 10 }, (_, index) => apis[index % 2].getWeeklyReport("2026-12-07", 1));
+    while (pending.length || running) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      pending.splice(0).forEach(resolve => resolve());
+    }
+    await Promise.all(reports);
+    expect(peak).toBe(4);
   });
 
   it("treats a 401 as signed out", async () => {

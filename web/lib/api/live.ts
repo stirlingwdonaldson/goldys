@@ -3,6 +3,7 @@ import { currentUserSchema } from "./auth-schema";
 import { parseSetCookie, type CookieJar } from "./cookies";
 import { ApiError, isAbortError } from "./errors";
 import { askThreadSchema, readSseEvents } from "./ask-schema";
+import { sharedBackendLimiter } from "./limit";
 import { readApiResponse, type JsonResponseOptions, type VoidResponseOptions } from "./response";
 import type {
   Api,
@@ -57,6 +58,13 @@ import type {
 
 const SESSION_COOKIE = "JSESSIONID";
 const CSRF_COOKIE = "XSRF-TOKEN";
+export const BACKEND_TIMEOUT_MS = 60_000;
+const NULL_BODY_STATUSES = new Set([204, 205, 304]);
+
+async function buffered(response: Response): Promise<Response> {
+  const body = NULL_BODY_STATUSES.has(response.status) ? null : await response.arrayBuffer();
+  return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+}
 
 export function createLiveApi(jar: CookieJar, origin: string): Api {
   async function send(path: string, init: RequestInit = {}, cookieHeader = jar.header()): Promise<Response> {
@@ -64,7 +72,16 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     headers.set("Accept", "application/json");
     if (cookieHeader) headers.set("Cookie", cookieHeader);
     try {
-      return await fetch(new URL(path, origin), { ...init, headers, cache: "no-store", redirect: "manual" });
+      return await sharedBackendLimiter()(async () => {
+        const timeout = new AbortController();
+        const timer = setTimeout(() => timeout.abort(new DOMException("Backend request timed out", "TimeoutError")), BACKEND_TIMEOUT_MS);
+        const signal = init.signal ? AbortSignal.any([init.signal, timeout.signal]) : timeout.signal;
+        try {
+          return buffered(await fetch(new URL(path, origin), { ...init, headers, signal, cache: "no-store", redirect: "manual" }));
+        } finally {
+          clearTimeout(timer);
+        }
+      });
     } catch (cause) {
       if (isAbortError(cause)) throw cause;
       throw new ApiError("NETWORK_ERROR", "Could not reach the Goldy's API. Try again shortly.", undefined, undefined,

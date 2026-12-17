@@ -47,6 +47,22 @@ class UnresolvedConnectorFailuresIntegrationTest {
   }
 
   @Test
+  void latestConnectorHealthMatchesIncidentHealthRuns() {
+    String name = "light-" + UUID.randomUUID();
+    failure(run("CTB", name, "FAILED", OLD), OLD.plusSeconds(1));
+    run("CTB", name, "PARTIAL", LATEST);
+    run("LIGHTSPEED", "lightspeed-receipt-mapping-scope", "FAILED", LATEST);
+    var expected =
+        ingestion.connectorHealthRuns().stream()
+            .map(
+                r ->
+                    new com.goldys.platform.semantic.ConnectorHealth(
+                        r.sourceSystem(), r.connectorName(), r.startedAt(), r.status()))
+            .toList();
+    assertThat(ingestion.latestConnectorHealth()).isEqualTo(expected);
+  }
+
+  @Test
   void sameConnectorNameInAnotherSourceAndOtherConnectorsStayIsolated() {
     String name = "isolated-" + UUID.randomUUID();
     UUID failed = run("CTB", name, "FAILED", OLD);
