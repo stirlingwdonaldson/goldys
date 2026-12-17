@@ -157,6 +157,48 @@ class ResolvedRecipe {
     this.resolvedAt = resolvedAt;
   }
 
+  ResolvedRecipe(
+      int recipeId,
+      String recipeName,
+      String recipeFolderName,
+      BigDecimal costPerPortion,
+      BigDecimal costPerPortionInclLabour,
+      BigDecimal totalCost,
+      String portionSize,
+      BigDecimal portionSizeValue,
+      BigDecimal menuPrice,
+      BigDecimal actualCost,
+      String menuState,
+      String priceSource,
+      BigDecimal lastSoldPrice,
+      BigDecimal lastSoldCost,
+      LocalDate lastSoldDate,
+      String resolutionType,
+      String authoritativeSource,
+      Instant resolvedAt,
+      java.util.List<com.goldys.platform.semantic.RecipeEvidence> costEvidence) {
+    this(
+        recipeId,
+        recipeName,
+        recipeFolderName,
+        costPerPortion,
+        costPerPortionInclLabour,
+        totalCost,
+        portionSize,
+        portionSizeValue,
+        menuPrice,
+        actualCost,
+        menuState,
+        priceSource,
+        lastSoldPrice,
+        lastSoldCost,
+        lastSoldDate,
+        resolutionType,
+        authoritativeSource,
+        resolvedAt);
+    this.costEvidence = costEvidence;
+  }
+
   int recipeId() {
     return recipeId;
   }
