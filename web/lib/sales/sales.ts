@@ -438,7 +438,8 @@ export async function loadSales(api: ReportingApi, { period, scope, today, tab, 
   const mondays = chartWeeks(window, today);
   const range = window.cutoff ? { start: window.start, end: window.cutoff } : null;
   const ly = range ? lastYearRange(range) : null;
-  const [weeksLoaded, lastYearLoaded, completeness, mix, mixBefore, sellers, deleted, deletedBefore, records, saleRecord] = await Promise.all([
+  const days = trendDays(window);
+  const [weeksLoaded, lastYearLoaded, completeness, mix, mixBefore, sellers, deleted, deletedBefore, records, saleRecord, dailySellers, weekMix] = await Promise.all([
     reportWeeks(api, mondays),
     reportWeeks(api, mondays.map(monday => addDays(monday, -364))),
     range ? load(api.getDataCompleteness(range.start, range.end)) : Promise.resolve<Loaded<DataCompleteness>>({ kind: "error" }),
@@ -449,9 +450,6 @@ export async function loadSales(api: ReportingApi, { period, scope, today, tab, 
     ly ? load(api.getDeletedSaleTotals(ly.start, ly.end)) : Promise.resolve<Loaded<DeletedSaleDay[]>>({ kind: "ok", value: [] }),
     loadRecords(api, window, tab, page, search),
     loadSale(api, window, sale),
-  ]);
-  const days = trendDays(window);
-  const [dailySellers, weekMix] = await Promise.all([
     Promise.all(days.map(day => load(api.getTopSellers(day, day, TREND_DEPTH)))),
     days.length ? load(api.getSaleItemMix(days[0], days.at(-1)!)) : Promise.resolve<Loaded<SaleItemMix[]>>({ kind: "ok", value: [] }),
   ]);

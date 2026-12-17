@@ -22,23 +22,15 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
   const state = loadUrlState(params);
   const api = await getApi();
 
-  let threads: AskThreadSummary[] = [];
-  let historyStatus: SectionStatus = { kind: "ready" };
-  try {
-    threads = await api.listAskThreads();
-  } catch (error) {
-    historyStatus = denied(error) ? { kind: "denied", what: "saved conversations" } : { kind: "error", what: "saved conversations" };
-  }
-
-  let thread: AskThread | null = null;
-  let threadFailure: "denied" | "failed" | null = null;
-  if (threadId) {
-    try {
-      thread = await api.getAskThread(threadId);
-    } catch (error) {
-      threadFailure = denied(error) ? "denied" : "failed";
-    }
-  }
+  const [history, opened] = await Promise.allSettled([
+    api.listAskThreads(),
+    threadId ? api.getAskThread(threadId) : Promise.resolve(null),
+  ]);
+  const threads: AskThreadSummary[] = history.status === "fulfilled" ? history.value : [];
+  const historyStatus: SectionStatus = history.status === "fulfilled" ? { kind: "ready" }
+    : denied(history.reason) ? { kind: "denied", what: "saved conversations" } : { kind: "error", what: "saved conversations" };
+  const thread: AskThread | null = opened.status === "fulfilled" ? opened.value : null;
+  const threadFailure = opened.status === "fulfilled" ? null : denied(opened.reason) ? "denied" : "failed";
 
   const href = (extra: Record<string, string>) => {
     const query = new URLSearchParams({ ...(from ? { from } : {}), ...extra });

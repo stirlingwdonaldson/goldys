@@ -8,7 +8,6 @@ import type {
   ReportingApi,
   ReservationSummary,
   StockCoverForecast,
-  WeeklyReport,
   WeeklyReportWeek,
 } from "@/lib/api/types";
 import type { Unit } from "@/lib/format";
@@ -274,76 +273,118 @@ function sumOrNull(values: (number | null)[]): number | null {
   return values.some(value => value === null) ? null : values.reduce<number>((a, b) => a + (b ?? 0), 0);
 }
 
-export async function loadHomeBriefing(api: ReportingApi, { period, scope, today }: { period: Period; scope: Scope; today: string }): Promise<HomeBriefingModel> {
+export interface HomeBriefingSections {
+  window: WeekWindow | null;
+  lastWeekStart: string;
+  verdict: Promise<{ tiles: Tile[]; updatedAt: string | null }>;
+  lastWeek: Promise<Tile[]>;
+  needsYou: Promise<NeedsYouEntry[]>;
+  whatMoved: Promise<WhatMoved>;
+  restOfWeek: Promise<RestOfWeekModel> | null;
+  areas: Promise<AreaFigures>;
+}
+
+const REPORT_WEEKS_PER_REQUEST = 13;
+const ONE_WEEK_ONLY = "Home shows one week at a time for now";
+
+async function reportsByWeek(api: ReportingApi, mondays: string[]): Promise<Map<string, { week: WeeklyReportWeek; generatedAt: string }>> {
+  const runs: string[][] = [];
+  for (const monday of [...new Set(mondays)].sort()) {
+    const run = runs.at(-1);
+    if (run && run.length < REPORT_WEEKS_PER_REQUEST && addDays(run.at(-1)!, 7) === monday) run.push(monday);
+    else runs.push([monday]);
+  }
+  const reports = await Promise.all(runs.map(run => settle(api.getWeeklyReport(run[0], run.length))));
+  return new Map(reports.flatMap(report => (report?.weeks ?? []).map(week => [week.start, { week, generatedAt: report!.generatedAt }] as const)));
+}
+
+export function startHomeBriefing(api: ReportingApi, { period, scope, today }: { period: Period; scope: Scope; today: string }): HomeBriefingSections {
   const window = weekWindow(period, today);
   const lastWeekStart = addDays(weekOf(today).start, -7);
   const lastWeekWindow = weekWindow({ grain: "week", start: lastWeekStart }, today)!;
-  const lastWeekInView = window?.start === lastWeekStart;
   const bookingDates = window ? Array.from({ length: 7 }, (_, day) => addDays(window.start, day)) : [];
+  const shownWeeks = window ? [window.start, lastWeekStart] : [lastWeekStart];
 
-  const [reports, lastWeekOwnReport, lastYearReport, lastWeekLastYear, completeness, labour, lastWeekLabour, stock, bookings, bookingsLastYear, closeFigures] = await Promise.all([
-    window ? settle(api.getWeeklyReport(window.start, 1)) : Promise.resolve(null),
-    lastWeekInView ? Promise.resolve(null) : settle(api.getWeeklyReport(lastWeekStart, 1)),
-    window ? settle(api.getWeeklyReport(addDays(window.start, -364), 1)) : Promise.resolve(null),
-    settle(api.getWeeklyReport(addDays(lastWeekStart, -364), 1)),
-    settle(api.getDataCompleteness(window?.start ?? lastWeekStart, window?.end ?? lastWeekWindow.end)),
-    window?.cutoff && scope === "both" ? settle(api.getLabourSummary(window.start, window.cutoff)) : Promise.resolve(null),
-    settle(api.getLabourSummary(lastWeekStart, lastWeekWindow.end)),
-    window?.current ? settle(api.getTopItemStockCover(7)) : Promise.resolve(null),
-    bookingsByDay(api, bookingDates, 0),
-    bookingsByDay(api, bookingDates, -364),
-    window?.cutoff ? settle(api.getPlatformFigures(window.start, window.cutoff)) : Promise.resolve(null),
-  ]);
-  const closes = closeFigures ? closesOf(closeFigures) : [];
-  const lastWeekReport: WeeklyReport | null = lastWeekInView ? reports : lastWeekOwnReport;
+  const thisYear = reportsByWeek(api, shownWeeks);
+  const lastYearReports = reportsByWeek(api, shownWeeks.map(monday => addDays(monday, -364)));
+  const completeness = settle(api.getDataCompleteness(window?.start ?? lastWeekStart, window?.end ?? lastWeekWindow.end));
+  const labour = window?.cutoff && scope === "both" ? settle(api.getLabourSummary(window.start, window.cutoff)) : Promise.resolve(null);
+  const lastWeekLabour = settle(api.getLabourSummary(lastWeekStart, lastWeekWindow.end));
+  const bookings = bookingsByDay(api, bookingDates, 0);
+  const bookingsLastYear = bookingsByDay(api, bookingDates, -364);
+  const stock = window?.current ? settle(api.getTopItemStockCover(7)) : Promise.resolve(null);
+  const closeFigures = window?.cutoff ? settle(api.getPlatformFigures(window.start, window.cutoff)) : Promise.resolve(null);
 
-  const week = window ? reports?.weeks[0] : undefined;
-  const lastYear = lastYearReport?.weeks[0];
-  const lastWeek = lastWeekReport?.weeks[0];
+  const week = thisYear.then(byWeek => (window ? byWeek.get(window.start)?.week : undefined));
+  const lastYear = lastYearReports.then(byWeek => (window ? byWeek.get(addDays(window.start, -364))?.week : undefined));
 
-  const verdict = window
-    ? [
-        salesTile({ week, lastYear, window, scope, completeness }),
-        labourTile({ labour, window, scope, completeness }),
-        primeTile(),
-      ]
-    : [
-        { key: "sales" as const, label: "Net sales", unit: "currency" as const, polarity: "higherIsBetter" as const, figure: { kind: "missing" as const, reason: "Home shows one week at a time for now" }, comparisons: [] },
-        { key: "labour" as const, label: "Labour %", unit: "percent" as const, polarity: "lowerIsBetter" as const, figure: { kind: "missing" as const, reason: "Home shows one week at a time for now" }, comparisons: [] },
-        primeTile(),
-      ];
+  const verdict = Promise.all([thisYear, lastYear, completeness, labour]).then(([byWeek, lastYear, completeness, labour]) => {
+    const week = window ? byWeek.get(window.start)?.week : undefined;
+    const tiles: Tile[] = window
+      ? [
+          salesTile({ week, lastYear, window, scope, completeness }),
+          labourTile({ labour, window, scope, completeness }),
+          primeTile(),
+        ]
+      : [
+          { key: "sales", label: "Net sales", unit: "currency", polarity: "higherIsBetter", figure: { kind: "missing", reason: ONE_WEEK_ONLY }, comparisons: [] },
+          { key: "labour", label: "Labour %", unit: "percent", polarity: "lowerIsBetter", figure: { kind: "missing", reason: ONE_WEEK_ONLY }, comparisons: [] },
+          primeTile(),
+        ];
+    return { tiles, updatedAt: window ? byWeek.get(window.start)?.generatedAt ?? null : null };
+  });
 
-  const lastWeekTiles = [
-    { ...salesTile({ week: lastWeek, lastYear: lastWeekLastYear?.weeks[0], window: lastWeekWindow, scope, completeness: null }), note: undefined },
+  const lastWeek = Promise.all([thisYear, lastYearReports, lastWeekLabour]).then(([byWeek, lastYearByWeek, lastWeekLabour]) => [
+    { ...salesTile({ week: byWeek.get(lastWeekStart)?.week, lastYear: lastYearByWeek.get(addDays(lastWeekStart, -364))?.week, window: lastWeekWindow, scope, completeness: null }), note: undefined },
     { ...labourTile({ labour: lastWeekLabour, window: lastWeekWindow, scope, completeness: null }), note: undefined },
     primeTile(),
-  ];
+  ]);
 
-  const booked = bookings.map(summary => summary?.bookedCovers ?? null);
-  const bookedLastYear = bookingsLastYear.map(summary => summary?.bookedCovers ?? null);
   const days = window ? daysInWindow(window) : 0;
   const shareDays = window?.complete ? 7 : days;
 
   return {
     window,
-    updatedAt: reports?.generatedAt ?? null,
+    lastWeekStart,
     verdict,
-    lastWeek: { start: lastWeekStart, tiles: lastWeekTiles },
-    needsYou: window ? needsYou(week, window, completeness) : [],
-    whatMoved: window ? whatMoved(week, window, scope) : { kind: "missing", reason: "Home shows one week at a time for now" },
-    restOfWeek: window?.current ? restOfWeek(window, today, bookings, bookingsLastYear, stock) : null,
-    areas: {
-      foodShare: shareOf(week, "food_sales", shareDays),
-      bevShare: shareOf(week, "beverage_sales", shareDays),
-      foodShareLastYear: shareOf(lastYear, "food_sales", shareDays),
-      fohPercent: labour?.fohLabourCostPercent != null ? labour.fohLabourCostPercent * 100 : null,
-      bohPercent: labour?.bohLabourCostPercent != null ? labour.bohLabourCostPercent * 100 : null,
-      wastagePercent: rowOf(week, "total_wastage_percent")?.total != null ? rowOf(week, "total_wastage_percent")!.total! * 100 : null,
-      wastageLimit: rowOf(week, "total_wastage_target_percent")?.total != null ? rowOf(week, "total_wastage_target_percent")!.total! * 100 : null,
-      bookedCovers: sumOrNull(booked),
-      bookedCoversLastYear: sumOrNull(bookedLastYear),
-      takingsVariance: closes.length ? sumOrNull(closes.map(close => close.variance)) : null,
-    },
+    lastWeek,
+    needsYou: window ? Promise.all([week, completeness]).then(([week, completeness]) => needsYou(week, window, completeness)) : Promise.resolve([]),
+    whatMoved: window ? week.then(week => whatMoved(week, window, scope)) : Promise.resolve({ kind: "missing", reason: ONE_WEEK_ONLY }),
+    restOfWeek: window?.current
+      ? Promise.all([bookings, bookingsLastYear, stock]).then(([bookings, bookingsLastYear, stock]) => restOfWeek(window, today, bookings, bookingsLastYear, stock))
+      : null,
+    areas: Promise.all([week, lastYear, labour, bookings, bookingsLastYear, closeFigures]).then(([week, lastYear, labour, bookings, bookingsLastYear, closeFigures]) => {
+      const closes = closeFigures ? closesOf(closeFigures) : [];
+      return {
+        foodShare: shareOf(week, "food_sales", shareDays),
+        bevShare: shareOf(week, "beverage_sales", shareDays),
+        foodShareLastYear: shareOf(lastYear, "food_sales", shareDays),
+        fohPercent: labour?.fohLabourCostPercent != null ? labour.fohLabourCostPercent * 100 : null,
+        bohPercent: labour?.bohLabourCostPercent != null ? labour.bohLabourCostPercent * 100 : null,
+        wastagePercent: rowOf(week, "total_wastage_percent")?.total != null ? rowOf(week, "total_wastage_percent")!.total! * 100 : null,
+        wastageLimit: rowOf(week, "total_wastage_target_percent")?.total != null ? rowOf(week, "total_wastage_target_percent")!.total! * 100 : null,
+        bookedCovers: sumOrNull(bookings.map(summary => summary?.bookedCovers ?? null)),
+        bookedCoversLastYear: sumOrNull(bookingsLastYear.map(summary => summary?.bookedCovers ?? null)),
+        takingsVariance: closes.length ? sumOrNull(closes.map(close => close.variance)) : null,
+      };
+    }),
+  };
+}
+
+export async function loadHomeBriefing(api: ReportingApi, args: { period: Period; scope: Scope; today: string }): Promise<HomeBriefingModel> {
+  const sections = startHomeBriefing(api, args);
+  const [verdict, lastWeekTiles, needsYouEntries, moved, rest, areas] = await Promise.all([
+    sections.verdict, sections.lastWeek, sections.needsYou, sections.whatMoved, sections.restOfWeek, sections.areas,
+  ]);
+  return {
+    window: sections.window,
+    updatedAt: verdict.updatedAt,
+    verdict: verdict.tiles,
+    lastWeek: { start: sections.lastWeekStart, tiles: lastWeekTiles },
+    needsYou: needsYouEntries,
+    whatMoved: moved,
+    restOfWeek: rest,
+    areas,
   };
 }
 
