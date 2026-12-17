@@ -1,6 +1,9 @@
 export type Limiter = <T>(task: () => Promise<T>) => Promise<T>;
 
+export type BackendLane = "session" | "data";
+
 export const DEFAULT_BACKEND_CONCURRENCY = 4;
+export const SESSION_CONCURRENCY = 2;
 
 export function backendConcurrency(value: string | undefined): number {
   const parsed = Number(value);
@@ -28,10 +31,18 @@ export function createLimiter(max: number): Limiter {
   };
 }
 
-const SHARED = Symbol.for("goldys.backendLimiter");
+export function laneFor(path: string): BackendLane {
+  const pathname = path.split("?")[0];
+  return pathname === "/api/me" || pathname.startsWith("/api/auth/") ? "session" : "data";
+}
 
-export function sharedBackendLimiter(): Limiter {
-  const holder = globalThis as typeof globalThis & { [SHARED]?: Limiter };
-  holder[SHARED] ??= createLimiter(backendConcurrency(process.env.BACKEND_MAX_CONCURRENCY));
-  return holder[SHARED];
+const SHARED = Symbol.for("goldys.backendLimiters");
+
+export function sharedBackendLimiter(lane: BackendLane): Limiter {
+  const holder = globalThis as typeof globalThis & { [SHARED]?: Record<BackendLane, Limiter> };
+  holder[SHARED] ??= {
+    session: createLimiter(SESSION_CONCURRENCY),
+    data: createLimiter(backendConcurrency(process.env.BACKEND_MAX_CONCURRENCY)),
+  };
+  return holder[SHARED][lane];
 }
