@@ -262,6 +262,14 @@ async function settle<T>(promise: Promise<T>): Promise<T | null> {
   }
 }
 
+async function bookingsByDay(api: ReportingApi, dates: string[], offset: number): Promise<(ReservationSummary | null)[]> {
+  if (!dates.length) return [];
+  const shifted = dates.map(date => addDays(date, offset));
+  const days = await settle(api.getReservationDays(shifted[0], shifted.at(-1)!));
+  const byDate = new Map((days ?? []).map(day => [day.date, day]));
+  return shifted.map(date => byDate.get(date) ?? null);
+}
+
 function sumOrNull(values: (number | null)[]): number | null {
   return values.some(value => value === null) ? null : values.reduce<number>((a, b) => a + (b ?? 0), 0);
 }
@@ -282,8 +290,8 @@ export async function loadHomeBriefing(api: ReportingApi, { period, scope, today
     window?.cutoff && scope === "both" ? settle(api.getLabourSummary(window.start, window.cutoff)) : Promise.resolve(null),
     settle(api.getLabourSummary(lastWeekStart, lastWeekWindow.end)),
     window?.current ? settle(api.getTopItemStockCover(7)) : Promise.resolve(null),
-    Promise.all(bookingDates.map(date => settle(api.getReservationSummary(date)))),
-    Promise.all(bookingDates.map(date => settle(api.getReservationSummary(addDays(date, -364))))),
+    bookingsByDay(api, bookingDates, 0),
+    bookingsByDay(api, bookingDates, -364),
     window?.cutoff ? settle(api.getPlatformFigures(window.start, window.cutoff)) : Promise.resolve(null),
   ]);
   const closes = closeFigures ? closesOf(closeFigures) : [];
