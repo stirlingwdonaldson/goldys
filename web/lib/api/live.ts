@@ -41,6 +41,8 @@ import type {
   WeeklyReport,
   WeeklyReportWorkbook,
   WeeklyTarget,
+  ManagedUser,
+  VenueSettings,
 } from "./types";
 
 const SESSION_COOKIE = "JSESSIONID";
@@ -105,6 +107,15 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     if (token) headers["X-XSRF-TOKEN"] = token;
     const response = await send(path, { method, headers, body: JSON.stringify(body) }, cookieHeader);
     return await read(response, {}) as T;
+  }
+
+  async function writeJson(path: string, body: unknown, method: "POST" | "PUT" | "PATCH"): Promise<Response> {
+    const token = await csrfToken();
+    const cookieHeader = [jar.header(), token && !jar.get(CSRF_COOKIE) ? `${CSRF_COOKIE}=${token}` : ""]
+      .filter(Boolean).join("; ");
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (token) headers["X-XSRF-TOKEN"] = token;
+    return send(path, { method, headers, body: JSON.stringify(body) }, cookieHeader);
   }
 
   return {
@@ -242,6 +253,28 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
       } finally {
         jar.delete(SESSION_COOKIE);
       }
+    },
+
+    async changePassword(input) {
+      const response = await writeJson("/api/auth/change-password", input, "POST");
+      await read(response, { responseType: "void" });
+      relayCookies(response);
+    },
+
+    getVenueSettings: () => getJson<VenueSettings>("/api/venue-settings", {}),
+
+    saveVenueSettings: settings => postJson<VenueSettings>("/api/venue-settings", settings, "PUT"),
+
+    listUsers: () => getJson<ManagedUser[]>("/api/users", {}),
+
+    createUser: input => postJson<ManagedUser>("/api/users", input),
+
+    async updateUser(id, input) {
+      return await read(await writeJson(`/api/users/${encodeURIComponent(id)}`, input, "PATCH"), {}) as ManagedUser;
+    },
+
+    async resetUserPassword(id, password) {
+      await read(await writeJson(`/api/users/${encodeURIComponent(id)}/password-reset`, { password }, "POST"), { responseType: "void" });
     },
   };
 }

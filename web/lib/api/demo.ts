@@ -6,6 +6,7 @@ import { createDemoCashApi } from "./demo-cash";
 import { createDemoGuestsApi } from "./demo-guests";
 import { createDemoSalesApi } from "./demo-sales";
 import { createDemoStockApi } from "./demo-stock";
+import { createDemoAccountApi, DEMO_MUST_CHANGE, DEMO_TEMPORARY_PASSWORD } from "./demo-account";
 import type { Api, CurrentUser, LoginInput } from "./types";
 
 export const DEMO_SESSION_COOKIE = "goldys-demo-session";
@@ -27,7 +28,9 @@ export function createDemoApi(jar: CookieJar): Api {
     ...createDemoCashApi(),
     ...createDemoGuestsApi(),
     async currentUser() {
-      return jar.get(DEMO_SESSION_COOKIE) ? DEMO_USER : null;
+      const session = jar.get(DEMO_SESSION_COOKIE);
+      if (!session) return null;
+      return session === DEMO_MUST_CHANGE ? { ...DEMO_USER, mustChangePassword: true } : DEMO_USER;
     },
 
     async login(input: LoginInput) {
@@ -36,12 +39,15 @@ export function createDemoApi(jar: CookieJar): Api {
         throw new ApiError("INVALID_CREDENTIALS", "Invalid email or password.", undefined, undefined,
           { status: 401, kind: "http" });
       }
-      jar.set({ name: DEMO_SESSION_COOKIE, value: "1", path: "/", httpOnly: true, sameSite: "lax" });
-      return DEMO_USER;
+      const mustChange = input.password === DEMO_TEMPORARY_PASSWORD;
+      jar.set({ name: DEMO_SESSION_COOKIE, value: mustChange ? DEMO_MUST_CHANGE : "1", path: "/", httpOnly: true, sameSite: "lax" });
+      return mustChange ? { ...DEMO_USER, mustChangePassword: true } : DEMO_USER;
     },
 
     async logout() {
       jar.delete(DEMO_SESSION_COOKIE);
     },
+
+    ...createDemoAccountApi(jar, DEMO_SESSION_COOKIE),
   };
 }
