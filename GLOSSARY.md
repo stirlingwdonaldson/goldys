@@ -6,7 +6,10 @@
 - **Prime cost:** validated actual COGS plus labour cost on comparable periods and bases.
 - **Wages:** the identified wage component; not automatically full employment cost.
 - **Full employment cost:** wages plus validated included employment on-cost components.
+- **Labour %:** labour cost as a share of net sales (ex GST). Its basis is wages until full employment cost is validated, then full employment cost; the name stays the same.
 - **Reservation party size:** the recorded booked/stated group size; not verified actual attendance.
+- **Covers:** guests served in a period. Not the same as booked covers.
+- **Booked covers:** the sum of reservation party sizes for a period; excludes walk-ins.
 - **Issued report:** a retained dated result with exact figures and qualifications; corrections create a new version.
 - **Live dashboard:** saved query configuration rendered against currently authorized data.
 - **Follow-up:** an assigned local action/status record; completion does not establish source-system execution.

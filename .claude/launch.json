@@ -33,6 +33,19 @@
         "dev"
       ],
       "port": 3100
+    },
+    {
+      "name": "web-demo",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "--cwd",
+        "web",
+        "demo",
+        "--port",
+        "3200"
+      ],
+      "port": 3200
     }
   ]
 }

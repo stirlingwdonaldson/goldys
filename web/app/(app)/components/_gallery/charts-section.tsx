@@ -3,7 +3,11 @@
 import { ChartCard } from "@/components/charts/chart-card";
 import { DailyBarsChart } from "@/components/charts/daily-bars-chart";
 import { MixSplit } from "@/components/charts/mix-split";
-import { SERIES } from "@/components/charts/series";
+import { MultiLineChart } from "@/components/charts/multi-line-chart";
+import { RadarAmountChart } from "@/components/charts/radar-amount-chart";
+import { RankedList } from "@/components/charts/ranked-list";
+import { categoricalSeries, radarSeries, SERIES } from "@/components/charts/series";
+import { TabbedCard } from "@/components/layout/tabbed-card";
 import { Sparkline } from "@/components/charts/sparkline";
 import { StackedBarsChart } from "@/components/charts/stacked-bars-chart";
 import { TrendChart } from "@/components/charts/trend-chart";
@@ -28,10 +32,36 @@ const FOOD_BEV = [
   { label: "Bev", value: 13_220, color: "var(--chart-bev)" },
 ];
 
+const GALLERY_MIX = [
+  { label: "Tap beer", value: 28_400, lastYear: 27_100 },
+  { label: "Wine", value: 11_600, lastYear: 12_200 },
+  { label: "Parmas", value: 11_000, lastYear: 10_100 },
+  { label: "Steaks", value: 10_500, lastYear: 9_800 },
+  { label: "Mains", value: 10_200, lastYear: null },
+  { label: "Snacks", value: 4_900, lastYear: 4_600 },
+];
+
+const GALLERY_LINES = categoricalSeries(["Tap beer", "Wine", "Parmas", "Steaks"]);
+
+const GALLERY_WEEK = ["Mon 7 Dec", "Tue 8 Dec", "Wed 9 Dec", "Thu 10 Dec", "Fri 11 Dec", "Sat 12 Dec", "Sun 13 Dec"].map((label, day) => ({
+  label,
+  s0: [1800, 2000, 2700, 3100, 5600, 8200, 4400][day],
+  s1: [700, 800, 1100, 1200, 2300, 3400, 1800][day],
+  s2: [690, 760, 1000, null, 2150, 3200, 1700][day],
+  s3: [640, 700, 950, 1100, 2000, 3000, 1600][day],
+}));
+
 export function ChartsSection() {
   return (
     <GallerySection id="charts" title="Charts"
-      description="ChartCard with TrendChart, DailyBarsChart, VarianceBridgeChart, StackedBarsChart, MixSplit, Sparkline and BandIndicator. Built on shadcn Charts; pages never import the chart library.">
+      description="TabbedCard (List, Past week, Amount sold, kept in the URL) with MultiLineChart and RadarAmountChart; ChartCard with TrendChart, DailyBarsChart, VarianceBridgeChart, StackedBarsChart, MixSplit, Sparkline and BandIndicator. Built on shadcn Charts; pages never import the chart library.">
+      <Specimen label="TabbedCard · RankedList · MultiLineChart (top 4, fixed colour order) · RadarAmountChart vs last year">
+        <TabbedCard title="Category mix" viewKey="galleryMix" views={[
+          { value: "list", label: "List", description: "Share of items sold, incl. GST.", content: <RankedList caption="Sample category mix" items={GALLERY_MIX.map(row => ({ key: row.label, label: row.label, value: row.value, display: formatValue(row.value, "currency") }))} /> },
+          { value: "week", label: "Past week", chart: true, description: "Amount sold each day, incl. GST.", legend: GALLERY_LINES, content: <MultiLineChart data={GALLERY_WEEK} series={GALLERY_LINES} unit="currency" ariaLabel="Sample categories by day" /> },
+          { value: "amount", label: "Amount sold", chart: true, description: "Total amount sold, against last year.", legend: radarSeries(GALLERY_MIX), content: <RadarAmountChart data={GALLERY_MIX} unit="currency" ariaLabel="Sample amount by category" /> },
+        ]} />
+      </Specimen>
       <Specimen label="ChartCard height lg · TrendChart · actual vs target vs last year">
         <ChartCard title="Net sales by week" height="lg" legend={[SERIES.actual, SERIES.target, SERIES.lastYear]}
           headline={<span className="font-semibold">{formatValue(109_800, "currency")}</span>}>
@@ -56,6 +86,12 @@ export function ChartsSection() {
         <Specimen label="VarianceBridgeChart · target to date → actual">
           <ChartCard title="What moved">
             <VarianceBridgeChart {...SAMPLE_BRIDGE} unit="currency" ariaLabel="Bridge from target to date to actual: covers added $1.8k, spend per head took off $900, food versus bev mix added $240" />
+          </ChartCard>
+        </Specimen>
+        <Specimen label="VarianceBridgeChart · neutral, rostered → worked hours">
+          <ChartCard title="Roster to worked">
+            <VarianceBridgeChart start={{ label: "Rostered", value: 210 }} steps={[{ label: "FOH", value: -3.5 }, { label: "BOH", value: 4.25 }, { label: "Admin", value: 0.5 }]} end={{ label: "Worked" }}
+              unit="hours" neutral ariaLabel="Bridge from rostered to worked hours: FOH took off 3.5 h, BOH added 4.3 h, Admin added 0.5 h" />
           </ChartCard>
         </Specimen>
         <Specimen label="StackedBarsChart · labour cost by department">

@@ -16,14 +16,17 @@ function WrappedTick(props: { x?: number | string; y?: number | string; width?: 
 }
 
 const FILL = { total: "var(--chart-1)", increase: "var(--good)", decrease: "var(--bad)" } as const;
+const NEUTRAL_FILL = { ...FILL, increase: "var(--chart-5)", decrease: "var(--chart-5)" } as const;
 
-export function VarianceBridgeChart({ start, steps, end, unit, ariaLabel }: {
+export function VarianceBridgeChart({ start, steps, end, unit, ariaLabel, neutral = false }: {
   start: BridgeStep;
   steps: BridgeStep[];
   end: { label: string };
   unit: Unit;
   ariaLabel: string;
+  neutral?: boolean;
 }) {
+  const fill = neutral ? NEUTRAL_FILL : FILL;
   const bars = bridgeBars({ start, steps, end });
   const low = Math.min(...bars.filter(bar => bar.kind !== "total").map(bar => bar.base), start.value, bars[bars.length - 1].value);
   const high = Math.max(...bars.map(bar => bar.base + bar.size));
@@ -46,7 +49,7 @@ export function VarianceBridgeChart({ start, steps, end, unit, ariaLabel }: {
           tickFormatter={value => formatValue(Number(value), unit, { compact: true })} />
         <Bar dataKey="base" stackId="bridge" fill="transparent" isAnimationActive={false} />
         <Bar dataKey="size" stackId="bridge" radius={4} maxBarSize={56}>
-          {data.map(bar => <Cell key={bar.label} fill={FILL[bar.kind]} />)}
+          {data.map(bar => <Cell key={bar.label} fill={fill[bar.kind]} />)}
           <LabelList dataKey="text" position="top" className="fill-foreground text-xs font-medium" />
         </Bar>
       </ComposedChart>

@@ -3,7 +3,45 @@ import { currentUserSchema } from "./auth-schema";
 import { parseSetCookie, type CookieJar } from "./cookies";
 import { ApiError, isAbortError } from "./errors";
 import { readApiResponse, type JsonResponseOptions, type VoidResponseOptions } from "./response";
-import type { Api, CurrentUser, LoginInput } from "./types";
+import type {
+  Api,
+  PaymentImportQualification,
+  PaymentMix,
+  PlatformFigureComparison,
+  CurrentUser,
+  DataCompleteness,
+  DataPage,
+  DeletedSaleDay,
+  DeletedSaleRow,
+  ForecastRun,
+  InventoryLineBreakdown,
+  InventorySummary,
+  InvoiceDetail,
+  InvoiceIngestFlag,
+  InvoiceSummary,
+  LabourSummary,
+  RecipeComposition,
+  RecipeCosting,
+  StocktakeLines,
+  StocktakeList,
+  WastagePage,
+  LoginInput,
+  PaymentRow,
+  RecordFilter,
+  ReservationSummary,
+  AspectSentimentSummary,
+  CoversMetric,
+  RatingBucket,
+  ReviewOverview,
+  ReviewView,
+  SaleItemMix,
+  SaleItemRow,
+  StockCoverForecast,
+  TopSellersResult,
+  WeeklyReport,
+  WeeklyReportWorkbook,
+  WeeklyTarget,
+} from "./types";
 
 const SESSION_COOKIE = "JSESSIONID";
 const CSRF_COOKIE = "XSRF-TOKEN";
@@ -43,7 +81,133 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     return response.headers.getSetCookie().map(parseSetCookie).find(cookie => cookie?.name === CSRF_COOKIE)?.value;
   }
 
+  async function getJson<T>(path: string, params: Record<string, string>): Promise<T> {
+    const query = new URLSearchParams(params).toString();
+    return await read(await send(query ? `${path}?${query}` : path), {}) as T;
+  }
+
+  function recordQuery(filter: RecordFilter, page: number, size: number): Record<string, string> {
+    return {
+      from: filter.from,
+      to: filter.to,
+      page: String(page),
+      size: String(size),
+      ...(filter.saleNumber ? { saleNumber: filter.saleNumber } : {}),
+      ...(filter.paymentType ? { paymentType: filter.paymentType } : {}),
+    };
+  }
+
+  async function postJson<T>(path: string, body: unknown, method: "POST" | "PUT" = "POST"): Promise<T> {
+    const token = await csrfToken();
+    const cookieHeader = [jar.header(), token && !jar.get(CSRF_COOKIE) ? `${CSRF_COOKIE}=${token}` : ""]
+      .filter(Boolean).join("; ");
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (token) headers["X-XSRF-TOKEN"] = token;
+    const response = await send(path, { method, headers, body: JSON.stringify(body) }, cookieHeader);
+    return await read(response, {}) as T;
+  }
+
   return {
+    getWeeklyReport: (from, weeks) =>
+      getJson<WeeklyReport>("/api/reports/weekly", { from, weeks: String(weeks) }),
+
+    async createWeeklyReportWorkbook(from, weeks) {
+      const draft = await postJson<{ id: string }>("/api/reports/weekly/drafts", { from, weeks });
+      return getJson<WeeklyReportWorkbook>(`/api/reports/weekly/drafts/${encodeURIComponent(draft.id)}/workbook`, {});
+    },
+
+    getLabourSummary: (from, to) => getJson<LabourSummary>("/api/labour/summary", { from, to }),
+
+    getDataCompleteness: (from, to) => getJson<DataCompleteness>("/api/data-completeness", { from, to }),
+
+    getTopItemStockCover: horizonDays =>
+      getJson<StockCoverForecast>("/api/stock-cover/top-items", { horizonDays: String(horizonDays) }),
+
+    async getReservationSummary(date) {
+      const response = await send(`/api/reservations/summary?${new URLSearchParams({ date })}`);
+      if (response.status === 204) return null;
+      return await read(response, {}) as ReservationSummary;
+    },
+
+    getReservationDays: (from, to) => getJson<ReservationSummary[]>("/api/reservations/daily", { from, to }),
+
+    getReservationCovers: (from, to) => getJson<CoversMetric[]>("/api/reservations/covers", { from, to }),
+
+    getReviewOverview: (from, to) => getJson<ReviewOverview>("/api/reviews/overview", { from, to }),
+
+    getReviewRatings: (from, to) => getJson<RatingBucket[]>("/api/reviews/ratings", { from, to }),
+
+    getReviewAspects: (from, to) => getJson<AspectSentimentSummary[]>("/api/reviews/aspects", { from, to }),
+
+    listReviews: filter => getJson<ReviewView[]>("/api/reviews", {
+      from: filter.from,
+      to: filter.to,
+      ...(filter.sentiment ? { sentiment: filter.sentiment } : {}),
+    }),
+
+    getWeeklyTargets: week => getJson<WeeklyTarget[]>("/api/reports/weekly/targets", { week }),
+
+    saveWeeklyTargets: edit => postJson<WeeklyTarget[]>("/api/reports/weekly/targets", edit, "PUT"),
+
+    listForecastRuns: () => getJson<ForecastRun[]>("/api/forecasting/runs", {}),
+
+    createForecastRun: input => postJson<ForecastRun>("/api/forecasting/runs", input),
+
+    getTopSellers: (from, to, limit) =>
+      getJson<TopSellersResult>("/api/dashboard/top-sellers", { from, to, limit: String(limit) }),
+
+    getSaleItemMix: (from, to) => getJson<SaleItemMix[]>("/api/sale-items/mix", { from, to }),
+
+    getDeletedSaleTotals: (from, to) => getJson<DeletedSaleDay[]>("/api/deleted-sales/totals", { from, to }),
+
+    listSaleItems: (filter, page, size) =>
+      getJson<DataPage<SaleItemRow>>("/api/sale-items", recordQuery(filter, page, size)),
+
+    listPayments: (filter, page, size) =>
+      getJson<DataPage<PaymentRow>>("/api/payments", recordQuery(filter, page, size)),
+
+    listDeletedSales: (filter, page, size) =>
+      getJson<DataPage<DeletedSaleRow>>("/api/deleted-sales", recordQuery(filter, page, size)),
+
+    getPaymentMix: (from, to) => getJson<PaymentMix[]>("/api/payments/mix", { from, to }),
+
+    getPaymentImportQualification: (from, to) => getJson<PaymentImportQualification>("/api/payments/qualification", { from, to }),
+
+    getPlatformFigures: (from, to) => getJson<PlatformFigureComparison[]>("/api/platform-figures/comparison", { from, to }),
+
+    getInventorySummary: (from, to) => getJson<InventorySummary>("/api/inventory/summary", { from, to }),
+
+    getInventoryLines: (from, to) => getJson<InventoryLineBreakdown>("/api/inventory/lines", { from, to }),
+
+    getWastage: (from, to) => getJson<WastagePage>("/api/inventory/wastage", { from, to }),
+
+    getStocktakes: (from, to) => getJson<StocktakeList>("/api/inventory/stocktakes", { from, to }),
+
+    getStocktakeLines: stocktakeId =>
+      getJson<StocktakeLines>(`/api/inventory/stocktakes/${encodeURIComponent(String(stocktakeId))}/lines`, {}),
+
+    listInvoices: (filter, page, size) => getJson<DataPage<InvoiceSummary>>("/api/invoices", {
+      page: String(page),
+      size: String(size),
+      ...(filter.supplier ? { supplier: filter.supplier } : {}),
+      ...(filter.from ? { from: filter.from } : {}),
+      ...(filter.to ? { to: filter.to } : {}),
+    }),
+
+    getInvoice: invoiceNumber => getJson<InvoiceDetail>(`/api/invoices/${encodeURIComponent(invoiceNumber)}`, {}),
+
+    getInvoiceById: invoiceId => getJson<InvoiceDetail>(`/api/invoices/by-id/${encodeURIComponent(invoiceId)}`, {}),
+
+    listInvoiceFlags: () => getJson<InvoiceIngestFlag[]>("/api/inventory/flags", {}),
+
+    getRecipes: () => getJson<RecipeCosting[]>("/api/recipes", {}),
+
+    async getRecipeComposition(recipeId) {
+      const response = await send(`/api/recipes/${encodeURIComponent(String(recipeId))}/composition`);
+      if (response.status === 204) return null;
+      return await read(response, {}) as RecipeComposition;
+    },
+
     async currentUser(): Promise<CurrentUser | null> {
       try {
         return await read(await send("/api/me"), { schema: currentUserSchema });

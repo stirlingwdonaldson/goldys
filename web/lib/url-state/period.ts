@@ -56,7 +56,7 @@ function monthOf(isoDate: string, shift = 0): Extract<Period, { grain: "month" }
   return { grain: "month", month: `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}` };
 }
 
-function financialYearEnding(isoDate: string): number {
+export function financialYearEnding(isoDate: string): number {
   const [year, month] = isoDate.split("-").map(Number);
   return month >= 7 ? year + 1 : year;
 }
@@ -138,16 +138,22 @@ export function periodPresets(today: string): { label: string; period: Period }[
   ];
 }
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 function dateParts(iso: string): { day: number; month: string; year: number } {
   const [year, month, day] = iso.split("-").map(Number);
   return { day, month: MONTHS[month - 1].slice(0, 3), year };
 }
 
-function formatDay(iso: string, withYear: boolean): string {
+export function formatDay(iso: string, withYear: boolean): string {
   const { day, month, year } = dateParts(iso);
   return withYear ? `${day} ${month} ${year}` : `${day} ${month}`;
+}
+
+const WEEKDAY = new Intl.DateTimeFormat("en-AU", { weekday: "short", timeZone: "UTC" });
+
+export function dayLabel(iso: string): string {
+  return `${WEEKDAY.format(new Date(`${iso}T00:00:00Z`))} ${formatDay(iso, false)}`;
 }
 
 function formatRange(start: string, end: string): string {

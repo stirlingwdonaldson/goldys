@@ -4,10 +4,10 @@ import { TemplateSlot } from "./template-slot";
 export interface HomeBriefingSlots {
   action?: React.ReactNode;
   verdict?: React.ReactNode;
-  lastWeek?: React.ReactNode;
-  whatMoved?: React.ReactNode;
+  lastWeek?: React.ReactNode | null;
   needsYou?: React.ReactNode;
-  restOfWeek?: React.ReactNode;
+  whatMoved?: React.ReactNode;
+  restOfWeek?: React.ReactNode | null;
   areas?: React.ReactNode;
 }
 
@@ -16,10 +16,10 @@ export function HomeBriefing(slots: HomeBriefingSlots) {
     <div className="flex flex-col gap-6">
       <PageHeader title="Home" action={slots.action} />
       <TemplateSlot name="Verdict">{slots.verdict}</TemplateSlot>
-      <TemplateSlot name="Last week, closed">{slots.lastWeek}</TemplateSlot>
-      <TemplateSlot name="What moved">{slots.whatMoved}</TemplateSlot>
+      {slots.lastWeek === null ? null : <TemplateSlot name="Last week, closed">{slots.lastWeek}</TemplateSlot>}
       <TemplateSlot name="Needs you">{slots.needsYou}</TemplateSlot>
-      <TemplateSlot name="Rest of the week">{slots.restOfWeek}</TemplateSlot>
+      <TemplateSlot name="What moved">{slots.whatMoved}</TemplateSlot>
+      {slots.restOfWeek === null ? null : <TemplateSlot name="Rest of the week">{slots.restOfWeek}</TemplateSlot>}
       <TemplateSlot name="Areas at a glance">{slots.areas}</TemplateSlot>
     </div>
   );

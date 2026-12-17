@@ -49,7 +49,7 @@ describe("formatValue", () => {
     expect(formatValue(-540, "currency")).toBe("−$540");
     expect(formatValue(29.84, "percent")).toBe("29.8%");
     expect(formatValue(1234, "count")).toBe("1,234");
-    expect(formatValue(9.5, "hours")).toBe("9.5 h");
-    expect(formatValue(10, "hours")).toBe("10 h");
+    expect(formatValue(9.5, "hours")).toBe("9.5\u00a0h");
+    expect(formatValue(10, "hours")).toBe("10\u00a0h");
   });
 });

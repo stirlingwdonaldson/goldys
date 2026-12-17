@@ -17,7 +17,9 @@ export function ValueTooltip({ unit, hidden = [] }: { unit: Unit; hidden?: strin
                 {name}
               </span>
               <span className="font-medium text-foreground">
-                {typeof value === "number" ? formatValue(value, unit) : "No data"}
+                {typeof value === "number" ? formatValue(value, unit)
+                  : Array.isArray(value) && value.every(part => typeof part === "number") ? `${formatValue(value[0], unit)} to ${formatValue(value[1], unit)}`
+                  : "No data"}
               </span>
             </div>
           )}

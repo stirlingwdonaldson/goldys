@@ -116,20 +116,20 @@
 
 .dark {
     color-scheme: dark;
-    --backdrop-base: #0b1020;
-    --backdrop: radial-gradient(1200px 640px at 8% 0%, #1d3a6b 0%, rgb(29 58 107 / 0) 70%),
-        radial-gradient(1000px 720px at 100% 100%, #3b2356 0%, rgb(59 35 86 / 0) 65%),
-        linear-gradient(160deg, #0b1222, #0d0f1c);
+    --backdrop-base: #0e0e13;
+    --backdrop: radial-gradient(1200px 640px at 8% 0%, #262632 0%, rgb(38 38 50 / 0) 70%),
+        radial-gradient(1000px 720px at 100% 100%, #1f1f29 0%, rgb(31 31 41 / 0) 65%),
+        linear-gradient(160deg, #16161d, #0b0b0f);
     --background: rgb(255 255 255 / 0.05);
     --surface-edge: rgb(255 255 255 / 0.07);
     --surface-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.28);
     --foreground: #f2f4f8;
-    --card: rgb(22 28 44 / 0.72);
+    --card: rgb(30 30 38 / 0.72);
     --card-foreground: #f2f4f8;
-    --popover: rgb(22 28 44 / 0.9);
+    --popover: rgb(30 30 38 / 0.9);
     --popover-foreground: #f2f4f8;
     --primary: #8cb0ff;
-    --primary-foreground: #0b1222;
+    --primary-foreground: #16161d;
     --secondary: rgb(255 255 255 / 0.08);
     --secondary-foreground: #f2f4f8;
     --muted: rgb(255 255 255 / 0.08);
@@ -151,10 +151,10 @@
     --good: #7ee2a8;
     --bad: #ff9b8f;
     --caution: #fdc77a;
-    --sidebar: rgb(20 26 42 / 0.6);
+    --sidebar: rgb(22 22 29 / 0.6);
     --sidebar-foreground: #dbe2ee;
     --sidebar-primary: #8cb0ff;
-    --sidebar-primary-foreground: #0b1222;
+    --sidebar-primary-foreground: #16161d;
     --sidebar-accent: rgb(255 255 255 / 0.1);
     --sidebar-accent-foreground: #ffffff;
     --sidebar-border: rgb(255 255 255 / 0.08);

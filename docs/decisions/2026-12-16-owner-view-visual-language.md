@@ -18,8 +18,8 @@ All of it lives in `web/app/globals.css`, as shadcn theme variables for light an
 - **Backdrop:** `--backdrop` is a fixed radial gradient painted on `body`; `--backdrop-base`
   is the solid colour behind it. The page area (`SidebarInset`) is transparent so the
   backdrop shows through.
-- **Surfaces:** card 74% white, popover 88%, sidebar 62% (dark: deep navy at 72%, 90%,
-  60%). `--background` is 72% white because the stock primitives use it for outline
+- **Surfaces:** card 74% white, popover 88%, sidebar 62% (dark: eigengrau-grey at 72%,
+  90%, 60%). `--background` is 72% white because the stock primitives use it for outline
   buttons and inputs that sit on glass.
 - **Blur:** `--glass-blur` (24px, saturate 160%) through a `glass` utility. Cards,
   popovers, menus, select lists, sheets and the floating sidebar get it from a base-layer
@@ -39,10 +39,13 @@ All of it lives in `web/app/globals.css`, as shadcn theme variables for light an
   the rest of the scale stepping evenly from it.
 - **Shadows:** `--shadow-xs` to `--shadow-lg` are softer, longer and cooler than
   Tailwind's defaults.
+- **Dark backdrop:** eigengrau (`#16161d`) fading to near-black (`#0b0b0f`), with two faint
+  neutral glows instead of colour, so the dark theme reads as dark grey, not navy. The
+  owner asked for it on 17 December 2026.
 
 Contrast was checked against the brightest and darkest points of each backdrop with the
-surfaces composited over them. The weakest text pair is muted text straight on the dark
-backdrop at 5.4:1; everything else is 5.5:1 or better.
+surfaces composited over them. Muted text straight on the dark backdrop, the weakest pair
+before, is now 7.1:1 at the brightest glow; everything else is 5.5:1 or better.
 
 ## Delta, status and chart tokens
 

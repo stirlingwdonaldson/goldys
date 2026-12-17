@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import type { Series, SeriesStyle } from "./series";
 
 function Swatch({ color, style }: { color: string; style: SeriesStyle }) {
+  if (style === "band") return <span aria-hidden className="h-2.5 w-4 rounded-[3px] opacity-25" style={{ background: color }} />;
   if (style === "bar") return <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: color }} />;
   if (style === "mark") return <span aria-hidden className="h-0.5 w-3 rounded-full" style={{ background: color }} />;
   return (

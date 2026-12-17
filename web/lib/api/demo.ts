@@ -1,6 +1,11 @@
 import "server-only";
 import type { CookieJar } from "./cookies";
 import { ApiError } from "./errors";
+import { createDemoReportingApi } from "./demo-reporting";
+import { createDemoCashApi } from "./demo-cash";
+import { createDemoGuestsApi } from "./demo-guests";
+import { createDemoSalesApi } from "./demo-sales";
+import { createDemoStockApi } from "./demo-stock";
 import type { Api, CurrentUser, LoginInput } from "./types";
 
 export const DEMO_SESSION_COOKIE = "goldys-demo-session";
@@ -16,6 +21,11 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export function createDemoApi(jar: CookieJar): Api {
   return {
+    ...createDemoReportingApi(),
+    ...createDemoSalesApi(),
+    ...createDemoStockApi(),
+    ...createDemoCashApi(),
+    ...createDemoGuestsApi(),
     async currentUser() {
       return jar.get(DEMO_SESSION_COOKIE) ? DEMO_USER : null;
     },

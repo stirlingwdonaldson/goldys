@@ -9,8 +9,8 @@ export function NotYetAvailable({ needs, compact = false, className }: {
   if (compact) {
     return (
       <div className={cn("flex flex-col gap-1.5", className)}>
-        <p className="text-lg font-semibold">Not yet available</p>
-        <p className="text-sm text-muted-foreground">{needs}</p>
+        <p className="text-base font-medium text-muted-foreground">Not yet available</p>
+        <p className="text-xs text-muted-foreground">{needs}</p>
       </div>
     );
   }

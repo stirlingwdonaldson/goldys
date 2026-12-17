@@ -7,8 +7,617 @@ export interface LoginInput {
   password: string;
 }
 
-export interface Api {
+export interface Api extends ReportingApi {
   currentUser(): Promise<CurrentUser | null>;
   login(input: LoginInput): Promise<CurrentUser>;
   logout(): Promise<void>;
+}
+
+export interface ReportingApi extends SalesApi, StockApi, CashApi, GuestsApi {
+  getWeeklyReport(from: string, weeks: number): Promise<WeeklyReport>;
+  createWeeklyReportWorkbook(from: string, weeks: number): Promise<WeeklyReportWorkbook>;
+  getLabourSummary(from: string, to: string): Promise<LabourSummary>;
+  getDataCompleteness(from: string, to: string): Promise<DataCompleteness>;
+  getTopItemStockCover(horizonDays: number): Promise<StockCoverForecast>;
+  getReservationSummary(date: string): Promise<ReservationSummary | null>;
+  getWeeklyTargets(week: string): Promise<WeeklyTarget[]>;
+  saveWeeklyTargets(edit: WeeklyTargetEdit): Promise<WeeklyTarget[]>;
+  listForecastRuns(): Promise<ForecastRun[]>;
+  createForecastRun(input: CreateForecastInput): Promise<ForecastRun>;
+}
+
+export interface GuestsApi {
+  getReservationDays(from: string, to: string): Promise<ReservationSummary[]>;
+  getReservationCovers(from: string, to: string): Promise<CoversMetric[]>;
+  getReviewOverview(from: string, to: string): Promise<ReviewOverview>;
+  getReviewRatings(from: string, to: string): Promise<RatingBucket[]>;
+  getReviewAspects(from: string, to: string): Promise<AspectSentimentSummary[]>;
+  listReviews(filter: ReviewFilter): Promise<ReviewView[]>;
+}
+
+export interface CashApi {
+  getPaymentMix(from: string, to: string): Promise<PaymentMix[]>;
+  getPaymentImportQualification(from: string, to: string): Promise<PaymentImportQualification>;
+  getPlatformFigures(from: string, to: string): Promise<PlatformFigureComparison[]>;
+}
+
+export interface StockApi {
+  getInventorySummary(from: string, to: string): Promise<InventorySummary>;
+  getInventoryLines(from: string, to: string): Promise<InventoryLineBreakdown>;
+  getWastage(from: string, to: string): Promise<WastagePage>;
+  getStocktakes(from: string, to: string): Promise<StocktakeList>;
+  getStocktakeLines(stocktakeId: number): Promise<StocktakeLines>;
+  listInvoices(filter: InvoiceFilter, page: number, size: number): Promise<DataPage<InvoiceSummary>>;
+  getInvoice(invoiceNumber: string): Promise<InvoiceDetail>;
+  getInvoiceById(invoiceId: string): Promise<InvoiceDetail>;
+  listInvoiceFlags(): Promise<InvoiceIngestFlag[]>;
+  getRecipes(): Promise<RecipeCosting[]>;
+  getRecipeComposition(recipeId: number): Promise<RecipeComposition | null>;
+}
+
+export interface SalesApi {
+  getTopSellers(from: string, to: string, limit: number): Promise<TopSellersResult>;
+  getSaleItemMix(from: string, to: string): Promise<SaleItemMix[]>;
+  getDeletedSaleTotals(from: string, to: string): Promise<DeletedSaleDay[]>;
+  listSaleItems(filter: RecordFilter, page: number, size: number): Promise<DataPage<SaleItemRow>>;
+  listPayments(filter: RecordFilter, page: number, size: number): Promise<DataPage<PaymentRow>>;
+  listDeletedSales(filter: RecordFilter, page: number, size: number): Promise<DataPage<DeletedSaleRow>>;
+}
+
+export type Amount = number | string | null;
+
+export interface DataPage<T> { items: T[]; total: number; page: number; size: number }
+
+export interface RecordFilter { from: string; to: string; saleNumber?: string; paymentType?: string }
+
+export interface MetricCoverage {
+  from: string;
+  to: string;
+  observedDates: string[];
+  unresolvedDates: string[];
+  absentDates: string[];
+  expectedTradingPopulationKnown: boolean;
+}
+
+export interface TopSeller { name: string; quantitySold: Amount; amount: Amount; hasConflict: boolean }
+
+export interface TopSellersResult { items: TopSeller[]; notices: string[]; coverage: MetricCoverage }
+
+export interface SaleItemMix { tradingDate: string; categoryName: string; quantity: Amount; amount: Amount; hasConflict: boolean }
+
+export interface DeletedSaleDay { tradingDate: string; count: number; totalIncTax: Amount; totalTax: Amount; hasConflict: boolean }
+
+export interface SaleItemRow {
+  tradingDate: string;
+  saleNumber: string | null;
+  receiptLineId: string;
+  itemName: string | null;
+  categoryName: string | null;
+  quantitySold: number | null;
+  amount: Amount;
+  soldPriceIncTax: Amount;
+  totalTax: Amount;
+  orderType: string | null;
+  staffName: string | null;
+  registerName: string | null;
+  tableNumber: string | null;
+}
+
+export interface PaymentRow {
+  tradingDate: string;
+  saleNumber: string;
+  paymentTypeName: string | null;
+  paymentTypeCode?: string | null;
+  lspayPaymentMode?: string | null;
+  reconciled?: string | null;
+  amount: Amount;
+  tip: Amount;
+  tendered?: Amount;
+  surcharge: Amount;
+  paymentCount?: number | null;
+  registerName: string | null;
+  staffName: string | null;
+  customerName: string | null;
+}
+
+export interface DeletedSaleRow {
+  tradingDate: string;
+  saleNumber: string;
+  orderType: string | null;
+  note: string | null;
+  totalIncTax: Amount;
+  totalExTax: Amount;
+  openedRegisterName: string | null;
+  staffName: string | null;
+  deletedByStaffName: string | null;
+  tableNumber: string | null;
+}
+
+export type ForecastRunStatus = "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED";
+
+export interface ForecastDay {
+  date: string;
+  median: number | null;
+  p10: number | null;
+  p90: number | null;
+  food: number | null;
+  bev: number | null;
+}
+
+export interface ForecastDiagnostics {
+  reliable: boolean | null;
+  beatsBaseline: boolean | null;
+  warnings: string[] | null;
+}
+
+export interface ForecastRun {
+  id: string;
+  status: ForecastRunStatus;
+  targetMetric: string;
+  historyFrom: string;
+  historyTo: string;
+  horizonDays: number;
+  createdAt: string;
+  series: ForecastDay[] | null;
+  errorMessage: string | null;
+  diagnostics: ForecastDiagnostics | null;
+}
+
+export interface CreateForecastInput { target: string; covariates: string[]; historyFrom: string; horizonDays: number }
+
+export interface WeeklyTargetEdit { effectiveFrom: string; values: Record<string, number> }
+
+export interface WeeklyReportRow {
+  id: string;
+  section: string;
+  label: string;
+  unit: "AUD" | "PERCENT" | "STARS" | "count";
+  days: (number | null)[];
+  total: number | null;
+  status: "QUALIFIED" | "UNAVAILABLE";
+  notes: string[];
+}
+
+export interface WeeklyTarget { id: string; value: number; effectiveFrom: string; source: string }
+
+export interface WeeklyReportAssessment {
+  outcome: "MEETS_TARGET" | "BELOW_TARGET" | "ABOVE_LIMIT" | "OUTSIDE_RANGE" | "WITHHELD" | "UNAVAILABLE" | "SOURCE_QUALIFIED" | "TARGET";
+  reason: "INCOMPLETE_EVIDENCE" | "NO_EFFECTIVE_TARGET" | "BASIS_MISMATCH" | "COMPARISON_UNAVAILABLE" | null;
+}
+
+export interface WeeklyWastage {
+  lines: number; valuedLines: number; value: number | null;
+  reasonCoverageLines: number | null; reasonCoverageValue: number | null;
+  reasons: { reason: string; originalReasons: string[]; lines: number; valuedLines: number; value: number | null; shareOfValue: number | null }[];
+}
+
+export interface WeeklyStockCount { date: string; stocktakeId: number; lines: number; valuedLines: number; value: number | null; partial: boolean | null; locked: boolean | null }
+
+export interface WeeklyReportWeek {
+  start: string;
+  end: string;
+  dates: string[];
+  rows: WeeklyReportRow[];
+  assessments: Record<string, WeeklyReportAssessment>;
+  targets: WeeklyTarget[];
+  wastage: WeeklyWastage;
+  stockCounts: WeeklyStockCount[];
+}
+
+export interface WeeklyReport {
+  from: string;
+  to: string;
+  generatedAt: string;
+  timezone: string;
+  weeks: WeeklyReportWeek[];
+}
+
+export interface WeeklyReportWorkbook {
+  filename: string;
+  contentType: string;
+  base64: string;
+  sha256: string;
+}
+
+export interface LabourDay {
+  date: string;
+  department: string;
+  scheduledHours: number | null;
+  actualHours: number | null;
+  scheduledCost: number | null;
+  actualCost: number | null;
+  authoritativeSource: string;
+  hasConflict: boolean;
+}
+
+export interface LabourSummary {
+  from: string;
+  to: string;
+  scheduledHours: number | null;
+  actualHours: number | null;
+  labourCost: number | null;
+  variance: number | null;
+  hoursPerCover: number | null;
+  labourCostPerCover: number | null;
+  fohLabourCostPercent: number | null;
+  bohLabourCostPercent: number | null;
+  labourPercent?: number | null;
+  notices?: string[];
+  days?: LabourDay[];
+}
+
+export type CompletenessDayStatus = "COMPLETE" | "EMPTY" | "NEEDS_REVIEW" | "FAILED" | "MISSING" | "IN_PROGRESS" | "NOT_EXPECTED";
+
+export interface CompletenessSourceDay {
+  source: string;
+  date: string;
+  status: CompletenessDayStatus;
+  reason: string;
+}
+
+export interface SourceFreshness {
+  source: string;
+  lastRunAt: string | null;
+  lastSuccessAt: string | null;
+  stale: boolean;
+  signInNeeded: boolean;
+  capturedThrough: string | null;
+}
+
+export interface SalesAgreementDay {
+  date: string;
+  lightspeed: number | null;
+  ctb: number | null;
+  difference: number | null;
+  tolerance: number | null;
+  conflict: boolean;
+}
+
+export interface DataCompleteness {
+  from: string;
+  to: string;
+  timezone: string;
+  generatedAt: string;
+  sources: SourceFreshness[];
+  days: CompletenessSourceDay[];
+  salesAgreement: SalesAgreementDay[];
+}
+
+export interface ReservationSummary {
+  date: string;
+  bookings: number;
+  attended: number | null;
+  covers: number | null;
+  cancelled: number;
+  noShows: number | null;
+  walkIns: number | null;
+  bookedCovers: number;
+  expectedBookings: number;
+  avgPartySize: Amount;
+  noShowRate: Amount;
+  bookingToCoverConversion: Amount;
+}
+
+export interface CoversMetric { date: string; covers: number | null; authoritativeSource: string; hasConflict: boolean }
+
+export type ReviewSentiment = "POSITIVE" | "NEUTRAL" | "NEGATIVE";
+
+export interface ReviewOverview { total: number; averageRating: number; positive: number; neutral: number; negative: number; wouldRecommendPct: number }
+
+export interface RatingBucket { stars: number; given: number; predicted: number }
+
+export interface AspectSentimentSummary { aspect: string; mentions: number; positive: number; neutral: number; negative: number }
+
+export interface AspectSentimentView { aspect: string; label: string; confidence: number }
+
+export interface ReviewView {
+  reviewId: string;
+  source: string;
+  reviewedAt: string;
+  overallRating: number | null;
+  foodRating: number | null;
+  serviceRating: number | null;
+  ambienceRating: number | null;
+  valueRating: number | null;
+  sentiment: string | null;
+  sentimentConfidence: number;
+  predictedRating: Amount;
+  comment: string | null;
+  guestName: string | null;
+  aspects: AspectSentimentView[];
+}
+
+export interface ReviewFilter { from: string; to: string; sentiment?: ReviewSentiment }
+
+export type StockCoverStatus = "OK" | "SHORTFALL" | "SHORTFALL_OPEN_ORDER" | "NO_COUNT" | "NO_FORECAST";
+
+export interface StockCoverItem {
+  rank: number;
+  stockCode: string;
+  description: string;
+  supplierName: string | null;
+  onHandTodayPacks: number | null;
+  firstShortfallDate: string | null;
+  status: StockCoverStatus;
+}
+
+export interface StockCoverForecast {
+  asOf: string;
+  horizonDays: number;
+  items: StockCoverItem[];
+  notices: string[];
+}
+
+export interface InventorySummary {
+  from: string;
+  to: string;
+  purchases: number | null;
+  wastage: number | null;
+  foodCostPercent: number | null;
+  notices?: string[];
+}
+
+export interface UomUnitCost {
+  uom: string | null;
+  lineTotal: number;
+  quantity: number | null;
+  unitCost: number | null;
+}
+
+export interface SupplierCogs {
+  wetLineCount?: number;
+  wetApplicability?: "APPLICABLE" | "NOT_APPLICABLE" | "UNKNOWN";
+  wetLines?: { invoiceId: string | null; invoiceNumber: string | null; product: string; applicability: "APPLICABLE" | "NOT_APPLICABLE" | "UNKNOWN"; amount: number | string | null }[];
+  supplierId?: string | null;
+  invoicesWithoutLines?: number;
+  notices?: string[];
+  supplier: string;
+  lineTotal: number | null;
+  wetAmount: number | null;
+}
+
+export interface InventoryLineBreakdown {
+  from: string;
+  to: string;
+  unitCostByUom: UomUnitCost[];
+  cogsBySupplier: SupplierCogs[];
+}
+
+export interface LineGraphNode {
+  productNameKey: string;
+  stockCode: string | null;
+  quantity: number | null;
+  unitCost: number | null;
+  lineTotal: number;
+  uom: string | null;
+  lineTotalIncTax?: number | null;
+  lineGstAmount?: number | null;
+  lineTaxRate?: number | null;
+  incGst?: boolean | null;
+}
+
+export interface InvoiceSummary {
+  invoiceId?: string | null;
+  supplierId?: string | null;
+  pdfStatus?: "AVAILABLE" | "NOT_LINKED" | "UNRESOLVED";
+  supplierName: string;
+  invoiceNumber: string;
+  invoiceDate: string;
+  dueDate: string | null;
+  totalAmount: number | null;
+  purchaseNumber: string | null;
+  hasPdf: boolean;
+}
+
+export interface InvoiceDetail extends InvoiceSummary {
+  canReadDocuments?: boolean;
+  numberAmbiguous?: boolean;
+  lineSubtotal?: number | null;
+  headerDifference?: number | null;
+  notices?: string[];
+  amountExTax: number | null;
+  gstAmount: number | null;
+  freightAmount: number | null;
+  lines: LineGraphNode[];
+}
+
+export interface InvoiceFilter {
+  supplier?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface InvoiceIngestFlag {
+  flagType: string;
+  invoiceNumber: string | null;
+  pdfFilename: string | null;
+  stockCode: string | null;
+  detail: string | null;
+  occurredAt: string;
+}
+
+export interface RecipeCosting {
+  folderId?: number | null;
+  capturedAt?: string | null;
+  costSource?: string;
+  coverage?: string;
+  stale?: boolean;
+  recipeId: number;
+  name: string | null;
+  folder: string | null;
+  portionSize: string | null;
+  costPerPortion: number | null;
+  actualCost: number | null;
+  costGap: number | null;
+  menuPrice: number | null;
+  margin: number | null;
+  gpPercent: number | null;
+  menuState: string;
+  priceSource: string;
+  lastSoldPrice: number | null;
+  lastSoldCost: number | null;
+  lastSoldDate: string | null;
+}
+
+export type SalesNature = "FOOD" | "BEVERAGE" | "OTHER" | "UNKNOWN";
+
+export interface WastageLine {
+  sourceSystem: string; sourceRecordRef: string; wastageRecordId: number; lineId: number;
+  date: string; productName: string; recipeId: number | null; supplierName: string | null;
+  quantity: number; unit: string | null; unitSize: string | null;
+  unitCost: number | null; lineValue: number | null; reason: string | null; salesNature: SalesNature;
+}
+
+export interface WastagePage { from: string; to: string; lines: WastageLine[]; truncated: boolean; notices: string[] }
+
+export interface StocktakeHeader {
+  sourceSystem: string; stocktakeId: number; date: string; description: string | null; outletName: string | null;
+  sourceTotalValue: number | null; partial: boolean | null; locked: boolean | null;
+  lineCount: number; linesWithoutValue: number; knownLineValue: number | null; areaCount: number;
+}
+
+export interface StocktakeList { from: string; to: string; stocktakes: StocktakeHeader[]; truncated: boolean; notices: string[] }
+
+export interface StocktakeLine {
+  sourceRecordRef: string; lineId: number; area: string | null; stockId: number | null; stockCode: string | null;
+  productName: string; supplierName: string | null; quantity: number | null; unit: string | null;
+  unitCost: number | null; lineValue: number | null;
+}
+
+export interface StocktakeLines { stocktakeId: number; lines: StocktakeLine[]; truncated: boolean; notices: string[] }
+
+export interface RecipeHeader {
+  recipeId: number;
+  name: string | null;
+  folderId: number | null;
+  active: boolean | null;
+  locked: boolean | null;
+  portionCount: number | null;
+  portionSize: number | null;
+  unitId: number | null;
+  unit: string | null;
+  totalCost: number | null;
+  costPerPortion: number | null;
+  costPerPortionIncludingLabour: number | null;
+  labourCost: number | null;
+  sellingPriceIncludingGst: number | null;
+  revenueExcludingGst: number | null;
+  gst: number | null;
+  foodCostPercent: number | null;
+  grossProfit: number | null;
+  description: string | null;
+  menuDescription: string | null;
+  hints: string | null;
+  preparationMinutes: number | null;
+  productionItem: boolean | null;
+  countableOnStocktake: boolean | null;
+  videoUrl: string | null;
+  recipeDate: string | null;
+  createdByName: string | null;
+  difficultyRating: number | null;
+  barcode: string | null;
+  stockCategoryId: number | null;
+  foodCostLimit: number | null;
+  foodCostLimitIncludingLabour: number | null;
+}
+
+export interface RecipeStock {
+  lineId: number;
+  stockId: number | null;
+  stockCode: string | null;
+  description: string | null;
+  supplierName: string | null;
+  supplierStockCode: string | null;
+  quantity: number | null;
+  unitId: number | null;
+  unit: string | null;
+  stockPackSize: number | null;
+  stockUnitId: number | null;
+  stockUnit: string | null;
+  costPerPack: number | null;
+  cost: number | null;
+  usablePercent: number | null;
+  wastagePercent: number | null;
+  brokenLink: boolean | null;
+}
+
+export interface RecipeUsage {
+  lineId: number;
+  recipeId: number;
+  name: string | null;
+  quantity: number | null;
+  unitId: number | null;
+  unit: string | null;
+  originalPortionSize: number | null;
+  originalUnitId: number | null;
+  originalUnit: string | null;
+  convertedQuantity: number | null;
+  sourceCostPerPortion: number | null;
+  cost: number | null;
+  costIncludingLabour: number | null;
+  brokenLink: boolean | null;
+}
+
+export interface RecipeOutletAllocation {
+  entityType: string | null;
+  entityId: number;
+  outletId: number;
+  deallocated: boolean;
+}
+
+export interface RecipeDefinition {
+  header: RecipeHeader;
+  stocks: RecipeStock[];
+  usages: RecipeUsage[];
+  observedAt: string;
+}
+
+export interface RecipeComposition {
+  definition: RecipeDefinition;
+  folderPath: string[];
+  outlets: RecipeOutletAllocation[];
+  sourceComponentTotal: number | null;
+  calculatedTotal: number | null;
+  difference: number | null;
+  issues: string[];
+  stale: boolean;
+}
+
+export interface PaymentImportQualification {
+  unresolvedRows: number;
+  affectedDates: string[];
+  hasUndatedRows: boolean;
+  notices: string[];
+  days: { date: string; count: number }[];
+  undatedRows: number;
+}
+
+export interface PaymentMix {
+  tradingDate: string;
+  paymentTypeName: string;
+  amount: number | string;
+  tip: number | string;
+  count: number;
+  hasConflict: boolean;
+}
+
+export type PlatformFigureStatus = "AGREES" | "DISAGREES" | "OURS_MISSING" | "PLATFORM_ONLY" | "DIFFERENCE" | "NOT_COMPARED";
+
+export interface PlatformFigureComparison {
+  source: string;
+  report: string;
+  metric: string;
+  scope: string;
+  periodKind: string;
+  periodStart: string;
+  periodEnd: string;
+  unit: string;
+  taxBasis: string | null;
+  platformValue: number | string | null;
+  ourMetric: string | null;
+  ourValue: number | string | null;
+  difference: number | string | null;
+  resolvedMinusOurs: number | string | null;
+  status: PlatformFigureStatus;
+  capturedAt: string;
 }

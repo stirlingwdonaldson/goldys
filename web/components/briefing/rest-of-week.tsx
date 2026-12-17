@@ -8,8 +8,8 @@ export interface RestOfWeekDay {
   day: string;
   bookings: number | null;
   bookingsLastYear: number | null;
-  rosteredHours: number | null;
-  budgetHours: number | null;
+  rosteredHours?: number | null;
+  budgetHours?: number | null;
 }
 
 function Pair({ value, reference, unit, polarity }: {
@@ -28,14 +28,15 @@ function Pair({ value, reference, unit, polarity }: {
 }
 
 export function RestOfWeek({ days }: { days: RestOfWeekDay[] }) {
+  const labour = days.some(day => day.rosteredHours !== undefined);
   return (
     <Table>
-      <TableCaption className="sr-only">Bookings against last year and rostered hours against budget for the rest of the week</TableCaption>
+      <TableCaption className="sr-only">{labour ? "Booked covers against last year and rostered hours against budget for the rest of the week" : "Booked covers against last year for the rest of the week"}</TableCaption>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead className="px-3">Day</TableHead>
-          <TableHead className="px-3 text-right">Bookings vs last year</TableHead>
-          <TableHead className="px-3 text-right">Rostered hours vs budget</TableHead>
+          <TableHead className="px-3 text-right">Booked covers vs last year</TableHead>
+          {labour ? <TableHead className="px-3 text-right">Rostered hours vs budget</TableHead> : null}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -43,7 +44,7 @@ export function RestOfWeek({ days }: { days: RestOfWeekDay[] }) {
           <TableRow key={day.day}>
             <TableHead scope="row" className="px-3 font-medium text-foreground">{day.day}</TableHead>
             <TableCell className="px-3 text-right"><Pair value={day.bookings} reference={day.bookingsLastYear} unit="count" polarity="higherIsBetter" /></TableCell>
-            <TableCell className="px-3 text-right"><Pair value={day.rosteredHours} reference={day.budgetHours} unit="hours" polarity="lowerIsBetter" /></TableCell>
+            {labour ? <TableCell className="px-3 text-right"><Pair value={day.rosteredHours ?? null} reference={day.budgetHours ?? null} unit="hours" polarity="lowerIsBetter" /></TableCell> : null}
           </TableRow>
         ))}
       </TableBody>

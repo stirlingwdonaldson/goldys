@@ -3,6 +3,7 @@
 import { ActionsSection, ListsSection } from "./actions-section";
 import { ChartsSection } from "./charts-section";
 import { HeadlineSection } from "./headline-section";
+import { PlanSection } from "./plan-section";
 import { SizesSection } from "./sizes-section";
 import { TablesSection } from "./tables-section";
 import { TrustSection } from "./trust-section";
@@ -13,6 +14,7 @@ const INDEX = [
   { id: "charts", label: "Charts" },
   { id: "tables", label: "Tables" },
   { id: "lists", label: "Lists" },
+  { id: "plan", label: "Plan" },
   { id: "actions", label: "Actions and controls" },
   { id: "sizes", label: "Sizes and densities" },
 ];
@@ -37,6 +39,7 @@ export function ComponentGallery() {
       <ChartsSection />
       <TablesSection />
       <ListsSection />
+      <PlanSection />
       <ActionsSection />
       <SizesSection />
     </div>

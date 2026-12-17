@@ -26,6 +26,7 @@ export function defaultTolerance(unit: Unit, reference: number): number {
   if (unit === "percent") return 0.05;
   if (unit === "count") return 0.5;
   if (unit === "hours") return 0.25;
+  if (unit === "rating") return 0.05;
   return Math.abs(reference) * 0.005;
 }
 

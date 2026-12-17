@@ -8,7 +8,7 @@ export interface AreaGlance {
   href: string;
   icon?: RemixiconComponentType;
   figure?: { label: string; value: React.ReactNode };
-  status: StatusKind;
+  status?: StatusKind;
 }
 
 export function AreasAtAGlance({ areas, density = "comfortable" }: { areas: AreaGlance[]; density?: "comfortable" | "compact" }) {
@@ -27,7 +27,7 @@ export function AreasAtAGlance({ areas, density = "comfortable" }: { areas: Area
               <span className="col-span-2 col-start-1 row-start-2 text-muted-foreground @lg:col-span-1 @lg:col-start-2 @lg:row-start-1">
                 {area.figure ? <>{area.figure.label} <span className="font-medium text-foreground">{area.figure.value}</span></> : null}
               </span>
-              <StatusBadge status={area.status} className="col-start-2 row-start-1 justify-self-end @lg:col-start-3" />
+              {area.status ? <StatusBadge status={area.status} className="col-start-2 row-start-1 justify-self-end @lg:col-start-3" /> : <span className="col-start-2 row-start-1 @lg:col-start-3" />}
               <RiArrowRightSLine aria-hidden className="hidden size-4 text-muted-foreground group-hover:text-foreground @lg:col-start-4 @lg:row-start-1 @lg:block" />
             </Link>
           </li>
