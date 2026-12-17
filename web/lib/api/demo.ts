@@ -4,6 +4,7 @@ import { ApiError } from "./errors";
 import { createDemoReportingApi } from "./demo-reporting";
 import { createDemoCashApi } from "./demo-cash";
 import { createDemoGuestsApi } from "./demo-guests";
+import { createDemoAskApi } from "./demo-ask";
 import { createDemoSalesApi } from "./demo-sales";
 import { createDemoStockApi } from "./demo-stock";
 import type { Api, CurrentUser, LoginInput } from "./types";
@@ -43,5 +44,7 @@ export function createDemoApi(jar: CookieJar): Api {
     async logout() {
       jar.delete(DEMO_SESSION_COOKIE);
     },
+
+    ...createDemoAskApi(),
   };
 }

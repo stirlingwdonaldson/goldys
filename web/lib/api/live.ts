@@ -2,9 +2,11 @@ import "server-only";
 import { currentUserSchema } from "./auth-schema";
 import { parseSetCookie, type CookieJar } from "./cookies";
 import { ApiError, isAbortError } from "./errors";
+import { askThreadSchema, readSseEvents } from "./ask-schema";
 import { readApiResponse, type JsonResponseOptions, type VoidResponseOptions } from "./response";
 import type {
   Api,
+  AskThreadSummary,
   PaymentImportQualification,
   PaymentMix,
   PlatformFigureComparison,
@@ -242,6 +244,36 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
       } finally {
         jar.delete(SESSION_COOKIE);
       }
+    },
+
+    async askGoldys(input, signal) {
+      const token = await csrfToken();
+      const headers = new Headers({ "Content-Type": "application/json", Accept: "text/event-stream, application/json" });
+      if (token) headers.set("X-XSRF-TOKEN", token);
+      const cookieHeader = [jar.header(), token && !jar.get(CSRF_COOKIE) ? `${CSRF_COOKIE}=${token}` : ""].filter(Boolean).join("; ");
+      if (cookieHeader) headers.set("Cookie", cookieHeader);
+      let response: Response;
+      try {
+        response = await fetch(new URL("/api/conversational/chat", origin), {
+          method: "POST", headers, body: JSON.stringify(input), signal, cache: "no-store", redirect: "manual",
+        });
+      } catch (cause) {
+        if (isAbortError(cause)) throw cause;
+        throw new ApiError("NETWORK_ERROR", "Could not reach the Goldy's API. Try again shortly.", undefined, undefined, { kind: "network", cause });
+      }
+      const eventStream = response.headers.get("Content-Type")?.toLowerCase().startsWith("text/event-stream");
+      if (!response.ok || !eventStream || !response.body) {
+        await read(response, { responseType: "void" });
+        throw new ApiError("UNEXPECTED_CONTENT_TYPE", "The server did not return an answer stream.",
+          response.headers.get("X-Correlation-ID") ?? undefined, undefined, { status: response.status, kind: "protocol" });
+      }
+      return readSseEvents(response.body);
+    },
+
+    listAskThreads: () => getJson<AskThreadSummary[]>("/api/conversational/threads", {}),
+
+    async getAskThread(id) {
+      return await read(await send(`/api/conversational/threads/${encodeURIComponent(id)}`), { schema: askThreadSchema });
     },
   };
 }
