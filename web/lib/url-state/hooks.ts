@@ -1,10 +1,10 @@
 "use client";
 
-import { useQueryState, useQueryStates } from "nuqs";
+import { parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useMemo } from "react";
 import { samePeriod, venueToday, weekOf, type Period } from "./period";
 import type { Scenario } from "@/lib/plan/scenario";
-import { NEEDS_YOU_KEY, parseAsAskFrom, parseAsNeedsYou, parseAsRecord, RECORD_KEY, SCENARIO_URL_KEYS, scenarioParsers, urlStateParsers, withUrlState, type Scope } from "./parsers";
+import { NEEDS_YOU_KEY, REVIEW_SENTIMENTS, type ReviewSentimentFilter, parseAsAskFrom, parseAsNeedsYou, parseAsRecord, RECORD_KEY, SCENARIO_URL_KEYS, scenarioParsers, urlStateParsers, withUrlState, type Scope } from "./parsers";
 
 export function useUrlState() {
   const [state, setState] = useQueryStates(urlStateParsers, { shallow: false });
@@ -92,4 +92,9 @@ export function useScenario() {
     update: ({ trafficDays, ...rest }: Partial<Scenario>) => void setState(trafficDays ? { ...rest, trafficDays: [...trafficDays] } : rest),
     reset: () => void setState(null),
   };
+}
+
+export function useReviewSentiment(): [ReviewSentimentFilter | null, (value: ReviewSentimentFilter | null) => void] {
+  const [value, setValue] = useQueryState("sentiment", parseAsStringLiteral(REVIEW_SENTIMENTS).withOptions({ shallow: false, scroll: false }));
+  return [value, next => void setValue(next)];
 }

@@ -4,11 +4,11 @@ import {
   demoGaps,
   demoLabourSummary,
   demoNetSales,
-  demoReservationSummary,
   demoStockCover,
   demoWeeklyReport,
 } from "@/lib/api/demo-reporting";
 import { createDemoCashApi } from "@/lib/api/demo-cash";
+import { createDemoGuestsApi, demoReservationDay } from "@/lib/api/demo-guests";
 import { createDemoStockApi } from "@/lib/api/demo-stock";
 import type { ReportingApi } from "@/lib/api/types";
 import { addDays } from "@/lib/url-state/period";
@@ -20,12 +20,13 @@ const MONDAY = "2026-12-14";
 const api: ReportingApi = {
   ...createDemoStockApi(TODAY),
   ...createDemoCashApi(TODAY),
+  ...createDemoGuestsApi(TODAY),
   getWeeklyReport: async (from, weeks) => demoWeeklyReport(from, weeks, TODAY),
   createWeeklyReportWorkbook: async () => { throw new Error("not used"); },
   getLabourSummary: async (from, to) => demoLabourSummary(from, to, TODAY),
   getDataCompleteness: async (from, to) => demoDataCompleteness(from, to, TODAY),
   getTopItemStockCover: async days => demoStockCover(days, TODAY),
-  getReservationSummary: async date => demoReservationSummary(date),
+  getReservationSummary: async date => demoReservationDay(date, TODAY),
   getWeeklyTargets: async () => [],
   listForecastRuns: async () => [],
   createForecastRun: async () => { throw new Error("unused"); },

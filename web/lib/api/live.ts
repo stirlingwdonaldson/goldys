@@ -29,6 +29,11 @@ import type {
   PaymentRow,
   RecordFilter,
   ReservationSummary,
+  AspectSentimentSummary,
+  CoversMetric,
+  RatingBucket,
+  ReviewOverview,
+  ReviewView,
   SaleItemMix,
   SaleItemRow,
   StockCoverForecast,
@@ -123,6 +128,22 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
       if (response.status === 204) return null;
       return await read(response, {}) as ReservationSummary;
     },
+
+    getReservationDays: (from, to) => getJson<ReservationSummary[]>("/api/reservations/daily", { from, to }),
+
+    getReservationCovers: (from, to) => getJson<CoversMetric[]>("/api/reservations/covers", { from, to }),
+
+    getReviewOverview: (from, to) => getJson<ReviewOverview>("/api/reviews/overview", { from, to }),
+
+    getReviewRatings: (from, to) => getJson<RatingBucket[]>("/api/reviews/ratings", { from, to }),
+
+    getReviewAspects: (from, to) => getJson<AspectSentimentSummary[]>("/api/reviews/aspects", { from, to }),
+
+    listReviews: filter => getJson<ReviewView[]>("/api/reviews", {
+      from: filter.from,
+      to: filter.to,
+      ...(filter.sentiment ? { sentiment: filter.sentiment } : {}),
+    }),
 
     getWeeklyTargets: week => getJson<WeeklyTarget[]>("/api/reports/weekly/targets", { week }),
 

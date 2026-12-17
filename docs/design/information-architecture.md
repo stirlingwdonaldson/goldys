@@ -124,7 +124,7 @@ report history, corrections or scheduled delivery have a UI.
 | Labour | Labour %, wages and hours by department (FOH/BOH/Admin) and team, against the roster; days, team-days and the roster ahead as record tabs | Shifts and timesheets; a comparison with labour targets |
 | Stock & COGS | Wastage % against its limit, invoice purchases (not COGS), wastage by reason and item, purchases by supplier, items that may run out; wastage records, invoices, stocktakes, stock cover and recipes as record tabs | COGS and stock variance by Food and Bev, once counts are valued and verified |
 | Cash & takings | Takings variance and cash variance % from Lightspeed register closes, POS payments and tips, payments against sales rung; days, register closes and payments as record tabs | Cash to bank and card payouts, until a bank or processor source exists |
-| Guests | Booked covers, bookings, reviews | Functions and events pipeline; Marketing |
+| Guests | Booked covers and bookings against last year, the no-show rate, review rating, booked covers by day, what reviews mention and their stars; days and reviews as record tabs | Functions and events pipeline; Marketing |
 | Team | Staff happiness | Whole section. How happiness is captured is undecided. |
 
 **Sales & menu** headlines are net sales, the Food (or Bev) share of sales, and deleted
@@ -179,6 +179,19 @@ payments against sales.
 - FOH and BOH percentages come from the labour report; Admin's is what is left of
   Labour %. Teams keep their Tanda names without the leading number.
 - Rostered ahead lists the next 14 days of the published roster.
+
+**Guests** headlines are booked covers, bookings, the no-show rate and the review rating.
+- Booked covers and bookings come from OpenTable and are compared with the same weekdays last
+  year. No guest target exists, so booked covers say "No target set", linking to Plan › Targets.
+- A day OpenTable sent nothing for is never zero: the figures are marked partial and name the
+  day, and that week has no figure in the chart. A day OpenTable confirmed as empty counts as
+  no bookings.
+- No-shows, walk-ins and seated covers exist only once OpenTable's outcomes for the day are
+  captured. Until then the day is partial and named, and the no-show rate leaves it out.
+- The review rating is the average of the stars given, from OpenTable reviews dated by when they
+  were written. Reviews are owner-only; anyone else sees them as denied.
+- Guests aren't split by Food and Bev, so under Food or Bev the tiles say so and one line
+  replaces the chart and drivers, as on Labour, Stock and Cash.
 
 Out of scope for now: opex vs budget (P&L lines), anything Asana-related, and a Reports page
 (issued reports are under Data until then).

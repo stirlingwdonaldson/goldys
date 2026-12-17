@@ -13,7 +13,7 @@ export interface Api extends ReportingApi {
   logout(): Promise<void>;
 }
 
-export interface ReportingApi extends SalesApi, StockApi, CashApi {
+export interface ReportingApi extends SalesApi, StockApi, CashApi, GuestsApi {
   getWeeklyReport(from: string, weeks: number): Promise<WeeklyReport>;
   createWeeklyReportWorkbook(from: string, weeks: number): Promise<WeeklyReportWorkbook>;
   getLabourSummary(from: string, to: string): Promise<LabourSummary>;
@@ -24,6 +24,15 @@ export interface ReportingApi extends SalesApi, StockApi, CashApi {
   saveWeeklyTargets(edit: WeeklyTargetEdit): Promise<WeeklyTarget[]>;
   listForecastRuns(): Promise<ForecastRun[]>;
   createForecastRun(input: CreateForecastInput): Promise<ForecastRun>;
+}
+
+export interface GuestsApi {
+  getReservationDays(from: string, to: string): Promise<ReservationSummary[]>;
+  getReservationCovers(from: string, to: string): Promise<CoversMetric[]>;
+  getReviewOverview(from: string, to: string): Promise<ReviewOverview>;
+  getReviewRatings(from: string, to: string): Promise<RatingBucket[]>;
+  getReviewAspects(from: string, to: string): Promise<AspectSentimentSummary[]>;
+  listReviews(filter: ReviewFilter): Promise<ReviewView[]>;
 }
 
 export interface CashApi {
@@ -277,14 +286,48 @@ export interface DataCompleteness {
 export interface ReservationSummary {
   date: string;
   bookings: number;
-  attended: number;
-  covers: number;
+  attended: number | null;
+  covers: number | null;
+  cancelled: number;
+  noShows: number | null;
+  walkIns: number | null;
   bookedCovers: number;
   expectedBookings: number;
-  cancelled: number;
-  noShows: number;
-  walkIns: number;
+  avgPartySize: Amount;
+  noShowRate: Amount;
+  bookingToCoverConversion: Amount;
 }
+
+export interface CoversMetric { date: string; covers: number | null; authoritativeSource: string; hasConflict: boolean }
+
+export type ReviewSentiment = "POSITIVE" | "NEUTRAL" | "NEGATIVE";
+
+export interface ReviewOverview { total: number; averageRating: number; positive: number; neutral: number; negative: number; wouldRecommendPct: number }
+
+export interface RatingBucket { stars: number; given: number; predicted: number }
+
+export interface AspectSentimentSummary { aspect: string; mentions: number; positive: number; neutral: number; negative: number }
+
+export interface AspectSentimentView { aspect: string; label: string; confidence: number }
+
+export interface ReviewView {
+  reviewId: string;
+  source: string;
+  reviewedAt: string;
+  overallRating: number | null;
+  foodRating: number | null;
+  serviceRating: number | null;
+  ambienceRating: number | null;
+  valueRating: number | null;
+  sentiment: string | null;
+  sentimentConfidence: number;
+  predictedRating: Amount;
+  comment: string | null;
+  guestName: string | null;
+  aspects: AspectSentimentView[];
+}
+
+export interface ReviewFilter { from: string; to: string; sentiment?: ReviewSentiment }
 
 export type StockCoverStatus = "OK" | "SHORTFALL" | "SHORTFALL_OPEN_ORDER" | "NO_COUNT" | "NO_FORECAST";
 

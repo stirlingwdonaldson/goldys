@@ -126,3 +126,21 @@ export const cashRecordParsers = {
 export const loadCashRecords = createLoader(cashRecordParsers);
 
 export const withCashState = createSerializer({ ...urlStateParsers, ...cashRecordParsers });
+
+export const GUESTS_TABS = ["days", "reviews"] as const;
+
+export type GuestsTab = (typeof GUESTS_TABS)[number];
+
+export const REVIEW_SENTIMENTS = ["positive", "neutral", "negative"] as const;
+
+export type ReviewSentimentFilter = (typeof REVIEW_SENTIMENTS)[number];
+
+export const guestsRecordParsers = {
+  tab: parseAsStringLiteral(GUESTS_TABS).withDefault("days"),
+  sentiment: parseAsStringLiteral(REVIEW_SENTIMENTS),
+  [RECORD_KEY]: parseAsRecord,
+};
+
+export const loadGuestsRecords = createLoader(guestsRecordParsers);
+
+export const withGuestsState = createSerializer({ ...urlStateParsers, ...guestsRecordParsers });

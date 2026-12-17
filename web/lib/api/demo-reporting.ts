@@ -2,6 +2,7 @@ import "server-only";
 import { addDays, venueToday, weekOf } from "@/lib/url-state/period";
 import { weeklyReportWorkbook } from "@/lib/reports/weekly-report-export";
 import { ApiError } from "./errors";
+import { demoGuestGaps, demoReservationDay } from "./demo-guests";
 import fields from "./weekly-report-fields.json";
 import type {
   CompletenessSourceDay,
@@ -13,9 +14,9 @@ import type {
   LabourSummary,
   ReportingApi,
   CashApi,
+  GuestsApi,
   SalesApi,
   StockApi,
-  ReservationSummary,
   SalesAgreementDay,
   StockCoverForecast,
   WeeklyReport,
@@ -342,7 +343,8 @@ export function demoDataCompleteness(from: string, to: string, today = venueToda
     if (date >= today) continue;
     for (const source of ["LIGHTSPEED", "TANDA", "CTB", "OPENTABLE"]) {
       const missing = (source === "LIGHTSPEED" && gaps.salesMissing.includes(date))
-        || (source === "TANDA" && gaps.wagesMissing.includes(date));
+        || (source === "TANDA" && gaps.wagesMissing.includes(date))
+        || (source === "OPENTABLE" && date === demoGuestGaps(today).missingDay);
       days.push({ source, date, status: missing ? "MISSING" : "COMPLETE", reason: missing ? "No data received" : "Delivered" });
     }
     const net = demoNetSales(date, today);
@@ -357,13 +359,6 @@ export function demoDataCompleteness(from: string, to: string, today = venueToda
     });
   }
   return { from, to, timezone: "Australia/Melbourne", generatedAt: new Date().toISOString(), sources: [], days, salesAgreement: agreement };
-}
-
-export function demoReservationSummary(date: string): ReservationSummary {
-  const trend = lastYearOf(date) ? 0.94 : 1;
-  const bookedCovers = Math.round(WEEKDAY_BOOKED_COVERS[weekday(date)] * trend * (0.88 + hash(`c${date}`) * 0.24));
-  const bookings = Math.round(bookedCovers / 3.1);
-  return { date, bookings, attended: 0, covers: 0, bookedCovers, expectedBookings: bookings, cancelled: 0, noShows: 0, walkIns: 0 };
 }
 
 export function demoStockCover(horizonDays: number, today = venueToday()): StockCoverForecast {
@@ -435,7 +430,7 @@ export function demoCreateForecastRun(input: CreateForecastInput, today = venueT
   return run;
 }
 
-export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | keyof StockApi | keyof CashApi> {
+export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | keyof StockApi | keyof CashApi | keyof GuestsApi> {
   return {
     async getWeeklyReport(from, weeks) {
       return demoWeeklyReport(from, weeks);
@@ -467,7 +462,7 @@ export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | ke
       return demoStockCover(horizonDays);
     },
     async getReservationSummary(date) {
-      return demoReservationSummary(date);
+      return demoReservationDay(date);
     },
     async listForecastRuns() {
       return demoForecastRuns();

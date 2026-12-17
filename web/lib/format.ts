@@ -1,4 +1,4 @@
-export type Unit = "currency" | "percent" | "count" | "hours";
+export type Unit = "currency" | "percent" | "count" | "hours" | "rating";
 
 const MINUS = "−";
 
@@ -39,6 +39,8 @@ export function formatValue(value: number, unit: Unit, options: FormatOptions = 
       return signed(value, magnitude => whole.format(magnitude));
     case "hours":
       return signed(value, magnitude => `${trimZero(oneDecimal.format(magnitude))}\u00a0h`);
+    case "rating":
+      return signed(value, magnitude => oneDecimal.format(magnitude));
   }
 }
 
