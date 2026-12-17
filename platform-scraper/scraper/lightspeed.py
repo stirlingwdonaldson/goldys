@@ -6,6 +6,7 @@ import re
 from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from urllib.parse import parse_qs, urlsplit
 
 from scrapling.fetchers import FetcherSession
 from scrapling.parser import Selector
@@ -17,6 +18,29 @@ BASE = "https://my.kounta.com"
 SOURCE = "LIGHTSPEED_PORTAL"
 _DATE_FORMATS = ("%d %b %Y", "%d %B %Y", "%a %d %b %Y")
 _CSRF = re.compile(r"""csrfTokenValue\s*=\s*['"]([^'"]+)['"]""")
+_CSRF_REJECTED = re.compile(r"CSRF token could not be verified", re.I)
+
+
+def sign_in_rejection(status: int, body: str) -> SourceError | None:
+    if (status == 400 and "invalid_reCAPTCHA" in body) or (status in (400, 401) and "anti-bot check" in body):
+        return SourceError("CAPTCHA_REQUIRED", f"Lightspeed asked for a captcha (HTTP {status})")
+    if status == 400 and _CSRF_REJECTED.search(body):
+        return SourceError("CSRF_REJECTED", "Lightspeed did not accept the sign-in page's CSRF token")
+    if status in (400, 401):
+        return SourceError("CREDENTIALS_REJECTED", f"Lightspeed rejected the email or password (HTTP {status})")
+    if status == 403 and "password_expired" in body:
+        return SourceError("PASSWORD_EXPIRED", "Lightspeed says the password has expired")
+    if status == 440:
+        return SourceError("PASSWORD_RESET_REQUIRED", "Lightspeed requires a password reset")
+    if status >= 400:
+        return SourceError("AUTH_FAILED", f"Lightspeed login returned HTTP {status}")
+    query = parse_qs(urlsplit(body.strip()).query)
+    if query.get("mfaReason") == ["mfa_setup_required"]:
+        return SourceError("MFA_SETUP_REQUIRED", "Lightspeed requires two-step sign-in to be set up")
+    if query.get("isOtpRequired") == ["1"]:
+        otp_type = re.sub(r"[^a-z]", "", (query.get("otpType") or ["unknown"])[0])[:10] or "unknown"
+        return SourceError("OTP_REQUIRED", f"Lightspeed asked for a {otp_type} sign-in code")
+    return None
 
 
 class LightspeedPortal:
@@ -48,8 +72,9 @@ class LightspeedPortal:
             data={"email": self._email, "password": self._password, "YII_CSRF_TOKEN": token.group(1)},
             headers={"X-Requested-With": "XMLHttpRequest", "Referer": f"{BASE}/login"},
         )
-        if result.status >= 400:
-            raise SourceError("AUTH_FAILED", f"Lightspeed login returned HTTP {result.status}")
+        rejection = sign_in_rejection(result.status, result.body.decode(errors="replace"))
+        if rejection:
+            raise rejection
         if self._company_id:
             switched = self._client.post(f"{BASE}/profile/changecompany", params={"id": self._company_id})
             if switched.status >= 400:

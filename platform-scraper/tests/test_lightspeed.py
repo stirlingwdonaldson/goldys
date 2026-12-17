@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from scrapling.parser import Selector
 
-from scraper.lightspeed import parse_sales_summary, parse_taxes
+from scraper.lightspeed import parse_sales_summary, parse_taxes, sign_in_rejection
 from scraper.model import ExtractionError
 
 SUMMARY = """
@@ -59,3 +59,34 @@ def test_taxes_rows_and_total():
     values = {f.metric: f.value for f in figures}
     assert values["refund-net"] == Decimal("-18.18")
     assert values["taxes-total"] == Decimal("31644.02")
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "kind"),
+    [
+        (400, "Sorry, the anti-bot check failed", "CAPTCHA_REQUIRED"),
+        (400, "invalid_reCAPTCHA", "CAPTCHA_REQUIRED"),
+        (400, "The CSRF token could not be verified.", "CSRF_REJECTED"),
+        (400, "Incorrect email or password", "CREDENTIALS_REJECTED"),
+        (401, "", "CREDENTIALS_REJECTED"),
+        (403, '{"error":"password_expired","data":{}}', "PASSWORD_EXPIRED"),
+        (440, "/login/forgotpassword", "PASSWORD_RESET_REQUIRED"),
+        (500, "oops", "AUTH_FAILED"),
+        (200, "https://my.kounta.com/login?isOtpRequired=1&otpType=email", "OTP_REQUIRED"),
+        (200, "/profile?mfaReason=mfa_setup_required&gracePeriodCanSkip=0", "MFA_SETUP_REQUIRED"),
+    ],
+)
+def test_sign_in_rejection_names_the_reason(status, body, kind):
+    assert sign_in_rejection(status, body).kind == kind
+
+
+def test_sign_in_rejection_keeps_response_text_out_of_the_message():
+    error = sign_in_rejection(400, "Incorrect password for owner@example.com")
+    assert "example.com" not in str(error)
+    otp = sign_in_rejection(200, "/login?isOtpRequired=1&otpType=<script>&otpUserName=owner@example.com")
+    assert str(otp) == "Lightspeed asked for a script sign-in code"
+
+
+@pytest.mark.parametrize("body", ["https://my.kounta.com/profile", "/profile?isOtpRequired=0", ""])
+def test_sign_in_success_is_not_a_rejection(body):
+    assert sign_in_rejection(200, body) is None
