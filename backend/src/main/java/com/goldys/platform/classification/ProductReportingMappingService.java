@@ -102,8 +102,8 @@ public class ProductReportingMappingService {
       args = new Object[] {m.entityKey(), m.effectiveFrom(), end};
     } else if (sales) {
       sql =
-          "select count(*) rows,sum(gross_amount) amount from resolved_reporting_sales where product_name_key=? and trading_date between ? and ?";
-      args = new Object[] {m.entityKey(), m.effectiveFrom(), end};
+          "select count(*) rows,sum(gross_amount) amount from resolved_reporting_sales_between(?, ?) where product_name_key=?";
+      args = new Object[] {m.effectiveFrom(), end, m.entityKey()};
     } else if (m.scope() == Scope.CTB_RECIPE || m.scope() == Scope.WASTE_LINE) {
       sql =
           "select count(*) rows,sum(round(quantity*source_unit_cost,4)) amount from resolved_classified_wastage where "

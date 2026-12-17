@@ -18,7 +18,7 @@ public class ResolvedReportingSalesQuery implements ReportingSalesQuery {
   public List<Sale> sales(LocalDate from, LocalDate to) {
     return jdbc.query(
         """
-      select * from resolved_reporting_sales where trading_date between ? and ?
+      select * from resolved_reporting_sales_between(?, ?)
       order by trading_date, product_name_key
       """,
         (rs, n) ->
@@ -56,7 +56,7 @@ public class ResolvedReportingSalesQuery implements ReportingSalesQuery {
           count(*) lines,
           count(*) filter(where gross_amount is not null and net_amount is null) missing_tax,
           count(*) filter(where gross_amount is null) unresolved
-        from resolved_reporting_sales where trading_date between ? and ?
+        from resolved_reporting_sales_between(?, ?)
         group by trading_date order by trading_date
         """,
         (rs, n) -> {
@@ -85,9 +85,9 @@ public class ResolvedReportingSalesQuery implements ReportingSalesQuery {
     return jdbc.query(
         """
       with sales as materialized (
-        select * from resolved_reporting_sales where trading_date between ? and ?
+        select * from resolved_reporting_sales_between(?, ?)
       ), costs as materialized (
-        select * from resolved_reporting_cost where trading_date between ? and ?
+        select * from resolved_reporting_cost_between(?, ?)
       )
       select s.*, c.known_cost, coalesce(c.cost_lines,1) cost_lines,
              coalesce(c.costed_lines,0) costed_lines
