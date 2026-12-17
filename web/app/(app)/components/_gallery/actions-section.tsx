@@ -18,7 +18,9 @@ import { ActionMenu } from "@/components/controls/action-menu";
 import { DateRangePicker } from "@/components/controls/date-range-picker";
 import { Hint } from "@/components/controls/hint";
 import { SegmentedControl } from "@/components/controls/segmented-control";
+import { TimeSelect } from "@/components/controls/time-select";
 import { SelectControl } from "@/components/controls/select-control";
+import { CollapsibleSectionCard } from "@/components/layout/collapsible-section-card";
 import { SectionCard } from "@/components/layout/section-card";
 import { compare, compareToBand } from "@/components/metrics/delta";
 import { EmptyState } from "@/components/states/empty-state";
@@ -112,11 +114,12 @@ export function ActionsSection() {
   const [view, setView] = useState<"chart" | "table">("chart");
   const [grain, setGrain] = useState<"day" | "week" | "month">("week");
   const [department, setDepartment] = useState<"all" | "boh" | "foh">("all");
+  const [opensAt, setOpensAt] = useState("12:00");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   return (
     <GallerySection id="actions" title="Actions and controls"
-      description="Stock primitives used directly (Button, Badge, Tabs, Input, Switch, Checkbox) and Goldy's controls: SegmentedControl, SelectControl, DateRangePicker, Hint, ActionMenu, RecordSheet, NoteDialog, EmptyState.">
+      description="Stock primitives used directly (Button, Badge, Tabs, Input, Switch, Checkbox) and Goldy's controls: SegmentedControl, SelectControl, TimeSelect, DateRangePicker, Hint, ActionMenu, RecordSheet, NoteDialog, EmptyState.">
       <Specimen label="Button · every variant × size">
         <div className="flex flex-col gap-3 overflow-x-auto">
           {BUTTON_VARIANTS.map(variant => (
@@ -172,6 +175,17 @@ export function ActionsSection() {
               description="Filters the labour table." />
             <SelectControl id="sample-department-sm" label="Department" hideLabel size="sm" options={DEPARTMENTS} value={department} onValueChange={setDepartment} />
           </div>
+        </Specimen>
+        <Specimen label="TimeSelect · 15-minute steps, keeps a saved time between steps">
+          <div className="flex flex-wrap gap-4">
+            <TimeSelect name="sample-opens" label="Opens" value={opensAt} onValueChange={setOpensAt} className="w-36" />
+            <TimeSelect name="sample-closes" label="Closes" value="01:20" onValueChange={() => undefined} className="w-36" />
+          </div>
+        </Specimen>
+        <Specimen label="CollapsibleSectionCard · collapsed by default">
+          <CollapsibleSectionCard title="Venue" summary="Address and opening hours">
+            <p className="text-sm">Rarely changed settings sit here, folded away.</p>
+          </CollapsibleSectionCard>
         </Specimen>
         <Specimen label="DateRangePicker · local sample state, venue calendar presets">
           <SamplePeriodPicker />
