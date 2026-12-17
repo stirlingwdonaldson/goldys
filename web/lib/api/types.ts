@@ -11,6 +11,13 @@ export interface Api extends ReportingApi {
   currentUser(): Promise<CurrentUser | null>;
   login(input: LoginInput): Promise<CurrentUser>;
   logout(): Promise<void>;
+  changePassword(input: ChangePasswordInput): Promise<void>;
+  getVenueSettings(): Promise<VenueSettings>;
+  saveVenueSettings(settings: VenueSettings): Promise<VenueSettings>;
+  listUsers(): Promise<ManagedUser[]>;
+  createUser(input: CreateUserInput): Promise<ManagedUser>;
+  updateUser(id: string, input: UpdateUserInput): Promise<ManagedUser>;
+  resetUserPassword(id: string, password: string): Promise<void>;
 }
 
 export interface ReportingApi extends SalesApi, StockApi, CashApi, GuestsApi {
@@ -620,4 +627,43 @@ export interface PlatformFigureComparison {
   resolvedMinusOurs: number | string | null;
   status: PlatformFigureStatus;
   capturedAt: string;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface VenueHours {
+  day: string;
+  opensAt: string | null;
+  closesAt: string | null;
+  closesNextDay: boolean;
+  closed: boolean;
+}
+
+export interface VenueSettings {
+  address: string;
+  revision: number;
+  hours: VenueHours[];
+}
+
+export interface ManagedUser {
+  id: string;
+  email: string;
+  displayName: string;
+  active: boolean;
+  createdAt: string;
+  self: boolean;
+}
+
+export interface CreateUserInput {
+  email: string;
+  displayName: string;
+  password: string;
+}
+
+export interface UpdateUserInput {
+  displayName?: string;
+  active?: boolean;
 }

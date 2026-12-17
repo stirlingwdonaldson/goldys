@@ -18,8 +18,8 @@ export function ThemeSetting() {
   const mounted = useSyncExternalStore(subscribeNothing, () => true, () => false);
   return (
     <FieldSet>
-      <FieldLegend>Theme</FieldLegend>
-      <RadioGroup value={mounted ? (theme ?? "system") : null} onValueChange={value => setTheme(String(value))}>
+      <FieldLegend className="sr-only">Theme</FieldLegend>
+      <RadioGroup className="flex flex-wrap gap-6" value={mounted ? (theme ?? "system") : null} onValueChange={value => setTheme(String(value))}>
         {THEMES.map(option => (
           <Field key={option.value} orientation="horizontal">
             <RadioGroupItem id={`theme-${option.value}`} value={option.value} />
