@@ -1,16 +1,21 @@
 "use client";
 
 import { RiCalendarLine } from "@remixicon/react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import { enAU } from "react-day-picker/locale";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { rangeDays, type DateRange } from "@/lib/url-state/period";
 import { formatDmy, isoToLocalDate, localDateToIso, nextDraft, parseDmy, type Draft } from "./date-range";
+
+const RangeCalendar = dynamic(() => import("./range-calendar").then(module => module.RangeCalendar), {
+  ssr: false,
+  loading: () => <Skeleton aria-busy className="m-3 h-80 w-64" />,
+});
 
 export interface DateRangePreset {
   label: string;
@@ -94,12 +99,8 @@ export function DateRangePicker({ value, label, presets, onChange, ariaLabel, cl
           ))}
         </div>
         <div className="flex min-w-0 flex-col">
-          <Calendar
-            mode="range"
-            locale={enAU}
-            weekStartsOn={1}
+          <RangeCalendar
             numberOfMonths={twoMonths ? 2 : 1}
-            showOutsideDays={false}
             month={month}
             onMonthChange={setMonth}
             selected={{

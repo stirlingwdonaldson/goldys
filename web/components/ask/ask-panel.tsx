@@ -1,6 +1,7 @@
 "use client";
 
 import { RiAddLine, RiCloseLine, RiExpandDiagonalLine } from "@remixicon/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Hint } from "@/components/controls/hint";
@@ -9,8 +10,9 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { ASK_HREF } from "@/lib/nav";
 import { useUrlState } from "@/lib/url-state/hooks";
-import { AskConversation } from "./ask-conversation";
 import { useAskPanel, useAskSessionContext } from "./ask-panel-provider";
+
+const AskConversation = dynamic(() => import("./ask-conversation").then(module => module.AskConversation), { ssr: false });
 
 const DOCKED_QUERY = "(min-width: 1280px)";
 

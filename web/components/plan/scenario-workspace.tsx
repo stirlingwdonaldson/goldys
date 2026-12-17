@@ -1,7 +1,8 @@
 "use client";
 
 import { ChartCard } from "@/components/charts/chart-card";
-import { ForecastChart, forecastSeries, type ForecastPoint } from "@/components/charts/forecast-chart";
+import { forecastSeries, type ForecastPoint } from "@/components/charts/forecast-chart";
+import { ForecastChart } from "@/components/charts/lazy-charts";
 import { SectionCard } from "@/components/layout/section-card";
 import { compare } from "@/components/metrics/delta";
 import { DeltaChip } from "@/components/metrics/delta-chip";

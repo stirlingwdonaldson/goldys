@@ -1,4 +1,5 @@
-import { MultiLineChart, type MultiLinePoint } from "@/components/charts/multi-line-chart";
+import { MultiLineChart } from "@/components/charts/lazy-charts";
+import type { MultiLinePoint } from "@/components/charts/multi-line-chart";
 import { categoricalSeries, type Series } from "@/components/charts/series";
 import { TabbedCard } from "@/components/layout/tabbed-card";
 import type { SectionStatus } from "@/components/states/section-status";

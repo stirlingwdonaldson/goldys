@@ -1,6 +1,6 @@
 import { RiErrorWarningLine } from "@remixicon/react";
 import { ChartCard } from "@/components/charts/chart-card";
-import { VarianceBridgeChart } from "@/components/charts/variance-bridge-chart";
+import { VarianceBridgeChart } from "@/components/charts/lazy-charts";
 import { SectionCard } from "@/components/layout/section-card";
 import { EmptyState } from "@/components/states/empty-state";
 import { NotYetAvailable } from "@/components/states/not-yet-available";
