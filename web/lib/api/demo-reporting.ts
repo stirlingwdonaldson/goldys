@@ -9,6 +9,7 @@ import type {
   ForecastDay,
   ForecastRun,
   DataCompleteness,
+  LabourDay,
   LabourSummary,
   ReportingApi,
   SalesApi,
@@ -248,6 +249,43 @@ export function demoWeeklyReport(from: string, weeks: number, today = venueToday
   return { from, to: list.at(-1)!.end, generatedAt: new Date().toISOString(), timezone: "Australia/Melbourne", weeks: list };
 }
 
+const DEMO_TEAMS = [
+  { name: "1. FOH Managers", share: 0.1, rate: 38 },
+  { name: "2. Bar", share: 0.17, rate: 31 },
+  { name: "3. Floor", share: 0.15, rate: 30 },
+  { name: "4. Bussy", share: 0.05, rate: 26 },
+  { name: "5. Kitchen Managers", share: 0.1, rate: 40 },
+  { name: "6. Kitchen", share: 0.24, rate: 33 },
+  { name: "7. KP", share: 0.1, rate: 28 },
+  { name: "8. Admin", share: 0.09, rate: 35 },
+] as const;
+const FOH_SHARE = 0.47;
+const BOH_SHARE = 0.44;
+
+export function demoLabourDays(date: string, today = venueToday()): LabourDay[] {
+  if (demoGaps(today).wagesMissing.includes(date)) return [];
+  const upcoming = date >= today;
+  const wages = upcoming ? Math.round(WEEKDAY_SALES[weekday(date)] * 0.29 + 180) : demoWages(date, today);
+  if (wages === null) return [];
+  let left = wages;
+  return DEMO_TEAMS.map((team, index) => {
+    const cost = index === DEMO_TEAMS.length - 1 ? left : Math.round(wages * team.share);
+    left -= cost;
+    const worked = Math.round((cost / team.rate) * 4) / 4;
+    const rostered = Math.round(worked * (0.93 + hash(`r${date}${team.name}`) * 0.12) * 4) / 4;
+    return {
+      date,
+      department: team.name,
+      scheduledHours: rostered,
+      actualHours: upcoming ? null : worked,
+      scheduledCost: Math.round(rostered * team.rate),
+      actualCost: upcoming ? null : cost,
+      authoritativeSource: "TANDA",
+      hasConflict: false,
+    };
+  });
+}
+
 export function demoLabourSummary(from: string, to: string, today = venueToday()): LabourSummary {
   const dates = datesOf(from, to);
   const wages = dates.map(date => demoWages(date, today));
@@ -256,19 +294,25 @@ export function demoLabourSummary(from: string, to: string, today = venueToday()
   const totalWages = sum(wages);
   const totalSales = sum(sales);
   const ratio = (share: number) => complete && totalWages !== null && totalSales ? (totalWages * share) / totalSales : null;
+  const days = datesOf(from, addDays(to, 14)).flatMap(date => demoLabourDays(date, today));
+  const inRange = days.filter(day => day.date <= to && day.date < today);
+  const worked = sum(inRange.map(day => day.actualHours));
+  const rostered = sum(inRange.map(day => day.scheduledHours));
+  const covers = sum(dates.filter(date => date < today).map(date => WEEKDAY_BOOKED_COVERS[weekday(date)]));
   return {
     from,
     to,
-    scheduledHours: null,
-    actualHours: null,
+    scheduledHours: rostered,
+    actualHours: worked,
     labourCost: totalWages,
-    variance: null,
-    hoursPerCover: null,
-    labourCostPerCover: null,
-    fohLabourCostPercent: ratio(0.47),
-    bohLabourCostPercent: ratio(0.44),
+    variance: worked !== null && rostered !== null ? worked - rostered : null,
+    hoursPerCover: worked !== null && covers ? worked / covers : null,
+    labourCostPerCover: totalWages !== null && covers ? totalWages / covers : null,
+    fohLabourCostPercent: ratio(FOH_SHARE),
+    bohLabourCostPercent: ratio(BOH_SHARE),
     labourPercent: ratio(1),
     notices: ["DEMO data. Wages only; super and other employment costs excluded."],
+    days,
   };
 }
 

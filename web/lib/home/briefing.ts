@@ -11,6 +11,7 @@ import type {
   WeeklyReportWeek,
 } from "@/lib/api/types";
 import type { Unit } from "@/lib/format";
+import { LABOUR_PERCENT_NEEDS, LABOUR_SCOPE } from "@/lib/labour/labour";
 import { addDays, weekOf, type Period } from "@/lib/url-state/period";
 import type { Scope } from "@/lib/url-state/parsers";
 
@@ -80,7 +81,6 @@ const SALES_ROW: Record<Scope, { actual: string; target: string }> = {
   bev: { actual: "beverage_sales", target: "beverage_target" },
 };
 const PRIME_NEEDS = "Needs stock valuation from Cooking the Books";
-const LABOUR_SCOPE = "Labour isn't split by Food and Bev";
 
 export function weekWindow(period: Period, today: string): WeekWindow | null {
   if (period.grain !== "week") return null;
@@ -177,6 +177,7 @@ function labourTile({ labour, window, scope, completeness }: {
   if (scope !== "both") return { ...base, note: undefined, figure: { kind: "missing", reason: LABOUR_SCOPE } };
   if (!window.cutoff) return { ...base, figure: { kind: "missing", reason: "No trading day has finished yet" } };
   if (labour?.labourPercent != null) return { ...base, figure: { kind: "value", value: labour.labourPercent * 100 } };
+  if (labour && labour.labourPercent === undefined) return { ...base, figure: { kind: "notYetAvailable", needs: LABOUR_PERCENT_NEEDS } };
   const gaps = missingSourceDays(completeness, "TANDA", window.start, window.cutoff);
   const reason = gaps.length ? `Wages: ${listDays(gaps)} missing` : labour ? "No wages recorded" : "Wages couldn't be loaded";
   return { ...base, figure: { kind: "missing", reason } };

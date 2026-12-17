@@ -88,6 +88,12 @@ export function ChartsSection() {
             <VarianceBridgeChart {...SAMPLE_BRIDGE} unit="currency" ariaLabel="Bridge from target to date to actual: covers added $1.8k, spend per head took off $900, food versus bev mix added $240" />
           </ChartCard>
         </Specimen>
+        <Specimen label="VarianceBridgeChart · neutral, rostered → worked hours">
+          <ChartCard title="Roster to worked">
+            <VarianceBridgeChart start={{ label: "Rostered", value: 210 }} steps={[{ label: "FOH", value: -3.5 }, { label: "BOH", value: 4.25 }, { label: "Admin", value: 0.5 }]} end={{ label: "Worked" }}
+              unit="hours" neutral ariaLabel="Bridge from rostered to worked hours: FOH took off 3.5 h, BOH added 4.3 h, Admin added 0.5 h" />
+          </ChartCard>
+        </Specimen>
         <Specimen label="StackedBarsChart · labour cost by department">
           <ChartCard title="Labour cost by day" legend={LABOUR_SERIES}>
             <StackedBarsChart data={SAMPLE_LABOUR_BY_DAY} series={LABOUR_SERIES} unit="currency" ariaLabel="Labour cost by day, BOH and FOH stacked" />

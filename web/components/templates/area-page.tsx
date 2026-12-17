@@ -18,7 +18,7 @@ export function AreaPage(slots: AreaPageSlots) {
       <PageHeader title={slots.title} action={slots.action} />
       <TemplateSlot name="Area verdict">{slots.verdict}</TemplateSlot>
       <TemplateSlot name="Main chart">{slots.chart}</TemplateSlot>
-      <TemplateSlot name="Drivers">{slots.drivers}</TemplateSlot>
+      {slots.drivers === false ? null : <TemplateSlot name="Drivers">{slots.drivers}</TemplateSlot>}
       {slots.outOfTarget ? <TemplateSlot name="Out of target">{slots.outOfTarget}</TemplateSlot> : null}
       <TemplateSlot name="Detail tables">{slots.table}</TemplateSlot>
       {slots.underDevelopment}

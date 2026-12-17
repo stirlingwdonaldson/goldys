@@ -207,7 +207,7 @@ export interface LabourSummary {
   labourCostPerCover: number | null;
   fohLabourCostPercent: number | null;
   bohLabourCostPercent: number | null;
-  labourPercent: number | null;
+  labourPercent?: number | null;
   notices?: string[];
   days?: LabourDay[];
 }

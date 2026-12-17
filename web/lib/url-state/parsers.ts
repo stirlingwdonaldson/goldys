@@ -81,3 +81,18 @@ export const salesRecordParsers = {
 export const loadSalesRecords = createLoader(salesRecordParsers);
 
 export const withSalesState = createSerializer({ ...urlStateParsers, ...salesRecordParsers });
+
+export const LABOUR_TABS = ["days", "teams", "ahead"] as const;
+
+export type LabourTab = (typeof LABOUR_TABS)[number];
+
+export const labourRecordParsers = {
+  tab: parseAsStringLiteral(LABOUR_TABS).withDefault("days"),
+  trend: parseAsString,
+  split: parseAsString,
+  [RECORD_KEY]: parseAsRecord,
+};
+
+export const loadLabourRecords = createLoader(labourRecordParsers);
+
+export const withLabourState = createSerializer({ ...urlStateParsers, ...labourRecordParsers });

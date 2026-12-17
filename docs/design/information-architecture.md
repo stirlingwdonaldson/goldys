@@ -121,7 +121,7 @@ report history, corrections or scheduled delivery have a UI.
 | Area | Contents | Under development |
 |---|---|---|
 | Sales & menu | Sales, category mix, top sellers; payments, deleted orders and sale items as record tabs | Specials (parma/steak night counts) |
-| Labour | Hours and cost vs budget by department (BOH/FOH) | |
+| Labour | Labour %, wages and hours by department (FOH/BOH/Admin) and team, against the roster; days, team-days and the roster ahead as record tabs | Shifts and timesheets; a comparison with labour targets |
 | Stock & COGS | Stock variance by category, wastage, COGS; invoices, stocktakes, recipes and stock cover as record tabs | |
 | Cash & takings | Takings variance (counted vs recorded), cash variance vs band | Not yet available until the takings source exists |
 | Guests | Booked covers, bookings, reviews | Functions and events pipeline; Marketing |
@@ -134,6 +134,23 @@ orders, each against last year; net sales also against target.
 - Category mix and top sellers come from items sold, which include GST, and say so. They
   aren't split by Food and Bev yet, so under Food or Bev they show every category.
 - The chart shows at least eight weeks, ending with the period in view.
+
+**Labour** headlines are Labour %, wages and hours worked. Wages are recorded Tanda wages,
+before super.
+- Labour % is wages ÷ net sales, including Admin. Until a labour target exists it shows
+  "No target set", linking to Plan › Targets, and no other comparison.
+- Hours worked are compared with the roster ("2 h over roster"). Over or under the roster
+  is neither good nor bad, so the roster-to-worked bridge uses neutral colours.
+- Under Food or Bev the three tiles keep their place and say "Labour isn't split by Food
+  and Bev"; one line replaces the trend and breakdown and offers Both. The records stay,
+  because they aren't split either.
+- A day Tanda sent nothing for is never zero: the period's figures are marked partial and
+  name the day, and that week has no wages or hours in the chart.
+- The chart shows finished weeks only, at least eight, as Labour %, wages against roster,
+  or hours against roster.
+- FOH and BOH percentages come from the labour report; Admin's is what is left of
+  Labour %. Teams keep their Tanda names without the leading number.
+- Rostered ahead lists the next 14 days of the published roster.
 
 Out of scope for now: opex vs budget (P&L lines), anything Asana-related, and a Reports page
 (issued reports are under Data until then).
