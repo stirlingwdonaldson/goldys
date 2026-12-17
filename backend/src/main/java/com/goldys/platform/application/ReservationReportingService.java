@@ -30,6 +30,11 @@ public class ReservationReportingService {
     return metrics.summary(date);
   }
 
+  public List<ReservationSummary> dailySummaries(UserRole role, LocalDate from, LocalDate to) {
+    permissions.require(role, RESOURCE, PermissionAction.READ);
+    return metrics.dailySummaries(from, to);
+  }
+
   public List<CoversMetric> dailyCovers(UserRole role, LocalDate from, LocalDate to) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
     return metrics.dailyCovers(from, to);
