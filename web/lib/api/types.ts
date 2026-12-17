@@ -667,3 +667,23 @@ export interface UpdateUserInput {
   displayName?: string;
   active?: boolean;
 }
+
+export type { AskAnswer, AskEvent, AskThread, AskTraceEntry, AskTrustState, AskWidget } from "./ask-schema";
+
+export interface AskInput {
+  threadId: string;
+  message: string;
+}
+
+export interface AskThreadSummary {
+  id: string;
+  title: string;
+  updatedAt: string;
+  lastPreview: string;
+}
+
+export interface Api {
+  askGoldys(input: AskInput, signal?: AbortSignal): Promise<AsyncIterable<import("./ask-schema").AskEvent>>;
+  listAskThreads(): Promise<AskThreadSummary[]>;
+  getAskThread(id: string): Promise<import("./ask-schema").AskThread>;
+}

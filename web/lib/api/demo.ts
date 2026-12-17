@@ -4,6 +4,7 @@ import { ApiError } from "./errors";
 import { createDemoReportingApi } from "./demo-reporting";
 import { createDemoCashApi } from "./demo-cash";
 import { createDemoGuestsApi } from "./demo-guests";
+import { createDemoAskApi } from "./demo-ask";
 import { createDemoSalesApi } from "./demo-sales";
 import { createDemoStockApi } from "./demo-stock";
 import { createDemoAccountApi, DEMO_MUST_CHANGE, DEMO_TEMPORARY_PASSWORD } from "./demo-account";
@@ -49,5 +50,6 @@ export function createDemoApi(jar: CookieJar): Api {
     },
 
     ...createDemoAccountApi(jar, DEMO_SESSION_COOKIE),
+    ...createDemoAskApi(),
   };
 }
