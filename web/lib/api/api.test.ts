@@ -74,6 +74,27 @@ describe("live api", () => {
     expect(await api.getReservationSummary("2026-12-17")).toBeNull();
   });
 
+  it("keeps at most four backend requests in flight across Api instances", async () => {
+    const pending: (() => void)[] = [];
+    let running = 0;
+    let peak = 0;
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      running += 1;
+      peak = Math.max(peak, running);
+      await new Promise<void>(resolve => pending.push(resolve));
+      running -= 1;
+      return json({ from: "2026-12-07", to: "2026-12-13", weeks: [] });
+    }));
+    const apis = [createApi("live", memoryJar(), "http://java.test"), createApi("live", memoryJar(), "http://java.test")];
+    const reports = Array.from({ length: 10 }, (_, index) => apis[index % 2].getWeeklyReport("2026-12-07", 1));
+    while (pending.length || running) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      pending.splice(0).forEach(resolve => resolve());
+    }
+    await Promise.all(reports);
+    expect(peak).toBe(4);
+  });
+
   it("treats a 401 as signed out", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json({ code: "AUTH_REQUIRED", message: "Sign in to continue." }, { status: 401 })));
     expect(await createApi("live", memoryJar(), "http://java.test").currentUser()).toBeNull();
