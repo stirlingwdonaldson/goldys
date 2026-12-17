@@ -276,6 +276,11 @@ Each template is **one named layout component with fixed slots**. To change a te
 change that component and the section below; pages do not encode the layout themselves.
 The owner or GM may ask for any of these to change. Record the change and its reason here.
 
+Every slot loads on its own: the page header and each slot's skeleton arrive first, and each
+slot fills in when its data is ready, so a slow figure never holds up the rest of the page.
+A slot that fails to render shows its own error with **Try again**. Out of target takes no
+space until there is something to show. See [the streaming decision](../decisions/2026-12-18-owner-view-streaming.md).
+
 ### Home briefing
 
 Default period: **this week to date.** Blocks in order, with size decreasing down the page:
