@@ -68,9 +68,10 @@ export function useAskSession(): AskSession {
       setTurns(previous => previous.map(turn => turn.id === turnId ? { ...turn, ...(typeof patch === "function" ? patch(turn) : patch) } : turn));
 
     void (async () => {
-      const { AskFailure, streamAnswer } = await import("./ask-client");
+      let client: typeof import("./ask-client") | null = null;
       try {
-        for await (const event of streamAnswer({ threadId: id, message, context }, controller.signal)) {
+        client = await import("./ask-client");
+        for await (const event of client.streamAnswer({ threadId: id, message, context }, controller.signal)) {
           if (event.type === "text") update(turn => ({ text: turn.text + event.delta }));
           else if (event.type === "answer") update({ answer: event.answer });
           else update({ streamError: event.message });
@@ -78,7 +79,7 @@ export function useAskSession(): AskSession {
         update({ status: "done" });
       } catch (error) {
         if (controller.signal.aborted) update({ status: "stopped" });
-        else update({ status: "done", failure: error instanceof AskFailure ? error.kind : "failed" });
+        else update({ status: "done", failure: client && error instanceof client.AskFailure ? error.kind : "failed" });
       } finally {
         if (active.current === controller) active.current = null;
       }
