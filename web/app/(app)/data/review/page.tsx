@@ -34,8 +34,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
     <div className="flex flex-col gap-6">
       <PageHeader title={navItemFor("/data/review")!.label} />
       {notice ? <Notice tone={notice.tone}>{notice.text}</Notice> : null}
-      <SectionCard title={issues.length ? `${issues.length} to review` : "Nothing to review"}
-        description={issues.length ? "What changes your figures comes first. Each opens where it's fixed." : undefined}>
+      <SectionCard title={issues.length ? `${issues.length} to review` : "Nothing to review"}>
         <div className="flex flex-col gap-3">
           {issues.length || !model.unchecked.length ? <IssueList label="To review" items={issues} empty="Every source has delivered and every figure agrees" /> : null}
           {model.unchecked.length ? (
