@@ -41,6 +41,14 @@ import type {
   WeeklyReport,
   WeeklyReportWorkbook,
   WeeklyTarget,
+  ConnectorFailurePage,
+  ConnectorStatus,
+  OverrideResult,
+  ReconciliationAuditEntry,
+  ReconciliationException,
+  ReconciliationRecord,
+  RecomputeStatus,
+  ResolutionRule,
 } from "./types";
 
 const SESSION_COOKIE = "JSESSIONID";
@@ -207,6 +215,36 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
       if (response.status === 204) return null;
       return await read(response, {}) as RecipeComposition;
     },
+
+    listConnectorStatuses: () => getJson<ConnectorStatus[]>("/api/connectors", {}),
+
+    listConnectorFailures: page => getJson<ConnectorFailurePage>("/api/connectors/failures", { page: String(page) }),
+
+    runConnector: source => postJson<ConnectorStatus>(`/api/connectors/${encodeURIComponent(source)}/run`, {}),
+
+    listReconciliationExceptions: (page, size) =>
+      getJson<DataPage<ReconciliationException>>("/api/reconciliation/exceptions", { page: String(page), size: String(size) }),
+
+    listProductExceptions: (page, size) =>
+      getJson<DataPage<ReconciliationException>>("/api/reconciliation/products/exceptions", { page: String(page), size: String(size) }),
+
+    getReconciliationRecord: date => getJson<ReconciliationRecord>(`/api/reconciliation/records/${encodeURIComponent(date)}`, {}),
+
+    getProductRecord: (date, product) =>
+      getJson<ReconciliationRecord>(`/api/reconciliation/products/${encodeURIComponent(date)}/${encodeURIComponent(product)}`, {}),
+
+    saveOverride: ({ recordId, source, reason }) =>
+      postJson<OverrideResult>(`/api/reconciliation/records/${encodeURIComponent(recordId)}/override`, { source, reason }),
+
+    saveProductOverride: ({ date, product, source, reason }) =>
+      postJson<OverrideResult>(`/api/reconciliation/products/${encodeURIComponent(date)}/${encodeURIComponent(product)}/override`, { source, reason }),
+
+    listResolutionRules: () => getJson<ResolutionRule[]>("/api/reconciliation/rules", {}),
+
+    getRecomputeStatus: () => getJson<RecomputeStatus>("/api/reconciliation/recompute/status", {}),
+
+    listReconciliationAudit: (page, size) =>
+      getJson<DataPage<ReconciliationAuditEntry>>("/api/reconciliation/audit", { page: String(page), size: String(size) }),
 
     async currentUser(): Promise<CurrentUser | null> {
       try {
