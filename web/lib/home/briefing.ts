@@ -1,3 +1,4 @@
+import { closesOf } from "@/lib/cash/cash";
 import type { Comparison } from "@/components/metrics/comparisons";
 import type { Polarity } from "@/components/metrics/delta";
 import type { Figure } from "@/components/metrics/figure";
@@ -61,6 +62,7 @@ export interface AreaFigures {
   wastageLimit: number | null;
   bookedCovers: number | null;
   bookedCoversLastYear: number | null;
+  takingsVariance: number | null;
 }
 
 export interface HomeBriefingModel {
@@ -271,7 +273,7 @@ export async function loadHomeBriefing(api: ReportingApi, { period, scope, today
   const lastWeekInView = window?.start === lastWeekStart;
   const bookingDates = window ? Array.from({ length: 7 }, (_, day) => addDays(window.start, day)) : [];
 
-  const [reports, lastWeekOwnReport, lastYearReport, lastWeekLastYear, completeness, labour, lastWeekLabour, stock, bookings, bookingsLastYear] = await Promise.all([
+  const [reports, lastWeekOwnReport, lastYearReport, lastWeekLastYear, completeness, labour, lastWeekLabour, stock, bookings, bookingsLastYear, closeFigures] = await Promise.all([
     window ? settle(api.getWeeklyReport(window.start, 1)) : Promise.resolve(null),
     lastWeekInView ? Promise.resolve(null) : settle(api.getWeeklyReport(lastWeekStart, 1)),
     window ? settle(api.getWeeklyReport(addDays(window.start, -364), 1)) : Promise.resolve(null),
@@ -282,7 +284,9 @@ export async function loadHomeBriefing(api: ReportingApi, { period, scope, today
     window?.current ? settle(api.getTopItemStockCover(7)) : Promise.resolve(null),
     Promise.all(bookingDates.map(date => settle(api.getReservationSummary(date)))),
     Promise.all(bookingDates.map(date => settle(api.getReservationSummary(addDays(date, -364))))),
+    window?.cutoff ? settle(api.getPlatformFigures(window.start, window.cutoff)) : Promise.resolve(null),
   ]);
+  const closes = closeFigures ? closesOf(closeFigures) : [];
   const lastWeekReport: WeeklyReport | null = lastWeekInView ? reports : lastWeekOwnReport;
 
   const week = window ? reports?.weeks[0] : undefined;
@@ -330,6 +334,7 @@ export async function loadHomeBriefing(api: ReportingApi, { period, scope, today
       wastageLimit: rowOf(week, "total_wastage_target_percent")?.total != null ? rowOf(week, "total_wastage_target_percent")!.total! * 100 : null,
       bookedCovers: sumOrNull(booked),
       bookedCoversLastYear: sumOrNull(bookedLastYear),
+      takingsVariance: closes.length ? sumOrNull(closes.map(close => close.variance)) : null,
     },
   };
 }

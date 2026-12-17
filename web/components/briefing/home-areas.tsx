@@ -38,7 +38,13 @@ export function HomeAreas({ figures, hrefFor }: { figures: AreaFigures; hrefFor:
       figure: { label: "Wastage", value: <>{percent(figures.wastagePercent)}{figures.wastageLimit !== null ? <span className="font-normal text-muted-foreground"> of sales, limit {formatValue(figures.wastageLimit, "percent")}</span> : null}</> },
       status: wastageStatus,
     }),
-    glance("/cash", { figure: { label: "Needs the takings source", value: "" }, status: "notYetAvailable" }),
+    glance("/cash", {
+      figure: {
+        label: "Takings variance",
+        value: figures.takingsVariance === null ? <MissingValue />
+          : `${figures.takingsVariance < -0.005 ? "−" : figures.takingsVariance > 0.005 ? "+" : ""}${formatValue(Math.abs(figures.takingsVariance), "currency", { cents: true })}`,
+      },
+    }),
     glance("/guests", {
       figure: {
         label: "Booked covers",

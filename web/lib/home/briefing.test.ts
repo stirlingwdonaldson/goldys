@@ -91,6 +91,11 @@ describe("loadHomeBriefing", () => {
     expect(model.verdict[0].comparisons.map(c => c.kind)).toEqual(["target", "lastYear"]);
   });
 
+  it("sums takings variance over last week's register closes for Areas at a glance", async () => {
+    const model = await loadHomeBriefing(api, { period: { grain: "week", start: addDays(MONDAY, -7) }, scope: "both", today: TODAY });
+    expect(model.areas.takingsVariance).toBeLessThan(-40);
+  });
+
   it("keeps Labour % to Both", async () => {
     const model = await loadHomeBriefing(api, { period: { grain: "week", start: MONDAY }, scope: "food", today: TODAY });
     expect(model.verdict[1].figure).toEqual({ kind: "missing", reason: "Labour isn't split by Food and Bev" });
