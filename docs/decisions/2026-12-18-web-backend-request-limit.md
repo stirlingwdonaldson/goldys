@@ -44,3 +44,10 @@ A cap of 4 per process leaves Java's pool room for the classic app, connectors a
 scheduled jobs. Pages with many requests now queue in `web/` instead of in Java's pool, so
 a slow request delays the ones behind it rather than exhausting connections. Raise
 `BACKEND_MAX_CONCURRENCY` only together with Java's pool size.
+
+## Timeout
+
+Each request gets 60 seconds (`BACKEND_TIMEOUT_MS` in `web/lib/api/live.ts`) from the moment it takes
+a slot, covering the response body. Without it, a stalled backend response would hold one of the
+four slots until the HTTP client's own timeout (about five minutes) and could block sign-in for every
+user of that process. A timed-out request surfaces as the usual network error.
