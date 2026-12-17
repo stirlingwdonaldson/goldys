@@ -37,6 +37,7 @@ import {
 import { recipeCoverage } from "@/components/recipes/recipe-presentation";
 import { AttentionCallout } from "@/components/data-display/attention-callout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { withBasePath } from "@/lib/base-path";
 
 function RecipeCoverage({ recipe }: { recipe: RecipeCosting }) {
   return (
@@ -91,7 +92,7 @@ function RecipesContent() {
     window.history.replaceState(
       null,
       "",
-      `${pathname}${next.size ? `?${next}` : ""}`,
+      withBasePath(`${pathname}${next.size ? `?${next}` : ""}`),
     );
   }
   const [tab, setTab] = useState("catalogue");
@@ -218,7 +219,7 @@ function RecipesContent() {
                   variant="ghost"
                   size="sm"
                   onClick={() =>
-                    window.history.replaceState(null, "", pathname)
+                    window.history.replaceState(null, "", withBasePath(pathname))
                   }
                 >
                   Clear filters

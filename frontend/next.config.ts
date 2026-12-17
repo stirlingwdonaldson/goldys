@@ -3,9 +3,13 @@ import type { NextConfig } from "next";
 
 const backendOrigin = process.env.BACKEND_ORIGIN ?? "http://localhost:8080";
 const designPreview = process.env.DESIGN_PREVIEW === "1";
+const basePath = process.env.NEXT_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+
+  basePath,
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
 
   async redirects() {
     return [{ source: "/connectors", destination: "/data-health", permanent: true }];
@@ -18,7 +22,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: designPreview ? [{ source: "/api/me", destination: "/design-preview/me" }] : [],
-      afterFiles: [{ source: "/api/:path*", destination: `${backendOrigin}/api/:path*` }],
+      afterFiles: [{ source: "/api/:path*", destination: `${backendOrigin}/api/:path*`, basePath: false }],
       fallback: [],
     };
   },
