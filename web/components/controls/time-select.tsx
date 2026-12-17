@@ -3,17 +3,18 @@
 import { useMemo } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { timeOptions } from "./time-options";
+import { timeOptions, type TimeOption } from "./time-options";
 
-export function TimeSelect({ name, value, onValueChange, label, stepMinutes = 15, className }: {
+export function TimeSelect({ name, value, onValueChange, label, stepMinutes = 15, leadingOptions, className }: {
   name: string;
   value: string;
   onValueChange: (value: string) => void;
   label: string;
   stepMinutes?: number;
+  leadingOptions?: readonly TimeOption[];
   className?: string;
 }) {
-  const options = useMemo(() => timeOptions(stepMinutes, value), [stepMinutes, value]);
+  const options = useMemo(() => [...(leadingOptions ?? []), ...timeOptions(stepMinutes, value)], [leadingOptions, stepMinutes, value]);
   return (
     <Select name={name} required items={options} value={value}
       onValueChange={next => { if (typeof next === "string") onValueChange(next); }}>

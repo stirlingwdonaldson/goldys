@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { TimeSelect } from "@/components/controls/time-select";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { VenueHours, VenueSettings } from "@/lib/api/types";
 import { closesOvernight, dayLabel, venueSettingsFromForm, venueSettingsProblem } from "@/lib/settings/venue";
+
+const CLOSED = "closed";
+const CLOSED_OPTION = [{ value: CLOSED, label: "Closed" }] as const;
 
 function DayRow({ initial }: { initial: VenueHours }) {
   const [closed, setClosed] = useState(initial.closed);
@@ -15,31 +17,26 @@ function DayRow({ initial }: { initial: VenueHours }) {
   const [closesAt, setClosesAt] = useState(initial.closesAt ?? "23:00");
   const label = dayLabel(initial.day);
   return (
-    <div role="row" className="grid grid-flow-row-dense grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2 @md:grid-cols-[7rem_8rem_8rem_3.5rem_auto]">
+    <div role="row" className="grid grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2 @md:grid-cols-[7rem_8rem_8rem_3.5rem]">
       <span role="rowheader" className="text-sm font-medium">
         <abbr title={label} className="no-underline @md:hidden">{label.slice(0, 3)}</abbr>
         <span className="hidden @md:inline">{label}</span>
       </span>
-      {closed ? (
-        <span role="cell" className="col-span-2 text-sm text-muted-foreground @md:col-span-3">Closed</span>
-      ) : (
-        <>
-          <span role="cell" className="min-w-0">
-            <TimeSelect name={`${initial.day}.opensAt`} value={opensAt} onValueChange={setOpensAt} label={`${label} opens`} />
-          </span>
-          <span role="cell" className="min-w-0">
-            <TimeSelect name={`${initial.day}.closesAt`} value={closesAt} onValueChange={setClosesAt} label={`${label} closes`} />
-          </span>
-          <span role="cell" className="col-start-3 text-xs text-muted-foreground empty:hidden @md:col-start-auto @md:empty:block">
-            {closesOvernight(opensAt, closesAt) ? "+1 day" : null}
-          </span>
-        </>
-      )}
-      <span role="cell" className="col-start-2 @md:col-start-auto">
-        <Field orientation="horizontal">
-          <Checkbox id={`${initial.day}-closed`} name={`${initial.day}.closed`} checked={closed} onCheckedChange={setClosed} />
-          <FieldLabel htmlFor={`${initial.day}-closed`} className="font-normal">Closed</FieldLabel>
-        </Field>
+      <span role="cell" className="min-w-0">
+        {closed ? <input type="hidden" name={`${initial.day}.closed`} value="on" /> : null}
+        <TimeSelect name={`${initial.day}.opensAt`} value={closed ? CLOSED : opensAt} label={`${label} opens`} leadingOptions={CLOSED_OPTION}
+          onValueChange={next => {
+            setClosed(next === CLOSED);
+            if (next !== CLOSED) setOpensAt(next);
+          }} />
+      </span>
+      <span role="cell" className="min-w-0">
+        {closed ? null : (
+          <TimeSelect name={`${initial.day}.closesAt`} value={closesAt} onValueChange={setClosesAt} label={`${label} closes`} />
+        )}
+      </span>
+      <span role="cell" className="col-start-3 text-xs text-muted-foreground empty:hidden @md:col-start-auto @md:empty:block">
+        {!closed && closesOvernight(opensAt, closesAt) ? "+1 day" : null}
       </span>
     </div>
   );
@@ -62,7 +59,7 @@ export function VenueSettingsForm({ settings }: { settings: VenueSettings }) {
         </Field>
         <div role="table" aria-label="Opening hours" className="@container flex flex-col divide-y">
           <div role="rowgroup">
-            <div role="row" className="hidden pb-1 text-xs text-muted-foreground @md:grid @md:grid-cols-[7rem_8rem_8rem_3.5rem_auto] @md:gap-x-3">
+            <div role="row" className="hidden pb-1 text-xs text-muted-foreground @md:grid @md:grid-cols-[7rem_8rem_8rem_3.5rem] @md:gap-x-3">
               <span role="columnheader">Opening hours</span>
               <span role="columnheader">Opens</span>
               <span role="columnheader">Closes</span>
