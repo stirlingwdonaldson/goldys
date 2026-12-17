@@ -96,3 +96,19 @@ export const labourRecordParsers = {
 export const loadLabourRecords = createLoader(labourRecordParsers);
 
 export const withLabourState = createSerializer({ ...urlStateParsers, ...labourRecordParsers });
+
+export const STOCK_TABS = ["rows", "wastage", "invoices", "stocktakes", "cover", "recipes"] as const;
+
+export type StockTab = (typeof STOCK_TABS)[number];
+
+export const stockRecordParsers = {
+  tab: parseAsStringLiteral(STOCK_TABS).withDefault("rows"),
+  page: parseAsInteger.withDefault(1),
+  q: parseAsString,
+  waste: parseAsString,
+  [RECORD_KEY]: parseAsRecord,
+};
+
+export const loadStockRecords = createLoader(stockRecordParsers);
+
+export const withStockState = createSerializer({ ...urlStateParsers, ...stockRecordParsers });

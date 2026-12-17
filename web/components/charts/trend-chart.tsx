@@ -24,9 +24,12 @@ function loneDot(data: readonly TrendPoint[]) {
   };
 }
 
-export function TrendChart({ data, unit, ariaLabel }: { data: TrendPoint[]; unit: Unit; ariaLabel: string }) {
+export type TrendLabels = Partial<Record<"actual" | "target" | "lastYear" | "forecast", string>>;
+
+export function TrendChart({ data, unit, ariaLabel, labels = {} }: { data: TrendPoint[]; unit: Unit; ariaLabel: string; labels?: TrendLabels }) {
   const series = [SERIES.actual, SERIES.target, SERIES.lastYear, SERIES.forecast]
-    .filter(item => data.some(point => point[item.key] != null));
+    .filter(item => data.some(point => point[item.key] != null))
+    .map(item => ({ ...item, label: labels[item.key] ?? item.label }));
   return (
     <ChartContainer config={chartConfig(series)} className="aspect-auto size-full" role="img" aria-label={ariaLabel}>
       <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
@@ -35,15 +38,15 @@ export function TrendChart({ data, unit, ariaLabel }: { data: TrendPoint[]; unit
         <YAxis width={60} domain={["auto", "auto"]} tickLine={false} axisLine={false} tickFormatter={value => formatValue(Number(value), unit, { compact: true })} />
         <ValueTooltip unit={unit} />
         {series.some(item => item.key === "lastYear") ? (
-          <Line dataKey="lastYear" name="Last year" stroke="var(--color-lastYear)" strokeWidth={1.5} dot={false} />
+          <Line dataKey="lastYear" name={labels.lastYear ?? SERIES.lastYear.label} stroke="var(--color-lastYear)" strokeWidth={1.5} dot={false} />
         ) : null}
         {series.some(item => item.key === "target") ? (
-          <Line dataKey="target" name="Target" stroke="var(--color-target)" strokeWidth={1.5} strokeDasharray="5 4" dot={false} />
+          <Line dataKey="target" name={labels.target ?? SERIES.target.label} stroke="var(--color-target)" strokeWidth={1.5} strokeDasharray="5 4" dot={false} />
         ) : null}
         {series.some(item => item.key === "forecast") ? (
-          <Line dataKey="forecast" name="Forecast" stroke="var(--color-forecast)" strokeWidth={2} strokeDasharray="2 3" dot={false} />
+          <Line dataKey="forecast" name={labels.forecast ?? SERIES.forecast.label} stroke="var(--color-forecast)" strokeWidth={2} strokeDasharray="2 3" dot={false} />
         ) : null}
-        <Line dataKey="actual" name="Actual" stroke="var(--color-actual)" strokeWidth={2.5} dot={loneDot(data)} activeDot={{ r: 4 }} />
+        <Line dataKey="actual" name={labels.actual ?? SERIES.actual.label} stroke="var(--color-actual)" strokeWidth={2.5} dot={loneDot(data)} activeDot={{ r: 4 }} />
       </LineChart>
     </ChartContainer>
   );

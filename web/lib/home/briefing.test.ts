@@ -8,6 +8,7 @@ import {
   demoStockCover,
   demoWeeklyReport,
 } from "@/lib/api/demo-reporting";
+import { createDemoStockApi } from "@/lib/api/demo-stock";
 import type { ReportingApi } from "@/lib/api/types";
 import { addDays } from "@/lib/url-state/period";
 import { loadHomeBriefing, weekWindow } from "./briefing";
@@ -16,6 +17,7 @@ const TODAY = "2026-12-16";
 const MONDAY = "2026-12-14";
 
 const api: ReportingApi = {
+  ...createDemoStockApi(TODAY),
   getWeeklyReport: async (from, weeks) => demoWeeklyReport(from, weeks, TODAY),
   createWeeklyReportWorkbook: async () => { throw new Error("not used"); },
   getLabourSummary: async (from, to) => demoLabourSummary(from, to, TODAY),
@@ -58,7 +60,7 @@ describe("loadHomeBriefing", () => {
   });
 
   it("marks gaps and conflicts without counting a missing day as zero", async () => {
-    const start = demoGaps(TODAY).wastageOutOfBandWeek;
+    const start = demoGaps(TODAY).gapWeek;
     const model = await loadHomeBriefing(api, { period: { grain: "week", start }, scope: "both", today: TODAY });
     const [sales, labour] = model.verdict;
     expect(sales.figure).toMatchObject({ kind: "value", note: { kind: "partial", text: "Sales: Wed missing" } });
@@ -66,8 +68,14 @@ describe("loadHomeBriefing", () => {
     expect(sales.comparisons.map(c => c.kind)).toEqual(["lastYear"]);
     expect(sales.note).toEqual({ text: "Target needs every day's sales" });
     expect(model.whatMoved).toEqual({ kind: "missing", reason: "Sales: Wed missing, so the gap to target can't be explained yet" });
-    expect(model.needsYou.map(item => item.title)).toEqual(["Wastage is over its limit", "Sales sources disagree on Fri"]);
+    expect(model.needsYou.map(item => item.title)).toEqual(["Sales sources disagree on Fri"]);
     expect(model.restOfWeek).toBeNull();
+  });
+
+  it("flags a closed week whose wastage is over its limit", async () => {
+    const start = demoGaps(TODAY).wastageOutOfBandWeek;
+    const model = await loadHomeBriefing(api, { period: { grain: "week", start }, scope: "both", today: TODAY });
+    expect(model.needsYou.map(item => item.title)).toEqual(["Wastage is over its limit"]);
   });
 
   it("explains a closed week's gap to target by Food and Bev", async () => {

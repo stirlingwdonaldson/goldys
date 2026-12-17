@@ -13,6 +13,7 @@ import type {
   LabourSummary,
   ReportingApi,
   SalesApi,
+  StockApi,
   ReservationSummary,
   SalesAgreementDay,
   StockCoverForecast,
@@ -48,6 +49,7 @@ export interface DemoGaps {
   salesMissing: string[];
   wagesMissing: string[];
   salesConflict: string[];
+  gapWeek: string;
   wastageOutOfBandWeek: string;
 }
 
@@ -57,7 +59,8 @@ export function demoGaps(today = venueToday()): DemoGaps {
     salesMissing: [addDays(gapWeek, 2)],
     wagesMissing: [addDays(gapWeek, 3)],
     salesConflict: [addDays(gapWeek, 4)],
-    wastageOutOfBandWeek: gapWeek,
+    gapWeek,
+    wastageOutOfBandWeek: addDays(gapWeek, -7),
   };
 }
 
@@ -65,6 +68,20 @@ export function demoNetSales(date: string, today = venueToday()): number | null 
   if (date >= today || demoGaps(today).salesMissing.includes(date)) return null;
   const trend = lastYearOf(date) ? 0.93 : 1;
   return Math.round(WEEKDAY_SALES[weekday(date)] * trend * (0.9 + hash(date) * 0.2));
+}
+
+export function demoUncostedWastageDay(today = venueToday()): string {
+  return addDays(weekOf(today).start, -26);
+}
+
+export function demoWastagePercent(start: string, today = venueToday()): number {
+  return start === demoGaps(today).wastageOutOfBandWeek ? 0.034 : 0.016 + hash(`x${start}`) * 0.007;
+}
+
+export function demoWastageValue(date: string, today = venueToday()): number | null {
+  const sales = demoNetSales(date, today);
+  if (sales === null || date === demoUncostedWastageDay(today)) return null;
+  return Math.round(sales * demoWastagePercent(weekOf(date).start, today));
 }
 
 function demoWages(date: string, today: string): number | null {
@@ -194,9 +211,8 @@ function demoWeek(start: string, today: string): WeeklyReportWeek {
   const target = targetValue(effective, "sales_target");
   const wastageLimit = targetValue(effective, "total_wastage_target_percent");
   const complete = dates[6] < today;
-  const wastagePercent = complete || net.some(value => value !== null)
-    ? (start === demoGaps(today).wastageOutOfBandWeek ? 0.034 : 0.016 + hash(`x${start}`) * 0.007)
-    : null;
+  const wastageDays = dates.map(date => demoWastageValue(date, today));
+  const wastagePercent = complete && !wastageDays.includes(null) && !net.includes(null) ? demoWastagePercent(start, today) : null;
   const values: Record<string, Partial<WeeklyReportRow>> = {
     net_sales: { days: net, total: sum(net) },
     food_sales: { days: share(FOOD_SHARE), total: sum(share(FOOD_SHARE)) },
@@ -204,7 +220,8 @@ function demoWeek(start: string, today: string): WeeklyReportWeek {
     sales_target: { total: target },
     food_target: { total: targetValue(effective, "food_target") },
     beverage_target: { total: targetValue(effective, "beverage_target") },
-    total_wastage_percent: { total: wastagePercent },
+    total_wastage: { days: wastageDays, total: sum(wastageDays) },
+    total_wastage_percent: { days: dates.map((date, index) => wastageDays[index] === null || !net[index] ? null : (wastageDays[index] as number) / (net[index] as number)), total: wastagePercent },
     total_wastage_target_percent: { total: wastageLimit },
   };
   const rows = fields.map(field => {
@@ -417,7 +434,7 @@ export function demoCreateForecastRun(input: CreateForecastInput, today = venueT
   return run;
 }
 
-export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi> {
+export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | keyof StockApi> {
   return {
     async getWeeklyReport(from, weeks) {
       return demoWeeklyReport(from, weeks);

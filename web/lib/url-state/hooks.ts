@@ -43,6 +43,15 @@ export function useOpenSale() {
   };
 }
 
+export function useServerRecord() {
+  const [record, setRecord] = useQueryState(RECORD_KEY, parseAsRecord.withOptions({ shallow: false, history: "push", scroll: false }));
+  return {
+    record,
+    openRecord: (id: string) => void setRecord(id),
+    closeRecord: () => void setRecord(null),
+  };
+}
+
 export function useCardView<T extends string>(key: string, views: readonly T[]): [T, (view: T) => void] {
   const [value, setValue] = useQueryState(key, parseAsAskFrom.withOptions({ scroll: false }));
   const view = views.find(candidate => candidate === value) ?? views[0];

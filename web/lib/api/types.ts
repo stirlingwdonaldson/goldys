@@ -13,7 +13,7 @@ export interface Api extends ReportingApi {
   logout(): Promise<void>;
 }
 
-export interface ReportingApi extends SalesApi {
+export interface ReportingApi extends SalesApi, StockApi {
   getWeeklyReport(from: string, weeks: number): Promise<WeeklyReport>;
   createWeeklyReportWorkbook(from: string, weeks: number): Promise<WeeklyReportWorkbook>;
   getLabourSummary(from: string, to: string): Promise<LabourSummary>;
@@ -24,6 +24,20 @@ export interface ReportingApi extends SalesApi {
   saveWeeklyTargets(edit: WeeklyTargetEdit): Promise<WeeklyTarget[]>;
   listForecastRuns(): Promise<ForecastRun[]>;
   createForecastRun(input: CreateForecastInput): Promise<ForecastRun>;
+}
+
+export interface StockApi {
+  getInventorySummary(from: string, to: string): Promise<InventorySummary>;
+  getInventoryLines(from: string, to: string): Promise<InventoryLineBreakdown>;
+  getWastage(from: string, to: string): Promise<WastagePage>;
+  getStocktakes(from: string, to: string): Promise<StocktakeList>;
+  getStocktakeLines(stocktakeId: number): Promise<StocktakeLines>;
+  listInvoices(filter: InvoiceFilter, page: number, size: number): Promise<DataPage<InvoiceSummary>>;
+  getInvoice(invoiceNumber: string): Promise<InvoiceDetail>;
+  getInvoiceById(invoiceId: string): Promise<InvoiceDetail>;
+  listInvoiceFlags(): Promise<InvoiceIngestFlag[]>;
+  getRecipes(): Promise<RecipeCosting[]>;
+  getRecipeComposition(recipeId: number): Promise<RecipeComposition | null>;
 }
 
 export interface SalesApi {
@@ -278,4 +292,239 @@ export interface StockCoverForecast {
   horizonDays: number;
   items: StockCoverItem[];
   notices: string[];
+}
+
+export interface InventorySummary {
+  from: string;
+  to: string;
+  purchases: number | null;
+  wastage: number | null;
+  foodCostPercent: number | null;
+  notices?: string[];
+}
+
+export interface UomUnitCost {
+  uom: string | null;
+  lineTotal: number;
+  quantity: number | null;
+  unitCost: number | null;
+}
+
+export interface SupplierCogs {
+  wetLineCount?: number;
+  wetApplicability?: "APPLICABLE" | "NOT_APPLICABLE" | "UNKNOWN";
+  wetLines?: { invoiceId: string | null; invoiceNumber: string | null; product: string; applicability: "APPLICABLE" | "NOT_APPLICABLE" | "UNKNOWN"; amount: number | string | null }[];
+  supplierId?: string | null;
+  invoicesWithoutLines?: number;
+  notices?: string[];
+  supplier: string;
+  lineTotal: number | null;
+  wetAmount: number | null;
+}
+
+export interface InventoryLineBreakdown {
+  from: string;
+  to: string;
+  unitCostByUom: UomUnitCost[];
+  cogsBySupplier: SupplierCogs[];
+}
+
+export interface LineGraphNode {
+  productNameKey: string;
+  stockCode: string | null;
+  quantity: number | null;
+  unitCost: number | null;
+  lineTotal: number;
+  uom: string | null;
+  lineTotalIncTax?: number | null;
+  lineGstAmount?: number | null;
+  lineTaxRate?: number | null;
+  incGst?: boolean | null;
+}
+
+export interface InvoiceSummary {
+  invoiceId?: string | null;
+  supplierId?: string | null;
+  pdfStatus?: "AVAILABLE" | "NOT_LINKED" | "UNRESOLVED";
+  supplierName: string;
+  invoiceNumber: string;
+  invoiceDate: string;
+  dueDate: string | null;
+  totalAmount: number | null;
+  purchaseNumber: string | null;
+  hasPdf: boolean;
+}
+
+export interface InvoiceDetail extends InvoiceSummary {
+  canReadDocuments?: boolean;
+  numberAmbiguous?: boolean;
+  lineSubtotal?: number | null;
+  headerDifference?: number | null;
+  notices?: string[];
+  amountExTax: number | null;
+  gstAmount: number | null;
+  freightAmount: number | null;
+  lines: LineGraphNode[];
+}
+
+export interface InvoiceFilter {
+  supplier?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface InvoiceIngestFlag {
+  flagType: string;
+  invoiceNumber: string | null;
+  pdfFilename: string | null;
+  stockCode: string | null;
+  detail: string | null;
+  occurredAt: string;
+}
+
+export interface RecipeCosting {
+  folderId?: number | null;
+  capturedAt?: string | null;
+  costSource?: string;
+  coverage?: string;
+  stale?: boolean;
+  recipeId: number;
+  name: string | null;
+  folder: string | null;
+  portionSize: string | null;
+  costPerPortion: number | null;
+  actualCost: number | null;
+  costGap: number | null;
+  menuPrice: number | null;
+  margin: number | null;
+  gpPercent: number | null;
+  menuState: string;
+  priceSource: string;
+  lastSoldPrice: number | null;
+  lastSoldCost: number | null;
+  lastSoldDate: string | null;
+}
+
+export type SalesNature = "FOOD" | "BEVERAGE" | "OTHER" | "UNKNOWN";
+
+export interface WastageLine {
+  sourceSystem: string; sourceRecordRef: string; wastageRecordId: number; lineId: number;
+  date: string; productName: string; recipeId: number | null; supplierName: string | null;
+  quantity: number; unit: string | null; unitSize: string | null;
+  unitCost: number | null; lineValue: number | null; reason: string | null; salesNature: SalesNature;
+}
+
+export interface WastagePage { from: string; to: string; lines: WastageLine[]; truncated: boolean; notices: string[] }
+
+export interface StocktakeHeader {
+  sourceSystem: string; stocktakeId: number; date: string; description: string | null; outletName: string | null;
+  sourceTotalValue: number | null; partial: boolean | null; locked: boolean | null;
+  lineCount: number; linesWithoutValue: number; knownLineValue: number | null; areaCount: number;
+}
+
+export interface StocktakeList { from: string; to: string; stocktakes: StocktakeHeader[]; truncated: boolean; notices: string[] }
+
+export interface StocktakeLine {
+  sourceRecordRef: string; lineId: number; area: string | null; stockId: number | null; stockCode: string | null;
+  productName: string; supplierName: string | null; quantity: number | null; unit: string | null;
+  unitCost: number | null; lineValue: number | null;
+}
+
+export interface StocktakeLines { stocktakeId: number; lines: StocktakeLine[]; truncated: boolean; notices: string[] }
+
+export interface RecipeHeader {
+  recipeId: number;
+  name: string | null;
+  folderId: number | null;
+  active: boolean | null;
+  locked: boolean | null;
+  portionCount: number | null;
+  portionSize: number | null;
+  unitId: number | null;
+  unit: string | null;
+  totalCost: number | null;
+  costPerPortion: number | null;
+  costPerPortionIncludingLabour: number | null;
+  labourCost: number | null;
+  sellingPriceIncludingGst: number | null;
+  revenueExcludingGst: number | null;
+  gst: number | null;
+  foodCostPercent: number | null;
+  grossProfit: number | null;
+  description: string | null;
+  menuDescription: string | null;
+  hints: string | null;
+  preparationMinutes: number | null;
+  productionItem: boolean | null;
+  countableOnStocktake: boolean | null;
+  videoUrl: string | null;
+  recipeDate: string | null;
+  createdByName: string | null;
+  difficultyRating: number | null;
+  barcode: string | null;
+  stockCategoryId: number | null;
+  foodCostLimit: number | null;
+  foodCostLimitIncludingLabour: number | null;
+}
+
+export interface RecipeStock {
+  lineId: number;
+  stockId: number | null;
+  stockCode: string | null;
+  description: string | null;
+  supplierName: string | null;
+  supplierStockCode: string | null;
+  quantity: number | null;
+  unitId: number | null;
+  unit: string | null;
+  stockPackSize: number | null;
+  stockUnitId: number | null;
+  stockUnit: string | null;
+  costPerPack: number | null;
+  cost: number | null;
+  usablePercent: number | null;
+  wastagePercent: number | null;
+  brokenLink: boolean | null;
+}
+
+export interface RecipeUsage {
+  lineId: number;
+  recipeId: number;
+  name: string | null;
+  quantity: number | null;
+  unitId: number | null;
+  unit: string | null;
+  originalPortionSize: number | null;
+  originalUnitId: number | null;
+  originalUnit: string | null;
+  convertedQuantity: number | null;
+  sourceCostPerPortion: number | null;
+  cost: number | null;
+  costIncludingLabour: number | null;
+  brokenLink: boolean | null;
+}
+
+export interface RecipeOutletAllocation {
+  entityType: string | null;
+  entityId: number;
+  outletId: number;
+  deallocated: boolean;
+}
+
+export interface RecipeDefinition {
+  header: RecipeHeader;
+  stocks: RecipeStock[];
+  usages: RecipeUsage[];
+  observedAt: string;
+}
+
+export interface RecipeComposition {
+  definition: RecipeDefinition;
+  folderPath: string[];
+  outlets: RecipeOutletAllocation[];
+  sourceComponentTotal: number | null;
+  calculatedTotal: number | null;
+  difference: number | null;
+  issues: string[];
+  stale: boolean;
 }

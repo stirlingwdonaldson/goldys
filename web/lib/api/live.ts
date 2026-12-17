@@ -11,7 +11,17 @@ import type {
   DeletedSaleDay,
   DeletedSaleRow,
   ForecastRun,
+  InventoryLineBreakdown,
+  InventorySummary,
+  InvoiceDetail,
+  InvoiceIngestFlag,
+  InvoiceSummary,
   LabourSummary,
+  RecipeComposition,
+  RecipeCosting,
+  StocktakeLines,
+  StocktakeList,
+  WastagePage,
   LoginInput,
   PaymentRow,
   RecordFilter,
@@ -133,6 +143,39 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
 
     listDeletedSales: (filter, page, size) =>
       getJson<DataPage<DeletedSaleRow>>("/api/deleted-sales", recordQuery(filter, page, size)),
+
+    getInventorySummary: (from, to) => getJson<InventorySummary>("/api/inventory/summary", { from, to }),
+
+    getInventoryLines: (from, to) => getJson<InventoryLineBreakdown>("/api/inventory/lines", { from, to }),
+
+    getWastage: (from, to) => getJson<WastagePage>("/api/inventory/wastage", { from, to }),
+
+    getStocktakes: (from, to) => getJson<StocktakeList>("/api/inventory/stocktakes", { from, to }),
+
+    getStocktakeLines: stocktakeId =>
+      getJson<StocktakeLines>(`/api/inventory/stocktakes/${encodeURIComponent(String(stocktakeId))}/lines`, {}),
+
+    listInvoices: (filter, page, size) => getJson<DataPage<InvoiceSummary>>("/api/invoices", {
+      page: String(page),
+      size: String(size),
+      ...(filter.supplier ? { supplier: filter.supplier } : {}),
+      ...(filter.from ? { from: filter.from } : {}),
+      ...(filter.to ? { to: filter.to } : {}),
+    }),
+
+    getInvoice: invoiceNumber => getJson<InvoiceDetail>(`/api/invoices/${encodeURIComponent(invoiceNumber)}`, {}),
+
+    getInvoiceById: invoiceId => getJson<InvoiceDetail>(`/api/invoices/by-id/${encodeURIComponent(invoiceId)}`, {}),
+
+    listInvoiceFlags: () => getJson<InvoiceIngestFlag[]>("/api/inventory/flags", {}),
+
+    getRecipes: () => getJson<RecipeCosting[]>("/api/recipes", {}),
+
+    async getRecipeComposition(recipeId) {
+      const response = await send(`/api/recipes/${encodeURIComponent(String(recipeId))}/composition`);
+      if (response.status === 204) return null;
+      return await read(response, {}) as RecipeComposition;
+    },
 
     async currentUser(): Promise<CurrentUser | null> {
       try {

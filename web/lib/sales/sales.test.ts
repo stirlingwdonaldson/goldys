@@ -40,7 +40,7 @@ describe("salesHeadline", () => {
   });
 
   it("marks a missing day as partial and makes no comparison", () => {
-    const gapWeek = demoGaps(TODAY).wastageOutOfBandWeek;
+    const gapWeek = demoGaps(TODAY).gapWeek;
     const window = salesWindow({ grain: "week", start: gapWeek }, TODAY);
     const headline = salesHeadline(window, weeksFrom(gapWeek, 1), lastYearOf(gapWeek, 1), "both");
     expect(headline.figure).toMatchObject({ kind: "value", note: { kind: "partial" } });
@@ -50,7 +50,7 @@ describe("salesHeadline", () => {
 
 describe("mixHeadline", () => {
   it("shares over the days that have figures and says which were left out", () => {
-    const gapWeek = demoGaps(TODAY).wastageOutOfBandWeek;
+    const gapWeek = demoGaps(TODAY).gapWeek;
     const headline = mixHeadline(salesWindow({ grain: "week", start: gapWeek }, TODAY), weeksFrom(gapWeek, 1), lastYearOf(gapWeek, 1), "both");
     expect(headline.figure).toMatchObject({ kind: "value", note: { kind: "partial" } });
     if (headline.figure.kind === "value") expect(headline.figure.value).toBeCloseTo(42, 0);

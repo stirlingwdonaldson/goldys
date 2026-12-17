@@ -122,7 +122,7 @@ report history, corrections or scheduled delivery have a UI.
 |---|---|---|
 | Sales & menu | Sales, category mix, top sellers; payments, deleted orders and sale items as record tabs | Specials (parma/steak night counts) |
 | Labour | Labour %, wages and hours by department (FOH/BOH/Admin) and team, against the roster; days, team-days and the roster ahead as record tabs | Shifts and timesheets; a comparison with labour targets |
-| Stock & COGS | Stock variance by category, wastage, COGS; invoices, stocktakes, recipes and stock cover as record tabs | |
+| Stock & COGS | Wastage % against its limit, invoice purchases (not COGS), wastage by reason and item, purchases by supplier, items that may run out; wastage records, invoices, stocktakes, stock cover and recipes as record tabs | COGS and stock variance by Food and Bev, once counts are valued and verified |
 | Cash & takings | Takings variance (counted vs recorded), cash variance vs band | Not yet available until the takings source exists |
 | Guests | Booked covers, bookings, reviews | Functions and events pipeline; Marketing |
 | Team | Staff happiness | Whole section. How happiness is captured is undecided. |
@@ -148,6 +148,19 @@ before super.
   name the day, and that week has no wages or hours in the chart.
 - The chart shows finished weeks only, at least eight, as Labour %, wages against roster,
   or hours against roster.
+
+**Stock & COGS** headlines are wastage %, COGS % and invoice purchases.
+- Wastage % is costed wastage ÷ net sales, against the limit set in Plan › Targets. A day
+  with an uncosted wastage line or missing sales is left out and named, never counted as zero.
+- COGS % is not yet available: it needs valued opening and closing stock from Cooking the
+  Books. Invoice purchases are labelled "Not COGS".
+- Only total wastage exists, so under Food or Bev the tiles say so and one line replaces the
+  chart and drivers, as on Labour.
+- A stocktake is complete when it has at least 80% of the usual line count and more than
+  half the usual counted value. Only complete counts are compared, item by item, matched by
+  stock item and unit; a count in a different unit is listed, not compared.
+- Invoices needing a check and recipes overdue for costing are counted in the out-of-target
+  line, which links to their record tab, until Data › To review exists.
 - FOH and BOH percentages come from the labour report; Admin's is what is left of
   Labour %. Teams keep their Tanda names without the leading number.
 - Rostered ahead lists the next 14 days of the published roster.

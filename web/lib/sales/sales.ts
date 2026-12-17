@@ -135,7 +135,7 @@ function dayValues(weeks: readonly WeeklyReportWeek[], id: string): DayValues {
   return values;
 }
 
-function datesOf(from: string, to: string): string[] {
+export function datesOf(from: string, to: string): string[] {
   const dates: string[] = [];
   for (let date = from; date <= to; date = addDays(date, 1)) dates.push(date);
   return dates;
@@ -377,7 +377,7 @@ export function salesRows(window: SalesWindow, weeks: readonly WeeklyReportWeek[
   };
 }
 
-async function load<T>(promise: Promise<T>): Promise<Loaded<T>> {
+export async function load<T>(promise: Promise<T>): Promise<Loaded<T>> {
   try {
     return { kind: "ok", value: await promise };
   } catch (error) {
@@ -386,7 +386,7 @@ async function load<T>(promise: Promise<T>): Promise<Loaded<T>> {
   }
 }
 
-async function reportWeeks(api: ReportingApi, mondays: readonly string[]): Promise<Loaded<WeeklyReportWeek[]>> {
+export async function reportWeeks(api: ReportingApi, mondays: readonly string[]): Promise<Loaded<WeeklyReportWeek[]>> {
   const chunks: string[][] = [];
   for (let index = 0; index < mondays.length; index += REPORT_CHUNK) chunks.push(mondays.slice(index, index + REPORT_CHUNK));
   const results = await Promise.all(chunks.map(chunk => load(api.getWeeklyReport(chunk[0], chunk.length))));
@@ -395,7 +395,7 @@ async function reportWeeks(api: ReportingApi, mondays: readonly string[]): Promi
   return { kind: "ok", value: results.flatMap(result => result.kind === "ok" ? result.value.weeks : []) };
 }
 
-function map<T, U>(loaded: Loaded<T>, fn: (value: T) => U): Loaded<U> {
+export function map<T, U>(loaded: Loaded<T>, fn: (value: T) => U): Loaded<U> {
   return loaded.kind === "ok" ? { kind: "ok", value: fn(loaded.value) } : loaded;
 }
 
