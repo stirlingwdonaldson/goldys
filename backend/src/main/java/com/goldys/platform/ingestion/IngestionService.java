@@ -1,6 +1,7 @@
 package com.goldys.platform.ingestion;
 
 import com.goldys.platform.ingestion.port.SourceConnector;
+import com.goldys.platform.semantic.ConnectorHealth;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.time.Clock;
@@ -537,6 +538,16 @@ public class IngestionService {
                       hold,
                       summary.evidence());
             })
+        .toList();
+  }
+
+  public List<ConnectorHealth> latestConnectorHealth() {
+    return runRepository.latestPerConnector().stream()
+        .filter(r -> !isCompanion(r.sourceSystem(), r.connectorName()))
+        .map(
+            r ->
+                new ConnectorHealth(
+                    r.sourceSystem(), r.connectorName(), r.startedAt(), r.status().name()))
         .toList();
   }
 
