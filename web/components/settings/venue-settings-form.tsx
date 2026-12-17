@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TimeSelect } from "@/components/controls/time-select";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -24,12 +25,10 @@ function DayRow({ initial }: { initial: VenueHours }) {
       ) : (
         <>
           <span role="cell" className="min-w-0">
-            <Input name={`${initial.day}.opensAt`} type="time" required value={opensAt} aria-label={`${label} opens`}
-              onChange={event => setOpensAt(event.target.value)} className="min-w-0 px-2 text-sm tabular-nums" />
+            <TimeSelect name={`${initial.day}.opensAt`} value={opensAt} onValueChange={setOpensAt} label={`${label} opens`} />
           </span>
           <span role="cell" className="min-w-0">
-            <Input name={`${initial.day}.closesAt`} type="time" required value={closesAt} aria-label={`${label} closes`}
-              onChange={event => setClosesAt(event.target.value)} className="min-w-0 px-2 text-sm tabular-nums" />
+            <TimeSelect name={`${initial.day}.closesAt`} value={closesAt} onValueChange={setClosesAt} label={`${label} closes`} />
           </span>
           <span role="cell" className="col-start-3 text-xs text-muted-foreground empty:hidden @md:col-start-auto @md:empty:block">
             {closesOvernight(opensAt, closesAt) ? "+1 day" : null}
