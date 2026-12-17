@@ -121,9 +121,15 @@ CTB's budget calendar (`Invoice/GetBoard_BudgetCalendar`) is deliberately not re
 Only `Goldy's Tavern - DTP` is the venue among CTB outlets; `Goldy's - CTB`, `Goldy's - IR` and
 `Goldy's Tavern` are leftovers whose figures are kept but never compared.
 
-The Lightspeed layouts above were read on 16 December 2026 in the owner's signed-in browser; the
-scraper's own Lightspeed sign-in (`YII_CSRF_TOKEN` → `POST /website/login`) has not yet run live,
-because the VM has no Lightspeed credentials.
+The Lightspeed layouts above were read on 16 December 2026 in the owner's signed-in browser. The
+scraper's own sign-in (`YII_CSRF_TOKEN` → `POST /website/login`) first ran live on 17 December 2026
+and was refused with HTTP 400. Lightspeed's login page answers 400 for a wrong email or password, an
+unverified CSRF token and its reCAPTCHA anti-bot check alike, so the scraper now names the reason
+from the response: `CREDENTIALS_REJECTED`, `CSRF_REJECTED`, `CAPTCHA_REQUIRED`, `PASSWORD_EXPIRED`,
+`PASSWORD_RESET_REQUIRED`, or, after a 200, `OTP_REQUIRED`/`MFA_SETUP_REQUIRED` when Lightspeed
+wants a sign-in code. The reason is in the scraper log and the retained `session` capture; the
+response text itself is never logged. `CAPTCHA_REQUIRED` or a sign-in code means unattended sign-in
+cannot work for this account as it stands.
 
 Configuration: `PLATFORM_SCRAPER_TOKEN` (backend and scraper), `CTB_EMAIL`/`CTB_PASSWORD`,
 `LIGHTSPEED_EMAIL`/`LIGHTSPEED_PASSWORD`, `LIGHTSPEED_SITE_ID` (96181), optional
