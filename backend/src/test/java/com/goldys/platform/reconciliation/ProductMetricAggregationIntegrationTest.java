@@ -129,12 +129,23 @@ class ProductMetricAggregationIntegrationTest {
   void foodBeverageSqlUsesSameClassificationPolicyForLargeHistoryAndEdgeCases() {
     jdbc.execute(
         """
-        create temporary table resolved_reporting_sales(trading_date date,product_name_key text,
+        create temporary table reporting_sales_fixture(trading_date date,product_name_key text,
           gross_amount numeric,net_amount numeric,authoritative_source text,sales_nature text) on commit drop
+        """);
+    jdbc.execute(
+        """
+        create or replace function resolved_reporting_sales_between(p_from date, p_to date)
+        returns table (trading_date date, product_name_key varchar(512), gross_amount numeric(14,4),
+          net_amount numeric, authoritative_source text, sales_nature varchar)
+        language sql stable as $$
+          select f.trading_date, f.product_name_key, f.gross_amount, f.net_amount,
+            f.authoritative_source, f.sales_nature
+          from reporting_sales_fixture f where f.trading_date between p_from and p_to
+        $$
         """);
     jdbc.update(
         """
-        insert into resolved_reporting_sales
+        insert into reporting_sales_fixture
         select date '2016-01-01'+(n/1000)::int,'synthetic-'||n,11,10,'CTB','FOOD'
         from generate_series(0,100000) n
         """);
@@ -153,7 +164,7 @@ class ProductMetricAggregationIntegrationTest {
                     null));
     assertThat(foodTotal.series().getFirst().points().getFirst().value())
         .isEqualByComparingTo("1000010");
-    jdbc.update("delete from resolved_reporting_sales");
+    jdbc.update("delete from reporting_sales_fixture");
     var cases =
         List.of(
             List.of(sale("FOOD", "100", "95"), sale("UNKNOWN", "5", "5")),
@@ -172,7 +183,7 @@ class ProductMetricAggregationIntegrationTest {
       LocalDate date = FROM.plusDays(day++);
       for (var sale : observations)
         jdbc.update(
-            "insert into resolved_reporting_sales values (?,?,?,?,?,?)",
+            "insert into reporting_sales_fixture values (?,?,?,?,?,?)",
             date,
             "case",
             sale.gross(),
