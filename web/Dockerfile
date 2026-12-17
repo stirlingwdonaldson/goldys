@@ -5,6 +5,11 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 COPY . .
+
+ARG BACKEND_ORIGIN=http://backend:8080
+ARG CLASSIC_ORIGIN=http://frontend:3000
+ENV BACKEND_ORIGIN=$BACKEND_ORIGIN \
+    CLASSIC_ORIGIN=$CLASSIC_ORIGIN
 RUN bun run build
 
 FROM node:22-alpine AS runtime

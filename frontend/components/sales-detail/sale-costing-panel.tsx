@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import type { Api } from "@/lib/api";
 import type { SaleCosting } from "@/lib/api/types";
 import { formatCurrency, formatDateTime, formatNumber, formatPercent } from "@/lib/format";
@@ -66,7 +67,7 @@ function RecipeCostLine({ line }: { line: SaleCosting["lines"][number] }) {
   ].filter(Boolean).join(" · ");
   return <li>
     <span className="font-medium">{line.itemName ?? "Unnamed item"}</span>
-    {line.recipeId != null ? <span> → <a className="underline" href={`/recipes/${line.recipeId}`}>{line.recipeName}</a></span> : null}
+    {line.recipeId != null ? <span> → <Link className="underline" href={`/recipes/${line.recipeId}`}>{line.recipeName}</Link></span> : null}
     <div className="text-muted-foreground">{detail}</div>
   </li>;
 }

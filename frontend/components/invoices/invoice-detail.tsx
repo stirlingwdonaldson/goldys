@@ -17,6 +17,7 @@ import { InlineError } from "@/components/states/inline-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/utils";
 import {
   checkTotals,
@@ -42,7 +43,8 @@ export function useCopyInvoiceLink(invoiceNumber: string): () => Promise<void> {
   return async () => {
     try {
       const current = new URL(window.location.href);
-      const href = current.pathname === "/invoices" || current.pathname.startsWith("/invoices/") ? current.href : `${current.origin}${invoiceHref(invoiceNumber)}`;
+      const invoices = withBasePath("/invoices");
+      const href = current.pathname === invoices || current.pathname.startsWith(`${invoices}/`) ? current.href : `${current.origin}${withBasePath(invoiceHref(invoiceNumber))}`;
       await navigator.clipboard.writeText(href);
       toast({ title: "Link copied", tone: "success" });
     } catch {

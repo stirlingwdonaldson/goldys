@@ -233,6 +233,7 @@ services:
         SENTRY_URL: ${SENTRY_URL:-}
         SENTRY_ORG: ${SENTRY_ORG:-}
         SENTRY_PROJECT: ${SENTRY_FRONTEND_PROJECT:-goldys-frontend}
+        NEXT_BASE_PATH: /classic
       secrets:
         - sentry_auth_token
     environment:
@@ -244,13 +245,25 @@ services:
 
 
       SENTRY_TUNNEL_TARGET: ${SENTRY_TUNNEL_TARGET:-}
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  web:
+    build:
+      context: ./web
+      args:
+        BACKEND_ORIGIN: http://backend:8080
+        CLASSIC_ORIGIN: http://frontend:3000
+    environment:
+      PORT: "3000"
+      BACKEND_ORIGIN: http://backend:8080
     ports:
-
-
       - "${BIND_ADDRESS:-0.0.0.0}:${PORT:-3000}:3000"
     restart: unless-stopped
     depends_on:
       - backend
+      - frontend
 
 networks:
 
