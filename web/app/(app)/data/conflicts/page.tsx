@@ -1,5 +1,5 @@
 import type { SearchParams } from "nuqs/server";
-import { ConflictSheet, type ConflictSheetView } from "@/components/data/conflict-sheet";
+import { ConflictSheet } from "@/components/data/conflict-sheet";
 import { ConflictTable } from "@/components/data/conflict-table";
 import { RuleList } from "@/components/data/rule-list";
 import { SectionCard } from "@/components/layout/section-card";
@@ -8,15 +8,15 @@ import type { SectionStatus } from "@/components/states/section-status";
 import { RecordTabs } from "@/components/tables/record-tabs";
 import { PageHeader } from "@/components/templates/page-header";
 import type { DataPage, ReconciliationException } from "@/lib/api/types";
-import { conflictRow, CONFLICTS_PAGE_SIZE, figureOf, loadConflicts, ruleLine, type ConflictSheetModel } from "@/lib/data/conflicts";
+import { conflictRow, CONFLICTS_PAGE_SIZE, loadConflicts, ruleLine } from "@/lib/data/conflicts";
+import { conflictSheetView } from "@/lib/data/sheets";
 import { formatWhen } from "@/lib/data/sources";
 import { getApi } from "@/lib/api/server";
-import { formatValue } from "@/lib/format";
 import { navItemFor } from "@/lib/nav";
 import type { Loaded } from "@/lib/sales/sales";
 import { loadConflictsState, withConflictsState, type ConflictTab, type DecisionResult } from "@/lib/url-state/data";
 import { loadUrlState } from "@/lib/url-state/parsers";
-import { dayLabel, venueToday } from "@/lib/url-state/period";
+import { venueToday } from "@/lib/url-state/period";
 
 const RESULT: Record<DecisionResult, { tone: NoticeTone; text: string }> = {
   saved: { tone: "good", text: "Saved. Your reports now use that figure." },
@@ -29,33 +29,6 @@ function statusOf<T>(loaded: Loaded<T>, what: string): SectionStatus {
   if (loaded.kind === "denied") return { kind: "denied", what };
   if (loaded.kind === "error") return { kind: "error", what };
   return { kind: "ready" };
-}
-
-function sheetView(sheet: ConflictSheetModel, when: (iso: string) => string, returnTo: string): ConflictSheetView {
-  const title = sheet.kind === "daily" ? `Sales, ${dayLabel(sheet.date)}` : `${sheet.product}, ${dayLabel(sheet.date)}`;
-  const form = { action: "/data/conflicts/decide", returnTo, date: sheet.date, product: sheet.product, field: "daily_sales" };
-  if (sheet.record.kind !== "ok") return { title, description: "", kind: sheet.kind, status: sheet.record, figures: [], decided: null, form };
-  const field = sheet.record.value.fields[0];
-  const figures = (field?.sources ?? []).map(figureOf);
-  const decidedSource = field?.overridden ? field.authoritativeSource : null;
-  const priced = figures.filter(figure => figure.amount !== null).sort((a, b) => b.amount! - a.amount!);
-  const gap = priced.length === figures.length && priced.length > 1 ? priced[0].amount! - priced.at(-1)!.amount! : null;
-  const missing = figures.filter(figure => !figure.present).map(figure => figure.name);
-  return {
-    title,
-    kind: sheet.kind,
-    status: { kind: "ok" },
-    description: missing.length ? `${missing.join(" and ")} has no figure for this.`
-      : gap !== null ? `${priced.at(-1)!.name} is ${formatValue(gap, "currency", { cents: true })} lower than ${priced[0].name}.` : "The sources disagree on this figure.",
-    figures,
-    decided: decidedSource ? {
-      name: figures.find(figure => figure.source === decidedSource)?.name ?? decidedSource,
-      by: field.overrideActor ?? null,
-      when: field.overrideAt ? when(field.overrideAt) : null,
-      reason: field.overrideReason ?? null,
-    } : null,
-    form: { ...form, field: field?.name ?? form.field },
-  };
 }
 
 export default async function ConflictsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -113,7 +86,7 @@ export default async function ConflictsPage({ searchParams }: { searchParams: Pr
       {recompute === "failed" ? <Notice tone="bad">A rule change didn&apos;t finish applying, so some figures may still follow the old rule.</Notice> : null}
       <RecordTabs tabs={tabs} value={local.tab} label="Conflicts and rules" />
       {card}
-      <ConflictSheet view={model.sheet ? sheetView(model.sheet, when, withConflictsState("/data/conflicts", { ...state, tab: local.tab, page: local.page, record: local.record })) : null} />
+      <ConflictSheet view={model.sheet ? conflictSheetView(model.sheet, when, withConflictsState("/data/conflicts", { ...state, tab: local.tab, page: local.page, record: local.record })) : null} />
     </div>
   );
 }

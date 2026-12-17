@@ -39,6 +39,10 @@ export const withConflictsState = createSerializer({ ...urlStateParsers, ...conf
 
 export const reviewParsers = {
   [RECORD_KEY]: parseAsRecord,
+  [SOURCE_RESULT_KEY]: parseAsStringLiteral(SOURCE_RESULTS),
+  [DECISION_RESULT_KEY]: parseAsStringLiteral(DECISION_RESULTS),
 };
 
 export const loadReviewState = createLoader(reviewParsers);
+
+export const withReviewState = createSerializer({ ...urlStateParsers, ...reviewParsers });

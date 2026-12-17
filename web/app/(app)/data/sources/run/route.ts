@@ -5,7 +5,8 @@ import { SOURCE_RESULT_KEY, type SourceResult } from "@/lib/url-state/data";
 
 function back(form: FormData, result: SourceResult): string {
   const raw = form.get("return");
-  const url = new URL(typeof raw === "string" && raw.startsWith("/data/sources") ? raw : "/data/sources", "http://local");
+  const safe = typeof raw === "string" && ["/data/sources", "/data/review"].some(path => raw === path || raw.startsWith(`${path}?`)) ? raw : "/data/sources";
+  const url = new URL(safe, "http://local");
   url.searchParams.set(SOURCE_RESULT_KEY, result);
   return `${url.pathname}?${url.searchParams}`;
 }

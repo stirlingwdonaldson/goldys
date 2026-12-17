@@ -1,17 +1,18 @@
 import type { SearchParams } from "nuqs/server";
 import { IssueList, type Issue } from "@/components/data/issue-list";
 import { SourceList } from "@/components/data/source-list";
-import { SourceSheet, type SourceSheetView } from "@/components/data/source-sheet";
+import { SourceSheet } from "@/components/data/source-sheet";
 import { SectionCard } from "@/components/layout/section-card";
 import { Notice } from "@/components/states/notice";
 import type { SectionStatus } from "@/components/states/section-status";
 import { PageHeader } from "@/components/templates/page-header";
 import { getApi } from "@/lib/api/server";
-import { failureWords, formatWhen, loadSources, SOURCE_RECORD_PREFIX, sourceIssues, type SourceSheetModel, type SourceState } from "@/lib/data/sources";
+import { sourceSheetView } from "@/lib/data/sheets";
+import { formatWhen, loadSources, SOURCE_RECORD_PREFIX, sourceIssues, type SourceState } from "@/lib/data/sources";
 import { navItemFor } from "@/lib/nav";
 import { loadSourcesState, withSourcesState, type SourceResult } from "@/lib/url-state/data";
 import { loadUrlState } from "@/lib/url-state/parsers";
-import { dayLabel, venueToday } from "@/lib/url-state/period";
+import { venueToday } from "@/lib/url-state/period";
 
 const TONE: Record<Exclude<SourceState, "ok">, Issue["tone"]> = { failing: "bad", gaps: "bad", held: "caution", nothing: "info" };
 
@@ -20,36 +21,6 @@ const RESULT: Record<SourceResult, { tone: "good" | "bad"; text: string }> = {
   denied: { tone: "bad", text: "You can't start a fetch. An owner can give you access." },
   failed: { tone: "bad", text: "The fetch couldn't start. Try again in a minute." },
 };
-
-function sheetView(model: SourceSheetModel, when: (iso: string) => string, returnTo: string): SourceSheetView {
-  const { source } = model;
-  return {
-    name: source.name,
-    state: source.state,
-    feeds: source.feeds,
-    affects: source.affects,
-    delivered: source.lastDelivered ? when(source.lastDelivered) : null,
-    missingDays: source.missingDays.map(dayLabel),
-    problems: source.connectors.filter(connector => connector.failure && (connector.status === "failed" || connector.status === "partial")).map(connector => ({
-      id: connector.connectorName,
-      what: failureWords(connector.failure!.type),
-      message: connector.failure!.message,
-      when: connector.failure!.at ? `Last tried ${when(connector.failure!.at)}` : null,
-    })),
-    failures: model.failures.kind === "ok"
-      ? { kind: "ok", value: model.failures.value.map(failure => ({ id: failure.runId, when: when(failure.failureAt), what: failureWords(failure.failureType), affected: failure.failureScopeCount })) }
-      : model.failures,
-    technical: source.connectors.map(connector => ({
-      id: connector.connectorName,
-      connector: connector.connectorName,
-      status: connector.status,
-      lastRun: connector.lastRunAt ? when(connector.lastRunAt) : null,
-      runId: connector.evidence?.runId ?? null,
-      error: connector.failure?.stackTrace ?? connector.failure?.message ?? null,
-    })),
-    run: source.runnable ? { action: "/data/sources/run", returnTo, source: source.code } : null,
-  };
-}
 
 export default async function SourcesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [state, local] = await Promise.all([loadUrlState(searchParams), loadSourcesState(searchParams)]);
@@ -82,7 +53,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
           <SourceList hrefFor={hrefFor} sources={sources.map(source => ({ ...source, delivered: source.lastDelivered ? when(source.lastDelivered) : null }))} />
         </SectionCard>
       ) : null}
-      <SourceSheet view={model.sheet ? sheetView(model.sheet, when, withSourcesState("/data/sources", { ...state, record: local.record })) : null} />
+      <SourceSheet view={model.sheet ? sourceSheetView(model.sheet, when, withSourcesState("/data/sources", { ...state, record: local.record })) : null} />
     </div>
   );
 }
