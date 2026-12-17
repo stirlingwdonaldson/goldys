@@ -68,4 +68,32 @@ class ReservationReportingServiceTest {
     verify(permissions)
         .require(OWNER, new ResourceKey("reservations.metrics"), PermissionAction.READ);
   }
+
+  @Test
+  void dailySummariesRequireReadPermission() {
+    PermissionService permissions = mock(PermissionService.class);
+    org.mockito.Mockito.doThrow(AccessDeniedException.forResource("reservations.metrics"))
+        .when(permissions)
+        .require(any(), any(), any());
+    ReservationMetricsQuery metrics = mock(ReservationMetricsQuery.class);
+    ReservationReportingService service = new ReservationReportingService(metrics, permissions);
+
+    assertThatThrownBy(() -> service.dailySummaries(OWNER, SEP_20, SEP_20))
+        .isInstanceOf(AccessDeniedException.class);
+    org.mockito.Mockito.verifyNoInteractions(metrics);
+  }
+
+  @Test
+  void dailySummariesReturnTheResolvedDays() {
+    ReservationMetricsQuery metrics = mock(ReservationMetricsQuery.class);
+    ReservationSummary day =
+        new ReservationSummary(SEP_20, 10, 8, 32, 1, 1, 2, 30, null, null, null);
+    when(metrics.dailySummaries(SEP_20, SEP_20)).thenReturn(List.of(day));
+    PermissionService permissions = mock(PermissionService.class);
+    ReservationReportingService service = new ReservationReportingService(metrics, permissions);
+
+    assertThat(service.dailySummaries(OWNER, SEP_20, SEP_20)).containsExactly(day);
+    verify(permissions)
+        .require(OWNER, new ResourceKey("reservations.metrics"), PermissionAction.READ);
+  }
 }
