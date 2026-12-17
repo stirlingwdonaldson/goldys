@@ -45,6 +45,12 @@ scheduled jobs. Pages with many requests now queue in `web/` instead of in Java'
 a slow request delays the ones behind it rather than exhausting connections. Raise
 `BACKEND_MAX_CONCURRENCY` only together with Java's pool size.
 
+## Session lane
+
+Superseded in part by [the streaming decision](2026-12-18-owner-view-streaming.md):
+`/api/me` and `/api/auth/*` now use their own lane of 2, so sign-in and the page shell never
+wait behind report calls. The data lane keeps the cap of 4 described above.
+
 ## Timeout
 
 Each request gets 60 seconds (`BACKEND_TIMEOUT_MS` in `web/lib/api/live.ts`) from the moment it takes

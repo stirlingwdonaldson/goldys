@@ -38,7 +38,7 @@ public class ResolvedRecipeQuery implements RecipeMetricsQuery {
   }
 
   private List<ResolvedRecipe> currentRows() {
-    List<ResolvedRecipe> rows = repository.findAllByOrderByRecipeNameAsc();
+    List<ResolvedRecipe> rows = repository.findAllWithoutPriceEvidenceOrderByRecipeName();
     return definitions == null ? rows : definitions.overlay(rows);
   }
 

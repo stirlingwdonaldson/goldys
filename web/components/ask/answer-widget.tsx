@@ -1,10 +1,10 @@
 "use client";
 
 import { ChartCard } from "@/components/charts/chart-card";
-import { MultiLineChart, type MultiLinePoint } from "@/components/charts/multi-line-chart";
+import { MultiLineChart, StackedBarsChart } from "@/components/charts/lazy-charts";
+import type { MultiLinePoint } from "@/components/charts/multi-line-chart";
 import { SectionCard } from "@/components/layout/section-card";
 import { categoricalSeries } from "@/components/charts/series";
-import { StackedBarsChart } from "@/components/charts/stacked-bars-chart";
 import { MetricTile } from "@/components/metrics/metric-tile";
 import { MissingValue } from "@/components/states/missing-value";
 import { Notice } from "@/components/states/notice";

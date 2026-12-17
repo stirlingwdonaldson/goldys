@@ -13,6 +13,10 @@ const CLASSIC_ONLY_ROUTES = [
 const nextConfig: NextConfig = {
   output: "standalone",
 
+  async headers() {
+    return [{ source: "/:path*", headers: [{ key: "X-Accel-Buffering", value: "no" }] }]
+  },
+
   async redirects() {
     return CLASSIC_ONLY_ROUTES.flatMap(route => [
       { source: `/${route}`, destination: `/classic/${route}`, permanent: false },

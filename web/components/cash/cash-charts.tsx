@@ -2,7 +2,7 @@
 
 import { ChartCard } from "@/components/charts/chart-card";
 import type { Series } from "@/components/charts/series";
-import { StackedBarsChart } from "@/components/charts/stacked-bars-chart";
+import { StackedBarsChart } from "@/components/charts/lazy-charts";
 import type { SectionStatus } from "@/components/states/section-status";
 import { mixSeries } from "./mix-series";
 import { formatDay, dayLabel } from "@/lib/url-state/period";

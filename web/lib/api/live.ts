@@ -3,7 +3,7 @@ import { currentUserSchema } from "./auth-schema";
 import { parseSetCookie, type CookieJar } from "./cookies";
 import { ApiError, isAbortError } from "./errors";
 import { askThreadSchema, readSseEvents } from "./ask-schema";
-import { sharedBackendLimiter } from "./limit";
+import { laneFor, sharedBackendLimiter } from "./limit";
 import { readApiResponse, type JsonResponseOptions, type VoidResponseOptions } from "./response";
 import type {
   Api,
@@ -72,7 +72,7 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     headers.set("Accept", "application/json");
     if (cookieHeader) headers.set("Cookie", cookieHeader);
     try {
-      return await sharedBackendLimiter()(async () => {
+      return await sharedBackendLimiter(laneFor(path))(async () => {
         const timeout = new AbortController();
         const timer = setTimeout(() => timeout.abort(new DOMException("Backend request timed out", "TimeoutError")), BACKEND_TIMEOUT_MS);
         const signal = init.signal ? AbortSignal.any([init.signal, timeout.signal]) : timeout.signal;

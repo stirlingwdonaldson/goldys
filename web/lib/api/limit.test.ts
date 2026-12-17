@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backendConcurrency, createLimiter, DEFAULT_BACKEND_CONCURRENCY } from "./limit";
+import { backendConcurrency, createLimiter, DEFAULT_BACKEND_CONCURRENCY, laneFor, sharedBackendLimiter } from "./limit";
 
 function deferred() {
   let resolve!: () => void;
@@ -56,5 +56,25 @@ describe("backendConcurrency", () => {
     expect(backendConcurrency("0")).toBe(DEFAULT_BACKEND_CONCURRENCY);
     expect(backendConcurrency("2.5")).toBe(DEFAULT_BACKEND_CONCURRENCY);
     expect(backendConcurrency("many")).toBe(DEFAULT_BACKEND_CONCURRENCY);
+  });
+});
+
+describe("laneFor", () => {
+  it("keeps session checks and sign-in out of the data queue", () => {
+    expect(laneFor("/api/me")).toBe("session");
+    expect(laneFor("/api/auth/login")).toBe("session");
+    expect(laneFor("/api/auth/change-password")).toBe("session");
+    expect(laneFor("/api/reports/weekly?from=2026-12-14&weeks=1")).toBe("data");
+    expect(laneFor("/api/media?x=/api/me")).toBe("data");
+  });
+
+  it("gives each lane its own slots, so a full data queue never delays a session check", async () => {
+    const data = sharedBackendLimiter("data");
+    const session = sharedBackendLimiter("session");
+    const held = Array.from({ length: DEFAULT_BACKEND_CONCURRENCY + 2 }, deferred);
+    const queued = held.map(gate => data(() => gate.promise));
+    expect(await session(async () => "signed in")).toBe("signed in");
+    held.forEach(gate => gate.resolve());
+    await Promise.all(queued);
   });
 });
