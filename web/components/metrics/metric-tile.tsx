@@ -132,3 +132,14 @@ export function MetricTile({ label, unit, polarity, figure, comparisons, qualifi
     </Card>
   );
 }
+
+export function MetricTileSkeleton({ size = "md" }: { size?: MetricTileSize }) {
+  return (
+    <Card size={size === "sm" ? "sm" : "default"} className={cn("@container px-(--card-spacing)", MIN_HEIGHT[size])}>
+      <div className="flex flex-col gap-3">
+        <Skeleton className={cn("w-1/3", size === "sm" ? "h-4" : "h-5")} />
+        <Body figure={{ kind: "loading" }} unit="count" polarity="neutral" size={size} />
+      </div>
+    </Card>
+  );
+}

@@ -8,6 +8,7 @@ import { SectionCard } from "@/components/layout/section-card";
 import { TabbedCard } from "@/components/layout/tabbed-card";
 import { MetricGrid } from "@/components/metrics/metric-grid";
 import { MetricTile } from "@/components/metrics/metric-tile";
+import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
 import { UnderDevelopment } from "@/components/states/under-development";
@@ -44,46 +45,64 @@ export default async function GuestsPage({ searchParams }: { searchParams: Promi
   const [state, records] = await Promise.all([loadUrlState(searchParams), loadGuestsRecords(searchParams)]);
   const today = venueToday();
   const period = state.period ?? weekOf(today);
-  const model = await loadGuests(await getApi(), { period, scope: state.scope, today, tab: records.tab, sentiment: records.sentiment });
   const unsplit = state.scope === "both" ? undefined : GUESTS_SCOPE;
-  const finished = model.window.cutoff;
-  const hrefFor = (patch: { tab?: GuestsTab; sentiment?: "negative" | null }) =>
-    withGuestsState("/guests", { ...state, ...records, record: null, ...(patch.tab ? { sentiment: null } : {}), ...patch });
-
-  const tabs = [
-    { value: "days", label: "Days", href: hrefFor({ tab: "days" }) },
-    { value: "reviews", label: "Reviews", href: hrefFor({ tab: "reviews" }) },
-  ];
-
-  const reviewMixStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED }
-    : status(model.reviewMix, "reviews", mix => mix.ratings.some(bucket => bucket.given) || mix.aspects.length ? null : "No reviews in this period");
-  const mix = model.reviewMix.kind === "ok" ? model.reviewMix.value : { aspects: [], ratings: [] };
-
-  const recordsView = (() => {
-    if (records.tab === "reviews") {
-      if (!finished) return <SectionStatusView status={{ kind: "empty", message: NOT_FINISHED }} />;
-      const reviews = model.reviews;
-      if (!reviews) return null;
-      if (reviews.kind !== "ok") return <SectionStatusView status={reviews.kind === "denied" ? { kind: "denied", what: "reviews" } : { kind: "error", what: "reviews" }} />;
-      return <ReviewsTable rows={reviews.value} />;
-    }
-    const days = status(model.days, "OpenTable bookings");
-    return days.kind === "ready" && model.days.kind === "ok" ? <GuestDaysTable rows={model.days.value} /> : <SectionStatusView status={days as Exclude<SectionStatus, { kind: "ready" }>} />;
-  })();
-
-  const negative = model.negativeReviews ?? 0;
-  const problems = [
-    model.missing.length ? `OpenTable sent nothing for ${dayList(model.missing)}.` : null,
-    model.awaiting.length ? `No-shows and seated covers aren't captured yet for ${dayList(model.awaiting)}.` : null,
-    model.conflicts.length ? `Sources disagree on covers for ${dayList(model.conflicts)}.` : null,
-    negative ? `${negative === 1 ? "1 review was" : `${negative} reviews were`} negative.` : null,
-  ].filter(Boolean);
+  const sections = loadGuests(await getApi(), { period, scope: state.scope, today, tab: records.tab, sentiment: records.sentiment }).then(guestsSections);
+  const slot = (key: keyof Awaited<typeof sections>) => <Await promise={sections}>{section => section[key]}</Await>;
 
   return (
     <AreaPage
       title={navItemFor("/guests")!.label}
-      verdict={<MetricGrid>{model.headlines.map(headline => tile(headline, state))}</MetricGrid>}
-      chart={unsplit ? (
+      verdict={slot("verdict")}
+      chart={slot("chart")}
+      drivers={unsplit ? false : slot("drivers")}
+      outOfTarget={slot("outOfTarget")}
+      table={slot("table")}
+      underDevelopment={
+        <>
+          <UnderDevelopment title="Functions and events" description="The pipeline of enquiries, holds and confirmed functions." />
+          <UnderDevelopment title="Marketing" description="Campaigns and what they brought in." />
+        </>
+      }
+    />
+  );
+
+  function guestsSections(model: Awaited<ReturnType<typeof loadGuests>>) {
+    const finished = model.window.cutoff;
+    const hrefFor = (patch: { tab?: GuestsTab; sentiment?: "negative" | null }) =>
+      withGuestsState("/guests", { ...state, ...records, record: null, ...(patch.tab ? { sentiment: null } : {}), ...patch });
+
+    const tabs = [
+      { value: "days", label: "Days", href: hrefFor({ tab: "days" }) },
+      { value: "reviews", label: "Reviews", href: hrefFor({ tab: "reviews" }) },
+    ];
+
+    const reviewMixStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED }
+      : status(model.reviewMix, "reviews", mix => mix.ratings.some(bucket => bucket.given) || mix.aspects.length ? null : "No reviews in this period");
+    const mix = model.reviewMix.kind === "ok" ? model.reviewMix.value : { aspects: [], ratings: [] };
+
+    const recordsView = (() => {
+      if (records.tab === "reviews") {
+        if (!finished) return <SectionStatusView status={{ kind: "empty", message: NOT_FINISHED }} />;
+        const reviews = model.reviews;
+        if (!reviews) return null;
+        if (reviews.kind !== "ok") return <SectionStatusView status={reviews.kind === "denied" ? { kind: "denied", what: "reviews" } : { kind: "error", what: "reviews" }} />;
+        return <ReviewsTable rows={reviews.value} />;
+      }
+      const days = status(model.days, "OpenTable bookings");
+      return days.kind === "ready" && model.days.kind === "ok" ? <GuestDaysTable rows={model.days.value} /> : <SectionStatusView status={days as Exclude<SectionStatus, { kind: "ready" }>} />;
+    })();
+
+    const negative = model.negativeReviews ?? 0;
+    const problems = [
+      model.missing.length ? `OpenTable sent nothing for ${dayList(model.missing)}.` : null,
+      model.awaiting.length ? `No-shows and seated covers aren't captured yet for ${dayList(model.awaiting)}.` : null,
+      model.conflicts.length ? `Sources disagree on covers for ${dayList(model.conflicts)}.` : null,
+      negative ? `${negative === 1 ? "1 review was" : `${negative} reviews were`} negative.` : null,
+    ].filter(Boolean);
+
+    return {
+      verdict: <MetricGrid>{model.headlines.map(headline => tile(headline, state))}</MetricGrid>,
+      chart: unsplit ? (
         <Notice tone="info">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <span>{unsplit}, so the trend and breakdowns show for Both only.</span>
@@ -94,8 +113,8 @@ export default async function GuestsPage({ searchParams }: { searchParams: Promi
         </Notice>
       ) : (
         <BookedCoversTrend weeks={model.chart.kind === "ok" ? model.chart.value : []} from={model.chartFrom} status={status(model.chart, "OpenTable bookings")} />
-      )}
-      drivers={unsplit ? false : (
+      ),
+      drivers: unsplit ? false : (
         <div className="@container">
           <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">
             <BookedCoversByDay days={model.days.kind === "ok" ? model.days.value : []} today={today} status={status(model.days, "OpenTable bookings")} />
@@ -120,8 +139,8 @@ export default async function GuestsPage({ searchParams }: { searchParams: Promi
             ]} />
           </div>
         </div>
-      )}
-      outOfTarget={problems.length ? (
+      ),
+      outOfTarget: problems.length ? (
         <Notice tone="caution">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <span>{problems.join(" ")}</span>
@@ -139,21 +158,15 @@ export default async function GuestsPage({ searchParams }: { searchParams: Promi
             </span>
           </span>
         </Notice>
-      ) : null}
-      table={
+      ) : null,
+      table: 
         <SectionCard title="Records" description={records.tab === "reviews" ? "Newest first. Open a review to read it in full." : undefined}>
           <div className="flex flex-col gap-4">
             <RecordTabs label="Guest records" value={records.tab} tabs={tabs} />
             {recordsView}
           </div>
         </SectionCard>
-      }
-      underDevelopment={
-        <>
-          <UnderDevelopment title="Functions and events" description="The pipeline of enquiries, holds and confirmed functions." />
-          <UnderDevelopment title="Marketing" description="Campaigns and what they brought in." />
-        </>
-      }
-    />
-  );
+      ,
+    };
+  }
 }

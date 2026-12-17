@@ -10,6 +10,7 @@ import { TabbedCard } from "@/components/layout/tabbed-card";
 import { MetricGrid } from "@/components/metrics/metric-grid";
 import { MetricTile } from "@/components/metrics/metric-tile";
 import { MissingValue } from "@/components/states/missing-value";
+import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
 import { UnderDevelopment } from "@/components/states/under-development";
@@ -72,62 +73,77 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   const today = venueToday();
   const period = state.period ?? weekOf(today);
   const page = Math.max(1, records.page);
-  const model = await loadCash(await getApi(), { period, scope: state.scope, today, tab: records.tab, page, paymentType: records.ptype });
   const unsplit = state.scope === "both" ? undefined : CASH_SCOPE;
-  const finished = model.window.cutoff;
-  const hrefFor = (patch: { tab?: CashTab; page?: number }) =>
-    withCashState("/cash", { ...state, ...records, page: null, ...patch, ...(patch.tab ? { ptype: null } : {}) });
-
-  const tenderStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED }
-    : status(model.tenders, "payments", rows => rows.length ? null : "No payments in this period");
-  const settledStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED } : status(model.settlement, "sales and payments");
-  const series = model.mixByDay.kind === "ok" ? mixSeries(model.mixByDay.value.tenders) : [];
-
-  const tabs = [
-    { value: "days", label: "Days", href: hrefFor({ tab: "days" }) },
-    { value: "closes", label: "Register closes", href: hrefFor({ tab: "closes" }) },
-    { value: "payments", label: "Payments", href: hrefFor({ tab: "payments" }) },
-  ];
-
-  const recordsView = (() => {
-    if (!finished) return <SectionStatusView status={{ kind: "empty", message: NOT_FINISHED }} />;
-    if (records.tab === "closes") {
-      return view(model.closes, "Lightspeed's closing reports", rows => rows.length ? null : "No register closes from Lightspeed in this period", rows => <ClosesTable rows={rows} />);
-    }
-    if (records.tab === "payments") {
-      const payments = model.payments;
-      if (!payments) return null;
-      if (payments.kind !== "ok") return <SectionStatusView status={payments.kind === "denied" ? { kind: "denied", what: "payments" } : { kind: "error", what: "payments" }} />;
-      const total = payments.value.total;
-      if (!total && !records.ptype) return <SectionStatusView status={{ kind: "empty", message: model.importIssues.length ? "No accepted payments in this period. Unmatched rows are listed in Data." : "No payments in this period" }} />;
-      const first = total ? (page - 1) * PAYMENTS_PAGE_SIZE + 1 : 0;
-      const pagination = {
-        summary: total ? `${first.toLocaleString("en-AU")}–${Math.min(total, page * PAYMENTS_PAGE_SIZE).toLocaleString("en-AU")} of ${total.toLocaleString("en-AU")} payments` : "No payments of this type",
-        previousHref: page > 1 ? hrefFor({ page: page - 1 }) : null,
-        nextHref: page * PAYMENTS_PAGE_SIZE < total ? hrefFor({ page: page + 1 }) : null,
-      };
-      return <CashPaymentsTable rows={payments.value.items} pagination={pagination} paymentTypes={model.paymentTypes} />;
-    }
-    return view(model.days, "takings by day", rows => rows.length ? null : "No takings in this period", rows => <CashDaysTable rows={rows} />);
-  })();
-
-  const short = model.varianceCloses.filter(close => (close.variance ?? 0) < 0);
-  const over = model.varianceCloses.filter(close => (close.variance ?? 0) > 0);
-  const settled = model.settlement.kind === "ok" ? model.settlement.value : null;
-  const problems = [
-    short.length ? `${short.length === 1 ? "1 close was" : `${short.length} closes were`} short, ${formatValue(Math.abs(short.reduce((sum, close) => sum + (close.variance ?? 0), 0)), "currency", { cents: true })} in all.` : null,
-    over.length ? `${over.length === 1 ? "1 close was" : `${over.length} closes were`} over.` : null,
-    model.noClose.length ? `No register close is dated ${dayList(model.noClose)}, though payments were taken.` : null,
-    model.importIssues.length ? `Some Lightspeed payments couldn't be matched to a sale on ${dayList(model.importIssues.map(day => day.date))}.` : null,
-    settled?.hasConflict ? "Sources disagree on sales or payments for a day." : null,
-    settled?.coverageGap.length ? `Sales or payments are missing on ${dayList(settled.coverageGap)}.` : null,
-  ].filter(Boolean);
+  const sections = loadCash(await getApi(), { period, scope: state.scope, today, tab: records.tab, page, paymentType: records.ptype }).then(cashSections);
+  const slot = (key: keyof Awaited<typeof sections>) => <Await promise={sections}>{section => section[key]}</Await>;
 
   return (
     <AreaPage
       title={navItemFor("/cash")!.label}
-      verdict={<MetricGrid>{model.headlines.map(headline => tile(headline, state))}</MetricGrid>}
-      chart={unsplit ? (
+      verdict={slot("verdict")}
+      chart={slot("chart")}
+      drivers={unsplit ? false : slot("drivers")}
+      outOfTarget={slot("outOfTarget")}
+      table={slot("table")}
+      underDevelopment={
+        <UnderDevelopment title="Cash to bank and card payouts" description="Banked cash and card-processor payouts against takings, once a bank or processor source is connected." />
+      }
+    />
+  );
+
+  function cashSections(model: Awaited<ReturnType<typeof loadCash>>) {
+    const finished = model.window.cutoff;
+    const hrefFor = (patch: { tab?: CashTab; page?: number }) =>
+      withCashState("/cash", { ...state, ...records, page: null, ...patch, ...(patch.tab ? { ptype: null } : {}) });
+
+    const tenderStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED }
+      : status(model.tenders, "payments", rows => rows.length ? null : "No payments in this period");
+    const settledStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED } : status(model.settlement, "sales and payments");
+    const series = model.mixByDay.kind === "ok" ? mixSeries(model.mixByDay.value.tenders) : [];
+
+    const tabs = [
+      { value: "days", label: "Days", href: hrefFor({ tab: "days" }) },
+      { value: "closes", label: "Register closes", href: hrefFor({ tab: "closes" }) },
+      { value: "payments", label: "Payments", href: hrefFor({ tab: "payments" }) },
+    ];
+
+    const recordsView = (() => {
+      if (!finished) return <SectionStatusView status={{ kind: "empty", message: NOT_FINISHED }} />;
+      if (records.tab === "closes") {
+        return view(model.closes, "Lightspeed's closing reports", rows => rows.length ? null : "No register closes from Lightspeed in this period", rows => <ClosesTable rows={rows} />);
+      }
+      if (records.tab === "payments") {
+        const payments = model.payments;
+        if (!payments) return null;
+        if (payments.kind !== "ok") return <SectionStatusView status={payments.kind === "denied" ? { kind: "denied", what: "payments" } : { kind: "error", what: "payments" }} />;
+        const total = payments.value.total;
+        if (!total && !records.ptype) return <SectionStatusView status={{ kind: "empty", message: model.importIssues.length ? "No accepted payments in this period. Unmatched rows are listed in Data." : "No payments in this period" }} />;
+        const first = total ? (page - 1) * PAYMENTS_PAGE_SIZE + 1 : 0;
+        const pagination = {
+          summary: total ? `${first.toLocaleString("en-AU")}–${Math.min(total, page * PAYMENTS_PAGE_SIZE).toLocaleString("en-AU")} of ${total.toLocaleString("en-AU")} payments` : "No payments of this type",
+          previousHref: page > 1 ? hrefFor({ page: page - 1 }) : null,
+          nextHref: page * PAYMENTS_PAGE_SIZE < total ? hrefFor({ page: page + 1 }) : null,
+        };
+        return <CashPaymentsTable rows={payments.value.items} pagination={pagination} paymentTypes={model.paymentTypes} />;
+      }
+      return view(model.days, "takings by day", rows => rows.length ? null : "No takings in this period", rows => <CashDaysTable rows={rows} />);
+    })();
+
+    const short = model.varianceCloses.filter(close => (close.variance ?? 0) < 0);
+    const over = model.varianceCloses.filter(close => (close.variance ?? 0) > 0);
+    const settled = model.settlement.kind === "ok" ? model.settlement.value : null;
+    const problems = [
+      short.length ? `${short.length === 1 ? "1 close was" : `${short.length} closes were`} short, ${formatValue(Math.abs(short.reduce((sum, close) => sum + (close.variance ?? 0), 0)), "currency", { cents: true })} in all.` : null,
+      over.length ? `${over.length === 1 ? "1 close was" : `${over.length} closes were`} over.` : null,
+      model.noClose.length ? `No register close is dated ${dayList(model.noClose)}, though payments were taken.` : null,
+      model.importIssues.length ? `Some Lightspeed payments couldn't be matched to a sale on ${dayList(model.importIssues.map(day => day.date))}.` : null,
+      settled?.hasConflict ? "Sources disagree on sales or payments for a day." : null,
+      settled?.coverageGap.length ? `Sales or payments are missing on ${dayList(settled.coverageGap)}.` : null,
+    ].filter(Boolean);
+
+    return {
+      verdict: <MetricGrid>{model.headlines.map(headline => tile(headline, state))}</MetricGrid>,
+      chart: unsplit ? (
         <Notice tone="info">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <span>{unsplit}, so the trend and breakdowns show for Both only.</span>
@@ -138,8 +154,8 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
         </Notice>
       ) : (
         <TakingsVarianceChart weeks={model.chart.kind === "ok" ? model.chart.value : []} from={model.chartFrom} status={status(model.chart, "Lightspeed's closing reports")} />
-      )}
-      drivers={unsplit ? false : (
+      ),
+      drivers: unsplit ? false : (
         <div className="@container">
           <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">
             <TabbedCard title="How guests paid" viewKey="mix" views={[
@@ -172,8 +188,8 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
             </SectionCard>
           </div>
         </div>
-      )}
-      outOfTarget={problems.length ? (
+      ),
+      outOfTarget: problems.length ? (
         <Notice tone="caution">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <span>{problems.join(" ")}</span>
@@ -191,8 +207,8 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
             </span>
           </span>
         </Notice>
-      ) : null}
-      table={
+      ) : null,
+      table: 
         <SectionCard title="Records"
           description={records.tab === "closes" ? `${COUNTED_SOURCE}. Each close is dated by when the register closed, so a close after midnight falls on the next day.`
             : records.tab === "payments" ? "Newest first. Every accepted Lightspeed payment." : undefined}>
@@ -201,10 +217,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
             {recordsView}
           </div>
         </SectionCard>
-      }
-      underDevelopment={
-        <UnderDevelopment title="Cash to bank and card payouts" description="Banked cash and card-processor payouts against takings, once a bank or processor source is connected." />
-      }
-    />
-  );
+      ,
+    };
+  }
 }

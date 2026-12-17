@@ -1,11 +1,13 @@
 import { RiArrowRightLine } from "@remixicon/react";
 import Link from "next/link";
+import { Suspense } from "react";
 import type { SearchParams } from "nuqs/server";
 import { RankedList, type RankedItem } from "@/components/charts/ranked-list";
 import { SectionCard } from "@/components/layout/section-card";
 import { TabbedCard } from "@/components/layout/tabbed-card";
 import { MetricGrid } from "@/components/metrics/metric-grid";
 import { MetricTile } from "@/components/metrics/metric-tile";
+import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
 import { UnderDevelopment } from "@/components/states/under-development";
@@ -64,167 +66,180 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
   const today = venueToday();
   const period = state.period ?? weekOf(today);
   const page = Math.max(1, records.page);
-  const model = await loadStock(await getApi(), {
-    period, scope: state.scope, today, tab: records.tab, page, search: records.q, record: records.record,
-  });
   const unsplit = state.scope === "both" ? undefined : STOCK_SCOPE;
-  const finished = model.window.cutoff;
-  const hrefFor = (patch: { tab?: StockTab; page?: number }) =>
-    withStockState("/stock", { ...state, ...records, page: null, record: null, ...patch, ...(patch.tab ? { q: null } : {}) });
-
-  const wastageStatus = (loaded: Loaded<Ranked[]>, what: string): SectionStatus => !finished ? { kind: "empty", message: NOT_FINISHED }
-    : status(loaded, what, rows => rows.length ? null : "No wastage recorded in this period");
-  const suppliersStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED }
-    : status(model.suppliers, "purchases by supplier", rows => rows.length ? null : "No invoices in this period");
-  const runOutStatus = status(model.cover, "stock cover", () => model.runOut.length ? null : `Nothing looks short in the next ${COVER_DAYS} days`);
-  const overdue = model.recipes.kind === "ok" ? model.recipes.value.filter(recipe => recipe.stale).length : 0;
-  const flagged = [...new Set(model.openFlags.map(flag => flag.invoiceNumber).filter((number): number is string => Boolean(number)))];
-
-  const tabs = [
-    { value: "rows", label: model.rowGrain === "day" ? "Days" : "Weeks", href: hrefFor({ tab: "rows" }) },
-    { value: "wastage", label: "Wastage records", href: hrefFor({ tab: "wastage" }) },
-    { value: "invoices", label: "Invoices", href: hrefFor({ tab: "invoices" }) },
-    { value: "stocktakes", label: "Stocktakes", href: hrefFor({ tab: "stocktakes" }) },
-    { value: "cover", label: "Stock cover", href: hrefFor({ tab: "cover" }) },
-    { value: "recipes", label: "Recipes", href: hrefFor({ tab: "recipes" }) },
-  ];
-
-  const recordsView = (() => {
-    if (records.tab === "cover") {
-      return view(model.cover, "stock cover", value => value.items.length ? null : "No items have a stock cover forecast", value => <StockCoverTable rows={value.items} />);
-    }
-    if (records.tab === "recipes") {
-      return view(model.recipes, "recipes", rows => rows.length ? null : "No recipes from Cooking the Books", rows => <RecipesTable rows={rows} />);
-    }
-    if (records.tab === "stocktakes") {
-      return view(model.stocktakes, "stocktakes", rows => rows.length ? null : "No stocktakes in this period or the 12 weeks before", rows => <StocktakesTable rows={rows} />);
-    }
-    if (!finished) return <SectionStatusView status={{ kind: "empty", message: NOT_FINISHED }} />;
-    if (records.tab === "wastage") {
-      return view(model.wastageRecords, "wastage records", rows => rows.length ? null : "No wastage recorded in this period", rows => <WastageRecordsTable rows={rows} />);
-    }
-    if (records.tab === "invoices") {
-      const invoices = model.invoices;
-      if (!invoices) return null;
-      if (invoices.kind !== "ok") return <SectionStatusView status={invoices.kind === "denied" ? { kind: "denied", what: "invoices" } : { kind: "error", what: "invoices" }} />;
-      if (!invoices.value.items.length && !records.q) return <SectionStatusView status={{ kind: "empty", message: "No invoices in this period" }} />;
-      const total = invoices.value.total;
-      const first = total ? (page - 1) * INVOICE_PAGE_SIZE + 1 : 0;
-      const pagination = {
-        summary: total ? `${first.toLocaleString("en-AU")}–${Math.min(total, page * INVOICE_PAGE_SIZE).toLocaleString("en-AU")} of ${plural(total, "invoice", "invoices")}` : "No invoices match",
-        previousHref: page > 1 ? hrefFor({ page: page - 1 }) : null,
-        nextHref: page * INVOICE_PAGE_SIZE < total ? hrefFor({ page: page + 1 }) : null,
-      };
-      return <InvoicesTable rows={invoices.value.items} pagination={pagination} flagged={flagged} />;
-    }
-    return view(model.rows, "wastage by day", rows => rows.length ? null : "No wastage recorded in this period", rows => <StockRowsTable rows={rows} grain={model.rowGrain} />);
-  })();
-
-  const problems = [
-    model.overLimit.length ? `Wastage was over its limit in the ${model.overLimit.length === 1 ? "week" : "weeks"} of ${model.overLimit.map(week => formatDay(week, false)).join(", ")}.` : null,
-    model.uncostedDays.length ? `Some wastage on ${dayList(model.uncostedDays)} has no cost, so those days are left out of wastage %.` : null,
-  ].filter(Boolean);
-  const checks = [
-    flagged.length ? { text: `${plural(flagged.length, "invoice needs", "invoices need")} checking`, href: hrefFor({ tab: "invoices" }) } : null,
-    overdue ? { text: `${plural(overdue, "recipe is", "recipes are")} overdue for costing`, href: hrefFor({ tab: "recipes" }) } : null,
-  ].filter(check => check !== null);
+  const sections = loadStock(await getApi(), {
+    period, scope: state.scope, today, tab: records.tab, page, search: records.q, record: records.record,
+  }).then(stockSections);
+  const slot = (key: keyof Awaited<typeof sections>) => <Await promise={sections}>{section => section[key]}</Await>;
 
   return (
     <>
       <AreaPage
         title={navItemFor("/stock")!.label}
-        verdict={
-          <MetricGrid>
-            {model.headlines.map(headline => (
-              <MetricTile key={headline.label} size="md" label={headline.label} unit={headline.unit} polarity={headline.polarity}
-                figure={headline.figure} comparisons={headline.comparisons} qualification={headline.qualification} note={headline.note} />
-            ))}
-          </MetricGrid>
-        }
-        chart={unsplit ? (
-          <Notice tone="info">
-            <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <span>{unsplit}, so wastage and purchases show for Both only.</span>
-              <Link href={withStockState("/stock", { ...state, ...records, scope: "both" })} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                Show Both<RiArrowRightLine aria-hidden />
-              </Link>
-            </span>
-          </Notice>
-        ) : (
-          <StockTrend weeks={model.chart.kind === "ok" ? model.chart.value : []} from={model.chartFrom} status={status(model.chart, "wastage by week")} />
-        )}
-        drivers={unsplit ? false : (
-          <div className="@container">
-            <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">
-              <TabbedCard title="Where the wastage went" viewKey="waste" views={[
-                {
-                  value: "reasons", label: "Reasons", description: "Recorded wastage by reason, at cost.",
-                  status: wastageStatus(model.reasons, "wastage by reason"),
-                  content: <RankedList caption="Wastage by reason" items={model.reasons.kind === "ok" ? rankedItems(model.reasons.value) : []} />,
-                },
-                {
-                  value: "items", label: "Items", description: "Recorded wastage by item, at cost.",
-                  status: wastageStatus(model.items, "wastage by item"),
-                  content: <RankedList caption="Wastage by item" items={model.items.kind === "ok" ? rankedItems(model.items.value) : []} />,
-                },
-              ]} />
-              <SectionCard title="Purchases by supplier" description="Invoice lines ex GST. Purchases aren't COGS.">
-                {suppliersStatus.kind === "ready" ? (
-                  <RankedList caption="Purchases by supplier" items={(model.suppliers.kind === "ok" ? model.suppliers.value : []).slice(0, DRIVER_ROWS).map(row => ({
-                    key: row.name, label: row.name, value: row.value, display: formatValue(row.value, "currency"),
-                  }))} />
-                ) : <SectionStatusView status={suppliersStatus} />}
-              </SectionCard>
-              <div className="@3xl:col-span-2">
-                <SectionCard title="May run out" description={`Items forecast to run short in the next ${COVER_DAYS} days, from the last count and forecast sales.`}>
-                  {runOutStatus.kind === "ready" ? (
-                    <ul className="flex flex-col divide-y text-sm">
-                      {model.runOut.map(item => (
-                        <li key={item.stockCode} className="flex items-baseline justify-between gap-4 py-2">
-                          <span className="min-w-0">{item.description}<span className="block text-xs text-muted-foreground">{item.supplierName ?? "No supplier"}{item.status === "SHORTFALL_OPEN_ORDER" ? " · on order" : ""}</span></span>
-                          <span className="shrink-0 tabular-nums">{item.firstShortfallDate ? `Short ${dayLabel(item.firstShortfallDate)}` : "Short"}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : <SectionStatusView status={runOutStatus} />}
-                </SectionCard>
-              </div>
-            </div>
-          </div>
-        )}
-        outOfTarget={problems.length || checks.length ? (
-          <Notice tone="caution">
-            <span className="flex flex-col gap-2">
-              {problems.length ? <span>{problems.join(" ")}</span> : null}
-              {checks.length ? (
-                <span className="flex flex-wrap gap-2">
-                  {checks.map(check => (
-                    <Link key={check.text} href={check.href} scroll={false} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      {check.text}<RiArrowRightLine aria-hidden />
-                    </Link>
-                  ))}
-                </span>
-              ) : null}
-            </span>
-          </Notice>
-        ) : null}
-        table={
-          <SectionCard title="Records"
-            description={records.tab === "invoices" ? "Newest first. Open an invoice to see its lines."
-              : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value."
-              : records.tab === "cover" ? `Next ${COVER_DAYS} days, from the last count and forecast sales.`
-              : undefined}>
-            <div className="flex flex-col gap-4">
-              <RecordTabs label="Stock records" value={records.tab} tabs={tabs} />
-              {recordsView}
-            </div>
-          </SectionCard>
-        }
+        verdict={slot("verdict")}
+        chart={slot("chart")}
+        drivers={unsplit ? false : slot("drivers")}
+        outOfTarget={slot("outOfTarget")}
+        table={slot("table")}
         underDevelopment={
           <UnderDevelopment title="COGS and stock variance" description="Opening stock + purchases − closing stock, by Food and Bev, once counts are valued and verified." />
         }
       />
-      <StockSheet sheet={model.sheet} />
+      <Suspense>{slot("sheet")}</Suspense>
     </>
   );
+
+  function stockSections(model: Awaited<ReturnType<typeof loadStock>>) {
+    const finished = model.window.cutoff;
+    const hrefFor = (patch: { tab?: StockTab; page?: number }) =>
+      withStockState("/stock", { ...state, ...records, page: null, record: null, ...patch, ...(patch.tab ? { q: null } : {}) });
+
+    const wastageStatus = (loaded: Loaded<Ranked[]>, what: string): SectionStatus => !finished ? { kind: "empty", message: NOT_FINISHED }
+      : status(loaded, what, rows => rows.length ? null : "No wastage recorded in this period");
+    const suppliersStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED }
+      : status(model.suppliers, "purchases by supplier", rows => rows.length ? null : "No invoices in this period");
+    const runOutStatus = status(model.cover, "stock cover", () => model.runOut.length ? null : `Nothing looks short in the next ${COVER_DAYS} days`);
+    const overdue = model.recipes.kind === "ok" ? model.recipes.value.filter(recipe => recipe.stale).length : 0;
+    const flagged = [...new Set(model.openFlags.map(flag => flag.invoiceNumber).filter((number): number is string => Boolean(number)))];
+
+    const tabs = [
+      { value: "rows", label: model.rowGrain === "day" ? "Days" : "Weeks", href: hrefFor({ tab: "rows" }) },
+      { value: "wastage", label: "Wastage records", href: hrefFor({ tab: "wastage" }) },
+      { value: "invoices", label: "Invoices", href: hrefFor({ tab: "invoices" }) },
+      { value: "stocktakes", label: "Stocktakes", href: hrefFor({ tab: "stocktakes" }) },
+      { value: "cover", label: "Stock cover", href: hrefFor({ tab: "cover" }) },
+      { value: "recipes", label: "Recipes", href: hrefFor({ tab: "recipes" }) },
+    ];
+
+    const recordsView = (() => {
+      if (records.tab === "cover") {
+        return view(model.cover, "stock cover", value => value.items.length ? null : "No items have a stock cover forecast", value => <StockCoverTable rows={value.items} />);
+      }
+      if (records.tab === "recipes") {
+        return view(model.recipes, "recipes", rows => rows.length ? null : "No recipes from Cooking the Books", rows => <RecipesTable rows={rows} />);
+      }
+      if (records.tab === "stocktakes") {
+        return view(model.stocktakes, "stocktakes", rows => rows.length ? null : "No stocktakes in this period or the 12 weeks before", rows => <StocktakesTable rows={rows} />);
+      }
+      if (!finished) return <SectionStatusView status={{ kind: "empty", message: NOT_FINISHED }} />;
+      if (records.tab === "wastage") {
+        return view(model.wastageRecords, "wastage records", rows => rows.length ? null : "No wastage recorded in this period", rows => <WastageRecordsTable rows={rows} />);
+      }
+      if (records.tab === "invoices") {
+        const invoices = model.invoices;
+        if (!invoices) return null;
+        if (invoices.kind !== "ok") return <SectionStatusView status={invoices.kind === "denied" ? { kind: "denied", what: "invoices" } : { kind: "error", what: "invoices" }} />;
+        if (!invoices.value.items.length && !records.q) return <SectionStatusView status={{ kind: "empty", message: "No invoices in this period" }} />;
+        const total = invoices.value.total;
+        const first = total ? (page - 1) * INVOICE_PAGE_SIZE + 1 : 0;
+        const pagination = {
+          summary: total ? `${first.toLocaleString("en-AU")}–${Math.min(total, page * INVOICE_PAGE_SIZE).toLocaleString("en-AU")} of ${plural(total, "invoice", "invoices")}` : "No invoices match",
+          previousHref: page > 1 ? hrefFor({ page: page - 1 }) : null,
+          nextHref: page * INVOICE_PAGE_SIZE < total ? hrefFor({ page: page + 1 }) : null,
+        };
+        return <InvoicesTable rows={invoices.value.items} pagination={pagination} flagged={flagged} />;
+      }
+      return view(model.rows, "wastage by day", rows => rows.length ? null : "No wastage recorded in this period", rows => <StockRowsTable rows={rows} grain={model.rowGrain} />);
+    })();
+
+    const problems = [
+      model.overLimit.length ? `Wastage was over its limit in the ${model.overLimit.length === 1 ? "week" : "weeks"} of ${model.overLimit.map(week => formatDay(week, false)).join(", ")}.` : null,
+      model.uncostedDays.length ? `Some wastage on ${dayList(model.uncostedDays)} has no cost, so those days are left out of wastage %.` : null,
+    ].filter(Boolean);
+    const checks = [
+      flagged.length ? { text: `${plural(flagged.length, "invoice needs", "invoices need")} checking`, href: hrefFor({ tab: "invoices" }) } : null,
+      overdue ? { text: `${plural(overdue, "recipe is", "recipes are")} overdue for costing`, href: hrefFor({ tab: "recipes" }) } : null,
+    ].filter(check => check !== null);
+
+    return {
+      verdict: 
+        <MetricGrid>
+          {model.headlines.map(headline => (
+            <MetricTile key={headline.label} size="md" label={headline.label} unit={headline.unit} polarity={headline.polarity}
+              figure={headline.figure} comparisons={headline.comparisons} qualification={headline.qualification} note={headline.note} />
+          ))}
+        </MetricGrid>
+      ,
+      chart: unsplit ? (
+        <Notice tone="info">
+          <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <span>{unsplit}, so wastage and purchases show for Both only.</span>
+            <Link href={withStockState("/stock", { ...state, ...records, scope: "both" })} className={buttonVariants({ variant: "outline", size: "sm" })}>
+              Show Both<RiArrowRightLine aria-hidden />
+            </Link>
+          </span>
+        </Notice>
+      ) : (
+        <StockTrend weeks={model.chart.kind === "ok" ? model.chart.value : []} from={model.chartFrom} status={status(model.chart, "wastage by week")} />
+      ),
+      drivers: unsplit ? false : (
+        <div className="@container">
+          <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">
+            <TabbedCard title="Where the wastage went" viewKey="waste" views={[
+              {
+                value: "reasons", label: "Reasons", description: "Recorded wastage by reason, at cost.",
+                status: wastageStatus(model.reasons, "wastage by reason"),
+                content: <RankedList caption="Wastage by reason" items={model.reasons.kind === "ok" ? rankedItems(model.reasons.value) : []} />,
+              },
+              {
+                value: "items", label: "Items", description: "Recorded wastage by item, at cost.",
+                status: wastageStatus(model.items, "wastage by item"),
+                content: <RankedList caption="Wastage by item" items={model.items.kind === "ok" ? rankedItems(model.items.value) : []} />,
+              },
+            ]} />
+            <SectionCard title="Purchases by supplier" description="Invoice lines ex GST. Purchases aren't COGS.">
+              {suppliersStatus.kind === "ready" ? (
+                <RankedList caption="Purchases by supplier" items={(model.suppliers.kind === "ok" ? model.suppliers.value : []).slice(0, DRIVER_ROWS).map(row => ({
+                  key: row.name, label: row.name, value: row.value, display: formatValue(row.value, "currency"),
+                }))} />
+              ) : <SectionStatusView status={suppliersStatus} />}
+            </SectionCard>
+            <div className="@3xl:col-span-2">
+              <SectionCard title="May run out" description={`Items forecast to run short in the next ${COVER_DAYS} days, from the last count and forecast sales.`}>
+                {runOutStatus.kind === "ready" ? (
+                  <ul className="flex flex-col divide-y text-sm">
+                    {model.runOut.map(item => (
+                      <li key={item.stockCode} className="flex items-baseline justify-between gap-4 py-2">
+                        <span className="min-w-0">{item.description}<span className="block text-xs text-muted-foreground">{item.supplierName ?? "No supplier"}{item.status === "SHORTFALL_OPEN_ORDER" ? " · on order" : ""}</span></span>
+                        <span className="shrink-0 tabular-nums">{item.firstShortfallDate ? `Short ${dayLabel(item.firstShortfallDate)}` : "Short"}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <SectionStatusView status={runOutStatus} />}
+              </SectionCard>
+            </div>
+          </div>
+        </div>
+      ),
+      outOfTarget: problems.length || checks.length ? (
+        <Notice tone="caution">
+          <span className="flex flex-col gap-2">
+            {problems.length ? <span>{problems.join(" ")}</span> : null}
+            {checks.length ? (
+              <span className="flex flex-wrap gap-2">
+                {checks.map(check => (
+                  <Link key={check.text} href={check.href} scroll={false} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                    {check.text}<RiArrowRightLine aria-hidden />
+                  </Link>
+                ))}
+              </span>
+            ) : null}
+          </span>
+        </Notice>
+      ) : null,
+      table: 
+        <SectionCard title="Records"
+          description={records.tab === "invoices" ? "Newest first. Open an invoice to see its lines."
+            : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value."
+            : records.tab === "cover" ? `Next ${COVER_DAYS} days, from the last count and forecast sales.`
+            : undefined}>
+          <div className="flex flex-col gap-4">
+            <RecordTabs label="Stock records" value={records.tab} tabs={tabs} />
+            {recordsView}
+          </div>
+        </SectionCard>
+      ,
+      sheet: <StockSheet sheet={model.sheet} />,
+    };
+  }
 }
