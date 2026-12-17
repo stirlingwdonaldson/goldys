@@ -51,6 +51,15 @@ describe("demo api", () => {
     expect(await api.currentUser()).toBeNull();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
+
+  it("makes a sign-in with the temporary password change it before anything else", async () => {
+    const api = createApi("demo", memoryJar(), "http://java.invalid");
+    expect((await api.login({ email: "owner@example.com", password: "temporary" })).mustChangePassword).toBe(true);
+    expect((await api.currentUser())?.mustChangePassword).toBe(true);
+    await expect(api.changePassword({ currentPassword: "temporary", newPassword: "temporary" })).rejects.toThrow();
+    await api.changePassword({ currentPassword: "temporary", newPassword: "a-new-password" });
+    expect((await api.currentUser())?.mustChangePassword).toBe(false);
+  });
 });
 
 describe("live api", () => {

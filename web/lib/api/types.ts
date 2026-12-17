@@ -7,10 +7,17 @@ export interface LoginInput {
   password: string;
 }
 
-export interface Api extends ReportingApi {
+export interface Api extends ReportingApi, DataApi {
   currentUser(): Promise<CurrentUser | null>;
   login(input: LoginInput): Promise<CurrentUser>;
   logout(): Promise<void>;
+  changePassword(input: ChangePasswordInput): Promise<void>;
+  getVenueSettings(): Promise<VenueSettings>;
+  saveVenueSettings(settings: VenueSettings): Promise<VenueSettings>;
+  listUsers(): Promise<ManagedUser[]>;
+  createUser(input: CreateUserInput): Promise<ManagedUser>;
+  updateUser(id: string, input: UpdateUserInput): Promise<ManagedUser>;
+  resetUserPassword(id: string, password: string): Promise<void>;
 }
 
 export interface ReportingApi extends SalesApi, StockApi, CashApi, GuestsApi {
@@ -620,4 +627,187 @@ export interface PlatformFigureComparison {
   resolvedMinusOurs: number | string | null;
   status: PlatformFigureStatus;
   capturedAt: string;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface VenueHours {
+  day: string;
+  opensAt: string | null;
+  closesAt: string | null;
+  closesNextDay: boolean;
+  closed: boolean;
+}
+
+export interface VenueSettings {
+  address: string;
+  revision: number;
+  hours: VenueHours[];
+}
+
+export interface ManagedUser {
+  id: string;
+  email: string;
+  displayName: string;
+  active: boolean;
+  createdAt: string;
+  self: boolean;
+}
+
+export interface CreateUserInput {
+  email: string;
+  displayName: string;
+  password: string;
+}
+
+export interface UpdateUserInput {
+  displayName?: string;
+  active?: boolean;
+}
+
+export type { AskAnswer, AskEvent, AskThread, AskTraceEntry, AskTrustState, AskWidget } from "./ask-schema";
+
+export interface AskInput {
+  threadId: string;
+  message: string;
+}
+
+export interface AskThreadSummary {
+  id: string;
+  title: string;
+  updatedAt: string;
+  lastPreview: string;
+}
+
+export interface Api {
+  askGoldys(input: AskInput, signal?: AbortSignal): Promise<AsyncIterable<import("./ask-schema").AskEvent>>;
+  listAskThreads(): Promise<AskThreadSummary[]>;
+  getAskThread(id: string): Promise<import("./ask-schema").AskThread>;
+}
+
+export interface DataApi {
+  listConnectorStatuses(): Promise<ConnectorStatus[]>;
+  listConnectorFailures(page: number): Promise<ConnectorFailurePage>;
+  runConnector(source: string): Promise<ConnectorStatus>;
+  listReconciliationExceptions(page: number, size: number): Promise<DataPage<ReconciliationException>>;
+  listProductExceptions(page: number, size: number): Promise<DataPage<ReconciliationException>>;
+  getReconciliationRecord(date: string): Promise<ReconciliationRecord>;
+  getProductRecord(date: string, product: string): Promise<ReconciliationRecord>;
+  saveOverride(input: SaveOverrideInput): Promise<OverrideResult>;
+  saveProductOverride(input: ProductOverrideInput): Promise<OverrideResult>;
+  listResolutionRules(): Promise<ResolutionRule[]>;
+  getRecomputeStatus(): Promise<RecomputeStatus>;
+  listReconciliationAudit(page: number, size: number): Promise<DataPage<ReconciliationAuditEntry>>;
+}
+
+export type ConnectorRunStatus = "success" | "partial" | "failed" | "no_new_data" | "running" | "never_run";
+
+export type FailureClass = "FALSE_FLAG" | "NEEDS_REVIEW" | "RECOVERABLE" | "NON_RECOVERABLE";
+
+export interface ClassifiedFailure {
+  type: string;
+  message: string | null;
+  at: string;
+  failureClass?: FailureClass | null;
+}
+
+export interface ConnectorStatus {
+  source: string;
+  connectorName: string;
+  lastRunAt: string | null;
+  status: ConnectorRunStatus;
+  failureCount: number;
+  failure?: (ClassifiedFailure & { stackTrace?: string | null }) | null;
+  runnable: boolean;
+  evidence?: {
+    runId: string;
+    recordedStatus: string;
+    qualifications: ClassifiedFailure[];
+    unresolvedRuns: number;
+    oldestUnresolvedRunId: string | null;
+    oldestFailureAt: string | null;
+    heldDeliveries: { runId: string; reason: ClassifiedFailure | null }[];
+  } | null;
+}
+
+export interface ConnectorFailureScope { scope: string; failureType: string; retainedRawIds: string[] }
+
+export interface ConnectorFailureEvidence {
+  runId: string;
+  source: string;
+  connectorName: string;
+  status: "FAILED" | "PARTIAL";
+  startedAt: string;
+  completedAt: string | null;
+  failureType: string;
+  failureAt: string;
+  failureCount: number;
+  failureScopes: ConnectorFailureScope[];
+  failureScopeCount: number;
+}
+
+export interface ConnectorFailurePage { items: ConnectorFailureEvidence[]; hasMore: boolean }
+
+export interface SourceValue { source: string; value: string | null }
+
+export type ExceptionStatus = "conflict" | "missing";
+
+export interface ReconciliationException {
+  id: string;
+  recordId: string;
+  entity: string;
+  field: string;
+  sources: SourceValue[];
+  status: ExceptionStatus;
+}
+
+export interface ReconciliationField {
+  name: string;
+  label: string;
+  sources: SourceValue[];
+  overridden: boolean;
+  authoritativeSource?: string | null;
+  overrideReason?: string | null;
+  overrideActor?: string | null;
+  overrideAt?: string | null;
+}
+
+export interface ReconciliationRecord { id: string; entity: string; entityType: string; fields: ReconciliationField[] }
+
+export interface SaveOverrideInput { recordId: string; field: string; source: string; reason?: string }
+
+export interface ProductOverrideInput { date: string; product: string; source: string; reason?: string }
+
+export interface OverrideResult { ok: boolean; recordId: string; field: string }
+
+export type RuleStrategy = "priority" | "manual" | "custom";
+
+export type CustomLogic = "flag" | "highest" | "lowest" | "newest";
+
+export interface ResolutionRule {
+  id: string;
+  entityType: string;
+  fieldKey: string;
+  strategy: RuleStrategy;
+  sourcePriority?: string[];
+  agreementTolerance?: number | null;
+  customLogic?: CustomLogic;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface RecomputeStatus { state: "idle" | "recomputing" | "complete" | "failed"; lastChangedAt: string | null }
+
+export interface ReconciliationAuditEntry {
+  kind: "rule" | "override";
+  change: "created" | "updated" | "deleted" | "set" | "removed";
+  entityType: string;
+  fieldKey: string;
+  source: string | null;
+  reason: string | null;
+  by: string;
+  at: string;
 }
