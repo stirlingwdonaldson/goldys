@@ -65,6 +65,13 @@ export const SCENARIO_URL_KEYS = {
   trafficDays: "on", sessionDay: "session", sessionCovers: "covers", sessionSpend: "spend",
 } as const;
 
+export const SORT_DIRECTIONS = ["asc", "desc"] as const;
+
+export const tableSortParsers = {
+  sort: parseAsString,
+  dir: parseAsStringLiteral(SORT_DIRECTIONS),
+};
+
 export const SALES_TABS = ["rows", "items", "deleted"] as const;
 
 export type SalesTab = (typeof SALES_TABS)[number];
@@ -73,6 +80,8 @@ export const salesRecordParsers = {
   tab: parseAsStringLiteral(SALES_TABS).withDefault("rows"),
   page: parseAsInteger.withDefault(1),
   q: parseAsString,
+  category: parseAsString,
+  ...tableSortParsers,
   sellers: parseAsString,
   mix: parseAsString,
   [RECORD_KEY]: parseAsRecord,
@@ -121,6 +130,8 @@ export const cashRecordParsers = {
   tab: parseAsStringLiteral(CASH_TABS).withDefault("days"),
   page: parseAsInteger.withDefault(1),
   ptype: parseAsString,
+  q: parseAsString,
+  ...tableSortParsers,
 };
 
 export const loadCashRecords = createLoader(cashRecordParsers);

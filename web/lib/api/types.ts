@@ -66,16 +66,18 @@ export interface SalesApi {
   getTopSellers(from: string, to: string, limit: number): Promise<TopSellersResult>;
   getSaleItemMix(from: string, to: string): Promise<SaleItemMix[]>;
   getDeletedSaleTotals(from: string, to: string): Promise<DeletedSaleDay[]>;
-  listSaleItems(filter: RecordFilter, page: number, size: number): Promise<DataPage<SaleItemRow>>;
-  listPayments(filter: RecordFilter, page: number, size: number): Promise<DataPage<PaymentRow>>;
-  listDeletedSales(filter: RecordFilter, page: number, size: number): Promise<DataPage<DeletedSaleRow>>;
+  listSaleItems(filter: RecordFilter, page: number, size: number, sort?: RecordSort): Promise<DataPage<SaleItemRow>>;
+  listPayments(filter: RecordFilter, page: number, size: number, sort?: RecordSort): Promise<DataPage<PaymentRow>>;
+  listDeletedSales(filter: RecordFilter, page: number, size: number, sort?: RecordSort): Promise<DataPage<DeletedSaleRow>>;
 }
 
 export type Amount = number | string | null;
 
 export interface DataPage<T> { items: T[]; total: number; page: number; size: number }
 
-export interface RecordFilter { from: string; to: string; saleNumber?: string; paymentType?: string }
+export interface RecordFilter { from: string; to: string; saleNumber?: string; paymentType?: string; category?: string }
+
+export interface RecordSort { field: string; direction: "asc" | "desc" }
 
 export interface MetricCoverage {
   from: string;
@@ -108,6 +110,12 @@ export interface SaleItemRow {
   staffName: string | null;
   registerName: string | null;
   tableNumber: string | null;
+  productNumber?: string | null;
+  sku?: string | null;
+  costIncTax?: Amount;
+  saleType?: string | null;
+  receiptAssociation?: string | null;
+  saleClosedTenMinuteTime?: string | null;
 }
 
 export interface PaymentRow {
@@ -138,6 +146,10 @@ export interface DeletedSaleRow {
   staffName: string | null;
   deletedByStaffName: string | null;
   tableNumber: string | null;
+  totalTax?: Amount;
+  totalCost?: Amount;
+  deletedRegisterName?: string | null;
+  customerName?: string | null;
 }
 
 export type ForecastRunStatus = "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED";

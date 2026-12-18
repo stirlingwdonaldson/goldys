@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoGaps, demoWeeklyReport } from "@/lib/api/demo-reporting";
-import { demoPayments, demoSaleItems } from "@/lib/api/demo-sales";
+import { demoDeletedSales, demoPayments, demoSaleItems } from "@/lib/api/demo-sales";
 import { addDays } from "@/lib/url-state/period";
 import { categoryShares, categoryTrend, chartWeeks, sellerTrend, trendDays, mixHeadline, salesBridge, salesHeadline, salesRows, salesWindow } from "./sales";
 
@@ -97,6 +97,32 @@ describe("demo sale records", () => {
     const items = demoSaleItems({ ...filter, saleNumber: sale }, 0, 50, TODAY).items;
     const payment = demoPayments({ ...filter, saleNumber: sale }, 0, 50, TODAY).items[0];
     expect(Number(payment.amount)).toBeCloseTo(items.reduce((sum, item) => sum + Number(item.amount), 0), 2);
+  });
+});
+
+describe("demo sale record sorting and filters", () => {
+  const filter = { from: "2026-12-07", to: "2026-12-13" };
+  it("filters sale items by category and sorts a missing cost last both ways, never as 0", () => {
+    const beer = demoSaleItems({ ...filter, category: "Tap beer" }, 0, 5000, TODAY);
+    expect(beer.total).toBeGreaterThan(0);
+    expect(beer.items.every(row => row.categoryName === "Tap beer")).toBe(true);
+    for (const direction of ["asc", "desc"] as const) {
+      const costs = demoSaleItems(filter, 0, 100000, TODAY, { field: "costIncTax", direction }).items.map(row => row.costIncTax ?? null);
+      const firstMissing = costs.indexOf(null);
+      expect(firstMissing).toBeGreaterThan(0);
+      expect(costs.slice(firstMissing).every(cost => cost === null)).toBe(true);
+      const known = costs.slice(0, firstMissing) as number[];
+      expect(known).toEqual([...known].sort((a, b) => direction === "asc" ? a - b : b - a));
+    }
+  });
+
+  it("sorts payments and deleted orders across pages, not page by page", () => {
+    const all = demoPayments(filter, 0, 100000, TODAY, { field: "amount", direction: "asc" });
+    const second = demoPayments(filter, 1, 10, TODAY, { field: "amount", direction: "asc" });
+    expect(second.total).toBe(all.total);
+    expect(second.items).toEqual(all.items.slice(10, 20));
+    const deleted = demoDeletedSales(filter, 0, 50, TODAY, { field: "totalIncTax", direction: "desc" }).items.map(row => Number(row.totalIncTax));
+    expect(deleted).toEqual([...deleted].sort((a, b) => b - a));
   });
 });
 

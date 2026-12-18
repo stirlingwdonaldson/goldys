@@ -1,4 +1,5 @@
 import "server-only";
+import { sortRows, type SortValue } from "@/components/tables/sort";
 import { addDays, venueToday } from "@/lib/url-state/period";
 import { demoNetSales } from "./demo-reporting";
 import type {
@@ -7,6 +8,7 @@ import type {
   DeletedSaleRow,
   PaymentRow,
   RecordFilter,
+  RecordSort,
   SalesApi,
   SaleItemMix,
   SaleItemRow,
@@ -20,6 +22,7 @@ const BEV_SHARE = 0.55;
 const AVERAGE_SALE = 85;
 const STAFF = ["Mia", "Jack", "Olivia", "Noah", "Charlotte", "Liam"];
 const REGISTERS = ["Front bar", "Bistro", "Beer garden"];
+const CUSTOMERS = ["Bowls club", "Footy club", "J. Nguyen"];
 
 const FOOD_MENU: MenuItem[] = [
   { name: "Chicken parma", category: "Parmas", price: 29, weight: 14 },
@@ -165,6 +168,7 @@ function linesOf(date: string, index: number): SaleItemRow[] {
   const staff = STAFF[Math.floor(hash(`s${number}`) * STAFF.length)];
   const register = REGISTERS[Math.floor(hash(`r${number}`) * REGISTERS.length)];
   const table = hash(`t${number}`) < 0.6 ? String(1 + Math.floor(hash(`tn${number}`) * 40)) : null;
+  const closed = closedAt(number);
   return Array.from({ length: count }, (_, line) => {
     const seed = hash(`${number}:${line}`);
     const item = pick(seed < 0.45 ? FOOD_MENU : BEV_MENU, hash(`i${number}:${line}`));
@@ -184,8 +188,20 @@ function linesOf(date: string, index: number): SaleItemRow[] {
       staffName: staff,
       registerName: register,
       tableNumber: table,
+      productNumber: String(1001 + MENU.indexOf(item)),
+      sku: hash(`sku${item.name}`) < 0.2 ? null : `GL-${String(1001 + MENU.indexOf(item))}`,
+      costIncTax: hash(`c${item.name}`) < 0.25 ? null : round2(amount * (FOOD_MENU.includes(item) ? 0.32 : 0.28)),
+      saleType: "SALE",
+      receiptAssociation: hash(`ra${number}`) < 0.9 ? "RECEIPT_GROUP" : "MAPPING_MISSING",
+      saleClosedTenMinuteTime: closed,
     };
   });
+}
+
+function closedAt(number: string): string | null {
+  if (hash(`cl${number}`) < 0.05) return null;
+  const minutes = 11 * 60 + Math.floor(hash(`ct${number}`) * 72) * 10;
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00`;
 }
 
 function paymentOf(date: string, index: number): PaymentRow {
@@ -204,10 +220,10 @@ function paymentOf(date: string, index: number): PaymentRow {
     tip: hash(`tip${number}`) < 0.08 ? 5 : 0,
     tendered: type === "Cash" ? Math.ceil(total / 10) * 10 : total,
     surcharge: type === "Amex" ? round2(total * 0.015) : 0,
-    paymentCount: 1,
+    paymentCount: hash(`pc${number}`) < 0.1 ? 2 : 1,
     registerName: linesOf(date, index)[0].registerName,
     staffName: linesOf(date, index)[0].staffName,
-    customerName: null,
+    customerName: type === "Account" ? CUSTOMERS[Math.floor(hash(`cu${number}`) * CUSTOMERS.length)] : null,
   };
 }
 
@@ -217,17 +233,22 @@ function deletedOn(date: string, today: string): DeletedSaleRow[] {
   return Array.from({ length: count }, (_, index) => {
     const number = `${date.replaceAll("-", "").slice(2)}-D${index + 1}`;
     const incTax = round2(12 + hash(`v${number}`) * 70);
+    const table = hash(`o${number}`) < 0.5;
     return {
       tradingDate: date,
       saleNumber: number,
-      orderType: hash(`o${number}`) < 0.5 ? "Table" : "Bar",
+      orderType: table ? "Table" : "Bar",
       note: hash(`why${number}`) < 0.5 ? "Rung up twice" : null,
       totalIncTax: incTax,
       totalExTax: round2(incTax / 1.1),
+      totalTax: round2(incTax - incTax / 1.1),
+      totalCost: hash(`cost${number}`) < 0.3 ? null : round2(incTax * 0.3),
       openedRegisterName: REGISTERS[Math.floor(hash(`r${number}`) * REGISTERS.length)],
+      deletedRegisterName: REGISTERS[Math.floor(hash(`dr${number}`) * REGISTERS.length)],
       staffName: STAFF[Math.floor(hash(`s${number}`) * STAFF.length)],
       deletedByStaffName: STAFF[Math.floor(hash(`x${number}`) * STAFF.length)],
-      tableNumber: null,
+      tableNumber: table ? String(1 + Math.floor(hash(`tn${number}`) * 40)) : null,
+      customerName: null,
     };
   });
 }
@@ -267,31 +288,50 @@ function newestFirst(filter: RecordFilter, today: string): string[] {
   return datesOf(filter.from, to).reverse();
 }
 
+function isDefaultSort(sort: RecordSort | undefined): boolean {
+  return !sort || (sort.field === "tradingDate" && sort.direction === "desc");
+}
+
+function fieldValue(row: object, field: string): SortValue {
+  const value = (row as Record<string, unknown>)[field];
+  return typeof value === "number" || (typeof value === "string" && value !== "") ? value : null;
+}
+
+export function sortedPage<T extends object>(rows: readonly T[], sort: RecordSort | undefined, page: number, size: number): DataPage<T> {
+  const ordered = sort ? sortRows(rows, row => fieldValue(row, sort.field), sort.direction) : [...rows];
+  return { items: ordered.slice(page * size, page * size + size), total: ordered.length, page, size };
+}
+
 function oneSale(saleNumberValue: string, filter: RecordFilter): { date: string; index: number } | null {
   const sale = parseSaleNumber(saleNumberValue);
   if (!sale || sale.date < filter.from || sale.date > filter.to || sale.index >= salesOn(sale.date, venueToday())) return null;
   return sale;
 }
 
-export function demoSaleItems(filter: RecordFilter, page: number, size: number, today = venueToday()): DataPage<SaleItemRow> {
+export function demoSaleItems(filter: RecordFilter, page: number, size: number, today = venueToday(), sort?: RecordSort): DataPage<SaleItemRow> {
+  const inCategory = (row: SaleItemRow) => !filter.category || row.categoryName === filter.category;
   if (filter.saleNumber) {
     const sale = oneSale(filter.saleNumber, filter);
-    const items = sale ? linesOf(sale.date, sale.index) : [];
-    return { items, total: items.length, page: 0, size };
+    const items = sale ? linesOf(sale.date, sale.index).filter(inCategory) : [];
+    return { ...sortedPage(items, sort, 0, size), page: 0 };
   }
   const rowsOn = (date: string) => Array.from({ length: salesOn(date, today) }, (_, index) => linesOf(date, salesOn(date, today) - 1 - index)).flat();
+  if (filter.category || !isDefaultSort(sort)) {
+    return sortedPage(newestFirst(filter, today).flatMap(rowsOn).filter(inCategory), isDefaultSort(sort) ? undefined : sort, page, size);
+  }
   const countOn = (date: string) => Array.from({ length: salesOn(date, today) }, (_, index) => lineCount(date, index)).reduce((a, b) => a + b, 0);
   return pageOf(page, size, newestFirst(filter, today), countOn, rowsOn);
 }
 
-export function demoPayments(filter: RecordFilter, page: number, size: number, today = venueToday()): DataPage<PaymentRow> {
+export function demoPayments(filter: RecordFilter, page: number, size: number, today = venueToday(), sort?: RecordSort): DataPage<PaymentRow> {
   if (filter.saleNumber) {
     const sale = oneSale(filter.saleNumber, filter);
-    const items = sale ? [paymentOf(sale.date, sale.index)] : [];
+    const items = sale ? [paymentOf(sale.date, sale.index)].filter(row => !filter.paymentType || row.paymentTypeName === filter.paymentType) : [];
     return { items, total: items.length, page: 0, size };
   }
   const all = (date: string) => Array.from({ length: salesOn(date, today) }, (_, index) => paymentOf(date, salesOn(date, today) - 1 - index));
   const rowsOn = filter.paymentType ? (date: string) => all(date).filter(row => row.paymentTypeName === filter.paymentType) : all;
+  if (!isDefaultSort(sort)) return sortedPage(newestFirst(filter, today).flatMap(rowsOn), sort, page, size);
   const countOn = filter.paymentType ? (date: string) => rowsOn(date).length : (date: string) => salesOn(date, today);
   return pageOf(page, size, newestFirst(filter, today), countOn, rowsOn);
 }
@@ -307,20 +347,20 @@ export function createDemoSalesApi(): SalesApi {
     async getDeletedSaleTotals(from, to) {
       return demoDeletedSaleTotals(from, to);
     },
-    async listSaleItems(filter, page, size) {
-      return demoSaleItems(filter, page, size);
+    async listSaleItems(filter, page, size, sort) {
+      return demoSaleItems(filter, page, size, venueToday(), sort);
     },
-    async listPayments(filter, page, size) {
-      return demoPayments(filter, page, size);
+    async listPayments(filter, page, size, sort) {
+      return demoPayments(filter, page, size, venueToday(), sort);
     },
-    async listDeletedSales(filter, page, size) {
-      return demoDeletedSales(filter, page, size);
+    async listDeletedSales(filter, page, size, sort) {
+      return demoDeletedSales(filter, page, size, venueToday(), sort);
     },
   };
 }
 
-export function demoDeletedSales(filter: RecordFilter, page: number, size: number, today = venueToday()): DataPage<DeletedSaleRow> {
+export function demoDeletedSales(filter: RecordFilter, page: number, size: number, today = venueToday(), sort?: RecordSort): DataPage<DeletedSaleRow> {
   const days = newestFirst(filter, today);
   const all = days.flatMap(date => deletedOn(date, today)).filter(row => !filter.saleNumber || row.saleNumber === filter.saleNumber);
-  return { items: all.slice(page * size, page * size + size), total: all.length, page, size };
+  return sortedPage(all, isDefaultSort(sort) ? undefined : sort, page, size);
 }
