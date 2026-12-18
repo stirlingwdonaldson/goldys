@@ -1,0 +1,7 @@
+vulnerabilities:
+  - id: CVE-2026-146838
+    expired_at: 2027-01-31
+    statement: >-
+      libc6 2.41-12+deb13u6 has no Debian fix yet. The worker sets no locale and ships
+      none, so it never runs under CP1255. See
+      docs/decisions/2026-12-19-pi-worker-libc-cp1255-exception.md.
