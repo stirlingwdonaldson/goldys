@@ -2,10 +2,50 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "design",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "--cwd",
+        "frontend",
+        "design"
+      ],
+      "port": 3000
+    },
+    {
       "name": "frontend",
       "runtimeExecutable": "bun",
-      "runtimeArgs": ["run", "--cwd", "frontend", "dev"],
+      "runtimeArgs": [
+        "run",
+        "--cwd",
+        "frontend",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "design-lab",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "--cwd",
+        "design-lab",
+        "dev"
+      ],
+      "port": 3100
+    },
+    {
+      "name": "web-demo",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "--cwd",
+        "web",
+        "demo",
+        "--port",
+        "3200"
+      ],
+      "port": 3200
     }
   ]
 }

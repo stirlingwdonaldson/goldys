@@ -57,7 +57,7 @@ export function TrustIndicator({ trust, value = null, status = null }: TrustIndi
   const missing = value == null;
   const secondary = missing ? (status ? MISSING_LABEL[status] : "No data") : freshnessText(trust);
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="inline-flex items-center gap-2">
       <Badge variant={TRUST_VARIANT[trust.state]}>{TRUST_LABEL[trust.state]}</Badge>
       <span className="text-xs text-muted-foreground">{secondary}</span>
     </span>

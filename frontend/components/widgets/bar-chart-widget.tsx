@@ -34,7 +34,7 @@ export function BarChartWidgetView({ widget }: { widget: BarChartWidget }) {
       <div role="img" aria-label={widget.title} className="h-48 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+            <CartesianGrid vertical={false} stroke="var(--color-border)" />
             <XAxis dataKey="x" tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={16} tickFormatter={formatXTick} />
             <YAxis
               tick={AXIS_TICK}
@@ -48,7 +48,7 @@ export function BarChartWidgetView({ widget }: { widget: BarChartWidget }) {
               {...CHART_TOOLTIP_PROPS}
               labelFormatter={formatXTick}
               formatter={(v: number) => formatValue(v, widget.yFormat)}
-              cursor={{ fill: "hsl(var(--muted))" }}
+              cursor={{ fill: "var(--color-muted)" }}
             />
             {widget.series.map((s, i) => (
               <Bar

@@ -1,5 +1,6 @@
 package com.goldys.platform.forecasting;
 
+import com.goldys.platform.semantic.ReservationPickupQuery;
 import com.goldys.platform.semantic.catalog.Calendar;
 import com.goldys.platform.semantic.catalog.MetricCatalog;
 import com.goldys.platform.semantic.catalog.MetricId;
@@ -44,6 +45,7 @@ public class ForecastService {
   private final MetricQueryService queries;
   private final MetricCatalog catalog;
   private final ForecastModelClient client;
+  private final ReservationPickupQuery pickup;
   private final TaskExecutor executor;
   private final TimesFmProperties properties;
   private final Clock clock;
@@ -54,6 +56,7 @@ public class ForecastService {
       MetricQueryService queries,
       MetricCatalog catalog,
       ForecastModelClient client,
+      ReservationPickupQuery pickup,
       @Qualifier("applicationTaskExecutor") TaskExecutor executor,
       TimesFmProperties properties,
       @Qualifier("venueCalendarClock") Clock clock) {
@@ -61,6 +64,7 @@ public class ForecastService {
     this.queries = queries;
     this.catalog = catalog;
     this.client = client;
+    this.pickup = pickup;
     this.executor = executor;
     this.properties = properties;
     this.clock = clock;
@@ -155,10 +159,20 @@ public class ForecastService {
       }
       ForecastModelRequest request = run.inputSnapshot().request();
       ForecastModelResponse response = client.forecast(request);
+      BiasCorrection.Factors bias = biasFactors(run);
+      List<String> warnings =
+          new ArrayList<>(response.warnings() == null ? List.of() : response.warnings());
+      if (!bias.isIdentity()) {
+        warnings.add(
+            String.format(
+                "Adjusted three-quarters toward recent accuracy (%d past forecast days): "
+                    + "next 7 days x%.3f, days 8-14 x%.3f, later x%.3f",
+                bias.pairs(), bias.week1(), bias.week2(), bias.later()));
+      }
       run.markSucceeded(
-          toForecastDays(response),
+          toForecastDays(response, run.historyTo(), bias),
           response.diagnostics(),
-          response.warnings(),
+          warnings,
           response.modelVersion() == null ? MODEL_VERSION : response.modelVersion(),
           elapsedMs(startNanos));
     } catch (RuntimeException e) {
@@ -193,6 +207,11 @@ public class ForecastService {
         captureSeries(MetricId.RESERVATIONS_BOOKED_COVERS, future, provenance, notices);
     List<MetricPoint> bookings =
         captureSeries(MetricId.RESERVATIONS_BOOKINGS, future, provenance, notices);
+    List<List<BigDecimal>> pickupCurve =
+        PickupCurve.from(pickup.pickup(history.to().minusDays(365), history.to().minusDays(1)));
+    if (pickupCurve == null) {
+      notices.add("No booking pickup history; the model estimates late bookings on its own");
+    }
     notices.add(
         "Forecast uses an immutable input snapshot; incomplete inputs remain gaps, not zero");
     return new ForecastInputSnapshot(
@@ -204,7 +223,8 @@ public class ForecastService {
             food,
             bev,
             horizon,
-            QUANTILES),
+            QUANTILES,
+            pickupCurve),
         provenance,
         notices,
         clock.instant());
@@ -240,19 +260,40 @@ public class ForecastService {
     return id;
   }
 
-  private List<ForecastDay> toForecastDays(ForecastModelResponse response) {
+  private BiasCorrection.Factors biasFactors(ForecastRun run) {
+    LocalDate today = run.historyTo();
+    LocalDate windowStart = today.minusDays(BiasCorrection.WINDOW_DAYS);
+    List<ForecastRun> prior =
+        runs.findByStatusAndTargetMetricAndHistoryToGreaterThanEqual(
+            ForecastRunStatus.SUCCEEDED, run.targetMetric(), windowStart.minusDays(90));
+    if (prior.isEmpty()) return BiasCorrection.Factors.NONE;
+    Map<LocalDate, BigDecimal> actuals = new LinkedHashMap<>();
+    for (MetricPoint point :
+        series(
+                MetricId.fromValue(run.targetMetric()),
+                new TimeRange(windowStart, today.minusDays(1), Calendar.CALENDAR))
+            .points()) {
+      if (point.value() != null) actuals.put(point.bucketStart(), point.value());
+    }
+    return BiasCorrection.from(prior, actuals, today);
+  }
+
+  private List<ForecastDay> toForecastDays(
+      ForecastModelResponse response, LocalDate historyTo, BiasCorrection.Factors bias) {
     List<ForecastDay> days = new ArrayList<>(response.forecast().size());
     for (ForecastModelResponse.Day day : response.forecast()) {
+      double k = bias.forLead(java.time.temporal.ChronoUnit.DAYS.between(historyTo, day.date()));
       Map<String, BigDecimal> quantiles = new LinkedHashMap<>();
-      quantiles.put("0.1", day.p10());
-      quantiles.put("0.5", day.median());
-      quantiles.put("0.9", day.p90());
+      BigDecimal median = BiasCorrection.apply(day.median(), k);
+      quantiles.put("0.1", BiasCorrection.widen(BiasCorrection.apply(day.p10(), k), median));
+      quantiles.put("0.5", median);
+      quantiles.put("0.9", BiasCorrection.widen(BiasCorrection.apply(day.p90(), k), median));
       days.add(
           new ForecastDay(
               day.date(),
               quantiles,
-              day.food(),
-              day.bev(),
+              BiasCorrection.apply(day.food(), k),
+              BiasCorrection.apply(day.bev(), k),
               day.baseline(),
               day.bookedCovers(),
               flag(day.publicHoliday()),
@@ -264,7 +305,8 @@ public class ForecastService {
               day.serviceTempMaxC(),
               day.serviceRainMm(),
               day.weatherSource(),
-              day.observedBookedCovers()));
+              day.observedBookedCovers(),
+              day.median()));
     }
     return days;
   }

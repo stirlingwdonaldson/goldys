@@ -129,8 +129,14 @@ a disposable database and obtain exact production approval first.
   atomically. Every raw page's immutable `fetched_at` must be at or after the durable
   capture start, checked during retention and publication; unused legacy pages cannot
   be relabelled as a new capture. Request completion establishes transport evidence only.
+- **Cost-only corrections (16 December 2026):** Tanda recalculates shift and roster
+  `cost` (wage or award changes) without bumping `updated_at`. At an equal revision, a
+  fact that differs from the published one **only in cost** publishes as a correction:
+  the old version is superseded and the new cost recorded, so both stay in the
+  bitemporal history. Any other difference at an equal revision is still a conflict.
+  ([decision](../decisions/2026-12-16-tanda-cost-corrections.md))
 - **Operational consequence:** an empty result, missing timestamp, stale revision or
-  equal-revision conflict holds the **entire capture**. The previous published figures
+  non-cost equal-revision conflict holds the **entire capture**. The previous published figures
   remain visible; new valid corrections in that held capture also wait. Raw pages survive
   and the runner records a visible failed/partial ingestion with `TANDA_PUBLICATION_HELD`.
 - **Withdrawal (11 December 2026):** a prior fact inside the window of a complete,
@@ -139,7 +145,8 @@ a disposable database and obtain exact production approval first.
   returning to PENDING therefore stop counting on the next capture. Facts outside the
   window are untouched. Numeric `updated_at` orders observations conservatively, without
   claiming a globally monotonic vendor revision guarantee. Equal changed observations are
-  rejected, including conflicts inside repeated pay-period envelopes.
+  rejected, except a cost-only change against a published fact, including conflicts inside
+  repeated pay-period envelopes of one capture.
 - Capture generations are allocated durably **before** requests. Retrying a receipt
   reuses its original identity and order. An older generation cannot publish after
   any newer generation, even for a disjoint window: this deliberately conservative

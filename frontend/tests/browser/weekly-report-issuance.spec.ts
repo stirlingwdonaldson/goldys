@@ -9,16 +9,17 @@ for (const width of [1280, 390]) {
     await page.route("**/monitoring**", route => route.fulfill({ status: 204 }));
     await page.route("**/api/**", route => route.fulfill({ json: new URL(route.request().url()).pathname === "/api/me" ? { displayName: "Fixture Owner", department: "ALL", seniority: "OWNER" } : [] }));
     await page.goto("/weekly-report?from=2026-10-19&weeks=1");
-    await page.getByRole("button", { name: "Prepare issue", exact: true }).click();
+    await page.getByRole("button", { name: "More report actions", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Prepare issue", exact: true }).click();
     const draft = page.getByRole("dialog", { name: "Review frozen report", exact: true });
-    await expect(draft.getByText("Frozen preview · not issued", { exact: true })).toBeVisible();
+    await expect(draft.getByText("Frozen preview, not issued", { exact: true })).toBeVisible();
     const download = page.waitForEvent("download");
     await draft.getByRole("button", { name: "Download retained Excel" }).click();
     await (await download).saveAs(test.info().outputPath("preview.xlsx"));
     await draft.getByRole("button", { name: "Issue this report", exact: true }).click();
     await page.getByRole("dialog", { name: "Issue this report?", exact: true }).getByRole("button", { name: "Confirm issue" }).click();
     const issued = page.getByRole("dialog", { name: "Issued report", exact: true });
-    await expect(issued.getByText("Issued · retained", { exact: true })).toBeVisible();
+    await expect(issued.getByText("Issued and retained", { exact: true })).toBeVisible();
     const originalId = new URL(page.url()).searchParams.get("reportSnapshot");
     const retained = page.waitForEvent("download");
     await issued.getByRole("button", { name: "Download retained Excel" }).click();
@@ -33,12 +34,13 @@ for (const width of [1280, 390]) {
     await expect(issued.getByText("Correction reason: Source correction reviewed", { exact: true })).toBeVisible();
     await issued.getByRole("button", { name: "Open previous issue" }).click();
     await expect.poll(() => new URL(page.url()).searchParams.get("reportSnapshot")).toBe(originalId);
-    await expect(issued.getByText("Issued · retained", { exact: true })).toBeVisible();
+    await expect(issued.getByText("Issued and retained", { exact: true })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("retained-report.png"), fullPage: false });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.keyboard.press("Escape");
     await expect(issued).not.toBeVisible();
-    await page.getByRole("button", { name: "Report history", exact: true }).click();
+    await page.getByRole("button", { name: "More report actions", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Report history", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Issued reports", exact: true }).getByRole("button", { name: "Open retained report", exact: true })).toHaveCount(2);
   });
 }

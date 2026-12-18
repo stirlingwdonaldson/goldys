@@ -37,3 +37,10 @@ it("sends one explicit source/range/order/filter and preserves the all-page expo
   }));
   expect(await liveApi.getProductRankings(selection,{export:true})).toEqual(result);
 });
+
+it("reads the dashboard metric catalogue and keeps denied metrics", async () => {
+  const result = [{ id: "labour.cost", name: "Wages", definition: "d", unit: "AUD", sourceDomain: "labour", dimensions: ["DEPARTMENT"],
+    grains: ["DAY"], renderTypes: ["stat"], deniedResource: "labour.hours" }];
+  server.use(http.get("http://localhost:3000/api/dashboards/metrics", () => HttpResponse.json(result)));
+  expect(await liveApi.listDashboardMetrics()).toEqual(result);
+});

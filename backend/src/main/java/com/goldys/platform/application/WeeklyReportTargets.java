@@ -13,10 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class WeeklyReportTargets {
   private final JdbcTemplate jdbc;
   private final PermissionService permissions;
+  private final ReportCache cache;
 
-  public WeeklyReportTargets(JdbcTemplate jdbc, PermissionService permissions) {
+  public WeeklyReportTargets(JdbcTemplate jdbc, PermissionService permissions, ReportCache cache) {
     this.jdbc = jdbc;
     this.permissions = permissions;
+    this.cache = cache;
   }
 
   public record Target(String id, BigDecimal value, LocalDate effectiveFrom, String source) {}
@@ -41,6 +43,10 @@ public class WeeklyReportTargets {
   @Transactional(readOnly = true)
   public List<Target> get(UserRole role, LocalDate week) {
     permissions.require(role, new ResourceKey("weekly-report.targets"), PermissionAction.READ);
+    return forWeek(week);
+  }
+
+  List<Target> forWeek(LocalDate week) {
     validateWeek(week);
     return jdbc.query(
         """
@@ -91,6 +97,7 @@ public class WeeklyReportTargets {
           entry.getValue(),
           "Edited in weekly report",
           actor);
+    cache.clearAfterCommit(ReportCache.WEEKLY);
     return get(role, edit.effectiveFrom());
   }
 

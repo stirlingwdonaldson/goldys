@@ -1,4 +1,5 @@
 "use client";
+import { NATIVE_SELECT } from "@/components/ui/surfaces";
 import { useRef, useState } from "react";
 import { useApi } from "@/lib/demo-mode";
 import type {
@@ -169,12 +170,12 @@ export function ReportingMappingEditor() {
           setThrough(queueTo);
         }}
       />
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3">
         {Object.entries(choices).map(([key, values]) => (
-          <label key={key} className="flex flex-col gap-1 text-sm">
+          <label key={key} className="flex flex-col gap-2 text-sm">
             {labels[key as keyof typeof labels]}
             <select
-              className="rounded border bg-background p-2"
+              className={NATIVE_SELECT}
               value={mapping[key as keyof typeof choices]}
               disabled={busy}
               onChange={(e) => {
@@ -199,7 +200,7 @@ export function ReportingMappingEditor() {
             </select>
           </label>
         ))}
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-2 text-sm">
           Exact identity ({mapping.sourceSystem})
           <Input
             value={mapping.entityKey}
@@ -207,7 +208,7 @@ export function ReportingMappingEditor() {
             onChange={(e) => change({ entityKey: e.target.value })}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-2 text-sm">
           Effective from
           <Input
             type="date"
@@ -216,7 +217,7 @@ export function ReportingMappingEditor() {
             onChange={(e) => change({ effectiveFrom: e.target.value })}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-2 text-sm">
           Preview through (up to one year)
           <Input
             type="date"
@@ -230,7 +231,7 @@ export function ReportingMappingEditor() {
           />
         </label>
       </div>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-2 text-sm">
         Review reason and evidence
         <textarea
           className="min-h-24 rounded border bg-background p-2"
@@ -279,7 +280,7 @@ export function ReportingMappingEditor() {
       {error ? <InlineError>{error}</InlineError> : null}
       {message ? <p role="status">{message}</p> : null}
       {preview ? (
-        <div className="flex flex-col gap-3 rounded border p-3">
+        <div className="flex flex-col gap-4 rounded border p-4">
           <p>
             {preview.reviewable
               ? "Identity can be reviewed"

@@ -122,7 +122,7 @@ function ChangeTable({ rows, against, againstComplete }: { rows: CountChange[]; 
     { id: "status", accessorFn: r => STATUS[r.status].label, header: "Status", meta: { title: "Status" },
       cell: ({ row: { original: r } }) => <Badge variant={STATUS[r.status].variant}>{STATUS[r.status].label}</Badge> },
   ];
-  return <div className="flex flex-col gap-3">
+  return <div className="flex flex-col gap-4">
     <p className="text-sm text-muted-foreground">
       Against {formatDay(against.date)} ({stocktakeName(against)}). Items are matched by CTB stock id or code and unit, never by name; an item counted in several areas is added up per unit.
       {againstComplete ? "" : " The earlier count looks incomplete, so items it missed show as not in the earlier count and value changes may be overstated."}

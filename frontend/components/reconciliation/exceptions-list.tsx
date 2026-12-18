@@ -112,8 +112,8 @@ export function ExceptionsList({
     return (
       <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-12 text-center">
         <CheckCircle2 className="size-6 text-status-success" aria-hidden="true" />
-        <p className="mt-3 text-sm font-semibold">All reconciled</p>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-4 text-sm font-semibold">All reconciled</p>
+        <p className="mt-2 text-sm text-muted-foreground">
           No open {kind === "daily" ? "daily-sales" : "product-sales"} exceptions were returned. This does not verify source completeness.
         </p>
       </div>
@@ -122,7 +122,7 @@ export function ExceptionsList({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-xl border">
+      <div data-surface="table" className="overflow-hidden rounded-xl border">
         {rows.length === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-muted-foreground">
             No matches on this page. Try another page or change the filters.
@@ -136,7 +136,7 @@ export function ExceptionsList({
               const label = humanizeKey(ex.field);
               const selected = selectedId === ex.recordId || selectedId === ex.id;
               return (
-                <li key={ex.id} className="border-t first:border-t-0">
+                <li key={ex.id} data-surface-row className="border-t first:border-t-0">
                   <button
                     type="button"
                     ref={(el) => {
@@ -146,9 +146,9 @@ export function ExceptionsList({
                     onFocus={() => setActive(i)}
                     aria-label={`Review ${kind === "product" ? ex.recordId : ""} ${formatDay(date)} ${ex.field}`.replace(/\s+/g, " ").trim()}
                     className={cn(
-                      "grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-left lg:grid-cols-[minmax(7rem,9rem)_1fr_auto]",
-                      "transition-colors hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:outline-none",
-                      selected && "bg-muted/60 shadow-[inset_3px_0_0_hsl(var(--primary))]",
+                      "grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-4 text-left lg:grid-cols-[minmax(7rem,9rem)_1fr_auto]",
+                      "transition-colors hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:outline-hidden",
+                      selected && "bg-muted/60 shadow-[inset_3px_0_0_var(--color-primary)]",
                     )}
                   >
                     <span className="min-w-0">
@@ -159,7 +159,7 @@ export function ExceptionsList({
                         {kind === "product" ? `${formatDay(date)} · ${label}` : label}
                       </span>
                     </span>
-                    <span className="col-span-2 row-start-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 lg:col-span-1 lg:row-start-auto">
+                    <span className="col-span-2 row-start-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 lg:col-span-1 lg:row-start-auto">
                       {ex.sources.map((s) => (
                         <SourceLabel key={s.source} source={s.source}>
                           <span
@@ -193,9 +193,9 @@ export function ExceptionsList({
         page: safePage, pageSize, total: filtered.length,
         onPageChange: setPage, onPageSizeChange: setPageSize,
       })} />
-      <p className="hidden items-center gap-1.5 px-1 text-xs text-muted-foreground md:flex">
+      <p className="hidden items-center gap-2 px-2 text-xs text-muted-foreground md:flex">
         <Kbd>J</Kbd>
-        <Kbd>K</Kbd> move · <Kbd>Enter</Kbd> open · <Kbd>Esc</Kbd> close
+        <Kbd>K</Kbd> move, <Kbd>Enter</Kbd> open, <Kbd>Esc</Kbd> close
       </p>
     </div>
   );

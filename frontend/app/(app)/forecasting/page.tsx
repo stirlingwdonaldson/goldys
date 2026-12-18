@@ -86,11 +86,11 @@ function DayByDay({ rows }: { rows: ForecastDayRow[] }) {
     <ul data-testid="day-by-day" className="divide-y">
       {rows.map((d) => (
         <li key={d.date} className="flex flex-wrap items-center justify-between gap-2 py-2">
-          <div className="flex items-baseline gap-3">
+          <div className="flex items-baseline gap-4">
             <span className="text-sm font-medium">{formatDay(d.date)}</span>
             <span className="text-sm text-muted-foreground">{formatNumber(d.median)}</span>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {driverChips(d).map((chip) => (
               <Badge key={chip} variant="neutral">
                 {chip}
@@ -106,7 +106,7 @@ function DayByDay({ rows }: { rows: ForecastDayRow[] }) {
 function ForecastTable({ rows }: { rows: ForecastDayRow[] }) {
   const { pageRows, pagination } = useClientPagination(rows);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Table className="w-full text-sm">
         <thead>
           <tr className="text-left text-muted-foreground">
@@ -123,16 +123,16 @@ function ForecastTable({ rows }: { rows: ForecastDayRow[] }) {
         <tbody>
           {pageRows.map((d) => (
             <tr key={d.date} className="border-t">
-              <td className="py-1.5">{formatDay(d.date)}</td>
-              <td className="py-1.5">{formatNumber(d.median)}</td>
-              <td className="py-1.5">
+              <td className="py-2">{formatDay(d.date)}</td>
+              <td className="py-2">{formatNumber(d.median)}</td>
+              <td className="py-2">
                 {formatNumber(d.p10)} – {formatNumber(d.p90)}
               </td>
-              <td className="py-1.5">{formatNumber(d.food)}</td>
-              <td className="py-1.5">{formatNumber(d.bev)}</td>
-              <td className="py-1.5">{formatNumber(d.baseline)}</td>
-              <td className="py-1.5">{formatNumber(d.observedBookedCovers)}</td>
-              <td className="py-1.5">{formatNumber(d.bookedCovers)}</td>
+              <td className="py-2">{formatNumber(d.food)}</td>
+              <td className="py-2">{formatNumber(d.bev)}</td>
+              <td className="py-2">{formatNumber(d.baseline)}</td>
+              <td className="py-2">{formatNumber(d.observedBookedCovers)}</td>
+              <td className="py-2">{formatNumber(d.bookedCovers)}</td>
             </tr>
           ))}
         </tbody>
@@ -161,11 +161,11 @@ function AccuracyComparisonTable({ diagnostics }: { diagnostics: ForecastDiagnos
       <tbody>
         {rows.map((r) => (
           <tr key={r.label} className="border-t">
-            <td className="py-1.5 font-medium">{r.label}</td>
-            <td className="py-1.5">{formatNumber(r.model?.mae, 1)}</td>
-            <td className="py-1.5">{formatNumber(r.baseline?.mae, 1)}</td>
-            <td className="py-1.5">{r.model?.mape == null ? "—" : `${formatNumber(r.model.mape, 1)}%`}</td>
-            <td className="py-1.5">{r.baseline?.mape == null ? "—" : `${formatNumber(r.baseline.mape, 1)}%`}</td>
+            <td className="py-2 font-medium">{r.label}</td>
+            <td className="py-2">{formatNumber(r.model?.mae, 1)}</td>
+            <td className="py-2">{formatNumber(r.baseline?.mae, 1)}</td>
+            <td className="py-2">{r.model?.mape == null ? "—" : `${formatNumber(r.model.mape, 1)}%`}</td>
+            <td className="py-2">{r.baseline?.mape == null ? "—" : `${formatNumber(r.baseline.mape, 1)}%`}</td>
           </tr>
         ))}
       </tbody>
@@ -176,13 +176,13 @@ function AccuracyComparisonTable({ diagnostics }: { diagnostics: ForecastDiagnos
 function BeatsBaselineBanner({ beatsBaseline }: { beatsBaseline: boolean | null }) {
   if (beatsBaseline == null) return null;
   return beatsBaseline ? (
-    <div className="rounded-xl bg-status-success-soft p-3 text-sm font-medium text-status-success">
+    <div className="rounded-xl bg-status-success-soft p-4 text-sm font-medium text-status-success">
       XGBoost beats the seasonal-naive baseline in diagnostic validation.
     </div>
   ) : (
     <div
       role="status"
-      className="rounded-xl bg-status-conflict-soft p-3 text-sm font-medium text-status-conflict"
+      className="rounded-xl bg-status-conflict-soft p-4 text-sm font-medium text-status-conflict"
     >
       XGBoost does not beat the seasonal-naive baseline in diagnostic validation.
     </div>
@@ -203,10 +203,10 @@ function WeekdayErrorTable({ rows }: { rows: WeekdayErrorRow[] }) {
       <tbody>
         {rows.map((r) => (
           <tr key={r.day ?? "unknown"} className="border-t">
-            <td className="py-1.5">{r.day ?? "—"}</td>
-            <td className="py-1.5">{formatNumber(r.n)}</td>
-            <td className="py-1.5">{formatNumber(r.mae, 1)}</td>
-            <td className="py-1.5">{r.mape == null ? "—" : `${formatNumber(r.mape, 1)}%`}</td>
+            <td className="py-2">{r.day ?? "—"}</td>
+            <td className="py-2">{formatNumber(r.n)}</td>
+            <td className="py-2">{formatNumber(r.mae, 1)}</td>
+            <td className="py-2">{r.mape == null ? "—" : `${formatNumber(r.mape, 1)}%`}</td>
           </tr>
         ))}
       </tbody>
@@ -229,11 +229,11 @@ function WorstMissesTable({ rows }: { rows: BacktestRow[] }) {
       <tbody>
         {rows.map((r) => (
           <tr key={r.date ?? "unknown"} className="border-t">
-            <td className="py-1.5">{r.date ? formatDay(r.date) : "—"}</td>
-            <td className="py-1.5">{formatNumber(r.actualNet)}</td>
-            <td className="py-1.5">{formatNumber(r.predictedNet)}</td>
-            <td className="py-1.5">{formatNumber(r.error)}</td>
-            <td className="py-1.5">{r.absPctError == null ? "—" : `${formatNumber(r.absPctError, 1)}%`}</td>
+            <td className="py-2">{r.date ? formatDay(r.date) : "—"}</td>
+            <td className="py-2">{formatNumber(r.actualNet)}</td>
+            <td className="py-2">{formatNumber(r.predictedNet)}</td>
+            <td className="py-2">{formatNumber(r.error)}</td>
+            <td className="py-2">{r.absPctError == null ? "—" : `${formatNumber(r.absPctError, 1)}%`}</td>
           </tr>
         ))}
       </tbody>
@@ -253,7 +253,7 @@ type ComparisonPoint = ForecastComparison["points"][number];
 function ComparisonTable({ points }: { points: ComparisonPoint[] }) {
   const { pageRows, pagination } = useClientPagination(points);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Table className="w-full text-sm">
         <thead>
           <tr className="text-left text-muted-foreground">
@@ -265,9 +265,9 @@ function ComparisonTable({ points }: { points: ComparisonPoint[] }) {
         <tbody>
           {pageRows.map((p) => (
             <tr key={p.date} className="border-t">
-              <td className="py-1.5">{formatDay(p.date)}</td>
-              <td className="py-1.5">{formatNumber(p.predictedMedian)}</td>
-              <td className="py-1.5">{p.actual == null ? "—" : formatNumber(p.actual)}</td>
+              <td className="py-2">{formatDay(p.date)}</td>
+              <td className="py-2">{formatNumber(p.predictedMedian)}</td>
+              <td className="py-2">{p.actual == null ? "—" : formatNumber(p.actual)}</td>
             </tr>
           ))}
         </tbody>
@@ -350,8 +350,8 @@ export default function ForecastingPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Forecasting"
-        description="Forecast revenue forward from the bookings, covers and demand signals the pub knows ahead of time."
+        title="Forecasts"
+        description="What the pub is likely to take in the coming days, from bookings, covers and other signals known ahead of time."
         actions={<Button asChild variant="outline"><Link href="/stock-cover">Top item stock cover</Link></Button>}
       />
 
@@ -410,7 +410,7 @@ export default function ForecastingPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
                   <Button variant="brand" onClick={handleRun} disabled={starting}>
                     {starting ? "Starting…" : "Run forecast"}
                   </Button>
@@ -429,7 +429,7 @@ export default function ForecastingPage() {
 
             {activeRun?.status === "QUEUED" || activeRun?.status === "RUNNING" ? (
               <Card>
-                <CardContent className="flex items-center gap-3 py-4">
+                <CardContent className="flex items-center gap-4 py-4">
                   <Badge variant={STATUS_VARIANT[activeRun.status]}>{activeRun.status}</Badge>
                   <p className="text-sm text-muted-foreground">{runError || loadingRun ? "Last known status; current status is unconfirmed." : "Forecast is running — this can take a moment."}</p>
                 </CardContent>
@@ -528,7 +528,7 @@ export default function ForecastingPage() {
                   <CardDescription>The covariates the XGBoost diagnostic model was trained on.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {(diagnostics.features ?? []).map((f) => (
                       <Badge key={f} variant="neutral">
                         {f}
@@ -536,9 +536,9 @@ export default function ForecastingPage() {
                     ))}
                   </div>
                   {(diagnostics.warnings ?? []).length > 0 ? (
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                       <span className="text-sm font-medium">Warnings</span>
-                      <ul className="list-disc pl-5 text-sm text-muted-foreground">
+                      <ul className="list-disc pl-6 text-sm text-muted-foreground">
                         {(diagnostics.warnings ?? []).map((w) => (
                           <li key={w}>{w}</li>
                         ))}
@@ -640,7 +640,7 @@ export default function ForecastingPage() {
                   <ul data-testid="runs-list" className="divide-y">
                     {runs.map((run) => (
                       <li key={run.id} className="flex items-center justify-between gap-4 py-2">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-4">
                           <Badge variant={STATUS_VARIANT[run.status]}>{run.status}</Badge>
                           <span className="text-sm font-medium">{metricName(run.targetMetric)}</span>
                           <span className="text-sm text-muted-foreground">{formatDateTime(run.createdAt)}</span>

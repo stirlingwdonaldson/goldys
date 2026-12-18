@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, AlertTriangle, BarChart3, CheckCircle2, Clock, Gauge, Timer, XCircle } from "lucide-react";
+import { Activity, AlertTriangle, Gauge, XCircle } from "lucide-react";
 import { useApi } from "@/lib/demo-mode";
 import { Section } from "@/components/layout/section";
 import { QueryRegion } from "@/components/states/query-region";
@@ -14,6 +14,7 @@ import { ConnectorStatusBadge } from "@/components/connectors/connector-status-b
 import { FailureClassBadge } from "@/components/connectors/failure-class-badge";
 import { FAILURE_CLASS } from "@/lib/data-completeness";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { RunDayHeatmaps } from "./run-day-heatmaps";
 import { WidgetRenderer } from "@/components/widgets/widget-renderer";
@@ -43,11 +44,11 @@ export function ConnectorRunHistory() {
 
   return (
     <div className="flex flex-col gap-4" aria-labelledby="run-history-title">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h2 id="run-history-title" className="text-lg font-semibold">Run history</h2>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-            Every recorded connector run in the selected window, with outcomes by platform, connector and delivery dataset, plus failure causes and recent run evidence.
+          <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+            How often each source&apos;s runs worked in the selected window, and what went wrong when they didn&apos;t.
           </p>
         </div>
         <ToggleGroup type="single" value={String(days)} onValueChange={(value) => value && setDays(Number(value))} attached size="sm" aria-label="Run history period">
@@ -88,34 +89,33 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
   return (
     <>
       <p className="text-xs text-muted-foreground">
-        {formatDateTime(data.from)} to {formatDateTime(data.to)} · {formatNumber(data.totalRuns)} recorded runs ·{" "}
-        {data.recentRunsTruncated ? `latest ${data.recentRuns.length} runs shown in detail` : "all runs shown in detail"}
-        {data.recentFailuresTruncated ? ` · latest ${data.recentFailures.length} failures listed` : ""}
+        From {formatDateTime(data.from)} to {formatDateTime(data.to)}: {formatNumber(data.totalRuns)} recorded runs.{" "}
+        {data.recentRunsTruncated ? `The latest ${data.recentRuns.length} runs are shown in detail.` : "All runs are shown in detail."}
+        {data.recentFailuresTruncated ? ` The latest ${data.recentFailures.length} failures are listed.` : ""}
       </p>
+
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Run outcomes">
+        <StatCard label="Runs that worked" value={rate(clean, completed)} hint={`Includes ${formatNumber(noNewData)} quiet runs with no new data`} icon={Gauge} />
+        <StatCard label="Failed runs" value={formatNumber(failed)} hint={`${rate(failed, completed)} of completed runs`} icon={XCircle} />
+        <StatCard label="Partly imported runs" value={formatNumber(partial)} hint={`${rate(partial, completed)} of completed runs`} icon={AlertTriangle} />
+        <StatCard label="Total runs" value={formatNumber(data.totalRuns)} hint={`${formatNumber(running)} still running`} icon={Activity} />
+      </section>
 
       <RunDayHeatmaps daily={data.sourceDaily} />
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Run outcomes">
-        <StatCard label="Total runs" value={formatNumber(data.totalRuns)} hint={`${formatNumber(running)} still running`} icon={Activity} />
-        <StatCard
-          label="Successful"
-          value={formatNumber(success)}
-          hint={withNotes > 0 ? `${rate(success, completed)} · ${formatNumber(withNotes)} with data notes` : rate(success, completed)}
-          icon={CheckCircle2}
-        />
-        <StatCard label="Partial" value={formatNumber(partial)} hint={rate(partial, completed)} icon={AlertTriangle} />
-        <StatCard label="Failed" value={formatNumber(failed)} hint={rate(failed, completed)} icon={XCircle} />
-        <StatCard label="No new data" value={formatNumber(noNewData)} hint="Expected quiet runs, not a fault" icon={Clock} />
-        <StatCard label="Clean rate" value={rate(clean, completed)} hint="Success plus no-new-data over completed runs" icon={Gauge} />
-        <StatCard label="Failure rate" value={rate(partial + failed, completed)} hint="Partial plus failed over completed runs" icon={BarChart3} />
-        <StatCard
-          label="Mean failed-run duration"
-          value={formatDurationSeconds(failureDurations.runs > 0 ? failureDurations.weighted / failureDurations.runs : null)}
-          hint="How long a failing run takes to become visible"
-          icon={Timer}
-        />
-      </section>
+      <Tabs defaultValue="failures">
+        <TabsList aria-label="Run history detail" className="h-auto max-w-full flex-wrap justify-start">
+          <TabsTrigger value="failures">Recent failures</TabsTrigger>
+          <TabsTrigger value="causes">Failure causes</TabsTrigger>
+          <TabsTrigger value="platforms">By source</TabsTrigger>
+          <TabsTrigger value="connectors">By connector</TabsTrigger>
+          <TabsTrigger value="datasets">By dataset</TabsTrigger>
+          <TabsTrigger value="notes">Data notes</TabsTrigger>
+          <TabsTrigger value="runs">Recent runs</TabsTrigger>
+          <TabsTrigger value="trend">Daily trend</TabsTrigger>
+        </TabsList>
 
+        <TabsContent value="platforms">
       <Section title="Outcomes by platform" description="Recorded runs per source system, including quiet runs and runs still in flight." card>
         <DataTable<RunHistoryPlatformSummary, unknown>
           data={platforms}
@@ -137,7 +137,9 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
           ]}
         />
       </Section>
+        </TabsContent>
 
+        <TabsContent value="connectors">
       <Section title="Outcomes by connector" description="Each connector feed separately, so a healthy feed cannot hide a failing companion." card>
         <DataTable<RunHistoryConnectorSummary, unknown>
           data={data.connectors}
@@ -165,7 +167,9 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
           ]}
         />
       </Section>
+        </TabsContent>
 
+        <TabsContent value="datasets">
       <Section
         title="Deliveries by dataset"
         description="What each run actually retained — for example stocktakes, wastage, sale items or invoices — with failures attributed to a dataset where the connector recorded a scope."
@@ -188,14 +192,16 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
             { accessorKey: "failedRuns", header: "Failed runs", cell: ({ row }) => <span className="tabular-nums text-destructive">{formatNumber(row.original.failedRuns)}</span> },
             { accessorKey: "failureCount", header: "Failure count", cell: ({ row }) => <span className="tabular-nums">{formatNumber(row.original.failureCount)}</span> },
             { accessorKey: "lastFailureAt", header: "Last failure", cell: ({ row }) => timeCell(row.original.lastFailureAt) },
-            { accessorKey: "failureTypes", header: "Causes", cell: ({ row }) => row.original.failureTypes.length > 0 ? <div className="flex max-w-64 flex-wrap gap-1">{row.original.failureTypes.map((type) => <Badge key={type} variant="outline">{type}</Badge>)}</div> : <span className="text-muted-foreground">{EMPTY}</span> },
+            { accessorKey: "failureTypes", header: "Causes", cell: ({ row }) => row.original.failureTypes.length > 0 ? <div className="flex max-w-64 flex-wrap gap-2">{row.original.failureTypes.map((type) => <Badge key={type} variant="outline">{type}</Badge>)}</div> : <span className="text-muted-foreground">{EMPTY}</span> },
           ]}
         />
         <p className="text-xs text-muted-foreground">
           A dataset with no observed runs may have returned no new data or failed before any raw evidence was stored. Attributed failures come from the recorded failure scopes.
         </p>
       </Section>
+        </TabsContent>
 
+        <TabsContent value="causes">
       <Section title="Failure causes" description="Grouped failure evidence with first and last occurrence and an example operator message." card>
         <DataTable<RunHistoryFailureCause, unknown>
           data={data.failureCauses}
@@ -213,12 +219,14 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
             { accessorKey: "count", header: "Occurrences", cell: ({ row }) => <span className="tabular-nums">{formatNumber(row.original.count)}</span> },
             { accessorKey: "firstAt", header: "First", cell: ({ row }) => timeCell(row.original.firstAt) },
             { accessorKey: "lastAt", header: "Last", cell: ({ row }) => timeCell(row.original.lastAt) },
-            { accessorKey: "datasets", header: "Datasets", cell: ({ row }) => row.original.datasets.length > 0 ? <div className="flex max-w-64 flex-wrap gap-1">{row.original.datasets.map((dataset) => <Badge key={dataset} variant="neutral">{datasetLabel(dataset)}</Badge>)}</div> : <span className="text-muted-foreground">Not attributed</span> },
+            { accessorKey: "datasets", header: "Datasets", cell: ({ row }) => row.original.datasets.length > 0 ? <div className="flex max-w-64 flex-wrap gap-2">{row.original.datasets.map((dataset) => <Badge key={dataset} variant="neutral">{datasetLabel(dataset)}</Badge>)}</div> : <span className="text-muted-foreground">Not attributed</span> },
             { accessorKey: "example", header: "Example", cell: ({ row }) => <span className="block max-w-md whitespace-normal text-xs text-muted-foreground" title={row.original.example ?? undefined}>{row.original.example ?? EMPTY}</span> },
           ]}
         />
       </Section>
+        </TabsContent>
 
+        <TabsContent value="notes">
       <Section
         title="Data notes"
         description="Holds, coverage gaps and qualifications kept for review. These runs completed; a note is not a failure."
@@ -242,9 +250,11 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
           ]}
         />
       </Section>
+        </TabsContent>
 
-      <RunOutcomeChart data={data} />
+        <TabsContent value="trend"><RunOutcomeChart data={data} /></TabsContent>
 
+        <TabsContent value="failures">
       <Section title="Recent failures" description="Individual failure times. Open a run to see its retained stages, references and recovery evidence." card>
         <DataTable<RunHistoryFailureEvent, unknown>
           data={data.recentFailures}
@@ -266,9 +276,11 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
             { id: "runLink", header: "", cell: ({ row }) => <Link className="underline underline-offset-2" href={`/logs?run=${encodeURIComponent(row.original.runId)}`}>Open run</Link> },
           ]}
         />
-        {data.recentFailuresTruncated ? <p className="text-xs text-muted-foreground">Showing the latest {data.recentFailures.length} failures. The cause breakdown above covers the whole window.</p> : null}
+        {data.recentFailuresTruncated ? <p className="text-xs text-muted-foreground">Showing the latest {data.recentFailures.length} failures. The Failure causes tab covers the whole window.</p> : null}
       </Section>
+        </TabsContent>
 
+        <TabsContent value="runs">
       <Section title="Recent runs" description="The latest run evidence, including how long each took and which datasets it retained." card>
         <DataTable<RunHistoryRun, unknown>
           data={data.recentRuns}
@@ -286,14 +298,23 @@ function RunHistoryBody({ data }: { data: ConnectorRunHistory }) {
             { accessorKey: "fetchedCount", header: "Fetched", cell: ({ row }) => <span className="tabular-nums">{formatNumber(row.original.fetchedCount)}</span> },
             { accessorKey: "persistedCount", header: "Persisted", cell: ({ row }) => <span className="tabular-nums">{formatNumber(row.original.persistedCount)}</span> },
             { accessorKey: "datasets", header: "Datasets", cell: ({ row }) => <DatasetBadges datasets={row.original.datasets.map((d) => d.dataset)} /> },
-            { accessorKey: "failures", header: "Failure", cell: ({ row }) => row.original.failures.length > 0 ? <div className="flex max-w-56 flex-wrap gap-1">{row.original.failures.map((f, index) => <Badge key={`${f.type}-${index}`} variant="failed" title={classifiedTitle(f)}>{f.type}</Badge>)}</div> : <span className="text-muted-foreground">{EMPTY}</span> },
-            { accessorKey: "notes", header: "Notes", cell: ({ row }) => row.original.notes.length > 0 ? <div className="flex max-w-56 flex-wrap gap-1">{row.original.notes.map((n, index) => <Badge key={`${n.type}-${index}`} variant="info" title={classifiedTitle(n)}>{n.type}</Badge>)}</div> : <span className="text-muted-foreground">{EMPTY}</span> },
+            { accessorKey: "failures", header: "Failure", cell: ({ row }) => row.original.failures.length > 0 ? <div className="flex max-w-56 flex-wrap gap-2">{row.original.failures.map((f, index) => <Badge key={`${f.type}-${index}`} variant="failed" title={classifiedTitle(f)}>{f.type}</Badge>)}</div> : <span className="text-muted-foreground">{EMPTY}</span> },
+            { accessorKey: "notes", header: "Notes", cell: ({ row }) => row.original.notes.length > 0 ? <div className="flex max-w-56 flex-wrap gap-2">{row.original.notes.map((n, index) => <Badge key={`${n.type}-${index}`} variant="info" title={classifiedTitle(n)}>{n.type}</Badge>)}</div> : <span className="text-muted-foreground">{EMPTY}</span> },
             { accessorKey: "closedByRunId", header: "Gap", cell: ({ row }) => row.original.failures.length > 0 ? <ClosureCell closedByRunId={row.original.closedByRunId} basis={row.original.closureBasis} /> : <span className="text-muted-foreground">{EMPTY}</span> },
             { id: "runLink", header: "", cell: ({ row }) => <Link className="underline underline-offset-2" href={`/logs?run=${encodeURIComponent(row.original.runId)}`}>Open run</Link> },
           ]}
         />
-        {data.recentRunsTruncated ? <p className="text-xs text-muted-foreground">Showing the latest {data.recentRuns.length} runs. The breakdowns above cover the whole window.</p> : null}
+        {data.recentRunsTruncated ? <p className="text-xs text-muted-foreground">Showing the latest {data.recentRuns.length} runs. The other tabs cover the whole window.</p> : null}
       </Section>
+        </TabsContent>
+      </Tabs>
+
+      <dl className="flex flex-wrap gap-x-8 gap-y-2 text-xs text-muted-foreground">
+        <div className="flex gap-2"><dt>Successful runs</dt><dd className="tabular-nums text-foreground">{formatNumber(success)}{withNotes > 0 ? `, ${formatNumber(withNotes)} with data notes` : ""}</dd></div>
+        <div className="flex gap-2"><dt>No new data</dt><dd className="tabular-nums text-foreground">{formatNumber(noNewData)}, expected quiet runs</dd></div>
+        <div className="flex gap-2"><dt>Failure rate</dt><dd className="tabular-nums text-foreground">{rate(partial + failed, completed)}, partial plus failed</dd></div>
+        <div className="flex gap-2"><dt>Average failed-run length</dt><dd className="tabular-nums text-foreground">{formatDurationSeconds(failureDurations.runs > 0 ? failureDurations.weighted / failureDurations.runs : null)}</dd></div>
+      </dl>
     </>
   );
 }
@@ -321,7 +342,7 @@ function RunOutcomeChart({ data }: { data: ConnectorRunHistory }) {
     schemaVersion: 2,
     id: "run-history-outcomes",
     type: "bar-chart",
-    title: `Run outcomes · last ${data.days} days`,
+    title: `Run outcomes over the last ${data.days} days`,
     description: "Successful, partial, failed and quiet connector runs per UTC day.",
     series: [
       { key: "success", label: "Success", points: data.daily.map((d) => ({ x: d.date, y: d.success })) },
@@ -331,13 +352,13 @@ function RunOutcomeChart({ data }: { data: ConnectorRunHistory }) {
     ],
     stacked: true,
   };
-  return <Section title="Run trend" description="Stacked outcomes per UTC day across the selected window." card><WidgetRenderer widget={widget} /></Section>;
+  return <Section title="Run outcomes by day" description="Stacked outcomes per UTC day across the selected window." card><WidgetRenderer widget={widget} /></Section>;
 }
 
 function DatasetBadges({ datasets }: { datasets: string[] }) {
   if (datasets.length === 0) return <span className="text-muted-foreground">{EMPTY}</span>;
   const grouped = [...new Set(datasets.map(datasetKey))].sort();
-  return <div className="flex max-w-64 flex-wrap gap-1">{grouped.map((dataset) => <Badge key={dataset} variant="neutral" title={dataset}>{datasetLabel(dataset)}</Badge>)}</div>;
+  return <div className="flex max-w-64 flex-wrap gap-2">{grouped.map((dataset) => <Badge key={dataset} variant="neutral" title={dataset}>{datasetLabel(dataset)}</Badge>)}</div>;
 }
 
 function timeCell(value: string | null) {

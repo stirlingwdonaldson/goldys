@@ -52,6 +52,23 @@ class ArchitectureBoundariesTest {
               "..connectors.lightspeed..");
 
   @ArchTest
+  static final ArchRule portalScraperIntakeIsIsolated =
+      noClasses()
+          .that()
+          .resideInAPackage("..connectors.portal..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "..api..",
+              "..application..",
+              "..reconciliation..",
+              "..reporting..",
+              "..connectors.ctb..",
+              "..connectors.lightspeed..",
+              "..connectors.opentable..",
+              "..connectors.tanda..");
+
+  @ArchTest
   static final ArchRule canonicalLabourDoesNotDependOnTandaAdapter =
       noClasses()
           .that()

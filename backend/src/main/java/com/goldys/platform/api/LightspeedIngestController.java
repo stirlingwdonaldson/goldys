@@ -56,92 +56,92 @@ public class LightspeedIngestController {
 
   @PostMapping("/lightspeed")
   ResponseEntity<Void> lightspeed(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestHeader(value = "X-Webhook-Token", required = false) String token,
       @RequestParam(value = "token", required = false) String queryToken) {
     String provided = StringUtils.hasText(token) ? token : queryToken;
     if (!tokenValid(provided)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    ingestService.ingest(body);
+    ingestService.ingest(body == null ? new byte[0] : body);
     return ResponseEntity.accepted().build();
   }
 
   @PostMapping("/lightspeed-products")
   ResponseEntity<Void> lightspeedProducts(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestHeader(value = "X-Webhook-Token", required = false) String token,
       @RequestParam(value = "token", required = false) String queryToken) {
     String provided = StringUtils.hasText(token) ? token : queryToken;
     if (!tokenValid(provided)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    productIngestService.ingest(body);
+    productIngestService.ingest(body == null ? new byte[0] : body);
     return ResponseEntity.accepted().build();
   }
 
   @PostMapping("/lightspeed-zreport")
   ResponseEntity<Void> lightspeedZReport(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestHeader(value = "X-Webhook-Token", required = false) String token,
       @RequestParam(value = "token", required = false) String queryToken) {
     String provided = StringUtils.hasText(token) ? token : queryToken;
     if (!tokenValid(provided)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    zReportIngestService.ingest(body);
+    zReportIngestService.ingest(body == null ? new byte[0] : body);
     return ResponseEntity.accepted().build();
   }
 
   @PostMapping("/lightspeed-payments")
   ResponseEntity<Void> lightspeedPayments(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestHeader(value = "X-Webhook-Token", required = false) String token,
       @RequestParam(value = "token", required = false) String queryToken) {
     String provided = StringUtils.hasText(token) ? token : queryToken;
     if (!tokenValid(provided)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    paymentIngestService.ingest(body);
+    paymentIngestService.ingest(body == null ? new byte[0] : body);
     return ResponseEntity.accepted().build();
   }
 
   @PostMapping("/lightspeed-deleted-sales")
   ResponseEntity<Void> lightspeedDeletedSales(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestHeader(value = "X-Webhook-Token", required = false) String token,
       @RequestParam(value = "token", required = false) String queryToken) {
     String provided = StringUtils.hasText(token) ? token : queryToken;
     if (!tokenValid(provided)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    deletedSaleIngestService.ingest(body);
+    deletedSaleIngestService.ingest(body == null ? new byte[0] : body);
     return ResponseEntity.accepted().build();
   }
 
   @PostMapping("/lightspeed-sale-items")
   ResponseEntity<Void> lightspeedSaleItems(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestHeader(value = "X-Webhook-Token", required = false) String token,
       @RequestParam(value = "token", required = false) String queryToken) {
     String provided = StringUtils.hasText(token) ? token : queryToken;
     if (!tokenValid(provided)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    saleItemIngestService.ingest(body);
+    saleItemIngestService.ingest(body == null ? new byte[0] : body);
     return ResponseEntity.accepted().build();
   }
 
   @PostMapping("/lightspeed-all-sales")
   ResponseEntity<Void> lightspeedAllSales(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestHeader(value = "X-Webhook-Token", required = false) String token,
       @RequestParam(value = "token", required = false) String queryToken) {
     String provided = StringUtils.hasText(token) ? token : queryToken;
     if (!tokenValid(provided)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    allSalesIngestService.ingest(body);
+    allSalesIngestService.ingest(body == null ? new byte[0] : body);
     return ResponseEntity.accepted().build();
   }
 

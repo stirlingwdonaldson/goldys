@@ -79,6 +79,32 @@ class DashboardVersioningTest {
   }
 
   @Test
+  void autosavesFoldIntoTheSameEditorsOpenRevision() {
+    var d = service.create(OWNER, "a@b.com", inputWithTitle("original"));
+    service.update(OWNER, "a@b.com", d.id(), inputWithTitle("explicit"));
+
+    service.update(OWNER, "a@b.com", d.id(), inputWithTitle("typing"), true);
+    var latest = service.update(OWNER, "a@b.com", d.id(), inputWithTitle("typed"), true);
+
+    assertThat(latest.title()).isEqualTo("typed");
+    assertThat(service.revisions(OWNER, "a@b.com", d.id())).hasSize(2);
+    assertThat(service.restore(OWNER, "a@b.com", d.id(), 2).title()).isEqualTo("typed");
+
+    service.update(OWNER, "other@b.com", d.id(), inputWithTitle("someone else"), true);
+    assertThat(service.revisions(OWNER, "a@b.com", d.id())).hasSize(4);
+  }
+
+  @Test
+  void autosaveNeverOverwritesTheCreationRevision() {
+    var d = service.create(OWNER, "a@b.com", inputWithTitle("original"));
+
+    service.update(OWNER, "a@b.com", d.id(), inputWithTitle("typed"), true);
+
+    assertThat(service.revisions(OWNER, "a@b.com", d.id())).hasSize(2);
+    assertThat(service.restore(OWNER, "a@b.com", d.id(), 1).title()).isEqualTo("original");
+  }
+
+  @Test
   void restoreWritesANewRevisionAndRoundTripsLocalDate() {
     var input = inputWithTitle("original");
 

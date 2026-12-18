@@ -88,6 +88,38 @@ def test_emptyFutureBookTopsUpToWeekdayAverage():
     assert topped_up == pytest.approx(50.0)
 
 
+def test_weekdayCurveTopsUpEachWeekdayByItsOwnPickup():
+    history = pd.date_range("2026-01-05", periods=28, freq="D")
+    daily = pd.DataFrame({"date": history, "booked_covers": 100.0})
+    snapshot = pd.Timestamp("2026-02-02")
+    tuesday, saturday = pd.Timestamp("2026-02-10"), pd.Timestamp("2026-02-14")
+    daily = pd.concat(
+        [daily, pd.DataFrame({"date": [tuesday, saturday], "booked_covers": [20.0, 60.0]})],
+        ignore_index=True,
+    )
+    rows = [[1.0] * 61 for _ in range(7)]
+    rows[1] = [1.0] + [0.2] * 60
+    rows[5] = [1.0] + [0.6] * 60
+    rows[0] = None
+    flat = pd.Series(1.0, index=range(61))
+
+    out = forecast_module.apply_maturity(
+        daily, snapshot, flat, weekday_curve=forecast_module.weekday_curve_frame(rows)
+    ).set_index("date")
+
+    assert out.at[tuesday, "booked_covers"] == pytest.approx(20.0 + 0.8 * 100.0)
+    assert out.at[saturday, "booked_covers"] == pytest.approx(60.0 + 0.4 * 100.0)
+    assert out.at[saturday, "book_maturity"] == pytest.approx(0.6)
+
+
+def test_weekdayCurveFrameHandlesMissingRows():
+    assert forecast_module.weekday_curve_frame(None) is None
+    assert forecast_module.weekday_curve_frame([None] * 7) is None
+    frame = forecast_module.weekday_curve_frame([[1.0, 0.5]] + [None] * 6)
+    assert frame.at[1, 0] == pytest.approx(0.5)
+    assert np.isnan(frame.at[1, 3])
+
+
 def test_baselineIsMeanOfLastFourSameWeekdays(monkeypatch):
     internal = _history_frame(70)
     models = _stub_models()

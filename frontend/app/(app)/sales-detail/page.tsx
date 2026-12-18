@@ -3,6 +3,7 @@
 import { Suspense, useRef } from "react";
 import { useInvestigationUrl, investigationRange } from "@/lib/use-investigation-url";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { formatFullDay } from "@/lib/format";
 import { PageHeader } from "@/components/layout/page-header";
 import { Section } from "@/components/layout/section";
 import { LoadingState } from "@/components/states/loading-state";
@@ -49,23 +50,22 @@ function SalesDetail() {
   function switchTab(value: string) { setTab(value); }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
-        title="Sales detail"
-        description="Payments, deleted orders, and sale items behind the sales totals."
+        title="Transactions"
+        description="Whether what was rung up matches what was paid, and the payments, deleted orders and items behind it."
+        actions={<TimeRangeSelector value={range} onChange={(value) => update({ ...value, "payments-page": null, "deleted-page": null, "items-page": null })} />}
       />
 
-      <TimeRangeSelector value={range} onChange={(value) => update({ ...value, "payments-page": null, "deleted-page": null, "items-page": null })} />
-
       <Section
-        title="Sales and POS payments"
-        description="Compare recorded merchandise with POS payments for the selected period."
+        title="Sales against payments"
+        description="Items rung up compared with POS payments taken in this period."
       >
         <SettlementFlowView from={range.from} to={range.to} />
       </Section>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
-        <TabsList aria-label="Sales detail section">
+        <TabsList aria-label="Transaction detail">
           {TABS.map((t) => (
             <TabsTrigger key={t.value} value={t.value}>
               {t.label}
@@ -76,7 +76,7 @@ function SalesDetail() {
 
       <Sheet open={selectedSale !== null} onOpenChange={(open) => { if (!open) closePanel("sale"); }}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-5xl" onCloseAutoFocus={(event) => restoreFocus(event, Array.from(document.querySelectorAll<HTMLButtonElement>("button[aria-label]")).find(button => button.getAttribute("aria-label") === `View sale ${lastSale.current}`))}>
-          <SheetHeader><SheetTitle>Sale {selectedSale}</SheetTitle><SheetDescription>{range.from} to {range.to}, inclusive. Recorded merchandise and payments.</SheetDescription></SheetHeader>
+          <SheetHeader><SheetTitle>Sale {selectedSale}</SheetTitle><SheetDescription>{formatFullDay(range.from)} to {formatFullDay(range.to)}. Items rung up and payments taken.</SheetDescription></SheetHeader>
           {selectedSale ? <SaleSummaryView key={selectedSale} saleNumber={selectedSale} from={range.from} to={range.to} /> : null}
         </SheetContent>
       </Sheet>
@@ -92,8 +92,8 @@ function SalesDetail() {
       ) : null}
 
       <Section
-        title="Data lineage"
-        description="From the Lightspeed webhook, through the raw ledger and resolution, to the metric."
+        title="Where these figures come from"
+        description="From Lightspeed, through the stored source records and reconciliation, to the figures above."
       >
         <LineageGraphView domain={lineageDomainForTab(tab)} onSwitchTab={switchTab} />
       </Section>

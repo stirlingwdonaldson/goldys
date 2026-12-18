@@ -68,7 +68,7 @@ export function EntityMapView() {
   };
 
   const search = (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <div className="relative">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input
@@ -84,14 +84,14 @@ export function EntityMapView() {
         />
       </div>
       {matches.length > 0 ? (
-        <ul className="max-h-56 overflow-y-auto rounded-lg border bg-popover/95 p-1 shadow-lg backdrop-blur">
+        <ul className="max-h-56 overflow-y-auto rounded-lg border bg-popover/95 p-2 shadow-lg backdrop-blur-sm">
           {matches.map((entity) => (
             <li key={entity.id}>
               <Button
                 type="button"
                 variant="ghost"
                 onClick={() => focusFromSearch(entity.id)}
-                className="h-auto w-full justify-start gap-2 px-2 py-1.5 text-left text-ui font-normal"
+                className="h-auto w-full justify-start gap-2 px-2 py-2 text-left text-ui font-normal"
               >
                 <GroupDot group={entity.group} colours={colours} />
                 <span className="min-w-0 flex-1 truncate">{entity.label}</span>
@@ -112,7 +112,7 @@ export function EntityMapView() {
         <Card className="grid min-h-56 place-items-center p-6 text-center">
           <div>
             <p className="text-sm font-medium">3D view unavailable</p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-2 text-sm text-muted-foreground">
               This browser cannot open a WebGL canvas. The entity index below has every entity and
               relationship.
             </p>
@@ -127,7 +127,7 @@ export function EntityMapView() {
           style={{
             height: "clamp(560px, calc(100vh - 15rem), 880px)",
             backgroundImage:
-              "radial-gradient(80% 70% at 50% 18%, hsl(var(--brand) / 0.14), transparent 62%)",
+              "radial-gradient(80% 70% at 50% 18%, color-mix(in srgb, var(--color-brand) 14%, transparent), transparent 62%)",
           }}
         >
           <EntityForceGraph
@@ -140,9 +140,9 @@ export function EntityMapView() {
 
           <div className="absolute left-3 top-3 z-10 w-72 max-w-[calc(100%-1.5rem)]">{search}</div>
 
-          <div className="absolute right-3 top-3 z-10 hidden w-44 rounded-lg border bg-popover/95 p-2.5 text-popover-foreground shadow-lg backdrop-blur sm:block">
-            <p className="mb-1.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">Entity groups</p>
-            <ul className="flex flex-col gap-1">
+          <div className="absolute right-3 top-3 z-10 hidden w-44 rounded-lg border bg-popover/95 p-2 text-popover-foreground shadow-lg backdrop-blur-sm sm:block">
+            <p className="mb-2 text-2xs font-medium uppercase tracking-wide text-muted-foreground">Entity groups</p>
+            <ul className="flex flex-col gap-2">
               {ENTITY_GROUPS.map((group) => (
                 <li key={group.id} className="flex items-center gap-2 text-xs">
                   <GroupDot group={group.id} colours={colours} />
@@ -165,12 +165,12 @@ export function EntityMapView() {
             />
           ) : (
             <p className="pointer-events-none absolute bottom-3 left-3 z-10 max-w-xs text-xs text-primary-foreground/50">
-              Hover to identify · Select to open · Search or use the index to jump.
+              Hover to identify, select to open, or search to jump to one.
             </p>
           )}
 
           <p className="pointer-events-none absolute bottom-3 right-3 z-10 text-2xs text-primary-foreground/45">
-            Drag to orbit · Scroll to zoom · Right-drag to pan
+            Drag to orbit, scroll to zoom, right-drag to pan.
           </p>
         </Card>
       ) : null}
@@ -192,10 +192,10 @@ export function EntityMapView() {
         <summary className="cursor-pointer text-sm font-medium">
           Entity index <span className="tabular-nums text-muted-foreground">({ENTITIES.length})</span>
         </summary>
-        <div className="mt-3 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-4 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {ENTITY_GROUPS.map((group) => (
             <section key={group.id} aria-label={group.label}>
-              <h3 className="mb-1.5 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <h3 className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 <GroupDot group={group.id} colours={colours} />
                 {group.label}
               </h3>
@@ -208,7 +208,7 @@ export function EntityMapView() {
                       onClick={() => focusFromIndex(entity.id)}
                       aria-current={entity.id === focusId ? "true" : undefined}
                       className={cn(
-                        "h-auto w-full justify-start gap-2 px-2 py-1.5 text-left text-ui font-normal",
+                        "h-auto w-full justify-start gap-2 px-2 py-2 text-left text-ui font-normal",
                         entity.id === focusId && "bg-muted font-medium",
                       )}
                     >
@@ -268,7 +268,7 @@ function FocusCard({
       aria-label={`${entity.label} details`}
       aria-live="polite"
       className={cn(
-        "flex flex-col gap-3 rounded-lg border bg-popover/95 p-3 text-sm shadow-lg backdrop-blur",
+        "flex flex-col gap-4 rounded-lg border bg-popover/95 p-4 text-sm shadow-lg backdrop-blur-sm",
         floating && "absolute bottom-3 left-3 z-10 max-h-[calc(100%-1.5rem)] w-80 overflow-y-auto",
       )}
     >
@@ -292,7 +292,7 @@ function FocusCard({
         </Button>
       </div>
       <div>
-        <h3 className="mb-1 text-xs font-medium text-muted-foreground">
+        <h3 className="mb-2 text-xs font-medium text-muted-foreground">
           Connected ({neighbours.length})
         </h3>
         <ul className="flex flex-col">
@@ -302,7 +302,7 @@ function FocusCard({
                 type="button"
                 variant="ghost"
                 onClick={() => onFocus(other.id)}
-                className="h-auto w-full justify-start gap-2 px-2 py-1.5 text-left text-ui font-normal"
+                className="h-auto w-full justify-start gap-2 px-2 py-2 text-left text-ui font-normal"
                 title={`${relationship.label} · ${relationship.cardinality}`}
               >
                 <GroupDot group={other.group} colours={colours} />

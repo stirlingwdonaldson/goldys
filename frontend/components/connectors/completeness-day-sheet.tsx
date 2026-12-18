@@ -23,12 +23,12 @@ export function CompletenessDaySheet({ day, freshness, onClose, onCloseAutoFocus
         </SheetHeader>
         <div className="space-y-6 p-4 text-sm">
           <div className="flex items-center gap-2"><CompletenessStatusBadge status={day.status} /></div>
-          {freshness?.signInNeeded ? <p role="status" className="rounded-md bg-destructive-soft p-3 text-foreground">{connectorIssue("OPENTABLE_SIGN_IN_NEEDED").guidance}</p> : null}
+          {freshness?.signInNeeded ? <p role="status" className="rounded-md bg-destructive-soft p-4 text-foreground">{connectorIssue("OPENTABLE_SIGN_IN_NEEDED").guidance}</p> : null}
 
           <section aria-labelledby="completeness-activity">
             <h3 id="completeness-activity" className="font-medium">Activity on this day</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Counted by the venue day each run started.</p>
-            <dl className="mt-2 grid grid-cols-3 gap-3">
+            <p className="mt-2 text-xs text-muted-foreground">Counted by the venue day each run started.</p>
+            <dl className="mt-2 grid grid-cols-3 gap-4">
               <Figure label="Runs" value={formatNumber(day.runs)} />
               <Figure label="Raw records landed" value={formatNumber(day.landed)} />
               <Figure label="Failures recovered" value={formatNumber(day.recoveredFailures)} />
@@ -37,9 +37,9 @@ export function CompletenessDaySheet({ day, freshness, onClose, onCloseAutoFocus
 
           <section aria-labelledby="completeness-published">
             <h3 id="completeness-published" className="font-medium">Published for this trading day</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Current canonical records whose business date is this day.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Current canonical records whose business date is this day.</p>
             <ul className="mt-2 divide-y rounded-md border">
-              {day.published.map((p) => <li key={p.dataset} className="flex items-center gap-2 px-3 py-2">
+              {day.published.map((p) => <li key={p.dataset} className="flex items-center gap-2 px-4 py-2">
                 <span>{datasetLabel(p.dataset)}</span>
                 {p.missing ? <Badge variant="missing">Missing</Badge> : null}
                 {!p.expected && !p.missing ? <span className="text-xs text-muted-foreground">Not expected daily</span> : null}
@@ -63,8 +63,8 @@ function Figure({ label, value }: { label: string; value: string }) {
 function IssueList({ id, title, empty, issues }: { id: string; title: string; empty: string; issues: CompletenessIssue[] }) {
   return <section aria-labelledby={id}>
     <h3 id={id} className="font-medium">{title}</h3>
-    {issues.length === 0 ? <p className="mt-1 text-muted-foreground">{empty}</p> : <ul className="mt-2 space-y-3">
-      {issues.map((issue) => <li key={`${issue.connectorName}:${issue.type}`} className="space-y-1 rounded-md border p-3">
+    {issues.length === 0 ? <p className="mt-2 text-muted-foreground">{empty}</p> : <ul className="mt-2 space-y-4">
+      {issues.map((issue) => <li key={`${issue.connectorName}:${issue.type}`} className="space-y-2 rounded-md border p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">{connectorIssue(issue.type).title}</span>
           <FailureClassBadge failureClass={issue.failureClass} />

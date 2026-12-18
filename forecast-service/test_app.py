@@ -13,7 +13,6 @@ from external import (
     SCHOOL_COLUMNS,
     UNIVERSITY_COLUMNS,
     WEATHER_COLUMNS,
-    Config,
 )
 from model import TrainedModels
 
@@ -179,6 +178,16 @@ def test_pastFutureCovariatesArePassed(client, monkeypatch):
     assert covariates.shape[1] == len(body["dates"]) + body["horizon"]
 
 
+def test_pickupCurveIsAcceptedAndMustCoverEveryWeekday(client, monkeypatch):
+    monkeypatch.setattr(forecast_module, "build_external_features", _stub_external)
+    body = _body()
+    body["pickup_curve"] = [[1.0, 0.5, 0.3]] * 6 + [None]
+    assert client.post("/forecast", json=body).status_code == 200
+
+    body["pickup_curve"] = [[1.0, 0.5]] * 6
+    assert client.post("/forecast", json=body).status_code == 422
+
+
 def test_forecastAnchorsAtLastLabelledNetDate(client, monkeypatch):
     monkeypatch.setattr(forecast_module, "build_external_features", _stub_external)
     body = _future_book_body(n=60, horizon=7, trailing=3)
@@ -216,45 +225,34 @@ def test_prewarm_enabled_parses_env(monkeypatch):
     assert app_module._prewarm_enabled() is False
 
 
-def test_splitFutureUsesWrittenBackShareForNextDayLag():
-
-
-    history_n = 40
-    dates = pd.date_range("2026-01-05", periods=history_n + 8, freq="D")
+def test_splitFutureUsesWeekdayShareShiftedByRecentLevel():
+    history_n = 56
+    dates = pd.date_range("2026-01-05", periods=history_n + 7, freq="D")
     frame = pd.DataFrame({"date": dates})
-    frame["net_revenue"] = np.nan
-    frame.loc[: history_n - 1, "net_revenue"] = 1000.0
-    frame["food_share"] = np.nan
-    frame.loc[: history_n - 1, "food_share"] = 0.5
-    frame["food_revenue"] = np.nan
-    frame.loc[: history_n - 1, "food_revenue"] = 500.0
-    frame["bev_revenue"] = np.nan
-    frame.loc[: history_n - 1, "bev_revenue"] = 500.0
-    frame["booked_covers"] = 50.0
-    frame = forecast_module.add_calendar_features(frame)
+    share = np.where(frame["date"].dt.day_of_week == 0, 0.6, 0.4)
+    share = share + np.where(frame.index >= history_n - 28, 0.05, 0.0)
+    frame["food_share"] = np.where(frame.index < history_n, share, np.nan)
     cutoff = frame["date"].iloc[history_n - 1]
+    models = TrainedModels(net_model=None, share_model=object(), features=[], share_features=[])
 
-    class LagShareModel:
-        def predict(self, matrix):
-            return np.clip(
-                matrix["food_share_roll_mean_7"].to_numpy(dtype=float) + 0.2, 0.05, 0.95
-            )
+    shares = app_module._split_future(frame, cutoff, models)
 
-    models = TrainedModels(
-        net_model=None,
-        share_model=LagShareModel(),
-        features=["day_of_week"],
-        share_features=["food_share_roll_mean_7"],
-    )
-
-    shares = app_module._split_future(frame, cutoff, models, [1000.0] * 8, Config())
-
-    assert len(shares) == 8
-
-    assert shares[0] == pytest.approx(0.7)
+    assert len(shares) == 7
+    assert shares[0] == pytest.approx(0.65)
+    assert shares[1] == pytest.approx(0.45)
 
 
-    assert shares[7] > shares[0]
+def test_splitFutureStaysUnavailableWithoutEnoughClassifiedHistory():
+    dates = pd.date_range("2026-01-05", periods=10, freq="D")
+    frame = pd.DataFrame({"date": dates, "food_share": [0.5] * 5 + [np.nan] * 5})
+    models = TrainedModels(net_model=None, share_model=None, features=[], share_features=[])
+
+    assert app_module._split_future(frame, dates[4], models) == [None] * 5
+
+    available = TrainedModels(net_model=None, share_model=object(), features=[], share_features=[])
+    sparse = frame.assign(food_share=[0.5, np.nan, np.nan, np.nan, np.nan] + [np.nan] * 5)
+    assert app_module._split_future(sparse, dates[4], available)[2] == pytest.approx(0.5)
+    assert app_module._split_future(sparse, dates[4], available)[0] is None
 
 
 def test_buildInternalComputesShareOverFoodPlusBev():
@@ -352,3 +350,26 @@ def test_series_forecast_rejects_non_consecutive_dates(client):
     body = {"series": [series], "horizon": 7, "quantiles": QUANTILES}
 
     assert client.post("/forecast/series", json=body).status_code == 422
+
+
+def test_holidayUpliftUsesLastYearsLiftOnTheRecentWeekdayLevel():
+    dates = pd.date_range("2025-09-01", "2026-11-05", freq="D")
+    frame = pd.DataFrame({"date": dates, "net_revenue": 10000.0, "public_holiday_name": ""})
+    frame.loc[frame["date"] == "2025-11-04", ["net_revenue", "public_holiday_name"]] = [25000.0, "Melbourne Cup"]
+    frame.loc[frame["date"] == "2026-11-03", "public_holiday_name"] = "Melbourne Cup"
+    frame.loc[frame["date"] == "2026-11-04", "public_holiday_name"] = "Made-up Day"
+    frame.loc[frame["date"] == "2025-11-05", "public_holiday_name"] = "Closed Day"
+    frame.loc[frame["date"] == "2025-11-05", "net_revenue"] = np.nan
+    frame.loc[frame["date"] == "2026-11-05", "public_holiday_name"] = "Closed Day"
+    cutoff = pd.Timestamp("2026-11-01")
+    frame.loc[frame["date"] > cutoff, "net_revenue"] = np.nan
+    median, p10, p90 = [12000.0] * 4, [9000.0] * 4, [15000.0] * 4
+
+    notes, unknown = app_module._apply_holiday_uplift(frame, cutoff, median, p10, p90)
+
+    assert median[1] == pytest.approx(25000.0)
+    assert p10[1] == pytest.approx(9000.0 * 25000 / 12000)
+    assert p90[1] == pytest.approx(15000.0 * 25000 / 12000)
+    assert median[0] == median[2] == median[3] == 12000.0
+    assert notes == ["Melbourne Cup 2026-11-03 x2.50"]
+    assert unknown == ["Made-up Day 2026-11-04", "Closed Day 2026-11-05"]

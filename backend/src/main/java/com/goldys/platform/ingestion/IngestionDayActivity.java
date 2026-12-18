@@ -93,40 +93,50 @@ public class IngestionDayActivity {
         select r.source_system,r.connector_name,max(r.started_at) last_run,
           max(r.started_at) filter (where r.status in ('SUCCESS','NO_NEW_DATA')
             and not exists (select 1 from ingestion_failure f where f.ingestion_run_id=r.id
-              and f.failure_type = any(?))) last_success
+              and f.failure_type = any(?))) last_success,
+          exists (select 1 from ingestion_failure f where f.failure_type = any(?)
+            and f.ingestion_run_id = (select x.id from ingestion_run x
+              where x.source_system=r.source_system and x.connector_name=r.connector_name
+                and x.status<>'RUNNING'
+              order by x.started_at desc limit 1)) latest_needs_sign_in
         from ingestion_run r where not """
             + IngestionRunRepository.COMPANION_RUN
             + """
          group by 1,2
         """,
-        (rs, i) -> {
-          String source = rs.getString(1);
-          String connector = rs.getString(2);
-          Instant lastRun = instant(rs.getTimestamp(3));
-          return new ConnectorRuns(
-              source,
-              connector,
-              lastRun,
-              instant(rs.getTimestamp(4)),
-              latestRunNeedsSignIn(source, connector, signIn));
-        },
-        (Object) signIn);
+        (rs, i) ->
+            new ConnectorRuns(
+                rs.getString(1),
+                rs.getString(2),
+                instant(rs.getTimestamp(3)),
+                instant(rs.getTimestamp(4)),
+                rs.getBoolean(5)),
+        signIn,
+        signIn);
   }
 
-  private boolean latestRunNeedsSignIn(String source, String connector, String[] signIn) {
-    Boolean needed =
-        jdbc.queryForObject(
+  public java.util.Optional<Instant> lastCleanDatasetPull(
+      String source, String connector, String dataset) {
+    List<Timestamp> found =
+        jdbc.query(
             """
-            select exists (select 1 from ingestion_failure f where f.failure_type = any(?)
-              and f.ingestion_run_id = (select r.id from ingestion_run r
-                where r.source_system=? and r.connector_name=? and r.status<>'RUNNING'
-                order by r.started_at desc limit 1))
+            select max(r.started_at) from ingestion_run r
+            where r.source_system=? and r.connector_name=? and r.completed_at is not null
+              and r.status in ('SUCCESS','NO_NEW_DATA','PARTIAL')
+              and not exists (select 1 from ingestion_failure f
+                where f.ingestion_run_id=r.id and not f.note
+                  and (f.failure_scopes is null
+                    or jsonb_typeof(f.failure_scopes) <> 'array'
+                    or jsonb_array_length(f.failure_scopes) = 0
+                    or f.failure_scopes @> jsonb_build_array(jsonb_build_object('scope', ?::text))))
             """,
-            Boolean.class,
-            signIn,
+            (rs, i) -> rs.getTimestamp(1),
             source,
-            connector);
-    return Boolean.TRUE.equals(needed);
+            connector,
+            dataset);
+    return found.isEmpty()
+        ? java.util.Optional.empty()
+        : java.util.Optional.ofNullable(instant(found.getFirst()));
   }
 
   private static Timestamp start(LocalDate day, ZoneId zone) {

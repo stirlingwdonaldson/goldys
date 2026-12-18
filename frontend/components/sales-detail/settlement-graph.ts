@@ -1,5 +1,4 @@
-import { Banknote, CircleDollarSign, ReceiptText, ShoppingBasket, Trash2 } from "lucide-react";
-import type { ColumnGraph, FlowTone } from "@/components/flow/types";
+import type { SankeyFlow, SankeyTone } from "@/components/data-display/sankey-chart";
 import { formatCurrency, formatNumber, toNumber, type Numeric } from "@/lib/format";
 import type { DeletedSaleDay, PaymentMix, SaleItemMix } from "@/lib/api/types";
 
@@ -81,104 +80,76 @@ function formatDifference(value: number | null): string {
   return formatCurrency(0);
 }
 
-function amountTone(value: number | null): FlowTone {
-  return value === null ? "missing" : "neutral";
-}
-
-function comparisonTone(difference: number | null, qualified: boolean): FlowTone {
+function comparisonTone(difference: number | null, qualified: boolean): SankeyTone {
   if (difference === null) return "missing";
   return difference !== 0 || qualified ? "warn" : "ok";
 }
 
-function moneyEdge(source: string, target: string, value: number | null): ColumnGraph["edges"][number] {
-  if (value === null) return { source, target, tone: "missing" };
-  return { source, target, value };
+export interface SettlementSummary {
+  sales: string;
+  payments: string;
+  difference: string;
+  tone: SankeyTone;
+  deletedOrders: string;
 }
 
-export function buildSettlementGraph(input: SettlementInput): ColumnGraph {
+export interface UndrawnAmount {
+  label: string;
+  amount: string;
+  reason: "negative" | "missing" | "zero";
+}
+
+export interface SettlementSankey {
+  flow: SankeyFlow;
+  summary: SettlementSummary;
+  undrawn: UndrawnAmount[];
+}
+
+const STAGES = ["Merchandise", "Sales", "Tenders", "POS payments"];
+
+export function buildSettlementSankey(input: SettlementInput): SettlementSankey {
   const salesCents = cents(sumAmounts(input.itemsRung.map((item) => item.value)));
   const paymentCents = cents(sumAmounts(input.tenders.map((item) => item.value)));
   const salesRecorded = salesCents === null ? null : salesCents / 100;
   const posPayments = paymentCents === null ? null : paymentCents / 100;
   const difference = salesCents === null || paymentCents === null ? null : (paymentCents - salesCents) / 100;
+  const tone = comparisonTone(difference, Boolean(input.hasConflict || input.hasCoverageGap));
 
-  const items = input.itemsRung.map((item) => ({
-    id: `items:${item.id}`,
-    data: {
-      title: item.label,
-      subtitle: formatCurrency(item.value),
-      icon: ShoppingBasket,
-      tone: amountTone(item.value),
-    },
-  }));
+  const undrawn: UndrawnAmount[] = [];
+  const drawable = (item: SettlementItem): item is SettlementItem & { value: number } => {
+    if (item.value !== null && item.value > 0) return true;
+    undrawn.push({
+      label: item.label,
+      amount: formatCurrency(item.value),
+      reason: item.value === null ? "missing" : item.value < 0 ? "negative" : "zero",
+    });
+    return false;
+  };
+  const items = input.itemsRung.filter(drawable);
+  const tenders = input.tenders.filter(drawable);
 
-  const sales = [
-    {
-      id: "sales",
-      data: {
-        title: "Merchandise sales",
-        subtitle: `${formatCurrency(salesRecorded)} incl. GST`,
-        icon: ReceiptText,
-        tone: amountTone(salesRecorded),
-        emphasis: true,
-      },
-    },
-    {
-      id: "deleted",
-      data: {
-        title: "Deleted orders",
-        subtitle: `${formatNumber(input.deletedOrders.count)} orders · ${formatCurrency(input.deletedOrders.value)}`,
-        icon: Trash2,
-        tone: (input.deletedOrders.value === null ? "missing" : input.deletedOrders.count > 0 ? "warn" : "neutral") as FlowTone,
-      },
-    },
-  ];
-
-  const tenders = input.tenders.map((tender) => ({
-    id: `tender:${tender.id}`,
-    data: {
-      title: tender.label,
-      subtitle: formatCurrency(tender.value),
-      icon: Banknote,
-      tone: amountTone(tender.value),
-    },
-  }));
-
-  const payments = [
-    {
-      id: "settled",
-      data: {
-        title: "POS payments",
-        subtitle: formatCurrency(posPayments),
-        detail: `Difference vs sales: ${formatDifference(difference)}`,
-        icon: CircleDollarSign,
-        tone: comparisonTone(difference, Boolean(input.hasConflict || input.hasCoverageGap)),
-        emphasis: true,
-      },
-    },
-  ];
-
-  const edges: ColumnGraph["edges"] = [];
-  for (const item of input.itemsRung) {
-    edges.push(moneyEdge(`items:${item.id}`, "sales", item.value));
+  const flow: SankeyFlow = { stages: STAGES, nodes: [], links: [] };
+  if (items.length > 0) {
+    flow.nodes.push(...items.map((item) => ({ id: `items:${item.id}`, label: item.label, stage: 0, valueLabel: formatCurrency(item.value) })));
+    flow.links.push(...items.map((item) => ({ source: `items:${item.id}`, target: "sales", value: item.value })));
   }
-  for (const tender of input.tenders) {
-    edges.push(moneyEdge("sales", `tender:${tender.id}`, tender.value));
+  flow.nodes.push({ id: "sales", label: "Merchandise sales", stage: 1, valueLabel: formatCurrency(salesRecorded), tone: salesRecorded === null ? "missing" : "neutral" });
+  if (tenders.length > 0) {
+    flow.nodes.push(...tenders.map((tender) => ({ id: `tender:${tender.id}`, label: tender.label, stage: 2, valueLabel: formatCurrency(tender.value) })));
+    flow.nodes.push({ id: "settled", label: "POS payments", stage: 3, valueLabel: formatCurrency(posPayments), tone });
+    for (const tender of tenders) flow.links.push({ source: "sales", target: `tender:${tender.id}`, value: tender.value });
+    for (const tender of tenders) flow.links.push({ source: `tender:${tender.id}`, target: "settled", value: tender.value });
   }
-  for (const tender of input.tenders) {
-    edges.push(moneyEdge(`tender:${tender.id}`, "settled", tender.value));
-  }
-
-  edges.push({
-    source: "sales",
-    target: "deleted",
-    tone: "missing",
-    label: `${formatNumber(input.deletedOrders.count)} orders`,
-  });
 
   return {
-    columns: [items, sales, tenders, payments],
-    edges,
-    columnTitles: ["Merchandise", "Sales", "Tenders", "POS payments"],
+    flow,
+    summary: {
+      sales: `${formatCurrency(salesRecorded)} incl. GST`,
+      payments: formatCurrency(posPayments),
+      difference: formatDifference(difference),
+      tone,
+      deletedOrders: `${formatNumber(input.deletedOrders.count)} orders · ${formatCurrency(input.deletedOrders.value)}`,
+    },
+    undrawn,
   };
 }

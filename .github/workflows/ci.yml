@@ -29,6 +29,16 @@ jobs:
           fi
       - run: python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
       - run: python3 ops/agents/check.py
+      - name: Match deployment Compose version
+        run: bash ops/deployment/install-ci-compose.sh
+      - name: Synthetic Compose parser diagnostics
+        run: |
+          docker compose version
+          env -i PATH="$PATH" docker compose --env-file /dev/null -p synthetic-bundle \
+            --project-directory "$PWD" -f docker-compose.prod.yml config \
+            --no-interpolate --no-env-resolution --format json > /dev/null
+      - name: Durable deployment bundle regressions
+        run: python3 -m unittest discover -s ops/deployment -p 'test_*.py' -v
       - name: Sandbox artifact policy regressions
         run: python3 -m unittest discover -s analysis-sandbox -p 'test_*.py' -v
 
@@ -104,6 +114,30 @@ jobs:
           tests/browser/weekly-report-issuance.spec.ts
           tests/browser/ingestion-recovery.spec.ts
 
+  web:
+    name: Web owner view (typecheck, lint, test, build)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.22.1"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
+
+      - name: Install dependencies
+        working-directory: web
+        run: bun install --frozen-lockfile
+
+      - name: Type check, lint, test, and build
+        working-directory: web
+        run: bun run typecheck && bun run lint && bun run test && bun run build
+
   agent-worker:
     name: Pi adapter (synthetic contracts)
     runs-on: ubuntu-24.04
@@ -169,6 +203,9 @@ jobs:
       - name: Build frontend image
         run: docker build --build-arg NEXT_PUBLIC_WORKSPACE_ENABLED=true -t goldys-frontend:ci ./frontend
 
+      - name: Build web image
+        run: docker build -t goldys-web:ci ./web
+
       - name: Build Pi worker image (synthetic tests, no provider credentials)
         run: docker build -t goldys-agent-worker:ci ./agent-worker
 
@@ -203,3 +240,36 @@ jobs:
             --severity HIGH,CRITICAL --exit-code 1 || { echo "::error::$image failed the vulnerability scan"; failed=1; }
           done
           exit "$failed"
+
+  deployment-rehearsal:
+    name: Durable deployment (isolated daemons, synthetic data)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Match deployment Compose version
+        run: bash ops/deployment/install-ci-compose.sh
+      - name: Install static fixture binary
+        run: sudo apt-get update && sudo apt-get install -y busybox-static
+      - name: Launch isolated daemons and rehearse current plus three rollbacks
+        shell: bash
+        run: |
+          set -euo pipefail
+          rehearsal_root=$(mktemp -d)
+          mkdir "$rehearsal_root/backups"
+          sudo mount -t tmpfs tmpfs "$rehearsal_root/backups"
+          for daemon in source verifier; do
+            sudo dockerd --host "unix://$rehearsal_root/$daemon.sock" \
+              --data-root "$rehearsal_root/$daemon-data" --exec-root "$rehearsal_root/$daemon-exec" \
+              --pidfile "$rehearsal_root/$daemon.pid" --bridge none --iptables=false --ip6tables=false \
+              --storage-driver=vfs > "$rehearsal_root/$daemon.log" 2>&1 &
+          done
+          trap 'for daemon in source verifier; do sudo kill "$(sudo cat "$rehearsal_root/$daemon.pid")" || true; done; sudo umount "$rehearsal_root/backups"' EXIT
+          for daemon in source verifier; do
+            for attempt in $(seq 1 30); do
+              if sudo docker --host "unix://$rehearsal_root/$daemon.sock" info >/dev/null 2>&1; then break; fi
+              sleep 1
+            done
+          done
+          sudo env PATH="$PATH" python3 ops/deployment/rehearse.py \
+            --source-host "unix://$rehearsal_root/source.sock" \
+            --verifier-host "unix://$rehearsal_root/verifier.sock" --backup-mount "$rehearsal_root/backups"

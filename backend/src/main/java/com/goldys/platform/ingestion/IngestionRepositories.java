@@ -45,7 +45,22 @@ interface IngestionRunRepository extends JpaRepository<IngestionRun, UUID> {
 
   @Query(
       value =
-          "select distinct on (source_system,connector_name) * from ingestion_run order by source_system,connector_name,started_at desc,id desc",
+          """
+          with recursive connectors as (
+            (select source_system, connector_name from ingestion_run
+             order by source_system, connector_name limit 1)
+            union all
+            select n.source_system, n.connector_name from connectors c cross join lateral (
+              select x.source_system, x.connector_name from ingestion_run x
+              where (x.source_system, x.connector_name) > (c.source_system, c.connector_name)
+              order by x.source_system, x.connector_name limit 1) n
+          )
+          select r.* from connectors c cross join lateral (
+            select * from ingestion_run x
+            where x.source_system=c.source_system and x.connector_name=c.connector_name
+            order by x.started_at desc, x.id desc limit 1) r
+          order by r.source_system, r.connector_name
+          """,
       nativeQuery = true)
   List<IngestionRun> latestPerConnector();
 

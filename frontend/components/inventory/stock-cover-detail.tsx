@@ -31,13 +31,13 @@ const dayColumns: ColumnDef<StockCoverDay>[] = [
 export function StockCoverDetail({ item, horizonDays, stocktakeDate }: { item: StockCoverItem; horizonDays: number; stocktakeDate: string | null }) {
   const total = forecastTotal(item);
   const status = STOCK_COVER_STATUS[item.status];
-  return <div className="flex flex-col gap-5 p-4">
-    <div className="flex flex-col gap-1.5">
+  return <div className="flex flex-col gap-6 p-4">
+    <div className="flex flex-col gap-2">
       <StockCoverStatusBadge status={item.status} />
       <p className="text-sm text-muted-foreground">{status.description}</p>
       {item.openOrders.length ? <OpenOrderList orders={item.openOrders} supplierName={item.supplierName} /> : null}
     </div>
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard label="On hand today" value={formatPacks(item.onHandTodayPacks)} hint={item.onHandTodayPacks === null ? "Unknown: no count to start from" : "packs, from count, invoices and recipe use"} />
       <StatCard label={`${horizonDays}-day forecast`} value={formatPacks(total)} hint={total === null ? "No complete forecast" : "packs, median"} />
       <StatCard label="First shortfall" value={item.firstShortfallDate ? formatDay(item.firstShortfallDate) : EMPTY}
@@ -51,10 +51,10 @@ export function StockCoverDetail({ item, horizonDays, stocktakeDate }: { item: S
     </Section>
     <Section title="Sizes combined" description="Each sale size converts to this stock item through its Cooking the Books recipe.">
       {item.saleItems.length
-        ? <ul className="flex flex-col gap-1 text-sm">{item.saleItems.map(s => <li key={s.name}>{saleItemLabel(s)}</li>)}</ul>
+        ? <ul className="flex flex-col gap-2 text-sm">{item.saleItems.map(s => <li key={s.name}>{saleItemLabel(s)}</li>)}</ul>
         : <p className="text-sm text-muted-foreground">No sale items are linked to this stock item by recipe.</p>}
       <p className="text-sm">{lossSummary(item.loss)}</p>
-      <p className="text-xs text-muted-foreground">{[packLabel(item), item.supplierName ? `Supplier: ${item.supplierName}` : "Supplier unknown", `Stock code ${item.stockCode}`].filter(Boolean).join(" · ")}</p>
+      <p className="text-xs text-muted-foreground">{[packLabel(item), item.supplierName ? `Supplier: ${item.supplierName}` : "Supplier unknown", `Stock code ${item.stockCode}`].filter(Boolean).join(", ")}</p>
     </Section>
   </div>;
 }

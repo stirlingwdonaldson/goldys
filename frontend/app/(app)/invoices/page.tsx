@@ -20,9 +20,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { TimeRangeSelector, presetRange } from "@/components/ui/time-range-selector";
-import { InvoiceMismatches } from "@/components/invoices/invoice-mismatches";
+import { InvoiceMismatches, useInvoiceFlags } from "@/components/invoices/invoice-mismatches";
+import { AttentionCallout } from "@/components/data-display/attention-callout";
+import { StatCard } from "@/components/data-display/stat-card";
+import { Section } from "@/components/layout/section";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { InvoiceSheet } from "@/components/invoices/invoice-sheet";
-import { formatDay } from "@/lib/format";
+import { EMPTY, formatDay } from "@/lib/format";
 import type { InvoiceSummary } from "@/lib/api/types";
 
 const PAGE_SIZE = 25;
@@ -151,18 +155,46 @@ function InvoicesContent() {
   const invoices = useQuery({ placeholderData: keepPreviousData, queryKey: ["listInvoices", sort, { supplier: supplier || undefined, from: range.from, to: range.to }, page, PAGE_SIZE], queryFn: ({ signal }) => queryApi.listInvoices({ supplier: supplier || undefined, from: range.from, to: range.to }, page, PAGE_SIZE, { signal, sort }
       ) });
 
+  const { query: flagQuery, flags, toReview } = useInvoiceFlags();
   const items = invoices.data?.items ?? [];
   const total = invoices.data?.total ?? 0;
 
+  const view = params.get("view") === "review" || params.get("view") === "all" ? params.get("view")! : toReview.length ? "review" : "all";
+  const missingPdfs = flags.filter(flag => flag.flagType === "MISSING_PDF").length;
+
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader help={<> <p className="mt-2 text-muted-foreground">Open an invoice to inspect its recorded lines and, where available, download the source PDF. Invoice purchases do not establish consumed food cost or current usable stock. Missing PDFs or values remain unavailable; they are not zero.</p> </>}
+    <div className="flex flex-col gap-8">
+      <PageHeader help={<p>Open an invoice to inspect its recorded lines and, where available, download the source PDF. Invoice purchases do not establish consumed food cost or current usable stock. Missing PDFs or values remain unavailable; they are not zero.</p>}
         title="Invoices"
-        description="Supplier invoices — browse the list, inspect line detail, and download the original PDF."
+        description="Which supplier invoices need checking? Open any invoice for its lines and PDF."
+        actions={<TimeRangeSelector value={range} onChange={(r) => { investigation.update({ ...r, page: null }); }} />}
       />
 
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-3">
+      {toReview.length && view !== "review" ? (
+        <AttentionCallout title={`${toReview.length} invoice ${toReview.length === 1 ? "check needs" : "checks need"} review`}
+          action={{ label: "Show checks", onClick: () => investigation.update({ view: "review" }) }}>
+          These invoices do not match their PDF or are missing one, so supplier spend may be off until they are checked.
+        </AttentionCallout>
+      ) : null}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <StatCard label="Checks to review" value={flagQuery.isSuccess ? String(toReview.length) : EMPTY}
+          hint={flagQuery.isSuccess ? (toReview.length ? "Across all invoice dates and suppliers" : "Nothing open right now") : flagQuery.isError ? "Couldn't load invoice checks" : "Loading checks"} />
+        <StatCard label="Invoices in this period" value={invoices.isSuccess ? String(total) : EMPTY}
+          hint={`${formatDay(range.from)} to ${formatDay(range.to)}${supplier ? `, supplier matching "${supplier}"` : ""}`} />
+        <StatCard label="Missing PDFs" value={flagQuery.isSuccess ? String(missingPdfs) : EMPTY}
+          hint={flagQuery.isSuccess ? (missingPdfs ? "Invoices with no PDF to compare against" : "Every checked invoice has a PDF") : "Loading checks"} />
+      </div>
+
+      <Tabs value={view} onValueChange={(value) => investigation.update({ view: value })}>
+        <TabsList aria-label="Invoice view">
+          <TabsTrigger value="review">Needs review{flagQuery.isSuccess ? ` (${toReview.length})` : ""}</TabsTrigger>
+          <TabsTrigger value="all">All invoices{invoices.isSuccess ? ` (${total})` : ""}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="review" forceMount className="data-[state=inactive]:hidden">
+          <InvoiceMismatches />
+        </TabsContent>
+        <TabsContent value="all" forceMount className="flex flex-col gap-4 data-[state=inactive]:hidden">
           <Input
             aria-label="Supplier"
             placeholder="Filter by supplier"
@@ -172,44 +204,41 @@ function InvoicesContent() {
             }}
             className="w-56 max-w-full"
           />
-          <TimeRangeSelector
-            value={range}
-            onChange={(r) => {
-              investigation.update({ ...r, page: null });
-            }}
-          />
-        </div>
+          <QueryRegion query={invoices} subject="Supplier invoices">
+          {items.length === 0 ? (
+            <EmptyState
+              title="No invoices"
+              description="No supplier invoices match this filter."
+            />
+          ) : (
+            <DataTable
+              columns={invoiceColumns(openInvoice)}
+              data={items}
+              pageSize={false}
+              sorting={sorting}
+              manualSorting
+              sortingPending={invoices.isPlaceholderData}
+              onSortingChange={(change) => { const next = typeof change === "function" ? change(sorting) : change; sortUrl.update({ "sort": next[0]?.id ?? "invoiceDate", "direction": next[0]?.desc ? "desc" : "asc", page: null });  }}
+              getRowId={(r) => r.invoiceId ?? r.invoiceNumber}
+              onRowClick={(r) => openInvoice(invoiceReference(r))}
+              isRowSelected={(r) => (invoiceReference(r)) === selected}
+              onRowOrderChange={(rows) => setOrder(rows.map((r) => invoiceReference(r)))}
+              emptyMessage="No invoices match."
+            />
+          )}
 
-        <p className="text-sm text-muted-foreground">{range.from} to {range.to}, inclusive · invoice dates. No comparison period is shown.</p>
+          <Pager page={page} total={total} size={PAGE_SIZE} onPage={setPage} />
+          </QueryRegion>
+        </TabsContent>
+      </Tabs>
 
-        <QueryRegion query={invoices} subject="Supplier invoices">
-        {items.length === 0 ? (
-          <EmptyState
-            title="No invoices"
-            description="No supplier invoices match this filter."
-          />
-        ) : (
-          <DataTable
-            columns={invoiceColumns(openInvoice)}
-            data={items}
-            pageSize={false}
-            sorting={sorting}
-            manualSorting
-            sortingPending={invoices.isPlaceholderData}
-            onSortingChange={(change) => { const next = typeof change === "function" ? change(sorting) : change; sortUrl.update({ "sort": next[0]?.id ?? "invoiceDate", "direction": next[0]?.desc ? "desc" : "asc", page: null });  }}
-            getRowId={(r) => r.invoiceId ?? r.invoiceNumber}
-            onRowClick={(r) => openInvoice(invoiceReference(r))}
-            isRowSelected={(r) => (invoiceReference(r)) === selected}
-            onRowOrderChange={(rows) => setOrder(rows.map((r) => invoiceReference(r)))}
-            emptyMessage="No invoices match."
-          />
-        )}
-
-        <Pager page={page} total={total} size={PAGE_SIZE} onPage={setPage} />
-        </QueryRegion>
-      </div>
-
-      <InvoiceMismatches />
+      <Section title="About these figures">
+        <ul className="list-disc space-y-2 pl-6 text-sm text-text-secondary">
+          <li>The list covers invoice dates from {formatDay(range.from)} to {formatDay(range.to)}, inclusive. No comparison period is shown.</li>
+          <li>Invoice checks cover every open check, whatever the invoice date or supplier.</li>
+          <li>Payment status is not available here, so unpaid invoices cannot be listed.</li>
+        </ul>
+      </Section>
 
       <InvoiceSheet
         invoiceNumber={selected}

@@ -27,3 +27,6 @@ data/
 
 .scratch/
 !frontend/app/(app)/data/
+!web/app/(app)/data/
+!web/components/data/
+!web/lib/data/

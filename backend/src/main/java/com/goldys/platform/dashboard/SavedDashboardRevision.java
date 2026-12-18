@@ -54,6 +54,10 @@ public class SavedDashboardRevision {
         UUID.randomUUID(), dashboardId, revision, document, createdBy, now);
   }
 
+  public void replaceDocument(String document) {
+    this.document = Objects.requireNonNull(document, "document");
+  }
+
   public UUID id() {
     return id;
   }

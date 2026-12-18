@@ -15,7 +15,7 @@ export function PermissionDenied({ subject = "this data", message }: PermissionD
         <Lock />
       </IconTile>
       <h3 className="mt-4 text-sm font-semibold">You don&apos;t have access to {subject}</h3>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+      <p className="mt-2 max-w-sm text-sm text-muted-foreground">
         {message ??
           "This view is restricted by your role. Ask an owner if you believe this is a mistake."}
       </p>

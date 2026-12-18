@@ -82,7 +82,7 @@ function InvoiceSheetContent({
 
   return (
     <div className="flex min-h-full flex-col" onKeyDown={onKeyDown}>
-      <div className="sticky top-0 z-10 flex items-center gap-1 border-b bg-background px-4 py-2">
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background px-4 py-2">
         <Button
           variant="ghost"
           size="icon"
@@ -106,11 +106,11 @@ function InvoiceSheetContent({
           <ChevronDown className="size-4" aria-hidden="true" />
         </Button>
         {index >= 0 ? (
-          <span className="ml-1 text-xs tabular-nums text-muted-foreground">
+          <span className="ml-2 text-xs tabular-nums text-muted-foreground">
             {index + 1} of {order.length}
           </span>
         ) : null}
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-2">
           <Button
             variant="ghost"
             size="icon"
@@ -139,8 +139,8 @@ function InvoiceSheetContent({
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 p-6">
-        <div className="flex flex-wrap items-start gap-3">
+      <div className="flex flex-col gap-6 p-6">
+        <div className="flex flex-wrap items-start gap-4">
           <div className="min-w-0">
             <SheetDescription className="text-sm text-muted-foreground">
               {invoice?.supplierName ?? "Invoice"}
@@ -148,7 +148,7 @@ function InvoiceSheetContent({
             <SheetTitle className="text-xl font-semibold">Invoice {invoiceLabel(invoice?.invoiceNumber, invoiceNumber)}</SheetTitle>
           </div>
           {invoice ? (
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ml-auto flex items-center gap-2">
               <InvoicePdfActions invoice={invoice} />
             </div>
           ) : null}

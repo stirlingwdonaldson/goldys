@@ -34,7 +34,7 @@ export function SourceLabel({
   className?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs", className)}>
+    <span className={cn("inline-flex items-center gap-2 whitespace-nowrap text-xs", className)}>
       <SourceTile source={source} />
       {children ?? <span className="text-muted-foreground">{sourceIdentity(source).label}</span>}
     </span>

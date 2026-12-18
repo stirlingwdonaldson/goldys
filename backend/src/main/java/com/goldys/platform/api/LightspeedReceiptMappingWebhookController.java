@@ -23,7 +23,7 @@ public class LightspeedReceiptMappingWebhookController {
 
   @PostMapping("/api/ingest/lightspeed-receipt-mapping")
   public ResponseEntity<Void> ingest(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestParam long siteNumber,
       @RequestParam String siteName,
       @RequestHeader(value = "X-Webhook-Token", required = false) String header,
@@ -34,7 +34,7 @@ public class LightspeedReceiptMappingWebhookController {
         || !MessageDigest.isEqual(
             token.getBytes(StandardCharsets.UTF_8), provided.getBytes(StandardCharsets.UTF_8)))
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-    service.ingestMappingWebhook(body, siteNumber, siteName);
+    service.ingestMappingWebhook(body == null ? new byte[0] : body, siteNumber, siteName);
     return ResponseEntity.accepted().build();
   }
 

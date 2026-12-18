@@ -17,6 +17,7 @@ import { InlineError } from "@/components/states/inline-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/utils";
 import {
   checkTotals,
@@ -42,7 +43,8 @@ export function useCopyInvoiceLink(invoiceNumber: string): () => Promise<void> {
   return async () => {
     try {
       const current = new URL(window.location.href);
-      const href = current.pathname === "/invoices" || current.pathname.startsWith("/invoices/") ? current.href : `${current.origin}${invoiceHref(invoiceNumber)}`;
+      const invoices = withBasePath("/invoices");
+      const href = current.pathname === invoices || current.pathname.startsWith(`${invoices}/`) ? current.href : `${current.origin}${withBasePath(invoiceHref(invoiceNumber))}`;
       await navigator.clipboard.writeText(href);
       toast({ title: "Link copied", tone: "success" });
     } catch {
@@ -82,7 +84,7 @@ export function useInvoiceData(invoiceNumber: string): InvoiceData {
 
 export function InvoiceSummaryGrid({ invoice }: { invoice: InvoiceDetail }) {
   return (
-    <div><DataQualifications label={`Invoice ${invoice.invoiceNumber} line subtotal`} scope={`${invoice.supplierName} · ${invoice.invoiceDate}`} notices={invoice.notices}><span className="tabular-nums">Known line subtotal: {formatCurrency(invoice.lineSubtotal)}</span></DataQualifications><dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+    <div><DataQualifications label={`Invoice ${invoice.invoiceNumber} line subtotal`} scope={`${invoice.supplierName} · ${invoice.invoiceDate}`} notices={invoice.notices}><span className="tabular-nums">Known line subtotal: {formatCurrency(invoice.lineSubtotal)}</span></DataQualifications><dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
       <div className="col-span-2 sm:col-span-1">
         <dt className="text-xs text-muted-foreground">Total</dt>
         <dd className="text-2xl font-semibold tabular-nums">{formatCurrency(invoice.totalAmount)}</dd>
@@ -126,7 +128,7 @@ export function InvoiceFlags({ flags }: { flags: InvoiceIngestFlag[] }) {
         <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
         {flags.length === 1 ? "1 ingestion issue" : `${flags.length} ingestion issues`}
       </p>
-      <ul className="mt-2 flex flex-col gap-1 pl-6">
+      <ul className="mt-2 flex flex-col gap-2 pl-6">
         {flags.map((f, i) => (
           <li key={`${f.flagType}-${f.stockCode ?? ""}-${i}`}>
             <span className="font-medium">{invoiceFlagLabel(f.flagType)}</span>
@@ -146,7 +148,7 @@ function PriceChangeBadge({ change, previousLabel }: { change: PriceChange; prev
   return (
     <Badge
       variant={up ? "conflict" : "success"}
-      className="gap-0.5 px-1.5 py-0 text-[11px] font-medium tabular-nums"
+      className="gap-0.5 px-2 py-0 text-[11px] font-medium tabular-nums"
       title={`Was ${formatCurrency(change.previousUnitCost)} on ${previousLabel}`}
     >
       <Icon className="size-3" aria-hidden="true" />
@@ -182,10 +184,10 @@ export function InvoiceLinesTable({
         <Table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
-              <th className="px-3 py-2 font-medium">Product</th>
-              <th className="px-3 py-2 text-right font-medium">Qty</th>
-              <th className="px-3 py-2 text-right font-medium">Unit cost</th>
-              <th className="px-3 py-2 text-right font-medium">Total</th>
+              <th className="px-4 py-2 font-medium">Product</th>
+              <th className="px-4 py-2 text-right font-medium">Qty</th>
+              <th className="px-4 py-2 text-right font-medium">Unit cost</th>
+              <th className="px-4 py-2 text-right font-medium">Total</th>
             </tr>
           </thead>
           <tbody>
@@ -201,10 +203,10 @@ export function InvoiceLinesTable({
           </tbody>
           <tfoot>
             <tr className="border-t bg-muted/20">
-              <td className="px-3 py-2 text-xs text-muted-foreground" colSpan={3}>
+              <td className="px-4 py-2 text-xs text-muted-foreground" colSpan={3}>
                 {lines.length === 1 ? "1 line" : `${lines.length} lines`}
               </td>
-              <td className="px-3 py-2 text-right font-medium tabular-nums">
+              <td className="px-4 py-2 text-right font-medium tabular-nums">
                 {formatCurrency(lines.reduce((s, l) => s + l.lineTotal, 0))}
               </td>
             </tr>
@@ -212,7 +214,7 @@ export function InvoiceLinesTable({
         </Table>
       </div>
       {totals && !totals.matches ? (
-        <p className="flex items-start gap-2 rounded-lg bg-status-conflict-soft px-3 py-2 text-xs text-status-conflict">
+        <p className="flex items-start gap-2 rounded-lg bg-status-conflict-soft px-4 py-2 text-xs text-status-conflict">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           <span>
             Lines add up to {formatCurrency(totals.linesTotal)} ex-tax,{" "}
@@ -246,8 +248,8 @@ function InvoiceLineRow({
   const code = distinctStockCode(line);
   return (
     <tr className={cn("border-b align-top last:border-0", flagged && "bg-status-conflict-soft/60")}>
-      <td className="px-3 py-2">
-        <span className="inline-flex items-center gap-1.5">
+      <td className="px-4 py-2">
+        <span className="inline-flex items-center gap-2">
           {flagged ? (
             <AlertTriangle className="size-3.5 shrink-0 text-status-conflict" aria-label="Flagged line" />
           ) : null}
@@ -255,17 +257,17 @@ function InvoiceLineRow({
         </span>
         {code ? <span className="ml-2 font-mono text-[11px] text-muted-foreground">{code}</span> : null}
       </td>
-      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+      <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums">
         {formatNumber(line.quantity, 3)}
-        {line.uom ? <span className="ml-1 text-xs text-muted-foreground">{line.uom.toLowerCase()}</span> : null}
+        {line.uom ? <span className="ml-2 text-xs text-muted-foreground">{line.uom.toLowerCase()}</span> : null}
       </td>
-      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+      <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums">
         <span className="inline-flex items-center gap-2">
           {formatCurrency(line.unitCost)}
           {change ? <PriceChangeBadge change={change} previousLabel={previousLabel} /> : null}
         </span>
       </td>
-      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+      <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums">
         {formatCurrency(line.lineTotal)}
         {line.lineGstAmount != null || line.lineTaxRate != null || line.incGst != null ? (
           <span className="ml-2 text-[11px] font-normal text-muted-foreground">
@@ -312,13 +314,13 @@ export function InvoicePdfActions({ invoice }: { invoice: Pick<InvoiceDetail, "i
     <>
       <Button asChild variant="outline" size="sm">
         <a href={`${url}?disposition=attachment`}>
-          <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
+          <Download className="mr-2 h-4 w-4" aria-hidden="true" />
           Download
         </a>
       </Button>
       <Button asChild variant="ghost" size="sm">
         <a href={url} target="_blank" rel="noreferrer">
-          <ExternalLink className="mr-1.5 h-4 w-4" aria-hidden="true" />
+          <ExternalLink className="mr-2 h-4 w-4" aria-hidden="true" />
           Open PDF
         </a>
       </Button>
@@ -350,7 +352,7 @@ export function InvoiceDetailBody({
   if (layout === "page") {
     if (!invoice.hasPdf && !invoice.invoiceId) {
       return (
-        <div className="flex max-w-4xl flex-col gap-5">
+        <div className="flex max-w-4xl flex-col gap-6">
           <InvoiceSummaryGrid invoice={invoice} />
           <InvoiceFlags flags={flags} />
           {lines}
@@ -359,7 +361,7 @@ export function InvoiceDetailBody({
     }
     return (
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-6">
           <InvoiceSummaryGrid invoice={invoice} />
           <InvoiceFlags flags={flags} />
           {lines}
@@ -372,7 +374,7 @@ export function InvoiceDetailBody({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <InvoiceSummaryGrid invoice={invoice} />
       <InvoiceFlags flags={flags} />
       <Tabs defaultValue="lines">
@@ -380,10 +382,10 @@ export function InvoiceDetailBody({
           <TabsTrigger value="lines">Lines ({invoice.lines.length})</TabsTrigger>
           <TabsTrigger value="pdf">PDF</TabsTrigger>
         </TabsList>
-        <TabsContent value="lines" className="mt-3">
+        <TabsContent value="lines" className="mt-4">
           {lines}
         </TabsContent>
-        <TabsContent value="pdf" className="mt-3">
+        <TabsContent value="pdf" className="mt-4">
           <InvoicePdf invoice={invoice} className="h-[70vh]" />
         </TabsContent>
       </Tabs>
@@ -407,11 +409,11 @@ function QualifiedInvoicePdf({ invoice, className }: {
   if (!documents.length) return <p role="status">No attributable PDF link. Source documents may still be unresolved.</p>;
   const documentId = documents.length === 1 ? documents[0].documentId : documents.some(d => d.documentId === selected) ? selected : "";
   const url = documentId ? `/api/invoices/by-id/${encodeURIComponent(invoice.invoiceId!)}/documents/${encodeURIComponent(documentId)}/pdf` : null;
-  return <div className="flex flex-col gap-3">
+  return <div className="flex flex-col gap-4">
     {documents.length > 1 ? <label>Choose source document<select aria-label="Choose source document" value={selected} onChange={e => setSelected(e.target.value)}>
       <option value="">Select a document</option>{documents.map(d => <option key={d.documentId} value={d.documentId}>{d.filename ?? "Invoice PDF"} — received link {d.linkedAt}</option>)}
     </select></label> : null}
-    {demo ? <p>PDF preview unavailable in demo mode</p> : url ? <><div className="flex gap-3"><a href={`${url}?disposition=attachment`}>Download</a><a href={url} target="_blank" rel="noreferrer">Open PDF</a></div>
+    {demo ? <p>PDF preview unavailable in demo mode</p> : url ? <><div className="flex gap-4"><a href={`${url}?disposition=attachment`}>Download</a><a href={url} target="_blank" rel="noreferrer">Open PDF</a></div>
     <iframe data-testid="invoice-pdf-preview" title="Invoice PDF preview" src={url} className={cn("w-full rounded-lg border", className)} /></> : <p>Select a document to view its original contents.</p>}
   </div>;
 }

@@ -11,4 +11,9 @@ describe("cn", () => {
     expect(cn("text-sm", "text-ui")).toBe("text-ui");
     expect(cn("text-ui", "text-kpi")).toBe("text-kpi");
   });
+
+  it("keeps a BoardUI type style beside a text colour", () => {
+    expect(cn("text-caption-1-medium", "text-status-success")).toBe("text-caption-1-medium text-status-success");
+    expect(cn("text-body-medium", "text-ui")).toBe("text-ui");
+  });
 });

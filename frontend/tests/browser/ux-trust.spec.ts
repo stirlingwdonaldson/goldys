@@ -13,7 +13,6 @@ const bootstrap = {
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("goldys-demo-mode", "false");
-    localStorage.setItem("goldys-show-incomplete-notices", "true");
   });
   await page.route("**/monitoring**", route => route.fulfill({ status: 204 }));
   await page.route("**/api/**", route => {

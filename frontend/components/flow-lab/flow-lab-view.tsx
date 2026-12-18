@@ -52,9 +52,9 @@ export function FlowLabView({ diagram, onSelect }: FlowLabViewProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {DIAGRAMS.map((d, i) => (
+            {DIAGRAMS.map((d) => (
               <SelectItem key={d.id} value={d.id}>
-                {String(i + 1).padStart(2, "0")} · {d.title}
+                {d.title}
               </SelectItem>
             ))}
           </SelectContent>
@@ -69,12 +69,12 @@ export function FlowLabView({ diagram, onSelect }: FlowLabViewProps) {
         </Button>
       </div>
 
-      <DiagramPanel key={diagram.id} diagram={diagram} index={index} />
+      <DiagramPanel key={diagram.id} diagram={diagram} />
     </div>
   );
 }
 
-function DiagramPanel({ diagram, index }: { diagram: ConceptDiagram; index: number }) {
+function DiagramPanel({ diagram }: { diagram: ConceptDiagram }) {
   const graph = useMemo(() => toColumnGraph(diagram), [diagram]);
 
   const direction = useMemo(() => bestDirection(graph, { width: 1100, height: CANVAS_HEIGHT }), [graph]);
@@ -92,7 +92,7 @@ function DiagramPanel({ diagram, index }: { diagram: ConceptDiagram; index: numb
           ))}
         </div>
         <h2 className="text-lg font-semibold tracking-tight">
-          {String(index + 1).padStart(2, "0")} · {diagram.title}
+          {diagram.title}
         </h2>
         <p className="text-sm font-medium">&ldquo;{diagram.question}&rdquo;</p>
         <p className="max-w-3xl text-sm text-muted-foreground">{diagram.summary}</p>
@@ -144,8 +144,8 @@ function NodeInspector({
   const status = TONE_BADGE[node.tone];
   return (
     <aside aria-label="Node details" className="grid gap-4 rounded-lg border bg-card p-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-3">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-col gap-4">
+      <div className="flex items-start gap-4">
         <IconTile size="md">
           <node.icon />
         </IconTile>
@@ -180,10 +180,10 @@ function Connections({
 }) {
   const Arrow = icon === "in" ? ArrowLeft : ArrowRight;
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <p className="text-xs font-medium text-muted-foreground">{title}</p>
       {items.length === 0 ? (
-        <p className="px-1.5 text-sm text-muted-foreground">
+        <p className="px-2 text-sm text-muted-foreground">
           {icon === "in" ? "Nothing upstream; this is where it starts." : "Nothing downstream; this is where it ends."}
         </p>
       ) : null}
@@ -194,7 +194,7 @@ function Connections({
               <button
                 type="button"
                 onClick={() => onSelect(node.id)}
-                className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-sm hover:bg-muted"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-muted"
               >
                 <Arrow className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="truncate">{node.title}</span>

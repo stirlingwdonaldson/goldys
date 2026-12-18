@@ -91,7 +91,8 @@ it("shows upcoming team rosters even when period totals are missing", () => {
       actualHours: null, scheduledCost: 240, actualCost: null, authoritativeSource: "TANDA", hasConflict: false }]
   })} />);
   expect(screen.getByText("Kitchen")).toBeInTheDocument();
-  expect(screen.getByText("2026-10-10 · Upcoming")).toBeInTheDocument();
+  expect(screen.getByText(/10 Oct/)).toBeInTheDocument();
+  expect(screen.getByText("Upcoming")).toBeInTheDocument();
   expect(screen.queryByText("Connect Tanda")).not.toBeInTheDocument();
 });
 
@@ -113,4 +114,18 @@ it("retains request failures instead of treating them as no records", () => {
   expect(screen.getByText("Couldn't load labour figures")).toBeVisible();
   expect(screen.getByText("Source request failed")).toBeVisible();
   expect(screen.queryByText("No wages recorded for this period.")).not.toBeInTheDocument();
+});
+
+it("states worked hours against roster in words and keeps a missing variance silent", async () => {
+  const { rosterDelta } = await import("./staff-page-view");
+  expect(rosterDelta(47.5)).toEqual({ label: "47.5 h over roster", direction: "up", tone: "neutral" });
+  expect(rosterDelta(-3)).toMatchObject({ label: "3 h under roster", direction: "down" });
+  expect(rosterDelta(0)).toMatchObject({ label: "On roster" });
+  expect(rosterDelta(null)).toBeUndefined();
+});
+
+it("points conflicting team-days to Reconciliation", () => {
+  render(<StaffPageView seniority="OWNER" labour={loaded({ ...summary, days: [{ date: "2026-09-12", department: "Bar", scheduledHours: 8,
+    actualHours: 9, scheduledCost: 240, actualCost: 270, authoritativeSource: "TANDA", hasConflict: true }] })} />);
+  expect(screen.getByRole("link", { name: "Resolve in Reconciliation" })).toHaveAttribute("href", "/reconciliation");
 });

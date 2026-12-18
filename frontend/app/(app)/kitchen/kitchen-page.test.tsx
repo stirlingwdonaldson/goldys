@@ -48,11 +48,20 @@ vi.mock("@/components/inventory/invoice-graph-view", () => ({
 }));
 
 describe("KitchenPage", () => {
-  it("renders recorded invoice ingestion flags", () => {
+  it("calls out open invoice checks and links to where they are reviewed", () => {
     render(<KitchenPage />);
-    expect(screen.getByText("Invoice mismatches")).toBeInTheDocument();
-    expect(screen.getAllByText("Invoice PDF missing")[0]).toBeInTheDocument();
-    expect(screen.getByText("no PDF filename in CSV")).toBeInTheDocument();
+    const callout = screen.getByRole("region", { name: "1 invoice check needs review" });
+    expect(callout).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Review invoices" })).toHaveAttribute("href", "/invoices?view=review");
+  });
+
+  it("leads with food cost against sales and keeps unavailable figures missing", () => {
+    render(<KitchenPage />);
+    expect(screen.getByText("Food cost against sales")).toBeInTheDocument();
+    expect(screen.getByText("0%")).toBeInTheDocument();
+    const sales = screen.getByText("Net sales").closest("div")!.parentElement!;
+    expect(sales).toHaveTextContent("—");
+    expect(sales).not.toHaveTextContent("$0");
   });
 });
 

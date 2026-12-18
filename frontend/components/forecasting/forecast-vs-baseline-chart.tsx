@@ -39,7 +39,7 @@ export function ForecastVsBaselineChart({ rows }: { rows: ForecastDayRow[] }) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={rows} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-          <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+          <CartesianGrid vertical={false} stroke="var(--color-border)" />
           <XAxis
             dataKey="date"
             tick={AXIS_TICK}
@@ -64,7 +64,7 @@ export function ForecastVsBaselineChart({ rows }: { rows: ForecastDayRow[] }) {
           <Bar
             dataKey="median"
             name="Forecast net"
-            fill="hsl(var(--chart-1))"
+            fill="var(--color-chart-1)"
             radius={[4, 4, 0, 0]}
             maxBarSize={38}
           />
@@ -72,7 +72,7 @@ export function ForecastVsBaselineChart({ rows }: { rows: ForecastDayRow[] }) {
             type="monotone"
             dataKey="baseline"
             name="Seasonal-naive baseline"
-            stroke="hsl(var(--chart-5))"
+            stroke="var(--color-chart-5)"
             strokeWidth={2}
             strokeDasharray="4 3"
             dot={false}

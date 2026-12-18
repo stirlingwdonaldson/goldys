@@ -18,4 +18,6 @@ public record ForecastRunDto(
     String errorMessage,
     String modelVersion,
     ForecastDiagnosticsDto diagnostics,
-    List<String> notices) {}
+    List<String> notices,
+    List<String> dataGaps,
+    List<String> modelNotes) {}

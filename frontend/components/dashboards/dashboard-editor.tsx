@@ -1,16 +1,20 @@
 "use client";
 
 import { DashboardBlocks, DashboardBlockPicker, isTextBlock } from "./dashboard-blocks";
+import { useUndoHistory } from "./use-undo-history";
+import { arrayMove } from "@dnd-kit/sortable";
 import { DashboardChoice, DashboardWidgetSettings } from "./dashboard-widget-settings";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { dashboardWrites } from "./dashboard-writes";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   History,
+  Redo2,
+  Undo2,
   Settings2,
   RotateCcw,
   Save,
@@ -34,6 +38,7 @@ import { PermissionDenied } from "@/components/states/permission-denied";
 import type {
   Api,
   DashboardDocument,
+  MetricQuery,
   DashboardFilters,
   SavedWidget,
   SaveDashboardInput,
@@ -77,6 +82,7 @@ interface DashboardEditorProps {
   onClose?: () => void;
 
   onDeleted?: () => void;
+  autosaveDelayMs?: number | null;
 }
 
 function editableFields(d: DashboardDocument) {
@@ -111,16 +117,32 @@ function useDirtyDashboardGuard(dirty: boolean) {
   }, [dirty]);
 }
 
-export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: DashboardEditorProps) {
+function localIsoDate(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function lastSevenDays(): MetricQuery["range"] {
+  const today = new Date();
+  const start = new Date(today);
+  start.setDate(today.getDate() - 6);
+  return { from: localIsoDate(start), to: localIsoDate(today), calendar: "CALENDAR" };
+}
+
+type EditableFields = ReturnType<typeof editableFields>;
+
+export function DashboardEditor({ api, dashboardId, onClose, onDeleted, autosaveDelayMs = 1500 }: DashboardEditorProps) {
   const [editing, setEditing] = useState(true);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [insertion, setInsertion] = useState<{ at: number; replaceId?: string } | null>(null);
   const [panel, setPanel] = useState<string | null>(null);
   const [deletedBlock, setDeletedBlock] = useState<{widget: SavedWidget; index: number} | null>(null);
   const templates = useQuery({ queryKey: ["listDashboardTemplates"], queryFn: ({ signal }) => api.listDashboardTemplates({ signal }) });
+  const metricCatalog = useQuery({ queryKey: ["listDashboardMetrics"], queryFn: ({ signal }) => api.listDashboardMetrics({ signal }) });
+  const metrics = useMemo(() => new Map((metricCatalog.data ?? []).map(m => [m.id, m])), [metricCatalog.data]);
   const [doc, setDoc] = useState<DashboardDocument | null>(null);
   const queryClient = useQueryClient();
   const writes = dashboardWrites(api, queryClient);
-  const update = useMutation({ mutationFn: (input: SaveDashboardInput) => writes.save(input, dashboardId) });
+  const update = useMutation({ mutationFn: ({ input, autosave }: { input: SaveDashboardInput; autosave?: boolean }) => writes.save(input, dashboardId, autosave ? { autosave } : undefined) });
+  const failedEdits = useRef<string | null>(null);
   const remove = useMutation({ mutationFn: () => writes.remove(dashboardId) });
   const restoreRevision = useMutation({ mutationFn: (revision: number) => writes.restore(dashboardId, revision) });
   const detail = useQuery({ queryKey: ["getDashboard", dashboardId], queryFn: ({ signal }) => api.getDashboard(dashboardId, { signal }) });
@@ -150,11 +172,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
 
   const revisions = history.data ?? null;
 
-  function applyDocument(d: DashboardDocument) {
-    const fields = editableFields(d);
-    setDeletedBlock(null);
-    setDoc(d);
-    if (d.canEdit === false) setEditing(false);
+  function applyFields(fields: EditableFields) {
     setTitle(fields.title);
     setDescription(fields.description);
     setVisibility(fields.visibility);
@@ -164,17 +182,30 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
     setComparison(fields.comparison);
     setDimensions(fields.dimensions);
     setWidgets(fields.widgets);
-    baseline.current = JSON.stringify(fields);
   }
 
+  function applyDocument(d: DashboardDocument) {
+    const fields = editableFields(d);
+    setDeletedBlock(null);
+    setDoc(d);
+    if (d.canEdit === false) setEditing(false);
+    applyFields(fields);
+    baseline.current = JSON.stringify(fields);
+    return fields;
+  }
+
+  const loadDocument = useRef((d: DashboardDocument) => { undoHistory.reset(applyDocument(d)); });
+  loadDocument.current = d => { undoHistory.reset(applyDocument(d)); };
   useEffect(() => {
     if (detail.data && loadedId.current !== dashboardId) {
       loadedId.current = dashboardId;
-      applyDocument(detail.data);
+      loadDocument.current(detail.data);
     }
   }, [detail.data, dashboardId]);
 
-  const edits = JSON.stringify({ title, description, visibility, fromDate, toDate, calendar, comparison, dimensions, widgets });
+  const fields: EditableFields = { title, description, visibility, fromDate, toDate, calendar, comparison, dimensions, widgets };
+  const edits = JSON.stringify(fields);
+  const undoHistory = useUndoHistory(fields, applyFields);
   const latestEdits = useRef(edits);
   latestEdits.current = edits;
   const dirty = baseline.current !== "" && edits !== baseline.current;
@@ -200,8 +231,23 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
     setWidgets(ws => ws.map(w => w.id === id ? {...w, ...patch} : w));
   }
   function addBlock(widget: Omit<SavedWidget, "id">) {
-    setWidgets(ws => [...ws, {...widget, id: freshWidgetId()}]);
-    setPickerOpen(false);
+    const id = freshWidgetId();
+    const target = insertion ?? { at: widgets.length };
+    setWidgets(ws => {
+      const replaced = target.replaceId ? ws.find(w => w.id === target.replaceId && isTextBlock(w) && !w.content) : undefined;
+      const rest = replaced ? ws.filter(w => w !== replaced) : ws;
+      const at = Math.min(replaced ? ws.indexOf(replaced) : target.at, rest.length);
+      return [...rest.slice(0, at), {...widget, id}, ...rest.slice(at)];
+    });
+    setInsertion(null);
+    return id;
+  }
+  function reorderWidget(id: string, overId: string) {
+    setWidgets(ws => {
+      const from = ws.findIndex(w => w.id === id);
+      const to = ws.findIndex(w => w.id === overId);
+      return from < 0 || to < 0 ? ws : arrayMove(ws, from, to);
+    });
   }
   const invalid = !title.trim() || Boolean(fromDate) !== Boolean(toDate) || Boolean(fromDate && toDate && fromDate > toDate) || widgets.length > 100;
   const selectedWidget = widgets.find(w => w.id === panel);
@@ -215,29 +261,47 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
     };
   }
 
-  async function save() {
-    if (saving || invalid || doc?.canEdit === false) return;
+  async function save(options: { autosave?: boolean } = {}) {
+    if (saving || invalid || doc?.canEdit === false) return false;
     const submitted = latestEdits.current;
     setSaving(true);
     setSaveError(null);
     setSavedAt(null);
     try {
-      const updated = await update.mutateAsync({
+      const updated = await update.mutateAsync({ input: {
         title,
         description: description || null,
         layout: "grid",
         filters: buildFilters(),
         visibility,
         widgets,
-      });
+      }, autosave: options.autosave });
       if (latestEdits.current === submitted) applyDocument(updated);
       else { setDoc(updated); baseline.current = submitted; }
       setSavedAt(new Date().toISOString());
+      failedEdits.current = null;
+      return true;
     } catch (e) {
+      failedEdits.current = submitted;
       setSaveError(e instanceof Error ? e.message : "Couldn't save the dashboard.");
+      return false;
     } finally {
       setSaving(false);
     }
+  }
+  const saveRef = useRef(save);
+  saveRef.current = save;
+
+  useEffect(() => {
+    if (autosaveDelayMs === null || !editing || !dirty || invalid || saving || doc?.canEdit === false || failedEdits.current === edits) return;
+    const timer = window.setTimeout(() => { void saveRef.current({ autosave: true }); }, autosaveDelayMs);
+    return () => window.clearTimeout(timer);
+  }, [autosaveDelayMs, editing, dirty, invalid, saving, doc?.canEdit, edits]);
+
+  async function leave() {
+    if (!onClose) return;
+    if (dirty && !invalid && doc?.canEdit !== false) { if (await save()) onClose(); return; }
+    if (!dirty || window.confirm("Discard unsaved dashboard changes?")) onClose();
   }
 
   async function deleteDashboard() {
@@ -260,7 +324,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
     setSaveError(null);
     try {
       const restored = await restoreRevision.mutateAsync(revision);
-      if (latestEdits.current === submitted) applyDocument(restored);
+      if (latestEdits.current === submitted) undoHistory.reset(applyDocument(restored));
       else { setDoc(restored); baseline.current = submitted; }
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : "Couldn't restore that revision.");
@@ -302,54 +366,62 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6" onKeyDown={e => {
       const target = e.target as HTMLElement;
-      if (editing && e.key === "/" && !target.closest("input,textarea,[role=dialog],[role=combobox]")) { e.preventDefault(); setPickerOpen(true); }
+      const inField = Boolean(target.closest("input,textarea,[role=dialog],[role=combobox],[role=slider]"));
+      const mod = e.metaKey || e.ctrlKey;
+      if (!editing) return;
+      if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); void save(); }
+      else if (mod && !inField && (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey))) { e.preventDefault(); undoHistory.redo(); }
+      else if (mod && !inField && e.key.toLowerCase() === "z") { e.preventDefault(); undoHistory.undo(); }
+      else if (e.key === "/" && !inField) { e.preventDefault(); setInsertion({ at: widgets.length }); }
     }}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
         <div className="flex items-center gap-2">
-          {onClose ? <Button variant="ghost" size="sm" onClick={() => { if (!dirty || window.confirm("Discard unsaved dashboard changes?")) onClose(); }}><ArrowLeft className="size-4" />Library</Button> : null}
+          {onClose ? <Button variant="ghost" size="sm" onClick={() => { void leave(); }}><ArrowLeft className="size-4" />Library</Button> : null}
           <Tabs value={editing ? "edit" : "view"} onValueChange={value => setEditing(value === "edit")}><TabsList aria-label="Dashboard mode"><TabsTrigger value="edit" disabled={doc?.canEdit === false}>Edit</TabsTrigger><TabsTrigger value="view">View</TabsTrigger></TabsList></Tabs>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span role="status" className="text-xs text-muted-foreground">{saving ? "Saving…" : dirty ? "Unsaved changes" : savedAt ? "Saved." : "All changes saved"}</span>
+          <span role="status" className="text-xs text-muted-foreground">{saving ? "Saving…" : saveError && dirty ? "Not saved" : dirty ? "Unsaved changes" : savedAt ? "Saved." : "All changes saved"}</span>
+          {editing ? <><Button aria-label="Undo" title="Undo (Ctrl+Z)" variant="ghost" size="icon-sm"  disabled={!undoHistory.canUndo} onClick={undoHistory.undo}><Undo2 className="size-4" /></Button><Button aria-label="Redo" title="Redo (Ctrl+Shift+Z)" variant="ghost" size="icon-sm"  disabled={!undoHistory.canRedo} onClick={undoHistory.redo}><Redo2 className="size-4" /></Button></> : null}
           <Button aria-label="Revisions" variant="ghost" size="sm" onClick={openRevisions}><History className="size-4" /><span className="hidden sm:inline">Revisions</span></Button>
-          {editing ? <><Button aria-label="Settings" variant="ghost" size="sm" onClick={() => openPanel("settings")}><Settings2 className="size-4" /><span className="hidden sm:inline">Settings</span></Button><Button variant="brand" size="sm" onClick={save} disabled={saving || invalid}><Save className="size-4" />{saving ? "Saving…" : "Save"}</Button></> : null}
+          {editing ? <><Button aria-label="Settings" variant="ghost" size="sm" onClick={() => openPanel("settings")}><Settings2 className="size-4" /><span className="hidden sm:inline">Settings</span></Button><Button variant="outline" size="sm" title="Keep this point in revision history (Ctrl+S)" onClick={() => { void save(); }} disabled={saving || invalid}><Save className="size-4" />Save version</Button></> : null}
         </div>
       </div>
-      {saveError ? <div role="alert" className="rounded-lg border border-destructive p-4 text-sm"><p>{saveError}</p><p className="mt-1 text-muted-foreground">Your edits are still here. Try saving again.</p><Button className="mt-3" variant="outline" size="sm" onClick={save} disabled={saving || invalid}>Retry save</Button></div> : null}
+      {saveError ? <div role="alert" className="rounded-lg border border-destructive p-4 text-sm"><p>{saveError}</p><p className="mt-2 text-muted-foreground">Your edits are still here. Try saving again.</p><Button className="mt-4" variant="outline" size="sm" onClick={() => { void save(); }} disabled={saving || invalid}>Retry save</Button></div> : null}
       {preview.error ? <ErrorState title="Reports unavailable" message={preview.error.message} onRetry={() => { void preview.refetch(); }} /> : null}
       {history.error ? <ErrorState title="Revision history unavailable" message={history.error.message} onRetry={() => { void history.refetch(); }} /> : null}
       {doc?.canEdit === false ? <PermissionDenied subject="editing this dashboard" /> : null}
       <div className="space-y-2 py-4">
-        {editing ? <><Label className="sr-only" htmlFor="dash-title">Title</Label><Input id="dash-title" maxLength={200} value={title} placeholder="Untitled dashboard" onChange={e => setTitle(e.target.value)} className="h-auto border-transparent px-2 py-2 text-2xl md:text-2xl font-semibold tracking-tight shadow-none hover:border-input" /><Label className="sr-only" htmlFor="dash-description">Description</Label><Textarea id="dash-description" maxLength={500} rows={2} value={description} onChange={e => setDescription(e.target.value)} placeholder="What should someone know before reading this dashboard?" className="min-h-16 resize-y border-transparent px-2 text-sm text-muted-foreground shadow-none hover:border-input" /></> : <><h1 className="break-words text-2xl font-semibold tracking-tight">{title}</h1>{description ? <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{description}</p> : null}</>}
+        {editing ? <><Label className="sr-only" htmlFor="dash-title">Title</Label><Input id="dash-title" maxLength={200} value={title} placeholder="Untitled dashboard" onChange={e => setTitle(e.target.value)} className="h-auto border-transparent px-2 py-2 text-2xl md:text-2xl font-semibold tracking-tight shadow-none hover:border-input" /><Label className="sr-only" htmlFor="dash-description">Description</Label><Textarea id="dash-description" maxLength={500} rows={2} value={description} onChange={e => setDescription(e.target.value)} placeholder="What should someone know before reading this dashboard?" className="min-h-16 resize-y border-transparent px-2 text-sm text-muted-foreground shadow-none hover:border-input" /></> : <><h1 className="wrap-break-word text-2xl font-semibold tracking-tight">{title}</h1>{description ? <p className="max-w-prose whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-muted-foreground">{description}</p> : null}</>}
         {editing && invalid ? <p className="text-sm text-destructive">{!title.trim() ? "Give your dashboard a title before saving." : widgets.length > 100 ? "Use up to 100 blocks per dashboard." : "Choose both dates in order, or clear both."}</p> : null}
         <p className="px-2 text-xs text-muted-foreground">{fromDate && toDate ? `${fromDate} – ${toDate}` : "Each report uses its saved period"}{dirty && !editing ? " · Preview includes unsaved changes" : ""}</p>
       </div>
-      {deletedBlock ? <div className="flex items-center gap-3 text-sm" role="status">Block deleted.<Button size="sm" variant="outline" onClick={() => { setWidgets(ws => { const next = [...ws]; next.splice(Math.min(deletedBlock.index, next.length), 0, deletedBlock.widget); return next; }); setDeletedBlock(null); }}>Undo delete</Button><Button size="sm" variant="ghost" onClick={() => setDeletedBlock(null)}>Dismiss</Button></div> : null}
-      <DashboardBlocks widgets={widgets} rendered={rendered ?? []} editing={editing} loading={previewLoading} failed={Boolean(preview.error)} patch={patchWidget} move={moveWidget} duplicate={duplicateWidget} remove={removeWidget} configure={openPanel} add={() => setPickerOpen(true)} stale={w => {
+      {deletedBlock ? <div className="flex items-center gap-4 text-sm" role="status">Block deleted.<Button size="sm" variant="outline" onClick={() => { setWidgets(ws => { const next = [...ws]; next.splice(Math.min(deletedBlock.index, next.length), 0, deletedBlock.widget); return next; }); setDeletedBlock(null); }}>Undo delete</Button><Button size="sm" variant="ghost" onClick={() => setDeletedBlock(null)}>Dismiss</Button></div> : null}
+      <DashboardBlocks metrics={metrics} widgets={widgets} rendered={rendered ?? []} editing={editing} loading={previewLoading} failed={Boolean(preview.error)} patch={patchWidget} move={moveWidget} reorder={reorderWidget} duplicate={duplicateWidget} remove={removeWidget} configure={openPanel} insert={(at, replaceId) => setInsertion({ at, replaceId })}
+        staleMessage={invalid ? "Fix the issue above so this report can save and load." : autosaveDelayMs === null ? "Save changes to load this report." : "This report updates once your changes save."} stale={w => {
         if (isTextBlock(w)) return false;
         const saved = doc?.widgets.find(v => v.id === w.id);
         return !saved || JSON.stringify([saved.queries,saved.renderType,saved.savedQueryId,doc?.filters]) !== JSON.stringify([w.queries,w.renderType,w.savedQueryId,buildFilters()]);
       }} />
-      <DashboardBlockPicker open={pickerOpen} onOpenChange={setPickerOpen} templates={templates.data ?? []} queries={savedQueries} add={addBlock} error={templates.error?.message ?? queryList.error?.message} retry={() => { void templates.refetch(); void queryList.refetch(); }} />
-      <Sheet open={panel !== null && doc?.canEdit !== false} onOpenChange={open => { if (!open) openPanel(null); }}><SheetContent onCloseAutoFocus={e => { e.preventDefault(); panelTrigger.current?.focus(); }} className="overflow-y-auto sm:max-w-lg"><SheetHeader><SheetTitle>{panel === "settings" ? "Dashboard settings" : "Configure widget"}</SheetTitle><SheetDescription>Changes stay in your draft until you save.</SheetDescription></SheetHeader><div className="mt-6 space-y-6">
+      <DashboardBlockPicker metrics={metrics} defaultRange={fromDate && toDate ? { from: fromDate, to: toDate, calendar } : lastSevenDays()} open={insertion !== null} onOpenChange={open => { if (!open) setInsertion(null); }} templates={templates.data ?? []} queries={savedQueries} add={addBlock} error={templates.error?.message ?? metricCatalog.error?.message ?? queryList.error?.message} retry={() => { void templates.refetch(); void metricCatalog.refetch(); void queryList.refetch(); }} />
+      <Sheet open={panel !== null && doc?.canEdit !== false} onOpenChange={open => { if (!open) openPanel(null); }}><SheetContent onCloseAutoFocus={e => { e.preventDefault(); panelTrigger.current?.focus(); }} className="overflow-y-auto sm:max-w-lg"><SheetHeader><SheetTitle>{panel === "settings" ? "Dashboard settings" : "Configure widget"}</SheetTitle><SheetDescription>{autosaveDelayMs === null ? "Changes stay in your draft until you save." : "Changes save automatically."}</SheetDescription></SheetHeader><div className="mt-6 space-y-6">
       {panel === "settings" ? <>
           <DashboardChoice label="Visibility" value={visibility} options={VISIBILITY_OPTIONS}
             onChange={value => setVisibility(value as Visibility)} />
 
-          <fieldset className="flex flex-col gap-2 rounded-md border p-3">
-            <legend className="px-1 text-sm font-medium">Filters</legend>
+          <fieldset className="flex flex-col gap-2 rounded-md border p-4">
+            <legend className="px-2 text-sm font-medium">Filters</legend>
             <div className="grid grid-cols-2 gap-2">
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <Label htmlFor="dash-from">From</Label>
                 <DatePicker id="dash-from" clearable value={fromDate} max={toDate || undefined} onChange={setFromDate} />
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <Label htmlFor="dash-to">To</Label>
                 <DatePicker id="dash-to" clearable value={toDate} min={fromDate || undefined} onChange={setToDate} />
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="dash-calendar">Calendar</Label>
               <Select value={calendar} onValueChange={(v) => setCalendar(v as "TRADING" | "CALENDAR")}>
                 <SelectTrigger id="dash-calendar">
@@ -362,7 +434,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
               </Select>
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="dash-comparison">Comparison</Label>
               <Select value={comparison} onValueChange={setComparison}>
                 <SelectTrigger id="dash-comparison">
@@ -380,7 +452,7 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
               <p className="text-xs text-muted-foreground">Dashboard comparisons are not supported yet. Select None to save. Use Ask Goldy&apos;s to compare periods.</p>
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <Label>Dimensions</Label>
               <div className="flex flex-wrap gap-4">
                 {DIMENSION_OPTIONS.map((d) => {
@@ -405,15 +477,15 @@ export function DashboardEditor({ api, dashboardId, onClose, onDeleted }: Dashbo
 
         <p className="text-xs text-muted-foreground">Sharing a dashboard does not grant access to its data. Shared visibility uses the dashboard’s existing role grants.</p>
         {onDeleted ? <Button variant="outline" onClick={deleteDashboard} disabled={saving}><Trash2 className="size-4" />Delete dashboard</Button> : null}
-      </> : selectedWidget ? <DashboardWidgetSettings widget={selectedWidget} onChange={patch => patchWidget(selectedWidget.id,patch)} /> : <p>This block is no longer on the page.</p>}
+      </> : selectedWidget ? <DashboardWidgetSettings metrics={metrics} widget={selectedWidget} onChange={patch => patchWidget(selectedWidget.id,patch)} /> : <p>This block is no longer on the page.</p>}
       <Button className="w-full" onClick={() => openPanel(null)}>Done</Button></div></SheetContent></Sheet>
       {revisionsOpen ? (
-        <section className="rounded-md border p-3">
+        <section className="rounded-md border p-4">
           <h3 className="text-sm font-semibold">Revisions</h3>
           {revisions === null ? (
-            <p className="mt-1 text-sm text-muted-foreground">Loading…</p>
+            <p className="mt-2 text-sm text-muted-foreground">Loading…</p>
           ) : revisions.length === 0 ? (
-            <p className="mt-1 text-sm text-muted-foreground">No revisions recorded.</p>
+            <p className="mt-2 text-sm text-muted-foreground">No revisions recorded.</p>
           ) : (
             <ul className="mt-2 flex flex-col gap-2">
               {revisions.map((r) => (

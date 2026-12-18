@@ -56,7 +56,7 @@ export function ChangePasswordForm() {
       <p className="text-sm text-muted-foreground">
         Choose a new password before continuing. Your owner set a temporary one.
       </p>
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor="current-password">Current password</Label>
         <Input
           id="current-password"
@@ -66,7 +66,7 @@ export function ChangePasswordForm() {
           required
         />
       </div>
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor="new-password">New password</Label>
         <Input
           id="new-password"
@@ -77,7 +77,7 @@ export function ChangePasswordForm() {
           required
         />
       </div>
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor="confirm-password">Confirm new password</Label>
         <Input
           id="confirm-password"

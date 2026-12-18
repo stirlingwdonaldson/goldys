@@ -259,7 +259,7 @@ export function OpenTableSyncDialog({
             </AlertDescription>
           </Alert>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <StateBanner session={session} />
 
             {state === "LOGIN_REQUIRED" ? (
@@ -271,7 +271,7 @@ export function OpenTableSyncDialog({
                 onKeyDown={keyDown}
                 onKeyUp={keyUp}
                 onPaste={paste}
-                className="overflow-hidden rounded-lg border bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="overflow-hidden rounded-lg border bg-muted outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {frame ? (
                   // eslint-disable-next-line @next/next/no-img-element -- live data: URL frames, not a static asset
@@ -288,7 +288,7 @@ export function OpenTableSyncDialog({
                     onContextMenu={(e) => e.preventDefault()}
                   />
                 ) : (
-                  <div className="flex aspect-[16/10] items-center justify-center text-sm text-muted-foreground">
+                  <div className="flex aspect-16/10 items-center justify-center text-sm text-muted-foreground">
                     <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
                     Opening OpenTable…
                   </div>

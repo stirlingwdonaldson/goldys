@@ -8,7 +8,7 @@ export function WorkspaceUsage({ job }: { job?: WorkspaceJob }) {
   const window = usage?.contextWindow;
   const ratio = tokens != null && window != null ? tokens / window : null;
   const tone = ratio == null ? "missing" : ratio >= 0.8 ? "conflict" : "info";
-  return <div aria-label="Session usage" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs tabular-nums text-muted-foreground">
+  return <div aria-label="Session usage" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs tabular-nums text-muted-foreground">
     <span>Total tokens <span className="font-medium text-foreground">{usage?.sessionTokens == null ? "Unavailable" : formatNumber(usage.sessionTokens)}</span></span>
     <Badge variant={tone}>Context {ratio == null ? "Unavailable" : `${formatPercent(ratio)} used`}</Badge>
     {window != null ? <span>{tokens == null ? "Unknown" : formatNumber(tokens)} / {formatNumber(window)} context tokens</span> : null}

@@ -14,8 +14,8 @@ import { EmptyState } from "@/components/states/empty-state";
 import { AXIS_TICK, CHART_TOOLTIP_PROPS, formatXTick } from "@/components/widgets/chart-style";
 import type { RatingTrendBucket } from "@/lib/api";
 
-const RATING_COLOR = "hsl(var(--chart-1))";
-const RECOMMEND_COLOR = "hsl(var(--chart-3))";
+const RATING_COLOR = "var(--color-chart-1)";
+const RECOMMEND_COLOR = "var(--color-chart-3)";
 
 function tooltipFormatter(value: unknown, name: unknown): [string, string] {
   if (name === "Would recommend") return [`${value}%`, "Would recommend"];
@@ -35,7 +35,7 @@ export function RatingTrend({ buckets }: { buckets: RatingTrendBucket[] }) {
     <div role="img" aria-label="Average rating and recommend share over time" className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={buckets} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
-          <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+          <CartesianGrid vertical={false} stroke="var(--color-border)" />
           <XAxis
             dataKey="periodStart"
             tick={AXIS_TICK}

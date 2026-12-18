@@ -48,7 +48,7 @@ function MessageContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="message-content"
       className={cn(
-        "flex w-full min-w-0 flex-col gap-2.5 break-words group-data-[align=end]/message:items-end",
+        "flex w-full min-w-0 flex-col gap-2 wrap-break-word group-data-[align=end]/message:items-end",
         className
       )}
       {...props}
@@ -61,7 +61,7 @@ function MessageHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="message-header"
       className={cn(
-        "flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground ",
+        "flex max-w-full min-w-0 items-center px-4 text-xs font-medium text-muted-foreground ",
         className
       )}
       {...props}
@@ -74,7 +74,7 @@ function MessageFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="message-footer"
       className={cn(
-        "flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground  group-data-[align=end]/message:justify-end",
+        "flex max-w-full min-w-0 items-center px-4 text-xs font-medium text-muted-foreground  group-data-[align=end]/message:justify-end",
         className
       )}
       {...props}

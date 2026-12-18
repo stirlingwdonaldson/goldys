@@ -36,15 +36,23 @@ for back-compat.
 
 ## Production
 
+For the existing VM, use the [durable deployment migration and cutover runbook](deployment-independence.md)
+for issue #326. Its live cutover remains pending; generic checkout commands below
+are not an approved upgrade or rollback procedure for that installation.
+
 ```bash
 cp .env.example .env.prod                 # fill in POSTGRES_PASSWORD and any connector tokens
 docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
 ```
 
-This builds and runs the full stack — `frontend` (published on `${PORT:-3000}`),
-`backend`, `postgres`, `sftp`, and the `timesfm`, `opentable-browser` and
-`product-classify` sidecars. Only `frontend` is reachable from the host; it proxies
-`/api` to `backend` over the internal network.
+This builds and runs the full stack — `web` (published on `${PORT:-3000}`),
+`frontend`, `backend`, `postgres`, `sftp`, and the `timesfm`, `opentable-browser` and
+`product-classify` sidecars. Only `web`, the owner view, is reachable from the host. It
+serves `/`, proxies `/api` to `backend` and `/classic` to `frontend`, the previous app,
+which is built with `NEXT_BASE_PATH=/classic` and publishes no port. Both apps share the
+backend session cookie. The proxy origins are baked into the `web` image at build time,
+so rebuild `web` after renaming either service. See
+[the routing decision](../decisions/2026-12-17-owner-view-default-route.md).
 
 ## Replace Ask Goldy's with Pi
 
@@ -248,6 +256,27 @@ Setup:
 **Security:** the sidecar publishes no ports and shares only the internal `default` network with
 the backend. The `classify_model_cache` volume holds only model weights, so it can be dropped or
 backed up freely.
+
+## Report cache (Redis)
+
+The `redis` service caches the weekly report and actual-observation screens
+(`GET /api/reports/weekly`, `GET /api/reports/actual-observations`) so they load without waiting
+for the metric queries. It is a cache only: no persistence, 128 MB with LRU eviction, no published
+ports. PostgreSQL remains the only source of truth.
+
+- **Permissions are checked on every request** before the cache is read; entries hold
+  role-independent report data.
+- **Freshness:** the backend recomputes the default views (last four complete weeks; last 30 days)
+  every `APP_REPORT_CACHE_REFRESH_INTERVAL` (default `PT5M`); other windows expire after
+  `APP_REPORT_CACHE_TTL` (default `PT10M`). Saving weekly targets clears the weekly cache after
+  commit. New source data can therefore take up to about five minutes to appear on these two
+  screens. The response's `generatedAt` is the time the cached report was computed.
+- **Issued weekly reports never use the cache**; issuance snapshots a fresh computation.
+- **Startup** clears both caches so a new build never reads an older report shape.
+- **Failure:** a Redis outage or error falls back to computing the report (250 ms timeouts) and
+  does not affect `/actuator/health`. Turn the cache off with `APP_REPORT_CACHE_ENABLED=false`.
+
+Design reasons: [report cache decision](../decisions/2026-12-15-report-cache.md).
 
 ## Upgrading
 

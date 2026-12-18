@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { useApi } from "@/lib/demo-mode";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +13,7 @@ import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/compon
 import { Textarea } from "@/components/ui/textarea";
 import { ErrorState } from "@/components/states/error-state";
 import { LoadingState } from "@/components/states/loading-state";
+import { GlobalRuleAction } from "@/components/reconciliation/global-rule-action";
 import { DisagreementExplanation } from "@/components/reconciliation/disagreement-explanation";
 import { SourceLabel } from "@/components/sources/source-tile";
 import { sourceIdentity } from "@/lib/sources";
@@ -32,7 +32,7 @@ interface DrillInProps {
 export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: DrillInProps) {
   const queryApi = useApi();
   const { data: record, isPending: loading, error, refetch: reload } = useQuery({ queryKey: ["drill-in", ...deps], queryFn: ({ signal }) => (fetchRecord)(queryApi, signal) });
-  const { data: rules } = useQuery({ queryKey: ["listResolutionRules"], queryFn: ({ signal }) => queryApi.listResolutionRules({ signal }) });
+  const { data: rules, error: rulesError, isPending: rulesLoading } = useQuery({ queryKey: ["listResolutionRules"], queryFn: ({ signal }) => queryApi.listResolutionRules({ signal }) });
 
   if (loading) {
     return (
@@ -64,7 +64,7 @@ export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: Dri
 
   return (
     <>
-      <SheetHeader className="space-y-1.5 border-b px-6 pb-4 pt-6 text-left">
+      <SheetHeader className="space-y-2 border-b px-6 pb-4 pt-6 text-left">
         <div className="flex items-center gap-2">
           {open > 0 ? (
             <Badge variant="conflict">
@@ -80,12 +80,15 @@ export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: Dri
         </SheetDescription>
       </SheetHeader>
 
-      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
+      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 py-6">
         {attention.map((field) => (
           <FieldDecision
             key={field.name}
             field={field}
             rule={matchingRule(rules ?? [], entityType, field.name)}
+            entityType={entityType}
+            rules={rules ?? []}
+            rulesUnavailable={rulesLoading || !!rulesError}
             saving={saving}
             onSave={onSave}
           />
@@ -95,15 +98,15 @@ export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: Dri
           <Collapsible className="group/agree border-t border-dashed pt-4">
             <CollapsibleTrigger className="flex w-full items-center justify-between text-sm text-muted-foreground hover:text-foreground">
               {agreeing.length} {agreeing.length === 1 ? "field agrees" : "fields agree"} across sources
-              <span className="flex items-center gap-1 font-medium">
+              <span className="flex items-center gap-2 font-medium">
                 View
                 <ChevronDown className="size-4 transition-transform group-data-[state=open]/agree:rotate-180" />
               </span>
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <dl className="mt-3 divide-y rounded-lg border">
+              <dl className="mt-4 divide-y rounded-lg border">
                 {agreeing.map((f) => (
-                  <div key={f.name} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                  <div key={f.name} className="flex items-center justify-between gap-4 px-4 py-2 text-sm">
                     <dt className="text-muted-foreground">{f.label}</dt>
                     <dd className="font-medium tabular-nums">{f.sources[0]?.value ?? "—"}</dd>
                   </div>
@@ -119,16 +122,22 @@ export function ReconciliationDrillIn({ fetchRecord, deps, onSave, saving }: Dri
 
 function FieldDecision({
   field,
+  entityType,
+  rules,
+  rulesUnavailable,
   rule,
   saving,
   onSave,
 }: {
   field: ReconciliationField;
+  entityType: string;
+  rules: ResolutionRule[];
+  rulesUnavailable: boolean;
   rule: ResolutionRule | null;
   saving: boolean;
   onSave: (field: string, source: string, reason: string, label: string) => Promise<void>;
 }) {
-  const [source, setSource] = useState<string>("");
+  const [source, setSource] = useState<string>(field.authoritativeSource ?? "");
   const [reason, setReason] = useState("");
   const [attempted, setAttempted] = useState(false);
   const decide = needsDecision(field);
@@ -144,7 +153,7 @@ function FieldDecision({
   }
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby={`${idBase}-label`}>
+    <section className="flex flex-col gap-4" aria-labelledby={`${idBase}-label`}>
       <div className="flex items-center justify-between gap-2">
         <h3 id={`${idBase}-label`} className="text-sm font-semibold">
           {field.label}
@@ -158,16 +167,6 @@ function FieldDecision({
 
       {decide ? (
         <>
-
-          {!rule ? (
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
-              <Link href="/resolution-rules" className="font-medium text-foreground underline underline-offset-2">
-                Create a rule
-              </Link>
-              so this is decided automatically next time.
-            </p>
-          ) : null}
 
           <RadioGroup value={source} onValueChange={setSource} aria-label={`Authoritative source for ${field.label}`}>
             {field.sources.map((s) => {
@@ -197,7 +196,7 @@ function FieldDecision({
             })}
           </RadioGroup>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between">
               <Label htmlFor={`${idBase}-reason`}>Reason</Label>
               <span className="text-xs text-muted-foreground">Required · saved to the change history</span>
@@ -216,7 +215,7 @@ function FieldDecision({
             ) : null}
           </div>
 
-          <SheetFooter className="mt-1 sm:justify-end">
+          <SheetFooter className="mt-2 sm:justify-end">
             <Button onClick={submit} disabled={!source || saving || choices.length === 0}>
               {saving
                 ? "Saving…"
@@ -227,6 +226,15 @@ function FieldDecision({
           </SheetFooter>
         </>
       ) : null}
+      <GlobalRuleAction
+        entityType={entityType}
+        fieldKey={entityType === "daily_sales" ? "daily_sales" : field.name}
+        source={source}
+        sources={field.sources.map((s) => s.source)}
+        rules={rules}
+        disabled={saving || rulesUnavailable}
+      />
+      {rulesUnavailable ? <p role="status" className="text-xs text-muted-foreground">Global rules are unavailable until existing rules can be loaded.</p> : null}
     </section>
   );
 }

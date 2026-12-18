@@ -28,13 +28,13 @@ public class CtInvoiceIngestController {
 
   @PostMapping("/ctb-invoices")
   ResponseEntity<Void> invoices(
-      @RequestBody byte[] body,
+      @RequestBody(required = false) byte[] body,
       @RequestHeader(value = "X-Webhook-Token", required = false) String token,
       @RequestParam(value = "token", required = false) String queryToken) {
     if (!tokenValid(token, queryToken)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    csvIngest.ingest(body);
+    csvIngest.ingest(body == null ? new byte[0] : body);
     return ResponseEntity.accepted().build();
   }
 

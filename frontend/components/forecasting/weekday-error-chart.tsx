@@ -36,7 +36,7 @@ export function WeekdayErrorChart({ rows }: { rows: WeekdayErrorRow[] }) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-          <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+          <CartesianGrid vertical={false} stroke="var(--color-border)" />
           <XAxis
             dataKey="day"
             tick={AXIS_TICK}
@@ -58,7 +58,7 @@ export function WeekdayErrorChart({ rows }: { rows: WeekdayErrorRow[] }) {
           <Bar
             dataKey="mape"
             name="MAPE"
-            fill="hsl(var(--chart-3))"
+            fill="var(--color-chart-3)"
             radius={[4, 4, 0, 0]}
             maxBarSize={40}
           />

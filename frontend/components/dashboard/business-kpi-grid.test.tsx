@@ -62,10 +62,10 @@ describe("BusinessKpiGrid", () => {
     expect(screen.getByText("$5,591.50")).toBeInTheDocument();
     expect(screen.getByText("chicken schnitzel")).toBeInTheDocument();
   });
-  it("withholds incomplete purchases using the shared issue control", () => {
+  it("shows known purchases with the shared partial-data tag", () => {
     render(<BusinessKpiGrid foodCost={{ from: "2026-09-25", to: "2026-10-24", purchases: 15842.6, wastage: null, foodCostPercent: null, notices: ["Incomplete subtotal: purchases has absent dates"] }} />);
     expect(screen.getByRole("button", { name: /Invoice purchases: incomplete/ })).toBeInTheDocument();
-    expect(screen.queryByText("$15,842.60")).not.toBeInTheDocument();
+    expect(screen.getByText("$15,842.60")).toBeInTheDocument();
   });
 
   it("keeps unknown purchases distinct from explicit zero", () => {

@@ -45,7 +45,7 @@ export function PredictedVsActualChart({ rows }: { rows: BacktestRow[] }) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ top: 8, right: 12, left: -8, bottom: 8 }}>
-          <CartesianGrid stroke="hsl(var(--border))" />
+          <CartesianGrid stroke="var(--color-border)" />
           <XAxis
             type="number"
             dataKey="actualNet"
@@ -53,7 +53,7 @@ export function PredictedVsActualChart({ rows }: { rows: BacktestRow[] }) {
             domain={[0, max]}
             tick={AXIS_TICK}
             tickFormatter={(v: number) => compactAxis(v, "currency")}
-            axisLine={{ stroke: "hsl(var(--border))" }}
+            axisLine={{ stroke: "var(--color-border)" }}
             tickLine={false}
           />
           <YAxis
@@ -74,10 +74,10 @@ export function PredictedVsActualChart({ rows }: { rows: BacktestRow[] }) {
               { x: 0, y: 0 },
               { x: max, y: max },
             ]}
-            stroke="hsl(var(--border))"
+            stroke="var(--color-border)"
             strokeDasharray="4 4"
           />
-          <Scatter data={points} fill="hsl(var(--chart-1))" fillOpacity={0.55} />
+          <Scatter data={points} fill="var(--color-chart-1)" fillOpacity={0.55} />
         </ScatterChart>
       </ResponsiveContainer>
     </div>

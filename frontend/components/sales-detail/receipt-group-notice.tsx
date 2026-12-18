@@ -14,7 +14,7 @@ export function ReceiptGroupNotice({ api, saleNumber, from = "2020-11-23", to = 
     <h3 className="font-semibold">Receipt-number group</h3>
     {query.isPending ? <p role="status">Checking receipt associations…</p> : query.error ? <p role="alert">{query.error.code === "NOT_PERMITTED" ? "You do not have permission to view transaction evidence." : "Receipt associations could not be checked. Transaction identity remains unverified."}</p> : <>
       <p>{ASSOCIATIONS[query.data.association] ?? "Receipt associations need review."}</p>
-      <p className="mt-1 text-muted-foreground">Source coverage is unverified. Amounts elsewhere in this view describe the observed group, not a verified individual transaction.</p>
+      <p className="mt-2 text-muted-foreground">Source coverage is unverified. Amounts elsewhere in this view describe the observed group, not a verified individual transaction.</p>
       {query.data.transactions.length ? <ul className="mt-2">{query.data.transactions.map((t, i) => <li key={`${t.siteNumber}:${t.transactionId}:${i}`}>Site {t.siteNumber} · transaction {t.transactionId}{t.linkedTransactionId ? ` · linked to ${t.linkedTransactionId}` : ""}</li>)}</ul> : null}
     </>}
   </section>;

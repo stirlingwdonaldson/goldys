@@ -80,6 +80,9 @@ public class ForecastModelHttpClient implements ForecastModelClient {
       body.set("bev", mapper.valueToTree(request.bev()));
       body.put("horizon", request.horizon());
       body.set("quantiles", mapper.valueToTree(request.quantiles()));
+      if (request.pickupCurve() != null) {
+        body.set("pickup_curve", mapper.valueToTree(request.pickupCurve()));
+      }
       return mapper.writeValueAsString(body);
     } catch (IOException e) {
       throw new ForecastModelException("Failed to build the forecasting request", e);

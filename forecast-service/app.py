@@ -67,9 +67,12 @@ class ForecastRequest(BaseModel):
     bev: list[float | None] | None = None
     horizon: int = Field(gt=0)
     quantiles: list[str]
+    pickup_curve: list[list[float | None] | None] | None = None
 
     @model_validator(mode="after")
     def _aligned_lengths(self) -> "ForecastRequest":
+        if self.pickup_curve is not None and len(self.pickup_curve) != 7:
+            raise ValueError("pickup_curve must have one row per weekday")
         n = len(self.dates)
         for name in ("net", "booked_covers", "bookings", "food", "bev"):
             values = getattr(self, name)
@@ -117,7 +120,9 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
     internal = _build_internal(request)
 
 
-    frame, cutoff, external_warnings = build_future_frame(internal, config, horizon=request.horizon)
+    frame, cutoff, external_warnings = build_future_frame(
+        internal, config, horizon=request.horizon, pickup_curve=request.pickup_curve
+    )
     lagged = add_lag_features(frame, config)
 
 
@@ -135,20 +140,30 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
         past_future_covariates=past_future,
     )
 
-    median_values = quantiles.get("0.5", [])
-    p10_values = quantiles.get("0.1", [])
-    p90_values = quantiles.get("0.9", [])
+    median_values = list(quantiles.get("0.5", []))
+    p10_values = list(quantiles.get("0.1", []))
+    p90_values = list(quantiles.get("0.9", []))
+    holiday_notes, unknown_holidays = _apply_holiday_uplift(
+        frame, cutoff, median_values, p10_values, p90_values
+    )
 
 
     diagnostics: dict | None = None
     shares: list[float | None] = [None] * len(future_dates)
     warnings: list[str] = list(external_warnings)
+    if holiday_notes:
+        warnings.append("Public holidays set from last year's lift: " + "; ".join(holiday_notes))
+    if unknown_holidays:
+        warnings.append(
+            "No trading last year to base these on, so forecast as ordinary days: "
+            + "; ".join(unknown_holidays)
+        )
     try:
         models = train(lagged, config)
         importance = feature_importance(models)
         bt = backtest(lagged, models)
         summary = backtest_summary(bt)
-        shares = _split_future(frame, cutoff, models, median_values, config)
+        shares = _split_future(frame, cutoff, models)
         diagnostics = _build_diagnostics(models, importance, bt, summary)
         warnings.extend(models.warnings)
     except Exception as exc:  # noqa: BLE001 - the twin is a diagnostic, not the forecast
@@ -262,38 +277,63 @@ def _future_known_covariates(frame: pd.DataFrame) -> np.ndarray:
     return matrix.T
 
 
+def _apply_holiday_uplift(
+    frame: pd.DataFrame,
+    cutoff: pd.Timestamp,
+    median_values: list,
+    p10_values: list,
+    p90_values: list,
+) -> tuple[list[str], list[str]]:
+    history = frame.loc[frame["date"] <= cutoff].set_index("date")[TARGET_NET].dropna()
+    names = frame.set_index("date")["public_holiday_name"].fillna("")
+    future = frame.loc[frame["date"] > cutoff, "date"].sort_values().reset_index(drop=True)
+    notes: list[str] = []
+    unknown: list[str] = []
+    for i, day in enumerate(future):
+        name = names.get(day, "")
+        median = _nan_if_none(_at(median_values, i))
+        if not name or not np.isfinite(median) or median <= 0:
+            continue
+        previous = [
+            d for d, n in names.items()
+            if n == name and day - pd.Timedelta(days=400) < d < day - pd.Timedelta(days=300)
+        ]
+        if not previous or previous[0] not in history.index or history[previous[0]] <= 0:
+            unknown.append(f"{name} {day.date()}")
+            continue
+        before = history.reindex([previous[0] - pd.Timedelta(weeks=k) for k in range(1, 5)]).dropna()
+        same_weekday = history[history.index.day_of_week == day.day_of_week].iloc[-4:]
+        if len(before) < 2 or len(same_weekday) < 2 or before.mean() <= 0:
+            continue
+        lift = float(history[previous[0]] / before.mean())
+        ratio = lift * float(same_weekday.mean()) / median
+        for values in (median_values, p10_values, p90_values):
+            if i < len(values) and values[i] is not None:
+                values[i] = float(values[i]) * ratio
+        notes.append(f"{name} {day.date()} x{lift:.2f}")
+    return notes, unknown
+
+
 def _split_future(
     frame: pd.DataFrame,
     cutoff: pd.Timestamp,
     models,
-    net_medians: list[float],
-    config: Config,
 ) -> list[float | None]:
-
-
     future_dates = frame.loc[frame["date"] > cutoff, "date"].sort_values()
-    working = frame.copy()
+    if models.share_model is None:
+        return [None] * len(future_dates)
+    history = frame[(frame["date"] <= cutoff) & frame[TARGET_SHARE].notna()]
+    weekday_mean = history.groupby(history["date"].dt.day_of_week)[TARGET_SHARE].mean()
+    recent = history[history["date"] > cutoff - pd.Timedelta(days=28)]
+    level = (
+        float((recent[TARGET_SHARE] - recent["date"].dt.day_of_week.map(weekday_mean)).mean())
+        if not recent.empty
+        else 0.0
+    )
     shares: list[float | None] = []
-    for i, target_date in enumerate(future_dates):
-        featured = add_lag_features(working, config)
-        row = featured[featured["date"] == target_date]
-
-        share: float | None = None
-        if models.share_model is not None:
-            share = float(
-                models.share_model.predict(prepare_matrix(row, models.share_features))[0]
-            )
-            share = float(np.clip(share, 0.05, 0.95))
-
-        net = net_medians[i] if i < len(net_medians) else float("nan")
-        net = _nan_if_none(net)
-
-        mask = working["date"] == target_date
-        working.loc[mask, TARGET_NET] = net
-        working.loc[mask, TARGET_SHARE] = share if share is not None else np.nan
-        working.loc[mask, "food_revenue"] = net * share if share is not None else np.nan
-        working.loc[mask, "bev_revenue"] = net * (1 - share) if share is not None else np.nan
-        shares.append(share)
+    for target_date in future_dates:
+        base = weekday_mean.get(target_date.day_of_week)
+        shares.append(None if base is None else float(np.clip(base + level, 0.05, 0.95)))
     return shares
 
 

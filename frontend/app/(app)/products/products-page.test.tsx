@@ -241,7 +241,7 @@ describe("ProductsPage", () => {
     render(<ProductsPage />);
 
     const status = within(screen.getByTestId("latest-run-status"));
-    expect(status.getByText("SUCCEEDED")).toBeInTheDocument();
+    expect(status.getByText("Succeeded")).toBeInTheDocument();
     expect(status.getByText(/3 products/)).toBeInTheDocument();
   });
 

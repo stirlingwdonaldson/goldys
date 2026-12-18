@@ -60,6 +60,48 @@ class SavedDashboardControllerTest {
   }
 
   @Test
+  void updatePassesTheAutosaveFlag() throws Exception {
+    var id = UUID.randomUUID();
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+    when(dashboards.update(any(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(true)))
+        .thenReturn(document("autosaved"));
+
+    mvc.perform(
+            put("/api/dashboards/" + id + "?autosave=true")
+                .with(authenticated(owner()))
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"title\":\"x\",\"layout\":\"grid\",\"visibility\":\"PRIVATE\",\"widgets\":[]}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.title").value("autosaved"));
+  }
+
+  @Test
+  void listMetrics() throws Exception {
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+    when(dashboards.metrics(any()))
+        .thenReturn(
+            List.of(
+                new SavedDashboardApplicationService.DashboardMetric(
+                    com.goldys.platform.semantic.catalog.MetricId.SALES_GROSS,
+                    "Gross sales",
+                    "def",
+                    "AUD",
+                    "sales",
+                    List.of(),
+                    List.of(com.goldys.platform.semantic.catalog.TimeGrain.DAY),
+                    List.of("stat"),
+                    null)));
+
+    mvc.perform(get("/api/dashboards/metrics").with(authenticated(owner())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].id").value("sales.gross"))
+        .andExpect(jsonPath("$[0].grains[0]").value("DAY"))
+        .andExpect(jsonPath("$[0].deniedResource").isEmpty());
+  }
+
+  @Test
   void fromTemplateInstantiatesAsPrivateDashboard() throws Exception {
     when(currentUser.roleOf(any())).thenReturn(ownerRole());
     when(dashboards.instantiate(any(), any(), any())).thenReturn(document("daily"));

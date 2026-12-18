@@ -6,6 +6,7 @@ import { type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 import { toggleVariants } from "@/components/ui/toggle"
+import { SEGMENTED_TRACK } from "./surfaces"
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants>
@@ -24,9 +25,9 @@ const ToggleGroup = React.forwardRef<
   <ToggleGroupPrimitive.Root
     ref={ref}
     className={cn(
-      "flex items-center justify-center gap-1",
-      attached &&
-        "gap-0 [&>*+*]:-ml-px [&>*:first-child]:rounded-l-lg [&>*:last-child]:rounded-r-lg [&>*]:rounded-none",
+      SEGMENTED_TRACK,
+      size === "sm" && "h-8 rounded-lg",
+      attached && "w-fit",
       className
     )}
     {...props}

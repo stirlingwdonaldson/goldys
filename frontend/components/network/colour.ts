@@ -1,6 +1,11 @@
 
 
 export function toRgba(colour: string, alpha = 1): string {
+  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(colour.trim());
+  if (hex) {
+    const [r, g, b] = hex.slice(1).map((part) => parseInt(part, 16));
+    return `rgba(${r}, ${g}, ${b}, ${Number(alpha.toFixed(3))})`;
+  }
   const match = /^hsla?\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*(?:\/\s*([\d.]+))?\s*\)$/.exec(colour.trim());
   if (!match) return colour;
   const h = Number(match[1]) / 360;

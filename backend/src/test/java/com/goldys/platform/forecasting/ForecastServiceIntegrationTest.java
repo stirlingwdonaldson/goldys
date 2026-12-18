@@ -109,7 +109,7 @@ class ForecastServiceIntegrationTest {
     assertThat(reloaded.series().get(0).date()).isEqualTo(OCT_12);
     assertThat(reloaded.series().get(0).quantiles())
         .containsEntry("0.5", new BigDecimal("10.5"))
-        .containsEntry("0.9", new BigDecimal("10.9"));
+        .containsEntry("0.9", new BigDecimal("10.98"));
     assertThat(reloaded.errorMessage()).isNull();
     assertThat(reloaded.diagnostics()).isNull();
     assertThat(reloaded.runtimeWarnings())
@@ -121,10 +121,11 @@ class ForecastServiceIntegrationTest {
     var dto = application.get(owner, run.id());
     assertThat(dto.diagnostics()).isNull();
     assertThat(dto.modelVersion()).isEqualTo("runtime-reported-model");
+    assertThat(dto.modelNotes())
+        .containsExactly("XGBoost diagnostics unavailable; headline forecast retained");
     assertThat(dto.notices())
-        .contains(
-            "XGBoost diagnostics unavailable; headline forecast retained",
-            "Forecast uses an immutable input snapshot; incomplete inputs remain gaps, not zero");
+        .contains("XGBoost diagnostics unavailable; headline forecast retained")
+        .noneMatch(notice -> notice.startsWith("Forecast uses an immutable input snapshot"));
   }
 
   @Test
@@ -155,6 +156,7 @@ class ForecastServiceIntegrationTest {
             queries,
             new com.goldys.platform.semantic.catalog.MetricCatalog(),
             client,
+            (from, to) -> List.of(),
             task -> {
               throw new java.util.concurrent.RejectedExecutionException();
             },

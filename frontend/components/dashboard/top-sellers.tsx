@@ -28,7 +28,7 @@ export function TopSellers({ items, notices, coverage }: {
     })),
   };
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <DataQualifications label="Top sellers" scope={coverage ? `${coverage.from} to ${coverage.to}` : "Trailing 30 days"} notices={notices} recovery={{ href: "/reconciliation", label: "Review reconciliation" }}><WidgetRenderer widget={widget} /></DataQualifications>
       <details className="rounded-md border p-4" onToggle={event=>setExploring(event.currentTarget.open)}><summary className="cursor-pointer text-sm font-medium">Explore historical products by source</summary><div className="mt-4">{exploring ? <ProductRankingExplorer /> : null}</div></details>
     </div>

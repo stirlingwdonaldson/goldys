@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import type { Api } from "@/lib/api";
 import type { SaleCosting } from "@/lib/api/types";
 import { formatCurrency, formatDateTime, formatNumber, formatPercent } from "@/lib/format";
@@ -41,15 +42,15 @@ export function SaleCostingPanel({ saleNumber, api, from = "2020-11-23", to = ne
     {result.error.code === "NOT_PERMITTED" ? "You do not have permission to view recipe costs." : "Recipe costing could not be loaded."}
   </p>;
   const costing = result.data;
-  return <section aria-label="Recipe costing" className="rounded-xl border bg-card p-5 text-sm">
+  return <section aria-label="Recipe costing" className="rounded-xl border bg-card p-6 text-sm">
     <h3 className="font-semibold">Estimated gross margin: {formatPercent(costing.margin)}</h3>
     {costing.grossProfit != null ? <p>Estimated gross profit: {formatCurrency(costing.grossProfit)} excl. GST</p> : null}
-    <p className="mt-1 text-muted-foreground">{QUALIFICATIONS[costing.qualification] ?? "Recipe costing needs review."}</p>
-    <p className="mt-1 text-muted-foreground">
+    <p className="mt-2 text-muted-foreground">{QUALIFICATIONS[costing.qualification] ?? "Recipe costing needs review."}</p>
+    <p className="mt-2 text-muted-foreground">
       {costing.recipeCostTaxBasis === "ASSUMED_EX_GST" ? "Assumes CTB recipe costs exclude GST. " : ""}
       Uses current recipe observations, not historical actual food cost.
     </p>
-    <ul className="mt-3 flex flex-col gap-3">
+    <ul className="mt-4 flex flex-col gap-4">
       {costing.lines.map((line) => <RecipeCostLine key={line.receiptLineId} line={line} />)}
     </ul>
   </section>;
@@ -66,7 +67,7 @@ function RecipeCostLine({ line }: { line: SaleCosting["lines"][number] }) {
   ].filter(Boolean).join(" · ");
   return <li>
     <span className="font-medium">{line.itemName ?? "Unnamed item"}</span>
-    {line.recipeId != null ? <span> → <a className="underline" href={`/recipes/${line.recipeId}`}>{line.recipeName}</a></span> : null}
+    {line.recipeId != null ? <span> → <Link className="underline" href={`/recipes/${line.recipeId}`}>{line.recipeName}</Link></span> : null}
     <div className="text-muted-foreground">{detail}</div>
   </li>;
 }

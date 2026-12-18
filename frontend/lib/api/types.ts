@@ -930,6 +930,18 @@ export interface DashboardTemplate {
   widgets: SavedWidget[];
 }
 
+export interface DashboardMetric {
+  id: string;
+  name: string;
+  definition: string;
+  unit: string;
+  sourceDomain: string;
+  dimensions: string[];
+  grains: string[];
+  renderTypes: string[];
+  deniedResource: string | null;
+}
+
 export interface DashboardRevisionSummary {
   revision: number;
   createdBy: string;
@@ -1284,7 +1296,7 @@ export interface ReviewOverview {
   positive: number;
   neutral: number;
   negative: number;
-  wouldRecommendPct: number;
+  wouldRecommendPct: number | null;
 }
 
 export interface SentimentBucket {
@@ -1505,10 +1517,11 @@ export interface Api extends WorkspaceApi {
   listDashboards(options?: { signal?: AbortSignal }): Promise<SavedDashboardSummary[]>;
   getDashboard(id: string, options?: { signal?: AbortSignal }): Promise<DashboardDocument>;
   saveDashboard(input: SaveDashboardInput): Promise<DashboardDocument>;
-  updateDashboard(id: string, input: SaveDashboardInput): Promise<DashboardDocument>;
+  updateDashboard(id: string, input: SaveDashboardInput, options?: { autosave?: boolean }): Promise<DashboardDocument>;
   deleteDashboard(id: string): Promise<void>;
   renderDashboard(id: string, options?: { signal?: AbortSignal }): Promise<RenderedWidget[]>;
   listDashboardTemplates(options?: { signal?: AbortSignal }): Promise<DashboardTemplate[]>;
+  listDashboardMetrics(options?: { signal?: AbortSignal }): Promise<DashboardMetric[]>;
   createDashboardFromTemplate(templateId: string): Promise<DashboardDocument>;
   listDashboardRevisions(id: string, options?: { signal?: AbortSignal }): Promise<DashboardRevisionSummary[]>;
   restoreDashboardRevision(id: string, revision: number): Promise<DashboardDocument>;

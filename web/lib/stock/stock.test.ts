@@ -1,0 +1,176 @@
+import { describe, expect, it } from "vitest";
+import { demoGaps, demoStockCover, demoUncostedWastageDay as demoUncostedDay, demoWeeklyReport } from "@/lib/api/demo-reporting";
+import { createDemoStockApi } from "@/lib/api/demo-stock";
+import type { StocktakeHeader, StocktakeLine, WastageLine } from "@/lib/api/types";
+import type { SalesWindow } from "@/lib/sales/sales";
+import { addDays } from "@/lib/url-state/period";
+import { changeCounts, cogsHeadline, comparisonFor, countStocktakes, filterChanges, loadStock, previousRange, rank, STOCK_SCOPE, stocktakeChanges, wastageGroup, wastageHeadline, wastagePeriod } from "./stock";
+
+const TODAY = "2026-12-16";
+
+function closedWeek(start: string): SalesWindow {
+  return { start, end: addDays(start, 6), cutoff: addDays(start, 6), complete: true };
+}
+
+function take(date: string, lineCount: number, value: number | null): StocktakeHeader {
+  return { sourceSystem: "CTB", stocktakeId: Number(date.replaceAll("-", "")), date, description: null, outletName: null, sourceTotalValue: value, partial: null, locked: false, lineCount, linesWithoutValue: 0, knownLineValue: value, areaCount: 3 };
+}
+
+function line(stockId: number | null, unit: string, quantity: number | null, value: number | null): StocktakeLine {
+  return { sourceRecordRef: "x", lineId: 1, area: null, stockId, stockCode: null, productName: `Item ${stockId}`, supplierName: null, quantity, unit, unitCost: null, lineValue: value };
+}
+
+describe("wastage headline", () => {
+  it("compares a closed week with its limit and keeps Food and Bev unsplit", () => {
+    const start = demoGaps(TODAY).wastageOutOfBandWeek;
+    const weeks = demoWeeklyReport(start, 1, TODAY).weeks;
+    const headline = wastageHeadline(closedWeek(start), weeks, "both");
+    expect(headline.figure).toMatchObject({ kind: "value" });
+    expect(headline.figure.kind === "value" && headline.figure.value).toBeCloseTo(3.4, 1);
+    expect(headline.comparisons).toEqual([{ kind: "target", value: 2.5 }]);
+    expect(wastageHeadline(closedWeek(start), weeks, "food").figure).toEqual({ kind: "missing", reason: STOCK_SCOPE });
+  });
+
+  it("leaves out days that aren't complete and names them", () => {
+    const day = demoUncostedDay(TODAY);
+    const start = addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
+    const headline = wastageHeadline(closedWeek(start), demoWeeklyReport(start, 1, TODAY).weeks, "both");
+    expect(headline.figure).toMatchObject({ kind: "value", note: { kind: "partial" } });
+  });
+
+  it("never shows COGS as a number", () => {
+    expect(cogsHeadline("both").figure.kind).toBe("notYetAvailable");
+  });
+});
+
+describe("stocktakes", () => {
+  it("treats a small or unvalued count as incomplete and measures change between complete counts", () => {
+    const counted = countStocktakes([take("2026-11-01", 400, 40000), take("2026-11-08", 120, 1400), take("2026-11-15", 410, 0), take("2026-11-22", 405, 42000)]);
+    expect(counted.map(item => [item.date, item.complete, item.change])).toEqual([
+      ["2026-11-22", true, 2000],
+      ["2026-11-15", false, null],
+      ["2026-11-08", false, null],
+      ["2026-11-01", true, null],
+    ]);
+  });
+
+  it("matches items by stock id and unit, never adding across units", () => {
+    const changes = stocktakeChanges(
+      [line(1, "kg", 6, 60), line(2, "kg", 3, 30), line(3, "each", 1, 5), line(null, "kg", 9, 9)],
+      [line(1, "kg", 4, 40), line(2, "bag", 1, 30), line(4, "kg", 2, 8)],
+    );
+    expect(changes.map(change => [change.name, change.status, change.valueChange])).toEqual([
+      ["Item 1", "changed", 20],
+      ["Item 4", "gone", -8],
+      ["Item 3", "new", 5],
+      ["Item 2", "unit", null],
+    ]);
+  });
+});
+
+describe("stocktake comparison", () => {
+  const counted = countStocktakes([take("2026-11-01", 400, 40000), take("2026-11-08", 120, 1400), take("2026-11-15", 410, 41000), take("2026-11-22", 405, 42000)]);
+  const index = (date: string) => counted.findIndex(item => item.date === date);
+
+  it("offers only earlier complete counts and defaults to the latest of them", () => {
+    const { previous, options } = comparisonFor(counted, index("2026-11-22"), null);
+    expect(options.map(item => item.date)).toEqual(["2026-11-15", "2026-11-01"]);
+    expect(previous?.date).toBe("2026-11-15");
+  });
+
+  it("uses the chosen count, and ignores one that isn't an offered complete count", () => {
+    expect(comparisonFor(counted, index("2026-11-22"), 20261101).previous?.date).toBe("2026-11-01");
+    expect(comparisonFor(counted, index("2026-11-22"), 20261108).previous?.date).toBe("2026-11-15");
+    expect(comparisonFor(counted, index("2026-11-22"), 20261129).previous?.date).toBe("2026-11-15");
+  });
+
+  it("never compares an incomplete count, or the earliest complete one", () => {
+    expect(comparisonFor(counted, index("2026-11-08"), 20261101)).toEqual({ previous: null, options: [] });
+    expect(comparisonFor(counted, index("2026-11-01"), null)).toEqual({ previous: null, options: [] });
+  });
+
+  it("filters the change table by status and item name, counting each status", () => {
+    const changes = stocktakeChanges(
+      [line(1, "kg", 6, 60), line(2, "kg", 3, 30), line(3, "each", 1, 5), line(5, "kg", 2, 20)],
+      [line(1, "kg", 4, 40), line(2, "bag", 1, 30), line(4, "kg", 2, 8), line(5, "kg", 2, 20)],
+    );
+    expect(changeCounts(changes)).toEqual({ changes: 4, changed: 1, new: 1, gone: 1, unit: 1, all: 5 });
+    expect(filterChanges(changes, "changes", "").map(change => change.name)).not.toContain("Item 5");
+    expect(filterChanges(changes, "all", "").map(change => change.name)).toContain("Item 5");
+    expect(filterChanges(changes, "gone", "").map(change => change.name)).toEqual(["Item 4"]);
+    expect(filterChanges(changes, "all", " item 3 ").map(change => change.name)).toEqual(["Item 3"]);
+  });
+});
+
+function waste(date: string, productName: string, reason: string | null, quantity: number, lineValue: number | null, unit = "kg"): WastageLine {
+  return { sourceSystem: "CTB", sourceRecordRef: "x", wastageRecordId: 1, lineId: 1, date, productName, recipeId: null, supplierName: null, quantity, unit, unitSize: null, unitCost: null, lineValue, reason, salesNature: "FOOD" };
+}
+
+describe("wastage history", () => {
+  it("compares with the same stretch of the previous period", () => {
+    expect(previousRange("2026-12-08", "2026-12-14", "2026-12-14")).toEqual({ from: "2026-12-01", to: "2026-12-07", days: 7 });
+    expect(previousRange("2026-12-15", "2026-12-21", "2026-12-17")).toEqual({ from: "2026-12-08", to: "2026-12-10", days: 3 });
+    expect(previousRange("2026-12-01", "2026-12-31", "2026-12-10")).toEqual({ from: "2026-10-31", to: "2026-11-09", days: 10 });
+  });
+
+  it("totals an item's lines, keeps units apart and leaves an unrecorded previous period missing", () => {
+    const lines = [waste("2026-12-02", "Chips", "Spoiled", 2, 10), waste("2026-12-03", "Chips", null, 1, null), waste("2026-12-04", "Chips", "Spoiled", 3, 6, "each"), waste("2026-12-04", "Fish", "Spoiled", 1, 9)];
+    const group = wastageGroup(lines, { kind: "ok", value: [waste("2026-11-25", "Fish", "Spoiled", 1, 4)] }, "item", "Chips")!;
+    expect(group.lines.map(line => line.date)).toEqual(["2026-12-04", "2026-12-03", "2026-12-02"]);
+    expect([group.value, group.uncosted]).toEqual([16, 1]);
+    expect(group.quantities).toEqual([{ unit: "each", quantity: 3 }, { unit: "kg", quantity: 3 }]);
+    expect(group.previous).toEqual({ kind: "ok", value: null });
+    expect(wastageGroup(lines, { kind: "ok", value: [] }, "reason", "No reason recorded")!.lines).toHaveLength(1);
+    expect(wastageGroup(lines, { kind: "ok", value: [] }, "item", "Peas")).toBeNull();
+  });
+
+  it("carries a failed or denied previous period instead of treating it as zero", () => {
+    const range = previousRange("2026-12-08", "2026-12-14", "2026-12-14");
+    expect(wastagePeriod([waste("2026-12-09", "Fish", "Spoiled", 1, 9)], { kind: "denied" }, range)).toEqual({ value: 9, uncosted: 0, previous: { kind: "denied" }, range });
+    expect(wastagePeriod([waste("2026-12-09", "Fish", "Spoiled", 1, null)], { kind: "ok", value: [waste("2026-12-02", "Fish", "Spoiled", 1, 5)] }, range))
+      .toEqual({ value: null, uncosted: 1, previous: { kind: "ok", value: 5 }, range });
+  });
+});
+
+describe("wastage drivers", () => {
+  it("ranks by known value and counts lines without a cost instead of treating them as zero", async () => {
+    const api = createDemoStockApi(TODAY);
+    const day = demoUncostedDay(TODAY);
+    const { lines } = await api.getWastage(day, day);
+    const ranked = rank(lines, row => row.reason ?? "No reason recorded");
+    expect(ranked.reduce((sum, row) => sum + row.uncosted, 0)).toBe(1);
+    expect(ranked.every((row, index) => index === 0 || ranked[index - 1].value >= row.value)).toBe(true);
+  });
+});
+
+describe("loadStock", () => {
+  it("opens an invoice from an old by-id link and lists the over-limit week", async () => {
+    const api = { ...createDemoStockApi(TODAY), getWeeklyReport: async (from: string, weeks: number) => demoWeeklyReport(from, weeks, TODAY), getTopItemStockCover: async (days: number) => demoStockCover(days, TODAY) };
+    const start = demoGaps(TODAY).wastageOutOfBandWeek;
+    const list = await api.listInvoices({ from: start, to: addDays(start, 6) }, 0, 1);
+    const invoice = list.items[0];
+    const model = await loadStock(api as never, {
+      period: { grain: "week", start }, scope: "both", today: TODAY, tab: "invoices", page: 1, search: null, record: `iid:${invoice.invoiceId}`,
+    });
+    expect(model.overLimit).toEqual([start]);
+    expect(model.sheet?.kind === "invoice" && model.sheet.invoice.kind === "ok" && model.sheet.invoice.value.invoiceNumber).toBe(invoice.invoiceNumber);
+    expect(model.headlines.map(headline => headline.label)).toEqual(["Wastage %", "COGS %", "Invoice purchases"]);
+  });
+
+  it("opens a stocktake against the chosen count, and an item's wastage history", async () => {
+    const api = { ...createDemoStockApi(TODAY), getWeeklyReport: async (from: string, weeks: number) => demoWeeklyReport(from, weeks, TODAY), getTopItemStockCover: async (days: number) => demoStockCover(days, TODAY) };
+    const start = demoGaps(TODAY).wastageOutOfBandWeek;
+    const base = { period: { grain: "week" as const, start }, scope: "both" as const, today: TODAY, tab: "stocktakes" as const, page: 1, search: null };
+    const first = await loadStock(api as never, { ...base, record: null });
+    const takes = first.stocktakes.kind === "ok" ? first.stocktakes.value : [];
+    const at = takes.findIndex(take => take.complete && takes.slice(takes.indexOf(take) + 1).filter(other => other.complete).length >= 2);
+    const older = takes.slice(at + 1).filter(other => other.complete)[1];
+    const model = await loadStock(api as never, { ...base, record: `s:${takes[at].stocktakeId}`, compare: older.stocktakeId });
+    expect(model.sheet?.kind === "stocktake" && model.sheet.previous?.stocktakeId).toBe(older.stocktakeId);
+    expect(model.wastagePeriod?.kind).toBe("ok");
+    const item = first.items.kind === "ok" ? first.items.value[0].name : "";
+    const sheet = (await loadStock(api as never, { ...base, record: `wi:${item}` })).sheet;
+    expect(sheet?.kind === "wastageGroup" && sheet.group.lines.every(line => line.productName === item)).toBe(true);
+    expect(sheet?.kind === "wastageGroup" && sheet.range).toEqual(previousRange(start, addDays(start, 6), addDays(start, 6)));
+  });
+});

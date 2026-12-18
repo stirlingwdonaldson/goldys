@@ -29,10 +29,13 @@ import com.goldys.platform.semantic.TrustSummary;
 import com.goldys.platform.semantic.catalog.Comparison;
 import com.goldys.platform.semantic.catalog.Dimension;
 import com.goldys.platform.semantic.catalog.MetricCatalog;
+import com.goldys.platform.semantic.catalog.MetricDefinition;
 import com.goldys.platform.semantic.catalog.MetricExecutionLimits;
+import com.goldys.platform.semantic.catalog.MetricId;
 import com.goldys.platform.semantic.catalog.MetricQuery;
 import com.goldys.platform.semantic.catalog.MetricQueryService;
 import com.goldys.platform.semantic.catalog.MetricResult;
+import com.goldys.platform.semantic.catalog.TimeGrain;
 import com.goldys.platform.semantic.catalog.TimeRange;
 import com.goldys.platform.semantic.query.QueryResult;
 import com.goldys.platform.semantic.query.ResultColumn;
@@ -40,11 +43,13 @@ import com.goldys.platform.widget.Column;
 import com.goldys.platform.widget.TableWidgetSpec;
 import com.goldys.platform.widget.WidgetSpec;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -56,6 +61,7 @@ public class SavedDashboardApplicationService {
   private static final String LAYOUT_GRID = "grid";
   private static final int DOCUMENT_SCHEMA_VERSION = 2;
   private static final Clock CLOCK = Clock.systemUTC();
+  private static final Duration AUTOSAVE_WINDOW = Duration.ofMinutes(10);
 
   private final SavedDashboardRepository repository;
   private final MetricCatalog catalog;
@@ -146,6 +152,35 @@ public class SavedDashboardApplicationService {
     return templateCatalog.templates();
   }
 
+  public List<DashboardMetric> metrics(UserRole role) {
+    permissions.require(role, RESOURCE, PermissionAction.READ);
+    return catalog.ids().stream()
+        .sorted(java.util.Comparator.comparing(MetricId::value))
+        .map(id -> toDashboardMetric(role, catalog.definition(id)))
+        .toList();
+  }
+
+  private DashboardMetric toDashboardMetric(UserRole role, MetricDefinition d) {
+    String denied =
+        catalog.requiredPermissions(d.id()).stream()
+            .sorted()
+            .filter(
+                resource ->
+                    !permissions.isAllowed(role, new ResourceKey(resource), PermissionAction.READ))
+            .findFirst()
+            .orElse(null);
+    return new DashboardMetric(
+        d.id(),
+        d.name(),
+        d.definition(),
+        d.unit(),
+        d.sourceDomain(),
+        d.validDimensions().stream().sorted().toList(),
+        d.allowedGrains().stream().sorted().toList(),
+        widgetValidator.renderTypesFor(d.id()),
+        denied);
+  }
+
   @Transactional
   public DashboardDocument instantiate(UserRole role, String email, String templateId) {
     DashboardTemplate template = templateCatalog.byId(templateId);
@@ -163,8 +198,43 @@ public class SavedDashboardApplicationService {
 
   @Transactional
   public DashboardDocument update(UserRole role, String email, UUID id, DashboardInput input) {
+    return update(role, email, id, input, false);
+  }
+
+  @Transactional
+  public DashboardDocument update(
+      UserRole role, String email, UUID id, DashboardInput input, boolean autosave) {
     SavedDashboard dashboard = requireEditable(role, email, id);
+    if (autosave) {
+      Optional<SavedDashboardRevision> open = openAutosaveRevision(dashboard, email);
+      if (open.isPresent()) return applyAutosave(dashboard, open.get(), input);
+    }
     return applyUpdate(dashboard, email, input, false);
+  }
+
+  private Optional<SavedDashboardRevision> openAutosaveRevision(
+      SavedDashboard dashboard, String email) {
+    return revisionsRepository
+        .findTopByDashboardIdOrderByRevisionDesc(dashboard.id())
+        .filter(r -> r.revision() > 1 && r.revision() == dashboard.currentRevision())
+        .filter(r -> r.createdBy().equals(email))
+        .filter(r -> !r.createdAt().plus(AUTOSAVE_WINDOW).isBefore(CLOCK.instant()));
+  }
+
+  private DashboardDocument applyAutosave(
+      SavedDashboard dashboard, SavedDashboardRevision revision, DashboardInput input) {
+    validate(input, false);
+    dashboard.update(
+        input.title(),
+        input.description(),
+        input.layout(),
+        input.widgets(),
+        input.filters(),
+        input.visibility(),
+        CLOCK.instant());
+    revision.replaceDocument(revisionDocument(dashboard));
+    revisionsRepository.save(revision);
+    return toDocument(dashboard);
   }
 
   private DashboardDocument applyUpdate(
@@ -544,17 +614,21 @@ public class SavedDashboardApplicationService {
   }
 
   private void writeRevision(SavedDashboard saved, String actorEmail) {
-    List<ShareSnapshot> shareSnapshot =
-        shares.findByDashboardId(saved.id()).stream()
-            .map(s -> new ShareSnapshot(s.department(), s.seniority()))
-            .toList();
     revisionsRepository.save(
         SavedDashboardRevision.create(
             saved.id(),
             saved.currentRevision(),
-            serialize(new RevisionSnapshot(toDocument(saved), shareSnapshot)),
+            revisionDocument(saved),
             actorEmail,
             CLOCK.instant()));
+  }
+
+  private String revisionDocument(SavedDashboard saved) {
+    List<ShareSnapshot> shareSnapshot =
+        shares.findByDashboardId(saved.id()).stream()
+            .map(s -> new ShareSnapshot(s.department(), s.seniority()))
+            .toList();
+    return serialize(new RevisionSnapshot(toDocument(saved), shareSnapshot));
   }
 
   private SavedDashboardRevision findRevision(UUID id, int revision) {
@@ -597,6 +671,17 @@ public class SavedDashboardApplicationService {
       boolean pinned,
       String visibility,
       String updatedAt) {}
+
+  public record DashboardMetric(
+      MetricId id,
+      String name,
+      String definition,
+      String unit,
+      String sourceDomain,
+      List<Dimension> dimensions,
+      List<TimeGrain> grains,
+      List<String> renderTypes,
+      String deniedResource) {}
 
   public record DashboardRevisionSummary(int revision, String createdBy, Instant createdAt) {}
 

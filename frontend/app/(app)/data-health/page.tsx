@@ -1,39 +1,31 @@
 "use client";
 
-import { ConnectorIncidentSummary } from "@/components/connectors/connector-incident-summary";
 import { ConnectorRunHistory } from "@/components/connectors/run-history";
-import { DataCompletenessSection } from "@/components/connectors/data-completeness-section";
-import { FailureClassBadge } from "@/components/connectors/failure-class-badge";
+import { completenessFrom, DataCompletenessSection } from "@/components/connectors/data-completeness-section";
+import { SourceHealthRow } from "@/components/connectors/source-health-row";
+import { useInvestigationUrl } from "@/lib/use-investigation-url";
 
 import { invalidateBusinessReads } from "@/lib/query/invalidation";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { Activity, AlertTriangle, LogIn, RefreshCw, Timer, Upload, Wrench } from "lucide-react";
+import { Activity, Timer, Wrench } from "lucide-react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useApi } from "@/lib/demo-mode";
 import { isApiError, type ConnectorStatus } from "@/lib/api";
 import { useToast } from "@/components/feedback/toast";
 import { useShellStatus } from "@/components/app-shell/shell-status";
 import { PageHeader } from "@/components/layout/page-header";
-import { SourceTile } from "@/components/sources/source-tile";
-import { connectorDisplayName, connectorIssue, connectorDisplayStatus, groupConnectors, uploadTargetFor, opentableDatasetLabel, sourceIdentity, type SourceGroup } from "@/lib/sources";
-import { formatAgo, formatDateTime } from "@/lib/format";
+import { connectorDisplayName, groupConnectors, sourceIdentity } from "@/lib/sources";
 import { InlineError } from "@/components/states/inline-error";
 import { Section } from "@/components/layout/section";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { ConnectorStatusBadge } from "@/components/connectors/connector-status-badge";
 import { LightspeedReceiptImport } from "@/components/connectors/lightspeed-receipt-import";
 import { OpenTableSyncDialog } from "@/components/connectors/opentable-sync-dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { StatCard } from "@/components/data-display/stat-card";
 import { PipelineMap } from "@/components/pipeline/pipeline-map";
 import { DependenciesSection } from "@/components/platform-map/dependencies-section";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/states/empty-state";
 import { QueryRegion } from "@/components/states/query-region";
 
@@ -45,6 +37,12 @@ export default function DataHealthPage() {
   const invoiceRetry = useMutation({ mutationFn: api.retryInvoiceFiles });
   const uploadMutation = useMutation({ mutationFn: ({ connectorName, file }: { connectorName: string; file: File }) => api.uploadConnectorCsv(connectorName, file) });
   const connectors = useQuery({ queryKey: ["listConnectorStatuses"], queryFn: ({ signal }) => queryApi.listConnectorStatuses({ signal }) });
+  const panel = useInvestigationUrl();
+  const completeness = useQuery({
+    queryKey: ["getDataCompleteness", completenessFrom("14")],
+    queryFn: ({ signal }) => queryApi.getDataCompleteness({ from: completenessFrom("14") }, { signal }),
+    retry: false,
+  });
   const summary = useQuery({ queryKey: ["getDashboardSummary"], queryFn: ({ signal }) => queryApi.getDashboardSummary({ signal }) });
   const [running, setRunning] = useState<string | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
@@ -144,12 +142,14 @@ export default function DataHealthPage() {
   );
 
   const groups = groupConnectors(connectors.data ?? []);
+  const freshnessBySource = new Map((completeness.data?.sources ?? []).map((f) => [f.source.toUpperCase(), f]));
+  const view = VIEWS.find((v) => v === panel.params.get("view")) ?? "days";
   const failing = groups.filter((group) => group.status === "failed" || group.status === "partial").length;
 
   return (
     <QueryRegion query={connectors} subject="connector status">
       {!connectors.data?.length ? <EmptyState title="No connector data" description="Run status will appear here once ingestion starts." /> : <>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-8">
         <PageHeader
           title="Data health"
           status={
@@ -161,12 +161,8 @@ export default function DataHealthPage() {
               <Badge variant="neutral">No import errors reported</Badge>
             )
           }
-          description="When each source last delivered data, and what to do when one stops."
+          description="Whether each source is sending data, and what to do when one stops."
         />
-
-        <DataCompletenessSection />
-
-        <LightspeedReceiptImport />
 
         <input
           ref={fileInputRef}
@@ -184,38 +180,41 @@ export default function DataHealthPage() {
           }}
         />
 
-        <section className="grid gap-4 lg:grid-cols-2" aria-label="Sources">
-          {groups.map((group) => {
-            const anyRunning = group.connectors.some((c) => c.status === "running");
-            return (
-              <ConnectorCard
-                key={group.source}
-                group={group}
-                running={running === group.source || anyRunning}
-                busy={running !== null || anyRunning}
-                uploading={group.connectors.some((c) => uploading === c.connectorName)}
-                onRun={() => run(group.source)}
-                onUpload={(connectorName) => {
-                  setUploadTarget(connectorName);
-                  fileInputRef.current?.click();
-                }}
-                onSync={group.syncable ? () => setSyncOpen(true) : undefined}
-                onRetryInvoices={group.source.toUpperCase() === "CTB" ? () => void retryInvoiceFiles() : undefined}
-                retryingInvoices={invoiceRetry.isPending}
-              />
-            );
-          })}
-        </section>
+        <Section title="Sources" description="One line per source: is data arriving, and what to do next." card>
+          <ul className="flex flex-col divide-y divide-ink/8" aria-label="Sources">
+            {groups.map((group) => {
+              const anyRunning = group.connectors.some((c) => c.status === "running");
+              return (
+                <SourceHealthRow
+                  key={group.source}
+                  group={group}
+                  freshness={freshnessBySource.get(group.source.toUpperCase()) ?? null}
+                  running={running === group.source || anyRunning}
+                  busy={running !== null || anyRunning}
+                  uploading={group.connectors.some((c) => uploading === c.connectorName)}
+                  onRun={() => run(group.source)}
+                  onUpload={(connectorName) => {
+                    setUploadTarget(connectorName);
+                    fileInputRef.current?.click();
+                  }}
+                  onSync={group.syncable ? () => setSyncOpen(true) : undefined}
+                  onRetryInvoices={group.source.toUpperCase() === "CTB" ? () => void retryInvoiceFiles() : undefined}
+                  retryingInvoices={invoiceRetry.isPending}
+                />
+              );
+            })}
+          </ul>
+        </Section>
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Ingestion summary">
+        <section className="grid gap-4 sm:grid-cols-3" aria-label="Ingestion summary">
           {summary.isPending ? (
-            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-28 w-full rounded-xl sm:col-span-3" />
           ) : summary.error ? (
-            <InlineError>Couldn&apos;t load the ingestion summary. Refresh the page to try again.</InlineError>
+            <div className="sm:col-span-3"><InlineError>Couldn&apos;t load the ingestion summary. Refresh the page to try again.</InlineError></div>
           ) : (
             <>
               <StatCard
-                label="Ingestion completeness"
+                label="Scheduled runs that worked"
                 value={
                   summary.data?.ingestionCompleteness == null
                     ? "—"
@@ -225,32 +224,42 @@ export default function DataHealthPage() {
                 icon={Activity}
               />
               <StatCard
-                label="Time to detect failure"
+                label="Time to spot a failure"
                 value={summary.data?.timeToDetectFailure ?? "—"}
-                hint="How quickly a failed run becomes visible"
+                hint="How quickly a failed run shows up here"
                 icon={Timer}
               />
               <StatCard
-                label="Manual overrides"
+                label="Figures decided by hand"
                 value={summary.data?.overrideUsage ? String(summary.data.overrideUsage.count) : "—"}
-                hint={summary.data?.overrideUsage?.period ?? "How often staff resolve by hand"}
+                hint={summary.data?.overrideUsage?.period ?? "Manual decisions in Reconciliation"}
                 icon={Wrench}
               />
             </>
           )}
         </section>
 
-        <ConnectorRunHistory />
-
-        <Section
-          title="How data flows"
-          description="Each source lands in the raw ledger, becomes canonical entities, then resolves into the figures your screens show. Select a step to open it."
-          card
-        >
-          <PipelineMap connectors={connectors.data ?? []} />
-        </Section>
-
-        <DependenciesSection />
+        <Tabs value={view} onValueChange={(value) => panel.update({ view: value === "days" ? null : value })}>
+          <TabsList aria-label="Data health detail" className="h-auto max-w-full flex-wrap">
+            <TabsTrigger value="days">Day by day</TabsTrigger>
+            <TabsTrigger value="runs">Run history</TabsTrigger>
+            <TabsTrigger value="flow">How data flows</TabsTrigger>
+            <TabsTrigger value="import">Import a Lightspeed CSV</TabsTrigger>
+          </TabsList>
+          <TabsContent value="days"><DataCompletenessSection /></TabsContent>
+          <TabsContent value="runs"><ConnectorRunHistory /></TabsContent>
+          <TabsContent value="flow" className="flex flex-col gap-8">
+            <Section
+              title="How data flows"
+              description="Each source lands as received, is matched into one record, then becomes the figures your screens show. Select a step to open it."
+              card
+            >
+              <PipelineMap connectors={connectors.data ?? []} />
+            </Section>
+            <DependenciesSection />
+          </TabsContent>
+          <TabsContent value="import"><LightspeedReceiptImport /></TabsContent>
+        </Tabs>
       </div>
       {syncDialog}
       </>}
@@ -258,172 +267,17 @@ export default function DataHealthPage() {
   );
 }
 
+const VIEWS = ["days", "runs", "flow", "import"] as const;
+
 const RUN_POLL_MS = 3000;
 
 function runOutcomeToast(c: ConnectorStatus) {
   const label = sourceIdentity(c.source).label;
   return c.status === "failed"
-    ? { title: `${label} run failed`, description: "See the card for what went wrong.", tone: "error" as const }
+    ? { title: `${label} run failed`, description: "See its row on Data health for what went wrong.", tone: "error" as const }
     : {
         title: `${label} ran`,
         description: c.status === "no_new_data" ? "No new data since the last run." : "New data is in.",
         tone: "success" as const,
       };
-}
-
-function ConnectorCard({
-  group,
-  running,
-  busy,
-  uploading,
-  onRun,
-  onUpload,
-  onSync,
-  onRetryInvoices,
-  retryingInvoices,
-}: {
-  group: SourceGroup;
-  running: boolean;
-  busy: boolean;
-  uploading: boolean;
-  onRun: () => void;
-  onUpload: (connectorName: string) => void;
-  onSync: (() => void) | undefined;
-  onRetryInvoices?: () => void;
-  retryingInvoices: boolean;
-}) {
-  const failed = group.status === "failed";
-  const notes = group.connectors.flatMap((c) => c.evidence?.qualifications.length
-    ? c.evidence.qualifications.map((q) => ({ ...c, failure: q }))
-    : connectorDisplayStatus(c) === "notes" && c.failure ? [c] : []);
-  const isSync = onSync !== undefined;
-
-  const name = sourceIdentity(group.source).label;
-
-  const action = isSync ? (
-    <>
-      <Button variant={failed ? "default" : "outline"} size="sm" onClick={onSync}>
-        <LogIn aria-hidden="true" />
-        Sync OpenTable
-      </Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" disabled={uploading}>
-            <Upload aria-hidden="true" />
-            {uploading ? "Uploading…" : "Upload CSV"}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {group.connectors.filter((c) => uploadTargetFor(c.connectorName) !== null).map((c) => (
-            <DropdownMenuItem key={c.connectorName} onSelect={() => onUpload(c.connectorName)}>
-              {opentableDatasetLabel(c.connectorName)}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </>
-  ) : group.runnable ? (
-    <Button variant={failed ? "default" : "outline"} size="sm" onClick={onRun} disabled={busy}>
-      <RefreshCw className={running ? "animate-spin" : undefined} aria-hidden="true" />
-      {running ? "Running…" : failed ? "Run again" : "Run now"}
-    </Button>
-  ) : (
-    <span className="text-xs text-muted-foreground">Sends data to us automatically</span>
-  );
-
-  return (
-    <Card
-      role="group"
-      className={cn("flex flex-col gap-4 p-4", failed && "border-destructive/30")}
-      aria-label={name}
-    >
-      <div className="flex items-center gap-3">
-        <SourceTile source={group.source} size="lg" />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{name}</p>
-          {isSync ? (
-            <p className="truncate text-xs text-muted-foreground">Reservations · Reviews · Menu</p>
-          ) : null}
-        </div>
-        <div className="ml-auto">
-          <ConnectorStatusBadge status={group.status} />
-        </div>
-      </div>
-
-      {group.connectors.filter((connector) => connector.failure && connectorDisplayStatus(connector) !== "notes").map((connector) => {
-        const failure = connector.failure!;
-        const issue = connectorIssue(failure.type);
-        return (
-        <Alert key={connector.connectorName} variant={issue.qualification ? "default" : "destructive"}
-          className={cn("border-0", issue.qualification ? "bg-status-conflict-soft" : "bg-destructive-soft")}>
-          <AlertTriangle aria-hidden="true" />
-          <AlertTitle className="flex flex-wrap items-center gap-2 text-foreground">
-            {issue.title}
-            <FailureClassBadge failureClass={failure.failureClass} />
-          </AlertTitle>
-          <AlertDescription className="text-muted-foreground">
-            <p>{failure.message ?? "The source didn't say why."}</p>
-            <p>{issue.guidance}</p>
-            <p>{connector.connectorName} · {formatDateTime(failure.at)} · <Link href={connector.evidence ? `/logs?run=${encodeURIComponent(connector.evidence.runId)}` : "/logs"} className="underline underline-offset-2">View run details</Link></p>
-          </AlertDescription>
-        </Alert>
-        );
-      })}
-      {group.connectors.map(connector => <ConnectorIncidentSummary key={connector.connectorName} connector={connector} />)}
-      {notes.length > 0 ? (
-        <details className="rounded-lg bg-muted/40 p-3 text-sm">
-          <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            Source notes ({notes.length})
-          </summary>
-          <p className="mt-2 text-xs text-muted-foreground">Coverage and metadata limitations. These do not indicate an import failure.</p>
-          <ul className="mt-3 space-y-4">
-            {notes.map((connector) => {
-              const failure = connector.failure!;
-              const issue = connectorIssue(failure.type);
-              return <li key={`${connector.connectorName}-${failure.type}`} className="space-y-1">
-                <p className="flex flex-wrap items-center gap-2 font-medium">{issue.title} <FailureClassBadge failureClass={failure.failureClass} /></p>
-                <p className="text-muted-foreground">{failure.message}</p>
-                <p className="text-muted-foreground">{issue.guidance}</p>
-                <p className="text-xs text-muted-foreground">{connector.connectorName} · {formatDateTime(failure.at)} · <Link href={connector.evidence ? `/logs?run=${encodeURIComponent(connector.evidence.runId)}` : "/logs"} className="underline underline-offset-2">View run details</Link></p>
-              </li>;
-            })}
-          </ul>
-        </details>
-      ) : null}
-      {!group.failure && failed ? (
-        <Alert variant="destructive" className="border-0 bg-destructive-soft">
-          <AlertTriangle aria-hidden="true" />
-          <AlertTitle className="text-foreground">The latest run failed</AlertTitle>
-          <AlertDescription className="text-muted-foreground">
-            Figures from {name} may be out of date.{" "}
-            <Link href="/logs" className="font-medium text-foreground underline underline-offset-2">
-              Check the logs
-            </Link>{" "}
-            for the cause{group.runnable ? ", then run it again" : ""}.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-
-      <dl className="grid gap-3 text-xs">
-        <div>
-          <dt className="text-muted-foreground">Last run</dt>
-          <dd className="mt-0.5 text-sm font-medium">
-            {group.lastRunAt ? (
-              <span title={formatDateTime(group.lastRunAt)}>{formatAgo(group.lastRunAt)}</span>
-            ) : (
-              "Never"
-            )}
-          </dd>
-        </div>
-      </dl>
-
-      <div className="mt-auto flex flex-wrap items-center gap-2">
-        {action}
-        {onRetryInvoices ? <Button variant="outline" size="sm" onClick={onRetryInvoices} disabled={retryingInvoices || busy}>
-          <RefreshCw aria-hidden="true" className={retryingInvoices ? "animate-spin" : undefined} />
-          {retryingInvoices ? "Retrying invoice files…" : "Retry invoice files"}
-        </Button> : null}
-      </div>
-    </Card>
-  );
 }

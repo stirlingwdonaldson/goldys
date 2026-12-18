@@ -45,6 +45,8 @@ public class CanonicalReservationQuery {
         r.sourceSystem(),
         r.reservationAt(),
         r.partySize(),
-        r.status());
+        r.status(),
+        r.createdAt(),
+        r.cancelledAt());
   }
 }

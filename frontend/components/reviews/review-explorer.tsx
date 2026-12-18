@@ -40,10 +40,10 @@ function ReviewDetail({ review }: { review: ReviewView }) {
   return (
     <article
       aria-label={`Review by ${review.guestName ?? "Anonymous"}`}
-      className="flex flex-col gap-4 border-b p-5 last:border-b-0"
+      className="flex flex-col gap-4 border-b p-6 last:border-b-0"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <SourceLabel source={review.source}>{reviewSourceLabel(review.source)}</SourceLabel>
             <SentimentBadge sentiment={review.sentiment} />
@@ -51,7 +51,7 @@ function ReviewDetail({ review }: { review: ReviewView }) {
               {formatDay(review.reviewedAt.slice(0, 10))}
             </span>
           </div>
-          <h3 className="break-words text-sm font-semibold">{review.guestName ?? "Anonymous"}</h3>
+          <h3 className="wrap-break-word text-sm font-semibold">{review.guestName ?? "Anonymous"}</h3>
         </div>
         <div className="shrink-0 text-right">
           <p className="text-xs text-muted-foreground">Overall rating</p>
@@ -61,7 +61,7 @@ function ReviewDetail({ review }: { review: ReviewView }) {
         </div>
       </div>
 
-      <blockquote className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+      <blockquote className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed">
         {review.comment ?? "No comment"}
       </blockquote>
 
@@ -72,7 +72,7 @@ function ReviewDetail({ review }: { review: ReviewView }) {
         <SubRating label="Value" value={review.valueRating} />
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
         <span>
           Predicted rating: {review.predictedRating != null ? `${review.predictedRating.toFixed(1)}★` : "—"}
         </span>
@@ -80,11 +80,11 @@ function ReviewDetail({ review }: { review: ReviewView }) {
       </div>
 
       {review.aspects.length > 0 ? (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <p className="text-xs font-medium uppercase text-muted-foreground">Aspects</p>
           <ul className="flex flex-wrap gap-2">
             {review.aspects.map((a) => (
-              <li key={a.aspect} className="flex items-center gap-1.5">
+              <li key={a.aspect} className="flex items-center gap-2">
                 <Badge variant="outline">{humanizeKey(a.aspect)}</Badge>
                 <SentimentBadge sentiment={a.label} />
                 <span className="text-xs tabular-nums text-muted-foreground">
@@ -120,7 +120,7 @@ export function ReviewExplorer({ reviews }: { reviews: ReviewView[] }) {
 
   return (
     <div data-testid="review-explorer" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-sm text-muted-foreground">{reviews.length} reviews</p>
         <Select value={sort} onValueChange={setSort}>
           <SelectTrigger aria-label="Sort reviews" className="w-44">

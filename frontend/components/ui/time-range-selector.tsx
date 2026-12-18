@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { parseIsoDate, toIsoDate } from "@/components/ui/date-picker";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
+import { SEGMENTED_ITEM, SEGMENTED_TRACK } from "./surfaces";
 
 export interface DateRange {
   from: string;
@@ -60,27 +61,29 @@ export function TimeRangeSelector({ value, onChange, className }: TimeRangeSelec
   const active = matchPreset(value);
 
   return (
-    <div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-1.5", className)}>
-      {PRESETS.map((p) => (
-        <Button
-          key={p.id}
-          type="button"
-          size="sm"
-          aria-pressed={active === p.id}
-          variant={active === p.id ? "default" : "outline"}
-          onClick={() => onChange(presetRange(p.id))}
-        >
-          {p.label}
-        </Button>
-      ))}
+    <div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-2", className)}>
+      <div className={cn(SEGMENTED_TRACK, "flex-wrap")}>
+        {PRESETS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            aria-pressed={active === p.id}
+            onClick={() => onChange(presetRange(p.id))}
+            className={cn(SEGMENTED_ITEM, "aria-pressed:bg-card aria-pressed:text-text-primary aria-pressed:shadow-xs")}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             type="button"
             size="sm"
-            variant={active === "custom" ? "default" : "outline"}
+            variant="outline"
+            aria-pressed={active === "custom"}
             aria-label={`Custom date range: ${parseIsoDate(value.from)?.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })} to ${parseIsoDate(value.to)?.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}, inclusive`}
-            className="h-auto min-h-8 max-w-full gap-1.5 whitespace-normal py-1 text-left"
+            className="h-auto min-h-9 max-w-full gap-2 whitespace-normal py-2 text-left aria-pressed:ring-2 aria-pressed:ring-accent-500"
           >
             <CalendarIcon className="size-4" aria-hidden="true" />
             {formatRangeLabel(value)}

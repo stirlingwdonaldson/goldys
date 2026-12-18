@@ -37,6 +37,14 @@ public class ReservationController {
         .orElseGet(() -> ResponseEntity.noContent().build());
   }
 
+  @GetMapping("/daily")
+  List<ReservationSummary> daily(
+      @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return reporting.dailySummaries(currentUser.roleOf(user), from, to);
+  }
+
   @GetMapping("/covers")
   List<CoversMetric> covers(
       @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,

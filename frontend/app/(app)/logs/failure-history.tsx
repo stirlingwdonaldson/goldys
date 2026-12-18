@@ -39,7 +39,7 @@ export function FailureHistory() {
           { accessorKey: "scope", header: "Affected scope", cell: ({ row }) => <FailureScopeDetails scopes={row.original.failureScopes} total={row.original.failureScopeCount} runId={row.original.runId} /> },
           { accessorKey: "runId", header: "Run reference", cell: ({ row }) => <Link className="font-mono text-xs underline" href={`/logs?${new URLSearchParams({ ...Object.fromEntries(params), run: row.original.runId })}`}>{row.original.runId}</Link> },
         ]} />
-      <div className="flex items-center gap-3"><Button variant="outline" disabled={!page || query.isFetching} onClick={() => navigate(page - 1)}>Newer failures</Button><span className="text-sm text-muted-foreground">Page {page + 1}</span><Button variant="outline" disabled={!query.data?.hasMore || query.isFetching || page >= 100_000} onClick={() => navigate(page + 1)}>Older failures</Button></div>
+      <div className="flex items-center gap-4"><Button variant="outline" disabled={!page || query.isFetching} onClick={() => navigate(page - 1)}>Newer failures</Button><span className="text-sm text-muted-foreground">Page {page + 1}</span><Button variant="outline" disabled={!query.data?.hasMore || query.isFetching || page >= 100_000} onClick={() => navigate(page + 1)}>Older failures</Button></div>
     </QueryRegion>
   </section>;
 }

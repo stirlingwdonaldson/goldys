@@ -89,13 +89,13 @@ function ImpactPanel({ node, map }: { node: NetworkNode; map: PlatformMap }) {
     .map((id) => ({ id, label: labels.get(id) ?? id }))
     .sort((a, b) => a.label.localeCompare(b.label));
   return (
-    <div className="rounded-md border border-status-conflict/40 bg-status-conflict-soft p-2.5 text-xs">
-      <p className="flex items-start gap-1.5 font-medium">
+    <div className="rounded-md border border-status-conflict/40 bg-status-conflict-soft p-2 text-xs">
+      <p className="flex items-start gap-2 font-medium">
         <AlertTriangle className="mt-px size-3.5 shrink-0 text-status-conflict" aria-hidden="true" />
         {summary}
       </p>
       {affected.length > 0 && (
-        <ul className="mt-1.5 list-disc pl-5 text-muted-foreground">
+        <ul className="mt-2 list-disc pl-6 text-muted-foreground">
           {affected.map(({ id, label }) => (
             <li key={id}>{label}</li>
           ))}

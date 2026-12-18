@@ -24,20 +24,20 @@ export function ObservationList({ from: initialFrom, to: initialTo, apiOverride 
   const [kind, setKind] = useState<"ALL" | "COUNT" | "WASTE">("ALL");
   const [page, setPage] = useState(0);
   const result = useQuery({ queryKey: ["getInventoryObservations", from, to, kind, page, 50], queryFn: ({ signal }) => (apiOverride ?? queryApi).getInventoryObservations(from, to, kind, page, 50, { signal }) });
-  return <div className="flex flex-col gap-3">
-    <div className="flex items-center gap-1 text-sm text-muted-foreground"><p>Dated observations · valuation unverified</p><InformationHint label="About stock and waste observations">Counts and waste retain source units and dates. Quantities are not added across units. Source values have an unverified currency, tax and valuation basis.</InformationHint></div>
-    <div className="flex flex-wrap gap-3">
-      <div className="flex flex-col gap-1.5">
+  return <div className="flex flex-col gap-4">
+    <div className="flex items-center gap-2 text-sm text-muted-foreground"><p>Dated observations · valuation unverified</p><InformationHint label="About stock and waste observations">Counts and waste retain source units and dates. Quantities are not added across units. Source values have an unverified currency, tax and valuation basis.</InformationHint></div>
+    <div className="flex flex-wrap gap-4">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="observation-from">From</Label>
         <DatePicker id="observation-from" aria-label="Observation from" value={from} max={to}
           onChange={value => { setFrom(value); setPage(0); }} />
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="observation-to">To</Label>
         <DatePicker id="observation-to" aria-label="Observation to" value={to} min={from}
           onChange={value => { setTo(value); setPage(0); }} />
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="observation-kind">Kind</Label>
         <Select value={kind} onValueChange={value => { setKind(value as typeof kind); setPage(0); }}>
           <SelectTrigger id="observation-kind" aria-label="Observation kind" className="w-36"><SelectValue /></SelectTrigger>
@@ -86,7 +86,7 @@ const observationColumns: ColumnDef<InventoryObservation>[] = [
 ];
 
 function ObservationTable({ rows, page }: { rows: InventoryObservation[]; page: number }) {
-  return <div role="region" aria-label="Dated source observations" className="flex flex-col gap-3">
+  return <div role="region" aria-label="Dated source observations" className="flex flex-col gap-4">
     <p className="text-sm text-muted-foreground">Dated source observations — page {page + 1}</p>
     <DataTable columns={observationColumns} data={rows} pageSize={false}
       getRowId={row => `${row.kind}:${row.sourceSystem}:${row.sourceRecordRef}`} />

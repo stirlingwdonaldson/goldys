@@ -49,7 +49,7 @@ type Tab = "categories" | "clusters" | "pipeline" | "suggestions" | "reporting";
 function StatusBadge({ status }: { status: string }) {
   if (status === "NEEDS_REVIEW") return <Badge variant="conflict">Needs review</Badge>;
   if (status === "UNASSIGNED") return <Badge variant="missing">Unassigned</Badge>;
-  return <Badge variant="success">{humanizeKey(status)}</Badge>;
+  return <Badge variant="success">{humanizeKey(status.toLowerCase())}</Badge>;
 }
 
 function MoveToCategory({
@@ -76,7 +76,7 @@ function MoveToCategory({
         onMove(productNameKey, next);
       }}
     >
-      <SelectTrigger aria-label={`Move ${productNameKey} to a category`} className="h-8 w-56">
+      <SelectTrigger aria-label={`Move ${productNameKey} to a category`} className="w-56">
         <SelectValue placeholder="Uncategorised" />
       </SelectTrigger>
       <SelectContent>
@@ -112,7 +112,7 @@ function RenameCategoryForm({
         onKeyDown={(event) => {
           if (event.key === "Enter" && dirty) onSave(name.trim());
         }}
-        className="h-8 w-56"
+        className="w-56"
       />
       <Button size="sm" disabled={!dirty} onClick={() => onSave(name.trim())}>
         Save name
@@ -141,7 +141,7 @@ function CategoryDetail({
   return (
     <Section
       title={category.name}
-      description={`${category.groupName ? `${category.groupName} · ` : ""}${products.length} products in this category`}
+      description={`${products.length} products in this category${category.groupName ? `, grouped under ${category.groupName}` : ""}`}
     >
 
       <CategoryCriteriaEditor key={category.id+"-criteria"} category={category} onSaved={onCriteriaSaved} />
@@ -154,7 +154,7 @@ function CategoryDetail({
           value={category.groupName ?? "none"}
           onValueChange={(next) => onRegroup(category.id, next === "none" ? "" : next)}
         >
-          <SelectTrigger id="category-group" aria-label="Category group" className="h-8 w-56">
+          <SelectTrigger id="category-group" aria-label="Category group" className="w-56">
             <SelectValue placeholder="No group" />
           </SelectTrigger>
           <SelectContent>
@@ -191,7 +191,7 @@ function CategoryDetail({
           {products.map((product) => (
             <li
               key={product.productNameKey}
-              className="flex items-center justify-between gap-3 border-b border-muted py-1.5 text-sm last:border-0"
+              className="flex items-center justify-between gap-4 border-b border-muted py-2 text-sm last:border-0"
             >
               <span className="truncate">{product.productNameKey}</span>
               <span className="shrink-0 text-xs text-muted-foreground">
@@ -336,8 +336,6 @@ function CategoriesTab({
   onMove: (productNameKey: string, categoryId: string) => void;
   onClear: (productNameKey: string) => void;
 }) {
-  const needsReview = rows.filter((row) => row.status === "NEEDS_REVIEW").length;
-  const unassigned = rows.filter((row) => row.status === "UNASSIGNED").length;
   const selected = categories.find((category) => category.id === selectedCategoryId) ?? null;
   const groups = useMemo(
     () =>
@@ -347,12 +345,9 @@ function CategoriesTab({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <StatCard label="Categories" value={String(categories.length)} />
-        <StatCard label="Products" value={String(rows.length)} />
-        <StatCard label="Needs review" value={String(needsReview)} hint="Low-confidence assignments" />
-        <StatCard label="Unassigned" value={String(unassigned)} hint="No category yet" />
-      </div>
+      <Section title="Assignments" description="Every product's category, confidence and status. Move a product to fix it.">
+        <AssignmentsTable rows={rows} categories={categories} onMove={onMove} onClear={onClear} />
+      </Section>
 
       <Section
         title="Taxonomy"
@@ -375,10 +370,6 @@ function CategoriesTab({
           onDelete={onDelete}
         />
       ) : null}
-
-      <Section title="Assignments" description="Every product's category, confidence and status. Move a product to fix it.">
-        <AssignmentsTable rows={rows} categories={categories} onMove={onMove} onClear={onClear} />
-      </Section>
     </div>
   );
 }
@@ -420,7 +411,7 @@ function ClustersTab({
       >
         <EmbeddingScatter points={points} categories={categories} onSelect={(point) => setSelectedKey(point.productNameKey)} />
         {selected ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-4">
             <span className="text-sm font-medium">{selected.productNameKey}</span>
             {selected.confidence == null ? null : (
               <Badge variant="outline">{formatPercent(selected.confidence)}</Badge>
@@ -471,11 +462,11 @@ function RunStatusLine({ run }: { run: ClassificationRun | null }) {
   if (!run) return null;
   return (
     <div data-testid="latest-run-status" className="flex flex-wrap items-center gap-2 text-sm">
-      <Badge variant={RUN_STATUS_VARIANT[run.status]}>{run.status}</Badge>
-      <span className="font-medium">{RUN_KIND_LABEL[run.kind]}</span>
+      <Badge variant={RUN_STATUS_VARIANT[run.status]}>{humanizeKey(run.status.toLowerCase())}</Badge>
+      <span className="font-medium">Latest run: {RUN_KIND_LABEL[run.kind].toLowerCase()}</span>
       {run.status === "SUCCEEDED" && run.productCount != null ? (
         <span className="text-muted-foreground">
-          {run.productCount} products · {formatDateTime(run.finishedAt ?? run.startedAt)}
+          {run.productCount} products, finished {formatDateTime(run.finishedAt ?? run.startedAt)}
         </span>
       ) : null}
       {run.status === "RUNNING" ? (
@@ -729,12 +720,14 @@ export default function ProductsPage() {
   const clusterNodes = dendrogram.data ?? [];
 
   const latestRun = activeRun ?? runsQuery.data?.[0] ?? null;
+  const needsReview = rows.filter((row) => row.status === "NEEDS_REVIEW").length;
+  const unassigned = rows.filter((row) => row.status === "UNASSIGNED").length;
   const running = runStarting || latestRun?.status === "RUNNING";
 
   const header = (
     <PageHeader
       title="Products"
-      description="Internal categorisation: how products are grouped, and what needs a decision."
+      description="Which products need a category decision, and how are they grouped for reporting?"
       actions={<RunClassificationMenu onRun={(kind) => void handleRun(kind)} running={running} />}
     />
   );
@@ -761,12 +754,21 @@ export default function ProductsPage() {
     categories.length > 0 || rows.length > 0 || scatterPoints.length > 0 || clusterNodes.length > 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       {header}
       {writeError ? <InlineError>{writeError}</InlineError> : null}
       {runError ? <InlineError>{runError}</InlineError> : null}
       <RunStatusLine run={latestRun} />
       {latestRun && latestRun.status !== "RUNNING" ? <ClassificationPreviewPanel key={latestRun.id} runId={latestRun.id} /> : null}
+
+      {hasAny ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard label="Needs review" value={String(needsReview)} hint="Category assigned with low confidence" />
+          <StatCard label="Unassigned" value={String(unassigned)} hint="No category yet" />
+          <StatCard label="Products" value={String(rows.length)} hint="Classified from till sales" />
+          <StatCard label="Categories" value={String(categories.length)} />
+        </div>
+      ) : null}
 
       {hasAny ? (
         <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>

@@ -1,5 +1,6 @@
 package com.goldys.platform.api;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -95,6 +96,40 @@ class ReservationControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].date").value("2026-09-20"))
         .andExpect(jsonPath("$[0].covers").value(310));
+  }
+
+  @Test
+  void dailyReturnsEachDaysSummaryWithUncapturedOutcomesAsNull() throws Exception {
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+    ReservationSummary captured =
+        new ReservationSummary(LocalDate.of(2026, 9, 20), 10, 8, 32, 1, 1, 2, 30, null, null, null);
+    ReservationSummary uncaptured =
+        new ReservationSummary(LocalDate.of(2026, 9, 21), 12, 0, 0, 2, 0, 0, 41, null, null, null)
+            .withOutcomesMissing();
+    when(reporting.dailySummaries(any(), any(), any())).thenReturn(List.of(captured, uncaptured));
+
+    mvc.perform(
+            get("/api/reservations/daily")
+                .param("from", "2026-09-20")
+                .param("to", "2026-09-21")
+                .with(authenticated(owner())))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].date").value("2026-09-20"))
+        .andExpect(jsonPath("$[0].bookedCovers").value(30))
+        .andExpect(jsonPath("$[0].covers").value(32))
+        .andExpect(jsonPath("$[1].bookedCovers").value(41))
+        .andExpect(jsonPath("$[1].expectedBookings").value(10))
+        .andExpect(jsonPath("$[1].covers").value(nullValue()))
+        .andExpect(jsonPath("$[1].noShows").value(nullValue()));
+  }
+
+  @Test
+  void dailyRequiresBothDates() throws Exception {
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+
+    mvc.perform(
+            get("/api/reservations/daily").param("from", "2026-09-20").with(authenticated(owner())))
+        .andExpect(status().isBadRequest());
   }
 
   private static AccountUserDetails owner() {

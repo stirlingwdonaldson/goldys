@@ -63,7 +63,7 @@ export function DatePicker({
           aria-label={ariaLabel}
           data-value={value}
           className={cn(
-            "w-full justify-start gap-2 px-3 text-left font-normal",
+            "w-full justify-start gap-2 px-4 text-left font-normal",
             !selected && "text-muted-foreground",
             className,
           )}

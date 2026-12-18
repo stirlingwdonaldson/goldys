@@ -15,13 +15,13 @@ export function NeedsDecisionBand({ openCount, href = "/reconciliation" }: Needs
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center",
+        "flex flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-center",
         hasConflicts
           ? "border-status-conflict/20 bg-status-conflict-soft"
           : "border-status-success/15 bg-status-success-soft",
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4">
         <IconTile
           size="md"
           tone="surface"

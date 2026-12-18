@@ -134,7 +134,8 @@ public class TrustService implements TrustQuery {
             : freshness.thresholds().getOrDefault(domain, Duration.ofDays(1));
     List<String> sources = freshness.sources().getOrDefault(domain, List.of());
     TrustState state = aggregate(states, range);
-    FreshnessState fresh = freshnessState(states, connectors.health(), sources, recency);
+    List<ConnectorHealth> health = connectors.health();
+    FreshnessState fresh = freshnessState(states, health, sources, recency);
     String authoritative = states.isEmpty() ? null : states.getFirst().authoritativeSource();
     if (authoritative != null) {
       String candidate = authoritative;
@@ -147,7 +148,7 @@ public class TrustService implements TrustQuery {
             .map(ResolutionState::resolvedAt)
             .max(Comparator.naturalOrder())
             .orElse(null);
-    Instant lastIngest = lastIngestionFor(sources, connectors.health());
+    Instant lastIngest = lastIngestionFor(sources, health);
     return new TrustSummary(state, fresh, authoritative, resolvedAt, lastIngest, threshold);
   }
 

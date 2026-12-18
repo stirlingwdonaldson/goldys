@@ -31,9 +31,9 @@ beforeEach(() => {
 });
 
 describe("SalesDetailPage", () => {
-  it("renders the Sales detail header and the three tabs", () => {
+  it("renders the Transactions header and the three tabs", () => {
     render(<SalesDetailPage />);
-    expect(screen.getByRole("heading", { name: "Sales detail" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Transactions" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Payments" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Deleted orders" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Sale items" })).toBeInTheDocument();
@@ -71,14 +71,14 @@ describe("SalesDetailPage", () => {
 
   it("shows the data lineage section and hides the sale summary until a sale is drilled", () => {
     render(<SalesDetailPage />);
-    expect(screen.getByRole("heading", { name: "Data lineage" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Where these figures come from" })).toBeInTheDocument();
     expect(screen.getByTestId("lineage-graph")).toBeInTheDocument();
     expect(screen.queryByTestId("sale-summary")).not.toBeInTheDocument();
   });
 
   it("shows the sales/payment comparison above the tabs", () => {
     render(<SalesDetailPage />);
-    expect(screen.getByRole("heading", { name: "Sales and POS payments" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sales against payments" })).toBeInTheDocument();
     expect(screen.getByTestId("settlement-flow")).toBeInTheDocument();
   });
 });

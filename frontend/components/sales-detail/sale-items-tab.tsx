@@ -147,7 +147,7 @@ export function SaleItemsTab({ from, to, onViewSale, apiOverride }: SaleItemsTab
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <span className="text-sm text-muted-foreground">Category</span>
           <Select
             value={category || "all"}

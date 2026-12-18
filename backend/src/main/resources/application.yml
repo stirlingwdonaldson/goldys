@@ -12,6 +12,14 @@ spring:
     open-in-view: false
     properties:
       hibernate.session.events.log.LOG_QUERIES_SLOWER_THAN_MS: 200
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: 250ms
+      connect-timeout: 250ms
+      repositories:
+        enabled: false
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -51,6 +59,9 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    redis:
+      enabled: false
 
 logging:
   level:
@@ -68,6 +79,10 @@ sentry:
     minimum-breadcrumb-level: info
 
 app:
+  report-cache:
+    enabled: ${APP_REPORT_CACHE_ENABLED:false}
+    ttl: ${APP_REPORT_CACHE_TTL:PT10M}
+    refresh-interval: ${APP_REPORT_CACHE_REFRESH_INTERVAL:PT5M}
   venue:
     timezone: Australia/Melbourne
   conversational:

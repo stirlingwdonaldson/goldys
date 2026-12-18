@@ -1,17 +1,20 @@
 "use client";
 
 import { useMemo } from "react";
+import { cn } from "@/lib/utils";
+import type { SankeyTone } from "@/components/data-display/sankey-chart";
 import type { Api } from "@/lib/api";
 import { useApi } from "@/lib/demo-mode";
 import { useQuery } from "@tanstack/react-query";
 import { DataQualifications } from "@/components/data-display/data-qualifications";
-import { FlowCanvas } from "@/components/flow/flow-canvas";
+import { SankeyChart } from "@/components/data-display/sankey-chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/states/empty-state";
 import { ErrorState } from "@/components/states/error-state";
 import { PermissionDenied } from "@/components/states/permission-denied";
 import { loadQualifiedPaymentMix, paymentDayCoverage } from "./qualified-payment-mix";
-import { buildSettlementGraph, buildSettlementInput, type SettlementInput } from "./settlement-graph";
+import { buildSettlementSankey, buildSettlementInput, type SettlementInput } from "./settlement-graph";
+import { formatCurrency } from "@/lib/format";
 import type { DayCoverage } from "@/components/data-display/day-coverage-heatmap";
 
 
@@ -24,6 +27,13 @@ async function loadSettlement(api: Api, from: string, to: string, signal?: Abort
   return { ...buildSettlementInput({ saleItemMix, paymentMix: payments.mix, deletedSaleTotals }), importNotices: payments.qualification.notices, importDays: paymentDayCoverage(payments.qualification, payments.mix, from, to) };
 }
 
+const COMPARISON_CLASS: Record<SankeyTone, string> = {
+  neutral: "",
+  ok: "text-status-success",
+  warn: "text-status-conflict",
+  missing: "text-muted-foreground",
+};
+
 export function SettlementFlowView({
   from,
   to,
@@ -35,7 +45,7 @@ export function SettlementFlowView({
 }) {
   const queryApi = useApi();
   const input = useQuery({ queryKey: ["settlement-flow-view", from, to], queryFn: ({ signal }) => loadSettlement(apiOverride ?? queryApi, from, to, signal) });
-  const graph = useMemo(() => (input.data ? buildSettlementGraph(input.data) : null), [input.data]);
+  const sankey = useMemo(() => (input.data ? buildSettlementSankey(input.data) : null), [input.data]);
 
   if (input.isPending) return <Skeleton className="h-[360px] w-full" />;
   if (input.error) {
@@ -48,7 +58,7 @@ export function SettlementFlowView({
       />
     );
   }
-  if (!input.data || !graph) return null;
+  if (!input.data || !sankey) return null;
 
   if (input.data.importNotices.length) {
     return <DataQualifications label="Sales and payment comparison" scope={`${from} to ${to}`} notices={input.data.importNotices} days={input.data.importDays} />;
@@ -67,33 +77,38 @@ export function SettlementFlowView({
     );
   }
 
-  const tallest = Math.max(...graph.columns.map((c) => c.length));
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
         Sales use the date the sale closed; POS payments use the payment date. Later payments or refunds can fall in another period. Deleted orders are shown separately.
       </p>
       {input.data.hasCoverageGap ? <p role="status" className="text-sm text-status-conflict">Sales and payments cover different dates. Missing dates have not been treated as zero.</p> : null}
       {input.data.hasConflict ? <p role="status" className="text-sm text-status-conflict">Source conflicts remain in this period; matching totals do not resolve them.</p> : null}
-      <dl aria-label="Sales and payment totals" className="flex flex-wrap gap-x-8 gap-y-3 text-sm tabular-nums">
+      <dl aria-label="Sales and payment totals" className="flex flex-wrap gap-x-8 gap-y-4 text-sm tabular-nums">
         <div>
           <dt className="text-muted-foreground">Merchandise sales</dt>
-          <dd className="font-semibold">{graph.columns[1][0].data.subtitle}</dd>
+          <dd className="font-semibold">{sankey.summary.sales}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground">POS payments</dt>
-          <dd className="font-semibold">{graph.columns[3][0].data.subtitle}</dd>
+          <dd className="font-semibold">{sankey.summary.payments}</dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Comparison</dt>
-          <dd className="font-semibold">{graph.columns[3][0].data.detail}</dd>
+          <dt className="text-muted-foreground">Difference vs sales</dt>
+          <dd className={cn("font-semibold", COMPARISON_CLASS[sankey.summary.tone])}>{sankey.summary.difference}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">Deleted orders</dt>
+          <dd className="font-semibold">{sankey.summary.deletedOrders}</dd>
         </div>
       </dl>
-      <FlowCanvas
-        graph={graph}
-        ariaLabel="Merchandise sales compared with POS payments"
-        height={Math.min(480, Math.max(300, tallest * 72 + 96))}
-      />
+      <SankeyChart flow={sankey.flow} ariaLabel="Merchandise sales compared with POS payments" formatValue={formatCurrency} />
+      {sankey.undrawn.length ? (
+        <p className="text-sm text-muted-foreground">
+          Included in the totals but not drawn:{" "}
+          {sankey.undrawn.map((item) => `${item.label} ${item.reason === "missing" ? "(unavailable)" : item.amount}`).join(", ")}.
+        </p>
+      ) : null}
     </div>
   );
 }

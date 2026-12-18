@@ -235,7 +235,7 @@ export function DataTable<TData, TValue>({
   }, [selectedRowKey]);
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         {filter ? (
           <Input
@@ -243,7 +243,7 @@ export function DataTable<TData, TValue>({
             placeholder={filterPlaceholder}
             value={(filter.getFilterValue() as string) ?? ""}
             onChange={(e) => filter.setFilterValue(e.target.value)}
-            className="h-8 w-56"
+            className="w-64"
           />
         ) : null}
         <div className="ml-auto flex items-center gap-2">
@@ -251,8 +251,8 @@ export function DataTable<TData, TValue>({
           {hideableColumns.length > 1 ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="h-8">
-                  <Settings2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                <Button variant="outline">
+                  <Settings2 aria-hidden="true" />
                   Columns
                 </Button>
               </DropdownMenuTrigger>
@@ -274,7 +274,7 @@ export function DataTable<TData, TValue>({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border">
+      <div data-surface="table" className="overflow-hidden rounded-xl border">
         <Table aria-busy={sortingPending}>
           <TableHeader>
             {table.getHeaderGroups().map((group) => (

@@ -49,12 +49,12 @@ export const SHORTCUTS: Record<Focus, Shortcut[]> = {
 
 export function FocusShortcuts({ focus }: { focus: Focus }) {
   return (
-    <nav aria-label="Shortcuts" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <nav aria-label="Shortcuts" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {SHORTCUTS[focus].map((s) => (
         <Link
           key={s.href}
           href={s.href}
-          className="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex items-center gap-4 rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <IconTile>
             <s.icon />

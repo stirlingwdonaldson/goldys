@@ -38,13 +38,13 @@ export function Sparkline({ values, className }: { values: (number | null)[]; cl
           key={pts}
           points={pts}
           fill="none"
-          stroke="hsl(var(--chart-1))"
+          stroke="var(--color-chart-1)"
           strokeWidth={1.5}
           vectorEffect="non-scaling-stroke"
           strokeLinejoin="round"
         />
       ))}
-      {last != null ? <circle cx={x(lastIndex)} cy={y(last)} r={2.5} fill="hsl(var(--chart-1))" /> : null}
+      {last != null ? <circle cx={x(lastIndex)} cy={y(last)} r={2.5} fill="var(--color-chart-1)" /> : null}
     </svg>
   );
 }

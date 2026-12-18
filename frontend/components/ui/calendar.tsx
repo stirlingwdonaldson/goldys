@@ -17,12 +17,12 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-3", className)}
+      className={cn("p-4", className)}
       classNames={{
         root: cn("w-fit", defaults.root),
         months: cn("relative flex flex-col gap-4 sm:flex-row", defaults.months),
         month: cn("flex w-full flex-col gap-4", defaults.month),
-        nav: cn("absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1", defaults.nav),
+        nav: cn("absolute inset-x-0 top-0 flex w-full items-center justify-between gap-2", defaults.nav),
         button_previous: cn(
           buttonVariants({ variant: "ghost" }),
           "size-8 p-0 aria-disabled:opacity-50",
@@ -50,13 +50,13 @@ function Calendar({
           "size-8 p-0 font-normal aria-selected:opacity-100"
         ),
         selected:
-          "rounded-md [&>button]:bg-primary [&>button]:text-primary-foreground [&>button:hover]:bg-primary [&>button:hover]:text-primary-foreground",
+          "rounded-md [&>button]:bg-accent-500 [&>button]:text-white [&>button:hover]:bg-accent-600 [&>button:hover]:text-white",
         range_start:
-          "[&>button]:rounded-l-md [&>button]:bg-primary [&>button]:text-primary-foreground [&>button:hover]:bg-primary [&>button:hover]:text-primary-foreground",
+          "[&>button]:rounded-l-md [&>button]:bg-accent-500 [&>button]:text-white [&>button:hover]:bg-accent-600 [&>button:hover]:text-white",
         range_end:
-          "[&>button]:rounded-r-md [&>button]:bg-primary [&>button]:text-primary-foreground [&>button:hover]:bg-primary [&>button:hover]:text-primary-foreground",
-        range_middle: "[&>button]:rounded-none [&>button]:bg-primary/15 [&>button]:text-foreground",
-        today: "rounded-md [&>button]:bg-accent [&>button]:text-accent-foreground",
+          "[&>button]:rounded-r-md [&>button]:bg-accent-500 [&>button]:text-white [&>button:hover]:bg-accent-600 [&>button:hover]:text-white",
+        range_middle: "[&>button]:rounded-none [&>button]:bg-accent-100 [&>button]:text-accent-900",
+        today: "rounded-md [&>button]:ring-1 [&>button]:ring-inset [&>button]:ring-accent-500",
         outside: cn("text-muted-foreground opacity-50", defaults.outside),
         disabled: cn("text-muted-foreground opacity-50", defaults.disabled),
         hidden: cn("invisible", defaults.hidden),

@@ -16,6 +16,16 @@ services:
       timeout: 5s
       retries: 12
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
   sftp:
     image: atmoz/sftp:alpine
     environment:
@@ -83,6 +93,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-goldys}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-goldys}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}
+      SPRING_DATA_REDIS_HOST: redis
+      APP_REPORT_CACHE_ENABLED: ${APP_REPORT_CACHE_ENABLED:-true}
       CTB_EMAIL: ${CTB_EMAIL:-}
       CTB_PASSWORD: ${CTB_PASSWORD:-}
       CTB_DROP_TOKEN: ${CTB_DROP_TOKEN:-}
@@ -103,6 +115,7 @@ services:
       CTB_SFTP_CRON: ${CTB_SFTP_CRON:-0 */15 * * * *}
       LIGHTSPEED_WEBHOOK_TOKEN: ${LIGHTSPEED_WEBHOOK_TOKEN:-}
       OPENTABLE_DROP_TOKEN: ${OPENTABLE_DROP_TOKEN:-}
+      PLATFORM_SCRAPER_TOKEN: ${PLATFORM_SCRAPER_TOKEN:-}
       SPRING_AI_MODEL_CHAT: ${SPRING_AI_MODEL_CHAT:-none}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com}
@@ -158,6 +171,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_started
 
 
   pi-bridge:
@@ -182,6 +197,28 @@ services:
     restart: unless-stopped
     depends_on: [backend]
 
+
+  platform-scraper:
+    build:
+      context: ./platform-scraper
+    environment:
+      BACKEND_URL: http://backend:8080
+      PLATFORM_SCRAPER_TOKEN: ${PLATFORM_SCRAPER_TOKEN:-}
+      CTB_EMAIL: ${CTB_EMAIL:-}
+      CTB_PASSWORD: ${CTB_PASSWORD:-}
+      LIGHTSPEED_EMAIL: ${LIGHTSPEED_EMAIL:-}
+      LIGHTSPEED_PASSWORD: ${LIGHTSPEED_PASSWORD:-}
+      LIGHTSPEED_SITE_ID: ${LIGHTSPEED_SITE_ID:-96181}
+      LIGHTSPEED_COMPANY_ID: ${LIGHTSPEED_COMPANY_ID:-}
+      SCRAPER_RUN_AT: ${SCRAPER_RUN_AT:-05:30}
+      VENUE_TIMEZONE: ${VENUE_TIMEZONE:-Australia/Melbourne}
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    restart: unless-stopped
+    depends_on: [backend]
 
   opentable-browser:
     build:
@@ -210,6 +247,7 @@ services:
         SENTRY_URL: ${SENTRY_URL:-}
         SENTRY_ORG: ${SENTRY_ORG:-}
         SENTRY_PROJECT: ${SENTRY_FRONTEND_PROJECT:-goldys-frontend}
+        NEXT_BASE_PATH: /classic
       secrets:
         - sentry_auth_token
     environment:
@@ -221,13 +259,25 @@ services:
 
 
       SENTRY_TUNNEL_TARGET: ${SENTRY_TUNNEL_TARGET:-}
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  web:
+    build:
+      context: ./web
+      args:
+        BACKEND_ORIGIN: http://backend:8080
+        CLASSIC_ORIGIN: http://frontend:3000
+    environment:
+      PORT: "3000"
+      BACKEND_ORIGIN: http://backend:8080
     ports:
-
-
       - "${BIND_ADDRESS:-0.0.0.0}:${PORT:-3000}:3000"
     restart: unless-stopped
     depends_on:
       - backend
+      - frontend
 
 networks:
 

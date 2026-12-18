@@ -15,9 +15,9 @@ import { AXIS_TICK, CHART_TOOLTIP_PROPS, formatXTick } from "@/components/widget
 import type { SentimentBucket } from "@/lib/api";
 
 const SENTIMENT_COLORS = {
-  positive: "hsl(var(--chart-1))",
-  neutral: "hsl(var(--chart-4))",
-  negative: "hsl(var(--chart-2))",
+  positive: "var(--color-chart-1)",
+  neutral: "var(--color-chart-4)",
+  negative: "var(--color-chart-2)",
 };
 
 type NegativeTrend = "down" | "up" | "steady" | "insufficient";
@@ -74,7 +74,7 @@ export function SentimentTrend({ buckets }: { buckets: SentimentBucket[] }) {
       <div role="img" aria-label="Sentiment trend over time" className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={buckets} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+            <CartesianGrid vertical={false} stroke="var(--color-border)" />
             <XAxis
               dataKey="periodStart"
               tick={AXIS_TICK}
@@ -90,7 +90,7 @@ export function SentimentTrend({ buckets }: { buckets: SentimentBucket[] }) {
               width={40}
               allowDecimals={false}
             />
-            <Tooltip {...CHART_TOOLTIP_PROPS} labelFormatter={formatXTick} cursor={{ fill: "hsl(var(--muted))" }} />
+            <Tooltip {...CHART_TOOLTIP_PROPS} labelFormatter={formatXTick} cursor={{ fill: "var(--color-muted)" }} />
             <Bar dataKey="positive" name="Positive" stackId="a" fill={SENTIMENT_COLORS.positive} maxBarSize={28} />
             <Bar dataKey="neutral" name="Neutral" stackId="a" fill={SENTIMENT_COLORS.neutral} maxBarSize={28} />
             <Bar

@@ -19,7 +19,7 @@ class ResolvedRecipeQueryTest {
 
   @Test
   void recipesReturnsResolvedRows() {
-    when(repository.findAllByOrderByRecipeNameAsc())
+    when(repository.findAllWithoutPriceEvidenceOrderByRecipeName())
         .thenReturn(List.of(recipe(1, "Parma", "Mains", "6.00", "18.50", "7.20")));
 
     List<RecipeSummary> out = query.recipes();
@@ -36,7 +36,7 @@ class ResolvedRecipeQueryTest {
 
   @Test
   void costingComputesMarginGpCostGap() {
-    when(repository.findAllByOrderByRecipeNameAsc())
+    when(repository.findAllWithoutPriceEvidenceOrderByRecipeName())
         .thenReturn(List.of(recipe(1, "Parma", "Mains", "6.00", "18.50", "7.20")));
 
     RecipeCosting c = query.costing().get(0);
@@ -48,7 +48,7 @@ class ResolvedRecipeQueryTest {
 
   @Test
   void costingNullWhenPriceOrCostNull() {
-    when(repository.findAllByOrderByRecipeNameAsc())
+    when(repository.findAllWithoutPriceEvidenceOrderByRecipeName())
         .thenReturn(List.of(recipe(1, "Parma", null, null, null, null)));
 
     RecipeCosting c = query.costing().get(0);
@@ -60,7 +60,7 @@ class ResolvedRecipeQueryTest {
 
   @Test
   void costingNullGpWhenMenuPriceZero() {
-    when(repository.findAllByOrderByRecipeNameAsc())
+    when(repository.findAllWithoutPriceEvidenceOrderByRecipeName())
         .thenReturn(List.of(recipe(1, "Parma", null, "6.00", "0.00", "7.20")));
 
     RecipeCosting c = query.costing().get(0);
@@ -71,7 +71,7 @@ class ResolvedRecipeQueryTest {
 
   @Test
   void costingNullWhenCostPerPortionZero() {
-    when(repository.findAllByOrderByRecipeNameAsc())
+    when(repository.findAllWithoutPriceEvidenceOrderByRecipeName())
         .thenReturn(List.of(recipe(1, "Parma", null, "0.00", "18.50", "7.20")));
 
     RecipeCosting c = query.costing().get(0);
@@ -84,7 +84,7 @@ class ResolvedRecipeQueryTest {
 
   @Test
   void costingUsesLastSoldPriceWhenNoCurrent() {
-    when(repository.findAllByOrderByRecipeNameAsc())
+    when(repository.findAllWithoutPriceEvidenceOrderByRecipeName())
         .thenReturn(
             List.of(
                 recipe(
@@ -110,7 +110,7 @@ class ResolvedRecipeQueryTest {
 
   @Test
   void costingNullWhenNoEffectivePrice() {
-    when(repository.findAllByOrderByRecipeNameAsc())
+    when(repository.findAllWithoutPriceEvidenceOrderByRecipeName())
         .thenReturn(
             List.of(
                 recipe(
@@ -136,7 +136,7 @@ class ResolvedRecipeQueryTest {
 
   @Test
   void costingNullGpWhenEffectivePriceZero() {
-    when(repository.findAllByOrderByRecipeNameAsc())
+    when(repository.findAllWithoutPriceEvidenceOrderByRecipeName())
         .thenReturn(
             List.of(
                 recipe(
@@ -162,7 +162,7 @@ class ResolvedRecipeQueryTest {
 
   @Test
   void costingCarriesYield() {
-    when(repository.findAllByOrderByRecipeNameAsc())
+    when(repository.findAllWithoutPriceEvidenceOrderByRecipeName())
         .thenReturn(List.of(recipe(1, "Parma", "Mains", "6.00", "18.50", "7.20", "1 serve")));
 
     RecipeCosting c = query.costing().get(0);

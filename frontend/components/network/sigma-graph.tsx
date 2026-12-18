@@ -1,5 +1,6 @@
 "use client";
 
+import { readCssColour } from "@/lib/css-colour";
 import "@react-sigma/core/lib/style.css";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -37,10 +38,7 @@ type NetworkGraphModel = Graph<NodeAttributes, EdgeAttributes>;
 
 function readTokens() {
   const style = getComputedStyle(document.documentElement);
-  const token = (name: string) => {
-    const value = style.getPropertyValue(name).trim();
-    return value ? `hsl(${value})` : "hsl(0 0% 50%)";
-  };
+  const token = (name: string) => readCssColour(style, name, "#808080");
   return {
     foreground: token("--foreground"),
     muted: token("--muted-foreground"),
@@ -117,7 +115,7 @@ export default function SigmaGraph(props: NetworkCanvasProps) {
   return (
     <SigmaContainer<NodeAttributes, EdgeAttributes>
       graph={model}
-      className="!bg-transparent"
+      className="bg-transparent!"
       style={{ height: props.height, ["--sigma-background-color" as string]: "transparent" } as CSSProperties}
       settings={{
         allowInvalidContainer: true,
@@ -288,7 +286,7 @@ function Controller(props: NetworkCanvasProps & { model: NetworkGraphModel; toke
   const camera = sigma.getCamera();
   return (
     <div
-      className="absolute bottom-3 right-3 z-10 flex flex-col overflow-hidden rounded-md border bg-popover/95 shadow-md backdrop-blur"
+      className="absolute bottom-3 right-3 z-10 flex flex-col overflow-hidden rounded-md border bg-popover/95 shadow-md backdrop-blur-sm"
       onMouseLeave={() => setHoverId(null)}
     >
       {[
