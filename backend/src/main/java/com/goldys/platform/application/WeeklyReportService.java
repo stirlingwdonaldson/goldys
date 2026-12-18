@@ -25,6 +25,7 @@ public class WeeklyReportService {
   private final WeeklyInventoryQuery inventory;
   private final com.goldys.platform.semantic.ReportingSalesQuery reportingSales;
   private final boolean costsExcludeGst;
+  private final ReportCache cache;
 
   public WeeklyReportService(
       MetricQueryService metrics,
@@ -36,7 +37,8 @@ public class WeeklyReportService {
       WeeklyInventoryQuery inventory,
       com.goldys.platform.semantic.ReportingSalesQuery reportingSales,
       @org.springframework.beans.factory.annotation.Value("${ctb.recipes.costs-exclude-gst:true}")
-          boolean costsExcludeGst) {
+          boolean costsExcludeGst,
+      ReportCache cache) {
     this.metrics = metrics;
     this.catalog = catalog;
     this.reviews = reviews;
@@ -46,6 +48,7 @@ public class WeeklyReportService {
     this.inventory = inventory;
     this.reportingSales = reportingSales;
     this.costsExcludeGst = costsExcludeGst;
+    this.cache = cache;
   }
 
   private record Field(
@@ -223,6 +226,35 @@ public class WeeklyReportService {
 
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public WeeklyReport report(UserRole role, LocalDate requestedFrom, int weekCount) {
+    LocalDate from = resolveFrom(requestedFrom, weekCount);
+    requireReadable(role);
+    return compute(from, weekCount);
+  }
+
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public WeeklyReport cachedReport(UserRole role, LocalDate requestedFrom, int weekCount) {
+    LocalDate from = resolveFrom(requestedFrom, weekCount);
+    requireReadable(role);
+    return cache.get(
+        ReportCache.WEEKLY,
+        cacheKey(from, weekCount),
+        WeeklyReport.class,
+        () -> compute(from, weekCount));
+  }
+
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public void refreshDefaultCache() {
+    LocalDate from = resolveFrom(null, DEFAULT_WEEKS);
+    cache.put(ReportCache.WEEKLY, cacheKey(from, DEFAULT_WEEKS), compute(from, DEFAULT_WEEKS));
+  }
+
+  static final int DEFAULT_WEEKS = 4;
+
+  private String cacheKey(LocalDate from, int weekCount) {
+    return from + ":" + weekCount + ":" + clock.today();
+  }
+
+  private LocalDate resolveFrom(LocalDate requestedFrom, int weekCount) {
     if (weekCount < 1 || weekCount > 13)
       throw new IllegalArgumentException("Select between 1 and 13 weeks");
     LocalDate monday = clock.today().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
@@ -230,10 +262,12 @@ public class WeeklyReportService {
     if (from.getDayOfWeek() != DayOfWeek.MONDAY || from.getYear() < 2000 || from.getYear() > 2100) {
       throw new IllegalArgumentException("Week start must be a Monday between 2000 and 2100");
     }
-    LocalDate to = from.plusWeeks(weekCount).minusDays(1);
-    List<Field> fields = fields();
+    return from;
+  }
+
+  private void requireReadable(UserRole role) {
     Set<String> resources = new LinkedHashSet<>();
-    for (Field field : fields) {
+    for (Field field : fields()) {
       if (field.metric() != null) resources.addAll(catalog.requiredPermissions(field.metric()));
     }
     resources.add("reviews");
@@ -242,6 +276,11 @@ public class WeeklyReportService {
     resources.add("products.category");
     for (String resource : resources)
       permissions.require(role, new ResourceKey(resource), PermissionAction.READ);
+  }
+
+  private WeeklyReport compute(LocalDate from, int weekCount) {
+    LocalDate to = from.plusWeeks(weekCount).minusDays(1);
+    List<Field> fields = fields();
     TimeRange range =
         new TimeRange(from, to, com.goldys.platform.semantic.catalog.Calendar.CALENDAR);
     Map<MetricId, TimeSeriesResult> days = new HashMap<>(), totals = new HashMap<>();
@@ -261,7 +300,7 @@ public class WeeklyReportService {
       LocalDate start = from.plusWeeks(i);
       List<LocalDate> dates = start.datesUntil(start.plusDays(7)).toList();
       List<WeeklyReport.Row> rows = new ArrayList<>();
-      var weekTargets = targets.get(role, start);
+      var weekTargets = targets.forWeek(start);
       for (Field field : fields)
         rows.add(row(field, start, dates, days, totals, ratings.get(start)));
       var weekWaste =

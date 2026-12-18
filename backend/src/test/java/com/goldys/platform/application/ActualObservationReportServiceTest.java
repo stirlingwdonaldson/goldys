@@ -27,8 +27,8 @@ class ActualObservationReportServiceTest {
           metrics,
           catalog,
           permissions,
-          VenueClock.fixed(
-              ZoneId.of("Australia/Melbourne"), Instant.parse("2026-12-01T14:00:00Z")));
+          VenueClock.fixed(ZoneId.of("Australia/Melbourne"), Instant.parse("2026-12-01T14:00:00Z")),
+          new ReportCache(new org.springframework.cache.support.NoOpCacheManager()));
 
   @BeforeEach
   void responses() {

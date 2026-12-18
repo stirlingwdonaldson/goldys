@@ -16,6 +16,16 @@ services:
       timeout: 5s
       retries: 12
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
   sftp:
     image: atmoz/sftp:alpine
     environment:
@@ -83,6 +93,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-goldys}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-goldys}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}
+      SPRING_DATA_REDIS_HOST: redis
+      APP_REPORT_CACHE_ENABLED: ${APP_REPORT_CACHE_ENABLED:-true}
       CTB_EMAIL: ${CTB_EMAIL:-}
       CTB_PASSWORD: ${CTB_PASSWORD:-}
       CTB_DROP_TOKEN: ${CTB_DROP_TOKEN:-}
@@ -159,6 +171,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_started
 
 
   pi-bridge:

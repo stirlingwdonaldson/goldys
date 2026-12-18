@@ -26,6 +26,6 @@ public class ActualObservationReportController {
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @AuthenticationPrincipal AccountUserDetails user) {
-    return reports.report(currentUser.roleOf(user), from, to);
+    return reports.cachedReport(currentUser.roleOf(user), from, to);
   }
 }

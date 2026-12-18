@@ -65,7 +65,8 @@ class WeeklyReportOutputComparisonTest {
             targets,
             inventory,
             sales,
-            scenario != Scenario.COST_TAX_WITHDRAWN);
+            scenario != Scenario.COST_TAX_WITHDRAWN,
+            new ReportCache(new org.springframework.cache.support.NoOpCacheManager()));
     var report =
         service.report(
             OWNER,
@@ -95,7 +96,8 @@ class WeeklyReportOutputComparisonTest {
             targets,
             inventory,
             sales,
-            true);
+            true,
+            new ReportCache(new org.springframework.cache.support.NoOpCacheManager()));
     var completed = service.report(OWNER, null, 1);
     assertThat(completed.from()).isEqualTo(expectedCompletedStart);
     assertThat(completed.to()).isEqualTo(expectedCompletedStart.plusDays(6));
@@ -118,11 +120,11 @@ class WeeklyReportOutputComparisonTest {
             scenario == Scenario.EMPTY
                 ? List.of()
                 : List.of(new RatingTrendBucket(MONDAY, decimal("4.67"), null)));
-    when(targets.get(any(), any()))
+    when(targets.forWeek(any()))
         .thenAnswer(
             call -> {
               if (scenario == Scenario.EMPTY) return List.of();
-              LocalDate week = call.getArgument(1);
+              LocalDate week = call.getArgument(0);
               boolean second = week.isAfter(MONDAY);
               return List.of(
                   target("food_target", second ? "0" : "800", week),

@@ -25,20 +25,52 @@ public class ActualObservationReportService {
   private final MetricCatalog catalog;
   private final PermissionService permissions;
   private final VenueClock clock;
+  private final ReportCache cache;
 
   public ActualObservationReportService(
       MetricQueryService metrics,
       MetricCatalog catalog,
       PermissionService permissions,
-      VenueClock clock) {
+      VenueClock clock,
+      ReportCache cache) {
     this.metrics = metrics;
     this.catalog = catalog;
     this.permissions = permissions;
     this.clock = clock;
+    this.cache = cache;
   }
 
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public ActualObservationReport report(UserRole role, LocalDate from, LocalDate to) {
+    validate(from, to);
+    requireReadable(role);
+    return compute(from, to);
+  }
+
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public ActualObservationReport cachedReport(UserRole role, LocalDate from, LocalDate to) {
+    validate(from, to);
+    requireReadable(role);
+    return cache.get(
+        ReportCache.ACTUAL_OBSERVATIONS,
+        cacheKey(from, to),
+        ActualObservationReport.class,
+        () -> compute(from, to));
+  }
+
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public void refreshDefaultCache() {
+    LocalDate to = clock.today(), from = to.minusDays(DEFAULT_DAYS - 1);
+    cache.put(ReportCache.ACTUAL_OBSERVATIONS, cacheKey(from, to), compute(from, to));
+  }
+
+  static final int DEFAULT_DAYS = 30;
+
+  private String cacheKey(LocalDate from, LocalDate to) {
+    return from + ":" + to + ":" + clock.today();
+  }
+
+  private static void validate(LocalDate from, LocalDate to) {
     if (from == null
         || to == null
         || to.isBefore(from)
@@ -46,9 +78,15 @@ public class ActualObservationReportService {
       throw new IllegalArgumentException(
           "Select an inclusive range of 1–366 days; review longer history in separate windows");
     }
+  }
+
+  private void requireReadable(UserRole role) {
     for (var metric : METRICS)
       for (String resource : catalog.requiredPermissions(metric))
         permissions.require(role, new ResourceKey(resource), PermissionAction.READ);
+  }
+
+  private ActualObservationReport compute(LocalDate from, LocalDate to) {
     var range = new TimeRange(from, to, com.goldys.platform.semantic.catalog.Calendar.CALENDAR);
     var rows = new ArrayList<ActualObservationReport.Row>();
     for (var metric : METRICS) {
