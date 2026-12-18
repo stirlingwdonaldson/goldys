@@ -49,6 +49,16 @@ export type ForecastResult = (typeof FORECAST_RESULTS)[number];
 
 export const loadForecastResult = createLoader({ [FORECAST_RESULT_KEY]: parseAsStringLiteral(FORECAST_RESULTS) });
 
+export const FORECAST_VIEWS = ["weeks", "days"] as const;
+
+export type ForecastViewMode = (typeof FORECAST_VIEWS)[number];
+
+export const forecastViewParsers = { view: parseAsStringLiteral(FORECAST_VIEWS).withDefault("weeks") };
+
+export const loadForecastViewMode = createLoader(forecastViewParsers);
+
+export const withForecastView = createSerializer({ ...urlStateParsers, ...forecastViewParsers });
+
 export const scenarioParsers = {
   foodPrice: parseAsFloat.withDefault(0),
   bevPrice: parseAsFloat.withDefault(0),
