@@ -6,6 +6,7 @@ import { ChartCard } from "@/components/charts/chart-card";
 import { SectionCard } from "@/components/layout/section-card";
 import { MissingValue } from "@/components/states/missing-value";
 import { StatusBadge, type StatusKind } from "@/components/states/status-badge";
+import { TrustBadge } from "@/components/states/trust-badge";
 import { TrustNote } from "@/components/states/trust-note";
 import { UnderDevelopment } from "@/components/states/under-development";
 import { GallerySection, Specimen, SpecimenGrid } from "./gallery-section";
@@ -21,12 +22,14 @@ const TILES: { name: string; tile: Omit<MetricTileProps, "size"> }[] = [
   { name: "loading", tile: { ...BASE, figure: { kind: "loading" } } },
 ];
 
-const STATUSES: StatusKind[] = ["onTarget", "offTarget", "inBand", "outOfBand", "partial", "conflict", "missing", "notYetAvailable", "underDevelopment", "denied"];
+const STATUSES: StatusKind[] = ["onTarget", "offTarget", "inBand", "outOfBand", "partial", "conflict", "missing", "notYetAvailable", "underDevelopment", "denied", "verified", "singleSource", "resolvedByRule", "decidedByHand"];
+
+const TRUST_STATES = ["VERIFIED", "SINGLE_SOURCE", "RESOLVED_BY_RULE", "MANUALLY_OVERRIDDEN", "CONFLICTED", "INCOMPLETE", "NOT_RECEIVED", null] as const;
 
 export function TrustSection() {
   return (
     <GallerySection id="trust" title="Data-trust states"
-      description="Figure states on MetricTile, SectionStatus on SectionCard and ChartCard, TrustNote, MissingValue, StatusBadge and UnderDevelopment. Each state keeps the size of the real element.">
+      description="Figure states on MetricTile, SectionStatus on SectionCard and ChartCard, TrustNote, MissingValue, StatusBadge, TrustBadge and UnderDevelopment. Each state keeps the size of the real element.">
       <Specimen label="MetricTile figure states · size md">
         <MetricGrid columns={3}>
           {TILES.map(({ name, tile }) => (
@@ -71,6 +74,9 @@ export function TrustSection() {
           </Specimen>
           <Specimen label="StatusBadge · every status">
             <div className="flex flex-wrap gap-2">{STATUSES.map(status => <StatusBadge key={status} status={status} />)}</div>
+          </Specimen>
+          <Specimen label="TrustBadge · every trust state, and unknown">
+            <div className="flex flex-wrap gap-2">{TRUST_STATES.map(state => <TrustBadge key={state ?? "unknown"} state={state} />)}</div>
           </Specimen>
         </div>
       </SpecimenGrid>
