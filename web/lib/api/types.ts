@@ -60,6 +60,7 @@ export interface StockApi {
   listInvoiceFlags(): Promise<InvoiceIngestFlag[]>;
   getRecipes(): Promise<RecipeCosting[]>;
   getRecipeComposition(recipeId: number): Promise<RecipeComposition | null>;
+  getRecipeDetails(recipeId: number): Promise<RecipeDetails | null>;
 }
 
 export interface SalesApi {
@@ -588,6 +589,45 @@ export interface RecipeComposition {
   difference: number | null;
   issues: string[];
   stale: boolean;
+}
+
+export interface RecipeEvidence {
+  rawRecordId: string | null;
+  sourceSystem: string;
+  fetcher: string;
+  endpoint: string;
+  sourceRecordRef: string | null;
+  capturedAt: string;
+  ingestionRunId: string | null;
+  sha256: string | null;
+  entityRefs?: string[];
+}
+
+export interface RecipeField { path: string; value: string | null; type: string }
+
+export interface RecipeSection {
+  recipeId: number;
+  section: string;
+  successful: boolean;
+  notice: string | null;
+  fields: RecipeField[];
+  evidence: RecipeEvidence;
+}
+
+export interface RecipeReference { recipeId: number; name: string | null; available: boolean }
+
+export interface RecipeDetails {
+  recipeId: number;
+  name: string | null;
+  costSelection: string;
+  sections: RecipeSection[];
+  latestAttempts: RecipeSection[];
+  usedIn: RecipeReference[];
+  uses: RecipeReference[];
+  compositionSources: RecipeEvidence[];
+  collection?: { source: string; connector: string; lastRunAt: string | null; status: string } | null;
+  collectionEnabled?: boolean;
+  freshnessLimitSeconds?: number;
 }
 
 export interface PaymentImportQualification {

@@ -25,6 +25,7 @@ import type {
   LabourSummary,
   RecipeComposition,
   RecipeCosting,
+  RecipeDetails,
   StocktakeLines,
   StocktakeList,
   WastagePage,
@@ -244,6 +245,12 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
       const response = await send(`/api/recipes/${encodeURIComponent(String(recipeId))}/composition`);
       if (response.status === 204) return null;
       return await read(response, {}) as RecipeComposition;
+    },
+
+    async getRecipeDetails(recipeId) {
+      const response = await send(`/api/recipes/${encodeURIComponent(String(recipeId))}/details`);
+      if (response.status === 204) return null;
+      return await read(response, {}) as RecipeDetails;
     },
 
     listConnectorStatuses: () => getJson<ConnectorStatus[]>("/api/connectors", {}),

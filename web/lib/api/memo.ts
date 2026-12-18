@@ -7,7 +7,7 @@ export const MEMOIZED_READS = new Set<keyof Api>([
   "getReservationDays", "getReservationCovers", "getReviewOverview", "getReviewRatings", "getReviewAspects", "listReviews",
   "getPaymentMix", "getPlatformFigures",
   "getInventorySummary", "getInventoryLines", "getWastage", "getStocktakes", "getStocktakeLines",
-  "listInvoices", "getInvoice", "getInvoiceById", "listInvoiceFlags", "getRecipes", "getRecipeComposition",
+  "listInvoices", "getInvoice", "getInvoiceById", "listInvoiceFlags", "getRecipes", "getRecipeComposition", "getRecipeDetails",
   "getTopSellers", "getSaleItemMix", "getDeletedSaleTotals", "listSaleItems", "listPayments", "listDeletedSales",
   "listAskThreads", "getAskThread",
   "listConnectorStatuses", "listConnectorFailures", "listReconciliationExceptions", "listProductExceptions",

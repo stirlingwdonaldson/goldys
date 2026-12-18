@@ -13,6 +13,10 @@ import type {
   LineGraphNode,
   RecipeComposition,
   RecipeCosting,
+  RecipeDetails,
+  RecipeEvidence,
+  RecipeField,
+  RecipeSection,
   SalesNature,
   StockApi,
   StocktakeHeader,
@@ -217,63 +221,89 @@ function detail(invoice: DemoInvoice): InvoiceDetail {
   };
 }
 
-const RECIPES: { name: string; folder: string; cost: number | null; price: number | null; stale?: boolean; uses: string[] }[] = [
-  { name: "Chicken parma", folder: "Mains", cost: 7.4, price: 29, uses: ["MT114", "VG318", "VG310"] },
-  { name: "Rump steak 300g", folder: "Mains", cost: 12.9, price: 38, uses: ["MT101", "VG318", "DY405"] },
-  { name: "Barramundi", folder: "Mains", cost: 11.2, price: 36, stale: true, uses: ["SF220", "VG318", "VG310"] },
-  { name: "Beef burger", folder: "Mains", cost: 6.1, price: 26, uses: ["MT101", "BK512", "VG310"] },
-  { name: "Fish and chips", folder: "Mains", cost: 8.3, price: 28, uses: ["SF220", "VG318", "VG310"] },
-  { name: "Caesar salad", folder: "Starters", cost: 4.2, price: 19, uses: ["VG310", "MT114", "BK512"] },
-  { name: "Garlic bread", folder: "Starters", cost: 1.3, price: 9, uses: ["BK512", "DY405"] },
-  { name: "Wedges", folder: "Starters", cost: 2.1, price: 13, uses: ["VG318", "DY405"] },
-  { name: "Sticky date pudding", folder: "Desserts", cost: 2.6, price: 15, stale: true, uses: ["DY405", "BK512"] },
-  { name: "Kids nuggets", folder: "Kids", cost: 2.9, price: 14, uses: ["MT114", "VG318"] },
-  { name: "House gravy", folder: "Sub-recipes", cost: 0.6, price: null, uses: ["DY405"] },
-  { name: "Weekly special", folder: "Specials", cost: null, price: 32, uses: [] },
+interface DemoRecipe {
+  name: string; folder: string; portion: string | null; cost: number | null; price: number | null; uses: string[];
+  stale?: boolean; lastSold?: { price: number; daysAgo: number }; subRecipes?: string[]; method?: string;
+  allergens?: string[]; dietary?: string[]; dietaryFailed?: boolean; noDetails?: boolean;
+}
+
+const RECIPES: DemoRecipe[] = [
+  { name: "Chicken parma", folder: "Mains", portion: "1 portion", cost: 7.4, price: 29, uses: ["MT114", "VG318", "VG310"],
+    method: "Crumb the breast, fry until golden.\nTop with napoli and cheese, finish under the grill.", allergens: ["Gluten", "Milk", "Egg"], dietary: [] },
+  { name: "Rump steak 300g", folder: "Mains", portion: "300 g", cost: 12.9, price: 38, uses: ["MT101", "VG318"], subRecipes: ["House gravy"],
+    method: "Season and grill to order. Rest 5 minutes. Serve with chips and gravy.", allergens: ["Milk"], dietary: ["Gluten free on request"] },
+  { name: "Barramundi", folder: "Mains", portion: "1 portion", cost: 11.2, price: 36, stale: true, uses: ["SF220", "VG318", "VG310"],
+    allergens: ["Fish"], dietaryFailed: true },
+  { name: "Beef burger", folder: "Mains", portion: "1 burger", cost: 6.1, price: 26, uses: ["MT101", "BK512", "VG310"], allergens: ["Gluten", "Sesame"] },
+  { name: "Fish and chips", folder: "Mains", portion: "1 portion", cost: 8.3, price: 28, uses: ["SF220", "VG318", "VG310"], allergens: ["Fish", "Gluten"] },
+  { name: "Caesar salad", folder: "Starters", portion: "1 bowl", cost: 4.2, price: 19, uses: ["VG310", "MT114", "BK512"], allergens: ["Egg", "Fish", "Milk"] },
+  { name: "Garlic bread", folder: "Starters", portion: "4 slices", cost: 1.3, price: 9, uses: ["BK512", "DY405"], allergens: ["Gluten", "Milk"], dietary: ["Vegetarian"] },
+  { name: "Wedges", folder: "Starters", portion: "1 bowl", cost: 2.1, price: 13, uses: ["VG318", "DY405"], allergens: ["Milk"], dietary: ["Vegetarian"] },
+  { name: "Sticky date pudding", folder: "Desserts", portion: "1 portion", cost: 2.6, price: 15, stale: true, uses: ["DY405", "BK512"] },
+  { name: "Kids nuggets", folder: "Kids", portion: null, cost: 2.9, price: 14, uses: ["MT114", "VG318"], noDetails: true },
+  { name: "House gravy", folder: "Sub-recipes", portion: "2 L batch", cost: 0.6, price: null, uses: ["DY405"],
+    method: "Reduce stock by half, whisk in roux, season.", allergens: ["Gluten"], dietary: [] },
+  { name: "Weekly special", folder: "Specials", portion: "1 portion", cost: null, price: 32, uses: [] },
+  { name: "Lamb shank", folder: "Mains", portion: "1 shank", cost: 9.4, price: null, lastSold: { price: 34, daysAgo: 41 }, uses: ["VG318", "DY405"],
+    method: "Braise 3 hours. Serve on mash.", allergens: ["Milk"], dietary: ["Gluten free"] },
 ];
+
+const recipeId = (name: string) => 500 + RECIPES.findIndex(recipe => recipe.name === name);
 
 export function demoRecipes(today = venueToday()): RecipeCosting[] {
   return RECIPES.map((recipe, index) => {
     const margin = recipe.cost !== null && recipe.price !== null ? round(recipe.price / 1.1 - recipe.cost) : null;
+    const priceSource = recipe.price !== null ? "CURRENT" : recipe.lastSold ? "HISTORICAL" : "NONE";
     return {
       folderId: index + 10,
       capturedAt: `${addDays(today, recipe.stale ? -62 : -3)}T09:00:00Z`,
-      costSource: "CTB",
-      coverage: recipe.cost === null ? "NONE" : "FULL",
+      costSource: recipe.cost === null ? "CTB catalogue only" : recipe.noDetails ? "CTB legacy import" : "CTB complete refresh",
+      coverage: recipe.cost === null ? "DETAILS_MISSING" : recipe.noDetails ? "LEGACY" : "COMPLETE",
       stale: Boolean(recipe.stale),
       recipeId: 500 + index,
       name: recipe.name,
       folder: recipe.folder,
-      portionSize: "1 portion",
+      portionSize: recipe.portion,
       costPerPortion: recipe.cost,
-      actualCost: recipe.cost,
+      actualCost: recipe.price === null ? null : recipe.cost,
       costGap: null,
       menuPrice: recipe.price,
       margin,
       gpPercent: margin !== null && recipe.price ? round((margin / (recipe.price / 1.1)) * 100, 1) : null,
-      menuState: recipe.price === null ? "NOT_ON_MENU" : "ON_MENU",
-      priceSource: recipe.price === null ? "NONE" : "LIGHTSPEED",
-      lastSoldPrice: recipe.price,
-      lastSoldCost: recipe.cost,
-      lastSoldDate: recipe.price === null ? null : addDays(today, -1),
+      menuState: recipe.price === null ? "UNKNOWN" : "ON_MENU",
+      priceSource,
+      lastSoldPrice: recipe.lastSold?.price ?? null,
+      lastSoldCost: recipe.lastSold ? recipe.cost : null,
+      lastSoldDate: recipe.lastSold ? addDays(today, -recipe.lastSold.daysAgo) : null,
     };
   });
 }
 
 function composition(recipeId: number, today: string): RecipeComposition | null {
   const recipe = demoRecipes(today).find(candidate => candidate.recipeId === recipeId);
-  if (!recipe || recipe.costPerPortion === null) return null;
-  const parts = RECIPES[recipeId - 500].uses.map(code => ITEMS.find(item => item.code === code)!);
+  const source = RECIPES[recipeId - 500];
+  if (!recipe || recipe.costPerPortion === null || source.noDetails) return null;
+  const usages = (source.subRecipes ?? []).map((name, index) => {
+    const sub = demoRecipes(today).find(candidate => candidate.name === name)!;
+    const cost = round((sub.costPerPortion ?? 0) * 0.5);
+    return {
+      lineId: 100 + index, recipeId: sub.recipeId, name: sub.name, quantity: 100, unitId: null, unit: "ml",
+      originalPortionSize: 2000, originalUnitId: null, originalUnit: "ml", convertedQuantity: 0.05,
+      sourceCostPerPortion: sub.costPerPortion, cost, costIncludingLabour: null, brokenLink: false,
+    };
+  });
+  const forStock = recipe.costPerPortion - usages.reduce((sum, usage) => sum + usage.cost, 0);
+  const parts = source.uses.map(code => ITEMS.find(item => item.code === code)!);
   const shares = parts.length === 1 ? [1] : parts.length === 2 ? [0.7, 0.3] : [0.55, 0.3, 0.15];
   const stocks = parts.map((item, index) => {
-    const cost = round(recipe.costPerPortion! * shares[index]);
+    const cost = round(forStock * shares[index]);
     return {
       lineId: index + 1, stockId: 1000 + index, stockCode: item.code, description: item.name, supplierName: item.supplier,
       supplierStockCode: null, quantity: round(cost / item.cost, 3), unitId: null, unit: item.unit, stockPackSize: 1,
       stockUnitId: null, stockUnit: item.unit, costPerPack: item.cost, cost, usablePercent: 100, wastagePercent: 0, brokenLink: false,
     };
   });
-  const total = round(stocks.reduce((sum, stock) => sum + (stock.cost ?? 0), 0));
+  const total = round([...stocks, ...usages].reduce((sum, line) => sum + (line.cost ?? 0), 0));
   return {
     definition: {
       header: {
@@ -281,12 +311,12 @@ function composition(recipeId: number, today: string): RecipeComposition | null 
         unitId: null, unit: "portion", totalCost: total, costPerPortion: recipe.costPerPortion, costPerPortionIncludingLabour: null,
         labourCost: null, sellingPriceIncludingGst: recipe.menuPrice, revenueExcludingGst: recipe.menuPrice === null ? null : round(recipe.menuPrice / 1.1),
         gst: recipe.menuPrice === null ? null : round(recipe.menuPrice / 11), foodCostPercent: null, grossProfit: recipe.margin,
-        description: null, menuDescription: null, hints: null, preparationMinutes: null, productionItem: false, countableOnStocktake: false,
+        description: source.method ?? null, menuDescription: null, hints: null, preparationMinutes: null, productionItem: false, countableOnStocktake: false,
         videoUrl: null, recipeDate: null, createdByName: null, difficultyRating: null, barcode: null, stockCategoryId: null,
         foodCostLimit: null, foodCostLimitIncludingLabour: null,
       },
       stocks,
-      usages: [],
+      usages,
       observedAt: recipe.capturedAt ?? `${today}T09:00:00Z`,
     },
     folderPath: [recipe.folder ?? "Recipes"],
@@ -294,8 +324,74 @@ function composition(recipeId: number, today: string): RecipeComposition | null 
     sourceComponentTotal: recipe.costPerPortion,
     calculatedTotal: total,
     difference: recipe.costPerPortion === null ? null : round(total - recipe.costPerPortion),
-    issues: [],
+    issues: recipe.stale ? [`STALE_RECIPE:${recipeId}`] : [],
     stale: Boolean(recipe.stale),
+  };
+}
+
+const ALLERGENS = ["Gluten", "Milk", "Egg", "Fish", "Shellfish", "Peanut", "Tree nut", "Sesame", "Soy"];
+const DIETARY = ["Vegetarian", "Vegan", "Gluten free", "Gluten free on request"];
+
+function choices(names: string[], selected: string[], field: string): RecipeField[] {
+  return names.flatMap((name, index) => [
+    { path: `data[${index}].${field}`, value: name, type: "TEXT" },
+    { path: `data[${index}].isChecked`, value: String(selected.includes(name)), type: "BOOLEAN" },
+  ]);
+}
+
+function recipeDetails(id: number, today: string): RecipeDetails | null {
+  const source = RECIPES[id - 500];
+  const recipe = demoRecipes(today).find(candidate => candidate.recipeId === id);
+  if (!source || !recipe || source.noDetails) return null;
+  const capturedAt = recipe.capturedAt ?? `${today}T09:00:00Z`;
+  const evidence = (endpoint: string, at = capturedAt): RecipeEvidence => ({
+    rawRecordId: null, sourceSystem: "CTB", fetcher: "ctb-recipe-definition", endpoint, sourceRecordRef: `recipe:${id}`,
+    capturedAt: at, ingestionRunId: null, sha256: null,
+  });
+  const section = (name: string, endpoint: string, fields: RecipeField[], notice: string | null = null): RecipeSection =>
+    ({ recipeId: id, section: name, successful: true, notice, fields, evidence: evidence(endpoint) });
+  const sections: RecipeSection[] = [];
+  if (recipe.costPerPortion !== null) {
+    sections.push(section("HEADER", "/RecipeBook/GetRecipeByRecipeId", [
+      { path: "recipeDesc", value: source.method ?? "", type: "TEXT" },
+      { path: "recipeHandyHints", value: "", type: "TEXT" },
+      { path: "isActive", value: "true", type: "BOOLEAN" },
+    ]));
+  }
+  if (source.allergens) sections.push(section("ALLERGENS", "/Allergen/GetRecipeAllergens", choices(ALLERGENS, source.allergens, "allergenName")));
+  if (source.dietary) sections.push(section("DIETARY", "/DietaryRequirement/GetRecipeDietaryRequirement", choices(DIETARY, source.dietary, "dietaryRequirementName")));
+  if (recipe.costPerPortion !== null) {
+    sections.push(section("LEGACY_COST", "/RecipeBook/SearchRecipes", [
+      { path: "costPerPortion", value: String(recipe.costPerPortion), type: "NUMBER" },
+      { path: "totalCost", value: String(recipe.costPerPortion), type: "NUMBER" },
+    ], "Original legacy import; compare its capture time with the complete refresh"));
+  }
+  if (recipe.priceSource !== "NONE") {
+    sections.push(section("POS_PRICE_INPUT", "lightspeed:sale-items", [
+      { path: "menuPrice", value: recipe.menuPrice === null ? null : String(recipe.menuPrice), type: "NUMBER" },
+      { path: "actualCost", value: recipe.actualCost === null ? null : String(recipe.actualCost), type: "NUMBER" },
+      { path: "lastSoldPrice", value: recipe.lastSoldPrice === null ? null : String(recipe.lastSoldPrice), type: "NUMBER" },
+      { path: "lastSoldDate", value: recipe.lastSoldDate, type: "TEXT" },
+    ], "Sold-price/cost input, matched by the existing name association and modal-value calculation; not a verified current menu price"));
+  }
+  const parents = RECIPES.filter(candidate => candidate.subRecipes?.includes(source.name));
+  return {
+    recipeId: id,
+    name: source.name,
+    costSelection: recipe.costPerPortion === null
+      ? "No complete Cooking the Books composition received; no cost selected"
+      : "Latest complete Cooking the Books composition; source figures remain separate from POS inputs",
+    sections,
+    latestAttempts: source.dietaryFailed ? [{
+      recipeId: id, section: "DIETARY", successful: false, notice: "Latest collection failed; no dietary observation available",
+      fields: [], evidence: evidence("/DietaryRequirement/GetRecipeDietaryRequirement", `${addDays(today, -1)}T02:00:00Z`),
+    }] : [],
+    usedIn: parents.map(parent => ({ recipeId: recipeId(parent.name), name: parent.name, available: true })),
+    uses: (source.subRecipes ?? []).map(name => ({ recipeId: recipeId(name), name, available: true })),
+    compositionSources: recipe.costPerPortion === null ? [] : [evidence("/RecipeBook/GetRecipeByRecipeId")],
+    collection: { source: "CTB", connector: "ctb-recipes", lastRunAt: `${addDays(today, -1)}T02:00:00Z`, status: "SUCCEEDED" },
+    collectionEnabled: true,
+    freshnessLimitSeconds: 36 * 60 * 60,
   };
 }
 
@@ -367,6 +463,9 @@ export function createDemoStockApi(today = venueToday()): StockApi {
     },
     async getRecipeComposition(recipeId) {
       return composition(recipeId, today);
+    },
+    async getRecipeDetails(recipeId) {
+      return recipeDetails(recipeId, today);
     },
   };
 }
