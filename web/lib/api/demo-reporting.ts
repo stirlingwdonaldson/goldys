@@ -3,11 +3,13 @@ import { addDays, venueToday, weekOf } from "@/lib/url-state/period";
 import { weeklyReportWorkbook } from "@/lib/reports/weekly-report-export";
 import { ApiError } from "./errors";
 import { demoGuestGaps, demoReservationDay } from "./demo-guests";
+import { DEMO_FORECAST_METRICS, demoForecastComparison, demoForecastDiagnostics } from "./demo-forecast";
 import fields from "./weekly-report-fields.json";
 import type {
   CompletenessSourceDay,
   CreateForecastInput,
   ForecastDay,
+  ForecastDiagnosticsApi,
   ForecastRun,
   DataCompleteness,
   LabourDay,
@@ -436,7 +438,7 @@ export function demoForecastSeries(historyTo: string, horizonDays: number): Fore
   });
 }
 
-function demoForecastRun(id: string, input: CreateForecastInput, today: string, createdAt: string): ForecastRun {
+function demoForecastRun(id: string, input: CreateForecastInput, today: string, createdAt: string, beatsBaseline = true): ForecastRun {
   const historyTo = addDays(today, -1);
   return {
     id,
@@ -448,8 +450,23 @@ function demoForecastRun(id: string, input: CreateForecastInput, today: string, 
     createdAt,
     series: demoForecastSeries(historyTo, input.horizonDays),
     errorMessage: null,
-    diagnostics: { reliable: true, beatsBaseline: true, warnings: [] },
+    diagnostics: demoForecastDiagnostics(historyTo, date => demoNetSales(date, today), beatsBaseline),
+    covariates: input.covariates,
+    modelVersion: "timesfm-2.5",
   };
+}
+
+function demoPastForecastRuns(today: string): ForecastRun[] {
+  const input = (madeOn: string): CreateForecastInput => ({ target: "sales.net", covariates: [], historyFrom: addDays(madeOn, -365), horizonDays: FORECAST_HORIZON });
+  const older = addDays(today, -21);
+  const failed = addDays(today, -35);
+  const bare = addDays(today, -49);
+  return [
+    demoForecastRun("demo-forecast-past-1", input(older), older, `${addDays(older, -1)}T19:00:00Z`, false),
+    { ...demoForecastRun("demo-forecast-past-2", input(failed), failed, `${addDays(failed, -1)}T19:00:00Z`),
+      status: "FAILED", series: null, diagnostics: null, modelVersion: null, errorMessage: "The forecasting service didn't answer in time." },
+    { ...demoForecastRun("demo-forecast-past-3", input(bare), bare, `${addDays(bare, -1)}T19:00:00Z`), diagnostics: null },
+  ];
 }
 
 const forecastStore = globalThis as typeof globalThis & { goldysDemoForecastRuns?: ForecastRun[] };
@@ -460,7 +477,7 @@ export function demoForecastRuns(today = venueToday()): ForecastRun[] {
     { target: "sales.net", covariates: [], historyFrom: addDays(today, -365), horizonDays: FORECAST_HORIZON },
     today,
     `${addDays(today, -1)}T19:00:00Z`,
-  )];
+  ), ...demoPastForecastRuns(today)];
   return forecastStore.goldysDemoForecastRuns;
 }
 
@@ -472,6 +489,27 @@ export function demoCreateForecastRun(input: CreateForecastInput, today = venueT
   const run = demoForecastRun(`demo-forecast-${runs.length + 1}`, input, today, new Date().toISOString());
   runs.unshift(run);
   return run;
+}
+
+export function createDemoForecastApi(today = venueToday()): ForecastDiagnosticsApi {
+  const find = (id: string) => {
+    const run = demoForecastRuns(today).find(candidate => candidate.id === id);
+    if (!run) throw new ApiError("NOT_FOUND", "No forecast run with that id.", undefined, undefined, { status: 404, kind: "http" });
+    return run;
+  };
+  return {
+    async getForecastRun(id) {
+      return find(id);
+    },
+    async getForecastComparison(id) {
+      const run = find(id);
+      if (run.status !== "SUCCEEDED") throw new ApiError("VALIDATION_FAILED", "Only a finished forecast can be compared.", undefined, undefined, { status: 400, kind: "http" });
+      return demoForecastComparison(run, date => demoNetSales(date, today), today);
+    },
+    async listForecastMetrics() {
+      return DEMO_FORECAST_METRICS;
+    },
+  };
 }
 
 export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | keyof StockApi | keyof CashApi | keyof GuestsApi> {

@@ -42,6 +42,7 @@ export const DATA: NavItem & { children: NavItem[] } = {
     { label: "To review", href: "/data/review" },
     { label: "Sources", href: "/data/sources" },
     { label: "Conflicts and rules", href: "/data/conflicts" },
+    { label: "Forecast diagnostics", href: "/data/forecast" },
     { label: "Audit", href: "/data/audit" },
   ],
 };
