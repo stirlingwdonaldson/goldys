@@ -28,7 +28,7 @@ const SALES_REPLY: DemoReply = {
     widgets: [
       { id: "net-sales", type: "stat", title: "Net sales", value: 41280, format: "currency", hint: "Target $43,000" },
       {
-        id: "daily-sales", type: "bar-chart", title: "Net sales by day", yFormat: "currency",
+        id: "daily-sales", type: "bar-chart", title: "Net sales by day", yFormat: "currency", stacked: true,
         series: [
           { key: "food", label: "Food", points: [["Mon", 2210], ["Tue", 2480], ["Wed", 2620], ["Thu", 3390], ["Fri", 5120], ["Sat", 5480], ["Sun", 3610]].map(([x, y]) => ({ x: String(x), y: Number(y) })) },
           { key: "bev", label: "Bev", points: [["Mon", 1180], ["Tue", 1240], ["Wed", 1390], ["Thu", 2210], ["Fri", 3860], ["Sat", 4320], ["Sun", 2170]].map(([x, y]) => ({ x: String(x), y: Number(y) })) },
@@ -85,7 +85,7 @@ const OTHER_REPLY: DemoReply = {
     widgets: [{
       id: "top-items", type: "ranked-list", title: "Top sellers",
       items: [
-        { label: "Chicken parma", primary: "$3,180", secondary: "142 sold" },
+        { label: "Chicken parma", primary: "$3,180", secondary: "142 sold", badge: "unresolved" },
         { label: "Scotch fillet 300g", primary: "$2,760", secondary: "62 sold" },
         { label: "House lager pint", primary: "$2,410", secondary: "268 sold" },
       ],
@@ -93,8 +93,54 @@ const OTHER_REPLY: DemoReply = {
   },
 };
 
+const MIX_REPLY: DemoReply = {
+  text: "Tap beer was the biggest share of last week's sales at 38%, then wine and parmas.\n\n"
+    + "Against the week before, wine and steaks grew while snacks slipped. "
+    + "Cooking the Books hasn't said when it last refreshed the category list, so treat the split as provisional.",
+  answer: {
+    asOf: AS_OF,
+    notices: [],
+    trace: [
+      {
+        tool: "run_metric_analysis",
+        description: "Net sales by category for last week",
+        provenance: [{ metric: "sales.category_net", range: { from: "2026-12-07", to: "2026-12-13" }, dataFreshness: "2026-12-15T02:10:00Z", missingPeriods: [], trust: { state: "RESOLVED_BY_RULE", freshness: "FRESH" } }],
+      },
+      {
+        tool: "run_metric_analysis",
+        description: "Net sales by category for the week before",
+        provenance: [{ metric: "sales.category_net", range: { from: "2026-11-30", to: "2026-12-06" }, dataFreshness: null, missingPeriods: [], trust: { state: "SINGLE_SOURCE", freshness: "UNKNOWN" } }],
+      },
+      { tool: "describe_metrics", description: "Looked up how category sales are defined", provenance: [] },
+    ],
+    widgets: [
+      {
+        id: "category-share", type: "chart", kind: "DONUT", title: "Share of net sales by category", yFormat: "currency", stacked: false, horizontal: false,
+        description: "Values in AUD. Shares are of the selected query only.",
+        series: [{ key: "q0", label: "Net sales · 7–13 Dec", points: [["Tap beer", 15200], ["Wine", 8400], ["Parmas", 7900], ["Steaks", 5600], ["Snacks", 2900]].map(([x, y]) => ({ x: String(x), y: Number(y) })) }],
+      },
+      {
+        id: "category-weeks", type: "chart", kind: "BAR", title: "Net sales by category, week on week", yFormat: "currency", stacked: false, horizontal: true,
+        series: [
+          { key: "q0", label: "7–13 Dec", points: [["Tap beer", 15200], ["Wine", 8400], ["Parmas", 7900], ["Steaks", 5600], ["Snacks", 2900]].map(([x, y]) => ({ x: String(x), y: Number(y) })) },
+          { key: "q1", label: "30 Nov – 6 Dec", points: [["Tap beer", 15000], ["Wine", 7600], ["Parmas", 8100], ["Steaks", 5100], ["Snacks", 3300]].map(([x, y]) => ({ x: String(x), y: Number(y) })) },
+        ],
+      },
+      {
+        id: "category-radial", type: "chart", kind: "RADIAL", title: "Category sales, radial", yFormat: "currency", stacked: false, horizontal: false,
+        description: "Radial scale ends at the largest observed value; it is not a target.",
+        series: [
+          { key: "q0", label: "7–13 Dec", points: [["Tap beer", 15200], ["Wine", 8400], ["Parmas", 7900]].map(([x, y]) => ({ x: String(x), y: Number(y) })) },
+          { key: "q1", label: "30 Nov – 6 Dec", points: [["Tap beer", 15000], ["Wine", 7600], ["Parmas", 8100]].map(([x, y]) => ({ x: String(x), y: Number(y) })) },
+        ],
+      },
+    ],
+  },
+};
+
 function replyFor(question: string): DemoReply {
   const text = question.toLowerCase();
+  if (/mix|share|split|categor/.test(text)) return MIX_REPLY;
   if (/labou?r|wage|roster|staff/.test(text)) return LABOUR_REPLY;
   if (/sales|target|revenue|takings|on track/.test(text)) return SALES_REPLY;
   return OTHER_REPLY;
