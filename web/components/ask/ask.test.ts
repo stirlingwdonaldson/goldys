@@ -6,7 +6,7 @@ import { contextDifference } from "./ask-context";
 import { askRequestBody, backendAskInput, parseAskRequest, type AskContext } from "./ask-request";
 import { turnsFromThread } from "./ask-session";
 import { answerBlocks } from "./answer-text";
-import { trustIssues } from "./answer-trust";
+import { instantLabel, trustIssues } from "./answer-trust";
 import { widgetNumber, widgetUnit } from "./answer-widget";
 
 const context: AskContext = { page: "/sales", period: { grain: "week", start: "2026-12-07" }, scope: "food" };
@@ -68,7 +68,16 @@ describe("Ask answers", () => {
       { kind: "conflict", text: "Labour percent: sources disagree" },
       { kind: "partial", text: "Labour percent: no data for Thu 10 Dec" },
       { kind: "partial", text: "Labour percent: source data is late" },
+      { kind: "partial", text: "Labour percent: data freshness unknown" },
     ]);
+  });
+  it("shows unknown freshness and trust, and a known as-of time in venue time", () => {
+    const provenance = { metric: "sales.net", range: { from: "2026-12-07", to: "2026-12-13" }, dataFreshness: "2026-12-15T02:10:00Z", missingPeriods: [], trust: null };
+    expect(trustIssues([{ tool: "t", description: "d", provenance: [provenance] }])).toEqual([{ kind: "partial", text: "Sales net: trust state unknown" }]);
+    expect(trustIssues([{ tool: "t", description: "d", provenance: [{ ...provenance, trust: { state: "VERIFIED" as const, freshness: "FRESH" as const } }] }])).toEqual([]);
+    expect(instantLabel("2026-12-15T02:10:00Z")).toBe("Tue 15 Dec 1:10pm");
+    expect(instantLabel(null)).toBeNull();
+    expect(instantLabel("not a time")).toBeNull();
   });
   it("keeps percent widgets as ratios and unknown formats unformatted", () => {
     expect(widgetNumber(0.312, "percent")).toBeCloseTo(31.2);
