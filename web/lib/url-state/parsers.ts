@@ -111,12 +111,23 @@ export const STOCK_TABS = ["rows", "wastage", "invoices", "stocktakes", "cover",
 
 export type StockTab = (typeof STOCK_TABS)[number];
 
+export const STOCKTAKE_CHANGE_FILTERS = ["changes", "changed", "new", "gone", "unit", "all"] as const;
+
+export type StocktakeChangeFilter = (typeof STOCKTAKE_CHANGE_FILTERS)[number];
+
+export const stockSheetParsers = {
+  vs: parseAsInteger,
+  chg: parseAsStringLiteral(STOCKTAKE_CHANGE_FILTERS).withDefault("changes"),
+  sq: parseAsString,
+};
+
 export const stockRecordParsers = {
   tab: parseAsStringLiteral(STOCK_TABS).withDefault("rows"),
   page: parseAsInteger.withDefault(1),
   q: parseAsString,
   waste: parseAsString,
   [RECORD_KEY]: parseAsRecord,
+  ...stockSheetParsers,
 };
 
 export const loadStockRecords = createLoader(stockRecordParsers);

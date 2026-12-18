@@ -77,7 +77,7 @@ export function SampleAreas({ density }: { density?: Density }) {
 export function TablesSection() {
   return (
     <GallerySection id="tables" title="Tables"
-      description="DataTable (sortable, row opens a RecordSheet kept in the URL as ?record=), RecordSection, RecordList and RecordTags for the sheet body, RecordTabs, a filter, Columns menu and Previous/Next pages (client or server-paged), RankedList, AreasAtAGlance, DocumentList and MatrixTable with totals. Missing cells show a dash, never 0; totals with a gap are marked incomplete.">
+      description="DataTable (sortable, row opens a RecordSheet kept in the URL as ?record=; the wide size when the sheet holds its own table), RecordSection, RecordList and RecordTags for the sheet body, RecordTabs, a filter, Columns menu and Previous/Next pages (client or server-paged), RankedList, AreasAtAGlance, DocumentList and MatrixTable with totals. Missing cells show a dash, never 0; totals with a gap are marked incomplete.">
       <Specimen label="DataTable · sortable · click a row or its name to open the RecordSheet">
         <SectionCard title="Shifts over roster" flush><ShiftTable /></SectionCard>
       </Specimen>
@@ -117,7 +117,7 @@ export function TablesSection() {
       <Specimen label="RankedList · share with last year · the last row muted when it folds the rest">
         <SectionCard title="Category mix" description="Share of items sold, incl. GST.">
           <RankedList caption="Sample category mix" items={[
-            { key: "beer", label: "Tap beer", value: 28.8, display: "28.8%", detail: "29.4% last year" },
+            { key: "beer", label: "Tap beer", value: 28.8, display: "28.8%", detail: "29.4% last year", href: "/components?record=s-101#tables", openLabel: "Open Tap beer (opens a sample shift)" },
             { key: "wine", label: "Wine", value: 11.7, display: "11.7%", detail: "11.5% last year" },
             { key: "parmas", label: "Parmas", value: 11.1, display: "11.1%", detail: "No last year" },
             { key: "other", label: "5 other categories", value: 17.3, display: "17.3%", detail: "17.1% last year", muted: true },
