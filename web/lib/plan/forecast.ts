@@ -6,6 +6,7 @@ import { fyMondays } from "./targets";
 
 export const FORECAST_METRIC = "sales.net";
 export const FORECAST_HORIZON_DAYS = 90;
+export const NEXT_DAYS = 14;
 
 export interface WeekTargets { sales: number | null; food: number | null; bev: number | null }
 
@@ -29,8 +30,13 @@ export interface ForecastRuns {
   failed: ForecastRun | null;
 }
 
+export interface DayForecast {
+  date: string;
+  forecast: ForecastDay | null;
+}
+
 export type ForecastView =
-  | { kind: "ok"; runs: ForecastRuns; weeks: ForecastWeek[]; coveredTo: string | null }
+  | { kind: "ok"; runs: ForecastRuns; weeks: ForecastWeek[]; days: DayForecast[]; coveredTo: string | null }
   | { kind: "denied" }
   | { kind: "error" };
 
@@ -56,6 +62,39 @@ export function weekDays(series: readonly ForecastDay[], week: string): Forecast
   const byDate = new Map(series.map(day => [day.date, day]));
   const days = Array.from({ length: 7 }, (_, index) => byDate.get(addDays(week, index)));
   return days.every((day): day is ForecastDay => day !== undefined) ? days : null;
+}
+
+export function nextDays(series: readonly ForecastDay[], today: string): DayForecast[] {
+  const byDate = new Map(series.map(day => [day.date, day]));
+  return Array.from({ length: NEXT_DAYS }, (_, index) => {
+    const date = addDays(today, index);
+    const day = byDate.get(date);
+    return { date, forecast: day && day.median !== null ? day : null };
+  });
+}
+
+const DRIVER_FIELDS = [
+  "publicHoliday", "publicHolidayEve", "dayAfterPublicHoliday", "schoolHoliday", "uniInSession", "serviceTempMaxC", "serviceRainMm",
+] as const satisfies readonly (keyof ForecastDay)[];
+
+function known<T>(value: T | null | undefined): value is T {
+  return value !== null && value !== undefined;
+}
+
+export function forecastDrivers(day: ForecastDay): string[] | null {
+  if (!DRIVER_FIELDS.some(field => known(day[field]))) return null;
+  const weather = [
+    known(day.serviceTempMaxC) ? `${Math.round(day.serviceTempMaxC)}°` : null,
+    known(day.serviceRainMm) ? `${day.serviceRainMm.toLocaleString("en-AU", { maximumFractionDigits: 1 })} mm rain` : null,
+  ].filter(known);
+  return [
+    day.publicHoliday ? (day.publicHolidayName ? `Public holiday: ${day.publicHolidayName}` : "Public holiday") : null,
+    day.publicHolidayEve ? "Public holiday eve" : null,
+    day.dayAfterPublicHoliday ? "Day after public holiday" : null,
+    day.schoolHoliday ? "School holidays" : null,
+    day.uniInSession ? "Uni in session" : null,
+    weather.length ? weather.join(", ") : null,
+  ].filter(known);
 }
 
 function targetValue(targets: readonly WeeklyTarget[], id: string): number | null {
@@ -114,6 +153,7 @@ export async function loadForecastView(api: Pick<Api, "listForecastRuns" | "getW
       kind: "ok",
       runs: picked,
       weeks: forecastWeeks(picked.shown, weeks, targets),
+      days: nextDays(series, today),
       coveredTo: series.length ? series[series.length - 1].date : null,
     };
   } catch (error) {

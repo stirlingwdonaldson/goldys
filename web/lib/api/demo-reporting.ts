@@ -375,12 +375,28 @@ export function demoStockCover(horizonDays: number, today = venueToday()): Stock
 }
 
 const FORECAST_HORIZON = 90;
+const DEMO_PUBLIC_HOLIDAYS: Record<string, string> = { "12-25": "Christmas Day", "12-26": "Boxing Day", "01-01": "New Year's Day", "01-26": "Australia Day" };
+const DEMO_BOOKING_DAYS = 10;
+const DEMO_WEATHER_DAYS = 7;
+
+function demoSchoolHoliday(monthDay: string): boolean {
+  return monthDay >= "12-19" || monthDay <= "01-27" || (monthDay >= "04-04" && monthDay <= "04-19");
+}
+
+function demoUniInSession(monthDay: string): boolean {
+  return (monthDay >= "03-01" && monthDay <= "06-07") || (monthDay >= "07-21" && monthDay <= "11-08");
+}
 
 export function demoForecastSeries(historyTo: string, horizonDays: number): ForecastDay[] {
   return Array.from({ length: horizonDays }, (_, index) => {
     const date = addDays(historyTo, index + 1);
     const median = Math.round(WEEKDAY_SALES[weekday(date)] * (1.02 + index * 0.0004) * (0.96 + hash(`f${date}`) * 0.08));
     const spread = 0.07 + index * 0.0009;
+    const monthDay = date.slice(5);
+    const holiday = DEMO_PUBLIC_HOLIDAYS[monthDay] ?? null;
+    const finalCovers = Math.round(WEEKDAY_BOOKED_COVERS[weekday(date)] * (0.94 + hash(`c${date}`) * 0.12));
+    const booked = index < DEMO_BOOKING_DAYS && index !== 3;
+    const weather = index < DEMO_WEATHER_DAYS;
     return {
       date,
       median,
@@ -388,6 +404,18 @@ export function demoForecastSeries(historyTo: string, horizonDays: number): Fore
       p90: Math.round(median * (1 + spread)),
       food: Math.round(median * FOOD_SHARE),
       bev: Math.round(median * BEV_SHARE),
+      baseline: Math.round(WEEKDAY_SALES[weekday(date)]),
+      bookedCovers: booked ? finalCovers : null,
+      observedBookedCovers: booked ? Math.round(finalCovers * Math.max(0.2, 0.9 - index * 0.07)) : null,
+      publicHoliday: holiday !== null,
+      publicHolidayName: holiday,
+      publicHolidayEve: DEMO_PUBLIC_HOLIDAYS[addDays(date, 1).slice(5)] !== undefined,
+      dayAfterPublicHoliday: DEMO_PUBLIC_HOLIDAYS[addDays(date, -1).slice(5)] !== undefined,
+      schoolHoliday: demoSchoolHoliday(monthDay),
+      uniInSession: demoUniInSession(monthDay),
+      serviceTempMaxC: weather ? Math.round(22 + hash(`t${date}`) * 12) : null,
+      serviceRainMm: weather ? Math.round(hash(`r${date}`) * 60) / 10 : null,
+      weatherSource: weather ? "demo" : null,
     };
   });
 }

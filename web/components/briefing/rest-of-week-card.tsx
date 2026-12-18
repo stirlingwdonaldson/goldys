@@ -15,9 +15,10 @@ function joinNames(names: string[]): string {
   return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
-export function RestOfWeekCard({ model, stockCoverHref }: { model: RestOfWeekModel; stockCoverHref: string }) {
+export function RestOfWeekCard({ model, stockCoverHref, forecastHref }: { model: RestOfWeekModel; stockCoverHref: string; forecastHref: string }) {
   return (
-    <SectionCard title="Rest of the week" flush>
+    <SectionCard title="Rest of the week" flush
+      action={<Link href={forecastHref} className="text-sm text-primary underline-offset-4 hover:underline">Forecast by day</Link>}>
       <div className="flex flex-col gap-4">
         {model.days.length
           ? <RestOfWeek days={model.days.map(day => ({ day: dayName(day.date), bookings: day.booked, bookingsLastYear: day.bookedLastYear }))} />
