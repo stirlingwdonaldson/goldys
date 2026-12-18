@@ -35,11 +35,11 @@ const cell = z.union([z.string(), z.number().finite(), z.boolean(), z.null()]);
 
 export const askWidgetSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("stat"), value: z.number().finite().nullable(), format: z.string().nullable().optional(), hint: z.string().nullable().optional() }),
-  z.object({ ...base, type: z.literal("chart"), kind: z.string(), series: seriesSchema, yFormat: z.string().nullable().optional() }),
+  z.object({ ...base, type: z.literal("chart"), kind: z.string(), series: seriesSchema, yFormat: z.string().nullable().optional(), stacked: z.boolean().default(false), horizontal: z.boolean().default(false) }),
   z.object({ ...base, type: z.literal("time-series"), series: seriesSchema, yFormat: z.string().nullable().optional() }),
-  z.object({ ...base, type: z.literal("bar-chart"), series: seriesSchema, yFormat: z.string().nullable().optional() }),
+  z.object({ ...base, type: z.literal("bar-chart"), series: seriesSchema, yFormat: z.string().nullable().optional(), stacked: z.boolean().default(false) }),
   z.object({ ...base, type: z.literal("table"), columns: z.array(z.object({ key: z.string(), label: z.string(), format: z.string().nullable().optional() })), rows: z.array(z.record(z.string(), cell)) }),
-  z.object({ ...base, type: z.literal("ranked-list"), items: z.array(z.object({ label: z.string(), primary: z.string().nullable().optional(), secondary: z.string().nullable().optional() })) }),
+  z.object({ ...base, type: z.literal("ranked-list"), items: z.array(z.object({ label: z.string(), primary: z.string().nullable().optional(), secondary: z.string().nullable().optional(), badge: z.string().nullable().optional() })) }),
 ]);
 
 export const askEventSchema = z.discriminatedUnion("type", [
@@ -61,6 +61,7 @@ export const askThreadSchema = z.object({
 });
 
 export type AskTrustState = (typeof TRUST_STATES)[number];
+export type AskFreshness = (typeof FRESHNESS)[number];
 export type AskTraceEntry = z.infer<typeof askTraceSchema>[number];
 export type AskAnswer = z.infer<typeof askAnswerSchema>;
 export type AskWidget = z.infer<typeof askWidgetSchema>;

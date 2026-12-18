@@ -26,6 +26,8 @@ export function chartConfig(series: readonly Series[]): ChartConfig {
 
 export const CATEGORICAL = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"] as const;
 
+export const PART_COLORS = [...CATEGORICAL, "var(--chart-5)"] as const;
+
 export function categoricalSeries(labels: readonly string[]): Series[] {
   return labels.slice(0, CATEGORICAL.length).map((label, index) => ({ key: `s${index}`, label, color: CATEGORICAL[index], style: "solid" }));
 }

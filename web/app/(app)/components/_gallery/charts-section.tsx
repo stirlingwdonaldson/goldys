@@ -6,10 +6,13 @@ import { MixSplit } from "@/components/charts/mix-split";
 import { MultiLineChart } from "@/components/charts/multi-line-chart";
 import { RadarAmountChart } from "@/components/charts/radar-amount-chart";
 import { RankedList } from "@/components/charts/ranked-list";
-import { categoricalSeries, radarSeries, SERIES } from "@/components/charts/series";
+import { categoricalSeries, PART_COLORS, radarSeries, SERIES } from "@/components/charts/series";
 import { TabbedCard } from "@/components/layout/tabbed-card";
 import { Sparkline } from "@/components/charts/sparkline";
 import { StackedBarsChart } from "@/components/charts/stacked-bars-chart";
+import { BarsChart } from "@/components/charts/bars-chart";
+import { SeriesAreaChart } from "@/components/charts/area-chart";
+import { RadialBarsChart, SeriesRadarChart, ShareChart } from "@/components/charts/polar-charts";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { VarianceBridgeChart } from "@/components/charts/variance-bridge-chart";
 import { compare } from "@/components/metrics/delta";
@@ -51,10 +54,16 @@ const GALLERY_WEEK = ["Mon 7 Dec", "Tue 8 Dec", "Wed 9 Dec", "Thu 10 Dec", "Fri 
   s3: [640, 700, 950, 1100, 2000, 3000, 1600][day],
 }));
 
+const GALLERY_TWO = categoricalSeries(["This week", "Last week"]);
+const GALLERY_TWO_BARS = GALLERY_TWO.map(item => ({ ...item, style: "bar" as const }));
+const GALLERY_CATEGORIES = GALLERY_MIX.slice(0, 4).map(row => ({ label: row.label, s0: row.value, s1: row.lastYear }));
+const GALLERY_PARTS = GALLERY_MIX.slice(0, 5).map((row, index) => ({ key: `c${index}`, label: row.label, value: row.value, color: PART_COLORS[index] }));
+const GALLERY_PART_LEGEND = GALLERY_PARTS.map(part => ({ key: part.key, label: part.label, color: part.color, style: "bar" as const }));
+
 export function ChartsSection() {
   return (
     <GallerySection id="charts" title="Charts"
-      description="TabbedCard (List, Past week, Amount sold, kept in the URL) with MultiLineChart and RadarAmountChart; ChartCard with TrendChart, DailyBarsChart, VarianceBridgeChart, StackedBarsChart, MixSplit, Sparkline and BandIndicator. Built on shadcn Charts; pages never import the chart library.">
+      description="TabbedCard (List, Past week, Amount sold, kept in the URL) with MultiLineChart and RadarAmountChart; ChartCard with TrendChart, DailyBarsChart, VarianceBridgeChart, StackedBarsChart, BarsChart (grouped or stacked, upright or sideways), SeriesAreaChart, ShareChart (pie or donut), RadialBarsChart, SeriesRadarChart, MixSplit, Sparkline and BandIndicator. Built on shadcn Charts; pages never import the chart library.">
       <Specimen label="TabbedCard · RankedList · MultiLineChart (top 4, fixed colour order) · RadarAmountChart vs last year">
         <TabbedCard title="Category mix" viewKey="galleryMix" views={[
           { value: "list", label: "List", description: "Share of items sold, incl. GST.", content: <RankedList caption="Sample category mix" items={GALLERY_MIX.map(row => ({ key: row.label, label: row.label, value: row.value, display: formatValue(row.value, "currency") }))} /> },
@@ -97,6 +106,43 @@ export function ChartsSection() {
         <Specimen label="StackedBarsChart · labour cost by department">
           <ChartCard title="Labour cost by day" legend={LABOUR_SERIES}>
             <StackedBarsChart data={SAMPLE_LABOUR_BY_DAY} series={LABOUR_SERIES} unit="currency" ariaLabel="Labour cost by day, BOH and FOH stacked" />
+          </ChartCard>
+        </Specimen>
+        <Specimen label="BarsChart · grouped, not stacked">
+          <ChartCard title="Category sales, week on week" legend={GALLERY_TWO_BARS}>
+            <BarsChart data={GALLERY_CATEGORIES} series={GALLERY_TWO_BARS} unit="currency" ariaLabel="Category sales this week and last week, side by side" />
+          </ChartCard>
+        </Specimen>
+        <Specimen label="BarsChart · horizontal">
+          <ChartCard title="Category sales, sideways" legend={GALLERY_TWO_BARS}>
+            <BarsChart data={GALLERY_CATEGORIES} series={GALLERY_TWO_BARS} unit="currency" horizontal ariaLabel="Category sales this week and last week, horizontal bars" />
+          </ChartCard>
+        </Specimen>
+        <Specimen label="SeriesAreaChart · stacked">
+          <ChartCard title="Labour cost by day, area" legend={LABOUR_SERIES}>
+            <SeriesAreaChart data={SAMPLE_LABOUR_BY_DAY} series={LABOUR_SERIES} unit="currency" stacked ariaLabel="Labour cost by day, BOH and FOH stacked areas" />
+          </ChartCard>
+        </Specimen>
+        <Specimen label="SeriesRadarChart · two series">
+          <ChartCard title="Category sales, radar" legend={GALLERY_TWO}>
+            <SeriesRadarChart data={GALLERY_CATEGORIES} series={GALLERY_TWO} unit="currency" ariaLabel="Category sales this week and last week, radar" />
+          </ChartCard>
+        </Specimen>
+      </SpecimenGrid>
+      <SpecimenGrid columns={3}>
+        <Specimen label="ShareChart · pie">
+          <ChartCard title="Share of sales" legend={GALLERY_PART_LEGEND}>
+            <ShareChart parts={GALLERY_PARTS} unit="currency" ariaLabel="Share of sales by category, pie" />
+          </ChartCard>
+        </Specimen>
+        <Specimen label="ShareChart · donut">
+          <ChartCard title="Share of sales" legend={GALLERY_PART_LEGEND}>
+            <ShareChart parts={GALLERY_PARTS} unit="currency" hole ariaLabel="Share of sales by category, donut" />
+          </ChartCard>
+        </Specimen>
+        <Specimen label="RadialBarsChart · scale ends at the largest value">
+          <ChartCard title="Category sales, radial" legend={GALLERY_PART_LEGEND}>
+            <RadialBarsChart parts={GALLERY_PARTS} unit="currency" ariaLabel="Sales by category, radial bars" />
           </ChartCard>
         </Specimen>
       </SpecimenGrid>

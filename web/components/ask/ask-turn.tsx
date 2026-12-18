@@ -55,7 +55,7 @@ export function AskTurnView({ turn, askedOn, onRetry }: { turn: AskTurn; askedOn
         {(turn.status === "stopped" || turn.streamError) && onRetry ? (
           <Button variant="outline" size="sm" className="self-start" onClick={onRetry}>Ask again</Button>
         ) : null}
-        {answer && turn.status === "done" ? <AnswerSources trace={answer.trace} /> : null}
+        {answer && turn.status === "done" ? <AnswerSources trace={answer.trace} asOf={answer.asOf} /> : null}
       </div>
     </article>
   );
