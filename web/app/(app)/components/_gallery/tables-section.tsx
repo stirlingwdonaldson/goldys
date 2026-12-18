@@ -15,12 +15,13 @@ import { compare } from "@/components/metrics/delta";
 import { DeltaChip } from "@/components/metrics/delta-chip";
 import { MissingValue } from "@/components/states/missing-value";
 import { DataTable, type Column, type Density } from "@/components/tables/data-table";
+import { DocumentList } from "@/components/tables/document-list";
 import { MatrixTable } from "@/components/tables/matrix-table";
 import { RecordTabs } from "@/components/tables/record-tabs";
 import { RecordSheet } from "@/components/tables/record-sheet";
 import { formatValue } from "@/lib/format";
 import { useOpenRecord, useUrlState } from "@/lib/url-state/hooks";
-import { GallerySection, Specimen } from "./gallery-section";
+import { GallerySection, Specimen, SpecimenGrid } from "./gallery-section";
 import { SAMPLE_MATRIX, SAMPLE_MATRIX_COLUMNS, SAMPLE_SHIFTS, type SampleShift } from "./sample-data";
 
 const SHIFT_COLUMNS: Column<SampleShift>[] = [
@@ -75,7 +76,7 @@ export function SampleAreas({ density }: { density?: Density }) {
 export function TablesSection() {
   return (
     <GallerySection id="tables" title="Tables"
-      description="DataTable (sortable, row opens a RecordSheet kept in the URL as ?record=), RecordTabs, a filter, Columns menu and Previous/Next pages (client or server-paged), RankedList, AreasAtAGlance and MatrixTable with totals. Missing cells show a dash, never 0; totals with a gap are marked incomplete.">
+      description="DataTable (sortable, row opens a RecordSheet kept in the URL as ?record=), RecordTabs, a filter, Columns menu and Previous/Next pages (client or server-paged), RankedList, AreasAtAGlance, DocumentList and MatrixTable with totals. Missing cells show a dash, never 0; totals with a gap are marked incomplete.">
       <Specimen label="DataTable · sortable · click a row or its name to open the RecordSheet">
         <SectionCard title="Shifts over roster" flush><ShiftTable /></SectionCard>
       </Specimen>
@@ -105,6 +106,20 @@ export function TablesSection() {
       </Specimen>
       <Specimen label="AreasAtAGlance">
         <SectionCard title="Areas at a glance"><SampleAreas /></SectionCard>
+      </Specimen>
+      <Specimen label="DocumentList · source files a record links to, each opened or downloaded · missing and no-access states">
+        <SpecimenGrid>
+          <SectionCard title="Linked">
+            <DocumentList title="Supplier PDFs" state={{ kind: "ok", documents: [
+              { id: "a", name: "INV-1042.pdf", detail: "Linked Tue 6 Oct", openHref: "#tables", downloadHref: "#tables" },
+              { id: "b", name: "INV-1042-resent.pdf", detail: "Linked Wed 7 Oct", openHref: "#tables", downloadHref: "#tables" },
+            ] }} />
+          </SectionCard>
+          <div className="flex flex-col gap-4">
+            <SectionCard title="Missing"><DocumentList title="Supplier PDF" state={{ kind: "missing", reason: "No PDF linked yet." }} /></SectionCard>
+            <SectionCard title="Denied"><DocumentList title="Supplier PDF" state={{ kind: "denied", what: "this invoice's PDFs" }} /></SectionCard>
+          </div>
+        </SpecimenGrid>
       </Specimen>
       <Specimen label="MatrixTable · weekly matrix with row and column totals">
         <SectionCard title="Sales by category and day" flush>

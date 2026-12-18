@@ -1,12 +1,14 @@
 import "server-only";
 import { addDays, venueToday, weekOf } from "@/lib/url-state/period";
 import { demoUncostedWastageDay, demoWastageValue } from "./demo-reporting";
+import { demoPdf } from "./demo-pdf";
 import { ApiError } from "./errors";
 import type {
   DataPage,
   InventoryLineBreakdown,
   InventorySummary,
   InvoiceDetail,
+  InvoiceDocument,
   InvoiceFilter,
   InvoiceIngestFlag,
   InvoiceSummary,
@@ -217,6 +219,14 @@ function detail(invoice: DemoInvoice): InvoiceDetail {
   };
 }
 
+function demoDocuments(invoice: DemoInvoice): InvoiceDocument[] {
+  const { invoiceId, invoiceNumber, invoiceDate, hasPdf } = invoice.summary;
+  if (!hasPdf) return [];
+  const first = { documentId: `${invoiceId}-doc-1`, filename: `${invoiceNumber}.pdf`, linkedAt: `${invoiceDate}T09:00:00Z` };
+  if (hash(`resent${invoiceNumber}`) >= 0.25) return [first];
+  return [first, { documentId: `${invoiceId}-doc-2`, filename: `${invoiceNumber}-resent.pdf`, linkedAt: `${addDays(invoiceDate, 1)}T09:00:00Z` }];
+}
+
 const RECIPES: { name: string; folder: string; cost: number | null; price: number | null; stale?: boolean; uses: string[] }[] = [
   { name: "Chicken parma", folder: "Mains", cost: 7.4, price: 29, uses: ["MT114", "VG318", "VG310"] },
   { name: "Rump steak 300g", folder: "Mains", cost: 12.9, price: 38, uses: ["MT101", "VG318", "DY405"] },
@@ -349,6 +359,28 @@ export function createDemoStockApi(today = venueToday()): StockApi {
     },
     async getInvoiceById(invoiceId) {
       return detail(findInvoice(invoice => invoice.summary.invoiceId === invoiceId, today));
+    },
+    async getInvoiceDocuments(invoiceId) {
+      return demoDocuments(findInvoice(invoice => invoice.summary.invoiceId === invoiceId, today));
+    },
+    async getInvoiceDocumentPdf(invoiceId, documentId, disposition) {
+      const invoice = findInvoice(candidate => candidate.summary.invoiceId === invoiceId, today);
+      const document = demoDocuments(invoice).find(candidate => candidate.documentId === documentId);
+      if (!document) throw new ApiError("NOT_FOUND", "Document not found.", undefined, undefined, { status: 404, kind: "http" });
+      const { supplierName, invoiceNumber, invoiceDate, totalAmount } = invoice.summary;
+      const bytes = demoPdf([
+        `DEMO invoice ${invoiceNumber}`,
+        supplierName,
+        `Dated ${invoiceDate}`,
+        totalAmount === null ? "Total not captured" : `Total incl. GST $${totalAmount.toFixed(2)}`,
+        `Source document ${document.filename}`,
+      ]);
+      return {
+        body: new Blob([bytes]).stream(),
+        contentType: "application/pdf",
+        contentDisposition: `${disposition}; filename="${document.filename}"`,
+        contentLength: String(bytes.byteLength),
+      };
     },
     async listInvoiceFlags(): Promise<InvoiceIngestFlag[]> {
       const recent = invoicesBetween(addDays(today, -28), addDays(today, -1), today);
