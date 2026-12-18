@@ -33,7 +33,7 @@ function arrived(day: GuestDay) {
   return (
     <span className="inline-flex items-baseline gap-1.5">
       {formatValue(day.arrived, "count")}
-      {day.arrivedShare === null ? null : <span className="text-muted-foreground">{formatValue(day.arrivedShare, "percent")}</span>}
+      {day.arrivedShare === null ? null : <span className="text-muted-foreground" title="Share of bookings that arrived">{formatValue(day.arrivedShare, "percent")}<span className="sr-only"> of bookings</span></span>}
     </span>
   );
 }
