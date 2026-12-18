@@ -11,6 +11,7 @@ import { createDemoCashApi } from "@/lib/api/demo-cash";
 import { createDemoGuestsApi, demoReservationDay } from "@/lib/api/demo-guests";
 import { createDemoStockApi } from "@/lib/api/demo-stock";
 import type { ReportingApi } from "@/lib/api/types";
+import { NO_FORECAST, NO_STOCKTAKE } from "@/lib/stock/cover";
 import { addDays } from "@/lib/url-state/period";
 import { loadHomeBriefing, weekWindow } from "./briefing";
 
@@ -60,6 +61,19 @@ describe("loadHomeBriefing", () => {
     expect(model.whatMoved.kind).toBe("notYetAvailable");
     expect(model.restOfWeek?.days.map(d => d.date)).toEqual([TODAY, "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"]);
     expect(model.restOfWeek?.mayRunOut).toEqual(["Pale ale keg", "Shoestring chips"]);
+    expect(model.restOfWeek?.stockCaveat).toBe("1 item couldn't be checked for running out");
+  });
+
+  it.each(["stocktake", "forecast"] as const)("never calls the rest of the week safe from stock with no %s", async gap => {
+    const model = await loadHomeBriefing({ ...api, getTopItemStockCover: async days => demoStockCover(days, TODAY, gap) }, { period: { grain: "week", start: MONDAY }, scope: "both", today: TODAY });
+    const rest = model.restOfWeek;
+    expect(rest?.mayRunOut).toEqual([]);
+    expect(rest?.stockCaveat).toBe(gap === "stocktake" ? NO_STOCKTAKE : NO_FORECAST);
+  });
+
+  it("says stock cover wasn't checked when it fails to load", async () => {
+    const model = await loadHomeBriefing({ ...api, getTopItemStockCover: async () => { throw new Error("down"); } }, { period: { grain: "week", start: MONDAY }, scope: "both", today: TODAY });
+    expect(model.restOfWeek?.stockCaveat).toMatch(/couldn't be loaded/);
   });
 
   it("marks gaps and conflicts without counting a missing day as zero", async () => {
