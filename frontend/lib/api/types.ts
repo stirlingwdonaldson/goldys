@@ -1296,7 +1296,7 @@ export interface ReviewOverview {
   positive: number;
   neutral: number;
   negative: number;
-  wouldRecommendPct: number;
+  wouldRecommendPct: number | null;
 }
 
 export interface SentimentBucket {

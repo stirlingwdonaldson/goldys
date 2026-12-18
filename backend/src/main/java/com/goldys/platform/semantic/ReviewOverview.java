@@ -6,4 +6,4 @@ public record ReviewOverview(
     long positive,
     long neutral,
     long negative,
-    double wouldRecommendPct) {}
+    Double wouldRecommendPct) {}

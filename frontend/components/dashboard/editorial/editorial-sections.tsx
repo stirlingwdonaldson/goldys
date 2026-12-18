@@ -217,7 +217,7 @@ function Reviews({ r }: { r: DashboardData["reviews"] }) {
             <span className="text-right tabular-nums">{p.v}</span>
           </div>
         ))}
-        <div className="mt-2 text-sm" style={{ color: SOFT }}><span className="text-2xl font-light tabular-nums" style={{ color: INK }}>{r.wouldRecommendPct.toFixed(0)}%</span> would recommend</div>
+        <div className="mt-2 text-sm" style={{ color: SOFT }}><span className="text-2xl font-light tabular-nums" style={{ color: INK }}>{r.wouldRecommendPct == null ? "—" : `${r.wouldRecommendPct.toFixed(0)}%`}</span> would recommend</div>
       </div>
     </div>
   );

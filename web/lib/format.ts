@@ -44,6 +44,10 @@ export function formatValue(value: number, unit: Unit, options: FormatOptions = 
   }
 }
 
+export function formatAverage(value: number): string {
+  return signed(value, magnitude => oneDecimal.format(magnitude));
+}
+
 export function formatDifference(magnitude: number, unit: Unit, options: FormatOptions = {}): string {
   const size = Math.abs(magnitude);
   if (unit === "percent") return `${oneDecimal.format(size)} pts`;
