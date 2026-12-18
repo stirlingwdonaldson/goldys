@@ -20,6 +20,7 @@ import type {
   InventoryLineBreakdown,
   InventorySummary,
   InvoiceDetail,
+  InvoiceDocument,
   InvoiceIngestFlag,
   InvoiceSummary,
   LabourSummary,
@@ -67,9 +68,9 @@ async function buffered(response: Response): Promise<Response> {
 }
 
 export function createLiveApi(jar: CookieJar, origin: string): Api {
-  async function send(path: string, init: RequestInit = {}, cookieHeader = jar.header()): Promise<Response> {
+  async function send(path: string, init: RequestInit = {}, cookieHeader = jar.header(), stream = false): Promise<Response> {
     const headers = new Headers(init.headers);
-    headers.set("Accept", "application/json");
+    if (!headers.has("Accept")) headers.set("Accept", "application/json");
     if (cookieHeader) headers.set("Cookie", cookieHeader);
     try {
       return await sharedBackendLimiter(laneFor(path))(async () => {
@@ -77,7 +78,8 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
         const timer = setTimeout(() => timeout.abort(new DOMException("Backend request timed out", "TimeoutError")), BACKEND_TIMEOUT_MS);
         const signal = init.signal ? AbortSignal.any([init.signal, timeout.signal]) : timeout.signal;
         try {
-          return buffered(await fetch(new URL(path, origin), { ...init, headers, signal, cache: "no-store", redirect: "manual" }));
+          const response = await fetch(new URL(path, origin), { ...init, headers, signal, cache: "no-store", redirect: "manual" });
+          return stream ? response : buffered(response);
         } finally {
           clearTimeout(timer);
         }
@@ -237,6 +239,27 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     getInvoiceById: invoiceId => getJson<InvoiceDetail>(`/api/invoices/by-id/${encodeURIComponent(invoiceId)}`, {}),
 
     listInvoiceFlags: () => getJson<InvoiceIngestFlag[]>("/api/inventory/flags", {}),
+
+    getInvoiceDocuments: invoiceId =>
+      getJson<InvoiceDocument[]>(`/api/invoices/by-id/${encodeURIComponent(invoiceId)}/documents`, {}),
+
+    async getInvoiceDocumentPdf(invoiceId, documentId, disposition, signal) {
+      const path = `/api/invoices/by-id/${encodeURIComponent(invoiceId)}/documents/${encodeURIComponent(documentId)}/pdf`;
+      const response = await send(`${path}?${new URLSearchParams({ disposition })}`,
+        { headers: { Accept: "application/pdf, application/json" }, signal }, jar.header(), true);
+      const contentType = response.headers.get("Content-Type");
+      if (!response.ok || !response.body || !contentType?.toLowerCase().startsWith("application/pdf")) {
+        await read(response, { responseType: "void" });
+        throw new ApiError("UNEXPECTED_CONTENT_TYPE", "The server did not return a PDF.",
+          response.headers.get("X-Correlation-ID") ?? undefined, undefined, { status: response.status, kind: "protocol" });
+      }
+      return {
+        body: response.body,
+        contentType,
+        contentDisposition: response.headers.get("Content-Disposition"),
+        contentLength: response.headers.get("Content-Length"),
+      };
+    },
 
     getRecipes: () => getJson<RecipeCosting[]>("/api/recipes", {}),
 

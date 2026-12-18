@@ -58,6 +58,8 @@ export interface StockApi {
   getInvoice(invoiceNumber: string): Promise<InvoiceDetail>;
   getInvoiceById(invoiceId: string): Promise<InvoiceDetail>;
   listInvoiceFlags(): Promise<InvoiceIngestFlag[]>;
+  getInvoiceDocuments(invoiceId: string): Promise<InvoiceDocument[]>;
+  getInvoiceDocumentPdf(invoiceId: string, documentId: string, disposition: "inline" | "attachment", signal?: AbortSignal): Promise<FileStream>;
   getRecipes(): Promise<RecipeCosting[]>;
   getRecipeComposition(recipeId: number): Promise<RecipeComposition | null>;
 }
@@ -414,6 +416,15 @@ export interface InvoiceSummary {
   totalAmount: number | null;
   purchaseNumber: string | null;
   hasPdf: boolean;
+}
+
+export interface InvoiceDocument { documentId: string; filename: string | null; linkedAt: string; }
+
+export interface FileStream {
+  body: ReadableStream<Uint8Array>;
+  contentType: string;
+  contentDisposition: string | null;
+  contentLength: string | null;
 }
 
 export interface InvoiceDetail extends InvoiceSummary {
