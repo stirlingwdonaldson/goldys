@@ -309,7 +309,7 @@ export interface CoversMetric { date: string; covers: number | null; authoritati
 
 export type ReviewSentiment = "POSITIVE" | "NEUTRAL" | "NEGATIVE";
 
-export interface ReviewOverview { total: number; averageRating: number; positive: number; neutral: number; negative: number; wouldRecommendPct: number }
+export interface ReviewOverview { total: number; averageRating: number; positive: number; neutral: number; negative: number; wouldRecommendPct: number | null }
 
 export interface RatingBucket { stars: number; given: number; predicted: number }
 

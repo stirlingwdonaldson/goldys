@@ -53,13 +53,14 @@ function datesOf(from: string, to: string): string[] {
   return dates;
 }
 
-export interface DemoGuestGaps { missingDay: string; conflictDay: string; outcomesFrom: string; firstDay: string; firstReviewDay: string }
+export interface DemoGuestGaps { missingDay: string; conflictDay: string; correctedDay: string; outcomesFrom: string; firstDay: string; firstReviewDay: string }
 
 export function demoGuestGaps(today = venueToday()): DemoGuestGaps {
   const lastMonday = addDays(weekOf(today).start, -7);
   return {
     missingDay: addDays(lastMonday, 1),
     conflictDay: addDays(lastMonday, 4),
+    correctedDay: addDays(lastMonday, 2),
     outcomesFrom: addDays(today, -OUTCOMES_LAG_DAYS),
     firstDay: addDays(today, -HISTORY_DAYS),
     firstReviewDay: addDays(today, -REVIEW_HISTORY_DAYS),
@@ -98,8 +99,10 @@ export function demoReservationDays(from: string, to: string, today = venueToday
 }
 
 export function demoReservationCovers(from: string, to: string, today = venueToday()): CoversMetric[] {
-  const conflictDay = demoGuestGaps(today).conflictDay;
-  return demoReservationDays(from, to, today).map(day => ({ date: day.date, covers: day.covers, authoritativeSource: "OPENTABLE", hasConflict: day.date === conflictDay }));
+  const { conflictDay, correctedDay } = demoGuestGaps(today);
+  return demoReservationDays(from, to, today).map(day => ({
+    date: day.date, covers: day.covers, authoritativeSource: day.date === correctedDay ? "manual" : "OPENTABLE", hasConflict: day.date === conflictDay,
+  }));
 }
 
 type Sentiment = "POSITIVE" | "NEUTRAL" | "NEGATIVE";
@@ -143,17 +146,26 @@ export function demoReviews(filter: ReviewFilter, today = venueToday()): ReviewV
     .sort((a, b) => b.reviewedAt.localeCompare(a.reviewedAt));
 }
 
+function wouldRecommend(review: ReviewView): boolean | null {
+  const roll = hash(`rec${review.reviewId}`);
+  if (roll < 0.2) return null;
+  if (review.sentiment === "POSITIVE") return true;
+  if (review.sentiment === "NEGATIVE") return false;
+  return roll < 0.6;
+}
+
 export function demoReviewOverview(from: string, to: string, today = venueToday()): ReviewOverview {
   const reviews = demoReviews({ from, to }, today);
   const rated = reviews.filter(review => review.overallRating !== null);
   const count = (sentiment: Sentiment) => reviews.filter(review => review.sentiment === sentiment).length;
+  const answers = reviews.map(wouldRecommend).filter(answer => answer !== null);
   return {
     total: reviews.length,
     averageRating: rated.length ? rated.reduce((sum, review) => sum + (review.overallRating ?? 0), 0) / rated.length : 0,
     positive: count("POSITIVE"),
     neutral: count("NEUTRAL"),
     negative: count("NEGATIVE"),
-    wouldRecommendPct: 0,
+    wouldRecommendPct: answers.length ? (answers.filter(Boolean).length / answers.length) * 100 : null,
   };
 }
 
