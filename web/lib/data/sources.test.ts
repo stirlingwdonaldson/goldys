@@ -81,10 +81,12 @@ describe("formatWhen", () => {
 });
 
 describe("sourceSheetView", () => {
-  it("tells the owner how to sign OpenTable in, and doesn't also call it late", () => {
+  it("offers the OpenTable sign-in on the sheet, and doesn't also call it late", () => {
     const [source] = summariseSources([connector("OPENTABLE", "failed")], [], [fresh("OPENTABLE", { signInNeeded: true, stale: true })]);
     const view = sourceSheetView({ source, failures: { kind: "ok", value: [] } }, iso => iso, "/data/sources");
     expect(view.problems.map(problem => problem.id)).toEqual(["sign-in"]);
-    expect(view.problems[0].link).toEqual({ href: "/classic/data-health", label: "Open Data health in the classic app" });
+    expect(view.problems[0].link).toBeNull();
+    expect(view.signInSync).toBe(true);
+    expect(view.run).toBeNull();
   });
 });

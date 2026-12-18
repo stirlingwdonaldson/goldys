@@ -163,7 +163,7 @@ describe("ForecastingPage", () => {
     expect(screen.getByRole("button", { name: "7 days" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "14 days" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "30 days" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "90 days" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "90 days" })).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(screen.getByRole("button", { name: "30 days" }));
     expect(screen.getByRole("button", { name: "30 days" })).toHaveAttribute("aria-pressed", "true");
@@ -174,7 +174,7 @@ describe("ForecastingPage", () => {
     await runForecast();
 
     expect(mocks.api.createForecastRun).toHaveBeenCalledWith(
-      expect.objectContaining({ target: "sales.net", covariates: [], horizonDays: 7 }),
+      expect.objectContaining({ target: "sales.net", covariates: [], horizonDays: 90 }),
     );
 
     expect(screen.getByTestId("forecast-vs-baseline-chart")).toBeInTheDocument();

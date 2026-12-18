@@ -284,7 +284,7 @@ export default function ForecastingPage() {
   const runsQuery = useQuery({ queryKey: ["listForecastRuns"], queryFn: ({ signal }) => queryApi.listForecastRuns({ signal }) });
 
   const [tab, setTab] = useState<Tab>("forecast");
-  const [horizon, setHorizon] = useState<number>(7);
+  const [horizon, setHorizon] = useState<number>(90);
   const { activeRun, starting, createError, runError, lastCheckedAt, loadingRun, createRun, viewRun } = useForecastRun();
   const [comparison, setComparison] = useState<ComparisonState | null>(null);
 
