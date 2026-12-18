@@ -7,7 +7,8 @@ import { StatusBadge } from "@/components/states/status-badge";
 import { DataTable, type Column } from "@/components/tables/data-table";
 import { RecordSheet, type RecordField } from "@/components/tables/record-sheet";
 import type { ReviewView } from "@/lib/api/types";
-import { formatValue } from "@/lib/format";
+import { formatAverage, formatValue } from "@/lib/format";
+import { sourceName as dataSourceName } from "@/lib/data/sources";
 import type { GuestDay } from "@/lib/guests/guests";
 import { useOpenRecord, useReviewSentiment } from "@/lib/url-state/hooks";
 import type { ReviewSentimentFilter } from "@/lib/url-state/parsers";
@@ -19,6 +20,32 @@ function count(value: number | null, day: GuestDay, reason: string) {
   if (value !== null) return formatValue(value, "count");
   if (day.status === "ahead") return "—";
   return <MissingValue reason={day.status === "missing" ? "No data from OpenTable" : reason} />;
+}
+
+function outcome(value: number | null, day: GuestDay, format: (value: number) => string) {
+  if (value !== null) return format(value);
+  if (day.status === "ahead") return "—";
+  return <MissingValue reason={day.status === "missing" ? "No data from OpenTable" : OUTCOME_REASON} />;
+}
+
+function arrived(day: GuestDay) {
+  if (day.arrived === null) return outcome(null, day, String);
+  return (
+    <span className="inline-flex items-baseline gap-1.5">
+      {formatValue(day.arrived, "count")}
+      {day.arrivedShare === null ? null : <span className="text-muted-foreground" title="Share of bookings that arrived">{formatValue(day.arrivedShare, "percent")}<span className="sr-only"> of bookings</span></span>}
+    </span>
+  );
+}
+
+function coversSourceName(source: string) {
+  return source.toLowerCase() === "manual" ? "Manual correction" : dataSourceName(source);
+}
+
+function coversSource(day: GuestDay) {
+  if (day.coversSource) return coversSourceName(day.coversSource);
+  if (day.status === "ahead") return "—";
+  return <MissingValue reason={day.status === "missing" ? "No data from OpenTable" : "No covers recorded for this day"} />;
 }
 
 function status(day: GuestDay) {
@@ -37,6 +64,9 @@ const DAY_COLUMNS: Column<GuestDay>[] = [
   { id: "noShows", header: "No-shows", numeric: true, value: row => row.noShows, cell: row => count(row.noShows, row, OUTCOME_REASON) },
   { id: "walkIns", header: "Walk-ins", numeric: true, value: row => row.walkIns, cell: row => count(row.walkIns, row, OUTCOME_REASON) },
   { id: "seated", header: "Seated covers", numeric: true, value: row => row.seated, cell: row => count(row.seated, row, OUTCOME_REASON) },
+  { id: "arrived", header: "Arrived", numeric: true, value: row => row.arrived, cell: arrived },
+  { id: "partySize", header: "Avg party", numeric: true, value: row => row.avgPartySize, cell: row => outcome(row.avgPartySize, row, formatAverage) },
+  { id: "coversSource", header: "Covers from", value: row => row.coversSource, cell: coversSource },
 ];
 
 export function GuestDaysTable({ rows }: { rows: readonly GuestDay[] }) {

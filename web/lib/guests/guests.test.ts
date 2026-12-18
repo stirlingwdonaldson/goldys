@@ -5,7 +5,7 @@ import { demoDataCompleteness } from "@/lib/api/demo-reporting";
 import type { DataCompleteness, ReportingApi, ReservationSummary } from "@/lib/api/types";
 import type { SalesWindow } from "@/lib/sales/sales";
 import { addDays, weekOf } from "@/lib/url-state/period";
-import { averageRating, GUESTS_SCOPE, guestDays, guestHeadlines, guestWeeks, loadGuests, missingDays } from "./guests";
+import { averageRating, GUESTS_SCOPE, guestDays, guestHeadlines, guestWeeks, loadGuests, missingDays, sentimentCounts } from "./guests";
 
 const TODAY = "2026-12-17";
 const WEEK: SalesWindow = { start: "2026-12-07", end: "2026-12-13", cutoff: "2026-12-13", complete: true };
@@ -35,16 +35,27 @@ describe("guest days", () => {
     expect(days[1].noShows).toBeNull();
     expect(days[1].bookedCovers).toBe(32);
   });
+
+  it("carries arrivals, party size and the covers source, leaving uncaptured outcomes and missing days missing", () => {
+    const covers = [{ date: DATES[0], covers: 30, authoritativeSource: "OPENTABLE", hasConflict: false }];
+    const days = guestDays(DATES, TODAY, [
+      summary(DATES[0], { avgPartySize: "3.75", bookingToCoverConversion: 0.8 }),
+      summary(DATES[1], { covers: null, noShows: null, walkIns: null, attended: null }),
+    ], null, covers, [DATES[2]]);
+    expect(days[0]).toMatchObject({ arrived: 8, arrivedShare: 80, avgPartySize: 3.75, coversSource: "OPENTABLE" });
+    expect(days[1]).toMatchObject({ arrived: null, arrivedShare: null, avgPartySize: null, coversSource: null });
+    expect(days[2]).toMatchObject({ arrived: null, arrivedShare: null, avgPartySize: null, coversSource: null });
+  });
 });
 
 describe("guest headlines", () => {
   const ok = <T,>(value: T) => ({ kind: "ok" as const, value });
   const ratings = ok([{ stars: 5, given: 3, predicted: 3 }, { stars: 2, given: 1, predicted: 1 }]);
-  const overview = ok({ total: 4, averageRating: 4.25, positive: 3, neutral: 0, negative: 1, wouldRecommendPct: 0 });
+  const overview = ok({ total: 4, averageRating: 4.25, positive: 3, neutral: 0, negative: 1, wouldRecommendPct: 75 });
 
   it("says every tile isn't split under Food or Bev, without the target link", () => {
     const headlines = guestHeadlines({ window: WEEK, scope: "food", days: ok([]), lastYearDays: ok([]), ratings, ratingsLastYear: ok([]), overview });
-    expect(headlines.map(headline => headline.figure)).toEqual(Array(4).fill({ kind: "missing", reason: GUESTS_SCOPE }));
+    expect(headlines.map(headline => headline.figure)).toEqual(Array(5).fill({ kind: "missing", reason: GUESTS_SCOPE }));
     expect(headlines[0].note).toBeUndefined();
   });
 
@@ -68,6 +79,25 @@ describe("guest headlines", () => {
     expect(averageRating([{ stars: 5, given: 0, predicted: 0 }])).toBeNull();
     const headlines = guestHeadlines({ window: WEEK, scope: "both", days: ok([]), lastYearDays: ok([]), ratings: { kind: "denied" }, ratingsLastYear: { kind: "denied" }, overview: { kind: "denied" } });
     expect(headlines[3].figure).toEqual({ kind: "denied", what: "reviews" });
+  });
+});
+
+describe("would recommend and sentiment", () => {
+  const ok = <T,>(value: T) => ({ kind: "ok" as const, value });
+  const base = { total: 4, averageRating: 4, positive: 2, neutral: 1, negative: 0, wouldRecommendPct: 75 as number | null };
+  const recommend = (overview: Parameters<typeof guestHeadlines>[0]["overview"]) =>
+    guestHeadlines({ window: WEEK, scope: "both", days: ok([]), lastYearDays: ok([]), ratings: ok([]), ratingsLastYear: ok([]), overview })[4];
+
+  it("shows the share that would recommend, and leaves it missing when no review answered or none came in", () => {
+    expect(recommend(ok(base)).figure).toEqual({ kind: "value", value: 75 });
+    expect(recommend(ok({ ...base, wouldRecommendPct: null })).figure).toEqual({ kind: "missing", reason: "No review in this period says whether they'd recommend" });
+    expect(recommend(ok({ ...base, total: 0, positive: 0, neutral: 0, wouldRecommendPct: null })).figure).toEqual({ kind: "missing", reason: "No reviews in this period" });
+    expect(recommend({ kind: "denied" }).figure).toEqual({ kind: "denied", what: "reviews" });
+  });
+
+  it("counts reviews by sentiment and names the ones not yet classified", () => {
+    expect(sentimentCounts(base).map(entry => [entry.key, entry.count])).toEqual([["positive", 2], ["neutral", 1], ["negative", 0], ["unclassified", 1]]);
+    expect(sentimentCounts({ ...base, total: 3 }).map(entry => entry.key)).not.toContain("unclassified");
   });
 });
 
@@ -99,6 +129,22 @@ describe("guests on demo data", () => {
     expect(model.headlines[0].figure).toMatchObject({ kind: "value", note: { kind: "partial" } });
     expect(model.reviews?.kind === "ok" && model.reviews.value.every(review => review.sentiment === "NEGATIVE")).toBe(true);
     expect(demoReservationDay(addDays(TODAY, -1), TODAY)?.covers).toBeNull();
+  });
+
+  it("supplies arrivals, party size, covers sources and the review sentiment split", async () => {
+    const gaps = demoGuestGaps(TODAY);
+    const model = await loadGuests(api, { period: lastWeek, scope: "both", today: TODAY, tab: "days", sentiment: null });
+    const days = model.days.kind === "ok" ? model.days.value : [];
+    const complete = days.find(day => day.status === "complete");
+    expect(complete?.arrived).toEqual(expect.any(Number));
+    expect(complete?.avgPartySize).toEqual(expect.any(Number));
+    expect(complete?.arrivedShare).toEqual(expect.any(Number));
+    expect(days.find(day => day.date === gaps.correctedDay)?.coversSource).toBe("manual");
+    expect(days.find(day => day.date === gaps.missingDay)).toMatchObject({ arrived: null, avgPartySize: null, coversSource: null });
+    const overview = await api.getReviewOverview(model.window.start, model.window.cutoff!);
+    const mix = model.reviewMix.kind === "ok" ? model.reviewMix.value : null;
+    expect(model.headlines[4].figure.kind).toBe("value");
+    expect(mix?.sentiment.reduce((total, entry) => total + entry.count, 0)).toBe(overview.total);
   });
 
   it("shows an empty review period before the review history starts", async () => {

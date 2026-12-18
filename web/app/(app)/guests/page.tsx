@@ -16,6 +16,7 @@ import { RecordTabs } from "@/components/tables/record-tabs";
 import { AreaPage } from "@/components/templates/area-page";
 import { buttonVariants } from "@/components/ui/button";
 import { getApi } from "@/lib/api/server";
+import { formatValue } from "@/lib/format";
 import { GUESTS_SCOPE, loadGuests, type GuestHeadline } from "@/lib/guests/guests";
 import { navItemFor } from "@/lib/nav";
 import { dayList, type Loaded } from "@/lib/sales/sales";
@@ -78,7 +79,8 @@ export default async function GuestsPage({ searchParams }: { searchParams: Promi
 
     const reviewMixStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED }
       : status(model.reviewMix, "reviews", mix => mix.ratings.some(bucket => bucket.given) || mix.aspects.length ? null : "No reviews in this period");
-    const mix = model.reviewMix.kind === "ok" ? model.reviewMix.value : { aspects: [], ratings: [] };
+    const mix = model.reviewMix.kind === "ok" ? model.reviewMix.value : { aspects: [], ratings: [], sentiment: [] };
+    const reviewed = mix.sentiment.reduce((total, entry) => total + entry.count, 0);
 
     const recordsView = (() => {
       if (records.tab === "reviews") {
@@ -101,7 +103,7 @@ export default async function GuestsPage({ searchParams }: { searchParams: Promi
     ].filter(Boolean);
 
     return {
-      verdict: <MetricGrid>{model.headlines.map(headline => tile(headline, state))}</MetricGrid>,
+      verdict: <MetricGrid columns={5}>{model.headlines.map(headline => tile(headline, state))}</MetricGrid>,
       chart: unsplit ? (
         <Notice tone="info">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -134,6 +136,15 @@ export default async function GuestsPage({ searchParams }: { searchParams: Promi
                 content: <RankedList caption="Reviews by star rating" items={[...mix.ratings].sort((a, b) => b.stars - a.stars).map(bucket => ({
                   key: String(bucket.stars), label: `${bucket.stars} ${bucket.stars === 1 ? "star" : "stars"}`, value: bucket.given,
                   display: bucket.given.toLocaleString("en-AU"),
+                }))} />,
+              },
+              {
+                value: "sentiment", label: "Sentiment", description: "How each review reads, as positive, neutral or negative.",
+                status: reviewMixStatus,
+                content: <RankedList caption="Reviews by sentiment" items={[...mix.sentiment].sort((a, b) => Number(a.key === "unclassified") - Number(b.key === "unclassified") || b.count - a.count).map(entry => ({
+                  key: entry.key, label: entry.label, value: entry.count, muted: entry.key === "unclassified",
+                  display: entry.count.toLocaleString("en-AU"),
+                  detail: reviewed ? formatValue((entry.count / reviewed) * 100, "percent") : undefined,
                 }))} />,
               },
             ]} />

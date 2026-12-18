@@ -1,6 +1,7 @@
 package com.goldys.platform.classification;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -53,6 +54,21 @@ class ResolvedReviewMetricsQueryTest {
     assertThat(overview.positive()).isEqualTo(1);
     assertThat(overview.neutral()).isEqualTo(0);
     assertThat(overview.negative()).isEqualTo(1);
+    assertThat(overview.wouldRecommendPct()).isNull();
+  }
+
+  @Test
+  void overview_would_recommend_counts_only_reviews_that_answered() {
+    when(reviews.currentReviews(any(Instant.class), any(Instant.class)))
+        .thenReturn(
+            List.of(
+                rated("OT-1", "2026-10-01T10:00:00Z", 5, true),
+                rated("OT-2", "2026-10-01T11:00:00Z", 2, false),
+                rated("OT-3", "2026-10-01T12:00:00Z", 4, null),
+                rated("OT-4", "2026-10-01T13:00:00Z", 4, true)));
+    when(classifications.findAll()).thenReturn(List.of());
+
+    assertThat(query.overview(FROM, TO).wouldRecommendPct()).isCloseTo(66.67, within(0.01));
   }
 
   @Test
