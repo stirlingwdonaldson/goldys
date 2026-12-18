@@ -26,6 +26,13 @@ describe("buildReviewQueue", () => {
     expect(items).toEqual([expect.objectContaining({ id: "products", title: "Sources disagree on 4 items sold" })]);
   });
 
+  it("counts recipes with no matched selling price, but not those priced from a past sale", () => {
+    const recipe = (recipeId: number, priceSource: string) => ({ recipeId, priceSource, stale: false } as RecipeCosting);
+    const items = buildReviewQueue({ ...empty, recipes: [recipe(1, "NONE"), recipe(2, "NONE"), recipe(3, "HISTORICAL"), recipe(4, "CURRENT")] });
+    expect(items).toEqual([expect.objectContaining({ id: "recipes:unpriced", title: "2 recipes have no matched selling price",
+      target: { href: expect.stringContaining("tab=recipes") } })]);
+  });
+
   it("is empty when nothing is wrong", () => {
     expect(buildReviewQueue(empty)).toEqual([]);
   });

@@ -1,5 +1,6 @@
 import type { Api, InvoiceIngestFlag, RecipeCosting, ReconciliationException, RecomputeStatus } from "@/lib/api/types";
 import { load, type Loaded } from "@/lib/sales/sales";
+import { hasNoMatchedPrice } from "@/lib/stock/recipes";
 import { withStockState } from "@/lib/url-state/parsers";
 import { addDays, dayLabel } from "@/lib/url-state/period";
 import { conflictRow, parseRecordKey, type ConflictSheetModel } from "./conflicts";
@@ -101,6 +102,12 @@ export function buildReviewQueue(input: ReviewInput): ReviewItem[] {
   if (overdue.length) {
     items.push({ id: "recipes", tone: "info", area: "Stock & COGS", target: { href: withStockState("/stock", { tab: "recipes" }) },
       title: `${plural(overdue.length, "recipe is", "recipes are")} overdue for costing`, detail: "Their cost per portion may be out of date." });
+  }
+  const unpriced = (input.recipes ?? []).filter(hasNoMatchedPrice);
+  if (unpriced.length) {
+    items.push({ id: "recipes:unpriced", tone: "info", area: "Stock & COGS", target: { href: withStockState("/stock", { tab: "recipes" }) },
+      title: `${plural(unpriced.length, "recipe has", "recipes have")} no matched selling price`,
+      detail: "GP % can't be worked out until a POS item is matched. Sub-recipes and items not sold on their own show here too." });
   }
   const rank: Record<ReviewTone, number> = { bad: 0, caution: 1, info: 2 };
   return items.map((item, index) => ({ item, index })).sort((a, b) => rank[a.item.tone] - rank[b.item.tone] || a.index - b.index).map(({ item }) => item);
