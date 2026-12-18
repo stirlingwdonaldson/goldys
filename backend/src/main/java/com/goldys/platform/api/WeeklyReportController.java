@@ -1,6 +1,7 @@
 package com.goldys.platform.api;
 
 import com.goldys.platform.application.WeeklyReport;
+import com.goldys.platform.application.WeeklyReportExport;
 import com.goldys.platform.application.WeeklyReportService;
 import com.goldys.platform.auth.AccountUserDetails;
 import com.goldys.platform.auth.CurrentUserService;
@@ -16,16 +17,19 @@ public class WeeklyReportController {
   private final com.goldys.platform.application.WeeklyReportIssuance issuance;
   private final CurrentUserService currentUser;
   private final com.goldys.platform.application.WeeklyReportTargets targets;
+  private final WeeklyReportExport export;
 
   public WeeklyReportController(
       WeeklyReportService reports,
       CurrentUserService currentUser,
       com.goldys.platform.application.WeeklyReportTargets targets,
-      com.goldys.platform.application.WeeklyReportIssuance issuance) {
+      com.goldys.platform.application.WeeklyReportIssuance issuance,
+      WeeklyReportExport export) {
     this.reports = reports;
     this.currentUser = currentUser;
     this.targets = targets;
     this.issuance = issuance;
+    this.export = export;
   }
 
   @GetMapping("/targets")
@@ -48,6 +52,14 @@ public class WeeklyReportController {
       @RequestParam(defaultValue = "4") int weeks,
       @AuthenticationPrincipal AccountUserDetails user) {
     return reports.report(currentUser.roleOf(user), from, weeks);
+  }
+
+  @GetMapping("/workbook")
+  WeeklyReportExport.Download workbook(
+      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @RequestParam(defaultValue = "1") int weeks,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return export.download(currentUser.roleOf(user), from, weeks);
   }
 
   @PostMapping("/drafts")
