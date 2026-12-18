@@ -5,6 +5,7 @@ import { DeltaChip } from "@/components/metrics/delta-chip";
 import { MetricGrid } from "@/components/metrics/metric-grid";
 import { LastWeekRow } from "@/components/briefing/last-week-row";
 import { MetricTile } from "@/components/metrics/metric-tile";
+import { PeriodComparison } from "@/components/metrics/period-comparison";
 import { ProjectedLanding } from "@/components/metrics/projected-landing";
 import { VerdictBlock } from "@/components/metrics/verdict-block";
 import { useUrlState } from "@/lib/url-state/hooks";
@@ -44,6 +45,14 @@ export function HeadlineSection() {
               {CHIPS.map(chip => <DeltaChip key={chip.label} delta={chip.delta} size={size} />)}
             </div>
           ))}
+        </div>
+      </Specimen>
+      <Specimen label="PeriodComparison · a figure against the same stretch of the previous period; a missing side stays missing">
+        <div className="flex flex-col gap-3">
+          <PeriodComparison label="Wastage at cost" unit="currency" polarity="lowerIsBetter" against="for 1 Dec to 7 Dec"
+            figure={{ kind: "value", value: 1240, note: { kind: "partial", text: "Without 1 uncosted line" } }} previous={{ kind: "value", value: 1105 }} />
+          <PeriodComparison label="Value at cost" unit="currency" polarity="lowerIsBetter" against="for 1 Dec to 7 Dec"
+            figure={{ kind: "value", value: 86 }} previous={{ kind: "missing", reason: "No costed wastage recorded" }} />
         </div>
       </Specimen>
       <Specimen label="MetricTile updatedAt · hover or focus the tile for its freshness">

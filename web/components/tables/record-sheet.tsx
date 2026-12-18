@@ -8,18 +8,21 @@ export interface RecordField {
   value: React.ReactNode;
 }
 
-export function RecordSheet({ open, onClose, title, description, fields, children }: {
+const WIDTH = { default: "sm:max-w-md data-[side=right]:sm:max-w-md", wide: "sm:max-w-3xl data-[side=right]:sm:max-w-3xl" } as const;
+
+export function RecordSheet({ open, onClose, title, description, fields, children, size = "default" }: {
   open: boolean;
   onClose: () => void;
   title: string;
   description?: string;
   fields: RecordField[];
   children?: React.ReactNode;
+  size?: keyof typeof WIDTH;
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   return (
     <Sheet open={open} onOpenChange={next => { if (!next) onClose(); }}>
-      <SheetContent side="right" initialFocus={titleRef} className="w-full gap-0 sm:max-w-md data-[side=right]:sm:max-w-md">
+      <SheetContent side="right" initialFocus={titleRef} className={`w-full gap-0 ${WIDTH[size]}`}>
         <SheetHeader className="border-b">
           <SheetTitle ref={titleRef} tabIndex={-1} className="outline-none">{title}</SheetTitle>
           {description ? <SheetDescription>{description}</SheetDescription> : null}

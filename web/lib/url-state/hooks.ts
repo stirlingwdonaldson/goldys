@@ -4,7 +4,7 @@ import { parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useMemo } from "react";
 import { samePeriod, venueToday, weekOf, type Period } from "./period";
 import type { Scenario } from "@/lib/plan/scenario";
-import { NEEDS_YOU_KEY, REVIEW_SENTIMENTS, type ReviewSentimentFilter, parseAsAskFrom, parseAsNeedsYou, parseAsRecord, RECORD_KEY, SCENARIO_URL_KEYS, scenarioParsers, urlStateParsers, withUrlState, type Scope } from "./parsers";
+import { NEEDS_YOU_KEY, REVIEW_SENTIMENTS, type ReviewSentimentFilter, parseAsAskFrom, parseAsNeedsYou, parseAsRecord, RECORD_KEY, SCENARIO_URL_KEYS, scenarioParsers, stockSheetParsers, urlStateParsers, withUrlState, type Scope, type StocktakeChangeFilter } from "./parsers";
 
 export function useUrlState() {
   const [state, setState] = useQueryStates(urlStateParsers, { shallow: false });
@@ -96,6 +96,18 @@ export function useScenario() {
     scenario,
     update: ({ trafficDays, ...rest }: Partial<Scenario>) => void setState(trafficDays ? { ...rest, trafficDays: [...trafficDays] } : rest),
     reset: () => void setState(null),
+  };
+}
+
+export function useStockSheet() {
+  const [state, setState] = useQueryStates({ [RECORD_KEY]: parseAsRecord, ...stockSheetParsers }, { scroll: false });
+  return {
+    filter: state.chg,
+    search: state.sq ?? "",
+    setComparison: (id: number | null) => void setState({ vs: id }, { shallow: false, history: "push" }),
+    setFilter: (filter: StocktakeChangeFilter) => void setState({ chg: filter }),
+    setSearch: (value: string) => void setState({ sq: value.trim() ? value : null }, { throttleMs: 300 }),
+    close: () => void setState({ [RECORD_KEY]: null, vs: null, chg: null, sq: null }, { shallow: false, history: "push" }),
   };
 }
 
