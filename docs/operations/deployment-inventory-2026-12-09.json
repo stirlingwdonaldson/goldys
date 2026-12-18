@@ -1,0 +1,669 @@
+{
+  "observed_at": "2026-12-09T05:43:08.882666+00:00",
+  "containers": [
+    {
+      "name": "/goldys-prod-backend-1",
+      "image": "sha256:f9f226ee857dbbdfe0b25af5689266cde1243c5d913267823c8d340551a36edc",
+      "status": "running",
+      "user": "app",
+      "readonly": false,
+      "networks": {
+        "goldys-prod_default": {
+          "Aliases": [
+            "goldys-prod-backend-1",
+            "backend"
+          ],
+          "DNSNames": [
+            "goldys-prod-backend-1",
+            "backend",
+            "ea9cb5b288c2"
+          ],
+          "DriverOpts": null,
+          "EndpointID": "9ce182439956ca96970e0aa6dc9cd2dcb7b36a705136ccfa75cfa16597507760",
+          "Gateway": "172.18.0.1",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "172.18.0.6",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "62:18:1a:99:9e:85",
+          "NetworkID": "9c3b2dacd7fb5278c953bb17bee96ef84233374a32e991bba8bae5abfc73e5a3"
+        },
+        "goldys-prod_opentable-cdp": {
+          "Aliases": [
+            "goldys-prod-backend-1",
+            "backend"
+          ],
+          "DNSNames": [
+            "goldys-prod-backend-1",
+            "backend",
+            "ea9cb5b288c2"
+          ],
+          "DriverOpts": null,
+          "EndpointID": "6c47bd837fde1b3db1a6fe32c668d0fea76b27d5a6de061d8933fc1aedafcedc",
+          "Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "172.19.0.3",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "ae:4c:24:95:1a:cd",
+          "NetworkID": "f0ed5b10e29f89fc96d170ffee9c496c20f2f78aa69e0c24d06a8af728114bb9"
+        }
+      },
+      "network_mode": "goldys-prod_default",
+      "privileged": false,
+      "cap_drop": null,
+      "cap_add": null,
+      "security_opt": null,
+      "memory": 0,
+      "nano_cpus": 0,
+      "pids_limit": null,
+      "healthcheck_present": false,
+      "restart": {
+        "MaximumRetryCount": 0,
+        "Name": "unless-stopped"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "Destination": "/run/secrets/tanda-token",
+          "Mode": "",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "/home/stiring/.config/goldys-secrets/tanda-token",
+          "Type": "bind"
+        }
+      ],
+      "project": "goldys-prod",
+      "service": "backend",
+      "working_directory": "/home/stiring/goldys-releases/pi-reporting-lock-271",
+      "config_files": "/home/stiring/goldys-releases/pi-reporting-lock-271/docker-compose.prod.yml,/home/stiring/goldys-releases/pi-followup-20261116-evidence/release.yml,/home/stiring/goldys-releases/pi-reporting-lock-evidence/release.yml,/home/stiring/goldys-releases/ask-charts-c7e62058/backend-release.yml,/home/stiring/goldys-releases/ask-charts-c7e62058/admission-resumed.yml,/home/stiring/goldys-releases/ingestion-4dd0d6f3/backend.yml,/home/stiring/goldys-releases/conversations-53890c2a/goldys-conversations-pause.yml,/home/stiring/goldys-releases/conversations-53890c2a/goldys-conversations-release.yml,/home/stiring/goldys-releases/conversations-53890c2a/goldys-conversations-pause.yml,/home/stiring/goldys-releases/conversations-53890c2a/goldys-conversations-resume.yml,/home/stiring/goldys-releases/product-history-e8ff6059/backend.yml,/home/stiring/goldys-releases/product-history-e8ff6059/resume.yml,/home/stiring/goldys-releases/combined-db5e8860/tanda.yml,/home/stiring/goldys-releases/combined-db5e8860/backend.yml,/home/stiring/goldys-releases/combined-db5e8860/resume.yml,/home/stiring/goldys-releases/recovery-0a1a521b/backend.yml,/home/stiring/goldys-releases/recovery-0a1a521b/resume.yml,/home/stiring/goldys-releases/combined-cd4cc74c/pause.yml,/home/stiring/goldys-releases/combined-cd4cc74c/backend.yml,/home/stiring/goldys-releases/lightspeed-history-9cbc2318/backend.yml,/srv/ai/projects/goldys-releases/dashboard-95b28255/backend-release.json,/srv/ai/projects/goldys-releases/audit-bacec0a7/backend-release.json,/srv/ai/projects/goldys-releases/readiness-44e16a7e/backend-release.json,/srv/ai/projects/goldys-releases/incomplete-data-20261202-evidence/backend-release.json,/srv/ai/projects/goldys-releases/guard-rollout-1307122d/backend-release.json,/srv/ai/projects/goldys-releases/pipeline-integrity-20261203/backend-release.json,/srv/ai/projects/goldys-releases/database-integrity-20261203/backend-release.json,/srv/ai/projects/goldys-releases/dependability-20261204/backend-release.json,/srv/ai/projects/goldys-releases/combined-20261205/backend-release.json,/srv/ai/projects/goldys/.worktrees/release-evidence-20261207/resume-backend.json,/srv/ai/projects/goldys/.worktrees/release-evidence-20261207/resume-admission.json,/srv/ai/projects/goldys/.worktrees/release-audit-evidence-20261207/cutover-backend.json,/srv/ai/projects/goldys/.worktrees/release-audit-evidence-20261207/cutover-resume.json,/srv/ai/projects/goldys-releases/ask-goldys-pr323/backend.json,/srv/ai/projects/goldys-releases/ask-goldys-pr323/resume.json,/srv/ai/projects/goldys/.worktrees/release-recent-data-evidence-20261208/release.json"
+    },
+    {
+      "name": "/goldys-prod-frontend-1",
+      "image": "sha256:86171756f983e5f840c7825482a1b575ebd9fd969d8be37c79248d0f56c10ee1",
+      "status": "running",
+      "user": "node",
+      "readonly": false,
+      "networks": {
+        "goldys-prod_default": {
+          "Aliases": [
+            "goldys-prod-frontend-1",
+            "frontend"
+          ],
+          "DNSNames": [
+            "goldys-prod-frontend-1",
+            "frontend",
+            "a9044d9082b9"
+          ],
+          "DriverOpts": null,
+          "EndpointID": "b603a2e138f8314f4bfec23608f67b328d450136500d057987ba66ac9ff99ba2",
+          "Gateway": "172.18.0.1",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "172.18.0.8",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "6e:80:ea:23:aa:ef",
+          "NetworkID": "9c3b2dacd7fb5278c953bb17bee96ef84233374a32e991bba8bae5abfc73e5a3"
+        }
+      },
+      "network_mode": "goldys-prod_default",
+      "privileged": false,
+      "cap_drop": null,
+      "cap_add": null,
+      "security_opt": null,
+      "memory": 0,
+      "nano_cpus": 0,
+      "pids_limit": null,
+      "healthcheck_present": false,
+      "restart": {
+        "MaximumRetryCount": 0,
+        "Name": "unless-stopped"
+      },
+      "ports": {
+        "3000/tcp": [
+          {
+            "HostIp": "192.168.4.50",
+            "HostPort": "3000"
+          }
+        ]
+      },
+      "mounts": [],
+      "project": "goldys-prod",
+      "service": "frontend",
+      "working_directory": "/home/stiring/goldys-releases/ask-page-6f6a04b8",
+      "config_files": "/home/stiring/goldys-releases/ask-page-6f6a04b8/docker-compose.prod.yml,/home/stiring/goldys-releases/ask-page-6f6a04b8/frontend-release.yml,/home/stiring/goldys-releases/ask-charts-c7e62058/frontend-release.yml,/home/stiring/goldys-releases/ingestion-4dd0d6f3/frontend.yml,/home/stiring/goldys-releases/conversations-53890c2a/goldys-conversations-release.yml,/home/stiring/goldys-releases/combined-db5e8860/tanda.yml,/home/stiring/goldys-releases/combined-db5e8860/backend.yml,/home/stiring/goldys-releases/combined-db5e8860/resume.yml,/home/stiring/goldys-releases/combined-cd4cc74c/frontend.yml,/home/stiring/goldys-releases/tanda-b48fec70/frontend.yml,/home/stiring/goldys-releases/connector-health-969bb92c/frontend.yml,/srv/ai/projects/goldys-releases/dashboard-95b28255/frontend-release.json,/srv/ai/projects/goldys-releases/audit-bacec0a7/frontend-release.json,/srv/ai/projects/goldys-releases/readiness-44e16a7e/frontend-release.json,/srv/ai/projects/goldys-releases/staff-81bec4eb/frontend-release.json,/srv/ai/projects/goldys-releases/dashboard-card-31b23f65/frontend-release.json,/srv/ai/projects/goldys-releases/incomplete-data-20261202-evidence/frontend-release.json,/srv/ai/projects/goldys-releases/guard-rollout-1307122d/frontend-release.json,/srv/ai/projects/goldys-releases/pipeline-integrity-20261203/frontend-release.json,/srv/ai/projects/goldys-releases/dependability-20261204/frontend-release.json,/srv/ai/projects/goldys-releases/combined-20261205/frontend-release.json,/srv/ai/projects/goldys/.worktrees/release-evidence-20261207/cutover-frontend.json,/srv/ai/projects/goldys/.worktrees/release-audit-evidence-20261207/cutover-frontend.json,/srv/ai/projects/goldys-releases/ask-goldys-pr323/frontend.json"
+    },
+    {
+      "name": "/goldys-prod-pi-bridge-1",
+      "image": "sha256:f55678e740582fca07c332fb4acee555f8ba4175ab5a587ffb927ddce9e597b2",
+      "status": "running",
+      "user": "101:101",
+      "readonly": true,
+      "networks": {
+        "goldys-prod_default": {
+          "Aliases": [
+            "goldys-prod-pi-bridge-1",
+            "pi-bridge"
+          ],
+          "DNSNames": [
+            "goldys-prod-pi-bridge-1",
+            "pi-bridge",
+            "a18593730ca2"
+          ],
+          "DriverOpts": null,
+          "EndpointID": "10ab812a52f3566edcb0048020d501d5e58f2d4d44674e046666eae3228abcfe",
+          "Gateway": "172.18.0.1",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "172.18.0.7",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "d6:4b:71:4c:97:8c",
+          "NetworkID": "9c3b2dacd7fb5278c953bb17bee96ef84233374a32e991bba8bae5abfc73e5a3"
+        }
+      },
+      "network_mode": "goldys-prod_default",
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": null,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "memory": 134217728,
+      "nano_cpus": 250000000,
+      "pids_limit": 32,
+      "healthcheck_present": false,
+      "restart": {
+        "MaximumRetryCount": 0,
+        "Name": "unless-stopped"
+      },
+      "ports": {
+        "8443/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "18444"
+          }
+        ]
+      },
+      "mounts": [
+        {
+          "Destination": "/etc/pi/server.crt",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "/etc/goldys-pi/tls/server.crt",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/etc/pi/server.key",
+          "Mode": "ro",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "/etc/goldys-pi/tls/server.key",
+          "Type": "bind"
+        }
+      ],
+      "project": "goldys-prod",
+      "service": "pi-bridge",
+      "working_directory": "/home/stiring/goldys-releases/pi-20261116",
+      "config_files": "/home/stiring/goldys-releases/pi-20261116/docker-compose.prod.yml,/home/stiring/goldys-releases/ingestion-4dd0d6f3/bridge.yml"
+    },
+    {
+      "name": "/goldys-prod-postgres-1",
+      "image": "sha256:a3b7f434b2dc57ce85a67e171163eb8ab1a1ebcb39d27484661f26b1dfbe30d6",
+      "status": "running",
+      "user": "",
+      "readonly": false,
+      "networks": {
+        "goldys-prod_default": {
+          "Aliases": [
+            "goldys-prod-postgres-1",
+            "postgres"
+          ],
+          "DNSNames": [
+            "goldys-prod-postgres-1",
+            "postgres",
+            "459a91b46834"
+          ],
+          "DriverOpts": null,
+          "EndpointID": "7914f59be2a42ef970a039c35db490ff711c2e51b3cf5804650df938aa965923",
+          "Gateway": "172.18.0.1",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "172.18.0.3",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "d6:bd:7f:2a:39:8e",
+          "NetworkID": "9c3b2dacd7fb5278c953bb17bee96ef84233374a32e991bba8bae5abfc73e5a3"
+        }
+      },
+      "network_mode": "goldys-prod_default",
+      "privileged": false,
+      "cap_drop": null,
+      "cap_add": null,
+      "security_opt": null,
+      "memory": 0,
+      "nano_cpus": 0,
+      "pids_limit": null,
+      "healthcheck_present": true,
+      "restart": {
+        "MaximumRetryCount": 0,
+        "Name": "unless-stopped"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "Destination": "/var/lib/postgresql/data",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "goldys-prod_goldys_pg_data",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/goldys-prod_goldys_pg_data/_data",
+          "Type": "volume"
+        }
+      ],
+      "project": "goldys-prod",
+      "service": "postgres",
+      "working_directory": "/srv/ai/projects/goldys",
+      "config_files": "/srv/ai/projects/goldys/docker-compose.prod.yml"
+    },
+    {
+      "name": "/goldys-prod-sftp-1",
+      "image": "sha256:7e439fabeae536fa254340724c042e11999924d906417dbb5c73602ad518813f",
+      "status": "running",
+      "user": "",
+      "readonly": false,
+      "networks": {
+        "goldys-prod_default": {
+          "Aliases": [
+            "goldys-prod-sftp-1",
+            "sftp"
+          ],
+          "DNSNames": [
+            "goldys-prod-sftp-1",
+            "sftp",
+            "45be51b842b2"
+          ],
+          "DriverOpts": null,
+          "EndpointID": "0fcf29f438d12fb56fb54f2d92040e1bd5df20fdbebdf540ba6dfd313a5271ff",
+          "Gateway": "172.18.0.1",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "172.18.0.2",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "5e:2a:e7:9f:d6:27",
+          "NetworkID": "9c3b2dacd7fb5278c953bb17bee96ef84233374a32e991bba8bae5abfc73e5a3"
+        }
+      },
+      "network_mode": "goldys-prod_default",
+      "privileged": false,
+      "cap_drop": null,
+      "cap_add": null,
+      "security_opt": null,
+      "memory": 0,
+      "nano_cpus": 0,
+      "pids_limit": null,
+      "healthcheck_present": false,
+      "restart": {
+        "MaximumRetryCount": 0,
+        "Name": "unless-stopped"
+      },
+      "ports": {
+        "22/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "2222"
+          }
+        ]
+      },
+      "mounts": [
+        {
+          "Destination": "/etc/ssh",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "goldys-prod_goldys_sftp_hostkeys",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/goldys-prod_goldys_sftp_hostkeys/_data",
+          "Type": "volume"
+        },
+        {
+          "Destination": "/home/ctb/upload",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "goldys-prod_goldys_sftp_data",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/goldys-prod_goldys_sftp_data/_data",
+          "Type": "volume"
+        }
+      ],
+      "project": "goldys-prod",
+      "service": "sftp",
+      "working_directory": "/srv/ai/projects/goldys",
+      "config_files": "/srv/ai/projects/goldys/docker-compose.prod.yml"
+    },
+    {
+      "name": "/goldys-prod-timesfm-1",
+      "image": "sha256:66980b360a91f11efd9b9e42c4eaaa4c26f5979bd1775718d14ba771ffd7b2fe",
+      "status": "running",
+      "user": "",
+      "readonly": false,
+      "networks": {
+        "goldys-prod_default": {
+          "Aliases": [
+            "goldys-prod-timesfm-1",
+            "timesfm"
+          ],
+          "DNSNames": [
+            "goldys-prod-timesfm-1",
+            "timesfm",
+            "4cb0fa754c94"
+          ],
+          "DriverOpts": null,
+          "EndpointID": "6da8ea7b82b7dae138a78c119c722a59b25195e317b6176add450bda3cad1e51",
+          "Gateway": "172.18.0.1",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "172.18.0.5",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "7e:80:4f:0f:e7:50",
+          "NetworkID": "9c3b2dacd7fb5278c953bb17bee96ef84233374a32e991bba8bae5abfc73e5a3"
+        }
+      },
+      "network_mode": "goldys-prod_default",
+      "privileged": false,
+      "cap_drop": null,
+      "cap_add": null,
+      "security_opt": null,
+      "memory": 0,
+      "nano_cpus": 0,
+      "pids_limit": null,
+      "healthcheck_present": true,
+      "restart": {
+        "MaximumRetryCount": 0,
+        "Name": "unless-stopped"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "Destination": "/timesfm-cache",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "goldys-prod_timesfm_cache",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/goldys-prod_timesfm_cache/_data",
+          "Type": "volume"
+        }
+      ],
+      "project": "goldys-prod",
+      "service": "timesfm",
+      "working_directory": "/srv/ai/projects/goldys",
+      "config_files": "/srv/ai/projects/goldys/docker-compose.prod.yml"
+    },
+    {
+      "name": "/goldys-prod-product-classify-1",
+      "image": "sha256:10c8fa6a0ae6a70c76f08c521e9fb1c5d8e894a2f734aec6f477e865d16ff762",
+      "status": "running",
+      "user": "",
+      "readonly": false,
+      "networks": {
+        "goldys-prod_default": {
+          "Aliases": [
+            "goldys-prod-product-classify-1",
+            "product-classify"
+          ],
+          "DNSNames": [
+            "goldys-prod-product-classify-1",
+            "product-classify",
+            "96d433b232c0"
+          ],
+          "DriverOpts": null,
+          "EndpointID": "0663d9561b6fa54b2baeb4e7338b2ce9a1e59df6ced0d23879178eae613cbd3d",
+          "Gateway": "172.18.0.1",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "172.18.0.4",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "4e:86:2c:28:6e:50",
+          "NetworkID": "9c3b2dacd7fb5278c953bb17bee96ef84233374a32e991bba8bae5abfc73e5a3"
+        }
+      },
+      "network_mode": "goldys-prod_default",
+      "privileged": false,
+      "cap_drop": null,
+      "cap_add": null,
+      "security_opt": null,
+      "memory": 0,
+      "nano_cpus": 0,
+      "pids_limit": null,
+      "healthcheck_present": true,
+      "restart": {
+        "MaximumRetryCount": 0,
+        "Name": "unless-stopped"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "Destination": "/model-cache",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "goldys-prod_classify_model_cache",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/goldys-prod_classify_model_cache/_data",
+          "Type": "volume"
+        }
+      ],
+      "project": "goldys-prod",
+      "service": "product-classify",
+      "working_directory": "/srv/ai/projects/goldys",
+      "config_files": "/srv/ai/projects/goldys/docker-compose.prod.yml"
+    },
+    {
+      "name": "/goldys-prod-opentable-browser-1",
+      "image": "sha256:bd9cc955deb8ea7d3261459c47147bb80faf4e07e6486b3c52f311bc8fdaa772",
+      "status": "running",
+      "user": "browser",
+      "readonly": false,
+      "networks": {
+        "goldys-prod_opentable-cdp": {
+          "Aliases": [
+            "goldys-prod-opentable-browser-1",
+            "opentable-browser"
+          ],
+          "DNSNames": [
+            "goldys-prod-opentable-browser-1",
+            "opentable-browser",
+            "1a4af56f6a42"
+          ],
+          "DriverOpts": null,
+          "EndpointID": "002bdee8cf03b76d20635ec2a98722b7423acb34d198ea2b9a2ec494d971c2a3",
+          "Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "172.19.0.2",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "ba:d9:76:9d:42:3a",
+          "NetworkID": "f0ed5b10e29f89fc96d170ffee9c496c20f2f78aa69e0c24d06a8af728114bb9"
+        },
+        "goldys-prod_opentable-egress": {
+          "Aliases": [
+            "goldys-prod-opentable-browser-1",
+            "opentable-browser"
+          ],
+          "DNSNames": [
+            "goldys-prod-opentable-browser-1",
+            "opentable-browser",
+            "1a4af56f6a42"
+          ],
+          "DriverOpts": null,
+          "EndpointID": "98a096e37b3c79c7f91578f6f8795ef013a2a6a1ab530c638dd760b79c48be56",
+          "Gateway": "172.20.0.1",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "172.20.0.2",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "2a:e5:b2:2f:d8:ea",
+          "NetworkID": "71ae00687ab4db5eaf01669f16834365f2da4ca2907f86a9ca6463fbfa2b2197"
+        }
+      },
+      "network_mode": "goldys-prod_opentable-cdp",
+      "privileged": false,
+      "cap_drop": null,
+      "cap_add": null,
+      "security_opt": null,
+      "memory": 0,
+      "nano_cpus": 0,
+      "pids_limit": null,
+      "healthcheck_present": false,
+      "restart": {
+        "MaximumRetryCount": 0,
+        "Name": "unless-stopped"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "Destination": "/profile",
+          "Driver": "local",
+          "Mode": "rw",
+          "Name": "goldys-prod_opentable_browser_profile",
+          "Propagation": "",
+          "RW": true,
+          "Source": "/var/lib/docker/volumes/goldys-prod_opentable_browser_profile/_data",
+          "Type": "volume"
+        }
+      ],
+      "project": "goldys-prod",
+      "service": "opentable-browser",
+      "working_directory": "/srv/ai/projects/goldys",
+      "config_files": "/srv/ai/projects/goldys/docker-compose.prod.yml"
+    },
+    {
+      "name": "/goldys-pi-worker-production",
+      "image": "sha256:11b0986cccf79ae6d854735ff0ffee24310750925cbc469967e8c29f436ce72b",
+      "status": "running",
+      "user": "65532:65532",
+      "readonly": true,
+      "networks": {
+        "host": {
+          "Aliases": null,
+          "DNSNames": null,
+          "DriverOpts": null,
+          "EndpointID": "5f085b010aa86c981604ac9caa4824fafc4a290f0736ad30c689f848f1452ac9",
+          "Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "GwPriority": 0,
+          "IPAMConfig": null,
+          "IPAddress": "",
+          "IPPrefixLen": 0,
+          "IPv6Gateway": "",
+          "Links": null,
+          "MacAddress": "",
+          "NetworkID": "8ac7513926ff54ee3b703b6c233bd3958c6a0e3f84ab37374249c5f4e5549d98"
+        }
+      },
+      "network_mode": "host",
+      "privileged": false,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": null,
+      "security_opt": [
+        "no-new-privileges"
+      ],
+      "memory": 805306368,
+      "nano_cpus": 750000000,
+      "pids_limit": 64,
+      "healthcheck_present": false,
+      "restart": {
+        "MaximumRetryCount": 0,
+        "Name": "no"
+      },
+      "ports": {},
+      "mounts": [
+        {
+          "Destination": "/opt/goldys-agent/production-ca.crt",
+          "Mode": "",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "/opt/goldys-agent/production-ca.crt",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/run/credentials/model-api-key",
+          "Mode": "",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "/run/goldys-pi-production/model-api-key",
+          "Type": "bind"
+        },
+        {
+          "Destination": "/run/credentials/worker-token",
+          "Mode": "",
+          "Propagation": "rprivate",
+          "RW": false,
+          "Source": "/run/goldys-pi-production/worker-token",
+          "Type": "bind"
+        }
+      ],
+      "project": null,
+      "service": null,
+      "working_directory": null,
+      "config_files": null
+    }
+  ],
+  "worker_launch_paths": [
+    "FragmentPath=/etc/systemd/system/goldys-pi-production.service",
+    "DropInPaths=/etc/systemd/system/goldys-pi-production.service.d/40-product-history.conf /etc/systemd/system/goldys-pi-production.service.d/zz-integrity-20261207.conf /etc/systemd/system/goldys-pi-production.service.d/zzz-audit-20261207.conf /etc/systemd/system/goldys-pi-production.service.d/zzzz-ask-goldys-pr323.conf",
+    "EnvironmentFiles=/etc/goldys-agent/production-worker.conf (ignore_errors=no)",
+    "EnvironmentFiles=/home/stiring/goldys-releases/recovery-0a1a521b/worker-image.conf (ignore_errors=no)",
+    "EnvironmentFiles=/srv/ai/projects/goldys/.worktrees/release-evidence-20261207/cutover-worker-image.conf (ignore_errors=no)",
+    "EnvironmentFiles=/srv/ai/projects/goldys/.worktrees/release-audit-evidence-20261207/cutover-worker-image.conf (ignore_errors=no)",
+    "EnvironmentFiles=/srv/ai/projects/goldys-releases/ask-goldys-pr323/worker-image.conf (ignore_errors=no)",
+    "WorkingDirectory="
+  ]
+}
