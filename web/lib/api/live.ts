@@ -31,6 +31,7 @@ import type {
   RecipeDetails,
   StocktakeLines,
   StocktakeList,
+  ActualCogs,
   WastagePage,
   LoginInput,
   PaymentRow,
@@ -240,6 +241,7 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     getWastage: (from, to) => getJson<WastagePage>("/api/inventory/wastage", { from, to }),
 
     getStocktakes: (from, to) => getJson<StocktakeList>("/api/inventory/stocktakes", { from, to }),
+    getActualCogs: (from, to) => getJson<ActualCogs>("/api/inventory/cogs", { from, to }),
 
     getStocktakeLines: stocktakeId =>
       getJson<StocktakeLines>(`/api/inventory/stocktakes/${encodeURIComponent(String(stocktakeId))}/lines`, {}),

@@ -116,7 +116,7 @@ export const loadLabourRecords = createLoader(labourRecordParsers);
 
 export const withLabourState = createSerializer({ ...urlStateParsers, ...labourRecordParsers });
 
-export const STOCK_TABS = ["rows", "wastage", "invoices", "stocktakes", "cover", "recipes"] as const;
+export const STOCK_TABS = ["rows", "cogs", "wastage", "invoices", "stocktakes", "cover", "recipes"] as const;
 
 export type StockTab = (typeof STOCK_TABS)[number];
 

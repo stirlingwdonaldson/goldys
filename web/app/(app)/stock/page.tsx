@@ -15,7 +15,7 @@ import { SectionStatusView, type SectionStatus } from "@/components/states/secti
 import { UnderDevelopment } from "@/components/states/under-development";
 import { RunOutList } from "@/components/stock/run-out-list";
 import { StockSheet } from "@/components/stock/stock-sheet";
-import { InvoiceChecksTable, InvoicesTable, RecipesTable, StockCoverTable, StockRowsTable, StocktakesTable, WastageRecordsTable } from "@/components/stock/stock-tables";
+import { CogsWeeksTable, InvoiceChecksTable, InvoicesTable, RecipesTable, StockCoverTable, StockRowsTable, StocktakesTable, WastageRecordsTable } from "@/components/stock/stock-tables";
 import { StockTrend } from "@/components/stock/stock-trend";
 import { RecordTabs } from "@/components/tables/record-tabs";
 import { AreaPage } from "@/components/templates/area-page";
@@ -86,7 +86,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         outOfTarget={slot("outOfTarget")}
         table={slot("table")}
         underDevelopment={
-          <UnderDevelopment title="COGS and stock variance" description="Opening stock + purchases − closing stock, by Food and Bev, once counts are valued and verified." />
+          <UnderDevelopment title="COGS and stock variance by Food and Bev" description="Whole-venue COGS is in the COGS tab. Splitting it by Food and Bev, and stock variance by category, need counts tagged Food or Bev and an expected quantity for each item." />
         }
       />
       <Suspense>{slot("sheet")}</Suspense>
@@ -122,10 +122,12 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
     const recordNotices = records.tab === "wastage" ? model.notices.wastage
       : records.tab === "stocktakes" ? model.notices.stocktakes
       : records.tab === "cover" ? coverNotices
+      : records.tab === "cogs" && model.cogs?.kind === "ok" ? model.cogs.value.basis
       : [];
 
     const tabs = [
       { value: "rows", label: model.rowGrain === "day" ? "Days" : "Weeks", href: hrefFor({ tab: "rows" }) },
+      { value: "cogs", label: "COGS", href: hrefFor({ tab: "cogs" }) },
       { value: "wastage", label: "Wastage records", href: hrefFor({ tab: "wastage" }) },
       { value: "invoices", label: "Invoices", href: hrefFor({ tab: "invoices" }) },
       { value: "stocktakes", label: "Stocktakes", href: hrefFor({ tab: "stocktakes" }) },
@@ -144,6 +146,9 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         return view(model.stocktakes, "stocktakes", rows => rows.length ? null : "No stocktakes in this period or the 12 weeks before", rows => <StocktakesTable rows={rows} />);
       }
       if (!finished) return <SectionStatusView status={{ kind: "empty", message: NOT_FINISHED }} />;
+      if (records.tab === "cogs" && model.cogs) {
+        return view(model.cogs, "COGS", value => value.weeks.length ? null : "No whole week starts in this period", value => <CogsWeeksTable rows={value.weeks} />);
+      }
       if (records.tab === "wastage") {
         return view(model.wastageRecords, "wastage records", rows => rows.length ? null : "No wastage recorded in this period", rows => <WastageRecordsTable rows={rows} />);
       }
@@ -249,6 +254,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           description={records.tab === "invoices" ? "Open checks first, then invoices newest first. Open an invoice to see its lines. Lines only on the PDF aren't counted as checks."
             : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value."
             : records.tab === "cover" ? `Next ${COVER_DAYS} days, from the last count and forecast sales.`
+            : records.tab === "cogs" ? "Opening stock + purchases ex GST − closing stock, for each Monday–Sunday week, for the whole venue. A week without a usable stocktake says why."
             : undefined} notices={recordNotices}>
           <div className="flex flex-col gap-4">
             <RecordTabs label="Stock records" value={records.tab} tabs={tabs} />
