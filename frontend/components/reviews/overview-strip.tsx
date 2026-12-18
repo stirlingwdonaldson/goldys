@@ -23,7 +23,7 @@ export function OverviewStrip({ overview, ratingTrend = [] }: { overview: Review
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       <StatCard label="Average rating" value={none ? "—" : `${formatNumber(overview.averageRating, 1)} / 5`} delta={none ? undefined : trendDelta(ratingTrend, "avgRating")} hint={none ? "No reviews in this period" : undefined} />
-      <StatCard label="Would recommend" value={none ? "—" : `${formatNumber(overview.wouldRecommendPct, 1)}%`} delta={none ? undefined : trendDelta(ratingTrend, "recommendPercent")} />
+      <StatCard label="Would recommend" value={none || overview.wouldRecommendPct == null ? "—" : `${formatNumber(overview.wouldRecommendPct, 1)}%`} hint={!none && overview.wouldRecommendPct == null ? "No review said whether they'd recommend" : undefined} delta={none || overview.wouldRecommendPct == null ? undefined : trendDelta(ratingTrend, "recommendPercent")} />
       <StatCard label="Total reviews" value={formatNumber(overview.total)} hint={none ? undefined : `${formatNumber(overview.positive)} positive, ${formatNumber(overview.neutral)} neutral`} />
       <StatCard label="Negative reviews" value={formatNumber(overview.negative)} hint={share(overview.negative)} />
     </div>
