@@ -811,6 +811,9 @@ export interface DataApi {
   listConnectorStatuses(): Promise<ConnectorStatus[]>;
   listConnectorFailures(page: number): Promise<ConnectorFailurePage>;
   runConnector(source: string): Promise<ConnectorStatus>;
+  getConnectorRunHistory(days: number): Promise<ConnectorRunHistory>;
+  getIngestionRun(runId: string): Promise<IngestionRunEvidence>;
+  retryInvoiceFiles(): Promise<void>;
   listReconciliationExceptions(page: number, size: number): Promise<DataPage<ReconciliationException>>;
   listProductExceptions(page: number, size: number): Promise<DataPage<ReconciliationException>>;
   getReconciliationRecord(date: string): Promise<ReconciliationRecord>;
@@ -869,6 +872,121 @@ export interface ConnectorFailureEvidence {
 }
 
 export interface ConnectorFailurePage { items: ConnectorFailureEvidence[]; hasMore: boolean }
+
+export type RunHistoryStatus = "SUCCESS" | "PARTIAL" | "FAILED" | "NO_NEW_DATA" | "RUNNING";
+
+export interface RunHistoryConnectorSummary {
+  source: string;
+  connectorName: string;
+  total: number;
+  success: number;
+  partial: number;
+  failed: number;
+  noNewData: number;
+  running: number;
+  withNotes: number;
+  lastRunAt: string | null;
+  lastFailureAt: string | null;
+  meanDurationSeconds: number | null;
+  meanFailureDurationSeconds: number | null;
+}
+
+export interface RunHistoryDatasetSummary {
+  source: string;
+  connectorName: string;
+  dataset: string;
+  observedRuns: number;
+  records: number;
+  lastDeliveredAt: string | null;
+  failedRuns: number;
+  failureCount: number;
+  lastFailureAt: string | null;
+  failureTypes: string[];
+}
+
+export interface RunHistoryFailureCause {
+  source: string;
+  connectorName: string;
+  failureType: string;
+  count: number;
+  firstAt: string;
+  lastAt: string;
+  example: string | null;
+  datasets: string[];
+  failureClass: FailureClass | null;
+}
+
+export interface RunHistoryDay { date: string; success: number; partial: number; failed: number; noNewData: number; running: number }
+
+export type ClosureBasis = "BYTE_IDENTITY" | "COVERAGE";
+
+export interface RunHistoryRun {
+  runId: string;
+  source: string;
+  connectorName: string;
+  status: RunHistoryStatus;
+  startedAt: string;
+  completedAt: string | null;
+  durationSeconds: number | null;
+  fetchedCount: number;
+  persistedCount: number;
+  failureSummary: string | null;
+  datasets: { dataset: string; records: number; firstFetchedAt: string; lastFetchedAt: string }[];
+  failures: ClassifiedFailure[];
+  notes: ClassifiedFailure[];
+  closedByRunId: string | null;
+  closureBasis: ClosureBasis | null;
+}
+
+export interface RunHistoryFailureEvent {
+  runId: string;
+  source: string;
+  connectorName: string;
+  runStatus: RunHistoryStatus;
+  failureType: string;
+  message: string | null;
+  at: string;
+  datasets: string[];
+  failureClass: FailureClass | null;
+  closedByRunId: string | null;
+}
+
+export interface RunHistorySourceDay { source: string; date: string; success: number; partial: number; failed: number; noNewData: number; running: number }
+
+export interface ConnectorRunHistory {
+  from: string;
+  to: string;
+  days: number;
+  totalRuns: number;
+  connectors: RunHistoryConnectorSummary[];
+  datasets: RunHistoryDatasetSummary[];
+  failureCauses: RunHistoryFailureCause[];
+  noteCauses: RunHistoryFailureCause[];
+  daily: RunHistoryDay[];
+  recentRuns: RunHistoryRun[];
+  recentFailures: RunHistoryFailureEvent[];
+  recentRunsTruncated: boolean;
+  recentFailuresTruncated: boolean;
+  sourceDaily: { zone: string; firstDate: string; lastDate: string; days: RunHistorySourceDay[] };
+}
+
+export interface IngestionRunEvidence {
+  runId: string;
+  source: string;
+  connectorName: string;
+  recordedStatus: string;
+  startedAt: string;
+  reasons: (ClassifiedFailure & { stackTrace?: string | null })[];
+  failures: (ClassifiedFailure & { scopes: ConnectorFailureScope[]; note: boolean })[];
+  stages: { stage: string; outcome: string; dataset: string; at: string }[];
+  rawRecords: { rawId: string; sha256: string; deliveryRef: string | null; fetcherIdentity: string; parentRawId: string | null }[];
+  moreRawRecords: boolean;
+  companionRunIds: string[];
+  recoveryRunId: string | null;
+  acquired: number;
+  processed: number | null;
+  deferred: number | null;
+}
 
 export interface SourceValue { source: string; value: string | null }
 

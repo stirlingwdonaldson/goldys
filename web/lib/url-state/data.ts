@@ -1,4 +1,4 @@
-import { createLoader, createSerializer, parseAsInteger, parseAsStringLiteral } from "nuqs/server";
+import { createLoader, createSerializer, parseAsInteger, parseAsString, parseAsStringLiteral } from "nuqs/server";
 import { parseAsRecord, RECORD_KEY, urlStateParsers } from "./parsers";
 
 export const SOURCE_RESULT_KEY = "run";
@@ -7,9 +7,19 @@ export const SOURCE_RESULTS = ["started", "denied", "failed"] as const;
 
 export type SourceResult = (typeof SOURCE_RESULTS)[number];
 
+export const SOURCE_RUN_KEY = "runid";
+
+export const RETRY_RESULT_KEY = "retry";
+
+export const RETRY_RESULTS = ["checked", "denied", "failed"] as const;
+
+export type RetryResult = (typeof RETRY_RESULTS)[number];
+
 export const sourcesParsers = {
   [RECORD_KEY]: parseAsRecord,
   [SOURCE_RESULT_KEY]: parseAsStringLiteral(SOURCE_RESULTS),
+  [SOURCE_RUN_KEY]: parseAsString,
+  [RETRY_RESULT_KEY]: parseAsStringLiteral(RETRY_RESULTS),
 };
 
 export const loadSourcesState = createLoader(sourcesParsers);

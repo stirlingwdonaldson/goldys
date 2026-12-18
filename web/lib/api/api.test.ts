@@ -101,6 +101,23 @@ describe("live api", () => {
     expect(await api.getReservationSummary("2026-12-17")).toBeNull();
   });
 
+  it("reads run history and run evidence, and retries invoice files with the CSRF token", async () => {
+    const fetchSpy = vi.fn(async (url: URL) => url.pathname === "/api/connectors/CTB/sftp/run" ? new Response(null, { status: 204 }) : json({}));
+    vi.stubGlobal("fetch", fetchSpy);
+    const api = createApi("live", memoryJar({ JSESSIONID: "abc", "XSRF-TOKEN": "tok" }), "http://java.test");
+    await api.getConnectorRunHistory(28);
+    await api.getIngestionRun("a b");
+    await expect(api.retryInvoiceFiles()).resolves.toBeUndefined();
+    const calls = fetchSpy.mock.calls as unknown as [URL, RequestInit][];
+    expect(calls.map(([url]) => String(url))).toEqual([
+      "http://java.test/api/connectors/runs/history?days=28",
+      "http://java.test/api/connectors/runs/a%20b",
+      "http://java.test/api/connectors/CTB/sftp/run",
+    ]);
+    expect(calls[2][1].method).toBe("POST");
+    expect(new Headers(calls[2][1].headers).get("X-XSRF-TOKEN")).toBe("tok");
+  });
+
   it("keeps at most four backend requests in flight across Api instances", async () => {
     const pending: (() => void)[] = [];
     let running = 0;
