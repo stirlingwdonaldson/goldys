@@ -282,6 +282,8 @@ export interface ForecastRun {
   covariates?: string[];
   modelVersion?: string | null;
   notices?: string[];
+  dataGaps?: string[];
+  modelNotes?: string[];
 }
 
 export interface CreateForecastInput { target: string; covariates: string[]; historyFrom: string; horizonDays: number }

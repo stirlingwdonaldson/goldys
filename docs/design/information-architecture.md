@@ -380,9 +380,13 @@ target, with its uncertainty band. Model diagnostics (model, backtest, runs) liv
 - **Next 14 days** is a daily view from today: each day's median and P10–P90 range, Food and
   Bev, booked covers so far against expected final covers, and its drivers (public or school
   holiday, uni in session, weather). Home's Rest of the week links to it.
-- The forecast reaches 90 days. Later weeks show their target only, and the rest-of-year
-  total is not yet available.
-- A week the forecast only partly covers has no forecast, never a partial one.
+- The page shows the newest forecast that reaches the end of next week, so a shorter run made
+  elsewhere doesn't blank it. The forecast normally reaches 90 days. Later weeks show their
+  target only, and the rest-of-year total is not yet available.
+- A week the forecast only partly covers lists its forecast days in the table, marked "n of 7
+  days", with no comparison to target. It stays out of the chart and the headline tiles.
+- Data gaps and model notes sit in a collapsed "About this forecast" card at the bottom. Per-day
+  source conflicts aren't shown there; they belong to Data › reconciliation.
 - The uncertainty band is shown for net sales only. Food and Bev have no band.
 
 ## Reports and downloads

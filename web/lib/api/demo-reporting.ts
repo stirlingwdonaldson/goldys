@@ -452,6 +452,14 @@ export function demoForecastSeries(historyTo: string, horizonDays: number): Fore
   });
 }
 
+const DEMO_FORECAST_GAPS = [
+  "Net sales: 1 day missing (25 Dec 2025)",
+  "Missing days are left out of the forecast, not counted as zero.",
+];
+const DEMO_FORECAST_MODEL_NOTES = [
+  "Bookings and weather after the next few days aren't known yet, so later weeks lean on past trading alone.",
+];
+
 function demoForecastRun(id: string, input: CreateForecastInput, today: string, createdAt: string, beatsBaseline = true): ForecastRun {
   const historyTo = addDays(today, -1);
   return {
@@ -460,7 +468,9 @@ function demoForecastRun(id: string, input: CreateForecastInput, today: string, 
     targetMetric: input.target,
     historyFrom: input.historyFrom,
     historyTo,
-    notices: ["Bookings and weather after the next few days aren't known yet, so later weeks lean on past trading alone."],
+    notices: [...DEMO_FORECAST_GAPS, ...DEMO_FORECAST_MODEL_NOTES],
+    dataGaps: DEMO_FORECAST_GAPS,
+    modelNotes: DEMO_FORECAST_MODEL_NOTES,
     horizonDays: input.horizonDays,
     createdAt,
     series: demoForecastSeries(historyTo, input.horizonDays),
