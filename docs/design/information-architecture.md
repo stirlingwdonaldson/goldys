@@ -88,6 +88,10 @@ These are three distinct states. Each needs its own shared component.
 A data problem appears on Home only as the small note next to the affected number. Fixing
 data problems happens under Data, by the owner or GM.
 
+A figure's source notes (what it is based on, what is qualified, where a target came from)
+show in its tooltip wherever the figure appears: the verdict, Last week, area headlines and
+Plan › Targets. A figure with no notes shows no extra mark.
+
 Freshness has no standing timestamp on the page. A late or missing source shows as that
 partial note; each verdict figure's tooltip says when it was last updated.
 
@@ -120,9 +124,9 @@ report history, corrections or scheduled delivery have a UI.
 
 | Area | Contents | Under development |
 |---|---|---|
-| Sales & menu | Sales, category mix, top sellers; deleted orders and sale items as record tabs | Specials (parma/steak night counts) |
+| Sales & menu | Sales, category mix, top sellers; deleted orders, sale items and products as record tabs | Specials (parma/steak night counts) |
 | Labour | Labour %, wages and hours by department (FOH/BOH/Admin) and team, against the roster; days, team-days and the roster ahead as record tabs | Shifts and timesheets; a comparison with labour targets |
-| Stock & COGS | Wastage % against its limit, invoice purchases (not COGS), wastage by reason and item, purchases by supplier, items that may run out; wastage records, invoices, stocktakes, stock cover and recipes as record tabs | COGS and stock variance by Food and Bev, once counts are valued and verified |
+| Stock & COGS | Wastage % against its limit, invoice purchases (not COGS), wastage by reason and item, purchases by supplier, items that may run out; wastage records, invoices, suppliers, stocktakes, stock cover and recipes as record tabs | COGS and stock variance by Food and Bev, once counts are valued and verified |
 | Cash & takings | Takings variance and cash variance % from Lightspeed register closes, POS payments and tips, payments against sales rung; days, register closes and payments as record tabs | Cash to bank and card payouts, until a bank or processor source exists |
 | Guests | Booked covers and bookings against last year, the no-show rate, review rating, booked covers by day, what reviews mention and their stars; days and reviews as record tabs | Functions and events pipeline; Marketing |
 | Team | Staff happiness | Whole section. How happiness is captured is undecided. |
@@ -141,6 +145,9 @@ orders, each against last year; net sales also against target.
   prove which sale owns each item. If it becomes possible, it shows only when every item is
   costed; otherwise "N of M items costed" and no figure. Gross profit per recipe stays in
   Stock & COGS › Recipes; Sales & menu has no item-level GP.
+- The Products record tab ranks every product sold in the period by revenue or by units, with
+  name search and paging, from Lightspeed. **Export CSV** exports the full ranking. No result
+  means no retained sales observations, not zero sales, and says so.
 
 **Labour** headlines are Labour %, wages and hours worked. Wages are recorded Tanda wages,
 before super.
@@ -166,6 +173,9 @@ before super.
 - A stocktake is complete when it has at least 80% of the usual line count and more than
   half the usual counted value. Only complete counts are compared, item by item, matched by
   stock item and unit; a count in a different unit is listed, not compared.
+- The Suppliers record tab lists each supplier's invoice purchases, its WET (or "WET
+  applicability unknown") and its invoice count. Opening a supplier filters the Invoices tab;
+  an invoice's sheet shows its lines.
 - Invoices needing a check and recipes overdue for costing are counted in the out-of-target
   line, which links to their record tab, until Data › To review exists.
 
@@ -389,6 +399,9 @@ Settled in [the issued-report decision](../decisions/2026-12-18-issued-report-co
 - **Issuing** is a separate, deliberate act by the owner in Data › Issued reports: review the
   frozen report, then issue it. Only finished weeks can be issued. A correction is a new,
   linked issue with a reason; the original is kept.
+  - The frozen and issued report views show every figure in the report with its unit, value,
+    status and source notes, including wastage reasons and stock counts, headed by how many
+    figures have no value. This is the only in-app view of the full figure catalogue.
 - There is no Reports page for now. It returns when report history, corrections or
   scheduled delivery are frequent enough to rank as a job.
 

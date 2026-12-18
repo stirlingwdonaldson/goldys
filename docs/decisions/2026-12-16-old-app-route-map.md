@@ -13,6 +13,27 @@ live.
 - `/design` and `/design/example`: the old app's dev-only gallery, already hidden in
   production. `/components` in `web/` replaces it.
 
+## Capabilities retired with the owner-view parity decisions
+
+Recorded 2026-12-18 with the owner, from
+[#407](https://github.com/stirlingwdonaldson/goldys/issues/407). These lived inside routes that
+move, but have no place in the owner view:
+
+- **Platform data-flow map** (`/data-health` › How data flows, and the graph in each metric's
+  trace sheet). Data › Sources' "Affecting your figures" answers the practical question. The
+  `/api/platform-map` endpoint can be removed in a separate cleanup.
+- **Unit cost by measure** (`/kitchen`): it adds different products' kilos and litres
+  together, so the figure means little.
+- **The combined stock counts and waste list** (`/kitchen`): Stocktakes and Wastage cover it.
+- **The supplier → invoice → line graph** (`/kitchen`): replaced by Stock & COGS › Suppliers,
+  which filters Invoices, whose sheet shows the lines.
+- **The Lightspeed / Cooking the Books toggle on the product ranking**: Lightspeed is the
+  sales source; comparing sources belongs under Data.
+- **Review sentiment trend and source comparison** (`/reviews`): Mentions already counts
+  negative reviews, and OpenTable is the only review source.
+- **Needs you › Add a note** is deferred rather than retired: it was never built and nothing
+  stores notes.
+
 ## Moved rather than retired
 
 These were candidates for retirement or for staying in the old app:
@@ -26,8 +47,6 @@ These were candidates for retirement or for staying in the old app:
 
 ## Consequences
 
-- The backend's platform map links source nodes to `/logs`; that link must point at
-  Data › Sources.
 - Old invoice links (`/invoices/...`) need redirects to the invoice record sheet at cutover.
 - Runbooks that name old routes (`/weekly-report`, `/settings/users`, `/products`) need
   updating at cutover.
