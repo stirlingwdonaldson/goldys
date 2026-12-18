@@ -253,6 +253,27 @@ Setup:
 the backend. The `classify_model_cache` volume holds only model weights, so it can be dropped or
 backed up freely.
 
+## Report cache (Redis)
+
+The `redis` service caches the weekly report and actual-observation screens
+(`GET /api/reports/weekly`, `GET /api/reports/actual-observations`) so they load without waiting
+for the metric queries. It is a cache only: no persistence, 128 MB with LRU eviction, no published
+ports. PostgreSQL remains the only source of truth.
+
+- **Permissions are checked on every request** before the cache is read; entries hold
+  role-independent report data.
+- **Freshness:** the backend recomputes the default views (last four complete weeks; last 30 days)
+  every `APP_REPORT_CACHE_REFRESH_INTERVAL` (default `PT5M`); other windows expire after
+  `APP_REPORT_CACHE_TTL` (default `PT10M`). Saving weekly targets clears the weekly cache after
+  commit. New source data can therefore take up to about five minutes to appear on these two
+  screens. The response's `generatedAt` is the time the cached report was computed.
+- **Issued weekly reports never use the cache**; issuance snapshots a fresh computation.
+- **Startup** clears both caches so a new build never reads an older report shape.
+- **Failure:** a Redis outage or error falls back to computing the report (250 ms timeouts) and
+  does not affect `/actuator/health`. Turn the cache off with `APP_REPORT_CACHE_ENABLED=false`.
+
+Design reasons: [report cache decision](../decisions/2026-12-15-report-cache.md).
+
 ## Upgrading
 
 For the data-correctness release introducing V83–V98, use the

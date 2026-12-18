@@ -13,7 +13,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class WeeklyReportTargetsTest {
   private final JdbcTemplate jdbc = mock(JdbcTemplate.class);
   private final PermissionService permissions = mock(PermissionService.class);
-  private final WeeklyReportTargets targets = new WeeklyReportTargets(jdbc, permissions);
+  private final WeeklyReportTargets targets =
+      new WeeklyReportTargets(
+          jdbc,
+          permissions,
+          new ReportCache(new org.springframework.cache.support.NoOpCacheManager()));
   private final UserRole role = new UserRole(new DepartmentCode("ALL"), new SeniorityCode("OWNER"));
 
   @Test

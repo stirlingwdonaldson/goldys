@@ -39,7 +39,8 @@ class WeeklyReportServiceTest {
           targets,
           inventory,
           reportingSales,
-          true);
+          true,
+          new ReportCache(new org.springframework.cache.support.NoOpCacheManager()));
 
   @BeforeEach
   void data() {
@@ -143,7 +144,7 @@ class WeeklyReportServiceTest {
                       d, "drink", new BigDecimal("55"), new BigDecimal("50"), "CTB", "BEVERAGE"));
             });
     when(reportingSales.salesWithCosts(any(), any())).thenReturn(observations);
-    when(targets.get(OWNER, MONDAY))
+    when(targets.forWeek(MONDAY))
         .thenReturn(
             List.of(
                 new WeeklyReportTargets.Target(
