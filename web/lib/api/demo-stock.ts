@@ -256,7 +256,7 @@ export function demoRecipes(today = venueToday()): RecipeCosting[] {
     const priceSource = recipe.price !== null ? "CURRENT" : recipe.lastSold ? "HISTORICAL" : "NONE";
     return {
       folderId: index + 10,
-      capturedAt: `${addDays(today, recipe.stale ? -62 : -3)}T09:00:00Z`,
+      capturedAt: `${addDays(today, recipe.stale ? -62 : -1)}T09:00:00Z`,
       costSource: recipe.cost === null ? "CTB catalogue only" : recipe.noDetails ? "CTB legacy import" : "CTB complete refresh",
       coverage: recipe.cost === null ? "DETAILS_MISSING" : recipe.noDetails ? "LEGACY" : "COMPLETE",
       stale: Boolean(recipe.stale),

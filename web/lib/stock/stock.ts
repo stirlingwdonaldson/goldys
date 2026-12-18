@@ -6,6 +6,7 @@ import type {
   InvoiceSummary,
   RecipeComposition,
   RecipeCosting,
+  RecipeDetails,
   ReportingApi,
   StockCoverForecast,
   StockCoverItem,
@@ -51,7 +52,7 @@ export type StockSheet =
   | { kind: "wastage"; record: WastageRecord }
   | { kind: "invoice"; invoice: Loaded<InvoiceDetail>; flags: InvoiceIngestFlag[] }
   | { kind: "stocktake"; stocktake: CountedStocktake; lines: Loaded<StocktakeLine[]>; previous: CountedStocktake | null; changes: Loaded<ItemChange[]> }
-  | { kind: "recipe"; recipe: RecipeCosting; composition: Loaded<RecipeComposition | null> }
+  | { kind: "recipe"; recipe: RecipeCosting; composition: Loaded<RecipeComposition | null>; details: Loaded<RecipeDetails | null>; checkedAt: number }
   | null;
 
 export interface StockModel {
@@ -314,7 +315,9 @@ async function loadSheet(api: ReportingApi, record: string | null, context: {
   const recipe = sheetId(record, "r");
   if (recipe && context.recipes.kind === "ok") {
     const found = context.recipes.value.find(candidate => String(candidate.recipeId) === recipe);
-    return found ? { kind: "recipe", recipe: found, composition: await load(api.getRecipeComposition(found.recipeId)) } : null;
+    if (!found) return null;
+    const [composition, details] = await Promise.all([load(api.getRecipeComposition(found.recipeId)), load(api.getRecipeDetails(found.recipeId))]);
+    return { kind: "recipe", recipe: found, composition, details, checkedAt: Date.now() };
   }
   return null;
 }
