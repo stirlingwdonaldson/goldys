@@ -4,8 +4,8 @@ import { DemoModeProvider } from "@/lib/demo-mode";
 import { ApiError, type Api } from "@/lib/api";
 import { SettlementFlowView } from "./settlement-flow-view";
 
-vi.mock("@/components/flow/flow-canvas", () => ({
-  FlowCanvas: ({ ariaLabel }: { ariaLabel: string }) => <div aria-label={ariaLabel} />,
+vi.mock("@/components/data-display/sankey-chart", () => ({
+  SankeyChart: ({ ariaLabel }: { ariaLabel: string }) => <div aria-label={ariaLabel} />,
 }));
 
 const failingApi = (code: string, message: string): Api =>
