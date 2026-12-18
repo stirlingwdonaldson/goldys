@@ -23,6 +23,7 @@ const api: ReportingApi = {
   ...createDemoGuestsApi(TODAY),
   getWeeklyReport: async (from, weeks) => demoWeeklyReport(from, weeks, TODAY),
   createWeeklyReportWorkbook: async () => { throw new Error("not used"); },
+  downloadWeeklyReport: async () => { throw new Error("not used"); },
   getLabourSummary: async (from, to) => demoLabourSummary(from, to, TODAY),
   getDataCompleteness: async (from, to) => demoDataCompleteness(from, to, TODAY),
   getTopItemStockCover: async days => demoStockCover(days, TODAY),

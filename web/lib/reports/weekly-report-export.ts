@@ -202,8 +202,8 @@ function zip(files: [string, string][]): Uint8Array<ArrayBuffer> {
   return result;
 }
 
-export function weeklyReportWorkbook(report: WeeklyReport, demo = false): Uint8Array<ArrayBuffer> {
-  const title = `${demo ? "DEMO — " : ""}Goldy's weekly report`;
+export function weeklyReportWorkbook(report: WeeklyReport, demo = false, weekToDate = false): Uint8Array<ArrayBuffer> {
+  const title = `${demo ? "DEMO — " : ""}Goldy's weekly report${weekToDate ? " — Week to date" : ""}`;
   const sheets: WorkbookSheet[] = [summarySheet(report, title), ...report.weeks.map(week => weekSheet(report, week, title))];
   sheets.push({ name: "Field notes", rows: [[title], [`${report.from} – ${report.to} · ${report.timezone}`], ["Review statuses apply to this snapshot."],
     ["Week", "Section", "Field", "Unit", "Status", "Notes"],

@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     return new Response("Choose a week to download.", { status: 400 });
   }
   try {
-    const workbook = await (await getApi()).createWeeklyReportWorkbook(from, weeks);
+    const workbook = await (await getApi()).downloadWeeklyReport(from, weeks);
     return new Response(Buffer.from(workbook.base64, "base64"), {
       headers: {
         "Content-Type": workbook.contentType,
@@ -22,6 +22,6 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const status = error instanceof ApiError && error.status ? error.status : 502;
-    return new Response(error instanceof ApiError ? error.message : "The report couldn't be created.", { status });
+    return new Response(error instanceof ApiError ? error.message : "The report couldn't be downloaded.", { status });
   }
 }

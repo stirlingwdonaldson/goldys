@@ -1,16 +1,20 @@
 import { RiDownloadLine } from "@remixicon/react";
 import { Hint } from "@/components/controls/hint";
 import { Button } from "@/components/ui/button";
+import { reportDownload } from "@/lib/reports/report-download";
+import type { Period } from "@/lib/url-state/period";
 
 export const DOWNLOAD_ACTION = "/reports/download";
 
-export function DownloadReport({ from, weeks = 1, label = "Download report", variant = "default", unavailable }: {
+export function DownloadReport({ period, label = "Download report", variant = "default", ...range }: {
+  period?: Period;
   from?: string;
   weeks?: number;
   label?: string;
   variant?: "default" | "outline";
   unavailable?: string;
 }) {
+  const { from, weeks = 1, unavailable }: { from?: string; weeks?: number; unavailable?: string } = period ? reportDownload(period) : range;
   if (!from || unavailable) {
     return (
       <Hint content={unavailable ?? "Nothing to download for this period"}>

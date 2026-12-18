@@ -445,6 +445,16 @@ export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | ke
         sha256: "",
       };
     },
+    async downloadWeeklyReport(from, weeks) {
+      const today = venueToday();
+      const report = demoWeeklyReport(from, weeks, today);
+      const weekToDate = report.to >= today;
+      return {
+        filename: `DEMO-Goldys-weekly-${report.from}-to-${report.to}${weekToDate ? "-Week-to-date" : ""}.xlsx`,
+        contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        base64: Buffer.from(weeklyReportWorkbook(report, true, weekToDate)).toString("base64"),
+      };
+    },
     async getWeeklyTargets(week) {
       if (weekOf(week).start !== week) throw invalidTargets("Select a Monday between 2000 and 2100");
       return demoWeeklyTargets(week);

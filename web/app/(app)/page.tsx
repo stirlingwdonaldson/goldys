@@ -32,7 +32,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <HomeBriefing
-      action={<DownloadReport from={home.window?.start} unavailable={home.window ? undefined : "Downloads cover one week at a time for now"} />}
+      action={<DownloadReport period={period} />}
       verdict={
         <Await promise={home.verdict}>
           {verdict => <VerdictBlock metrics={verdict.tiles.map(tile => headlineProps(tile, { href: hrefFor(HEADLINE_AREA[tile.key]), updatedAt: timeOfDay(verdict.updatedAt), noteHref: hrefFor }))} />}

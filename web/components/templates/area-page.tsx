@@ -1,3 +1,4 @@
+import { PeriodDownloadReport } from "@/components/briefing/period-download-report";
 import { CardSkeleton, MetricsSkeleton } from "@/components/states/section-skeleton";
 import { PageHeader } from "./page-header";
 import { TemplateSlot } from "./template-slot";
@@ -16,7 +17,12 @@ export interface AreaPageSlots {
 export function AreaPage(slots: AreaPageSlots) {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={slots.title} action={slots.action} />
+      <PageHeader title={slots.title} action={(
+        <div className="flex flex-wrap items-center gap-2">
+          {slots.action}
+          <PeriodDownloadReport />
+        </div>
+      )} />
       <TemplateSlot name="Area verdict" fallback={<MetricsSkeleton />}>{slots.verdict}</TemplateSlot>
       <TemplateSlot name="Main chart" fallback={<CardSkeleton height="lg" />}>{slots.chart}</TemplateSlot>
       {slots.drivers === false ? null : <TemplateSlot name="Drivers">{slots.drivers}</TemplateSlot>}

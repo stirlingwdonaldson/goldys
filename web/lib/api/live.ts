@@ -43,6 +43,7 @@ import type {
   TopSellersResult,
   WeeklyReport,
   WeeklyReportWorkbook,
+  WeeklyReportDownload,
   WeeklyTarget,
   ConnectorFailurePage,
   ConnectorStatus,
@@ -153,6 +154,9 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
       const draft = await postJson<{ id: string }>("/api/reports/weekly/drafts", { from, weeks });
       return getJson<WeeklyReportWorkbook>(`/api/reports/weekly/drafts/${encodeURIComponent(draft.id)}/workbook`, {});
     },
+
+    downloadWeeklyReport: (from, weeks) =>
+      getJson<WeeklyReportDownload>("/api/reports/weekly/workbook", { from, weeks: String(weeks) }),
 
     getLabourSummary: (from, to) => getJson<LabourSummary>("/api/labour/summary", { from, to }),
 
