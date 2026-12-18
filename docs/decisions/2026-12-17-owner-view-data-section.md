@@ -16,12 +16,17 @@ gaps for now.
 - **Conflicts and rules** (`/data/conflicts`): daily and item conflicts between Lightspeed
   and Cooking the Books, each resolved in a sheet by choosing the figure Goldy's uses, with
   an optional reason. Rules are listed in words.
+- **Forecast diagnostics** (`/data/forecast`, built 2026-12-18): Model (model vs baseline
+  miss, whether it beats the baseline, what drives it, warnings), Backtest (actual vs
+  predicted, residuals, error by weekday, worst misses), Accuracy against actuals and Runs.
+  It opens the latest finished forecast; any past run opens from Runs and stays in the URL.
+  Old `/forecasting` links go to Plan › Forecast.
 - **Audit** (`/data/audit`): who chose which figure, when and why, and rule changes.
 
 ## Known gaps
 
-- **Pages not built:** Products and categories, Issued reports, Explorer, Saved views and
-  Forecast diagnostics. They are left out of the navigation so there are no dead links, and
+- **Pages not built:** Products and categories, Issued reports, Explorer and Saved views.
+  They are left out of the navigation so there are no dead links, and
   remain reachable in the classic app (`/classic`).
 - **Fixed four-week window:** Sources and To review always look at the last four weeks,
   whatever period is selected in the header.

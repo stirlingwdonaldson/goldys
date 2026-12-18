@@ -41,4 +41,10 @@ describe("redirects", () => {
       expect(sources).not.toContain(ownerViewRoute);
     }
   });
+  it("send the old forecasting page to Plan › Forecast", async () => {
+    const { default: nextConfig } = await import("./next.config");
+    const redirects = await nextConfig.redirects!();
+    expect(redirects).toContainEqual({ source: "/forecasting", destination: "/plan/forecast", permanent: false });
+    expect(redirects.map(r => r.destination)).not.toContain("/classic/forecasting");
+  });
 });
