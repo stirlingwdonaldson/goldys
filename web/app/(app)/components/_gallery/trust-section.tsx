@@ -5,6 +5,7 @@ import { MetricTile, type MetricTileProps } from "@/components/metrics/metric-ti
 import { ChartCard } from "@/components/charts/chart-card";
 import { SectionCard } from "@/components/layout/section-card";
 import { MissingValue } from "@/components/states/missing-value";
+import { Qualifications } from "@/components/states/qualifications";
 import { StatusBadge, type StatusKind } from "@/components/states/status-badge";
 import { TrustNote } from "@/components/states/trust-note";
 import { UnderDevelopment } from "@/components/states/under-development";
@@ -65,6 +66,12 @@ export function TrustSection() {
           <Specimen label="TrustNote · partial / conflict">
             <TrustNote kind="partial">Wages: Thursday missing</TrustNote>
             <TrustNote kind="conflict">Lightspeed and Cooking the Books differ by $412</TrustNote>
+          </Specimen>
+          <Specimen label="Qualifications · backend notices under the figures they qualify (also SectionCard and TabbedCard notices)">
+            <Qualifications notices={[
+              "Wages only; super and other employment costs excluded.",
+              "Food cost % unavailable: needs valued opening and closing stock.",
+            ]} />
           </Specimen>
           <Specimen label="MissingValue · inline">
             <p className="text-sm">Thursday beer sales <MissingValue reason="No data from Lightspeed for Thursday" /></p>

@@ -168,6 +168,9 @@ export interface ForecastRun {
   series: ForecastDay[] | null;
   errorMessage: string | null;
   diagnostics: ForecastDiagnostics | null;
+  covariates?: string[];
+  modelVersion?: string | null;
+  notices?: string[];
 }
 
 export interface CreateForecastInput { target: string; covariates: string[]; historyFrom: string; horizonDays: number }
