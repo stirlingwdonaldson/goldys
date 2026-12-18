@@ -52,6 +52,11 @@ export function useServerRecord() {
   };
 }
 
+export function useSourceSheet() {
+  const [, setState] = useQueryStates({ [RECORD_KEY]: parseAsRecord, runid: parseAsRecord }, { shallow: false, history: "push", scroll: false });
+  return { closeSheet: () => void setState({ [RECORD_KEY]: null, runid: null }) };
+}
+
 export function usePaymentTypeFilter(): [string | null, (value: string | null) => void] {
   const [state, setState] = useQueryStates({ ptype: parseAsAskFrom, page: parseAsAskFrom }, { shallow: false, scroll: false });
   return [state.ptype, value => void setState({ ptype: value, page: null })];

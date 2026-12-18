@@ -9,14 +9,17 @@ import {
   RiStickyNoteAddLine,
   RiTableLine,
   RiLineChartLine,
+  RiPlayLine,
 } from "@remixicon/react";
 import { useState } from "react";
 import { NeedsYouList, type NeedsYouItem } from "@/components/briefing/needs-you-list";
 import { NoteDialog } from "@/components/briefing/note-dialog";
 import { RestOfWeek } from "@/components/briefing/rest-of-week";
 import { ActionMenu } from "@/components/controls/action-menu";
+import { CopyButton } from "@/components/controls/copy-button";
 import { DateRangePicker } from "@/components/controls/date-range-picker";
 import { Hint } from "@/components/controls/hint";
+import { PostButton } from "@/components/controls/post-button";
 import { SegmentedControl } from "@/components/controls/segmented-control";
 import { TimeSelect } from "@/components/controls/time-select";
 import { SelectControl } from "@/components/controls/select-control";
@@ -207,6 +210,14 @@ export function ActionsSection() {
               { label: "PDF report", onSelect: () => undefined },
               { label: "CSV of rows", onSelect: () => undefined },
             ]} />
+          </div>
+        </Specimen>
+        <Specimen label="PostButton (audited form post, answers 303) · idle, pending, disabled · CopyButton">
+          <div className="flex flex-col gap-3">
+            <PostButton action="/components" fields={{ sample: "1" }} icon={RiPlayLine} label="Fetch from Tanda now" pendingLabel="Starting the fetch…" hint="Shows its pending label as soon as it is pressed." />
+            <PostButton action="/components" fields={{}} icon={RiPlayLine} label="Fetch from Tanda now" pendingLabel="Starting the fetch…" pending />
+            <PostButton action="/components" fields={{}} icon={RiPlayLine} label="Fetching from Tanda" pendingLabel="Starting the fetch…" disabled />
+            <CopyButton text={"TANDA tanda-api (failed)\n401 Unauthorized"} label="Copy all errors" />
           </div>
         </Specimen>
         <Specimen label="RecordSheet · NoteDialog">
