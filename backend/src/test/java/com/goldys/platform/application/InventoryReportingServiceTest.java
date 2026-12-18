@@ -14,7 +14,10 @@ import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.SeniorityCode;
 import com.goldys.platform.auth.UserRole;
+import com.goldys.platform.semantic.ActualCogsQuery;
+import com.goldys.platform.semantic.DailySalesMetric;
 import com.goldys.platform.semantic.InvoiceLineMetricsQuery;
+import com.goldys.platform.semantic.SalesMetricsQuery;
 import com.goldys.platform.semantic.catalog.MetricId;
 import com.goldys.platform.semantic.catalog.MetricPoint;
 import com.goldys.platform.semantic.catalog.MetricProvenance;
@@ -45,7 +48,11 @@ class InventoryReportingServiceTest {
 
     InventoryReportingService service =
         new InventoryReportingService(
-            mock(MetricQueryService.class), mock(InvoiceLineMetricsQuery.class), permissions);
+            mock(MetricQueryService.class),
+            mock(InvoiceLineMetricsQuery.class),
+            permissions,
+            mock(ActualCogsQuery.class),
+            mock(SalesMetricsQuery.class));
 
     assertThatThrownBy(() -> service.summary(OWNER, FROM, TO))
         .isInstanceOf(AccessDeniedException.class);
@@ -61,7 +68,12 @@ class InventoryReportingServiceTest {
 
     PermissionService permissions = mock(PermissionService.class);
     InventoryReportingService service =
-        new InventoryReportingService(metrics, mock(InvoiceLineMetricsQuery.class), permissions);
+        new InventoryReportingService(
+            metrics,
+            mock(InvoiceLineMetricsQuery.class),
+            permissions,
+            mock(ActualCogsQuery.class),
+            mock(SalesMetricsQuery.class));
 
     InventoryReportingService.InventorySummary summary = service.summary(OWNER, FROM, TO);
 
@@ -81,11 +93,67 @@ class InventoryReportingServiceTest {
 
     InventoryReportingService service =
         new InventoryReportingService(
-            metrics, mock(InvoiceLineMetricsQuery.class), mock(PermissionService.class));
+            metrics,
+            mock(InvoiceLineMetricsQuery.class),
+            mock(PermissionService.class),
+            mock(ActualCogsQuery.class),
+            mock(SalesMetricsQuery.class));
 
     InventoryReportingService.InventorySummary summary = service.summary(OWNER, FROM, TO);
 
     assertThat(summary.foodCostPercent()).isNull();
+  }
+
+  @Test
+  void cogsPercentNeedsSevenDaysOfNetSales() {
+    LocalDate monday = LocalDate.of(2026, 12, 7);
+    var week =
+        new ActualCogsQuery.Week(
+            monday,
+            monday.plusDays(6),
+            new ActualCogsQuery.Stocktake(1, monday, new BigDecimal("1000")),
+            new ActualCogsQuery.Stocktake(2, monday.plusDays(8), new BigDecimal("900")),
+            new BigDecimal("500"),
+            3,
+            new BigDecimal("600"),
+            null,
+            new BigDecimal("650"),
+            new BigDecimal("-50"));
+    List<DailySalesMetric> days =
+        java.util.stream.IntStream.range(0, 7)
+            .mapToObj(
+                i ->
+                    new DailySalesMetric(
+                        monday.plusDays(i),
+                        new BigDecimal("330"),
+                        new BigDecimal("300"),
+                        BigDecimal.ZERO,
+                        "X",
+                        false))
+            .toList();
+
+    var full = InventoryReportingService.view(week, days);
+    var partial = InventoryReportingService.view(week, days.subList(0, 6));
+
+    assertThat(full.netSales()).isEqualByComparingTo("2100");
+    assertThat(full.cogsPercent()).isEqualByComparingTo("28.57");
+    assertThat(partial.netSales()).isNull();
+    assertThat(partial.cogsPercent()).isNull();
+    assertThat(partial.cogs()).isEqualByComparingTo("600");
+  }
+
+  @Test
+  void cogsRejectsAnInvertedRange() {
+    InventoryReportingService service =
+        new InventoryReportingService(
+            mock(MetricQueryService.class),
+            mock(InvoiceLineMetricsQuery.class),
+            mock(PermissionService.class),
+            mock(ActualCogsQuery.class),
+            mock(SalesMetricsQuery.class));
+
+    assertThatThrownBy(() -> service.actualCogs(OWNER, TO.plusDays(1), TO))
+        .isInstanceOf(IllegalArgumentException.class);
   }
 
   private static MetricQueryService metricService(Object... idValues) {
