@@ -1,5 +1,6 @@
 import type { Api, InvoiceIngestFlag, RecipeCosting, ReconciliationException, RecomputeStatus } from "@/lib/api/types";
 import { load, type Loaded } from "@/lib/sales/sales";
+import { flaggedInvoices, flaggedName, invoiceFlagDetail, invoiceFlagLabel, type FlaggedInvoice } from "@/lib/stock/invoice-flags";
 import { withStockState } from "@/lib/url-state/parsers";
 import { addDays, dayLabel } from "@/lib/url-state/period";
 import { conflictRow, parseRecordKey, type ConflictSheetModel } from "./conflicts";
@@ -32,18 +33,22 @@ export const INVOICES_LISTED = 3;
 
 const SOURCE_TONE: Record<Exclude<SourceState, "ok">, ReviewTone> = { failing: "bad", gaps: "bad", held: "caution", nothing: "info" };
 
-const FLAG_WORDS: Record<string, string> = {
-  MISSING_PDF: "has no PDF linked",
-  AMBIGUOUS_PDF: "has a PDF that matches more than one invoice",
-  CSV_ONLY_LINE: "has a line in the export that isn't on the PDF",
-  TOTAL_MISSING: "has no total",
-};
-
 const names = (figures: readonly { name: string }[]) => figures.map(figure => figure.name).join(" and ") || "No source";
 
 const possessive = (name: string) => name.endsWith("s") ? `${name}'` : `${name}'s`;
 
 const plural = (count: number, one: string, many: string) => `${count.toLocaleString("en-AU")} ${count === 1 ? one : many}`;
+
+function invoiceItem(group: FlaggedInvoice): ReviewItem {
+  const name = flaggedName(group);
+  const [only] = group.flags;
+  const title = group.flags.length === 1 ? (name ? `${name}: ${invoiceFlagLabel(only.flagType)}` : invoiceFlagLabel(only.flagType))
+    : `${name ?? "An invoice"} has ${group.flags.length} checks`;
+  const detail = group.flags.length === 1 ? invoiceFlagDetail(only) ?? "Check it against the supplier's copy."
+    : group.flags.map(flag => `${invoiceFlagLabel(flag.flagType)}: ${invoiceFlagDetail(flag) ?? "no detail given"}`).join(". ");
+  return { id: group.key, tone: "caution", area: "Stock & COGS", title, detail,
+    target: { href: group.invoiceNumber ? `/invoices/${encodeURIComponent(group.invoiceNumber)}` : withStockState("/stock", { tab: "invoices" }) } };
+}
 
 export function buildReviewQueue(input: ReviewInput): ReviewItem[] {
   const items: ReviewItem[] = [];
@@ -83,19 +88,12 @@ export function buildReviewQueue(input: ReviewInput): ReviewItem[] {
     items.push({ id: "products", tone: "caution", area: "Conflicts", target: { href: "/data/conflicts?tab=products" },
       title: `Sources disagree on ${plural(input.productsTotal, "item sold", "items sold")}`, detail: "Changes top sellers and category mix." });
   }
-  const flagged = new Map<string, InvoiceIngestFlag[]>();
-  for (const flag of input.flags ?? []) {
-    if (!flag.invoiceNumber || flag.flagType === "PDF_ONLY_LINE") continue;
-    flagged.set(flag.invoiceNumber, [...(flagged.get(flag.invoiceNumber) ?? []), flag]);
-  }
-  if (flagged.size > INVOICES_LISTED) {
+  const flagged = flaggedInvoices(input.flags ?? []);
+  if (flagged.length > INVOICES_LISTED) {
     items.push({ id: "invoices", tone: "caution", area: "Stock & COGS", target: { href: withStockState("/stock", { tab: "invoices" }) },
-      title: `${plural(flagged.size, "invoice needs", "invoices need")} checking`, detail: "Invoice purchases may be off until they're checked." });
+      title: `${plural(flagged.length, "invoice needs", "invoices need")} checking`, detail: "Invoice purchases may be off until they're checked." });
   } else {
-    for (const [number, flags] of flagged) {
-      items.push({ id: `invoice:${number}`, tone: "caution", area: "Stock & COGS", target: { href: `/invoices/${encodeURIComponent(number)}` },
-        title: `Invoice ${number} ${FLAG_WORDS[flags[0].flagType] ?? "needs checking"}`, detail: "Invoice purchases may be off until it's checked against the supplier's copy." });
-    }
+    for (const group of flagged) items.push(invoiceItem(group));
   }
   const overdue = (input.recipes ?? []).filter(recipe => recipe.stale);
   if (overdue.length) {

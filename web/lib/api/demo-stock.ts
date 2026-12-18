@@ -351,16 +351,32 @@ export function createDemoStockApi(today = venueToday()): StockApi {
       return detail(findInvoice(invoice => invoice.summary.invoiceId === invoiceId, today));
     },
     async listInvoiceFlags(): Promise<InvoiceIngestFlag[]> {
-      return invoicesBetween(addDays(today, -28), addDays(today, -1), today)
+      const recent = invoicesBetween(addDays(today, -28), addDays(today, -1), today);
+      const flags: InvoiceIngestFlag[] = recent
         .filter(invoice => !invoice.summary.hasPdf || invoice.summary.totalAmount === null)
         .map(invoice => ({
-          flagType: invoice.summary.hasPdf ? "TOTAL_MISSING" : "MISSING_PDF",
+          flagType: invoice.summary.hasPdf ? "INVOICE_EXPORT_INCOMPLETE" : "MISSING_PDF",
           invoiceNumber: invoice.summary.invoiceNumber,
           pdfFilename: null,
           stockCode: null,
-          detail: invoice.summary.hasPdf ? "Invoice total not captured" : "No PDF linked to this invoice",
+          detail: invoice.summary.hasPdf ? "no header total; cannot reconcile" : "no PDF filename in CSV",
           occurredAt: `${invoice.summary.invoiceDate}T08:00:00Z`,
         }));
+      const withPdf = recent.find(invoice => invoice.summary.hasPdf && invoice.summary.totalAmount !== null && invoice.lines.length);
+      if (withPdf) {
+        const { invoiceNumber, invoiceDate } = withPdf.summary;
+        const pdf = `${invoiceNumber.toLowerCase()}.pdf`;
+        flags.push(
+          { flagType: "PDF_ONLY_LINE", invoiceNumber, pdfFilename: pdf, stockCode: withPdf.lines[0].stockCode, detail: withPdf.lines[0].productNameKey, occurredAt: `${invoiceDate}T09:30:00Z` },
+          { flagType: "INVOICE_AMOUNT_BASIS_UNVERIFIED", invoiceNumber, pdfFilename: pdf, stockCode: null,
+            detail: "Source discount or line amount basis requires review; original amounts retained, no automatic balancing or PDF convergence", occurredAt: `${invoiceDate}T09:30:00Z` },
+          { flagType: "PDF_CSV_MISMATCH", invoiceNumber, pdfFilename: pdf, stockCode: withPdf.lines[0].stockCode,
+            detail: "PDF quantity differs from the export", occurredAt: `${invoiceDate}T09:30:00Z` },
+        );
+      }
+      flags.push({ flagType: "AMBIGUOUS_PDF", invoiceNumber: null, pdfFilename: `scan-${addDays(today, -2)}.pdf`, stockCode: null,
+        detail: "PDF not linked to any invoice in the CTB export (PDF invoice number: unreadable)", occurredAt: `${addDays(today, -2)}T07:15:00Z` });
+      return flags;
     },
     async getRecipes() {
       return demoRecipes(today);
