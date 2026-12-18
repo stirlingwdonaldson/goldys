@@ -17,6 +17,7 @@ import type { SourceState } from "@/lib/data/sources";
 import type { Loaded } from "@/lib/sales/sales";
 import { useSourceSheet } from "@/lib/url-state/hooks";
 import { cn } from "@/lib/utils";
+import { OpenTableSync } from "./opentable-sync";
 import { SourceStateBadge } from "./source-state";
 
 export interface SourceSheetView {
@@ -31,6 +32,7 @@ export interface SourceSheetView {
   failures: Loaded<{ id: string; when: string; what: string; affected: number }[]>;
   technical: { id: string; connector: string; status: string; lastRun: string | null; runId: string | null; error: string | null }[];
   run: { action: string; returnTo: string; source: string } | null;
+  signInSync?: boolean;
   history?: Loaded<SourceHistoryView>;
   waiting?: { runId: string; text: string; href: string }[];
   retry?: { action: string; returnTo: string } | null;
@@ -211,6 +213,7 @@ export function SourceSheet({ view }: { view: SourceSheetView | null }) {
           label={view.fetching ? `Fetching from ${view.name}` : `Fetch from ${view.name} now`} pendingLabel="Starting the fetch…" disabled={view.fetching}
           hint="Runs the same fetch as the nightly schedule. It can take a few minutes." />
       ) : null}
+      {view.signInSync ? <OpenTableSync /> : null}
       {view.retry ? (
         <PostButton action={view.retry.action} fields={{ return: view.retry.returnTo }} icon={RiRefreshLine} variant="outline"
           label="Retry invoice files" pendingLabel="Checking invoice files…"

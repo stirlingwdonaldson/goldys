@@ -39,13 +39,11 @@ export function failureWords(type: string): string {
   return FAILURE_WORDS[type] ?? type.toLowerCase().replace(/_/g, " ").replace(/^\w/, letter => letter.toUpperCase());
 }
 
-export const CLASSIC_DATA_HEALTH = "/classic/data-health";
-
 const possessive = (name: string) => name.endsWith("s") ? `${name}'` : `${name}'s`;
 
 export function signInAction(code: string, name: string, affects: string): string {
   return code === "OPENTABLE"
-    ? `Sign in again with Sync OpenTable on Data health in the classic app. ${affects} stay out of date until you do.`
+    ? `Sign in again with Sync OpenTable on this source. ${affects} stay out of date until you do.`
     : `Renew ${possessive(name)} sign-in where it was set up. ${affects} stay out of date until you do.`;
 }
 

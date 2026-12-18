@@ -875,7 +875,38 @@ export interface DataApi {
   listResolutionRules(): Promise<ResolutionRule[]>;
   getRecomputeStatus(): Promise<RecomputeStatus>;
   listReconciliationAudit(page: number, size: number): Promise<DataPage<ReconciliationAuditEntry>>;
+  getOpenTableSession(): Promise<OpenTableSessionState>;
+  startOpenTableSession(mode: OpenTableSyncMode): Promise<OpenTableSessionState>;
+  sendOpenTableInput(input: OpenTableInput): Promise<void>;
+  endOpenTableSession(signOut: boolean): Promise<void>;
+  watchOpenTableSession(signal: AbortSignal): Promise<AsyncIterable<OpenTableEvent>>;
 }
+
+export type OpenTableSessionStateName = "DISCONNECTED" | "LOGIN_REQUIRED" | "SYNCING" | "DONE" | "FAILED";
+
+export type OpenTableSyncMode = "INCREMENTAL" | "FULL";
+
+export interface OpenTableSessionState {
+  state: OpenTableSessionStateName;
+  mode: OpenTableSyncMode;
+  runStatus: string | null;
+  detail: string | null;
+  at: string;
+}
+
+export interface OpenTableFrame {
+  jpegBase64: string;
+  width: number;
+  height: number;
+}
+
+export type OpenTableInput =
+  | { type: "mouse"; action: "down" | "up" | "move"; x: number; y: number; button?: "none" | "left" | "middle" | "right"; clickCount?: number }
+  | { type: "wheel"; x: number; y: number; deltaX: number; deltaY: number }
+  | { type: "key"; action: "down" | "up"; key: string; modifiers?: number }
+  | { type: "text"; text: string };
+
+export type OpenTableEvent = { type: "state"; state: OpenTableSessionState } | { type: "frame"; frame: OpenTableFrame };
 
 export type ConnectorRunStatus = "success" | "partial" | "failed" | "no_new_data" | "running" | "never_run";
 

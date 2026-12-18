@@ -33,7 +33,7 @@ const eslintConfig = defineConfig([
     rules: { "no-restricted-globals": "off" },
   },
   {
-    files: ["components/ask/ask-client.ts"],
+    files: ["components/ask/ask-client.ts", "components/data/opentable-client.ts"],
     rules: { "no-restricted-globals": "off" },
   },
   {
