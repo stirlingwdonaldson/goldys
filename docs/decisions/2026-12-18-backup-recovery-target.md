@@ -13,6 +13,9 @@ The requirement:
 - **Recovery point:** lose at most 15 minutes of data. That means continuous WAL
   archiving plus a nightly base backup, not periodic dumps alone.
 - **Location:** a separate VM on the Proxmox server, not the production VM.
+- **Second copy off the physical host (later):** a VM on the same Proxmox server does not
+  survive the host's disks, hardware or a compromise of the host. A weekly encrypted
+  copy to storage outside the building is required, but not in the first build.
 - **Restore test:** restore into a scratch database every quarter. A backup that has
   never been restored does not count.
 

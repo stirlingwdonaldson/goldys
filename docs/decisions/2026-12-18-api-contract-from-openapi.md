@@ -23,3 +23,6 @@ The spec, not the hand-written types, is the contract.
 - Enums are open on the client: an unknown value is shown as unknown rather than failing
   the whole response. This replaces the closed `z.enum` checks in Ask.
 - Frontend and backend still release as a pair; the spec adds no `/v1/` versioning.
+- Only the owner view (`web/`) moves to the generated types. The classic app
+  (`frontend/`, under `/classic`) keeps its hand-written types until it is retired once
+  the owner view is complete; endpoints only it uses go with it. The Java backend stays.
