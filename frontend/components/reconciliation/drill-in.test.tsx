@@ -30,7 +30,7 @@ const record: ReconciliationRecord = {
   ],
 };
 
-const fakeApi = vi.hoisted(() => ({ listResolutionRules: async () => [] }));
+const fakeApi = vi.hoisted(() => ({ listResolutionRules: async () => [], saveResolutionRule: vi.fn(async () => ({})) }));
 vi.mock("@/lib/demo-mode", () => ({ useApi: () => fakeApi }));
 
 function renderSheet(onSave = vi.fn(async () => {})) {
@@ -65,4 +65,15 @@ describe("ReconciliationDrillIn", () => {
     fireEvent.click(save);
     expect(onSave).toHaveBeenCalledWith("amount", "Lightspeed", "Till matches bank", "Net amount");
   });
+  it("saves a standing daily-sales priority without creating a one-off override", async () => {
+    const onSave = renderSheet();
+    fireEvent.click(await screen.findByRole("radio", { name: "Lightspeed: $248.50" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save global rule" }));
+    await vi.waitFor(() => expect(fakeApi.saveResolutionRule).toHaveBeenCalledWith({
+      entityType: "daily_sales", fieldKey: "daily_sales", strategy: "priority",
+      sourcePriority: ["LIGHTSPEED", "CTB"],
+    }));
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
 });
