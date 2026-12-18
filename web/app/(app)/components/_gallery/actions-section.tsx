@@ -6,13 +6,11 @@ import {
   RiFileCopyLine,
   RiDeleteBinLine,
   RiInformationLine,
-  RiStickyNoteAddLine,
   RiTableLine,
   RiLineChartLine,
 } from "@remixicon/react";
 import { useState } from "react";
 import { NeedsYouList, type NeedsYouItem } from "@/components/briefing/needs-you-list";
-import { NoteDialog } from "@/components/briefing/note-dialog";
 import { RestOfWeek } from "@/components/briefing/rest-of-week";
 import { ActionMenu } from "@/components/controls/action-menu";
 import { DateRangePicker } from "@/components/controls/date-range-picker";
@@ -69,18 +67,16 @@ function sampleNeedsYou(hrefWithState: (path: string) => string): NeedsYouItem[]
 
 export function ListsSection() {
   const { hrefWithState } = useUrlState();
-  const [notes, setNotes] = useState<Record<string, string>>({ labour: "Two functions on Saturday; extra floor staff agreed." });
-  const items = sampleNeedsYou(hrefWithState).map(item => ({ ...item, note: notes[item.id] }));
   return (
-    <GallerySection id="lists" title="Lists" description="NeedsYouList (Open and Add a note, with NoteDialog; notes are optional; past its limit, and N more expands in place with ?needs=all), its empty state, and RestOfWeek (labour column only when rostered hours are given).">
+    <GallerySection id="lists" title="Lists" description="NeedsYouList (Open; past its limit, and N more expands in place with ?needs=all), its empty state, and RestOfWeek (labour column only when rostered hours are given).">
       <Specimen label="NeedsYouList">
         <SectionCard title="Needs you">
-          <NeedsYouList items={items} onSaveNote={(id, note) => setNotes(current => ({ ...current, [id]: note }))} />
+          <NeedsYouList items={sampleNeedsYou(hrefWithState)} />
         </SectionCard>
       </Specimen>
       <SpecimenGrid>
         <Specimen label="NeedsYouList · empty">
-          <SectionCard title="Needs you"><NeedsYouList items={[]} onSaveNote={() => undefined} /></SectionCard>
+          <SectionCard title="Needs you"><NeedsYouList items={[]} /></SectionCard>
         </Specimen>
         <Specimen label="RestOfWeek · Sunday bookings missing">
           <SectionCard title="Rest of the week" flush><RestOfWeek days={SAMPLE_REST_OF_WEEK} /></SectionCard>
@@ -90,7 +86,7 @@ export function ListsSection() {
             <RestOfWeek days={SAMPLE_REST_OF_WEEK.map(({ day, bookings, bookingsLastYear }) => ({ day, bookings, bookingsLastYear }))} />
           </SectionCard>
         </Specimen>
-        <Specimen label="NeedsYouList · more than the limit, no notes yet · and N more expands (?needs=all)">
+        <Specimen label="NeedsYouList · more than the limit · and N more expands (?needs=all)">
           <SectionCard title="Needs you">
             <NeedsYouList limit={2} items={sampleNeedsYou(hrefWithState)} />
           </SectionCard>
@@ -116,10 +112,9 @@ export function ActionsSection() {
   const [department, setDepartment] = useState<"all" | "boh" | "foh">("all");
   const [opensAt, setOpensAt] = useState("12:00");
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [dialogOpen, setDialogOpen] = useState(false);
   return (
     <GallerySection id="actions" title="Actions and controls"
-      description="Stock primitives used directly (Button, Badge, Tabs, Input, Switch, Checkbox) and Goldy's controls: SegmentedControl, SelectControl, TimeSelect, DateRangePicker, Hint, ActionMenu, RecordSheet, NoteDialog, EmptyState.">
+      description="Stock primitives used directly (Button, Badge, Tabs, Input, Switch, Checkbox) and Goldy's controls: SegmentedControl, SelectControl, TimeSelect, DateRangePicker, Hint, ActionMenu, RecordSheet, EmptyState.">
       <Specimen label="Button · every variant × size">
         <div className="flex flex-col gap-3 overflow-x-auto">
           {BUTTON_VARIANTS.map(variant => (
@@ -199,7 +194,6 @@ export function ActionsSection() {
               <Button variant="outline" size="sm"><RiDownloadLine data-icon="inline-start" />Download</Button>
             </Hint>
             <ActionMenu label="Row actions" actions={[
-              { label: "Add a note", icon: RiStickyNoteAddLine, onSelect: () => setDialogOpen(true) },
               { label: "Copy link", icon: RiFileCopyLine, onSelect: () => undefined },
               { label: "Remove target", icon: RiDeleteBinLine, onSelect: () => undefined, destructive: true },
             ]} />
@@ -209,10 +203,9 @@ export function ActionsSection() {
             ]} />
           </div>
         </Specimen>
-        <Specimen label="RecordSheet · NoteDialog">
+        <Specimen label="RecordSheet">
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setSheetOpen(true)}>Open a record sheet</Button>
-            <Button variant="outline" onClick={() => setDialogOpen(true)}>Open the note dialog</Button>
           </div>
           <RecordSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Invoice 48213" description="Carlton & United Breweries, 14 Dec"
             fields={[
@@ -220,7 +213,6 @@ export function ActionsSection() {
               { label: "Amount", value: "$4,812.60" },
               { label: "Source", value: "Cooking the Books" },
             ]} />
-          <NoteDialog open={dialogOpen} onOpenChange={setDialogOpen} subject="Labour over budget, FOH" onSave={() => undefined} />
         </Specimen>
       </SpecimenGrid>
       <SpecimenGrid>
@@ -242,7 +234,7 @@ export function ActionsSection() {
             </Field>
             <Field orientation="horizontal">
               <Switch id="sample-switch" defaultChecked />
-              <FieldLabel htmlFor="sample-switch" className="font-normal">Include notes in the report</FieldLabel>
+              <FieldLabel htmlFor="sample-switch" className="font-normal">Compare with last year</FieldLabel>
             </Field>
             <Field orientation="horizontal">
               <Checkbox id="sample-check" />
@@ -252,10 +244,8 @@ export function ActionsSection() {
         </Specimen>
         <div className="flex flex-col gap-4">
           <Specimen label="EmptyState">
-            <SectionCard title="Notes this week">
-              <EmptyState message="No notes yet">
-                <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)}>Add a note</Button>
-              </EmptyState>
+            <SectionCard title="Needs you">
+              <EmptyState message="Nothing needs you" />
             </SectionCard>
           </Specimen>
           <Specimen label="Skeleton · tile, chart, rows">
