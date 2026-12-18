@@ -34,3 +34,20 @@ gaps for now.
   listing that conflict; in demo the row disappears. Unchecked.
 - **Live mode untested:** response shapes were matched to the backend's types by reading
   the code, not by running against it.
+
+## Build order and what blocks retiring `frontend/`
+
+Decided 2026-12-18 with the owner
+([#407](https://github.com/stirlingwdonaldson/goldys/issues/407) item 10). Only the pages that
+change figures or fix data block retiring `frontend/`. Food/Bev mappings come first, because
+every Food/Bev split (`resolved_reporting_sales_between`) reads `product_reporting_mapping`,
+and classic `/products` is its only writer.
+
+| Order | Page | Blocks retiring `frontend/` |
+|---|---|---|
+| 1 | Products and categories: the category list, Food/Bev reporting mappings and their review queue | Yes |
+| 2 | Rule editing in Conflicts and rules | Yes |
+| 3 | CSV uploads, the Lightspeed CSV import and OpenTable sync, on Sources | Yes |
+| 4 | Ask Goldy's conversation rename and delete | No |
+| 5 | Explorer, including where a figure comes from | No |
+| 6 | Saved views: deferred until the owner uses custom dashboards | No |
