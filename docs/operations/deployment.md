@@ -36,6 +36,10 @@ for back-compat.
 
 ## Production
 
+For the existing VM, use the [durable deployment migration and cutover runbook](deployment-independence.md)
+for issue #326. Its live cutover remains pending; generic checkout commands below
+are not an approved upgrade or rollback procedure for that installation.
+
 ```bash
 cp .env.example .env.prod                 # fill in POSTGRES_PASSWORD and any connector tokens
 docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
