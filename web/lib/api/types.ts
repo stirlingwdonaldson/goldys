@@ -149,6 +149,18 @@ export interface ForecastDay {
   p90: number | null;
   food: number | null;
   bev: number | null;
+  baseline?: number | null;
+  bookedCovers?: number | null;
+  observedBookedCovers?: number | null;
+  publicHoliday?: boolean | null;
+  publicHolidayName?: string | null;
+  publicHolidayEve?: boolean | null;
+  dayAfterPublicHoliday?: boolean | null;
+  schoolHoliday?: boolean | null;
+  uniInSession?: boolean | null;
+  serviceTempMaxC?: number | null;
+  serviceRainMm?: number | null;
+  weatherSource?: string | null;
 }
 
 export interface ForecastDiagnostics {
