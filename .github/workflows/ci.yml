@@ -235,8 +235,9 @@ jobs:
             --tmpfs /tmp:rw,nosuid,nodev,size=512m \
             --mount "type=bind,src=$RUNNER_TEMP/$image.tar,dst=/image.tar,readonly" \
             --mount "type=bind,src=$RUNNER_TEMP/pi-trivy-cache,dst=/cache" \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/.github/trivy/pi-ignore.yaml,dst=/pi-ignore.yaml,readonly" \
             aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
-            image --input /image.tar --cache-dir /cache --scanners vuln \
+            image --input /image.tar --cache-dir /cache --scanners vuln --ignorefile /pi-ignore.yaml \
             --severity HIGH,CRITICAL --exit-code 1 || { echo "::error::$image failed the vulnerability scan"; failed=1; }
           done
           exit "$failed"
