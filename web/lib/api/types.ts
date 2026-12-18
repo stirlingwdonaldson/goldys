@@ -23,6 +23,7 @@ export interface Api extends ReportingApi, DataApi {
 export interface ReportingApi extends SalesApi, StockApi, CashApi, GuestsApi {
   getWeeklyReport(from: string, weeks: number): Promise<WeeklyReport>;
   createWeeklyReportWorkbook(from: string, weeks: number): Promise<WeeklyReportWorkbook>;
+  downloadWeeklyReport(from: string, weeks: number): Promise<WeeklyReportDownload>;
   getLabourSummary(from: string, to: string): Promise<LabourSummary>;
   getDataCompleteness(from: string, to: string): Promise<DataCompleteness>;
   getTopItemStockCover(horizonDays: number): Promise<StockCoverForecast>;
@@ -236,6 +237,12 @@ export interface WeeklyReportWorkbook {
   contentType: string;
   base64: string;
   sha256: string;
+}
+
+export interface WeeklyReportDownload {
+  filename: string;
+  contentType: string;
+  base64: string;
 }
 
 export interface LabourDay {

@@ -138,6 +138,36 @@ class WeeklyReportWorkbookTest {
     }
   }
 
+  @Test
+  void weekToDateExportTitlesTheFileAndBlanksDaysStillToCome() throws Exception {
+    WeeklyReport report;
+    try (var input = getClass().getResourceAsStream("/weekly-report-output/complete.json")) {
+      report = JSON.readValue(input, WeeklyReport.class);
+    }
+    var week = report.weeks().getFirst();
+    var today = week.dates().get(2);
+    var files = unzip(WeeklyReportWorkbook.render(report, today));
+    assertThat(cells(files.get("xl/worksheets/sheet1.xml")).get("A1"))
+        .isEqualTo("Goldy's weekly report — Week to date");
+    var detail = cells(files.get("xl/worksheets/sheet2.xml"));
+    assertThat(detail.get("A1")).isEqualTo("Goldy's weekly report — Week to date");
+    var field = week.rows().getFirst();
+    assertNumeric(detail.get("E4"), field.days().get(0));
+    assertNumeric(detail.get("G4"), field.days().get(2));
+    for (String column : List.of("H", "I", "J", "K")) assertThat(detail.get(column + "4")).isNull();
+    assertNumeric(detail.get("L4"), field.total());
+
+    var finished = week.end().plusDays(1);
+    assertThat(WeeklyReportWorkbook.render(report, finished))
+        .containsExactly(WeeklyReportWorkbook.render(report));
+    assertThat(
+            cells(
+                    unzip(WeeklyReportWorkbook.render(report, finished))
+                        .get("xl/worksheets/sheet1.xml"))
+                .get("A1"))
+        .isEqualTo("Goldy's weekly report");
+  }
+
   private static void assertNumeric(String actual, BigDecimal expected) {
     if (expected == null) assertThat(actual).isNull();
     else assertThat(new BigDecimal(actual)).isEqualByComparingTo(expected);

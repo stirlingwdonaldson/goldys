@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -19,10 +20,22 @@ final class WeeklyReportWorkbook {
 
   private record Sheet(String name, List<List<Object>> rows) {}
 
+  static final String TITLE = "Goldy's weekly report";
+  static final String WEEK_TO_DATE_TITLE = TITLE + " — Week to date";
+
   static byte[] render(WeeklyReport report) {
+    return render(report, null);
+  }
+
+  static boolean weekToDate(WeeklyReport report, LocalDate today) {
+    return today != null && !report.to().isBefore(today);
+  }
+
+  static byte[] render(WeeklyReport report, LocalDate today) {
+    String title = weekToDate(report, today) ? WEEK_TO_DATE_TITLE : TITLE;
     List<Sheet> sheets = new ArrayList<>();
     List<List<Object>> summary = new ArrayList<>();
-    summary.add(row("Goldy's weekly report"));
+    summary.add(row(title));
     summary.add(row("From", report.from(), "To", report.to()));
     summary.add(row("Generated", report.generatedAt(), "Timezone", report.timezone()));
     summary.add(
@@ -73,7 +86,7 @@ final class WeeklyReportWorkbook {
             "Locked"));
     for (var week : report.weeks()) {
       List<List<Object>> detail = new ArrayList<>();
-      detail.add(row("Goldy's weekly report", week.start(), week.end()));
+      detail.add(row(title, week.start(), week.end()));
       detail.add(row("Generated", report.generatedAt(), "Timezone", report.timezone()));
       var headings = row("Section", "Field", "Unit", "Status");
       headings.addAll(week.dates());
@@ -94,7 +107,10 @@ final class WeeklyReportWorkbook {
                 outcome,
                 reason));
         var values = row(field.section(), field.label(), field.unit(), field.status());
-        field.days().forEach(value -> values.add(numeric(value, field.unit())));
+        for (int day = 0; day < field.days().size(); day++) {
+          boolean toCome = today != null && week.dates().get(day).isAfter(today);
+          values.add(toCome ? null : numeric(field.days().get(day), field.unit()));
+        }
         values.addAll(row(numeric(field.total(), field.unit()), outcome, reason));
         detail.add(values);
         for (String note : field.notes())
