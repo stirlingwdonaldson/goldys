@@ -33,7 +33,7 @@ export function demoConnectorStatuses(today = venueToday()): ConnectorStatus[] {
     { source: "LIGHTSPEED", connectorName: "lightspeed-sale-items", lastRunAt: at(lastNight, "19:00:00"), status: "success", failureCount: 0, runnable: false },
     { source: "LIGHTSPEED", connectorName: "lightspeed-payments", lastRunAt: at(lastNight, "19:02:00"), status: "success", failureCount: 0, runnable: false },
     { source: "TANDA", connectorName: "tanda-api", lastRunAt: at(lastNight, "19:30:00"), status: "failed", failureCount: 2, runnable: true,
-      failure: { type: "CONNECTOR_FETCH_FAILED", message: "Tanda refused the API token (401 Unauthorized).", at: at(lastNight, "19:30:04"), failureClass: "RECOVERABLE",
+      failure: { type: "CONNECTOR_AUTH_FAILED", message: "Tanda refused the API token (401 Unauthorized).", at: at(lastNight, "19:30:04"), failureClass: "RECOVERABLE",
         stackTrace: "com.goldys.connectors.tanda.TandaClientException: 401 Unauthorized\n\tat com.goldys.connectors.tanda.TandaClient.get(TandaClient.java:88)\n\tat com.goldys.connectors.tanda.TandaConnector.fetch(TandaConnector.java:41)" },
       evidence: { runId: "demo-tanda-latest", recordedStatus: "FAILED", qualifications: [], unresolvedRuns: 2, oldestUnresolvedRunId: "demo-tanda-earlier", oldestFailureAt: at(addDays(today, -2), "19:30:04"), heldDeliveries: [] } },
     { source: "CTB", connectorName: "ctb-revenue", lastRunAt: at(lastNight, "20:00:00"), status: "success", failureCount: 0, runnable: true },
@@ -41,7 +41,7 @@ export function demoConnectorStatuses(today = venueToday()): ConnectorStatus[] {
       failure: { type: "INVOICE_IDENTITY_WITHHELD", message: "1 invoice held until its supplier is confirmed. Other invoices processed.", at: at(lastNight, "20:05:09"), failureClass: "NEEDS_REVIEW" },
       evidence: { runId: "demo-ctb-invoices", recordedStatus: "PARTIAL", qualifications: [], unresolvedRuns: 1, oldestUnresolvedRunId: "demo-ctb-invoices", oldestFailureAt: at(lastNight, "20:05:09"),
         heldDeliveries: [{ runId: "demo-ctb-invoices", reason: { type: "INVOICE_IDENTITY_WITHHELD", message: "Supplier on the PDF doesn't match the export.", at: at(lastNight, "20:05:09") } }] } },
-    { source: "OPENTABLE", connectorName: "opentable-reservations", lastRunAt: at(lastNight, "18:45:00"), status: "success", failureCount: 0, runnable: false },
+    { source: "OPENTABLE", connectorName: "opentable-reservations", lastRunAt: at(addDays(today, -3), "18:45:00"), status: "success", failureCount: 0, runnable: false },
     { source: "OPENTABLE", connectorName: "opentable-reviews", lastRunAt: at(lastNight, "18:46:00"), status: "no_new_data", failureCount: 0, runnable: false },
   ];
 }
@@ -51,12 +51,12 @@ export function demoConnectorFailures(today = venueToday()): ConnectorFailureEvi
   const missingSales = demoGaps(today).salesMissing[0];
   return [
     { runId: "demo-tanda-latest", source: "TANDA", connectorName: "tanda-api", status: "FAILED", startedAt: at(lastNight, "19:30:00"), completedAt: at(lastNight, "19:30:04"),
-      failureType: "CONNECTOR_FETCH_FAILED", failureAt: at(lastNight, "19:30:04"), failureCount: 1, failureScopes: [], failureScopeCount: 0 },
+      failureType: "CONNECTOR_AUTH_FAILED", failureAt: at(lastNight, "19:30:04"), failureCount: 1, failureScopes: [], failureScopeCount: 0 },
     { runId: "demo-ctb-invoices", source: "CTB", connectorName: "ctb-invoices", status: "PARTIAL", startedAt: at(lastNight, "20:05:00"), completedAt: at(lastNight, "20:05:09"),
       failureType: "INVOICE_IDENTITY_WITHHELD", failureAt: at(lastNight, "20:05:09"), failureCount: 1,
       failureScopes: [{ scope: "invoice:INV-20418", failureType: "INVOICE_IDENTITY_WITHHELD", retainedRawIds: ["00000000-0000-0000-0000-000000000003"] }], failureScopeCount: 1 },
     { runId: "demo-tanda-earlier", source: "TANDA", connectorName: "tanda-api", status: "FAILED", startedAt: at(addDays(today, -2), "19:30:00"), completedAt: at(addDays(today, -2), "19:30:04"),
-      failureType: "CONNECTOR_FETCH_FAILED", failureAt: at(addDays(today, -2), "19:30:04"), failureCount: 1, failureScopes: [], failureScopeCount: 0 },
+      failureType: "CONNECTOR_AUTH_FAILED", failureAt: at(addDays(today, -2), "19:30:04"), failureCount: 1, failureScopes: [], failureScopeCount: 0 },
     { runId: "demo-lightspeed-gap", source: "LIGHTSPEED", connectorName: "lightspeed-sale-items", status: "FAILED", startedAt: at(missingSales, "19:00:00"), completedAt: at(missingSales, "19:03:00"),
       failureType: "CONNECTOR_SCHEMA_MISMATCH", failureAt: at(missingSales, "19:03:00"), failureCount: 1,
       failureScopes: [{ scope: `sale-items:${missingSales}`, failureType: "CONNECTOR_SCHEMA_MISMATCH", retainedRawIds: ["00000000-0000-0000-0000-000000000001"] }], failureScopeCount: 1 },

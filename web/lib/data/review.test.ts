@@ -26,6 +26,15 @@ describe("buildReviewQueue", () => {
     expect(items).toEqual([expect.objectContaining({ id: "products", title: "Sources disagree on 4 items sold" })]);
   });
 
+  it("ranks a source needing sign-in as bad and a late one as caution, opening the source", () => {
+    const items = buildReviewQueue({ ...empty, sourceIssues: [
+      { source: "OPENTABLE", state: "late", title: "OpenTable is late", detail: "" },
+      { source: "TANDA", state: "signIn", title: "Tanda needs you to sign in again", detail: "Renew it." },
+    ] });
+    expect(items.map(item => [item.id, item.tone])).toEqual([["source:TANDA:signIn", "bad"], ["source:OPENTABLE:late", "caution"]]);
+    expect(items[0].target).toEqual({ record: "source:TANDA" });
+  });
+
   it("is empty when nothing is wrong", () => {
     expect(buildReviewQueue(empty)).toEqual([]);
   });

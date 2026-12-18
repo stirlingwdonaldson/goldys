@@ -4,7 +4,7 @@ import { RiArrowDownSLine, RiPlayLine } from "@remixicon/react";
 import { Notice } from "@/components/states/notice";
 import { SectionStatusView } from "@/components/states/section-status";
 import { RecordSheet } from "@/components/tables/record-sheet";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { SourceState } from "@/lib/data/sources";
 import type { Loaded } from "@/lib/sales/sales";
@@ -18,7 +18,8 @@ export interface SourceSheetView {
   affects: string;
   delivered: string | null;
   missingDays: string[];
-  problems: { id: string; what: string; message: string | null; when: string | null }[];
+  heldDays: { day: string; reason: string }[];
+  problems: { id: string; what: string; message: string | null; when: string | null; link: { href: string; label: string } | null }[];
   failures: Loaded<{ id: string; when: string; what: string; affected: number }[]>;
   technical: { id: string; connector: string; status: string; lastRun: string | null; runId: string | null; error: string | null }[];
   run: { action: string; returnTo: string; source: string } | null;
@@ -50,6 +51,7 @@ export function SourceSheet({ view }: { view: SourceSheetView | null }) {
               <span className="font-medium">{problem.what}</span>
               {problem.message ? <span className="text-muted-foreground">{problem.message}</span> : null}
               {problem.when ? <span className="text-xs text-muted-foreground">{problem.when}</span> : null}
+              {problem.link ? <a href={problem.link.href} className={buttonVariants({ variant: "outline", size: "sm", className: "mt-1 self-start" })}>{problem.link.label}</a> : null}
             </li>
           ))}
         </Lines>
@@ -68,6 +70,16 @@ export function SourceSheet({ view }: { view: SourceSheetView | null }) {
       {view.missingDays.length ? (
         <Lines title="Days not received, last 4 weeks">
           {view.missingDays.map(day => <li key={day} className="py-2">{day}</li>)}
+        </Lines>
+      ) : null}
+      {view.heldDays.length ? (
+        <Lines title="Days held for a check, last 4 weeks">
+          {view.heldDays.map(held => (
+            <li key={held.day} className="flex flex-col gap-0.5 py-2">
+              <span>{held.day}</span>
+              <span className="text-muted-foreground">{held.reason}</span>
+            </li>
+          ))}
         </Lines>
       ) : null}
       <section aria-label="Failed deliveries" className="flex flex-col gap-2">

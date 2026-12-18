@@ -30,7 +30,7 @@ export interface ReviewInput {
 export const PRODUCTS_LISTED = 3;
 export const INVOICES_LISTED = 3;
 
-const SOURCE_TONE: Record<Exclude<SourceState, "ok">, ReviewTone> = { failing: "bad", gaps: "bad", held: "caution", nothing: "info" };
+const SOURCE_TONE: Record<Exclude<SourceState, "ok">, ReviewTone> = { signIn: "bad", failing: "bad", gaps: "bad", held: "caution", late: "caution", nothing: "info" };
 
 const FLAG_WORDS: Record<string, string> = {
   MISSING_PDF: "has no PDF linked",
@@ -131,11 +131,13 @@ export async function loadReview(api: Api, today: string, record: string | null)
   const covered = new Set((value(daily)?.items ?? []).filter(row => row.status === "missing")
     .flatMap(row => row.sources.filter(source => source.value === null).map(source => `${source.source.toUpperCase()}:${row.recordId}`)));
   const sources = connectors.kind === "ok"
-    ? summariseSources(connectors.value, (value(completeness)?.days ?? []).filter(day => !covered.has(`${day.source.toUpperCase()}:${day.date}`)))
+    ? summariseSources(connectors.value,
+      (value(completeness)?.days ?? []).filter(day => !covered.has(`${day.source.toUpperCase()}:${day.date}`)),
+      value(completeness)?.sources ?? [])
     : null;
   const unchecked = [
     connectors.kind !== "ok" ? "sources" : null,
-    completeness.kind !== "ok" ? "which days each source sent" : null,
+    completeness.kind !== "ok" ? "which days each source sent and whether any is late or needs sign-in" : null,
     daily.kind !== "ok" ? "daily sales conflicts" : null,
     products.kind !== "ok" ? "items sold conflicts" : null,
     flags.kind !== "ok" ? "invoice checks" : null,
