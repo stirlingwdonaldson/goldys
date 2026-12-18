@@ -12,6 +12,7 @@ import { MetricGrid } from "@/components/metrics/metric-grid";
 import { MetricTile } from "@/components/metrics/metric-tile";
 import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
+import { Qualifications } from "@/components/states/qualifications";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
 import { UnderDevelopment } from "@/components/states/under-development";
 import { RecordTabs } from "@/components/tables/record-tabs";
@@ -115,7 +116,12 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
     const sheetRows = [...(model.days.kind === "ok" ? model.days.value : []), ...(model.ahead.kind === "ok" ? model.ahead.value : [])];
 
     return {
-      verdict: <MetricGrid>{model.headlines.map(headline => tile(headline, "md"))}</MetricGrid>,
+      verdict: (
+        <div className="flex flex-col gap-3">
+          <MetricGrid>{model.headlines.map(headline => tile(headline, "md"))}</MetricGrid>
+          <Qualifications notices={model.notices} />
+        </div>
+      ),
       chart: unsplit ? (
         <Notice tone="info">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
