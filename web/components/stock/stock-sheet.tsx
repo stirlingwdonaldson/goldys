@@ -13,6 +13,7 @@ import type { ItemChange, StockSheet as Sheet } from "@/lib/stock/stock";
 import { useServerRecord } from "@/lib/url-state/hooks";
 import { dayLabel, venueToday } from "@/lib/url-state/period";
 import { figure } from "./stock-tables";
+import { DocumentList, type DocumentListState } from "@/components/tables/document-list";
 
 function Lines({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -70,6 +71,14 @@ const CHANGE_DETAIL: Record<ItemChange["status"], (change: ItemChange) => string
 
 const CHANGES_SHOWN = 15;
 
+function pdfField(pdfs: DocumentListState | undefined, hasPdf: boolean): React.ReactNode {
+  if (!pdfs) return hasPdf ? "Linked" : <MissingValue reason="No PDF linked yet" />;
+  if (pdfs.kind === "ok") return pdfs.documents.length === 1 ? "1 linked" : `${pdfs.documents.length} linked, choose below`;
+  if (pdfs.kind === "denied") return "No access";
+  if (pdfs.kind === "error") return "Couldn't load";
+  return <MissingValue reason={pdfs.reason} />;
+}
+
 export function StockSheet({ sheet }: { sheet: Sheet }) {
   const { closeRecord } = useServerRecord();
   if (!sheet) return <RecordSheet open={false} onClose={closeRecord} title="" fields={[]} />;
@@ -108,7 +117,7 @@ export function StockSheet({ sheet }: { sheet: Sheet }) {
       { label: "Lines add up to", value: figure(invoice.lineSubtotal, "currency", undefined, true) },
       { label: "Due", value: invoice.dueDate ? dayLabel(invoice.dueDate) : <MissingValue /> },
       { label: "Purchase order", value: invoice.purchaseNumber ?? <MissingValue reason="None given" /> },
-      { label: "PDF", value: invoice.hasPdf ? "Linked" : <MissingValue reason="No PDF linked yet" /> },
+      { label: "PDF", value: pdfField(sheet.pdfs, invoice.hasPdf) },
     ];
     return (
       <RecordSheet open onClose={closeRecord} title={`Invoice ${invoice.invoiceNumber}`}
@@ -125,6 +134,7 @@ export function StockSheet({ sheet }: { sheet: Sheet }) {
               value={formatValue(line.lineTotal, "currency", { cents: true })} />
           ))}
         </Lines>
+        {sheet.pdfs ? <DocumentList title={sheet.pdfs.kind === "ok" && sheet.pdfs.documents.length > 1 ? "Supplier PDFs" : "Supplier PDF"} state={sheet.pdfs} /> : null}
       </RecordSheet>
     );
   }

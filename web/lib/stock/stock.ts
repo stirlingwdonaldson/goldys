@@ -16,6 +16,8 @@ import type {
 } from "@/lib/api/types";
 import { chartWeeks, datesOf, dayList, load, map, mondaysBetween, reportWeeks, salesWindow, type Loaded, type SalesWindow } from "@/lib/sales/sales";
 import { addDays, type Period } from "@/lib/url-state/period";
+import type { DocumentListState } from "@/components/tables/document-list";
+import { loadInvoicePdfs } from "./invoice-documents";
 import type { Scope, StockTab } from "@/lib/url-state/parsers";
 import { flaggedInvoices, type FlaggedInvoice } from "./invoice-flags";
 
@@ -50,7 +52,7 @@ export interface ItemChange { key: string; name: string; unit: string | null; be
 
 export type StockSheet =
   | { kind: "wastage"; record: WastageRecord }
-  | { kind: "invoice"; invoice: Loaded<InvoiceDetail>; flags: InvoiceIngestFlag[] }
+  | { kind: "invoice"; invoice: Loaded<InvoiceDetail>; flags: InvoiceIngestFlag[]; pdfs?: DocumentListState }
   | { kind: "stocktake"; stocktake: CountedStocktake; lines: Loaded<StocktakeLine[]>; previous: CountedStocktake | null; changes: Loaded<ItemChange[]> }
   | { kind: "recipe"; recipe: RecipeCosting; composition: Loaded<RecipeComposition | null> }
   | null;
@@ -296,7 +298,8 @@ async function loadSheet(api: ReportingApi, record: string | null, context: {
   if (number || invoiceId) {
     const invoice = await load(number ? api.getInvoice(number) : api.getInvoiceById(invoiceId!));
     const key = invoice.kind === "ok" ? invoice.value.invoiceNumber : number;
-    return { kind: "invoice", invoice, flags: context.flags.filter(flag => flag.invoiceNumber === key) };
+    const pdfs = invoice.kind === "ok" ? await loadInvoicePdfs(api, invoice.value) : undefined;
+    return { kind: "invoice", invoice, flags: context.flags.filter(flag => flag.invoiceNumber === key), pdfs };
   }
   const take = sheetId(record, "s");
   if (take && context.stocktakes.kind === "ok") {
