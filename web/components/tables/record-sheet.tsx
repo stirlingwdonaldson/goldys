@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 export interface RecordField {
@@ -15,11 +16,12 @@ export function RecordSheet({ open, onClose, title, description, fields, childre
   fields: RecordField[];
   children?: React.ReactNode;
 }) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
   return (
     <Sheet open={open} onOpenChange={next => { if (!next) onClose(); }}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-md data-[side=right]:sm:max-w-md">
+      <SheetContent side="right" initialFocus={titleRef} className="w-full gap-0 sm:max-w-md data-[side=right]:sm:max-w-md">
         <SheetHeader className="border-b">
-          <SheetTitle>{title}</SheetTitle>
+          <SheetTitle ref={titleRef} tabIndex={-1} className="outline-none">{title}</SheetTitle>
           {description ? <SheetDescription>{description}</SheetDescription> : null}
         </SheetHeader>
         <div className="flex flex-col gap-6 overflow-y-auto p-4">
