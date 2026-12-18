@@ -1,6 +1,8 @@
 export type SortDirection = "asc" | "desc";
 export type SortValue = number | string | null;
 
+export interface TableSort { column: string; direction: SortDirection }
+
 export function sortRows<T>(rows: readonly T[], value: (row: T) => SortValue, direction: SortDirection): T[] {
   const sign = direction === "asc" ? 1 : -1;
   return [...rows].sort((a, b) => {
@@ -12,7 +14,7 @@ export function sortRows<T>(rows: readonly T[], value: (row: T) => SortValue, di
   });
 }
 
-export function nextSort(current: { column: string; direction: SortDirection } | null, column: string, numeric: boolean) {
-  if (current?.column !== column) return { column, direction: numeric ? "desc" : "asc" } as const;
-  return { column, direction: current.direction === "asc" ? "desc" : "asc" } as const;
+export function nextSort(current: TableSort | null, column: string, numeric: boolean): TableSort {
+  if (current?.column !== column) return { column, direction: numeric ? "desc" : "asc" };
+  return { column, direction: current.direction === "asc" ? "desc" : "asc" };
 }

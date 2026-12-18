@@ -23,6 +23,7 @@ import { formatValue } from "@/lib/format";
 import { navItemFor } from "@/lib/nav";
 import { dayList, type Loaded } from "@/lib/sales/sales";
 import { loadCashRecords, loadUrlState, withCashState, withUrlState, type CashTab } from "@/lib/url-state/parsers";
+import { PAYMENT_SORTS, recordSort } from "@/lib/url-state/record-sort";
 import { venueToday, weekOf } from "@/lib/url-state/period";
 
 const NOT_FINISHED = "No trading day in this period has finished yet";
@@ -74,7 +75,8 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   const period = state.period ?? weekOf(today);
   const page = Math.max(1, records.page);
   const unsplit = state.scope === "both" ? undefined : CASH_SCOPE;
-  const sections = loadCash(await getApi(), { period, scope: state.scope, today, tab: records.tab, page, paymentType: records.ptype }).then(cashSections);
+  const sort = recordSort(PAYMENT_SORTS, records.sort, records.dir);
+  const sections = loadCash(await getApi(), { period, scope: state.scope, today, tab: records.tab, page, paymentType: records.ptype, saleNumber: records.q, sort }).then(cashSections);
   const slot = (key: keyof Awaited<typeof sections>) => <Await promise={sections}>{section => section[key]}</Await>;
 
   return (
@@ -94,7 +96,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
   function cashSections(model: Awaited<ReturnType<typeof loadCash>>) {
     const finished = model.window.cutoff;
     const hrefFor = (patch: { tab?: CashTab; page?: number }) =>
-      withCashState("/cash", { ...state, ...records, page: null, ...patch, ...(patch.tab ? { ptype: null } : {}) });
+      withCashState("/cash", { ...state, ...records, page: null, ...patch, ...(patch.tab ? { ptype: null, q: null, sort: null, dir: null } : {}) });
 
     const tenderStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED }
       : status(model.tenders, "payments", rows => rows.length ? null : "No payments in this period");
@@ -117,14 +119,14 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
         if (!payments) return null;
         if (payments.kind !== "ok") return <SectionStatusView status={payments.kind === "denied" ? { kind: "denied", what: "payments" } : { kind: "error", what: "payments" }} />;
         const total = payments.value.total;
-        if (!total && !records.ptype) return <SectionStatusView status={{ kind: "empty", message: model.importIssues.length ? "No accepted payments in this period. Unmatched rows are listed in Data." : "No payments in this period" }} />;
+        if (!total && !records.ptype && !records.q) return <SectionStatusView status={{ kind: "empty", message: model.importIssues.length ? "No accepted payments in this period. Unmatched rows are listed in Data." : "No payments in this period" }} />;
         const first = total ? (page - 1) * PAYMENTS_PAGE_SIZE + 1 : 0;
         const pagination = {
-          summary: total ? `${first.toLocaleString("en-AU")}–${Math.min(total, page * PAYMENTS_PAGE_SIZE).toLocaleString("en-AU")} of ${total.toLocaleString("en-AU")} payments` : "No payments of this type",
+          summary: total ? `${first.toLocaleString("en-AU")}–${Math.min(total, page * PAYMENTS_PAGE_SIZE).toLocaleString("en-AU")} of ${total.toLocaleString("en-AU")} payments` : "No payments match",
           previousHref: page > 1 ? hrefFor({ page: page - 1 }) : null,
           nextHref: page * PAYMENTS_PAGE_SIZE < total ? hrefFor({ page: page + 1 }) : null,
         };
-        return <CashPaymentsTable rows={payments.value.items} pagination={pagination} paymentTypes={model.paymentTypes} />;
+        return <CashPaymentsTable rows={payments.value.items} pagination={pagination} paymentTypes={model.paymentTypes} sort={sort} />;
       }
       return view(model.days, "takings by day", rows => rows.length ? null : "No takings in this period", rows => <CashDaysTable rows={rows} />);
     })();
@@ -211,7 +213,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
       table: 
         <SectionCard title="Records"
           description={records.tab === "closes" ? `${COUNTED_SOURCE}. Each close is dated by when the register closed, so a close after midnight falls on the next day.`
-            : records.tab === "payments" ? "Newest first. Every accepted Lightspeed payment." : undefined}>
+            : records.tab === "payments" ? "Newest first, or by the column you sort. Every accepted Lightspeed payment." : undefined}>
           <div className="flex flex-col gap-4">
             <RecordTabs label="Cash and takings records" value={records.tab} tabs={tabs} />
             {recordsView}

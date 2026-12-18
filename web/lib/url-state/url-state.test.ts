@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { loadUrlState, withUrlState } from "./parsers";
+import { loadCashRecords, loadSalesRecords, loadUrlState, withSalesState, withUrlState } from "./parsers";
+import { DEFAULT_RECORD_SORT, PAYMENT_SORTS, recordSort, SALE_ITEM_SORTS } from "./record-sort";
 import { parsePeriod, periodFromRange, periodLabel, periodPresets, periodRange, rangeDays, serializePeriod, weekOf, type Period } from "./period";
 
 describe("period parser", () => {
@@ -89,5 +90,22 @@ describe("URL state", () => {
     expect(withUrlState("/labour", { period: { grain: "month", month: "2026-11" }, scope: "bev" }))
       .toBe("/labour?period=month:2026-11&scope=bev");
     expect(withUrlState("/labour", { period: null, scope: "both" })).toBe("/labour");
+  });
+});
+
+describe("record sort and filters", () => {
+  it("keeps sort, direction and category in the sales URL and reads them back", () => {
+    const href = withSalesState("/sales", { tab: "items", sort: "costIncTax", dir: "asc", category: "Tap beer" });
+    const state = loadSalesRecords(new URLSearchParams(href.split("?")[1]));
+    expect(state).toMatchObject({ tab: "items", sort: "costIncTax", dir: "asc", category: "Tap beer" });
+    expect(recordSort(SALE_ITEM_SORTS, state.sort, state.dir)).toEqual({ field: "costIncTax", direction: "asc" });
+  });
+
+  it("falls back to newest first for a field the backend can't sort by, or a bad direction", () => {
+    expect(recordSort(SALE_ITEM_SORTS, "staffName", "asc")).toEqual(DEFAULT_RECORD_SORT);
+    expect(recordSort(SALE_ITEM_SORTS, null, "asc")).toEqual(DEFAULT_RECORD_SORT);
+    const cash = loadCashRecords(new URLSearchParams("tab=payments&sort=paymentCount&dir=sideways&q=261207-001"));
+    expect(cash.q).toBe("261207-001");
+    expect(recordSort(PAYMENT_SORTS, cash.sort, cash.dir)).toEqual({ field: "paymentCount", direction: "desc" });
   });
 });

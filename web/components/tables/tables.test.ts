@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { matrixTotals } from "./matrix";
 import { nextSort, sortRows } from "./sort";
+import { sortableBy } from "./url-sorting";
 
 describe("sortRows", () => {
   const rows = [{ v: 3 }, { v: null }, { v: 10 }, { v: 1 }];
@@ -12,6 +13,13 @@ describe("sortRows", () => {
     expect(nextSort(null, "sales", true)).toEqual({ column: "sales", direction: "desc" });
     expect(nextSort(null, "name", false)).toEqual({ column: "name", direction: "asc" });
     expect(nextSort({ column: "name", direction: "asc" }, "name", false).direction).toBe("desc");
+  });
+});
+
+describe("sortableBy", () => {
+  it("turns off sorting for columns the server can't order by", () => {
+    const columns = sortableBy<{ a: number }>(["a"], [{ id: "a", header: "A", value: row => row.a }, { id: "b", header: "B", value: () => null }]);
+    expect(columns.map(column => column.sortable)).toEqual([undefined, false]);
   });
 });
 
