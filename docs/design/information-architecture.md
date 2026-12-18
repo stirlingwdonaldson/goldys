@@ -206,7 +206,7 @@ the old app.
 | Old route | Goes to |
 |---|---|
 | `/dashboard` | Home. Its stat cards become Areas at a glance; top sellers go to Sales & menu; source delivery goes to Data › Sources. |
-| `/weekly-report` | Week and range: the period switcher. Download: Home and every page's Download. Targets: Plan › Targets. Week and day tables: the metric analysis pages. Issued-report archive and corrections: Data › Issued reports. |
+| `/weekly-report` | Week and range: the period switcher. Download: Home and every page's Download, a plain export. Targets: Plan › Targets. Week and day tables: the metric analysis pages. Prepare issue, issue, corrections and the issued-report archive: Data › Issued reports. |
 | `/forecasting` | Plan › Forecast; model, backtest and runs go to Data › Forecast diagnostics. |
 | `/my-work` | Data › To review: every open exception in one queue, each row opening where it is fixed. Headline exceptions also show in Home's Needs you. |
 | `/ask-goldys` | The Ask Goldy's panel and its full page. |
@@ -303,7 +303,7 @@ belong on the metric's analysis page, not in the verdict.
 
 | # | Slot | Contents |
 |---|---|---|
-| 1 | Header | Area name, period switcher, Food/Bev/Both toggle (where it applies), at most one primary action |
+| 1 | Header | Area name, period switcher, Food/Bev/Both toggle (where it applies), **Download report** for the period in view, at most one primary action |
 | 2 | Area verdict | 1–3 headline figures vs target, or vs band |
 | 3 | Main chart | The trend of the first headline figure against its comparison: a target line, or a band drawn as a shaded range, plus last year where it exists. Points are weeks, or stocktakes (spaced by date) where the figure only exists per count. |
 | 4 | Drivers | What explains the gap: a small bridge or breakdown |
@@ -362,14 +362,20 @@ target, with its uncertainty band. Model diagnostics (model, backtest, runs) liv
 
 ## Reports and downloads
 
-- **Download report** exports the report for the period in view.
-  - On an unfinished week, the file says **"Week to date"**; inside the app that is
-    implied by the view.
-  - Every download is recorded as an issued report in the existing retained-report store
-    (`weekly_report_snapshot`, `weekly_report_issue`). A new migration adds a
-    `complete_week` boolean to the snapshot.
+Settled in [the issued-report decision](../decisions/2026-12-18-issued-report-contract.md).
+
+- **Download report** exports the weekly report for the period in view, from Home and from
+  every area page. It is a plain live export: not issued, not retained, and it leaves no
+  draft behind.
+  - On an unfinished week, the file's title row says **"Week to date"**; days still to come
+    are blank, never zero. Inside the app that is implied by the view.
+  - A month or range downloads the whole weeks that overlap it, up to 13: a summary sheet
+    plus one sheet per week. The file names the weeks it covers.
+- **Issuing** is a separate, deliberate act by the owner in Data › Issued reports: review the
+  frozen report, then issue it. Only finished weeks can be issued. A correction is a new,
+  linked issue with a reason; the original is kept.
 - There is no Reports page for now. It returns when report history, corrections or
-  scheduled delivery have a UI.
+  scheduled delivery are frequent enough to rank as a job.
 
 ## Build order
 

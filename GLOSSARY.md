@@ -10,7 +10,8 @@
 - **Reservation party size:** the recorded booked/stated group size; not verified actual attendance.
 - **Covers:** guests served in a period. Not the same as booked covers.
 - **Booked covers:** the sum of reservation party sizes for a period; excludes walk-ins.
-- **Issued report:** a retained dated result with exact figures and qualifications; corrections create a new version.
+- **Issued report:** a finished week's report the owner deliberately issues, retained with its exact figures and qualifications; it certifies neither completeness nor delivery. A correction is a new, linked version; the original stays.
+- **Download:** a live export of the report for the period in view; not an issued report and not retained.
 - **Live dashboard:** saved query configuration rendered against currently authorized data.
 - **Follow-up:** an assigned local action/status record; completion does not establish source-system execution.
 
