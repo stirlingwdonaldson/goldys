@@ -190,6 +190,22 @@ export function perCoverHeadlines(scope: Scope, summary: Loaded<LabourSummary>):
   }));
 }
 
+export function labourWeeksFromDays(mondays: readonly string[], span: LabourSummary, gaps: readonly string[]): LabourWeek[] {
+  return mondays.map(week => {
+    const end = addDays(week, 6);
+    const incomplete = gaps.some(date => date >= week && date <= end);
+    const sums = totals((span.days ?? []).filter(day => day.date >= week && day.date <= end));
+    return {
+      week,
+      labourPercent: null,
+      rosteredHours: sums.rosteredHours,
+      workedHours: incomplete ? null : sums.workedHours,
+      rosteredWages: sums.rosteredWages,
+      wages: incomplete ? null : sums.wages,
+    };
+  });
+}
+
 export function labourWeeks(mondays: readonly string[], summaries: readonly Loaded<LabourSummary>[], gaps: readonly string[]): Loaded<LabourWeek[]> {
   const failed = summaries.find(result => result.kind !== "ok");
   if (failed) return failed.kind === "denied" ? { kind: "denied" } : { kind: "error" };
@@ -236,14 +252,18 @@ export async function loadLabour(api: ReportingApi, { period, scope, today }: { 
   const lastChartDay = mondays.length ? addDays(mondays.at(-1)!, 6) : null;
   const gapTo = [cutoff, lastChartDay].filter((date): date is string => date !== null).sort().at(-1) ?? null;
   const gapFrom = [window.start, chartFrom].sort()[0];
-  const [summary, completeness, weekly] = await Promise.all([
+  const [summary, completeness, span] = await Promise.all([
     load(api.getLabourSummary(window.start, cutoff ?? addDays(today, -1))),
     gapTo ? load(api.getDataCompleteness(gapFrom, gapTo)) : Promise.resolve<Loaded<DataCompleteness>>({ kind: "error" }),
-    Promise.all(mondays.map(monday => load(api.getLabourSummary(monday, addDays(monday, 6))))),
+    mondays.length ? load(api.getLabourSummary(mondays[0], lastChartDay!)) : Promise.resolve(null),
   ]);
   const report = completeness.kind === "ok" ? completeness.value : null;
   const gaps = cutoff ? tandaGaps(report, window.start, cutoff) : [];
   const chartGaps = gapTo ? tandaGaps(report, gapFrom, gapTo) : [];
+  const chart: Loaded<LabourWeek[]> = !span ? { kind: "ok", value: [] }
+    : span.kind !== "ok" ? span
+    : span.value.labourPercent === undefined ? { kind: "ok", value: labourWeeksFromDays(mondays, span.value, chartGaps) }
+    : labourWeeks(mondays, await Promise.all(mondays.map(monday => load(api.getLabourSummary(monday, addDays(monday, 6))))), chartGaps);
   const allDays = summary.kind === "ok" ? summary.value.days ?? [] : [];
   const inPeriod = cutoff ? allDays.filter(day => day.date >= window.start && day.date <= cutoff) : [];
   const aheadTo = addDays(today, AHEAD_DAYS - 1);
@@ -255,7 +275,7 @@ export async function loadLabour(api: ReportingApi, { period, scope, today }: { 
     scope,
     headlines: labourHeadlines({ window, scope, summary, gaps }),
     perCover: perCoverHeadlines(scope, cutoff ? summary : { kind: "error" }),
-    chart: labourWeeks(mondays, weekly, chartGaps),
+    chart,
     chartFrom,
     departments: map(summary, value => departmentRows(inPeriod, value)),
     teams: map(summary, () => groupRows(inPeriod, day => day.department)),

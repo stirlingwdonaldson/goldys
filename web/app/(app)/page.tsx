@@ -13,7 +13,7 @@ import { HomeBriefing } from "@/components/templates/home-briefing";
 import { getApi } from "@/lib/api/server";
 import { startHomeBriefing, type Tile } from "@/lib/home/briefing";
 import { loadUrlState, withForecastView, withUrlState } from "@/lib/url-state/parsers";
-import { venueToday, weekOf } from "@/lib/url-state/period";
+import { addDays, venueToday, weekOf } from "@/lib/url-state/period";
 
 const HEADLINE_AREA: Record<Tile["key"], string> = { sales: "/sales", labour: "/labour", prime: "/stock" };
 
@@ -38,7 +38,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           {verdict => <VerdictBlock metrics={verdict.tiles.map(tile => headlineProps(tile, { href: hrefFor(HEADLINE_AREA[tile.key]), updatedAt: timeOfDay(verdict.updatedAt), noteHref: hrefFor }))} />}
         </Await>
       }
-      lastWeek={home.window?.start === home.lastWeekStart ? null : (
+      lastWeek={home.window.start === home.lastWeekStart && home.window.end === addDays(home.lastWeekStart, 6) ? null : (
         <Await promise={home.lastWeek}>
           {tiles => (
             <LastWeekRow
