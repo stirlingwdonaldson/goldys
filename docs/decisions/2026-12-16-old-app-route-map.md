@@ -31,6 +31,18 @@ move, but have no place in the owner view:
   sales source; comparing sources belongs under Data.
 - **Review sentiment trend and source comparison** (`/reviews`): Mentions already counts
   negative reviews, and OpenTable is the only review source.
+- **Product classification tooling** (`/products`): the Clusters, Pipeline and Suggestions
+  tabs, the taxonomy tree, dendrogram and embedding scatter. The suggestions are category
+  suggestions, not Food/Bev mapping suggestions, so nothing folds into the mapping queue.
+- **Ask Goldy's provider and model label**: every answer comes from the one configured
+  provider. Conversations still record it.
+- **Labour per-team views** (`/staff`): the team filter, per-team trend and the hourly Within
+  the day view. Departments, the Teams list and Teams by day cover the weekly review; revisit
+  when labour targets by department exist.
+- **Predicted rating and sentiment confidence** on reviews: model internals the owner doesn't
+  act on.
+- **The sale lineage graph** (`/sales-detail`): where a figure comes from returns through
+  Data › Explorer.
 - **Needs you › Add a note** is deferred rather than retired: it was never built and nothing
   stores notes.
 

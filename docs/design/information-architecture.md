@@ -248,7 +248,7 @@ the old app.
 | `/resolution-rules` | Data › Conflicts and rules. |
 | `/data-health`, `/logs` | Data › Sources. |
 | `/data` | Data › Explorer. |
-| `/products` | Data › Products and categories. |
+| `/products` | Data › Products and categories: the category list, the Food/Bev reporting mappings and their review queue. Clusters, Pipeline, Suggestions and the classification charts are retired. |
 | `/dashboards` | Data › Saved views. |
 | `/settings` | Settings (venue settings; the demo toggle goes, as demo mode is a server setting). |
 | `/settings/users` | Settings › Users. |
