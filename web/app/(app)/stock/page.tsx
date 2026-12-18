@@ -11,6 +11,7 @@ import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
 import { UnderDevelopment } from "@/components/states/under-development";
+import { RunOutList } from "@/components/stock/run-out-list";
 import { StockSheet } from "@/components/stock/stock-sheet";
 import { InvoiceChecksTable, InvoicesTable, RecipesTable, StockCoverTable, StockRowsTable, StocktakesTable, WastageRecordsTable } from "@/components/stock/stock-tables";
 import { StockTrend } from "@/components/stock/stock-trend";
@@ -23,7 +24,7 @@ import { navItemFor } from "@/lib/nav";
 import { dayList, type Loaded } from "@/lib/sales/sales";
 import { COVER_DAYS, INVOICE_PAGE_SIZE, loadStock, STOCK_SCOPE, type Ranked } from "@/lib/stock/stock";
 import { loadStockRecords, loadUrlState, withStockState, type StockTab } from "@/lib/url-state/parsers";
-import { dayLabel, formatDay, venueToday, weekOf } from "@/lib/url-state/period";
+import { formatDay, venueToday, weekOf } from "@/lib/url-state/period";
 
 const NOT_FINISHED = "No trading day in this period has finished yet";
 const DRIVER_ROWS = 8;
@@ -98,7 +99,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       : status(loaded, what, rows => rows.length ? null : "No wastage recorded in this period");
     const suppliersStatus: SectionStatus = !finished ? { kind: "empty", message: NOT_FINISHED }
       : status(model.suppliers, "purchases by supplier", rows => rows.length ? null : "No invoices in this period");
-    const runOutStatus = status(model.cover, "stock cover", () => model.runOut.length ? null : `Nothing looks short in the next ${COVER_DAYS} days`);
+    const runOutStatus = status(model.cover, "stock cover");
     const overdue = model.recipes.kind === "ok" ? model.recipes.value.filter(recipe => recipe.stale).length : 0;
     const checked = model.invoiceChecks.kind === "ok" ? model.invoiceChecks.value : [];
     const flagged = checked.flatMap(group => group.invoiceNumber ? [group.invoiceNumber] : []);
@@ -200,16 +201,8 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             </SectionCard>
             <div className="@3xl:col-span-2">
               <SectionCard title="May run out" description={`Items forecast to run short in the next ${COVER_DAYS} days, from the last count and forecast sales.`}>
-                {runOutStatus.kind === "ready" ? (
-                  <ul className="flex flex-col divide-y text-sm">
-                    {model.runOut.map(item => (
-                      <li key={item.stockCode} className="flex items-baseline justify-between gap-4 py-2">
-                        <span className="min-w-0">{item.description}<span className="block text-xs text-muted-foreground">{item.supplierName ?? "No supplier"}{item.status === "SHORTFALL_OPEN_ORDER" ? " · on order" : ""}</span></span>
-                        <span className="shrink-0 tabular-nums">{item.firstShortfallDate ? `Short ${dayLabel(item.firstShortfallDate)}` : "Short"}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : <SectionStatusView status={runOutStatus} />}
+                {runOutStatus.kind === "ready" && model.runOut ? <RunOutList check={model.runOut} days={COVER_DAYS} />
+                  : <SectionStatusView status={runOutStatus as Exclude<SectionStatus, { kind: "ready" }>} />}
               </SectionCard>
             </div>
           </div>

@@ -12,6 +12,7 @@ import type {
 } from "@/lib/api/types";
 import type { Unit } from "@/lib/format";
 import { LABOUR_PERCENT_NEEDS, LABOUR_SCOPE } from "@/lib/labour/labour";
+import { coverCaveat, coverCheck } from "@/lib/stock/cover";
 import { addDays, weekOf, type Period } from "@/lib/url-state/period";
 import type { Scope } from "@/lib/url-state/parsers";
 
@@ -49,6 +50,7 @@ export type WhatMoved =
 export interface RestOfWeekModel {
   days: { date: string; booked: number | null; bookedLastYear: number | null }[];
   mayRunOut: string[];
+  stockCaveat: string | null;
 }
 
 export interface AreaFigures {
@@ -392,8 +394,10 @@ function restOfWeek(window: WeekWindow, today: string, bookings: (ReservationSum
   const days = Array.from({ length: 7 }, (_, index) => addDays(window.start, index))
     .map((date, index) => ({ date, booked: bookings[index]?.bookedCovers ?? null, bookedLastYear: lastYear[index]?.bookedCovers ?? null }))
     .filter(day => day.date >= today);
-  const mayRunOut = (stock?.items ?? [])
-    .filter(item => item.status === "SHORTFALL" || item.status === "SHORTFALL_OPEN_ORDER")
-    .map(item => item.description);
-  return { days, mayRunOut };
+  const check = stock ? coverCheck(stock) : null;
+  return {
+    days,
+    mayRunOut: check?.short.map(item => item.description) ?? [],
+    stockCaveat: check ? coverCaveat(check) : "Stock cover couldn't be loaded, so run-outs weren't checked",
+  };
 }

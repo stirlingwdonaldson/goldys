@@ -379,16 +379,30 @@ function demoSourceFreshness(today: string): SourceFreshness[] {
   ];
 }
 
-export function demoStockCover(horizonDays: number, today = venueToday()): StockCoverForecast {
+export type DemoStockCoverGap = "stocktake" | "forecast";
+
+export function demoStockCover(horizonDays: number, today = venueToday(), gap?: DemoStockCoverGap): StockCoverForecast {
+  const stocktakeDate = gap === "stocktake" ? null : addDays(today, -5);
+  const items: StockCoverForecast["items"] = [
+    { rank: 1, stockCode: "KEG-PALE", description: "Pale ale keg", supplierName: "Demo Brewing", onHandTodayPacks: 2, firstShortfallDate: addDays(today, 2), status: "SHORTFALL" },
+    { rank: 2, stockCode: "CHIPS-12", description: "Shoestring chips", supplierName: "Demo Foods", onHandTodayPacks: 3, firstShortfallDate: addDays(today, 3), status: "SHORTFALL_OPEN_ORDER" },
+    { rank: 3, stockCode: "PARMA-CHK", description: "Chicken breast", supplierName: "Demo Meats", onHandTodayPacks: 11, firstShortfallDate: null, status: "OK" },
+    { rank: 4, stockCode: "LIME-KG", description: "Limes", supplierName: "Demo Produce", onHandTodayPacks: null, firstShortfallDate: null, status: "NO_COUNT" },
+  ];
   return {
     asOf: today,
     horizonDays,
-    notices: ["DEMO data."],
-    items: [
-      { rank: 1, stockCode: "KEG-PALE", description: "Pale ale keg", supplierName: "Demo Brewing", onHandTodayPacks: 2, firstShortfallDate: addDays(today, 2), status: "SHORTFALL" },
-      { rank: 2, stockCode: "CHIPS-12", description: "Shoestring chips", supplierName: "Demo Foods", onHandTodayPacks: 3, firstShortfallDate: addDays(today, 3), status: "SHORTFALL_OPEN_ORDER" },
-      { rank: 3, stockCode: "PARMA-CHK", description: "Chicken breast", supplierName: "Demo Meats", onHandTodayPacks: 11, firstShortfallDate: null, status: "OK" },
+    modelVersion: gap === "forecast" ? null : "demo-1",
+    stocktakeId: stocktakeDate ? 20261211 : null,
+    stocktakeDate,
+    notices: [
+      "DEMO data.",
+      ...(gap === "stocktake" ? ["No complete stocktake in the last 120 days; expected on hand is unavailable"] : []),
+      ...(gap === "forecast" ? ["The forecasting service is unavailable; usage forecasts are not shown"] : []),
     ],
+    items: gap === "stocktake" ? items.map(item => ({ ...item, onHandTodayPacks: null, firstShortfallDate: null, status: "NO_COUNT" }))
+      : gap === "forecast" ? items.map(item => ({ ...item, firstShortfallDate: null, status: item.status === "NO_COUNT" ? "NO_COUNT" : "NO_FORECAST" }))
+      : items,
   };
 }
 

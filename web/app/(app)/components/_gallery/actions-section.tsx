@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import { NeedsYouList, type NeedsYouItem } from "@/components/briefing/needs-you-list";
 import { RestOfWeek } from "@/components/briefing/rest-of-week";
+import { RunOutList } from "@/components/stock/run-out-list";
 import { ActionMenu } from "@/components/controls/action-menu";
 import { DateRangePicker } from "@/components/controls/date-range-picker";
 import { Hint } from "@/components/controls/hint";
@@ -32,10 +33,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { coverCheck } from "@/lib/stock/cover";
 import { periodFromRange, periodLabel, periodPresets, periodRange, venueToday, weekOf } from "@/lib/url-state/period";
 import { useUrlState } from "@/lib/url-state/hooks";
 import { GallerySection, Specimen, SpecimenGrid } from "./gallery-section";
-import { SAMPLE_REST_OF_WEEK } from "./sample-data";
+import { SAMPLE_REST_OF_WEEK, SAMPLE_STOCK_COVER } from "./sample-data";
 
 const BUTTON_VARIANTS = ["default", "outline", "secondary", "ghost", "destructive", "link"] as const;
 const BUTTON_SIZES = ["xs", "sm", "default", "lg"] as const;
@@ -68,7 +70,7 @@ function sampleNeedsYou(hrefWithState: (path: string) => string): NeedsYouItem[]
 export function ListsSection() {
   const { hrefWithState } = useUrlState();
   return (
-    <GallerySection id="lists" title="Lists" description="NeedsYouList (Open; past its limit, and N more expands in place with ?needs=all), its empty state, and RestOfWeek (labour column only when rostered hours are given).">
+    <GallerySection id="lists" title="Lists" description="NeedsYouList (Open; past its limit, and N more expands in place with ?needs=all), its empty state, RestOfWeek (labour column only when rostered hours are given), and RunOutList (the all-clear only when every item was checked; a missing stocktake or forecast is named and unchecked items are listed).">
       <Specimen label="NeedsYouList">
         <SectionCard title="Needs you">
           <NeedsYouList items={sampleNeedsYou(hrefWithState)} />
@@ -85,6 +87,18 @@ export function ListsSection() {
           <SectionCard title="Rest of the week" flush>
             <RestOfWeek days={SAMPLE_REST_OF_WEEK.map(({ day, bookings, bookingsLastYear }) => ({ day, bookings, bookingsLastYear }))} />
           </SectionCard>
+        </Specimen>
+        <Specimen label="RunOutList · some short, one item couldn't be checked">
+          <SectionCard title="May run out"><RunOutList check={coverCheck(SAMPLE_STOCK_COVER)} days={7} /></SectionCard>
+        </Specimen>
+        <Specimen label="RunOutList · no complete stocktake">
+          <SectionCard title="May run out"><RunOutList check={coverCheck({ ...SAMPLE_STOCK_COVER, stocktakeId: null, stocktakeDate: null, items: SAMPLE_STOCK_COVER.items.map(item => ({ ...item, onHandTodayPacks: null, firstShortfallDate: null, status: "NO_COUNT" as const })) })} days={7} /></SectionCard>
+        </Specimen>
+        <Specimen label="RunOutList · no usage forecast">
+          <SectionCard title="May run out"><RunOutList check={coverCheck({ ...SAMPLE_STOCK_COVER, modelVersion: null, items: SAMPLE_STOCK_COVER.items.map(item => ({ ...item, firstShortfallDate: null, status: item.status === "NO_COUNT" ? "NO_COUNT" as const : "NO_FORECAST" as const })) })} days={7} /></SectionCard>
+        </Specimen>
+        <Specimen label="RunOutList · every item checked and covered">
+          <SectionCard title="May run out"><RunOutList check={{ short: [], unchecked: [], missing: [], allClear: true }} days={7} /></SectionCard>
         </Specimen>
         <Specimen label="NeedsYouList · more than the limit · and N more expands (?needs=all)">
           <SectionCard title="Needs you">

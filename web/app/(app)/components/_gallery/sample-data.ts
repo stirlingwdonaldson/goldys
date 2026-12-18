@@ -3,6 +3,7 @@ import type { DailyBar } from "@/components/charts/daily-bars-chart";
 import type { MetricTileProps } from "@/components/metrics/metric-tile";
 import type { RestOfWeekDay } from "@/components/briefing/rest-of-week";
 import type { MatrixRow } from "@/components/tables/matrix";
+import type { StockCoverForecast } from "@/lib/api/types";
 
 export const SAMPLE_HEADLINES: Omit<MetricTileProps, "size">[] = [
   {
@@ -136,4 +137,19 @@ export const SAMPLE_SPARKS: Record<string, (number | null)[]> = {
   sales: [96.4, 99.8, 101.2, 97.6, 103.9, 104.7, 108.3, 106.1, 109.8],
   labour: [30.1, 29.8, 31.2, 30.6, 29.4, 30.2, 31.9, null, 31.4],
   covers: [1110, 1150, 1206, 1180, 1242, 1238, 1301, 1266, 1284],
+};
+
+export const SAMPLE_STOCK_COVER: StockCoverForecast = {
+  asOf: "2026-12-16",
+  horizonDays: 7,
+  modelVersion: "sample",
+  stocktakeId: 1,
+  stocktakeDate: "2026-12-11",
+  notices: [],
+  items: [
+    { rank: 1, stockCode: "KEG-PALE", description: "Pale ale keg", supplierName: "Brewery", onHandTodayPacks: 2, firstShortfallDate: "2026-12-18", status: "SHORTFALL" },
+    { rank: 2, stockCode: "CHIPS-12", description: "Shoestring chips", supplierName: "Wholesaler", onHandTodayPacks: 3, firstShortfallDate: "2026-12-19", status: "SHORTFALL_OPEN_ORDER" },
+    { rank: 3, stockCode: "PARMA-CHK", description: "Chicken breast", supplierName: "Butcher", onHandTodayPacks: 11, firstShortfallDate: null, status: "OK" },
+    { rank: 4, stockCode: "LIME-KG", description: "Limes", supplierName: "Grocer", onHandTodayPacks: null, firstShortfallDate: null, status: "NO_COUNT" },
+  ],
 };
