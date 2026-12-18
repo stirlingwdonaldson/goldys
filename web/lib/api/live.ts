@@ -35,6 +35,7 @@ import type {
   LoginInput,
   PaymentRow,
   RecordFilter,
+  RecordSort,
   ReservationSummary,
   AspectSentimentSummary,
   CoversMetric,
@@ -123,7 +124,7 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     return await read(await send(query ? `${path}?${query}` : path), {}) as T;
   }
 
-  function recordQuery(filter: RecordFilter, page: number, size: number): Record<string, string> {
+  function recordQuery(filter: RecordFilter, page: number, size: number, sort?: RecordSort): Record<string, string> {
     return {
       from: filter.from,
       to: filter.to,
@@ -131,6 +132,8 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
       size: String(size),
       ...(filter.saleNumber ? { saleNumber: filter.saleNumber } : {}),
       ...(filter.paymentType ? { paymentType: filter.paymentType } : {}),
+      ...(filter.category ? { category: filter.category } : {}),
+      ...(sort ? { sort: sort.field, direction: sort.direction } : {}),
     };
   }
 
@@ -215,14 +218,14 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
 
     getDeletedSaleTotals: (from, to) => getJson<DeletedSaleDay[]>("/api/deleted-sales/totals", { from, to }),
 
-    listSaleItems: (filter, page, size) =>
-      getJson<DataPage<SaleItemRow>>("/api/sale-items", recordQuery(filter, page, size)),
+    listSaleItems: (filter, page, size, sort) =>
+      getJson<DataPage<SaleItemRow>>("/api/sale-items", recordQuery(filter, page, size, sort)),
 
-    listPayments: (filter, page, size) =>
-      getJson<DataPage<PaymentRow>>("/api/payments", recordQuery(filter, page, size)),
+    listPayments: (filter, page, size, sort) =>
+      getJson<DataPage<PaymentRow>>("/api/payments", recordQuery(filter, page, size, sort)),
 
-    listDeletedSales: (filter, page, size) =>
-      getJson<DataPage<DeletedSaleRow>>("/api/deleted-sales", recordQuery(filter, page, size)),
+    listDeletedSales: (filter, page, size, sort) =>
+      getJson<DataPage<DeletedSaleRow>>("/api/deleted-sales", recordQuery(filter, page, size, sort)),
 
     getPaymentMix: (from, to) => getJson<PaymentMix[]>("/api/payments/mix", { from, to }),
 

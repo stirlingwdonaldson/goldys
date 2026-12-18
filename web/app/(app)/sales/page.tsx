@@ -27,6 +27,7 @@ import { getApi } from "@/lib/api/server";
 import { navItemFor } from "@/lib/nav";
 import { amount, dayList, loadSales, PAGE_SIZE, SCOPE_LABEL, TREND_LINES, type DailyTrend, type CategoryShare, type Loaded, type SalesModel } from "@/lib/sales/sales";
 import { loadSalesRecords, loadUrlState, withSalesState, withUrlState, type SalesTab } from "@/lib/url-state/parsers";
+import { DELETED_SALE_SORTS, recordSort, SALE_ITEM_SORTS } from "@/lib/url-state/record-sort";
 import { addDays, dayLabel, formatDay, venueToday, weekOf } from "@/lib/url-state/period";
 
 const MIX_ROWS = 8;
@@ -82,8 +83,10 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   const today = venueToday();
   const period = state.period ?? weekOf(today);
   const page = Math.max(1, records.page);
+  const sort = recordSort(records.tab === "deleted" ? DELETED_SALE_SORTS : SALE_ITEM_SORTS, records.sort, records.dir);
+  const category = records.tab === "items" ? records.category : null;
   const sections = loadSales(await getApi(), {
-    period, scope: state.scope, today, tab: records.tab, page, sale: records.record, search: records.q,
+    period, scope: state.scope, today, tab: records.tab, page, sale: records.record, search: records.q, category, sort,
   }).then(salesSections);
   const slot = (key: keyof Awaited<typeof sections>) => <Await promise={sections}>{section => section[key]}</Await>;
 
@@ -107,7 +110,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   function salesSections(model: SalesModel) {
     const label = SCOPE_LABEL[state.scope];
     const hrefFor = (patch: { tab?: SalesTab; page?: number }) =>
-      withSalesState("/sales", { ...state, ...records, tab: records.tab, page: null, record: null, ...patch, ...(patch.tab ? { q: null } : {}) });
+      withSalesState("/sales", { ...state, ...records, tab: records.tab, page: null, record: null, ...patch, ...(patch.tab ? { q: null, category: null, sort: null, dir: null } : {}) });
     const scopeCaveat = state.scope === "both" ? undefined : "Every category. Categories aren't marked Food or Bev yet.";
     const finished = model.window.cutoff;
 
@@ -128,7 +131,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
       }
       const what = rows.tab === "items" ? "sale items" : "deleted orders";
       if (rows.data.kind !== "ok") return <SectionStatusView status={rows.data.kind === "denied" ? { kind: "denied", what } : { kind: "error", what }} />;
-      if (!rows.data.value.items.length && !records.q) {
+      if (!rows.data.value.items.length && !records.q && !category) {
         return <SectionStatusView status={{ kind: "empty", message: rows.tab === "deleted" ? "No orders were deleted in this period" : "Nothing recorded in this period" }} />;
       }
       const total = rows.data.value.total;
@@ -139,8 +142,8 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         previousHref: rows.page > 1 ? hrefFor({ page: rows.page - 1 }) : null,
         nextHref: rows.page * PAGE_SIZE < total ? hrefFor({ page: rows.page + 1 }) : null,
       };
-      if (rows.tab === "items") return <SaleItemsTable rows={rows.data.value.items} pagination={pagination} />;
-      return <DeletedOrdersTable rows={rows.data.value.items} pagination={pagination} />;
+      if (rows.tab === "items") return <SaleItemsTable rows={rows.data.value.items} pagination={pagination} sort={sort} categories={model.itemCategories} />;
+      return <DeletedOrdersTable rows={rows.data.value.items} pagination={pagination} sort={sort} />;
     })();
 
     const { missing, conflicts } = model.outOfTarget;
@@ -228,9 +231,9 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
       ) : null,
       table: (
         <SectionCard title="Records"
-          description={model.records.tab === "rows" ? undefined : "Newest first. Open a row to see the whole sale."}>
+          description={model.records.tab === "rows" ? undefined : "Newest first, or by the column you sort. Open a row to see the whole sale."}>
           <div className="flex flex-col gap-4">
-            <RecordTabs label="Sales records" value={records.tab} tabs={tabs.map(tab => ({ ...tab, count: tab.value === "deleted" ? tab.count : model.records.tab === tab.value && model.records.tab !== "rows" && !records.q ? countOf(model.records.data as Loaded<DataPage<unknown>>) : undefined }))} />
+            <RecordTabs label="Sales records" value={records.tab} tabs={tabs.map(tab => ({ ...tab, count: tab.value === "deleted" ? tab.count : model.records.tab === tab.value && model.records.tab !== "rows" && !records.q && !category ? countOf(model.records.data as Loaded<DataPage<unknown>>) : undefined }))} />
             {recordsView}
           </div>
         </SectionCard>

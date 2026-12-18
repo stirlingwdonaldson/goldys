@@ -7,6 +7,7 @@ import type {
   PaymentMix,
   PaymentRow,
   PlatformFigureComparison,
+  RecordSort,
   ReportingApi,
   SaleItemMix,
 } from "@/lib/api/types";
@@ -224,8 +225,8 @@ export function cashHeadlines({ window, scope, closes, noClose, mix, importIssue
   return all;
 }
 
-export async function loadCash(api: ReportingApi, { period, scope, today, tab, page, paymentType }: {
-  period: Period; scope: Scope; today: string; tab: CashTab; page: number; paymentType: string | null;
+export async function loadCash(api: ReportingApi, { period, scope, today, tab, page, paymentType, saleNumber = null, sort }: {
+  period: Period; scope: Scope; today: string; tab: CashTab; page: number; paymentType: string | null; saleNumber?: string | null; sort?: RecordSort;
 }): Promise<CashModel> {
   const window = salesWindow(period, today);
   const weeks = chartWeeks(window, today).filter(monday => addDays(monday, 6) < today);
@@ -240,7 +241,7 @@ export async function loadCash(api: ReportingApi, { period, scope, today, tab, p
     cutoff ? load(api.getDeletedSaleTotals(window.start, cutoff)) : Promise.resolve(null),
     load(api.getPlatformFigures(figuresFrom, figuresTo)),
     tab === "payments" && cutoff
-      ? load(api.listPayments({ from: window.start, to: cutoff, ...(paymentType ? { paymentType } : {}) }, Math.max(0, page - 1), PAYMENTS_PAGE_SIZE))
+      ? load(api.listPayments({ from: window.start, to: cutoff, ...(paymentType ? { paymentType } : {}), ...(saleNumber?.trim() ? { saleNumber: saleNumber.trim() } : {}) }, Math.max(0, page - 1), PAYMENTS_PAGE_SIZE, sort))
       : Promise.resolve(null),
   ]);
   const empty = <T,>(value: T): Loaded<T> => ({ kind: "ok", value });

@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { nextSort, sortRows, type SortDirection, type SortValue } from "./sort";
+import { nextSort, sortRows, type SortValue, type TableSort } from "./sort";
 
 export interface Column<T> {
   id: string;
@@ -17,6 +17,7 @@ export interface Column<T> {
   cell?: (row: T) => React.ReactNode;
   numeric?: boolean;
   sortable?: boolean;
+  defaultHidden?: boolean;
 }
 
 export type Density = "comfortable" | "compact";
@@ -26,6 +27,12 @@ export interface TableFilter<T> {
   text?: (row: T) => string;
   value?: string;
   onChange?: (value: string) => void;
+}
+
+export interface TableSorting {
+  value: TableSort | null;
+  onChange: (sort: TableSort) => void;
+  server?: boolean;
 }
 
 export interface ServerPagination {
@@ -42,23 +49,25 @@ function PageButton({ href, onClick, children }: { href?: string | null; onClick
   return <Button variant="outline" size="sm" disabled={!onClick} onClick={onClick}>{children}</Button>;
 }
 
-export function DataTable<T>({ columns, rows, rowKey, caption, onOpenRow, openLabel, initialSort, density = "comfortable", filter, columnMenu = false, pageSize, pagination, noun = "rows" }: {
+export function DataTable<T>({ columns, rows, rowKey, caption, onOpenRow, openLabel, initialSort, sorting, density = "comfortable", filter, controls, columnMenu = false, pageSize, pagination, noun = "rows" }: {
   columns: Column<T>[];
   rows: readonly T[];
   rowKey: (row: T) => string;
   caption: string;
   onOpenRow?: (row: T) => void;
   openLabel?: (row: T) => string;
-  initialSort?: { column: string; direction: SortDirection };
+  initialSort?: TableSort;
+  sorting?: TableSorting;
   density?: Density;
   filter?: TableFilter<T>;
+  controls?: React.ReactNode;
   columnMenu?: boolean;
   pageSize?: number;
   pagination?: ServerPagination;
   noun?: string;
 }) {
   const [query, setQuery] = useState("");
-  const [hidden, setHidden] = useState<string[]>([]);
+  const [hidden, setHidden] = useState(() => columns.filter(column => column.defaultHidden).map(column => column.id));
   const [page, setPage] = useState(0);
   const filterValue = filter?.onChange ? filter.value ?? "" : query;
   const filtered = useMemo(() => {
@@ -68,17 +77,17 @@ export function DataTable<T>({ columns, rows, rowKey, caption, onOpenRow, openLa
   const pages = pageSize ? Math.max(1, Math.ceil(filtered.length / pageSize)) : 1;
   const current = Math.min(page, pages - 1);
   const shownColumns = columns.filter(column => !hidden.includes(column.id));
-  const framed = Boolean(filter || columnMenu || pageSize || pagination);
+  const framed = Boolean(filter || controls || columnMenu || pageSize || pagination);
   const grid = (
     <DataGrid columns={shownColumns} rows={filtered} rowKey={rowKey} caption={caption} onOpenRow={onOpenRow} openLabel={openLabel}
-      initialSort={initialSort} density={density} slice={pageSize ? [current * pageSize, (current + 1) * pageSize] : undefined} />
+      initialSort={initialSort} sorting={sorting} density={density} slice={pageSize ? [current * pageSize, (current + 1) * pageSize] : undefined} />
   );
   if (!framed) return grid;
   const first = filtered.length ? current * (pageSize ?? 0) + 1 : 0;
   const last = pageSize ? Math.min(filtered.length, (current + 1) * pageSize) : filtered.length;
   return (
     <div className="flex flex-col gap-4">
-      {filter || columnMenu ? (
+      {filter || controls || columnMenu ? (
         <div className="flex flex-wrap items-center gap-2">
           {filter ? (
             <Input aria-label={filter.placeholder} placeholder={filter.placeholder} value={filterValue} className="h-8 max-w-sm min-w-40 flex-1"
@@ -87,6 +96,7 @@ export function DataTable<T>({ columns, rows, rowKey, caption, onOpenRow, openLa
                 else { setQuery(event.target.value); setPage(0); }
               }} />
           ) : null}
+          {controls}
           {columnMenu ? (
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="ml-auto" />}>
@@ -129,23 +139,27 @@ export function DataTable<T>({ columns, rows, rowKey, caption, onOpenRow, openLa
   );
 }
 
-function DataGrid<T>({ columns, rows, rowKey, caption, onOpenRow, openLabel, initialSort, density, slice }: {
+function DataGrid<T>({ columns, rows, rowKey, caption, onOpenRow, openLabel, initialSort, sorting, density, slice }: {
   columns: Column<T>[];
   rows: readonly T[];
   rowKey: (row: T) => string;
   caption: string;
   onOpenRow?: (row: T) => void;
   openLabel?: (row: T) => string;
-  initialSort?: { column: string; direction: SortDirection };
+  initialSort?: TableSort;
+  sorting?: TableSorting;
   density: Density;
   slice?: [number, number];
 }) {
-  const [sort, setSort] = useState(initialSort ?? null);
+  const [localSort, setLocalSort] = useState(initialSort ?? null);
+  const sort = sorting ? sorting.value : localSort;
+  const setSort = sorting ? sorting.onChange : setLocalSort;
+  const server = Boolean(sorting?.server);
   const sorted = useMemo(() => {
-    const column = columns.find(candidate => candidate.id === sort?.column);
+    const column = server ? undefined : columns.find(candidate => candidate.id === sort?.column);
     const ordered = column && sort ? sortRows(rows, column.value, sort.direction) : [...rows];
     return slice ? ordered.slice(...slice) : ordered;
-  }, [columns, rows, sort, slice]);
+  }, [columns, rows, sort, server, slice]);
   return (
     <Table>
       <TableCaption className="sr-only">{caption}</TableCaption>

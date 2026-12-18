@@ -4,7 +4,7 @@ import { parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useMemo } from "react";
 import { samePeriod, venueToday, weekOf, type Period } from "./period";
 import type { Scenario } from "@/lib/plan/scenario";
-import { NEEDS_YOU_KEY, REVIEW_SENTIMENTS, type ReviewSentimentFilter, parseAsAskFrom, parseAsNeedsYou, parseAsRecord, RECORD_KEY, SCENARIO_URL_KEYS, scenarioParsers, stockSheetParsers, urlStateParsers, withUrlState, type Scope, type StocktakeChangeFilter } from "./parsers";
+import { NEEDS_YOU_KEY, REVIEW_SENTIMENTS, SORT_DIRECTIONS, type ReviewSentimentFilter, parseAsAskFrom, parseAsNeedsYou, parseAsRecord, RECORD_KEY, SCENARIO_URL_KEYS, scenarioParsers, stockSheetParsers, urlStateParsers, withUrlState, type Scope, type StocktakeChangeFilter } from "./parsers";
 
 export function useUrlState() {
   const [state, setState] = useQueryStates(urlStateParsers, { shallow: false });
@@ -60,6 +60,22 @@ export function useSourceSheet() {
 export function usePaymentTypeFilter(): [string | null, (value: string | null) => void] {
   const [state, setState] = useQueryStates({ ptype: parseAsAskFrom, page: parseAsAskFrom }, { shallow: false, scroll: false });
   return [state.ptype, value => void setState({ ptype: value, page: null })];
+}
+
+export function useSaleCategory(): [string | null, (value: string | null) => void] {
+  const [state, setState] = useQueryStates({ category: parseAsAskFrom, page: parseAsAskFrom }, { shallow: false, scroll: false });
+  return [state.category, value => void setState({ category: value, page: null })];
+}
+
+export type UrlTableSort = { column: string; direction: (typeof SORT_DIRECTIONS)[number] };
+
+export function useTableSort({ server = false }: { server?: boolean } = {}): [UrlTableSort | null, (sort: UrlTableSort) => void] {
+  const [state, setState] = useQueryStates(
+    { sort: parseAsAskFrom, dir: parseAsStringLiteral(SORT_DIRECTIONS), page: parseAsAskFrom },
+    { shallow: !server, scroll: false },
+  );
+  const value = state.sort ? { column: state.sort, direction: state.dir ?? "desc" } : null;
+  return [value, next => void setState({ sort: next.column, dir: next.direction, page: null })];
 }
 
 export function useCardView<T extends string>(key: string, views: readonly T[]): [T, (view: T) => void] {

@@ -20,6 +20,7 @@ import { MatrixTable } from "@/components/tables/matrix-table";
 import { RecordTabs } from "@/components/tables/record-tabs";
 import { RecordSection, RecordList, RecordListItem, RecordTags } from "@/components/tables/record-section";
 import { RecordSheet } from "@/components/tables/record-sheet";
+import { useUrlSorting } from "@/components/tables/url-sorting";
 import { formatValue } from "@/lib/format";
 import { useOpenRecord, useUrlState } from "@/lib/url-state/hooks";
 import { GallerySection, Specimen, SpecimenGrid } from "./gallery-section";
@@ -61,6 +62,14 @@ export function ShiftTable({ density = "comfortable", ownsSheet = true, framed =
   );
 }
 
+function UrlSortedShiftTable() {
+  const sorting = useUrlSorting({ column: "cost", direction: "desc" });
+  return (
+    <DataTable columns={SHIFT_COLUMNS} rows={SAMPLE_SHIFTS} rowKey={shift => shift.id} caption="Shifts sorted from the URL, sample data"
+      density="compact" sorting={sorting} />
+  );
+}
+
 export function SampleAreas({ density }: { density?: Density }) {
   const { hrefWithState } = useUrlState();
   const areas: AreaGlance[] = [
@@ -77,9 +86,12 @@ export function SampleAreas({ density }: { density?: Density }) {
 export function TablesSection() {
   return (
     <GallerySection id="tables" title="Tables"
-      description="DataTable (sortable, row opens a RecordSheet kept in the URL as ?record=; the wide size when the sheet holds its own table), RecordSection, RecordList and RecordTags for the sheet body, RecordTabs, a filter, Columns menu and Previous/Next pages (client or server-paged), RankedList, AreasAtAGlance, DocumentList and MatrixTable with totals. Missing cells show a dash, never 0; totals with a gap are marked incomplete.">
+      description="DataTable (sortable on the page or from the URL, row opens a RecordSheet kept in the URL as ?record=; the wide size when the sheet holds its own table), RecordSection, RecordList and RecordTags for the sheet body, RecordTabs, a filter, extra controls, Columns menu with columns hidden by default, and Previous/Next pages (client or server-paged), RankedList, AreasAtAGlance, DocumentList and MatrixTable with totals. Missing cells show a dash, never 0; totals with a gap are marked incomplete.">
       <Specimen label="DataTable · sortable · click a row or its name to open the RecordSheet">
         <SectionCard title="Shifts over roster" flush><ShiftTable /></SectionCard>
+      </Specimen>
+      <Specimen label="DataTable · sort kept in the URL as ?sort=&dir= · a missing cost sorts last both ways, never as 0 · server-paged tables pass sorting.server so the API orders the rows">
+        <SectionCard title="Shift cost" flush><UrlSortedShiftTable /></SectionCard>
       </Specimen>
       <Specimen label="RecordTabs · links kept in the URL, with a count · DataTable with filter, Columns menu and Previous/Next">
         <SectionCard title="Records">

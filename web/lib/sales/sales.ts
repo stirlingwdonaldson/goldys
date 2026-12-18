@@ -8,6 +8,7 @@ import type {
   DeletedSaleDay,
   DeletedSaleRow,
   PaymentRow,
+  RecordSort,
   ReportingApi,
   SaleItemMix,
   SaleItemRow,
@@ -87,6 +88,7 @@ export interface SalesModel {
   outOfTarget: { missing: string[]; conflicts: string[] };
   rowGrain: "day" | "week";
   rows: Loaded<SalesRow[]>;
+  itemCategories: string[];
   deletedCount: number | null;
   records: RecordRows;
   sale: SaleRecord | null;
@@ -407,12 +409,18 @@ function conflictDays(completeness: Loaded<DataCompleteness>, window: SalesWindo
   return completeness.value.salesAgreement.filter(day => day.conflict && day.date >= window.start && day.date <= window.cutoff!).map(day => day.date);
 }
 
-async function loadRecords(api: ReportingApi, window: SalesWindow, tab: RecordTab, page: number, search: string | null): Promise<RecordRows> {
+export function itemCategories(mix: readonly SaleItemMix[]): string[] {
+  return [...new Set(mix.map(row => row.categoryName))].sort((a, b) => a.localeCompare(b, "en-AU"));
+}
+
+interface RecordQuery { search: string | null; category: string | null; sort?: RecordSort }
+
+async function loadRecords(api: ReportingApi, window: SalesWindow, tab: RecordTab, page: number, { search, category, sort }: RecordQuery): Promise<RecordRows> {
   if (tab === "rows" || !window.cutoff) return { tab: "rows" };
   const filter = { from: window.start, to: window.cutoff, ...(search?.trim() ? { saleNumber: search.trim() } : {}) };
   const index = Math.max(0, page - 1);
-  if (tab === "items") return { tab, page, data: await load(api.listSaleItems(filter, index, PAGE_SIZE)) };
-  return { tab, page, data: await load(api.listDeletedSales(filter, index, PAGE_SIZE)) };
+  if (tab === "items") return { tab, page, data: await load(api.listSaleItems({ ...filter, ...(category ? { category } : {}) }, index, PAGE_SIZE, sort)) };
+  return { tab, page, data: await load(api.listDeletedSales(filter, index, PAGE_SIZE, sort)) };
 }
 
 async function loadSale(api: ReportingApi, window: SalesWindow, saleNumber: string | null): Promise<SaleRecord | null> {
@@ -431,8 +439,9 @@ async function loadSale(api: ReportingApi, window: SalesWindow, saleNumber: stri
   };
 }
 
-export async function loadSales(api: ReportingApi, { period, scope, today, tab, page, sale, search = null }: {
+export async function loadSales(api: ReportingApi, { period, scope, today, tab, page, sale, search = null, category = null, sort }: {
   period: Period; scope: Scope; today: string; tab: RecordTab; page: number; sale: string | null; search?: string | null;
+  category?: string | null; sort?: RecordSort;
 }): Promise<SalesModel> {
   const window = salesWindow(period, today);
   const mondays = chartWeeks(window, today);
@@ -448,7 +457,7 @@ export async function loadSales(api: ReportingApi, { period, scope, today, tab, 
     range ? load(api.getTopSellers(range.start, range.end, TOP_SELLERS)) : Promise.resolve(null),
     range ? load(api.getDeletedSaleTotals(range.start, range.end)) : Promise.resolve<Loaded<DeletedSaleDay[]>>({ kind: "ok", value: [] }),
     ly ? load(api.getDeletedSaleTotals(ly.start, ly.end)) : Promise.resolve<Loaded<DeletedSaleDay[]>>({ kind: "ok", value: [] }),
-    loadRecords(api, window, tab, page, search),
+    loadRecords(api, window, tab, page, { search, category, sort }),
     loadSale(api, window, sale),
     Promise.all(days.map(day => load(api.getTopSellers(day, day, TREND_DEPTH)))),
     days.length ? load(api.getSaleItemMix(days[0], days.at(-1)!)) : Promise.resolve<Loaded<SaleItemMix[]>>({ kind: "ok", value: [] }),
@@ -482,6 +491,7 @@ export async function loadSales(api: ReportingApi, { period, scope, today, tab, 
     },
     rowGrain: rows.grain,
     rows: map(weeksLoaded, () => rows.rows),
+    itemCategories: mix.kind === "ok" ? itemCategories(mix.value) : [],
     deletedCount: deleted.kind === "ok" ? deleted.value.reduce((sum, day) => sum + day.count, 0) : null,
     records,
     sale: saleRecord,

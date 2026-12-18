@@ -4,12 +4,14 @@ import { SelectControl } from "@/components/controls/select-control";
 import { MissingValue } from "@/components/states/missing-value";
 import { StatusBadge } from "@/components/states/status-badge";
 import { DataTable, type Column, type ServerPagination } from "@/components/tables/data-table";
-import type { Amount, PaymentRow } from "@/lib/api/types";
+import { sortableBy, useServerSorting, useUrlSorting } from "@/components/tables/url-sorting";
+import type { Amount, PaymentRow, RecordSort } from "@/lib/api/types";
 import type { CashDay, Close } from "@/lib/cash/cash";
 import { formatValue } from "@/lib/format";
 import { amount } from "@/lib/sales/sales";
 import { useRouter } from "next/navigation";
-import { usePaymentTypeFilter, useUrlState } from "@/lib/url-state/hooks";
+import { usePaymentTypeFilter, useSaleSearch, useUrlState } from "@/lib/url-state/hooks";
+import { PAYMENT_SORTS } from "@/lib/url-state/record-sort";
 import { dayLabel } from "@/lib/url-state/period";
 
 function money(value: number | null, reason?: string) {
@@ -42,8 +44,9 @@ const DAY_COLUMNS: Column<CashDay>[] = [
 ];
 
 export function CashDaysTable({ rows }: { rows: readonly CashDay[] }) {
+  const sorting = useUrlSorting({ column: "date", direction: "desc" });
   return <DataTable columns={DAY_COLUMNS} rows={rows} rowKey={row => row.date} caption="Takings by day" density="compact"
-    initialSort={{ column: "date", direction: "desc" }} columnMenu pageSize={14} noun="days" />;
+    sorting={sorting} columnMenu pageSize={14} noun="days" />;
 }
 
 const CLOSE_COLUMNS: Column<Close>[] = [
@@ -55,32 +58,37 @@ const CLOSE_COLUMNS: Column<Close>[] = [
 ];
 
 export function ClosesTable({ rows }: { rows: readonly Close[] }) {
+  const sorting = useUrlSorting({ column: "date", direction: "desc" });
   return <DataTable columns={CLOSE_COLUMNS} rows={rows} rowKey={row => `${row.date}-${row.number}`} caption="Register closes" density="compact"
-    initialSort={{ column: "date", direction: "desc" }} pageSize={15} noun="closes" />;
+    sorting={sorting} pageSize={15} noun="closes" />;
 }
 
 function cash(value: Amount) {
   return money(amount(value));
 }
 
-const PAYMENT_COLUMNS: Column<PaymentRow>[] = [
-  { id: "date", header: "Date", value: row => row.tradingDate, cell: row => dayLabel(row.tradingDate) },
-  { id: "sale", header: "Sale", value: row => row.saleNumber },
-  { id: "type", header: "Payment type", value: row => row.paymentTypeName, cell: row => row.paymentTypeName ?? <MissingValue /> },
-  { id: "mode", header: "Payment mode", value: row => row.lspayPaymentMode ?? null, cell: row => row.lspayPaymentMode ?? "—" },
+const PAYMENT_COLUMNS = sortableBy<PaymentRow>(PAYMENT_SORTS, [
+  { id: "tradingDate", header: "Date", value: row => row.tradingDate, cell: row => dayLabel(row.tradingDate) },
+  { id: "saleNumber", header: "Sale", value: row => row.saleNumber },
+  { id: "paymentTypeName", header: "Payment type", value: row => row.paymentTypeName, cell: row => row.paymentTypeName ?? <MissingValue /> },
+  { id: "lspayPaymentMode", header: "Payment mode", value: row => row.lspayPaymentMode ?? null, cell: row => row.lspayPaymentMode ?? "—" },
   { id: "reconciled", header: "Reconciled", value: row => row.reconciled ?? null, cell: row => row.reconciled ?? "—" },
-  { id: "register", header: "Register", value: row => row.registerName, cell: row => row.registerName ?? "—" },
-  { id: "staff", header: "Staff", value: row => row.staffName, cell: row => row.staffName ?? "—" },
+  { id: "registerName", header: "Register", value: row => row.registerName, cell: row => row.registerName ?? "—" },
+  { id: "staffName", header: "Staff", value: row => row.staffName, cell: row => row.staffName ?? "—" },
+  { id: "customerName", header: "Customer", value: row => row.customerName, cell: row => row.customerName ?? "—" },
+  { id: "paymentCount", header: "Count", numeric: true, value: row => row.paymentCount ?? null, cell: row => row.paymentCount ?? <MissingValue /> },
   { id: "amount", header: "Amount", numeric: true, value: row => amount(row.amount), cell: row => cash(row.amount) },
   { id: "tip", header: "Tip", numeric: true, value: row => amount(row.tip), cell: row => cash(row.tip) },
   { id: "surcharge", header: "Surcharge", numeric: true, value: row => amount(row.surcharge), cell: row => cash(row.surcharge) },
   { id: "tendered", header: "Tendered", numeric: true, value: row => amount(row.tendered ?? null), cell: row => cash(row.tendered ?? null) },
-];
+]);
 
 const ALL = "all";
 
-export function CashPaymentsTable({ rows, pagination, paymentTypes }: { rows: readonly PaymentRow[]; pagination: ServerPagination; paymentTypes: readonly string[] }) {
+export function CashPaymentsTable({ rows, pagination, paymentTypes, sort }: { rows: readonly PaymentRow[]; pagination: ServerPagination; paymentTypes: readonly string[]; sort: RecordSort }) {
   const [paymentType, setPaymentType] = usePaymentTypeFilter();
+  const [search, setSearch] = useSaleSearch();
+  const sorting = useServerSorting(sort);
   const router = useRouter();
   const { hrefWithState } = useUrlState();
   const openSale = (saleNumber: string) => {
@@ -89,11 +97,10 @@ export function CashPaymentsTable({ rows, pagination, paymentTypes }: { rows: re
   };
   const options = [{ value: ALL, label: "All payment types" }, ...paymentTypes.map(type => ({ value: type, label: type }))];
   return (
-    <div className="flex flex-col gap-4">
-      <SelectControl id="payment-type" label="Payment type" hideLabel size="sm" options={options}
-        value={paymentType ?? ALL} onValueChange={value => setPaymentType(value === ALL ? null : value)} />
-      <DataTable columns={PAYMENT_COLUMNS} rows={rows} rowKey={row => `${row.saleNumber}-${row.paymentTypeName}-${row.tradingDate}`} caption="Payments" density="compact"
-        columnMenu pagination={pagination} onOpenRow={row => openSale(row.saleNumber)} openLabel={row => `Open sale ${row.saleNumber}`} />
-    </div>
+    <DataTable columns={PAYMENT_COLUMNS} rows={rows} rowKey={row => `${row.saleNumber}-${row.paymentTypeName}-${row.tradingDate}`} caption="Payments" density="compact"
+      filter={{ placeholder: "Find a sale number", value: search, onChange: setSearch }}
+      controls={<SelectControl id="payment-type" label="Payment type" hideLabel size="sm" options={options}
+        value={paymentType ?? ALL} onValueChange={value => setPaymentType(value === ALL ? null : value)} />}
+      sorting={sorting} columnMenu pagination={pagination} onOpenRow={row => openSale(row.saleNumber)} openLabel={row => `Open sale ${row.saleNumber}`} />
   );
 }
