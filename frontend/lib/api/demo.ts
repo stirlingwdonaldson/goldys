@@ -259,7 +259,7 @@ let rules: ResolutionRule[] = [
     entityType: "daily_sales",
     fieldKey: "daily_sales",
     strategy: "priority",
-    sourcePriority: ["CTB", "LIGHTSPEED"],
+    sourcePriority: ["LIGHTSPEED", "LIGHTSPEED_PAYMENTS", "CTB"],
     updatedAt: "2026-09-29T18:00:00Z",
     updatedBy: "Stirling Donaldson",
   },
