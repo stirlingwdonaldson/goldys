@@ -7,6 +7,7 @@ import { SectionCard } from "@/components/layout/section-card";
 import { TabbedCard } from "@/components/layout/tabbed-card";
 import { MetricGrid } from "@/components/metrics/metric-grid";
 import { MetricTile } from "@/components/metrics/metric-tile";
+import { PeriodComparison } from "@/components/metrics/period-comparison";
 import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
@@ -21,7 +22,7 @@ import { getApi } from "@/lib/api/server";
 import { formatValue } from "@/lib/format";
 import { navItemFor } from "@/lib/nav";
 import { dayList, type Loaded } from "@/lib/sales/sales";
-import { COVER_DAYS, INVOICE_PAGE_SIZE, loadStock, STOCK_SCOPE, type Ranked } from "@/lib/stock/stock";
+import { COVER_DAYS, INVOICE_PAGE_SIZE, loadStock, previousLabel, previousWastageFigure, STOCK_SCOPE, wastageFigure, type Ranked } from "@/lib/stock/stock";
 import { loadStockRecords, loadUrlState, withStockState, type StockTab } from "@/lib/url-state/parsers";
 import { dayLabel, formatDay, venueToday, weekOf } from "@/lib/url-state/period";
 
@@ -40,7 +41,7 @@ function view<T>(loaded: Loaded<T>, what: string, empty: (value: T) => string | 
   return result.kind === "ready" && loaded.kind === "ok" ? render(loaded.value) : <SectionStatusView status={result as Exclude<SectionStatus, { kind: "ready" }>} />;
 }
 
-function rankedItems(rows: readonly Ranked[]): RankedItem[] {
+function rankedItems(rows: readonly Ranked[], open: (name: string) => { href: string; openLabel: string }): RankedItem[] {
   const shown = rows.length > DRIVER_ROWS ? rows.slice(0, DRIVER_ROWS - 1) : rows;
   const rest = rows.slice(shown.length);
   const all = rest.length ? [...shown, {
@@ -54,6 +55,7 @@ function rankedItems(rows: readonly Ranked[]): RankedItem[] {
     display: formatValue(row.value, "currency"),
     detail: `${row.lines} ${row.lines === 1 ? "line" : "lines"}${row.uncosted ? `, ${row.uncosted} not costed` : ""}`,
     muted: Boolean(rest.length) && index === all.length - 1,
+    ...(rest.length && index === all.length - 1 ? {} : open(row.name)),
   }));
 }
 
@@ -68,7 +70,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
   const page = Math.max(1, records.page);
   const unsplit = state.scope === "both" ? undefined : STOCK_SCOPE;
   const sections = loadStock(await getApi(), {
-    period, scope: state.scope, today, tab: records.tab, page, search: records.q, record: records.record,
+    period, scope: state.scope, today, tab: records.tab, page, search: records.q, record: records.record, compare: records.vs,
   }).then(stockSections);
   const slot = (key: keyof Awaited<typeof sections>) => <Await promise={sections}>{section => section[key]}</Await>;
 
@@ -91,8 +93,17 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
 
   function stockSections(model: Awaited<ReturnType<typeof loadStock>>) {
     const finished = model.window.cutoff;
-    const hrefFor = (patch: { tab?: StockTab; page?: number }) =>
-      withStockState("/stock", { ...state, ...records, page: null, record: null, ...patch, ...(patch.tab ? { q: null } : {}) });
+    const hrefFor = (patch: { tab?: StockTab; page?: number; record?: string }) =>
+      withStockState("/stock", { ...state, ...records, page: null, record: null, vs: null, chg: null, sq: null, ...patch, ...(patch.tab ? { q: null } : {}) });
+    const openGroup = (prefix: "wi" | "wr", what: string) => (name: string) => ({
+      href: hrefFor({ record: `${prefix}:${name}` }),
+      openLabel: `Open the ${what} ${name}`,
+    });
+    const periodWastage = model.wastagePeriod;
+    const periodLine = periodWastage?.kind === "ok" ? (
+      <PeriodComparison className="mb-4" label="Wastage at cost" unit="currency" polarity="lowerIsBetter" against={previousLabel(periodWastage.value.range)}
+        figure={wastageFigure(periodWastage.value.value, periodWastage.value.uncosted)} previous={previousWastageFigure(periodWastage.value.previous)} />
+    ) : null;
 
     const wastageStatus = (loaded: Loaded<Ranked[]>, what: string): SectionStatus => !finished ? { kind: "empty", message: NOT_FINISHED }
       : status(loaded, what, rows => rows.length ? null : "No wastage recorded in this period");
@@ -177,14 +188,14 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">
             <TabbedCard title="Where the wastage went" viewKey="waste" views={[
               {
-                value: "reasons", label: "Reasons", description: "Recorded wastage by reason, at cost.",
+                value: "reasons", label: "Reasons", description: "Recorded wastage by reason, at cost. Open a reason to see its lines.",
                 status: wastageStatus(model.reasons, "wastage by reason"),
-                content: <RankedList caption="Wastage by reason" items={model.reasons.kind === "ok" ? rankedItems(model.reasons.value) : []} />,
+                content: <>{periodLine}<RankedList caption="Wastage by reason" items={model.reasons.kind === "ok" ? rankedItems(model.reasons.value, openGroup("wr", "reason")) : []} /></>,
               },
               {
-                value: "items", label: "Items", description: "Recorded wastage by item, at cost.",
+                value: "items", label: "Items", description: "Recorded wastage by item, at cost. Open an item to see every time it was wasted.",
                 status: wastageStatus(model.items, "wastage by item"),
-                content: <RankedList caption="Wastage by item" items={model.items.kind === "ok" ? rankedItems(model.items.value) : []} />,
+                content: <>{periodLine}<RankedList caption="Wastage by item" items={model.items.kind === "ok" ? rankedItems(model.items.value, openGroup("wi", "item")) : []} /></>,
               },
             ]} />
             <SectionCard title="Purchases by supplier" description="Invoice lines ex GST. Purchases aren't COGS.">

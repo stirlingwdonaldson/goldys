@@ -15,8 +15,8 @@ import type {
   WeeklyReportWeek,
 } from "@/lib/api/types";
 import { chartWeeks, datesOf, dayList, load, map, mondaysBetween, reportWeeks, salesWindow, type Loaded, type SalesWindow } from "@/lib/sales/sales";
-import { addDays, type Period } from "@/lib/url-state/period";
-import type { Scope, StockTab } from "@/lib/url-state/parsers";
+import { addDays, formatDay, type Period } from "@/lib/url-state/period";
+import type { Scope, StockTab, StocktakeChangeFilter } from "@/lib/url-state/parsers";
 
 export const STOCK_SCOPE = "Stock isn't split by Food and Bev yet";
 export const COGS_NEEDS = "Needs valued opening and closing stock from Cooking the Books";
@@ -47,10 +47,19 @@ export interface CountedStocktake extends StocktakeHeader { complete: boolean; c
 
 export interface ItemChange { key: string; name: string; unit: string | null; before: number | null; now: number | null; valueChange: number | null; status: "changed" | "same" | "new" | "gone" | "unit" }
 
+export type WastageGroupKind = "item" | "reason";
+
+export interface WastageGroup { kind: WastageGroupKind; name: string; lines: WastageLine[]; value: number | null; uncosted: number; quantities: { unit: string | null; quantity: number }[]; previous: Loaded<number | null> }
+
+export interface PreviousRange { from: string; to: string; days: number }
+
+export interface WastagePeriod { value: number | null; uncosted: number; previous: Loaded<number | null>; range: PreviousRange }
+
 export type StockSheet =
   | { kind: "wastage"; record: WastageRecord }
+  | { kind: "wastageGroup"; group: WastageGroup; range: PreviousRange }
   | { kind: "invoice"; invoice: Loaded<InvoiceDetail>; flags: InvoiceIngestFlag[] }
-  | { kind: "stocktake"; stocktake: CountedStocktake; lines: Loaded<StocktakeLine[]>; previous: CountedStocktake | null; changes: Loaded<ItemChange[]> }
+  | { kind: "stocktake"; stocktake: CountedStocktake; lines: Loaded<StocktakeLine[]>; previous: CountedStocktake | null; options: CountedStocktake[]; changes: Loaded<ItemChange[]> }
   | { kind: "recipe"; recipe: RecipeCosting; composition: Loaded<RecipeComposition | null> }
   | null;
 
@@ -69,6 +78,7 @@ export interface StockModel {
   rowGrain: "day" | "week";
   rows: Loaded<StockRow[]>;
   wastageRecords: Loaded<WastageRecord[]>;
+  wastagePeriod: Loaded<WastagePeriod> | null;
   invoices: Loaded<DataPage<InvoiceSummary>> | null;
   stocktakes: Loaded<CountedStocktake[]>;
   stocktakesFrom: string;
@@ -165,9 +175,61 @@ export function wastageRecords(lines: readonly WastageLine[]): WastageRecord[] {
       value: known.length ? known.reduce((sum, value) => sum + value, 0) : null,
       known: known.length,
       uncosted: rows.length - known.length,
-      reasons: [...new Set(rows.map(row => row.reason ?? "No reason recorded"))],
+      reasons: [...new Set(rows.map(reasonOf))],
     };
   }).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export const NO_REASON = "No reason recorded";
+
+export function reasonOf(line: WastageLine): string {
+  return line.reason ?? NO_REASON;
+}
+
+const GROUP_KEY: Record<WastageGroupKind, (line: WastageLine) => string> = { item: line => line.productName, reason: reasonOf };
+
+function costedValue(lines: readonly WastageLine[]): { value: number | null; uncosted: number } {
+  const known = lines.flatMap(line => line.lineValue === null ? [] : [line.lineValue]);
+  return { value: known.length ? known.reduce((sum, value) => sum + value, 0) : null, uncosted: lines.length - known.length };
+}
+
+export function previousRange(start: string, end: string, cutoff: string): PreviousRange {
+  const length = datesOf(start, end).length;
+  return { from: addDays(start, -length), to: addDays(cutoff, -length), days: datesOf(start, cutoff).length };
+}
+
+export function previousLabel(range: PreviousRange): string {
+  return range.from === range.to ? `on ${formatDay(range.from, false)}` : `for ${formatDay(range.from, false)} to ${formatDay(range.to, false)}`;
+}
+
+export type ComparedFigure = Exclude<Figure, { kind: "loading" } | { kind: "notYetAvailable" }>;
+
+export function wastageFigure(value: number | null, uncosted: number): ComparedFigure {
+  if (value === null) return { kind: "missing", reason: "No costed wastage recorded" };
+  return { kind: "value", value, note: uncosted ? { kind: "partial", text: `Without ${uncosted} uncosted ${uncosted === 1 ? "line" : "lines"}` } : undefined };
+}
+
+export function previousWastageFigure(previous: Loaded<number | null>): ComparedFigure {
+  if (previous.kind === "denied") return { kind: "denied", what: "the previous period's wastage" };
+  if (previous.kind === "error") return { kind: "missing", reason: "Couldn't load the previous period" };
+  return previous.value === null ? { kind: "missing", reason: "No costed wastage recorded" } : { kind: "value", value: previous.value };
+}
+
+export function wastagePeriod(lines: readonly WastageLine[], previous: Loaded<readonly WastageLine[]>, range: PreviousRange): WastagePeriod {
+  return { ...costedValue(lines), previous: map(previous, value => costedValue(value).value), range };
+}
+
+export function wastageGroup(lines: readonly WastageLine[], previous: Loaded<readonly WastageLine[]>, kind: WastageGroupKind, name: string): WastageGroup | null {
+  const key = GROUP_KEY[kind];
+  const own = lines.filter(line => key(line) === name).sort((a, b) => b.date.localeCompare(a.date) || a.lineId - b.lineId);
+  if (!own.length) return null;
+  const quantities = new Map<string | null, number>();
+  for (const line of own) quantities.set(line.unit, (quantities.get(line.unit) ?? 0) + line.quantity);
+  return {
+    kind, name, lines: own, ...costedValue(own),
+    quantities: [...quantities].map(([unit, quantity]) => ({ unit, quantity })),
+    previous: map(previous, value => costedValue(value.filter(line => key(line) === name)).value),
+  };
 }
 
 function median(values: readonly number[]): number {
@@ -236,6 +298,31 @@ export function stocktakeChanges(now: readonly StocktakeLine[], before: readonly
   }).sort((a, b) => Math.abs(b.valueChange ?? 0) - Math.abs(a.valueChange ?? 0));
 }
 
+export function comparisonFor(list: readonly CountedStocktake[], index: number, requested: number | null): { previous: CountedStocktake | null; options: CountedStocktake[] } {
+  if (!list[index]?.complete) return { previous: null, options: [] };
+  const options = list.slice(index + 1).filter(candidate => candidate.complete);
+  return { previous: options.find(candidate => candidate.stocktakeId === requested) ?? options[0] ?? null, options };
+}
+
+function matchesFilter(change: ItemChange, filter: StocktakeChangeFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "changes") return change.status !== "same";
+  return change.status === filter;
+}
+
+export function changeCounts(changes: readonly ItemChange[]): Record<StocktakeChangeFilter, number> {
+  const counts = { changes: 0, changed: 0, new: 0, gone: 0, unit: 0, all: changes.length };
+  for (const change of changes) {
+    if (change.status !== "same") { counts.changes += 1; counts[change.status] += 1; }
+  }
+  return counts;
+}
+
+export function filterChanges(changes: readonly ItemChange[], filter: StocktakeChangeFilter, search: string): ItemChange[] {
+  const needle = search.trim().toLowerCase();
+  return changes.filter(change => matchesFilter(change, filter) && (!needle || change.name.toLowerCase().includes(needle)));
+}
+
 export function stockRows(window: SalesWindow, weeks: readonly WeeklyReportWeek[]): { grain: "day" | "week"; rows: StockRow[] } {
   if (!window.cutoff) return { grain: "day", rows: [] };
   const dates = datesOf(window.start, window.cutoff);
@@ -284,7 +371,14 @@ function sheetId(record: string | null, prefix: string): string | null {
 
 async function loadSheet(api: ReportingApi, record: string | null, context: {
   records: Loaded<WastageRecord[]>; stocktakes: Loaded<CountedStocktake[]>; recipes: Loaded<RecipeCosting[]>; flags: InvoiceIngestFlag[];
+  lines: Loaded<WastageLine[]>; previous: Loaded<WastageLine[]>; range: PreviousRange | null; compare: number | null;
 }): Promise<StockSheet> {
+  const groupItem = sheetId(record, "wi");
+  const groupReason = sheetId(record, "wr");
+  if ((groupItem !== null || groupReason !== null) && context.lines.kind === "ok" && context.range) {
+    const group = wastageGroup(context.lines.value, context.previous, groupItem !== null ? "item" : "reason", (groupItem ?? groupReason)!);
+    return group ? { kind: "wastageGroup", group, range: context.range } : null;
+  }
   const wastage = sheetId(record, "w");
   if (wastage && context.records.kind === "ok") {
     const found = context.records.value.find(candidate => String(candidate.id) === wastage);
@@ -302,14 +396,14 @@ async function loadSheet(api: ReportingApi, record: string | null, context: {
     const list = context.stocktakes.value;
     const index = list.findIndex(candidate => String(candidate.stocktakeId) === take);
     if (index < 0) return null;
-    const previous = list.slice(index + 1).find(candidate => candidate.complete) ?? null;
+    const { previous, options } = comparisonFor(list, index, context.compare);
     const [lines, before] = await Promise.all([
       load(api.getStocktakeLines(list[index].stocktakeId).then(result => result.lines)),
       previous ? load(api.getStocktakeLines(previous.stocktakeId).then(result => result.lines)) : Promise.resolve(null),
     ]);
     const changes: Loaded<ItemChange[]> = !before ? { kind: "ok", value: [] }
       : lines.kind !== "ok" ? lines : map(before, value => stocktakeChanges(lines.value, value));
-    return { kind: "stocktake", stocktake: list[index], lines, previous, changes };
+    return { kind: "stocktake", stocktake: list[index], lines, previous, options, changes };
   }
   const recipe = sheetId(record, "r");
   if (recipe && context.recipes.kind === "ok") {
@@ -319,8 +413,8 @@ async function loadSheet(api: ReportingApi, record: string | null, context: {
   return null;
 }
 
-export async function loadStock(api: ReportingApi, { period, scope, today, tab, page, search, record }: {
-  period: Period; scope: Scope; today: string; tab: StockTab; page: number; search: string | null; record: string | null;
+export async function loadStock(api: ReportingApi, { period, scope, today, tab, page, search, record, compare = null }: {
+  period: Period; scope: Scope; today: string; tab: StockTab; page: number; search: string | null; record: string | null; compare?: number | null;
 }): Promise<StockModel> {
   const window = salesWindow(period, today);
   const allWeeks = chartWeeks(window, today);
@@ -328,7 +422,8 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
   const reportMondays = [...new Set([...allWeeks, ...(window.cutoff ? mondaysBetween(window.start, window.cutoff) : [])])].sort();
   const cutoff = window.cutoff;
   const stocktakesFrom = [window.start, addDays(window.end < today ? window.end : today, -STOCKTAKE_WEEKS * 7)].sort()[0];
-  const [weeksLoaded, summary, lines, wastage, flags, stocktakes, cover, recipes, invoices] = await Promise.all([
+  const before = cutoff ? previousRange(window.start, window.end, cutoff) : null;
+  const [weeksLoaded, summary, lines, wastage, flags, stocktakes, cover, recipes, invoices, previousWastage] = await Promise.all([
     reportWeeks(api, reportMondays),
     cutoff ? load(api.getInventorySummary(window.start, cutoff)) : Promise.resolve(null),
     cutoff ? load(api.getInventoryLines(window.start, cutoff)) : Promise.resolve(null),
@@ -340,9 +435,11 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     tab === "invoices" && cutoff
       ? load(api.listInvoices({ from: window.start, to: cutoff, ...(search?.trim() ? { supplier: search.trim() } : {}) }, Math.max(0, page - 1), INVOICE_PAGE_SIZE))
       : Promise.resolve(null),
+    before ? load(api.getWastage(before.from, before.to)) : Promise.resolve(null),
   ]);
   const weeks = weeksLoaded.kind === "ok" ? weeksLoaded.value : [];
   const wastageLines: Loaded<WastageLine[]> = wastage ? map(wastage, value => value.lines) : { kind: "ok", value: [] };
+  const previousLines: Loaded<WastageLine[]> = previousWastage ? map(previousWastage, value => value.lines) : { kind: "ok", value: [] };
   const records = map(wastageLines, wastageRecords);
   const counted = map(stocktakes, value => countStocktakes(value.stocktakes));
   const openFlags = flags.kind === "ok" ? flags.value : [];
@@ -361,7 +458,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     ],
     chart: map(weeksLoaded, () => wastageWeeks(mondays, weeks)),
     chartFrom: allWeeks[0],
-    reasons: map(wastageLines, value => rank(value, line => line.reason ?? "No reason recorded")),
+    reasons: map(wastageLines, value => rank(value, reasonOf)),
     items: map(wastageLines, value => rank(value, line => line.productName)),
     suppliers: lines ? map(lines, value => value.cogsBySupplier.flatMap(row => row.lineTotal === null ? [] : [{ name: row.supplier, value: row.lineTotal }]).sort((a, b) => b.value - a.value)) : { kind: "ok", value: [] },
     overLimit: overLimitWeeks(window, weeks),
@@ -371,11 +468,12 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     rowGrain: rows.grain,
     rows: map(weeksLoaded, () => rows.rows),
     wastageRecords: records,
+    wastagePeriod: wastage && before ? map(wastageLines, value => wastagePeriod(value, previousLines, before)) : null,
     invoices,
     stocktakes: counted,
     stocktakesFrom,
     cover,
     recipes,
-    sheet: await loadSheet(api, record, { records, stocktakes: counted, recipes, flags: openFlags }),
+    sheet: await loadSheet(api, record, { records, stocktakes: counted, recipes, flags: openFlags, lines: wastageLines, previous: previousLines, range: before, compare }),
   };
 }

@@ -3,11 +3,22 @@
 import { MissingValue } from "@/components/states/missing-value";
 import { StatusBadge } from "@/components/states/status-badge";
 import { DataTable, type Column, type ServerPagination } from "@/components/tables/data-table";
-import type { InvoiceSummary, RecipeCosting, StockCoverItem } from "@/lib/api/types";
+import type { InvoiceSummary, RecipeCosting, SalesNature, StockCoverItem, StocktakeLine, WastageLine } from "@/lib/api/types";
 import { formatValue, type Unit } from "@/lib/format";
-import type { CountedStocktake, StockRow, WastageRecord } from "@/lib/stock/stock";
+import { reasonOf, type CountedStocktake, type ItemChange, type StockRow, type WastageGroupKind, type WastageRecord } from "@/lib/stock/stock";
 import { useSaleSearch, useServerRecord } from "@/lib/url-state/hooks";
 import { dayLabel, formatDay } from "@/lib/url-state/period";
+
+const amountOf = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 2 });
+
+export function quantity(value: number | null, unit: string | null) {
+  return value === null ? <MissingValue reason="No quantity counted" /> : `${amountOf.format(value)}${unit ? `\u00a0${unit}` : ""}`;
+}
+
+export function signedMoney(value: number | null, reason = "Needs a value on both counts") {
+  if (value === null) return <MissingValue reason={reason} />;
+  return `${value >= 0 ? "+" : "−"}${formatValue(Math.abs(value), "currency", { cents: true })}`;
+}
 
 export function figure(value: number | null | undefined, unit: Unit, reason?: string, cents = false) {
   return value == null ? <MissingValue reason={reason} /> : formatValue(value, unit, { cents });
@@ -135,4 +146,60 @@ export function RecipesTable({ rows }: { rows: readonly RecipeCosting[] }) {
     initialSort={{ column: "name", direction: "asc" }} pageSize={15} noun="recipes" columnMenu
     filter={{ placeholder: "Filter recipes or folders", text: row => `${row.name ?? ""} ${row.folder ?? ""}` }}
     onOpenRow={row => openRecord(`r:${row.recipeId}`)} openLabel={row => `Open ${row.name ?? "recipe"}`} />;
+}
+
+const CHANGE_STATUS: Record<ItemChange["status"], string> = {
+  changed: "Changed",
+  same: "Unchanged",
+  new: "New this count",
+  gone: "Not counted",
+  unit: "Different unit, not compared",
+};
+
+const CHANGE_COLUMNS: Column<ItemChange>[] = [
+  { id: "name", header: "Item", value: row => row.name },
+  { id: "before", header: "Before", numeric: true, value: row => row.before, cell: row => row.status === "new" ? "—" : quantity(row.before, row.unit) },
+  { id: "now", header: "Now", numeric: true, value: row => row.now, cell: row => row.status === "gone" ? "—" : quantity(row.now, row.unit) },
+  { id: "status", header: "Status", value: row => CHANGE_STATUS[row.status] },
+  { id: "valueChange", header: "Value change", numeric: true, value: row => row.valueChange,
+    cell: row => signedMoney(row.valueChange, row.status === "unit" ? "Counted in a different unit" : "Needs a value on both counts") },
+];
+
+export function StocktakeChangesTable({ rows, search, onSearch }: { rows: readonly ItemChange[]; search: string; onSearch: (value: string) => void }) {
+  return <DataTable columns={CHANGE_COLUMNS} rows={rows} rowKey={row => row.key} caption="Item changes between the two counts" density="compact"
+    pageSize={20} noun="items" filter={{ placeholder: "Find an item", value: search, onChange: onSearch }} />;
+}
+
+const COUNT_LINE_COLUMNS: Column<StocktakeLine>[] = [
+  { id: "name", header: "Item", value: row => row.productName },
+  { id: "area", header: "Area", value: row => row.area, cell: row => row.area ?? <MissingValue reason="No area" /> },
+  { id: "quantity", header: "Counted", numeric: true, value: row => row.quantity, cell: row => quantity(row.quantity, row.unit) },
+  { id: "value", header: "Value", numeric: true, value: row => row.lineValue, cell: row => figure(row.lineValue, "currency", "No value on this line", true) },
+];
+
+export function StocktakeLinesTable({ rows, search, onSearch }: { rows: readonly StocktakeLine[]; search: string; onSearch: (value: string) => void }) {
+  return <DataTable columns={COUNT_LINE_COLUMNS} rows={rows} rowKey={row => `${row.lineId}-${row.sourceRecordRef}`} caption="Count lines" density="compact"
+    pageSize={20} noun="lines" filter={{ placeholder: "Find an item", value: search, onChange: onSearch }} />;
+}
+
+const NATURE: Record<SalesNature, string | null> = { FOOD: "Food", BEVERAGE: "Bev", OTHER: "Other", UNKNOWN: null };
+
+function wastageLineColumns(kind: WastageGroupKind): Column<WastageLine>[] {
+  return [
+    { id: "date", header: "Day", value: row => row.date, cell: row => dayLabel(row.date) },
+    kind === "item"
+      ? { id: "reason", header: "Reason", value: row => reasonOf(row) }
+      : { id: "item", header: "Item", value: row => row.productName },
+    { id: "type", header: "Type", value: row => NATURE[row.salesNature], cell: row => NATURE[row.salesNature] ?? <MissingValue reason="Type unknown" /> },
+    { id: "supplier", header: "Supplier", value: row => row.supplierName, cell: row => row.supplierName ?? <MissingValue reason="No supplier recorded" /> },
+    { id: "quantity", header: "Quantity", numeric: true, value: row => row.quantity, cell: row => quantity(row.quantity, row.unit) },
+    { id: "value", header: "Value", numeric: true, value: row => row.lineValue, cell: row => figure(row.lineValue, "currency", "Not costed", true) },
+  ];
+}
+
+export function WastageLinesTable({ rows, kind }: { rows: readonly WastageLine[]; kind: WastageGroupKind }) {
+  const { openRecord } = useServerRecord();
+  return <DataTable columns={wastageLineColumns(kind)} rows={rows} rowKey={row => `${row.wastageRecordId}-${row.lineId}`} caption="Wastage lines" density="compact"
+    initialSort={{ column: "date", direction: "desc" }} pageSize={15} noun="lines"
+    onOpenRow={row => openRecord(`w:${row.wastageRecordId}`)} openLabel={row => `Open the wastage record for ${dayLabel(row.date)}`} />;
 }

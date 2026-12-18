@@ -137,19 +137,20 @@ export function demoStocktakeLines(stocktakeId: number): StocktakeLine[] {
   });
 }
 
-function stocktakeHeader(date: string): StocktakeHeader {
+function stocktakeHeader(date: string, today: string): StocktakeHeader {
   const id = demoStocktakeId(date);
   const lines = demoStocktakeLines(id);
   const known = lines.flatMap(line => line.lineValue === null ? [] : [line.lineValue]);
+  const sourceTotal = lines.reduce((sum, line, index) => sum + (line.quantity ?? 0) * (line.unitCost ?? ITEMS[index].cost), 0);
   return {
     sourceSystem: "CTB",
     stocktakeId: id,
     date,
     description: isSpotCheck(date) ? "Spot check" : "Weekly count",
     outletName: "Goldy's",
-    sourceTotalValue: round(known.reduce((sum, value) => sum + value, 0)),
-    partial: isSpotCheck(date) ? false : null,
-    locked: false,
+    sourceTotalValue: round(sourceTotal),
+    partial: isSpotCheck(date) ? true : hash(`full${date}`) < 0.2 ? null : false,
+    locked: date < addDays(today, -14),
     lineCount: lines.length,
     linesWithoutValue: lines.length - known.length,
     knownLineValue: known.length ? round(known.reduce((sum, value) => sum + value, 0)) : null,
@@ -331,7 +332,7 @@ export function createDemoStockApi(today = venueToday()): StockApi {
       return { from, to, lines: demoWastageLines(from, to, today), truncated: false, notices: [NOTICE] };
     },
     async getStocktakes(from, to): Promise<StocktakeList> {
-      return { from, to, stocktakes: stocktakeDates(from, to, today).map(stocktakeHeader).reverse(), truncated: false, notices: [NOTICE] };
+      return { from, to, stocktakes: stocktakeDates(from, to, today).map(date => stocktakeHeader(date, today)).reverse(), truncated: false, notices: [NOTICE] };
     },
     async getStocktakeLines(stocktakeId): Promise<StocktakeLines> {
       return { stocktakeId, lines: demoStocktakeLines(stocktakeId), truncated: false, notices: [NOTICE] };

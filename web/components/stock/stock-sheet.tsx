@@ -1,5 +1,7 @@
 "use client";
 
+import { SelectControl } from "@/components/controls/select-control";
+import { PeriodComparison } from "@/components/metrics/period-comparison";
 import { MissingValue } from "@/components/states/missing-value";
 import { Notice } from "@/components/states/notice";
 import { SectionStatusView } from "@/components/states/section-status";
@@ -7,10 +9,11 @@ import { StatusBadge } from "@/components/states/status-badge";
 import { RecordSheet, type RecordField } from "@/components/tables/record-sheet";
 import type { Loaded } from "@/lib/sales/sales";
 import { formatValue } from "@/lib/format";
-import type { ItemChange, StockSheet as Sheet } from "@/lib/stock/stock";
-import { useServerRecord } from "@/lib/url-state/hooks";
+import { changeCounts, filterChanges, previousLabel, previousWastageFigure, wastageFigure, type StockSheet as Sheet } from "@/lib/stock/stock";
+import { useStockSheet } from "@/lib/url-state/hooks";
+import type { StocktakeChangeFilter } from "@/lib/url-state/parsers";
 import { dayLabel } from "@/lib/url-state/period";
-import { figure } from "./stock-tables";
+import { figure, StocktakeChangesTable, StocktakeLinesTable, WastageLinesTable } from "./stock-tables";
 
 function Lines({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -35,29 +38,22 @@ function failed<T>(loaded: Loaded<T>, what: string) {
   return <SectionStatusView status={loaded.kind === "denied" ? { kind: "denied", what } : { kind: "error", what }} />;
 }
 
-function signedMoney(value: number | null) {
-  if (value === null) return <MissingValue reason="Needs a value on both counts" />;
-  return `${value >= 0 ? "+" : "−"}${formatValue(Math.abs(value), "currency")}`;
-}
-
 const amountOf = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 2 });
 
 function quantity(value: number | null, unit: string | null) {
   return value === null ? "—" : `${amountOf.format(value)}${unit ? `\u00a0${unit}` : ""}`;
 }
 
-const CHANGE_DETAIL: Record<ItemChange["status"], (change: ItemChange) => string> = {
-  changed: change => `${quantity(change.before, change.unit)} → ${quantity(change.now, change.unit)}`,
-  same: change => `${quantity(change.now, change.unit)}, unchanged`,
-  new: change => `${quantity(change.now, change.unit)}, not in the previous count`,
-  gone: change => `${quantity(change.before, change.unit)} before, not counted this time`,
-  unit: () => "Counted in a different unit, so not compared",
+const FILTER_LABEL: Record<StocktakeChangeFilter, string> = {
+  changes: "All changes", changed: "Changed", new: "New this count", gone: "Not counted", unit: "Different unit", all: "Every item",
 };
 
-const CHANGES_SHOWN = 15;
+function yesNo(value: boolean | null, yes: string, no: string, reason: string) {
+  return value === null ? <MissingValue reason={reason} /> : value ? yes : no;
+}
 
 export function StockSheet({ sheet }: { sheet: Sheet }) {
-  const { closeRecord } = useServerRecord();
+  const { close: closeRecord, filter, search, setComparison, setFilter, setSearch } = useStockSheet();
   if (!sheet) return <RecordSheet open={false} onClose={closeRecord} title="" fields={[]} />;
 
   if (sheet.kind === "wastage") {
@@ -71,10 +67,33 @@ export function StockSheet({ sheet }: { sheet: Sheet }) {
         <Lines title="Items">
           {record.lines.map(line => (
             <Line key={line.lineId} label={line.productName}
-              detail={`${quantity(line.quantity, line.unit)} · ${line.reason ?? "No reason recorded"}`}
+              detail={`${quantity(line.quantity, line.unit)} · ${line.reason ?? "No reason recorded"}${line.supplierName ? ` · ${line.supplierName}` : ""}`}
               value={figure(line.lineValue, "currency", "Not costed", true)} />
           ))}
         </Lines>
+      </RecordSheet>
+    );
+  }
+
+  if (sheet.kind === "wastageGroup") {
+    const { group, range } = sheet;
+    const times = group.lines.length;
+    const fields: RecordField[] = [
+      { label: "Times wasted", value: `${times} ${times === 1 ? "time" : "times"}${group.uncosted ? `, ${group.uncosted} not costed` : ""}` },
+      group.kind === "item"
+        ? { label: "Total quantity", value: group.quantities.map(row => quantity(row.quantity, row.unit)).join(", ") }
+        : { label: "Items", value: new Set(group.lines.map(line => line.productName)).size },
+    ];
+    return (
+      <RecordSheet open onClose={closeRecord} size="wide" title={group.name}
+        description={group.kind === "item" ? "Every time this item was recorded as waste in this period, in Cooking the Books' units." : "Every waste line recorded with this reason in this period."}
+        fields={fields}>
+        <PeriodComparison label="Value at cost" unit="currency" polarity="lowerIsBetter" against={previousLabel(range)}
+          figure={wastageFigure(group.value, group.uncosted)} previous={previousWastageFigure(group.previous)} />
+        <section aria-label="Wastage lines" className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold">Lines</h3>
+          <WastageLinesTable rows={group.lines} kind={group.kind} />
+        </section>
       </RecordSheet>
     );
   }
@@ -112,20 +131,32 @@ export function StockSheet({ sheet }: { sheet: Sheet }) {
   }
 
   if (sheet.kind === "stocktake") {
-    const { stocktake, previous } = sheet;
+    const { stocktake, previous, options } = sheet;
     const fields: RecordField[] = [
       { label: "Counted value", value: figure(stocktake.knownLineValue, "currency", "No line has a value") },
+      { label: "Cooking the Books total", value: figure(stocktake.sourceTotalValue, "currency", "Cooking the Books sent no total") },
       { label: "Lines", value: stocktake.linesWithoutValue ? `${stocktake.lineCount}, ${stocktake.linesWithoutValue} without a value` : stocktake.lineCount },
       { label: "Complete count", value: stocktake.complete ? "Yes" : <StatusBadge status="partial" label="No, too few lines or too little value" /> },
+      { label: "Cooking the Books count", value: yesNo(stocktake.partial, "Partial", "Full", "Not marked full or partial") },
+      { label: "Locked", value: yesNo(stocktake.locked, "Locked", "Not locked", "Lock status not sent") },
     ];
-    const areas = sheet.lines.kind === "ok" ? [...new Set(sheet.lines.value.map(line => line.area ?? "No area"))].map(area => {
-      const lines = (sheet.lines as Extract<typeof sheet.lines, { kind: "ok" }>).value.filter(line => (line.area ?? "No area") === area);
-      const known = lines.flatMap(line => line.lineValue === null ? [] : [line.lineValue]);
-      return { area, lines: lines.length, unvalued: lines.length - known.length, value: known.length ? known.reduce((sum, value) => sum + value, 0) : null };
-    }).sort((a, b) => (b.value ?? 0) - (a.value ?? 0)) : [];
-    const changes = sheet.changes.kind === "ok" ? sheet.changes.value.filter(change => change.status !== "same") : [];
+    const lines = sheet.lines.kind === "ok" ? sheet.lines.value : [];
+    const areas = [...new Set(lines.map(line => line.area ?? "No area"))].map(area => {
+      const own = lines.filter(line => (line.area ?? "No area") === area);
+      const known = own.flatMap(line => line.lineValue === null ? [] : [line.lineValue]);
+      return { area, lines: own.length, unvalued: own.length - known.length, value: known.length ? known.reduce((sum, value) => sum + value, 0) : null };
+    }).sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+    const changes = sheet.changes.kind === "ok" ? sheet.changes.value : [];
+    const counts = changeCounts(changes);
+    const needle = search.trim().toLowerCase();
+    const countLines = (
+      <section aria-label="Count lines" className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold">Count lines</h3>
+        <StocktakeLinesTable rows={needle ? lines.filter(line => line.productName.toLowerCase().includes(needle)) : lines} search={search} onSearch={setSearch} />
+      </section>
+    );
     return (
-      <RecordSheet open onClose={closeRecord} title={stocktake.description ?? "Stocktake"} description={dayLabel(stocktake.date)} fields={fields}>
+      <RecordSheet open onClose={closeRecord} size="wide" title={stocktake.description ?? "Stocktake"} description={dayLabel(stocktake.date)} fields={fields}>
         {failed(sheet.lines, "this count's lines")}
         {areas.length ? (
           <Lines title="By area">
@@ -135,22 +166,35 @@ export function StockSheet({ sheet }: { sheet: Sheet }) {
             ))}
           </Lines>
         ) : null}
-        <section aria-label="Changes vs previous complete count" className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold">Changes vs previous complete count</h3>
-          {!stocktake.complete ? <p className="text-sm text-muted-foreground">Only complete counts are compared.</p>
-            : !previous ? <p className="text-sm text-muted-foreground">No earlier complete count in the last 12 weeks.</p>
-            : failed(sheet.changes, "the previous count") ?? (changes.length ? (
+        {!stocktake.complete ? (
+          <>
+            <p className="text-sm text-muted-foreground">Only complete counts are compared, so this count&apos;s lines are listed as counted.</p>
+            {sheet.lines.kind === "ok" ? countLines : null}
+          </>
+        ) : !previous ? (
+          <>
+            <p className="text-sm text-muted-foreground">No earlier complete count in the last 12 weeks to compare with.</p>
+            {sheet.lines.kind === "ok" ? countLines : null}
+          </>
+        ) : (
+          <section aria-label="Changes between counts" className="flex flex-col gap-3">
+            <h3 className="text-sm font-semibold">Changes vs {dayLabel(previous.date)}</h3>
+            <div className="flex flex-wrap items-end gap-3">
+              <SelectControl id="stocktake-compare" label="Compare with" size="sm" value={String(previous.stocktakeId)}
+                options={options.map(option => ({ value: String(option.stocktakeId), label: `${dayLabel(option.date)} · ${option.description ?? "Stocktake"}` }))}
+                onValueChange={value => setComparison(Number(value) === options[0]?.stocktakeId ? null : Number(value))} />
+              <SelectControl id="stocktake-filter" label="Show" size="sm" value={filter}
+                options={(Object.keys(FILTER_LABEL) as StocktakeChangeFilter[]).map(value => ({ value, label: `${FILTER_LABEL[value]} (${counts[value]})` }))}
+                onValueChange={setFilter} />
+            </div>
+            {failed(sheet.changes, "the count to compare with") ?? (
               <>
-                <p className="text-sm text-muted-foreground">Against {dayLabel(previous.date)}. Largest value changes first.</p>
-                <ul className="flex flex-col divide-y text-sm">
-                  {changes.slice(0, CHANGES_SHOWN).map(change => (
-                    <Line key={change.key} label={change.name} detail={CHANGE_DETAIL[change.status](change)} value={signedMoney(change.valueChange)} />
-                  ))}
-                </ul>
-                {changes.length > CHANGES_SHOWN ? <p className="text-xs text-muted-foreground">{changes.length - CHANGES_SHOWN} smaller changes not shown.</p> : null}
+                <p className="text-xs text-muted-foreground">Matched by stock item and unit, largest value changes first. A count in a different unit is listed, not compared.</p>
+                <StocktakeChangesTable rows={filterChanges(changes, filter, search)} search={search} onSearch={setSearch} />
               </>
-            ) : <p className="text-sm text-muted-foreground">Every item matches {dayLabel(previous.date)}.</p>)}
-        </section>
+            )}
+          </section>
+        )}
       </RecordSheet>
     );
   }
