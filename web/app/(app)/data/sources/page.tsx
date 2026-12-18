@@ -8,9 +8,10 @@ import type { SectionStatus } from "@/components/states/section-status";
 import { PageHeader } from "@/components/templates/page-header";
 import { getApi } from "@/lib/api/server";
 import { sourceSheetView } from "@/lib/data/sheets";
+import { errorsText, INVOICE_FILE_SOURCE, loadSourceRuns, runDetail, sourceHistoryView, waitingRuns } from "@/lib/data/source-runs";
 import { formatWhen, loadSources, SOURCE_RECORD_PREFIX, sourceIssues, type SourceState } from "@/lib/data/sources";
 import { navItemFor } from "@/lib/nav";
-import { loadSourcesState, withSourcesState, type SourceResult } from "@/lib/url-state/data";
+import { loadSourcesState, withSourcesState, type RetryResult, type SourceResult } from "@/lib/url-state/data";
 import { loadUrlState } from "@/lib/url-state/parsers";
 import { venueToday } from "@/lib/url-state/period";
 
@@ -22,10 +23,18 @@ const RESULT: Record<SourceResult, { tone: "good" | "bad"; text: string }> = {
   failed: { tone: "bad", text: "The fetch couldn't start. Try again in a minute." },
 };
 
+const RETRY: Record<RetryResult, { tone: "good" | "bad"; text: string }> = {
+  checked: { tone: "good", text: "Invoice files checked. Any file that still can't be matched stays held." },
+  denied: { tone: "bad", text: "You can't retry invoice files. An owner can give you access." },
+  failed: { tone: "bad", text: "The invoice files couldn't be checked. Try again in a minute." },
+};
+
 export default async function SourcesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [state, local] = await Promise.all([loadUrlState(searchParams), loadSourcesState(searchParams)]);
   const today = venueToday();
-  const model = await loadSources(await getApi(), today, local.record);
+  const api = await getApi();
+  const model = await loadSources(api, today, local.record);
+  const runs = model.sheet ? await loadSourceRuns(api, model.sheet.source.code, local.runid) : null;
   const when = (iso: string) => formatWhen(iso, today);
   const hrefFor = (code: string) => withSourcesState("/data/sources", { ...state, record: `${SOURCE_RECORD_PREFIX}${code}` });
   const status: SectionStatus = model.sources.kind === "denied" ? { kind: "denied", what: "sources" }
@@ -34,7 +43,11 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
   const issues: Issue[] = sourceIssues(sources, when).map(issue => ({
     id: `${issue.source}:${issue.state}`, tone: TONE[issue.state], title: issue.title, detail: issue.detail, href: hrefFor(issue.source),
   }));
-  const result = local.run ? RESULT[local.run] : null;
+  const result = local.run ? RESULT[local.run] : local.retry ? RETRY[local.retry] : null;
+  const sheetHref = withSourcesState("/data/sources", { ...state, record: local.record });
+  const fetching = model.sheet?.source.connectors.some(connector => connector.status === "running") ?? false;
+  const sheetResult = local.run === "started" && !fetching ? { tone: "info" as const, text: "No fetch is running now. The latest run below shows how it went." } : result;
+  const runHref = (runId: string) => withSourcesState("/data/sources", { ...state, record: local.record, runid: runId });
 
   return (
     <div className="flex flex-col gap-6">
@@ -53,7 +66,19 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
           <SourceList hrefFor={hrefFor} sources={sources.map(source => ({ ...source, delivered: source.lastDelivered ? when(source.lastDelivered) : null }))} />
         </SectionCard>
       ) : null}
-      <SourceSheet view={model.sheet ? sourceSheetView(model.sheet, when, withSourcesState("/data/sources", { ...state, record: local.record })) : null} />
+      <SourceSheet view={model.sheet && runs ? {
+        ...sourceSheetView(model.sheet, when, sheetHref),
+        history: runs.history.kind === "ok" ? { kind: "ok", value: sourceHistoryView(runs.history.value, when, runHref) } : runs.history,
+        waiting: waitingRuns(model.sheet.source.connectors, when).map(item => ({ ...item, href: runHref(item.runId) })),
+        retry: model.sheet.source.code === INVOICE_FILE_SOURCE ? { action: "/data/sources/retry-invoices", returnTo: sheetHref } : null,
+        result: sheetResult,
+        fetching,
+        errors: errorsText(model.sheet.source.connectors),
+        runDetail: runs.run ? {
+          back: sheetHref,
+          detail: runs.run.kind === "ok" ? { kind: "ok", value: runDetail(runs.run.value, when, runHref) } : runs.run,
+        } : null,
+      } : null} />
     </div>
   );
 }
