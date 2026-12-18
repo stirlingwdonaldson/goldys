@@ -88,3 +88,10 @@ def test_sparse_classification_does_not_produce_a_food_split():
     models = model_module.train(frame, Config())
     assert models.share_model is None
     assert any("insufficient classified sales" in w for w in models.warnings)
+
+
+def test_food_split_coverage_counts_only_days_since_labels_began():
+    frame = _frame()
+    frame.loc[frame.index[:100], "food_share"] = np.nan
+    models = model_module.train(frame, Config())
+    assert models.share_model is not None

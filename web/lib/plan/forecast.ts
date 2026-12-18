@@ -18,6 +18,7 @@ export interface ForecastWeek {
 
 export interface WeekFigures {
   week: string;
+  coveredDays: number;
   target: number | null;
   forecast: number | null;
   low: number | null;
@@ -36,16 +37,23 @@ export interface DayForecast {
 }
 
 export type ForecastView =
-  | { kind: "ok"; runs: ForecastRuns; weeks: ForecastWeek[]; days: DayForecast[]; coveredTo: string | null }
+  | { kind: "ok"; runs: ForecastRuns; weeks: ForecastWeek[]; days: DayForecast[]; coveredTo: string | null; reachTo: string }
   | { kind: "denied" }
   | { kind: "error" };
 
-export function pickRuns(runs: readonly ForecastRun[]): ForecastRuns {
+export function seriesEnd(run: ForecastRun): string | null {
+  return run.series?.length ? run.series[run.series.length - 1].date : null;
+}
+
+export function pickRuns(runs: readonly ForecastRun[], reachTo?: string): ForecastRuns {
   const sales = runs
     .filter(run => run.targetMetric === FORECAST_METRIC)
     .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const shownIndex = sales.findIndex(run => run.status === "SUCCEEDED" && run.series?.length);
-  const newer = shownIndex === -1 ? sales : sales.slice(0, shownIndex);
+  const newestIndex = sales.findIndex(run => run.status === "SUCCEEDED" && run.series?.length);
+  const reaching = reachTo === undefined ? -1
+    : sales.findIndex(run => run.status === "SUCCEEDED" && (seriesEnd(run) ?? "") >= reachTo);
+  const shownIndex = reaching === -1 ? newestIndex : reaching;
+  const newer = newestIndex === -1 ? sales : sales.slice(0, newestIndex);
   return {
     shown: shownIndex === -1 ? null : sales[shownIndex],
     pending: newer.find(run => run.status === "QUEUED" || run.status === "RUNNING") ?? null,
@@ -60,8 +68,9 @@ export function upcomingWeeks(endYear: number, today: string): string[] {
 
 export function weekDays(series: readonly ForecastDay[], week: string): ForecastDay[] | null {
   const byDate = new Map(series.map(day => [day.date, day]));
-  const days = Array.from({ length: 7 }, (_, index) => byDate.get(addDays(week, index)));
-  return days.every((day): day is ForecastDay => day !== undefined) ? days : null;
+  const days = Array.from({ length: 7 }, (_, index) => byDate.get(addDays(week, index)))
+    .filter((day): day is ForecastDay => day !== undefined);
+  return days.length ? days : null;
 }
 
 export function nextDays(series: readonly ForecastDay[], today: string): DayForecast[] {
@@ -125,6 +134,7 @@ export function weekFigures(week: ForecastWeek, scope: Scope): WeekFigures {
   const days = week.days;
   return {
     week: week.week,
+    coveredDays: days?.length ?? 0,
     target: scopeTarget(week.targets, scope),
     forecast: days ? total(days.map(day => dayValue(day, scope))) : null,
     low: days && scope === "both" ? total(days.map(day => day.p10)) : null,
@@ -147,14 +157,15 @@ export async function loadForecastView(api: Pick<Api, "listForecastRuns" | "getW
       api.listForecastRuns(),
       Promise.all(weeks.map(week => api.getWeeklyTargets(week))),
     ]);
-    const picked = pickRuns(runs);
-    const series = picked.shown?.series ?? [];
+    const reachTo = weeks.length ? addDays(weeks[0], 6) : today;
+    const picked = pickRuns(runs, reachTo);
     return {
       kind: "ok",
       runs: picked,
       weeks: forecastWeeks(picked.shown, weeks, targets),
-      days: nextDays(series, today),
-      coveredTo: series.length ? series[series.length - 1].date : null,
+      days: nextDays(picked.shown?.series ?? [], today),
+      coveredTo: picked.shown ? seriesEnd(picked.shown) : null,
+      reachTo,
     };
   } catch (error) {
     if (isApiError(error) && error.status === 403) return { kind: "denied" };

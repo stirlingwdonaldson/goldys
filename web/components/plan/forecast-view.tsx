@@ -22,7 +22,12 @@ function money(value: number | null, compact = true) {
 }
 
 const COLUMNS: Column<WeekFigures>[] = [
-  { id: "week", header: "Week of", value: row => row.week, cell: row => formatDay(row.week, false) },
+  {
+    id: "week", header: "Week of", value: row => row.week,
+    cell: row => row.coveredDays < 7
+      ? <>{formatDay(row.week, false)} <span className="text-muted-foreground">({row.coveredDays} of 7 days)</span></>
+      : formatDay(row.week, false),
+  },
   { id: "target", header: "Target", numeric: true, value: row => row.target, cell: row => money(row.target) },
   { id: "forecast", header: "Forecast", numeric: true, value: row => row.forecast, cell: row => money(row.forecast) },
   {
@@ -32,15 +37,16 @@ const COLUMNS: Column<WeekFigures>[] = [
   },
   {
     id: "delta", header: "vs target", numeric: true,
-    value: row => row.forecast !== null && row.target !== null ? row.forecast - row.target : null,
-    cell: row => row.forecast !== null && row.target !== null
+    value: row => row.coveredDays === 7 && row.forecast !== null && row.target !== null ? row.forecast - row.target : null,
+    cell: row => row.coveredDays < 7 ? <MissingValue reason={`Only ${row.coveredDays} of 7 days are forecast`} />
+      : row.forecast !== null && row.target !== null
       ? <DeltaChip size="sm" delta={compare({ actual: row.forecast, reference: row.target, unit: "currency", polarity: "higherIsBetter", format: { compact: true } })} />
       : <MissingValue reason={row.target === null ? "No target set" : undefined} />,
   },
 ];
 
 export function forecastTotals(figures: readonly WeekFigures[]) {
-  const covered = figures.filter(row => row.forecast !== null);
+  const covered = figures.filter(row => row.forecast !== null && row.coveredDays === 7);
   const sum = (pick: (row: WeekFigures) => number | null) =>
     covered.some(row => pick(row) === null) ? null : covered.reduce((total, row) => total + (pick(row) ?? 0), 0);
   return {
@@ -52,12 +58,16 @@ export function forecastTotals(figures: readonly WeekFigures[]) {
   };
 }
 
-export function ForecastView({ weeks, coveredTo }: { weeks: readonly ForecastWeek[]; coveredTo: string | null }) {
+export function ForecastView({ weeks, coveredTo, horizonDays }: { weeks: readonly ForecastWeek[]; coveredTo: string | null; horizonDays: number }) {
   const { scope } = useUrlState();
   const figures = weeks.map(week => weekFigures(week, scope));
   const totals = forecastTotals(figures);
   const uncovered = figures.length - totals.covered.length;
-  const points: ForecastPoint[] = figures.map(row => ({ label: formatDay(row.week, false), ...row }));
+  const listed = figures.filter(row => row.coveredDays > 0);
+  const points: ForecastPoint[] = figures.map(row => ({
+    label: formatDay(row.week, false),
+    ...(row.coveredDays === 7 ? row : { ...row, forecast: null, low: null, high: null }),
+  }));
   const label = SCOPE_LABEL[scope];
   return (
     <div className="flex flex-col gap-4">
@@ -71,13 +81,13 @@ export function ForecastView({ weeks, coveredTo }: { weeks: readonly ForecastWee
         <MetricTile size="md" label="Rest of the year" unit="currency" polarity="higherIsBetter"
           figure={uncovered === 0
             ? { kind: "value", value: totals.forecast ?? 0 }
-            : { kind: "notYetAvailable", needs: `A forecast past ${coveredTo ? formatDay(coveredTo, false) : "90 days"}. The model reaches 90 days, so ${uncovered} weeks have target only.` }} />
+            : { kind: "notYetAvailable", needs: `A forecast past ${coveredTo ? formatDay(coveredTo, false) : `${horizonDays} days`}. This forecast reaches ${horizonDays} days, so ${uncovered} weeks have target only.` }} />
       </MetricGrid>
       <ChartCard title={`${label} by week`} height="lg" legend={forecastSeries(points)}>
         <ForecastChart data={points} unit="currency" ariaLabel={`${label} forecast by week against target for the rest of the financial year`} />
       </ChartCard>
       <SectionCard title="Week by week" flush>
-        <DataTable columns={COLUMNS} rows={totals.covered} rowKey={row => row.week} caption={`${label} forecast by week`} density="compact" />
+        <DataTable columns={COLUMNS} rows={listed} rowKey={row => row.week} caption={`${label} forecast by week`} density="compact" />
       </SectionCard>
     </div>
   );

@@ -25,6 +25,16 @@ describe("pickRuns", () => {
     expect(picked.failed).toBeNull();
   });
 
+  it("prefers the newest run that reaches the given date over a newer short one", () => {
+    const short = [day("2026-12-18"), day("2026-12-19")];
+    const picked = pickRuns([
+      run("short", "SUCCEEDED", "2026-12-17T00:00:00Z", short),
+      run("long", "SUCCEEDED", "2026-12-10T00:00:00Z", fullWeek),
+    ], "2026-12-27");
+    expect(picked.shown?.id).toBe("long");
+    expect(pickRuns([run("short", "SUCCEEDED", "2026-12-17T00:00:00Z", short)], "2026-12-27").shown?.id).toBe("short");
+  });
+
   it("reports a newer failure", () => {
     expect(pickRuns([run("bad", "FAILED", "2026-12-17T00:00:00Z")]).failed?.id).toBe("bad");
   });
@@ -35,11 +45,12 @@ describe("forecast weeks", () => {
     expect(upcomingWeeks(2027, "2026-12-17")[0]).toBe(WEEK);
   });
 
-  it("leaves a week the forecast only partly covers missing, never partial", () => {
-    const weeks = forecastWeeks(run("r", "SUCCEEDED", "x", [...fullWeek, day("2026-12-28")]), [WEEK, "2026-12-28"],
-      [[{ id: "sales_target", value: 7500, effectiveFrom: WEEK, source: "s" }], []]);
-    expect(weekFigures(weeks[0], "both")).toEqual({ week: WEEK, target: 7500, forecast: 7000, low: 6300, high: 7700 });
-    expect(weekFigures(weeks[1], "both")).toMatchObject({ forecast: null, target: null });
+  it("totals the days a partly covered week has and says how many", () => {
+    const weeks = forecastWeeks(run("r", "SUCCEEDED", "x", [...fullWeek, day("2026-12-28"), day("2026-12-29")]), [WEEK, "2026-12-28", "2027-01-04"],
+      [[{ id: "sales_target", value: 7500, effectiveFrom: WEEK, source: "s" }], [], []]);
+    expect(weekFigures(weeks[0], "both")).toEqual({ week: WEEK, coveredDays: 7, target: 7500, forecast: 7000, low: 6300, high: 7700 });
+    expect(weekFigures(weeks[1], "both")).toMatchObject({ coveredDays: 2, forecast: 2000, target: null });
+    expect(weekFigures(weeks[2], "both")).toMatchObject({ coveredDays: 0, forecast: null });
     expect(weekFigures(weeks[0], "food")).toMatchObject({ forecast: 2800, low: null, high: null });
   });
 });
