@@ -1,7 +1,7 @@
 import "server-only";
 import type { CookieJar } from "./cookies";
 import { ApiError } from "./errors";
-import { createDemoReportingApi } from "./demo-reporting";
+import { createDemoForecastApi, createDemoReportingApi } from "./demo-reporting";
 import { createDemoCashApi } from "./demo-cash";
 import { createDemoDataApi } from "./demo-data";
 import { createDemoGuestsApi } from "./demo-guests";
@@ -25,6 +25,7 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export function createDemoApi(jar: CookieJar): Api {
   return {
     ...createDemoReportingApi(),
+    ...createDemoForecastApi(),
     ...createDemoSalesApi(),
     ...createDemoStockApi(),
     ...createDemoCashApi(),
