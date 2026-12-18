@@ -458,6 +458,9 @@ export interface StockCoverItem {
 export interface StockCoverForecast {
   asOf: string;
   horizonDays: number;
+  modelVersion: string | null;
+  stocktakeId: number | null;
+  stocktakeDate: string | null;
   items: StockCoverItem[];
   notices: string[];
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SectionCard } from "@/components/layout/section-card";
 import { EmptyState } from "@/components/states/empty-state";
+import { Notice } from "@/components/states/notice";
 import { NotYetAvailable } from "@/components/states/not-yet-available";
 import type { RestOfWeekModel } from "@/lib/home/briefing";
 import { RestOfWeek } from "./rest-of-week";
@@ -30,6 +31,12 @@ export function RestOfWeekCard({ model, stockCoverHref, forecastHref }: { model:
               {joinNames(model.mayRunOut)} may run out before the next delivery.{" "}
               <Link href={stockCoverHref} className="text-primary underline-offset-4 hover:underline">See stock cover</Link>
             </p>
+          ) : null}
+          {model.stockCaveat ? (
+            <Notice tone="caution">
+              {model.stockCaveat}.
+              {model.mayRunOut.length ? null : <>{" "}<Link href={stockCoverHref} className="text-primary underline-offset-4 hover:underline">See stock cover</Link></>}
+            </Notice>
           ) : null}
         </div>
       </div>
