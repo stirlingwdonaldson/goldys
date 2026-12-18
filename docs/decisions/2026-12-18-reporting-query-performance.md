@@ -29,6 +29,13 @@ page.
   roles may read. The SQL is therefore duplicated.
   `ReportingSourceCostIntegrationTest.dateBoundedFunctionsMatchTheUnboundedViewsAtEveryRange`
   fails if the two drift; change both together.
+- `V162` marks the grouped evidence CTEs (`tax_evidence`, `totals`) `MATERIALIZED` (#423).
+  With stale or missing statistics the planner estimated one row on each side and
+  re-aggregated the evidence once per `resolved_product_sales` row: one fixture week of
+  1,034 rows took 8–9 s for sales and 2.8 s for costs, and hit the 8 s query timeout.
+  Materialized, the same week takes 0.14 s and 0.12 s without statistics, and 29 ms and
+  9 ms after `ANALYZE`, which is the same as the inlined CTEs. The date range is already
+  inside each CTE, so materializing loses no predicate pushdown.
 - `ResolvedReportingSalesQuery` (`sales`, `dailyFoodBev`, `salesWithCosts`) and the
   mapping-impact preview read the functions.
 - Partial `superseded_at IS NULL` date indexes on `canonical_sale_item`,
