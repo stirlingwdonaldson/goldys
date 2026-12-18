@@ -17,6 +17,7 @@ import { MissingValue } from "@/components/states/missing-value";
 import { DataTable, type Column, type Density } from "@/components/tables/data-table";
 import { MatrixTable } from "@/components/tables/matrix-table";
 import { RecordTabs } from "@/components/tables/record-tabs";
+import { RecordSection, RecordList, RecordListItem, RecordTags } from "@/components/tables/record-section";
 import { RecordSheet } from "@/components/tables/record-sheet";
 import { formatValue } from "@/lib/format";
 import { useOpenRecord, useUrlState } from "@/lib/url-state/hooks";
@@ -75,7 +76,7 @@ export function SampleAreas({ density }: { density?: Density }) {
 export function TablesSection() {
   return (
     <GallerySection id="tables" title="Tables"
-      description="DataTable (sortable, row opens a RecordSheet kept in the URL as ?record=), RecordTabs, a filter, Columns menu and Previous/Next pages (client or server-paged), RankedList, AreasAtAGlance and MatrixTable with totals. Missing cells show a dash, never 0; totals with a gap are marked incomplete.">
+      description="DataTable (sortable, row opens a RecordSheet kept in the URL as ?record=), RecordSection, RecordList and RecordTags for the sheet body, RecordTabs, a filter, Columns menu and Previous/Next pages (client or server-paged), RankedList, AreasAtAGlance and MatrixTable with totals. Missing cells show a dash, never 0; totals with a gap are marked incomplete.">
       <Specimen label="DataTable · sortable · click a row or its name to open the RecordSheet">
         <SectionCard title="Shifts over roster" flush><ShiftTable /></SectionCard>
       </Specimen>
@@ -90,6 +91,25 @@ export function TablesSection() {
               ]} />
             </div>
             <ShiftTable framed ownsSheet={false} />
+          </div>
+        </SectionCard>
+      </Specimen>
+      <Specimen label="RecordSection, RecordList and RecordTags · the blocks inside a RecordSheet; a section can collapse">
+        <SectionCard title="Recipe sheet body">
+          <div className="flex flex-col gap-6">
+            <RecordSection title="Ingredients">
+              <RecordList>
+                <RecordListItem label="Chicken breast 1kg" detail="0.29 kg · Vic Meat Co" value={formatValue(4.07, "currency", { cents: true })} />
+                <RecordListItem label="Potatoes 10kg" detail="0.139 bag" value={<MissingValue reason="Not costed" />} />
+              </RecordList>
+            </RecordSection>
+            <RecordSection title="Allergens" description="An unticked allergen doesn't mean it's absent.">
+              <RecordTags names={["Gluten", "Milk", "Egg"]} empty="None ticked." />
+              <RecordTags names={[]} empty="Not received from Cooking the Books." />
+            </RecordSection>
+            <RecordSection title="Capture history" collapsible defaultOpen={false}>
+              <RecordList><RecordListItem label="Recipe and method" detail="CTB · /RecipeBook/GetRecipeByRecipeId" value="15 Dec 2026, 8:00pm" /></RecordList>
+            </RecordSection>
           </div>
         </SectionCard>
       </Specimen>
