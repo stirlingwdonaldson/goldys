@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RecipeCosting, ReconciliationException } from "@/lib/api/types";
+import type { InvoiceIngestFlag, RecipeCosting, ReconciliationException } from "@/lib/api/types";
 import { buildReviewQueue, PRODUCTS_LISTED, type ReviewInput } from "./review";
 
 const empty: ReviewInput = { sourceIssues: [], daily: [], dailyTotal: 0, products: [], productsTotal: 0, flags: [], recipes: [], recompute: null };
@@ -18,6 +18,22 @@ describe("buildReviewQueue", () => {
     });
     expect(items.map(item => item.id)).toEqual(["d:2026-12-04", "recipes"]);
     expect(items[0]).toMatchObject({ title: "Lightspeed didn't send sales for Fri 4 Dec", target: { record: "d:2026-12-04" } });
+  });
+
+  it("lists every check on an invoice and a PDF with no invoice number, but not lines only on the PDF", () => {
+    const flag = (flagType: string, invoiceNumber: string | null, pdfFilename: string | null, detail: string | null): InvoiceIngestFlag =>
+      ({ flagType, invoiceNumber, pdfFilename, stockCode: null, detail, occurredAt: "2026-12-10T08:00:00Z" });
+    const items = buildReviewQueue({ ...empty, flags: [
+      flag("PDF_ONLY_LINE", "A-1", "a-1.pdf", "Lemons"),
+      flag("MISSING_PDF", "B-2", null, "no PDF filename in CSV"),
+      flag("PDF_CSV_MISMATCH", "B-2", null, null),
+      flag("AMBIGUOUS_PDF", null, "scan.pdf", "PDF not linked to any invoice in the CTB export (PDF invoice number: unreadable)"),
+    ] });
+    expect(items).toMatchObject([
+      { title: "Invoice B-2 has 2 checks", detail: "No PDF linked: No PDF filename in CSV. PDF and export disagree: no detail given", target: { href: "/invoices/B-2" } },
+      { title: "PDF scan.pdf: PDF not linked to one invoice", detail: "PDF not linked to any invoice in the CTB export (PDF invoice number: unreadable)" },
+    ]);
+    expect(items[1].target).toEqual({ href: expect.stringContaining("/stock") });
   });
 
   it("summarises items sold once there are more than it lists", () => {

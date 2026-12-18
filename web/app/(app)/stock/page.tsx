@@ -12,7 +12,7 @@ import { Notice } from "@/components/states/notice";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
 import { UnderDevelopment } from "@/components/states/under-development";
 import { StockSheet } from "@/components/stock/stock-sheet";
-import { InvoicesTable, RecipesTable, StockCoverTable, StockRowsTable, StocktakesTable, WastageRecordsTable } from "@/components/stock/stock-tables";
+import { InvoiceChecksTable, InvoicesTable, RecipesTable, StockCoverTable, StockRowsTable, StocktakesTable, WastageRecordsTable } from "@/components/stock/stock-tables";
 import { StockTrend } from "@/components/stock/stock-trend";
 import { RecordTabs } from "@/components/tables/record-tabs";
 import { AreaPage } from "@/components/templates/area-page";
@@ -100,7 +100,11 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       : status(model.suppliers, "purchases by supplier", rows => rows.length ? null : "No invoices in this period");
     const runOutStatus = status(model.cover, "stock cover", () => model.runOut.length ? null : `Nothing looks short in the next ${COVER_DAYS} days`);
     const overdue = model.recipes.kind === "ok" ? model.recipes.value.filter(recipe => recipe.stale).length : 0;
-    const flagged = [...new Set(model.openFlags.map(flag => flag.invoiceNumber).filter((number): number is string => Boolean(number)))];
+    const checked = model.invoiceChecks.kind === "ok" ? model.invoiceChecks.value : [];
+    const flagged = checked.flatMap(group => group.invoiceNumber ? [group.invoiceNumber] : []);
+
+    const checksView = model.invoiceChecks.kind !== "ok" ? <SectionStatusView status={{ kind: model.invoiceChecks.kind === "denied" ? "denied" : "error", what: "invoice checks" }} />
+      : checked.length ? <InvoiceChecksTable rows={checked.flatMap(group => group.flags)} today={today} /> : null;
 
     const tabs = [
       { value: "rows", label: model.rowGrain === "day" ? "Days" : "Weeks", href: hrefFor({ tab: "rows" }) },
@@ -147,7 +151,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       model.uncostedDays.length ? `Some wastage on ${dayList(model.uncostedDays)} has no cost, so those days are left out of wastage %.` : null,
     ].filter(Boolean);
     const checks = [
-      flagged.length ? { text: `${plural(flagged.length, "invoice needs", "invoices need")} checking`, href: hrefFor({ tab: "invoices" }) } : null,
+      checked.length ? { text: `${plural(checked.length, "invoice needs", "invoices need")} checking`, href: hrefFor({ tab: "invoices" }) } : null,
       overdue ? { text: `${plural(overdue, "recipe is", "recipes are")} overdue for costing`, href: hrefFor({ tab: "recipes" }) } : null,
     ].filter(check => check !== null);
 
@@ -229,12 +233,13 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       ) : null,
       table: 
         <SectionCard title="Records"
-          description={records.tab === "invoices" ? "Newest first. Open an invoice to see its lines."
+          description={records.tab === "invoices" ? "Open checks first, then invoices newest first. Open an invoice to see its lines. Lines only on the PDF aren't counted as checks."
             : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value."
             : records.tab === "cover" ? `Next ${COVER_DAYS} days, from the last count and forecast sales.`
             : undefined}>
           <div className="flex flex-col gap-4">
             <RecordTabs label="Stock records" value={records.tab} tabs={tabs} />
+            {records.tab === "invoices" ? checksView : null}
             {recordsView}
           </div>
         </SectionCard>

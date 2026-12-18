@@ -3,11 +3,13 @@
 import { MissingValue } from "@/components/states/missing-value";
 import { StatusBadge } from "@/components/states/status-badge";
 import { DataTable, type Column, type ServerPagination } from "@/components/tables/data-table";
-import type { InvoiceSummary, RecipeCosting, StockCoverItem } from "@/lib/api/types";
+import type { InvoiceIngestFlag, InvoiceSummary, RecipeCosting, StockCoverItem } from "@/lib/api/types";
 import { formatValue, type Unit } from "@/lib/format";
+import { invoiceFlagDetail, invoiceFlagLabel } from "@/lib/stock/invoice-flags";
 import type { CountedStocktake, StockRow, WastageRecord } from "@/lib/stock/stock";
 import { useSaleSearch, useServerRecord } from "@/lib/url-state/hooks";
 import { dayLabel, formatDay } from "@/lib/url-state/period";
+import { formatWhen } from "@/lib/data/sources";
 
 export function figure(value: number | null | undefined, unit: Unit, reason?: string, cents = false) {
   return value == null ? <MissingValue reason={reason} /> : formatValue(value, unit, { cents });
@@ -71,6 +73,27 @@ export function InvoicesTable({ rows, pagination, flagged }: { rows: readonly In
   return <DataTable columns={invoiceColumns(new Set(flagged))} rows={rows} rowKey={row => row.invoiceNumber} caption="Invoices" density="compact"
     filter={{ placeholder: "Find a supplier or invoice number", value: search, onChange: setSearch }} columnMenu pagination={pagination}
     onOpenRow={row => openRecord(`i:${row.invoiceNumber}`)} openLabel={row => `Open invoice ${row.invoiceNumber}`} />;
+}
+
+function checkColumns(today: string, openInvoice: (number: string) => void): Column<InvoiceIngestFlag>[] {
+  return [
+    { id: "kind", header: "Check", value: row => invoiceFlagLabel(row.flagType) },
+    { id: "invoice", header: "Invoice", value: row => row.invoiceNumber, cell: row => row.invoiceNumber ? (
+      <button type="button" onClick={() => openInvoice(row.invoiceNumber!)} aria-label={`Open invoice ${row.invoiceNumber}`}
+        className="rounded-sm text-left font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">{row.invoiceNumber}</button>
+    ) : <MissingValue reason="Not linked to an invoice" /> },
+    { id: "pdf", header: "PDF", value: row => row.pdfFilename, cell: row => row.pdfFilename ? <span className="break-all">{row.pdfFilename}</span> : <MissingValue reason="No PDF named" /> },
+    { id: "stockCode", header: "Stock code", value: row => row.stockCode, cell: row => row.stockCode ?? <MissingValue reason="Not for one line" /> },
+    { id: "detail", header: "Detail", value: row => invoiceFlagDetail(row), cell: row => <span className="block min-w-48 max-w-96 whitespace-normal">{invoiceFlagDetail(row) ?? <MissingValue reason="No detail given" />}</span> },
+    { id: "at", header: "Found", value: row => row.occurredAt, cell: row => formatWhen(row.occurredAt, today) },
+  ];
+}
+
+export function InvoiceChecksTable({ rows, today }: { rows: readonly InvoiceIngestFlag[]; today: string }) {
+  const { openRecord } = useServerRecord();
+  return <DataTable columns={checkColumns(today, number => openRecord(`i:${number}`))} rows={rows}
+    rowKey={row => `${row.flagType}:${row.invoiceNumber ?? ""}:${row.pdfFilename ?? ""}:${row.stockCode ?? ""}:${row.occurredAt}`}
+    caption="Invoice checks" density="compact" initialSort={{ column: "at", direction: "desc" }} pageSize={10} noun="checks" />;
 }
 
 const STOCKTAKE_COLUMNS: Column<CountedStocktake>[] = [

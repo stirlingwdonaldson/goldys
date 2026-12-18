@@ -17,6 +17,7 @@ import type {
 import { chartWeeks, datesOf, dayList, load, map, mondaysBetween, reportWeeks, salesWindow, type Loaded, type SalesWindow } from "@/lib/sales/sales";
 import { addDays, type Period } from "@/lib/url-state/period";
 import type { Scope, StockTab } from "@/lib/url-state/parsers";
+import { flaggedInvoices, type FlaggedInvoice } from "./invoice-flags";
 
 export const STOCK_SCOPE = "Stock isn't split by Food and Bev yet";
 export const COGS_NEEDS = "Needs valued opening and closing stock from Cooking the Books";
@@ -65,7 +66,7 @@ export interface StockModel {
   overLimit: string[];
   uncostedDays: string[];
   runOut: StockCoverItem[];
-  openFlags: InvoiceIngestFlag[];
+  invoiceChecks: Loaded<FlaggedInvoice[]>;
   rowGrain: "day" | "week";
   rows: Loaded<StockRow[]>;
   wastageRecords: Loaded<WastageRecord[]>;
@@ -346,6 +347,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
   const records = map(wastageLines, wastageRecords);
   const counted = map(stocktakes, value => countStocktakes(value.stocktakes));
   const openFlags = flags.kind === "ok" ? flags.value : [];
+  const invoiceChecks = map(flags, flaggedInvoices);
   const rows = stockRows(window, weeks);
   const dayPercent = dayValues(weeks, "total_wastage_percent");
   const daySales = dayValues(weeks, "net_sales");
@@ -367,7 +369,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     overLimit: overLimitWeeks(window, weeks),
     uncostedDays: uncostedDays.filter(date => cutoff && date >= window.start && date <= cutoff && dayPercent.get(date) == null && daySales.get(date) != null),
     runOut: cover.kind === "ok" ? cover.value.items.filter(item => item.status === "SHORTFALL" || item.status === "SHORTFALL_OPEN_ORDER") : [],
-    openFlags,
+    invoiceChecks,
     rowGrain: rows.grain,
     rows: map(weeksLoaded, () => rows.rows),
     wastageRecords: records,

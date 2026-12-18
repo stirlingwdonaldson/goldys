@@ -5,11 +5,13 @@ import { Notice } from "@/components/states/notice";
 import { SectionStatusView } from "@/components/states/section-status";
 import { StatusBadge } from "@/components/states/status-badge";
 import { RecordSheet, type RecordField } from "@/components/tables/record-sheet";
+import type { InvoiceIngestFlag } from "@/lib/api/types";
 import type { Loaded } from "@/lib/sales/sales";
+import { invoiceFlagDetail, invoiceFlagLabel, needsChecking } from "@/lib/stock/invoice-flags";
 import { formatValue } from "@/lib/format";
 import type { ItemChange, StockSheet as Sheet } from "@/lib/stock/stock";
 import { useServerRecord } from "@/lib/url-state/hooks";
-import { dayLabel } from "@/lib/url-state/period";
+import { dayLabel, venueToday } from "@/lib/url-state/period";
 import { figure } from "./stock-tables";
 
 function Lines({ title, children }: { title: string; children: React.ReactNode }) {
@@ -27,6 +29,18 @@ function Line({ label, detail, value }: { label: React.ReactNode; detail?: React
       <span className="min-w-0">{label}{detail ? <span className="block text-xs text-muted-foreground">{detail}</span> : null}</span>
       <span className="shrink-0 font-medium tabular-nums">{value}</span>
     </li>
+  );
+}
+
+function FlagLines({ title, flags }: { title: string; flags: readonly InvoiceIngestFlag[] }) {
+  return (
+    <Lines title={title}>
+      {flags.map((flag, index) => (
+        <Line key={`${flag.flagType}-${flag.stockCode ?? ""}-${index}`} label={invoiceFlagLabel(flag.flagType)}
+          detail={[invoiceFlagDetail(flag) ?? "No detail given", flag.stockCode ? `Stock code ${flag.stockCode}` : null, flag.pdfFilename].filter(Boolean).join(" · ")}
+          value={dayLabel(venueToday(new Date(flag.occurredAt)))} />
+      ))}
+    </Lines>
   );
 }
 
@@ -85,6 +99,8 @@ export function StockSheet({ sheet }: { sheet: Sheet }) {
       return <RecordSheet open onClose={closeRecord} title="Invoice" fields={[]}>{problem}</RecordSheet>;
     }
     const invoice = sheet.invoice.value;
+    const checks = sheet.flags.filter(needsChecking);
+    const pdfOnly = sheet.flags.filter(flag => !needsChecking(flag));
     const fields: RecordField[] = [
       { label: "Supplier", value: invoice.supplierName },
       { label: "Total incl. GST", value: figure(invoice.totalAmount, "currency", "Total not captured", true) },
@@ -97,9 +113,11 @@ export function StockSheet({ sheet }: { sheet: Sheet }) {
     return (
       <RecordSheet open onClose={closeRecord} title={`Invoice ${invoice.invoiceNumber}`}
         description={invoice.invoiceDate ? dayLabel(invoice.invoiceDate) : undefined} fields={fields}>
-        {sheet.flags.length ? (
-          <Notice tone="caution">{sheet.flags.map(flag => flag.detail ?? flag.flagType).join(". ")}.</Notice>
+        {checks.length ? (
+          <Notice tone="caution">{checks.length === 1 ? "This invoice needs checking" : `This invoice has ${checks.length} checks`} against the supplier&apos;s copy. Purchases may be off until then.</Notice>
         ) : null}
+        {checks.length ? <FlagLines title="To check" flags={checks} /> : null}
+        {pdfOnly.length ? <FlagLines title="Lines only on the PDF, kept for comparison" flags={pdfOnly} /> : null}
         <Lines title="Lines">
           {invoice.lines.map((line, index) => (
             <Line key={`${line.stockCode ?? line.productNameKey}-${index}`} label={line.productNameKey}
