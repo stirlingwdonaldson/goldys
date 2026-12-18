@@ -52,7 +52,7 @@ export function GlobalRuleAction({ entityType, fieldKey, source, sources, rules,
   }
 
   return (
-    <div className="flex flex-col gap-3 border-t pt-4">
+    <div className="flex flex-col gap-4 border-t pt-4">
       <h4 className="text-sm font-semibold">Resolve similar conflicts automatically</h4>
       {entityType === "product_sales" ? (
         <RadioGroup value={allProducts ? "all" : "same"} onValueChange={(value) => setAllProducts(value === "all")} aria-label="Global rule scope" disabled={save.isPending}>
