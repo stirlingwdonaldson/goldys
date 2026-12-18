@@ -365,10 +365,11 @@ def test_holidayUpliftUsesLastYearsLiftOnTheRecentWeekdayLevel():
     frame.loc[frame["date"] > cutoff, "net_revenue"] = np.nan
     median, p10, p90 = [12000.0] * 4, [9000.0] * 4, [15000.0] * 4
 
-    notes = app_module._apply_holiday_uplift(frame, cutoff, median, p10, p90)
+    notes, unknown = app_module._apply_holiday_uplift(frame, cutoff, median, p10, p90)
 
     assert median[1] == pytest.approx(25000.0)
     assert p10[1] == pytest.approx(9000.0 * 25000 / 12000)
     assert p90[1] == pytest.approx(15000.0 * 25000 / 12000)
     assert median[0] == median[2] == median[3] == 12000.0
     assert notes == ["Melbourne Cup 2026-11-03 x2.50"]
+    assert unknown == ["Made-up Day 2026-11-04", "Closed Day 2026-11-05"]

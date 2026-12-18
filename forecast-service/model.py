@@ -107,7 +107,8 @@ def _fit_target(
         usable = usable[usable[TARGET_NET].notna()]
         minimum = int(config.get("model.min_share_rows", 28))
         coverage = float(config.get("model.min_share_coverage", 0.8))
-        labelled = frame[TARGET_NET].notna().sum()
+        since_labels = frame["date"] >= usable["date"].min() if not usable.empty else False
+        labelled = (frame[TARGET_NET].notna() & since_labels).sum()
         if len(usable) < minimum or len(usable) < labelled * coverage:
             return None, usable
     if usable.empty:

@@ -143,7 +143,9 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
     median_values = list(quantiles.get("0.5", []))
     p10_values = list(quantiles.get("0.1", []))
     p90_values = list(quantiles.get("0.9", []))
-    holiday_notes = _apply_holiday_uplift(frame, cutoff, median_values, p10_values, p90_values)
+    holiday_notes, unknown_holidays = _apply_holiday_uplift(
+        frame, cutoff, median_values, p10_values, p90_values
+    )
 
 
     diagnostics: dict | None = None
@@ -151,6 +153,11 @@ def forecast(request: ForecastRequest) -> ForecastResponse:
     warnings: list[str] = list(external_warnings)
     if holiday_notes:
         warnings.append("Public holidays set from last year's lift: " + "; ".join(holiday_notes))
+    if unknown_holidays:
+        warnings.append(
+            "No trading last year to base these on, so forecast as ordinary days: "
+            + "; ".join(unknown_holidays)
+        )
     try:
         models = train(lagged, config)
         importance = feature_importance(models)
@@ -276,11 +283,12 @@ def _apply_holiday_uplift(
     median_values: list,
     p10_values: list,
     p90_values: list,
-) -> list[str]:
+) -> tuple[list[str], list[str]]:
     history = frame.loc[frame["date"] <= cutoff].set_index("date")[TARGET_NET].dropna()
     names = frame.set_index("date")["public_holiday_name"].fillna("")
     future = frame.loc[frame["date"] > cutoff, "date"].sort_values().reset_index(drop=True)
     notes: list[str] = []
+    unknown: list[str] = []
     for i, day in enumerate(future):
         name = names.get(day, "")
         median = _nan_if_none(_at(median_values, i))
@@ -291,6 +299,7 @@ def _apply_holiday_uplift(
             if n == name and day - pd.Timedelta(days=400) < d < day - pd.Timedelta(days=300)
         ]
         if not previous or previous[0] not in history.index or history[previous[0]] <= 0:
+            unknown.append(f"{name} {day.date()}")
             continue
         before = history.reindex([previous[0] - pd.Timedelta(weeks=k) for k in range(1, 5)]).dropna()
         same_weekday = history[history.index.day_of_week == day.day_of_week].iloc[-4:]
@@ -302,7 +311,7 @@ def _apply_holiday_uplift(
             if i < len(values) and values[i] is not None:
                 values[i] = float(values[i]) * ratio
         notes.append(f"{name} {day.date()} x{lift:.2f}")
-    return notes
+    return notes, unknown
 
 
 def _split_future(
