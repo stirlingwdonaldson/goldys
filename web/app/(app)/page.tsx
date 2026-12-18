@@ -13,8 +13,9 @@ import { HomeBriefing } from "@/components/templates/home-briefing";
 import { getApi } from "@/lib/api/server";
 import { startHomeBriefing, type Tile } from "@/lib/home/briefing";
 import { loadUrlState, withUrlState } from "@/lib/url-state/parsers";
-import { venueToday, weekOf } from "@/lib/url-state/period";
+import { addDays, venueToday, weekOf } from "@/lib/url-state/period";
 
+const MAX_DOWNLOAD_WEEKS = 13;
 const HEADLINE_AREA: Record<Tile["key"], string> = { sales: "/sales", labour: "/labour", prime: "/stock" };
 
 function timeOfDay(iso: string | null): string | undefined {
@@ -32,13 +33,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <HomeBriefing
-      action={<DownloadReport from={home.window?.start} unavailable={home.window ? undefined : "Downloads cover one week at a time for now"} />}
+      action={<DownloadReport from={home.window.weeks[0]} weeks={home.window.weeks.length}
+        unavailable={home.window.weeks.length > MAX_DOWNLOAD_WEEKS ? `Downloads cover up to ${MAX_DOWNLOAD_WEEKS} weeks` : undefined} />}
       verdict={
         <Await promise={home.verdict}>
           {verdict => <VerdictBlock metrics={verdict.tiles.map(tile => headlineProps(tile, { href: hrefFor(HEADLINE_AREA[tile.key]), updatedAt: timeOfDay(verdict.updatedAt), noteHref: hrefFor }))} />}
         </Await>
       }
-      lastWeek={home.window?.start === home.lastWeekStart ? null : (
+      lastWeek={home.window.start === home.lastWeekStart && home.window.end === addDays(home.lastWeekStart, 6) ? null : (
         <Await promise={home.lastWeek}>
           {tiles => (
             <LastWeekRow

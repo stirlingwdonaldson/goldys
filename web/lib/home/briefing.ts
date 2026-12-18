@@ -12,7 +12,9 @@ import type {
 } from "@/lib/api/types";
 import type { Unit } from "@/lib/format";
 import { LABOUR_PERCENT_NEEDS, LABOUR_SCOPE } from "@/lib/labour/labour";
-import { addDays, weekOf, type Period } from "@/lib/url-state/period";
+import { datesOf, dayList, mondaysBetween, salesBridge, salesWindow, sumTargets, type SalesWindow } from "@/lib/sales/sales";
+import { wastageHeadline } from "@/lib/stock/stock";
+import { addDays, formatDay, rangeDays, weekOf, type Period } from "@/lib/url-state/period";
 import type { Scope } from "@/lib/url-state/parsers";
 
 export interface Tile {
@@ -26,12 +28,9 @@ export interface Tile {
   note?: { text: string; href?: string };
 }
 
-export interface WeekWindow {
-  start: string;
-  end: string;
-  cutoff: string | null;
-  complete: boolean;
+export interface HomeWindow extends SalesWindow {
   current: boolean;
+  weeks: string[];
 }
 
 export interface NeedsYouEntry {
@@ -65,7 +64,7 @@ export interface AreaFigures {
 }
 
 export interface HomeBriefingModel {
-  window: WeekWindow | null;
+  window: HomeWindow;
   updatedAt: string | null;
   verdict: Tile[];
   lastWeek: { start: string; tiles: Tile[] };
@@ -76,6 +75,7 @@ export interface HomeBriefingModel {
 }
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const LAST_YEAR = -364;
 const SALES_ROW: Record<Scope, { actual: string; target: string }> = {
   both: { actual: "net_sales", target: "sales_target" },
   food: { actual: "food_sales", target: "food_target" },
@@ -83,21 +83,17 @@ const SALES_ROW: Record<Scope, { actual: string; target: string }> = {
 };
 const PRIME_NEEDS = "Needs stock valuation from Cooking the Books";
 
-export function weekWindow(period: Period, today: string): WeekWindow | null {
-  if (period.grain !== "week") return null;
-  const start = period.start;
-  const end = addDays(start, 6);
-  const complete = end < today;
-  const yesterday = addDays(today, -1);
-  const cutoff = complete ? end : yesterday >= start ? yesterday : null;
-  return { start, end, cutoff, complete, current: !complete && start <= today };
+export function homeWindow(period: Period, today: string): HomeWindow {
+  const window = salesWindow(period, today);
+  return { ...window, current: window.start <= today && !window.complete, weeks: mondaysBetween(window.start, window.end) };
 }
 
 function dayName(iso: string): string {
   return DAY_NAMES[(new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7];
 }
 
-function listDays(dates: string[]): string {
+function listDays(dates: readonly string[], window: HomeWindow): string {
+  if (rangeDays(window) > 7) return dayList(dates);
   const names = dates.map(dayName);
   return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
@@ -106,51 +102,63 @@ function rowOf(week: WeeklyReportWeek | undefined, id: string) {
   return week?.rows.find(row => row.id === id);
 }
 
-export function sumToDate(week: WeeklyReportWeek | undefined, id: string, days: number, skip: number[] = []): { value: number | null; missing: string[]; missingIndexes: number[] } {
-  const row = rowOf(week, id);
-  if (!week || !row || days <= 0) return { value: null, missing: [], missingIndexes: [] };
-  const slice = row.days.slice(0, days).map((value, index) => (skip.includes(index) ? 0 : value));
-  const missingIndexes = slice.flatMap((value, index) => (value === null ? [index] : []));
-  const known = slice.filter((value, index): value is number => value !== null && !skip.includes(index));
-  return { value: known.length ? known.reduce((a, b) => a + b, 0) : null, missing: missingIndexes.map(index => week.dates[index]), missingIndexes };
+type DayValues = Map<string, number | null>;
+
+function dayValues(weeks: readonly WeeklyReportWeek[], id: string): DayValues {
+  const values: DayValues = new Map();
+  for (const week of weeks) {
+    const row = rowOf(week, id);
+    week.dates.forEach((date, index) => values.set(date, row?.days[index] ?? null));
+  }
+  return values;
 }
 
-function daysInWindow(window: WeekWindow): number {
-  if (!window.cutoff) return 0;
-  return Math.round((Date.parse(window.cutoff) - Date.parse(window.start)) / 86_400_000) + 1;
+function knownTotal(values: DayValues, dates: readonly string[]): number | null {
+  const known = dates.map(date => values.get(date) ?? null).filter((value): value is number => value !== null);
+  return known.length ? known.reduce((a, b) => a + b, 0) : null;
 }
 
-function salesTile({ week, lastYear, window, scope, completeness }: {
-  week: WeeklyReportWeek | undefined;
-  lastYear: WeeklyReportWeek | undefined;
-  window: WeekWindow;
+function wholeWeeks(window: HomeWindow): boolean {
+  return window.weeks[0] === window.start && addDays(window.weeks.at(-1)!, 6) === window.end;
+}
+
+function salesTile({ weeks, lastYear, window, scope, completeness }: {
+  weeks: readonly WeeklyReportWeek[];
+  lastYear: readonly WeeklyReportWeek[];
+  window: HomeWindow;
   scope: Scope;
   completeness: DataCompleteness | null;
 }): Tile {
   const ids = SALES_ROW[scope];
   const base = { key: "sales" as const, label: "Net sales", unit: "currency" as const, polarity: "higherIsBetter" as const };
-  if (!week) return { ...base, figure: { kind: "missing", reason: "Sales couldn't be loaded" }, comparisons: [] };
-  const days = daysInWindow(window);
-  if (days === 0) return { ...base, figure: { kind: "missing", reason: "No trading day has finished yet" }, comparisons: [] };
-  const actual = sumToDate(week, ids.actual, days);
-  if (actual.value === null) return { ...base, figure: { kind: "missing", reason: "No sales recorded" }, comparisons: [] };
-  const ly = sumToDate(lastYear, ids.actual, days, actual.missingIndexes);
-  const target = window.complete && !actual.missing.length ? rowOf(week, ids.target)?.total ?? null : null;
+  if (!window.cutoff) return { ...base, figure: { kind: "missing", reason: "No trading day has finished yet" }, comparisons: [] };
+  if (!weeks.length) return { ...base, figure: { kind: "missing", reason: "Sales couldn't be loaded" }, comparisons: [] };
+  const dates = datesOf(window.start, window.cutoff);
+  const values = dayValues(weeks, ids.actual);
+  const actual = knownTotal(values, dates);
+  if (actual === null) return { ...base, figure: { kind: "missing", reason: "No sales recorded" }, comparisons: [] };
+  const missing = dates.filter(date => (values.get(date) ?? null) === null);
+  const known = dates.filter(date => !missing.includes(date));
+  const before = dayValues(lastYear, ids.actual);
+  const lastYearGaps = known.some(date => (before.get(addDays(date, LAST_YEAR)) ?? null) === null);
+  const ly = lastYearGaps ? null : knownTotal(before, known.map(date => addDays(date, LAST_YEAR)));
+  const whole = wholeWeeks(window);
+  const target = window.complete && whole && !missing.length ? sumTargets(weeks, window.weeks, ids.target) : null;
   const conflicts = (completeness?.salesAgreement ?? [])
-    .filter(day => day.conflict && day.date >= window.start && day.date <= (window.cutoff ?? window.start));
-  const note = actual.missing.length
-    ? { kind: "partial" as const, text: `Sales: ${listDays(actual.missing)} missing` }
-    : conflicts.length ? { kind: "conflict" as const, text: `Sources disagree on ${listDays(conflicts.map(day => day.date))}` } : undefined;
+    .filter(day => day.conflict && day.date >= window.start && day.date <= window.cutoff!);
+  const note = missing.length
+    ? { kind: "partial" as const, text: `Sales: ${listDays(missing, window)} missing` }
+    : conflicts.length ? { kind: "conflict" as const, text: `Sources disagree on ${listDays(conflicts.map(day => day.date), window)}` } : undefined;
   return {
     ...base,
-    figure: { kind: "value", value: actual.value, note },
+    figure: { kind: "value", value: actual, note },
     comparisons: [
       ...(target === null ? [] : [{ kind: "target" as const, value: target }]),
-      ...(ly.value === null || ly.missing.length ? [] : [{ kind: "lastYear" as const, value: ly.value }]),
+      ...(ly === null ? [] : [{ kind: "lastYear" as const, value: ly }]),
     ],
-    note: !window.complete
-      ? { text: "Target to date needs the target split by day" }
-      : actual.missing.length ? { text: "Target needs every day's sales" } : undefined,
+    note: !window.complete ? { text: "Target to date needs the target split by day" }
+      : !whole ? { text: "Target covers whole weeks only" }
+      : missing.length ? { text: "Target needs every day's sales" } : undefined,
   };
 }
 
@@ -162,7 +170,7 @@ function missingSourceDays(completeness: DataCompleteness | null, source: string
 
 function labourTile({ labour, window, scope, completeness }: {
   labour: LabourSummary | null;
-  window: WeekWindow;
+  window: HomeWindow;
   scope: Scope;
   completeness: DataCompleteness | null;
 }): Tile {
@@ -180,7 +188,7 @@ function labourTile({ labour, window, scope, completeness }: {
   if (labour?.labourPercent != null) return { ...base, figure: { kind: "value", value: labour.labourPercent * 100 } };
   if (labour && labour.labourPercent === undefined) return { ...base, figure: { kind: "notYetAvailable", needs: LABOUR_PERCENT_NEEDS } };
   const gaps = missingSourceDays(completeness, "TANDA", window.start, window.cutoff);
-  const reason = gaps.length ? `Wages: ${listDays(gaps)} missing` : labour ? "No wages recorded" : "Wages couldn't be loaded";
+  const reason = gaps.length ? `Wages: ${listDays(gaps, window)} missing` : labour ? "No wages recorded" : "Wages couldn't be loaded";
   return { ...base, figure: { kind: "missing", reason } };
 }
 
@@ -195,16 +203,20 @@ function primeTile(): Tile {
   };
 }
 
-export function needsYou(week: WeeklyReportWeek | undefined, window: WeekWindow, completeness: DataCompleteness | null): NeedsYouEntry[] {
+export function needsYou(weeks: readonly WeeklyReportWeek[], window: HomeWindow, completeness: DataCompleteness | null): NeedsYouEntry[] {
   const entries: NeedsYouEntry[] = [];
-  const wastage = week?.assessments.total_wastage_percent;
-  if (wastage?.outcome === "ABOVE_LIMIT" || wastage?.outcome === "OUTSIDE_RANGE") {
+  const several = window.weeks.length > 1;
+  for (const week of weeks) {
+    if (!window.weeks.includes(week.start)) continue;
+    const wastage = week.assessments.total_wastage_percent;
+    if (wastage?.outcome !== "ABOVE_LIMIT" && wastage?.outcome !== "OUTSIDE_RANGE") continue;
     const value = rowOf(week, "total_wastage_percent")?.total;
     const limit = rowOf(week, "total_wastage_target_percent")?.total;
+    const figures = value != null && limit != null ? `${(value * 100).toFixed(1)}% of sales against a ${(limit * 100).toFixed(1)}% limit` : "Over its limit";
     entries.push({
-      id: `wastage-${window.start}`,
+      id: `wastage-${week.start}`,
       title: "Wastage is over its limit",
-      detail: value != null && limit != null ? `${(value * 100).toFixed(1)}% of sales against a ${(limit * 100).toFixed(1)}% limit` : "Over its limit",
+      detail: several ? `Week of ${formatDay(week.start, false)}: ${figures}` : figures,
       area: "stock",
     });
   }
@@ -212,7 +224,7 @@ export function needsYou(week: WeeklyReportWeek | undefined, window: WeekWindow,
     if (!day.conflict || day.date < window.start || day.date > window.end) continue;
     entries.push({
       id: `sales-conflict-${day.date}`,
-      title: `Sales sources disagree on ${dayName(day.date)}`,
+      title: `Sales sources disagree on ${listDays([day.date], window)}`,
       detail: day.difference === null ? "Lightspeed and Cooking the Books differ" : `Lightspeed and Cooking the Books differ by $${Math.abs(day.difference).toLocaleString("en-AU")}`,
       area: "data",
     });
@@ -220,37 +232,13 @@ export function needsYou(week: WeeklyReportWeek | undefined, window: WeekWindow,
   return entries;
 }
 
-export function whatMoved(week: WeeklyReportWeek | undefined, window: WeekWindow, scope: Scope): WhatMoved {
-  if (!window.complete) return { kind: "notYetAvailable", needs: "Needs the target split by day, so an unfinished week can be judged like-for-like" };
-  const total = (id: string) => rowOf(week, id)?.total ?? null;
-  const ids = SALES_ROW[scope];
-  const target = total(ids.target);
-  const actual = total(ids.actual);
-  if (target === null || actual === null) return { kind: "missing", reason: target === null ? "No target set for this week" : "No sales recorded" };
-  const gaps = sumToDate(week, ids.actual, 7).missing;
-  if (gaps.length) return { kind: "missing", reason: `Sales: ${listDays(gaps)} missing, so the gap to target can't be explained yet` };
-  if (scope !== "both") return { kind: "bridge", target, actual, steps: [{ label: scope === "food" ? "Food" : "Bev", value: actual - target }] };
-  const food = total("food_sales"), bev = total("beverage_sales"), foodTarget = total("food_target"), bevTarget = total("beverage_target");
-  if (food === null || bev === null || foodTarget === null || bevTarget === null) {
-    return { kind: "bridge", target, actual, steps: [{ label: "Sales", value: actual - target }] };
-  }
-  const other = (actual - food - bev) - (target - foodTarget - bevTarget);
-  return {
-    kind: "bridge",
-    target,
-    actual,
-    steps: [
-      { label: "Food", value: food - foodTarget },
-      { label: "Bev", value: bev - bevTarget },
-      ...(Math.abs(other) >= 1 ? [{ label: "Other", value: other }] : []),
-    ],
-  };
-}
-
-function shareOf(week: WeeklyReportWeek | undefined, id: string, days: number): number | null {
-  const part = sumToDate(week, id, days).value;
-  const net = sumToDate(week, "net_sales", days).value;
-  return part === null || !net ? null : (part / net) * 100;
+function shareOf(weeks: readonly WeeklyReportWeek[], id: string, dates: readonly string[]): number | null {
+  const part = dayValues(weeks, id);
+  const net = dayValues(weeks, "net_sales");
+  const known = dates.filter(date => (part.get(date) ?? null) !== null && (net.get(date) ?? null) !== null);
+  const partTotal = knownTotal(part, known);
+  const netTotal = knownTotal(net, known);
+  return partTotal === null || !netTotal ? null : (partTotal / netTotal) * 100;
 }
 
 async function settle<T>(promise: Promise<T>): Promise<T | null> {
@@ -274,7 +262,7 @@ function sumOrNull(values: (number | null)[]): number | null {
 }
 
 export interface HomeBriefingSections {
-  window: WeekWindow | null;
+  window: HomeWindow;
   lastWeekStart: string;
   verdict: Promise<{ tiles: Tile[]; updatedAt: string | null }>;
   lastWeek: Promise<Tile[]>;
@@ -285,9 +273,10 @@ export interface HomeBriefingSections {
 }
 
 const REPORT_WEEKS_PER_REQUEST = 13;
-const ONE_WEEK_ONLY = "Home shows one week at a time for now";
 
-async function reportsByWeek(api: ReportingApi, mondays: string[]): Promise<Map<string, { week: WeeklyReportWeek; generatedAt: string }>> {
+interface Reports { weeks: WeeklyReportWeek[]; generatedAt: string | null }
+
+async function reportsFor(api: ReportingApi, mondays: string[]): Promise<Reports | null> {
   const runs: string[][] = [];
   for (const monday of [...new Set(mondays)].sort()) {
     const run = runs.at(-1);
@@ -295,74 +284,78 @@ async function reportsByWeek(api: ReportingApi, mondays: string[]): Promise<Map<
     else runs.push([monday]);
   }
   const reports = await Promise.all(runs.map(run => settle(api.getWeeklyReport(run[0], run.length))));
-  return new Map(reports.flatMap(report => (report?.weeks ?? []).map(week => [week.start, { week, generatedAt: report!.generatedAt }] as const)));
+  if (reports.every(report => report === null)) return null;
+  return {
+    weeks: reports.flatMap(report => report?.weeks ?? []),
+    generatedAt: reports.map(report => report?.generatedAt ?? null).filter(Boolean).sort().at(-1) ?? null,
+  };
+}
+
+function weeksFrom(reports: Reports | null, mondays: readonly string[]): WeeklyReportWeek[] {
+  return (reports?.weeks ?? []).filter(week => mondays.includes(week.start));
 }
 
 export function startHomeBriefing(api: ReportingApi, { period, scope, today }: { period: Period; scope: Scope; today: string }): HomeBriefingSections {
-  const window = weekWindow(period, today);
+  const window = homeWindow(period, today);
   const lastWeekStart = addDays(weekOf(today).start, -7);
-  const lastWeekWindow = weekWindow({ grain: "week", start: lastWeekStart }, today)!;
-  const bookingDates = window ? Array.from({ length: 7 }, (_, day) => addDays(window.start, day)) : [];
-  const shownWeeks = window ? [window.start, lastWeekStart] : [lastWeekStart];
+  const lastWeekWindow = homeWindow({ grain: "week", start: lastWeekStart }, today);
+  const lastYearWeeks = window.weeks.map(monday => addDays(monday, LAST_YEAR));
+  const thisWeekEnd = addDays(weekOf(today).start, 6);
+  const aheadEnd = window.end < thisWeekEnd ? window.end : thisWeekEnd;
+  const bookingDates = datesOf(window.start, window.end);
 
-  const thisYear = reportsByWeek(api, shownWeeks);
-  const lastYearReports = reportsByWeek(api, shownWeeks.map(monday => addDays(monday, -364)));
-  const completeness = settle(api.getDataCompleteness(window?.start ?? lastWeekStart, window?.end ?? lastWeekWindow.end));
-  const labour = window?.cutoff && scope === "both" ? settle(api.getLabourSummary(window.start, window.cutoff)) : Promise.resolve(null);
+  const thisYear = reportsFor(api, [...window.weeks, lastWeekStart]);
+  const lastYearReports = reportsFor(api, [...lastYearWeeks, addDays(lastWeekStart, LAST_YEAR)]);
+  const completeness = settle(api.getDataCompleteness(window.start, window.end));
+  const labour = window.cutoff && scope === "both" ? settle(api.getLabourSummary(window.start, window.cutoff)) : Promise.resolve(null);
   const lastWeekLabour = settle(api.getLabourSummary(lastWeekStart, lastWeekWindow.end));
   const bookings = bookingsByDay(api, bookingDates, 0);
-  const bookingsLastYear = bookingsByDay(api, bookingDates, -364);
-  const stock = window?.current ? settle(api.getTopItemStockCover(7)) : Promise.resolve(null);
-  const closeFigures = window?.cutoff ? settle(api.getPlatformFigures(window.start, window.cutoff)) : Promise.resolve(null);
+  const bookingsLastYear = bookingsByDay(api, bookingDates, LAST_YEAR);
+  const stock = window.current ? settle(api.getTopItemStockCover(7)) : Promise.resolve(null);
+  const closeFigures = window.cutoff ? settle(api.getPlatformFigures(window.start, window.cutoff)) : Promise.resolve(null);
 
-  const week = thisYear.then(byWeek => (window ? byWeek.get(window.start)?.week : undefined));
-  const lastYear = lastYearReports.then(byWeek => (window ? byWeek.get(addDays(window.start, -364))?.week : undefined));
+  const weeks = thisYear.then(reports => weeksFrom(reports, window.weeks));
+  const lastYear = lastYearReports.then(reports => weeksFrom(reports, lastYearWeeks));
 
-  const verdict = Promise.all([thisYear, lastYear, completeness, labour]).then(([byWeek, lastYear, completeness, labour]) => {
-    const week = window ? byWeek.get(window.start)?.week : undefined;
-    const tiles: Tile[] = window
-      ? [
-          salesTile({ week, lastYear, window, scope, completeness }),
-          labourTile({ labour, window, scope, completeness }),
-          primeTile(),
-        ]
-      : [
-          { key: "sales", label: "Net sales", unit: "currency", polarity: "higherIsBetter", figure: { kind: "missing", reason: ONE_WEEK_ONLY }, comparisons: [] },
-          { key: "labour", label: "Labour %", unit: "percent", polarity: "lowerIsBetter", figure: { kind: "missing", reason: ONE_WEEK_ONLY }, comparisons: [] },
-          primeTile(),
-        ];
-    return { tiles, updatedAt: window ? byWeek.get(window.start)?.generatedAt ?? null : null };
-  });
+  const verdict = Promise.all([thisYear, weeks, lastYear, completeness, labour]).then(([reports, weeks, lastYear, completeness, labour]) => ({
+    tiles: [
+      salesTile({ weeks, lastYear, window, scope, completeness }),
+      labourTile({ labour, window, scope, completeness }),
+      primeTile(),
+    ],
+    updatedAt: weeks.length ? reports?.generatedAt ?? null : null,
+  }));
 
-  const lastWeek = Promise.all([thisYear, lastYearReports, lastWeekLabour]).then(([byWeek, lastYearByWeek, lastWeekLabour]) => [
-    { ...salesTile({ week: byWeek.get(lastWeekStart)?.week, lastYear: lastYearByWeek.get(addDays(lastWeekStart, -364))?.week, window: lastWeekWindow, scope, completeness: null }), note: undefined },
+  const lastWeek = Promise.all([thisYear, lastYearReports, lastWeekLabour]).then(([reports, lastYearReports, lastWeekLabour]) => [
+    { ...salesTile({ weeks: weeksFrom(reports, [lastWeekStart]), lastYear: weeksFrom(lastYearReports, [addDays(lastWeekStart, LAST_YEAR)]), window: lastWeekWindow, scope, completeness: null }), note: undefined },
     { ...labourTile({ labour: lastWeekLabour, window: lastWeekWindow, scope, completeness: null }), note: undefined },
     primeTile(),
   ]);
 
-  const days = window ? daysInWindow(window) : 0;
-  const shareDays = window?.complete ? 7 : days;
+  const soFar = window.cutoff ? datesOf(window.start, window.cutoff) : [];
 
   return {
     window,
     lastWeekStart,
     verdict,
     lastWeek,
-    needsYou: window ? Promise.all([week, completeness]).then(([week, completeness]) => needsYou(week, window, completeness)) : Promise.resolve([]),
-    whatMoved: window ? week.then(week => whatMoved(week, window, scope)) : Promise.resolve({ kind: "missing", reason: ONE_WEEK_ONLY }),
-    restOfWeek: window?.current
-      ? Promise.all([bookings, bookingsLastYear, stock]).then(([bookings, bookingsLastYear, stock]) => restOfWeek(window, today, bookings, bookingsLastYear, stock))
+    needsYou: Promise.all([weeks, completeness]).then(([weeks, completeness]) => needsYou(weeks, window, completeness)),
+    whatMoved: thisYear.then(reports => reports ? salesBridge(window, reports.weeks, scope) : { kind: "missing", reason: "Sales couldn't be loaded" }),
+    restOfWeek: window.current
+      ? Promise.all([bookings, bookingsLastYear, stock]).then(([bookings, bookingsLastYear, stock]) => restOfWeek(bookingDates, today, aheadEnd, bookings, bookingsLastYear, stock))
       : null,
-    areas: Promise.all([week, lastYear, labour, bookings, bookingsLastYear, closeFigures]).then(([week, lastYear, labour, bookings, bookingsLastYear, closeFigures]) => {
+    areas: Promise.all([weeks, lastYear, labour, bookings, bookingsLastYear, closeFigures]).then(([weeks, lastYear, labour, bookings, bookingsLastYear, closeFigures]) => {
       const closes = closeFigures ? closesOf(closeFigures) : [];
+      const wastage = wastageHeadline(window, weeks, "both");
+      const limit = wastage.comparisons.find(comparison => comparison.kind === "target");
       return {
-        foodShare: shareOf(week, "food_sales", shareDays),
-        bevShare: shareOf(week, "beverage_sales", shareDays),
-        foodShareLastYear: shareOf(lastYear, "food_sales", shareDays),
+        foodShare: shareOf(weeks, "food_sales", soFar),
+        bevShare: shareOf(weeks, "beverage_sales", soFar),
+        foodShareLastYear: shareOf(lastYear, "food_sales", soFar.map(date => addDays(date, LAST_YEAR))),
         fohPercent: labour?.fohLabourCostPercent != null ? labour.fohLabourCostPercent * 100 : null,
         bohPercent: labour?.bohLabourCostPercent != null ? labour.bohLabourCostPercent * 100 : null,
-        wastagePercent: rowOf(week, "total_wastage_percent")?.total != null ? rowOf(week, "total_wastage_percent")!.total! * 100 : null,
-        wastageLimit: rowOf(week, "total_wastage_target_percent")?.total != null ? rowOf(week, "total_wastage_target_percent")!.total! * 100 : null,
+        wastagePercent: wastage.figure.kind === "value" ? wastage.figure.value : null,
+        wastageLimit: limit?.value ?? null,
         bookedCovers: sumOrNull(bookings.map(summary => summary?.bookedCovers ?? null)),
         bookedCoversLastYear: sumOrNull(bookingsLastYear.map(summary => summary?.bookedCovers ?? null)),
         takingsVariance: closes.length ? sumOrNull(closes.map(close => close.variance)) : null,
@@ -388,10 +381,10 @@ export async function loadHomeBriefing(api: ReportingApi, args: { period: Period
   };
 }
 
-function restOfWeek(window: WeekWindow, today: string, bookings: (ReservationSummary | null)[], lastYear: (ReservationSummary | null)[], stock: StockCoverForecast | null): RestOfWeekModel {
-  const days = Array.from({ length: 7 }, (_, index) => addDays(window.start, index))
+function restOfWeek(dates: readonly string[], today: string, until: string, bookings: (ReservationSummary | null)[], lastYear: (ReservationSummary | null)[], stock: StockCoverForecast | null): RestOfWeekModel {
+  const days = dates
     .map((date, index) => ({ date, booked: bookings[index]?.bookedCovers ?? null, bookedLastYear: lastYear[index]?.bookedCovers ?? null }))
-    .filter(day => day.date >= today);
+    .filter(day => day.date >= today && day.date <= until);
   const mayRunOut = (stock?.items ?? [])
     .filter(item => item.status === "SHORTFALL" || item.status === "SHORTFALL_OPEN_ORDER")
     .map(item => item.description);

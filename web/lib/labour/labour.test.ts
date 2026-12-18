@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LabourDay, LabourSummary } from "@/lib/api/types";
 import type { SalesWindow } from "@/lib/sales/sales";
-import { dayRows, departmentOf, departmentRows, LABOUR_SCOPE, labourHeadlines, labourWeeks, rosterBridge } from "./labour";
+import { dayRows, departmentOf, departmentRows, LABOUR_SCOPE, labourHeadlines, labourWeeks, labourWeeksFromDays, rosterBridge } from "./labour";
 
 const WEEK: SalesWindow = { start: "2026-12-07", end: "2026-12-13", cutoff: "2026-12-13", complete: true };
 
@@ -76,5 +76,12 @@ describe("labour breakdown", () => {
   it("blanks a week's wages and hours when Tanda missed a day in it", () => {
     const weeks = labourWeeks(["2026-11-30", "2026-12-07"], [{ kind: "ok", value: summary() }, { kind: "ok", value: summary() }], ["2026-12-03"]);
     expect(weeks.kind === "ok" && weeks.value.map(week => week.wages)).toEqual([null, 3000]);
+  });
+
+  it("builds each chart week from one summary's days", () => {
+    const span = summary({ labourPercent: undefined, days: [...days, day("2026-12-01", "2. Bar", 5, 5, 150), day("2026-12-03", "2. Bar", 4, 4, 120)] });
+    const weeks = labourWeeksFromDays(["2026-11-30", "2026-12-07"], span, ["2026-12-03"]);
+    expect(weeks.map(week => [week.wages, week.workedHours, week.rosteredHours])).toEqual([[null, null, 9], [650, 20, 30]]);
+    expect(weeks.every(week => week.labourPercent === null)).toBe(true);
   });
 });

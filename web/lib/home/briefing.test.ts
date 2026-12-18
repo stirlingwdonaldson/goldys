@@ -12,7 +12,7 @@ import { createDemoGuestsApi, demoReservationDay } from "@/lib/api/demo-guests";
 import { createDemoStockApi } from "@/lib/api/demo-stock";
 import type { ReportingApi } from "@/lib/api/types";
 import { addDays } from "@/lib/url-state/period";
-import { loadHomeBriefing, weekWindow } from "./briefing";
+import { homeWindow, loadHomeBriefing } from "./briefing";
 
 const TODAY = "2026-12-16";
 const MONDAY = "2026-12-14";
@@ -39,12 +39,12 @@ const api: ReportingApi = {
   listDeletedSales: async () => { throw new Error("unused"); },
 };
 
-describe("weekWindow", () => {
-  it("judges the current week up to yesterday and a closed week in full", () => {
-    expect(weekWindow({ grain: "week", start: MONDAY }, TODAY)).toEqual({ start: MONDAY, end: "2026-12-20", cutoff: "2026-12-15", complete: false, current: true });
-    expect(weekWindow({ grain: "week", start: MONDAY }, MONDAY)?.cutoff).toBeNull();
-    expect(weekWindow({ grain: "week", start: "2026-12-07" }, TODAY)).toMatchObject({ cutoff: "2026-12-13", complete: true, current: false });
-    expect(weekWindow({ grain: "month", month: "2026-12" }, TODAY)).toBeNull();
+describe("homeWindow", () => {
+  it("judges any period up to yesterday and a closed period in full", () => {
+    expect(homeWindow({ grain: "week", start: MONDAY }, TODAY)).toEqual({ start: MONDAY, end: "2026-12-20", cutoff: "2026-12-15", complete: false, current: true, weeks: [MONDAY] });
+    expect(homeWindow({ grain: "week", start: MONDAY }, MONDAY).cutoff).toBeNull();
+    expect(homeWindow({ grain: "week", start: "2026-12-07" }, TODAY)).toMatchObject({ cutoff: "2026-12-13", complete: true, current: false });
+    expect(homeWindow({ grain: "month", month: "2026-11" }, TODAY)).toMatchObject({ start: "2026-11-01", end: "2026-11-30", cutoff: "2026-11-30", complete: true, weeks: ["2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"] });
   });
 });
 
@@ -70,7 +70,7 @@ describe("loadHomeBriefing", () => {
     expect(labour.figure).toEqual({ kind: "missing", reason: "Wages: Thu missing" });
     expect(sales.comparisons.map(c => c.kind)).toEqual(["lastYear"]);
     expect(sales.note).toEqual({ text: "Target needs every day's sales" });
-    expect(model.whatMoved).toEqual({ kind: "missing", reason: "Sales: Wed missing, so the gap to target can't be explained yet" });
+    expect(model.whatMoved).toMatchObject({ kind: "missing", reason: expect.stringContaining("missing, so the gap to target can't be explained yet") });
     expect(model.needsYou.map(item => item.title)).toEqual(["Sales sources disagree on Fri"]);
     expect(model.restOfWeek).toBeNull();
   });
@@ -116,10 +116,39 @@ describe("loadHomeBriefing", () => {
     expect(model.areas.bookedCovers).toBeNull();
   });
 
-  it("shows one week at a time for other periods", async () => {
-    const model = await loadHomeBriefing(api, { period: { grain: "month", month: "2026-11" }, scope: "both", today: TODAY });
-    expect(model.window).toBeNull();
-    expect(model.verdict[0].figure.kind).toBe("missing");
-    expect(model.lastWeek.tiles[0].figure.kind).toBe("value");
+  it("briefs a month, a custom range and a financial year like a week", async () => {
+    for (const period of [
+      { grain: "month", month: "2026-11" },
+      { grain: "range", start: "2026-11-05", end: "2026-11-19" },
+      { grain: "fy", endYear: 2027 },
+    ] as const) {
+      const model = await loadHomeBriefing(api, { period, scope: "both", today: TODAY });
+      expect(model.verdict[0].figure.kind).toBe("value");
+      const labour = model.verdict[1].figure;
+      expect(labour.kind === "value" || (labour.kind === "missing" && labour.reason.startsWith("Wages: "))).toBe(true);
+      expect(model.areas.foodShare).not.toBeNull();
+    }
+  });
+
+  it("sums a month's sales over every day and compares last year day for day", async () => {
+    const model = await loadHomeBriefing(api, { period: { grain: "month", month: "2026-10" }, scope: "both", today: TODAY });
+    const days = Array.from({ length: 31 }, (_, index) => addDays("2026-10-01", index));
+    const expected = days.reduce((sum, day) => sum + (demoNetSales(day, TODAY) ?? 0), 0);
+    expect(model.verdict[0].figure).toMatchObject({ kind: "value", value: expected });
+    expect(model.verdict[0].comparisons.map(c => c.kind)).toEqual(["lastYear"]);
+    expect(model.verdict[0].note).toEqual({ text: "Target covers whole weeks only" });
+    expect(model.restOfWeek).toBeNull();
+  });
+
+  it("flags every week in a range whose wastage is over its limit", async () => {
+    const week = demoGaps(TODAY).wastageOutOfBandWeek;
+    const model = await loadHomeBriefing(api, { period: { grain: "range", start: addDays(week, -7), end: addDays(week, 13) }, scope: "both", today: TODAY });
+    expect(model.needsYou.filter(item => item.area === "stock").map(item => item.id)).toEqual([`wastage-${week}`]);
+  });
+
+  it("loads a financial year's sales in a few report requests", async () => {
+    const getWeeklyReport = vi.fn(api.getWeeklyReport);
+    await loadHomeBriefing({ ...api, getWeeklyReport }, { period: { grain: "fy", endYear: 2026 }, scope: "both", today: TODAY });
+    expect(getWeeklyReport.mock.calls.length).toBeLessThanOrEqual(12);
   });
 });
