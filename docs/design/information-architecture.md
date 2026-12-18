@@ -134,6 +134,13 @@ orders, each against last year; net sales also against target.
 - Category mix and top sellers come from items sold, which include GST, and say so. They
   aren't split by Food and Bev yet, so under Food or Bev they show every category.
 - The chart shows at least eight weeks, ending with the period in view.
+- The sale record sheet shows each item's recipe cost estimate (ex GST): the matched recipe,
+  linked to its record sheet, quantity × cost per portion, when that cost was observed, and its
+  status ("No recipe match", "Recipe cost needs refreshing"). A missing cost is missing, never
+  zero. The sheet shows no gross profit or margin for the sale while receipt numbers can't
+  prove which sale owns each item. If it becomes possible, it shows only when every item is
+  costed; otherwise "N of M items costed" and no figure. Gross profit per recipe stays in
+  Stock & COGS › Recipes; Sales & menu has no item-level GP.
 
 **Labour** headlines are Labour %, wages and hours worked. Wages are recorded Tanda wages,
 before super.
@@ -190,6 +197,11 @@ payments against sales.
   captured. Until then the day is partial and named, and the no-show rate leaves it out.
 - The review rating is the average of the stars given, from OpenTable reviews dated by when they
   were written. Reviews are owner-only; anyone else sees them as denied.
+- Would-recommend % shows beside the review rating. What reviewers say has a Trend view:
+  weekly average rating and would-recommend %, at least eight weeks.
+- The Reviews record tab filters by theme, star rating, sentiment and text search. There is
+  no sentiment trend (Mentions already counts negatives) and no source comparison or source
+  filter while OpenTable is the only review source.
 - Guests aren't split by Food and Bev, so under Food or Bev the tiles say so and one line
   replaces the chart and drivers, as on Labour, Stock and Cash.
 
@@ -290,9 +302,9 @@ Default period: **this week to date.** Blocks in order, with size decreasing dow
 | 1 | Header | Period switcher, Food/Bev/Both toggle, and the page's one primary action: **Download report** for the period in view | Controls before content |
 | 2 | Verdict | The three headline metrics, like-for-like vs target, then last year, with partial indications and notes where needed. These are the largest elements on the page. | "Am I OK?" is the first question |
 | 3 | Last week, closed | One compact row: the same three metrics, final, vs target, with its own **Download** for last week. Hidden when the period in view is last week, since the verdict already shows it. The header's period, label and Download apply to the verdict only, so this block must read as separate from it. | The weekly review with zero clicks; the old app's main action was downloading last week |
-| 4 | Needs you | Only items out of target or out of band (stock variance, cash variance, wastage, labour over budget, data conflicts that change a headline). Each item has **Open** (the area page, filtered to the problem) and **Add a note** (kept against the week and included in the report). When empty: one line, "Nothing needs you". At most five items; beyond that, "and N more" expands the list in place, with the expanded state in the URL. | The daily glance ("is anything on fire?") is answered beside the verdict; exceptions, not a standing workload |
+| 4 | Needs you | Only items out of target or out of band (stock variance, cash variance, wastage, labour over budget, data conflicts that change a headline). Each item has **Open** (the area page, filtered to the problem). Notes are deferred: nothing stores them, and no one reads a report but the owner yet. When empty: one line, "Nothing needs you". At most five items; beyond that, "and N more" expands the list in place, with the expanded state in the URL. | The daily glance ("is anything on fire?") is answered beside the verdict; exceptions, not a standing workload |
 | 5 | What moved | One variance bridge: what explains the gap between target to date and actual, by Food vs Bev and then by day (each day against its share of the target). Covers and spend per head show as not yet available until a count of guests served exists; booked covers are not used. | "Why?" comes straight after "how" |
-| 6 | Rest of the week | Booked covers for the remaining days vs last year, and rostered labour cost as a share of forecast sales vs the Labour % target. Until the forecast is validated and labour targets exist, the labour half is not yet available and says what unlocks it. When top items may run out before the next delivery, one line says so and links to Stock & COGS › Stock cover. | What the owner can still change |
+| 6 | Rest of the week | Booked covers for the remaining days vs last year, and rostered labour cost as a share of forecast sales vs the Labour % target. Until the forecast is validated and labour targets exist, the labour half is not yet available and says what unlocks it. When top items may run out before the next delivery, one line says so and links to Stock & COGS › Stock cover. A **Forecast by day** link opens Plan › Forecast's next 14 days; Home shows no forecast figures until the forecast is validated. | What the owner can still change |
 | 7 | Areas at a glance | One compact row per area for the period in view: one key figure, an in/out-of-target status, and a link. The figure is not a headline already in the verdict: Sales & menu shows the Food/Bev mix vs last year; Labour, Labour % by department, with no comparison until labour targets exist; Stock & COGS, wastage % vs its band; Cash & takings, takings variance from Lightspeed's register closes; Guests, booked covers vs last year. Team is under development and says so. | Everything else, one click away |
 
 Blocks 1–3, plus Needs you's heading and its first three items (or "Nothing needs you"),
@@ -354,7 +366,10 @@ weekly and for the year, against target.
 
 **Forecast** shows the forecast for the remaining weeks of the financial year against
 target, with its uncertainty band. Model diagnostics (model, backtest, runs) live under Data.
-- It starts next week; this week is judged on Home.
+- The weekly view starts next week; this week is judged on Home.
+- **Next 14 days** is a daily view from today: each day's median and P10–P90 range, Food and
+  Bev, booked covers so far against expected final covers, and its drivers (public or school
+  holiday, uni in session, weather). Home's Rest of the week links to it.
 - The forecast reaches 90 days. Later weeks show their target only, and the rest-of-year
   total is not yet available.
 - A week the forecast only partly covers has no forecast, never a partial one.
