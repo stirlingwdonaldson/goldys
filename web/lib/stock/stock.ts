@@ -8,13 +8,13 @@ import type {
   RecipeCosting,
   ReportingApi,
   StockCoverForecast,
-  StockCoverItem,
   StocktakeHeader,
   StocktakeLine,
   WastageLine,
   WeeklyReportWeek,
 } from "@/lib/api/types";
 import { chartWeeks, datesOf, dayList, load, map, mondaysBetween, reportWeeks, salesWindow, type Loaded, type SalesWindow } from "@/lib/sales/sales";
+import { coverCheck, type CoverCheck } from "@/lib/stock/cover";
 import { addDays, type Period } from "@/lib/url-state/period";
 import type { Scope, StockTab } from "@/lib/url-state/parsers";
 
@@ -64,7 +64,7 @@ export interface StockModel {
   suppliers: Loaded<{ name: string; value: number }[]>;
   overLimit: string[];
   uncostedDays: string[];
-  runOut: StockCoverItem[];
+  runOut: CoverCheck | null;
   openFlags: InvoiceIngestFlag[];
   rowGrain: "day" | "week";
   rows: Loaded<StockRow[]>;
@@ -366,7 +366,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     suppliers: lines ? map(lines, value => value.cogsBySupplier.flatMap(row => row.lineTotal === null ? [] : [{ name: row.supplier, value: row.lineTotal }]).sort((a, b) => b.value - a.value)) : { kind: "ok", value: [] },
     overLimit: overLimitWeeks(window, weeks),
     uncostedDays: uncostedDays.filter(date => cutoff && date >= window.start && date <= cutoff && dayPercent.get(date) == null && daySales.get(date) != null),
-    runOut: cover.kind === "ok" ? cover.value.items.filter(item => item.status === "SHORTFALL" || item.status === "SHORTFALL_OPEN_ORDER") : [],
+    runOut: cover.kind === "ok" ? coverCheck(cover.value) : null,
     openFlags,
     rowGrain: rows.grain,
     rows: map(weeksLoaded, () => rows.rows),
