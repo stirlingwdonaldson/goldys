@@ -54,6 +54,9 @@ tasks.named('test') {
 	maxHeapSize = '2g'
 	useJUnitPlatform()
 	systemProperty 'api.version', System.getProperty('api.version', '1.40')
+	testLogging {
+		exceptionFormat = 'full'
+	}
 }
 
 tasks.register('fastTest', Test) {
