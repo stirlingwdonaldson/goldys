@@ -7,7 +7,7 @@ export interface LoginInput {
   password: string;
 }
 
-export interface Api extends ReportingApi, DataApi {
+export interface Api extends ReportingApi, DataApi, ForecastDiagnosticsApi {
   currentUser(): Promise<CurrentUser | null>;
   login(input: LoginInput): Promise<CurrentUser>;
   logout(): Promise<void>;
@@ -31,6 +31,12 @@ export interface ReportingApi extends SalesApi, StockApi, CashApi, GuestsApi {
   saveWeeklyTargets(edit: WeeklyTargetEdit): Promise<WeeklyTarget[]>;
   listForecastRuns(): Promise<ForecastRun[]>;
   createForecastRun(input: CreateForecastInput): Promise<ForecastRun>;
+}
+
+export interface ForecastDiagnosticsApi {
+  getForecastRun(id: string): Promise<ForecastRun>;
+  getForecastComparison(id: string): Promise<ForecastComparison>;
+  listForecastMetrics(): Promise<ForecastMetric[]>;
 }
 
 export interface GuestsApi {
@@ -151,10 +157,87 @@ export interface ForecastDay {
   bev: number | null;
 }
 
+export interface ForecastAccuracy {
+  mae: number | null;
+  rmse: number | null;
+  mape: number | null;
+  n: number | null;
+}
+
+export interface ForecastImportance {
+  feature: string | null;
+  importance: number | null;
+}
+
+export interface BacktestRow {
+  date: string | null;
+  day: string | null;
+  actualNet: number | null;
+  predictedNet: number | null;
+  error: number | null;
+  absPctError: number | null;
+  actualFood: number | null;
+  predictedFood: number | null;
+  actualBev: number | null;
+  predictedBev: number | null;
+  baselineNet: number | null;
+}
+
+export interface WeekdayError {
+  day: string | null;
+  n: number | null;
+  mae: number | null;
+  mape: number | null;
+  meanActual: number | null;
+  meanPredicted: number | null;
+}
+
+export interface ForecastBacktest {
+  rows: BacktestRow[] | null;
+  byWeekday: WeekdayError[] | null;
+  residualMean: number | null;
+  residualStd: number | null;
+  worstDays: BacktestRow[] | null;
+}
+
 export interface ForecastDiagnostics {
   reliable: boolean | null;
   beatsBaseline: boolean | null;
   warnings: string[] | null;
+  modelVersion?: string | null;
+  diagnosticModel?: string | null;
+  validationMethod?: string | null;
+  trainedRows?: number | null;
+  features?: string[] | null;
+  holdoutNetXgboost?: ForecastAccuracy | null;
+  holdoutNetBaseline?: ForecastAccuracy | null;
+  holdoutFood?: ForecastAccuracy | null;
+  holdoutBev?: ForecastAccuracy | null;
+  cvNetXgboost?: ForecastAccuracy | null;
+  cvNetBaseline?: ForecastAccuracy | null;
+  importance?: ForecastImportance[] | null;
+  backtest?: ForecastBacktest | null;
+}
+
+export interface ForecastMetric {
+  metric: string;
+  name: string;
+  unit: string;
+  sourceDomain: string;
+  requiredPermission: string;
+}
+
+export interface ForecastComparisonPoint {
+  date: string;
+  predictedMedian: number;
+  actual: number | null;
+}
+
+export interface ForecastComparison {
+  runId: string;
+  mape: number | null;
+  mae: number | null;
+  points: ForecastComparisonPoint[];
 }
 
 export interface ForecastRun {
@@ -168,6 +251,9 @@ export interface ForecastRun {
   series: ForecastDay[] | null;
   errorMessage: string | null;
   diagnostics: ForecastDiagnostics | null;
+  covariates?: string[];
+  modelVersion?: string | null;
+  notices?: string[];
 }
 
 export interface CreateForecastInput { target: string; covariates: string[]; historyFrom: string; horizonDays: number }
