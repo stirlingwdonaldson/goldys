@@ -218,12 +218,14 @@ public class ForecastingApplicationService {
     if (run.status() == ForecastRunStatus.SUCCEEDED) {
       series = run.series().stream().map(this::toSeriesPoint).toList();
     }
-    List<String> notices =
-        new ArrayList<>(
-            run.inputSnapshot() == null
-                ? List.of("Legacy run: original input evidence unavailable")
-                : run.inputSnapshot().notices());
-    if (run.runtimeWarnings() != null) notices.addAll(run.runtimeWarnings());
+    List<String> dataGaps =
+        run.inputSnapshot() == null
+            ? List.of("Legacy run: original input evidence unavailable")
+            : ForecastInputGaps.of(run.inputSnapshot());
+    List<String> modelNotes =
+        run.runtimeWarnings() == null ? List.of() : List.copyOf(run.runtimeWarnings());
+    List<String> notices = new ArrayList<>(dataGaps);
+    notices.addAll(modelNotes);
     return new ForecastRunDto(
         run.id(),
         run.status().name(),
@@ -237,7 +239,9 @@ public class ForecastingApplicationService {
         run.errorMessage(),
         run.modelVersion(),
         ForecastDiagnosticsDto.fromJson(run.diagnostics()),
-        List.copyOf(notices));
+        List.copyOf(notices),
+        dataGaps,
+        modelNotes);
   }
 
   private ForecastSeriesPointDto toSeriesPoint(ForecastDay day) {

@@ -121,10 +121,11 @@ class ForecastServiceIntegrationTest {
     var dto = application.get(owner, run.id());
     assertThat(dto.diagnostics()).isNull();
     assertThat(dto.modelVersion()).isEqualTo("runtime-reported-model");
+    assertThat(dto.modelNotes())
+        .containsExactly("XGBoost diagnostics unavailable; headline forecast retained");
     assertThat(dto.notices())
-        .contains(
-            "XGBoost diagnostics unavailable; headline forecast retained",
-            "Forecast uses an immutable input snapshot; incomplete inputs remain gaps, not zero");
+        .contains("XGBoost diagnostics unavailable; headline forecast retained")
+        .noneMatch(notice -> notice.startsWith("Forecast uses an immutable input snapshot"));
   }
 
   @Test
