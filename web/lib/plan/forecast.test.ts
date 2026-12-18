@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ForecastDay, ForecastRun } from "@/lib/api/types";
 import { addDays } from "@/lib/url-state/period";
-import { forecastWeeks, pickRuns, upcomingWeeks, weekFigures } from "./forecast";
+import { forecastDrivers, forecastWeeks, loadForecastView, nextDays, pickRuns, upcomingWeeks, weekFigures } from "./forecast";
 import { applyScenario, NO_CHANGE, scenarioDay, scenarioTotals } from "./scenario";
 
 const day = (date: string, median = 1000): ForecastDay => ({ date, median, p10: median - 100, p90: median + 100, food: 400, bev: 500 });
@@ -41,6 +41,40 @@ describe("forecast weeks", () => {
     expect(weekFigures(weeks[0], "both")).toEqual({ week: WEEK, target: 7500, forecast: 7000, low: 6300, high: 7700 });
     expect(weekFigures(weeks[1], "both")).toMatchObject({ forecast: null, target: null });
     expect(weekFigures(weeks[0], "food")).toMatchObject({ forecast: 2800, low: null, high: null });
+  });
+});
+
+describe("next 14 days", () => {
+  const TODAY = "2026-12-18";
+  const covered = Array.from({ length: 10 }, (_, index) => ({
+    ...day(addDays(TODAY, index)), observedBookedCovers: 40, bookedCovers: 80, schoolHoliday: true, uniInSession: false,
+  }));
+  const noCovers = { ...day(addDays(TODAY, 2)), observedBookedCovers: null, bookedCovers: null };
+  const series = [...covered.slice(0, 2), noCovers, ...covered.slice(3)];
+
+  it("loads 14 days from today, leaving days the run doesn't reach not covered and missing covers missing", async () => {
+    const api = {
+      listForecastRuns: async () => [run("r", "SUCCEEDED", "2026-12-17T00:00:00Z", series)],
+      getWeeklyTargets: async () => [],
+    };
+    const view = await loadForecastView(api, 2027, TODAY);
+    if (view.kind !== "ok") throw new Error("expected a forecast");
+    expect(view.days).toHaveLength(14);
+    expect(view.days[0]).toMatchObject({ date: TODAY, forecast: { median: 1000, observedBookedCovers: 40, bookedCovers: 80 } });
+    expect(view.days[2].forecast).toMatchObject({ median: 1000, observedBookedCovers: null, bookedCovers: null });
+    expect(view.days.slice(10).every(entry => entry.forecast === null)).toBe(true);
+    expect(view.days[13].date).toBe(addDays(TODAY, 13));
+  });
+
+  it("treats a day without a median as not covered rather than partial", () => {
+    expect(nextDays([{ ...day("2026-12-18"), median: null }], "2026-12-18")[0].forecast).toBeNull();
+  });
+
+  it("lists the drivers that apply and leaves unrecorded drivers missing", () => {
+    expect(forecastDrivers({ ...day(WEEK), publicHoliday: true, publicHolidayName: "Christmas Day", schoolHoliday: true, uniInSession: false, serviceTempMaxC: 31.4, serviceRainMm: 2.5 }))
+      .toEqual(["Public holiday: Christmas Day", "School holidays", "31°, 2.5 mm rain"]);
+    expect(forecastDrivers({ ...day(WEEK), publicHoliday: false, schoolHoliday: false })).toEqual([]);
+    expect(forecastDrivers(day(WEEK))).toBeNull();
   });
 });
 

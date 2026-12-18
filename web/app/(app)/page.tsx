@@ -12,7 +12,7 @@ import { Await } from "@/components/states/await";
 import { HomeBriefing } from "@/components/templates/home-briefing";
 import { getApi } from "@/lib/api/server";
 import { startHomeBriefing, type Tile } from "@/lib/home/briefing";
-import { loadUrlState, withUrlState } from "@/lib/url-state/parsers";
+import { loadUrlState, withForecastView, withUrlState } from "@/lib/url-state/parsers";
 import { venueToday, weekOf } from "@/lib/url-state/period";
 
 const HEADLINE_AREA: Record<Tile["key"], string> = { sales: "/sales", labour: "/labour", prime: "/stock" };
@@ -64,7 +64,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       }
       whatMoved={<Await promise={home.whatMoved}>{model => <WhatMoved model={model} />}</Await>}
       restOfWeek={home.restOfWeek ? (
-        <Await promise={home.restOfWeek}>{model => <RestOfWeekCard model={model} stockCoverHref={hrefFor("/stock")} />}</Await>
+        <Await promise={home.restOfWeek}>{model => <RestOfWeekCard model={model} stockCoverHref={hrefFor("/stock")} forecastHref={withForecastView("/plan/forecast", { ...state, view: "days" })} />}</Await>
       ) : null}
       areas={
         <Await promise={home.areas}>
