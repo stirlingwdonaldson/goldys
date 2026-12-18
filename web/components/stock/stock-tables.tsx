@@ -6,6 +6,7 @@ import { DataTable, type Column, type ServerPagination } from "@/components/tabl
 import type { InvoiceIngestFlag, InvoiceSummary, RecipeCosting, StockCoverItem } from "@/lib/api/types";
 import { formatValue, type Unit } from "@/lib/format";
 import { invoiceFlagDetail, invoiceFlagLabel } from "@/lib/stock/invoice-flags";
+import { costSourceLabel, sellingPrice, type SellingPrice } from "@/lib/stock/recipes";
 import type { CountedStocktake, StockRow, WastageRecord } from "@/lib/stock/stock";
 import { useSaleSearch, useServerRecord } from "@/lib/url-state/hooks";
 import { dayLabel, formatDay } from "@/lib/url-state/period";
@@ -142,13 +143,30 @@ export function StockCoverTable({ rows }: { rows: readonly StockCoverItem[] }) {
     filter={{ placeholder: "Filter items or suppliers", text: row => `${row.description} ${row.supplierName ?? ""}` }} />;
 }
 
+function priceValue(price: SellingPrice) {
+  return price.kind === "none" ? null : price.price;
+}
+
+function SellingPriceCell({ price }: { price: SellingPrice }) {
+  if (price.kind === "none") return <StatusBadge status="missing" label="No price matched" />;
+  if (price.kind === "menu") return formatValue(price.price, "currency", { cents: true });
+  return (
+    <span className="inline-flex flex-col items-end">
+      {formatValue(price.price, "currency", { cents: true })}
+      <span className="text-xs text-muted-foreground">{price.date ? `Last sold ${dayLabel(price.date)}` : "Last sold, date not recorded"}</span>
+    </span>
+  );
+}
+
 const RECIPE_COLUMNS: Column<RecipeCosting>[] = [
   { id: "name", header: "Recipe", value: row => row.name, cell: row => (
     <span className="inline-flex items-center gap-2">{row.name ?? "Unnamed recipe"}{row.stale ? <StatusBadge status="partial" label="Costing overdue" /> : null}</span>
   ) },
   { id: "folder", header: "Folder", value: row => row.folder, cell: row => row.folder ?? <MissingValue /> },
   { id: "cost", header: "Cost a portion", numeric: true, value: row => row.costPerPortion, cell: row => figure(row.costPerPortion, "currency", "Not costed", true) },
-  { id: "price", header: "Menu price", numeric: true, value: row => row.menuPrice, cell: row => figure(row.menuPrice, "currency", row.menuState === "NOT_ON_MENU" ? "Not on the menu" : "No price found", true) },
+  { id: "portion", header: "Portion", value: row => row.portionSize, cell: row => row.portionSize ?? <MissingValue reason="Not recorded" /> },
+  { id: "costSource", header: "Cost source", value: costSourceLabel, cell: row => costSourceLabel(row) ?? <MissingValue reason="Not recorded" /> },
+  { id: "price", header: "Selling price", numeric: true, value: row => priceValue(sellingPrice(row)), cell: row => <SellingPriceCell price={sellingPrice(row)} /> },
   { id: "gp", header: "GP %", numeric: true, value: row => row.gpPercent, cell: row => figure(row.gpPercent, "percent", "Needs a cost and a price") },
 ];
 

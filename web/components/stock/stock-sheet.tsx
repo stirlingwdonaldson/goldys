@@ -7,6 +7,7 @@ import { SectionStatusView } from "@/components/states/section-status";
 import { StatusBadge } from "@/components/states/status-badge";
 import { RecordSheet, type RecordField } from "@/components/tables/record-sheet";
 import type { InvoiceIngestFlag } from "@/lib/api/types";
+import { RecipeSheet } from "./recipe-sheet";
 import type { Loaded } from "@/lib/sales/sales";
 import { invoiceFlagDetail, invoiceFlagLabel, needsChecking } from "@/lib/stock/invoice-flags";
 import { formatValue } from "@/lib/format";
@@ -186,29 +187,5 @@ export function StockSheet({ sheet }: { sheet: Sheet }) {
     );
   }
 
-  const { recipe, composition } = sheet;
-  const fields: RecordField[] = [
-    { label: "Cost a portion", value: figure(recipe.costPerPortion, "currency", "Not costed", true) },
-    { label: "Menu price", value: figure(recipe.menuPrice, "currency", recipe.menuState === "NOT_ON_MENU" ? "Not on the menu" : "No price found", true) },
-    { label: "GP %", value: figure(recipe.gpPercent, "percent", "Needs a cost and a price") },
-    { label: "Costed", value: recipe.capturedAt ? <span className="inline-flex items-center gap-2">{dayLabel(recipe.capturedAt.slice(0, 10))}{recipe.stale ? <StatusBadge status="partial" label="Overdue" /> : null}</span> : <MissingValue /> },
-  ];
-  return (
-    <RecordSheet open onClose={closeRecord} title={recipe.name ?? "Unnamed recipe"} description={recipe.folder ?? undefined} fields={fields}>
-      {failed(composition, "this recipe's ingredients") ?? (composition.kind === "ok" && composition.value ? (
-        <>
-          {composition.value.difference !== null && Math.abs(composition.value.difference) >= 0.01 ? (
-            <Notice tone="caution">Ingredients add up to {formatValue(composition.value.calculatedTotal ?? 0, "currency", { cents: true })}, not the {formatValue(composition.value.sourceComponentTotal ?? 0, "currency", { cents: true })} Cooking the Books shows.</Notice>
-          ) : null}
-          <Lines title="Ingredients">
-            {composition.value.definition.stocks.map(stock => (
-              <Line key={stock.lineId} label={stock.description ?? stock.stockCode ?? "Unnamed item"}
-                detail={`${quantity(stock.quantity, stock.unit)}${stock.supplierName ? ` · ${stock.supplierName}` : ""}${stock.brokenLink ? " · Link to stock item broken" : ""}`}
-                value={figure(stock.cost, "currency", "Not costed", true)} />
-            ))}
-          </Lines>
-        </>
-      ) : <p className="text-sm text-muted-foreground">Cooking the Books hasn&apos;t sent this recipe&apos;s ingredients.</p>)}
-    </RecordSheet>
-  );
+  return <RecipeSheet sheet={sheet} />;
 }
