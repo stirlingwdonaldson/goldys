@@ -3,6 +3,7 @@ import { currentUserSchema } from "./auth-schema";
 import { parseSetCookie, type CookieJar } from "./cookies";
 import { ApiError, isAbortError } from "./errors";
 import { askThreadSchema, readSseEvents } from "./ask-schema";
+import { openTableStateSchema, readOpenTableSse } from "./opentable";
 import { laneFor, sharedBackendLimiter } from "./limit";
 import { readApiResponse, type JsonResponseOptions, type VoidResponseOptions } from "./response";
 import type {
@@ -67,6 +68,7 @@ import type {
 const SESSION_COOKIE = "JSESSIONID";
 const CSRF_COOKIE = "XSRF-TOKEN";
 export const BACKEND_TIMEOUT_MS = 60_000;
+const OPENTABLE_SESSION = "/api/connectors/opentable/session";
 const NULL_BODY_STATUSES = new Set([204, 205, 304]);
 
 async function buffered(response: Response): Promise<Response> {
@@ -147,13 +149,13 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     return await read(response, {}) as T;
   }
 
-  async function writeJson(path: string, body: unknown, method: "POST" | "PUT" | "PATCH"): Promise<Response> {
+  async function writeJson(path: string, body: unknown, method: "POST" | "PUT" | "PATCH" | "DELETE"): Promise<Response> {
     const token = await csrfToken();
     const cookieHeader = [jar.header(), token && !jar.get(CSRF_COOKIE) ? `${CSRF_COOKIE}=${token}` : ""]
       .filter(Boolean).join("; ");
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (token) headers["X-XSRF-TOKEN"] = token;
-    return send(path, { method, headers, body: JSON.stringify(body) }, cookieHeader);
+    return send(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }, cookieHeader);
   }
 
   return {
@@ -305,6 +307,44 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
 
     async retryInvoiceFiles() {
       await read(await writeJson("/api/connectors/CTB/sftp/run", {}, "POST"), { responseType: "void" });
+    },
+
+    async getOpenTableSession() {
+      return await read(await send(OPENTABLE_SESSION), { schema: openTableStateSchema });
+    },
+
+    async startOpenTableSession(mode) {
+      return await read(await writeJson(OPENTABLE_SESSION, { mode }, "POST"), { schema: openTableStateSchema });
+    },
+
+    async sendOpenTableInput(input) {
+      const response = await writeJson(`${OPENTABLE_SESSION}/input`, input, "POST");
+      if (response.status === 409) return;
+      await read(response, { responseType: "void" });
+    },
+
+    async endOpenTableSession(signOut) {
+      await read(await writeJson(`${OPENTABLE_SESSION}${signOut ? "?logout=true" : ""}`, undefined, "DELETE"), { responseType: "void" });
+    },
+
+    async watchOpenTableSession(signal) {
+      const headers = new Headers({ Accept: "text/event-stream, application/json" });
+      const cookieHeader = jar.header();
+      if (cookieHeader) headers.set("Cookie", cookieHeader);
+      let response: Response;
+      try {
+        response = await fetch(new URL(`${OPENTABLE_SESSION}/stream`, origin), { headers, signal, cache: "no-store", redirect: "manual" });
+      } catch (cause) {
+        if (isAbortError(cause)) throw cause;
+        throw new ApiError("NETWORK_ERROR", "Could not reach the Goldy's API. Try again shortly.", undefined, undefined, { kind: "network", cause });
+      }
+      const eventStream = response.headers.get("Content-Type")?.toLowerCase().startsWith("text/event-stream");
+      if (!response.ok || !eventStream || !response.body) {
+        await read(response, { responseType: "void" });
+        throw new ApiError("UNEXPECTED_CONTENT_TYPE", "The server did not return a session stream.",
+          response.headers.get("X-Correlation-ID") ?? undefined, undefined, { status: response.status, kind: "protocol" });
+      }
+      return readOpenTableSse(response.body);
     },
 
     listReconciliationExceptions: (page, size) =>

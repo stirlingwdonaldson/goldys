@@ -1,6 +1,7 @@
 import "server-only";
 import { addDays, venueToday } from "@/lib/url-state/period";
 import { demoGaps, demoNetSales } from "./demo-reporting";
+import { createDemoOpenTableApi } from "./demo-opentable";
 import { demoIngestionRun, demoRunHistory } from "./demo-runs";
 import { ApiError } from "./errors";
 import type {
@@ -131,6 +132,7 @@ function baseAudit(): ReconciliationAuditEntry[] {
 
 export function createDemoDataApi(today = venueToday()): DataApi {
   return {
+    ...createDemoOpenTableApi(),
     async listConnectorStatuses() {
       return withFetching(demoConnectorStatuses(today));
     },

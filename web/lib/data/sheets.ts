@@ -3,7 +3,9 @@ import type { SourceSheetView } from "@/components/data/source-sheet";
 import { formatValue } from "@/lib/format";
 import { dayLabel } from "@/lib/url-state/period";
 import { figureOf, type ConflictSheetModel } from "./conflicts";
-import { CLASSIC_DATA_HEALTH, failureWords, lateUnexplained, signInAction, type SourceSheetModel } from "./sources";
+import { failureWords, lateUnexplained, signInAction, type SourceSheetModel } from "./sources";
+
+const OPENTABLE = "OPENTABLE";
 
 export function sourceSheetView(model: SourceSheetModel, when: (iso: string) => string, returnTo: string): SourceSheetView {
   const { source } = model;
@@ -18,7 +20,7 @@ export function sourceSheetView(model: SourceSheetModel, when: (iso: string) => 
     problems: [
       ...source.signInNeeded ? [{
         id: "sign-in", what: "Needs you to sign in again", message: signInAction(source.code, source.name, source.affects), when: null,
-        link: source.code === "OPENTABLE" ? { href: CLASSIC_DATA_HEALTH, label: "Open Data health in the classic app" } : null,
+        link: null,
       }] : [],
       ...lateUnexplained(source) ? [{
         id: "late", what: "Late", link: null,
@@ -44,7 +46,8 @@ export function sourceSheetView(model: SourceSheetModel, when: (iso: string) => 
       runId: connector.evidence?.runId ?? null,
       error: connector.failure?.stackTrace ?? connector.failure?.message ?? null,
     })),
-    run: source.runnable ? { action: "/data/sources/run", returnTo, source: source.code } : null,
+    run: source.runnable && source.code !== OPENTABLE ? { action: "/data/sources/run", returnTo, source: source.code } : null,
+    signInSync: source.code === OPENTABLE,
   };
 }
 
