@@ -181,7 +181,6 @@ function OpenTableSyncDialog({ onClose, onSynced }: { onClose: () => void; onSyn
                 onKeyDown={keyDown} onKeyUp={keyUp} onPaste={paste}
                 className="overflow-hidden rounded-lg border bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {frame ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- live screencast frames as data: URLs, not a static asset
                   <img ref={imageRef} src={`data:image/jpeg;base64,${frame.jpegBase64}`} alt="Live view of the OpenTable sign-in page"
                     draggable={false} style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
                     className="block w-full cursor-default select-none"

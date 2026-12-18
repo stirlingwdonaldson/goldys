@@ -37,6 +37,10 @@ const eslintConfig = defineConfig([
     rules: { "no-restricted-globals": "off" },
   },
   {
+    files: ["components/data/opentable-sync.tsx"],
+    rules: { "@next/next/no-img-element": "off" },
+  },
+  {
     files: ["lib/url-state/hooks.ts"],
     rules: { "no-restricted-imports": "off" },
   },
