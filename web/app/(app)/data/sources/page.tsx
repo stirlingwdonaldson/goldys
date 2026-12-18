@@ -14,7 +14,7 @@ import { loadSourcesState, withSourcesState, type SourceResult } from "@/lib/url
 import { loadUrlState } from "@/lib/url-state/parsers";
 import { venueToday } from "@/lib/url-state/period";
 
-const TONE: Record<Exclude<SourceState, "ok">, Issue["tone"]> = { failing: "bad", gaps: "bad", held: "caution", nothing: "info" };
+const TONE: Record<Exclude<SourceState, "ok">, Issue["tone"]> = { signIn: "bad", failing: "bad", gaps: "bad", held: "caution", late: "caution", nothing: "info" };
 
 const RESULT: Record<SourceResult, { tone: "good" | "bad"; text: string }> = {
   started: { tone: "good", text: "Fetch started. Check back in a few minutes." },
@@ -44,7 +44,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
         <div className="flex flex-col gap-3">
           <IssueList label="Source problems" items={issues} empty="Every source has delivered for the last 4 weeks" />
           {model.completeness.kind !== "ok" ? (
-            <Notice tone="caution">Couldn&apos;t check which days arrived, so missing days aren&apos;t listed.</Notice>
+            <Notice tone="caution">Couldn&apos;t check which days arrived, so missing, held and late days aren&apos;t listed.</Notice>
           ) : null}
         </div>
       </SectionCard>
