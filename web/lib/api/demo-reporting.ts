@@ -18,6 +18,7 @@ import type {
   SalesApi,
   StockApi,
   SalesAgreementDay,
+  SourceFreshness,
   StockCoverForecast,
   WeeklyReport,
   WeeklyReportAssessment,
@@ -345,7 +346,10 @@ export function demoDataCompleteness(from: string, to: string, today = venueToda
       const missing = (source === "LIGHTSPEED" && gaps.salesMissing.includes(date))
         || (source === "TANDA" && gaps.wagesMissing.includes(date))
         || (source === "OPENTABLE" && date === demoGuestGaps(today).missingDay);
-      days.push({ source, date, status: missing ? "MISSING" : "COMPLETE", reason: missing ? "No data received" : "Delivered" });
+      const held = source === "CTB" && date === addDays(today, -1);
+      days.push(missing ? { source, date, status: "MISSING", reason: "No data received" }
+        : held ? { source, date, status: "NEEDS_REVIEW", reason: "Held or needs review: INVOICE_IDENTITY_WITHHELD." }
+        : { source, date, status: "COMPLETE", reason: "Delivered" });
     }
     const net = demoNetSales(date, today);
     const conflict = gaps.salesConflict.includes(date);
@@ -358,7 +362,19 @@ export function demoDataCompleteness(from: string, to: string, today = venueToda
       conflict,
     });
   }
-  return { from, to, timezone: "Australia/Melbourne", generatedAt: new Date().toISOString(), sources: [], days, salesAgreement: agreement };
+  return { from, to, timezone: "Australia/Melbourne", generatedAt: new Date().toISOString(), sources: demoSourceFreshness(today), days, salesAgreement: agreement };
+}
+
+function demoSourceFreshness(today: string): SourceFreshness[] {
+  const fresh = (source: string, lastRunAt: string, lastSuccessAt: string, flags: { stale?: boolean; signInNeeded?: boolean } = {}): SourceFreshness =>
+    ({ source, lastRunAt, lastSuccessAt, stale: Boolean(flags.stale), signInNeeded: Boolean(flags.signInNeeded), capturedThrough: lastSuccessAt.slice(0, 10) });
+  const lastNight = addDays(today, -1);
+  return [
+    fresh("LIGHTSPEED", `${lastNight}T19:02:00Z`, `${lastNight}T19:02:00Z`),
+    fresh("TANDA", `${lastNight}T19:30:00Z`, `${addDays(today, -3)}T19:30:00Z`, { stale: true, signInNeeded: true }),
+    fresh("CTB", `${lastNight}T20:05:00Z`, `${lastNight}T20:05:00Z`),
+    fresh("OPENTABLE", `${lastNight}T18:46:00Z`, `${addDays(today, -3)}T18:45:00Z`, { stale: true }),
+  ];
 }
 
 export function demoStockCover(horizonDays: number, today = venueToday()): StockCoverForecast {

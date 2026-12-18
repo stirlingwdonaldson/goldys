@@ -3,7 +3,7 @@ import type { SourceSheetView } from "@/components/data/source-sheet";
 import { formatValue } from "@/lib/format";
 import { dayLabel } from "@/lib/url-state/period";
 import { figureOf, type ConflictSheetModel } from "./conflicts";
-import { failureWords, type SourceSheetModel } from "./sources";
+import { CLASSIC_DATA_HEALTH, failureWords, lateUnexplained, signInAction, type SourceSheetModel } from "./sources";
 
 export function sourceSheetView(model: SourceSheetModel, when: (iso: string) => string, returnTo: string): SourceSheetView {
   const { source } = model;
@@ -14,12 +14,25 @@ export function sourceSheetView(model: SourceSheetModel, when: (iso: string) => 
     affects: source.affects,
     delivered: source.lastDelivered ? when(source.lastDelivered) : null,
     missingDays: source.missingDays.map(dayLabel),
-    problems: source.connectors.filter(connector => connector.failure && (connector.status === "failed" || connector.status === "partial")).map(connector => ({
-      id: connector.connectorName,
-      what: failureWords(connector.failure!.type),
-      message: connector.failure!.message,
-      when: connector.failure!.at ? `Last tried ${when(connector.failure!.at)}` : null,
-    })),
+    heldDays: source.heldDays.map(day => ({ day: dayLabel(day.date), reason: day.reason })),
+    problems: [
+      ...source.signInNeeded ? [{
+        id: "sign-in", what: "Needs you to sign in again", message: signInAction(source.code, source.name, source.affects), when: null,
+        link: source.code === "OPENTABLE" ? { href: CLASSIC_DATA_HEALTH, label: "Open Data health in the classic app" } : null,
+      }] : [],
+      ...lateUnexplained(source) ? [{
+        id: "late", what: "Late", link: null,
+        message: source.lastDelivered ? `Hasn't delivered on schedule. It last delivered ${when(source.lastDelivered)}.` : "Hasn't delivered on schedule and has never delivered.",
+        when: null,
+      }] : [],
+      ...source.connectors.filter(connector => connector.failure && (connector.status === "failed" || connector.status === "partial")).map(connector => ({
+        id: connector.connectorName,
+        what: failureWords(connector.failure!.type),
+        message: connector.failure!.message,
+        when: connector.failure!.at ? `Last tried ${when(connector.failure!.at)}` : null,
+        link: null,
+      })),
+    ],
     failures: model.failures.kind === "ok"
       ? { kind: "ok", value: model.failures.value.map(failure => ({ id: failure.runId, when: when(failure.failureAt), what: failureWords(failure.failureType), affected: failure.failureScopeCount })) }
       : model.failures,
