@@ -86,7 +86,7 @@ public class ResolvedReviewMetricsQuery implements ReviewMetricsQuery {
     }
 
     double averageRating = ratingCount == 0 ? 0.0 : (double) ratingSum / ratingCount;
-    double wouldRecommendPct = recommendKnown == 0 ? 0.0 : 100.0 * recommend / recommendKnown;
+    Double wouldRecommendPct = recommendKnown == 0 ? null : 100.0 * recommend / recommendKnown;
     return new ReviewOverview(total, averageRating, positive, neutral, negative, wouldRecommendPct);
   }
 
