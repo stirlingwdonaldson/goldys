@@ -333,7 +333,11 @@ export function createDemoStockApi(today = venueToday()): StockApi {
         unitCostByUom: [],
         cogsBySupplier: SUPPLIERS.map(supplier => {
           const lines = invoices.filter(invoice => invoice.summary.supplierName === supplier).flatMap(invoice => invoice.lines);
-          return { supplier, lineTotal: lines.length ? round(lines.reduce((sum, line) => sum + line.lineTotal, 0)) : null, wetAmount: null };
+          return {
+            supplier, lineTotal: lines.length ? round(lines.reduce((sum, line) => sum + line.lineTotal, 0)) : null, wetAmount: null,
+            notices: ["Known ex-tax invoice-line purchases; external source coverage is unverified",
+              ...supplier === SUPPLIERS[SUPPLIERS.length - 1] ? ["Incomplete: some attributed invoice lines have no recorded amount"] : []],
+          };
         }).filter(row => row.lineTotal !== null),
       };
     },

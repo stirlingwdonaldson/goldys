@@ -9,6 +9,7 @@ import { MetricGrid } from "@/components/metrics/metric-grid";
 import { MetricTile } from "@/components/metrics/metric-tile";
 import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
+import { Qualifications } from "@/components/states/qualifications";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
 import { UnderDevelopment } from "@/components/states/under-development";
 import { RunOutList } from "@/components/stock/run-out-list";
@@ -106,6 +107,11 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
 
     const checksView = model.invoiceChecks.kind !== "ok" ? <SectionStatusView status={{ kind: model.invoiceChecks.kind === "denied" ? "denied" : "error", what: "invoice checks" }} />
       : checked.length ? <InvoiceChecksTable rows={checked.flatMap(group => group.flags)} today={today} /> : null;
+    const coverNotices = model.cover.kind === "ok" ? model.cover.value.notices : [];
+    const recordNotices = records.tab === "wastage" ? model.notices.wastage
+      : records.tab === "stocktakes" ? model.notices.stocktakes
+      : records.tab === "cover" ? coverNotices
+      : [];
 
     const tabs = [
       { value: "rows", label: model.rowGrain === "day" ? "Days" : "Weeks", href: hrefFor({ tab: "rows" }) },
@@ -157,14 +163,17 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
     ].filter(check => check !== null);
 
     return {
-      verdict: 
-        <MetricGrid>
-          {model.headlines.map(headline => (
-            <MetricTile key={headline.label} size="md" label={headline.label} unit={headline.unit} polarity={headline.polarity}
-              figure={headline.figure} comparisons={headline.comparisons} qualification={headline.qualification} note={headline.note} />
-          ))}
-        </MetricGrid>
-      ,
+      verdict: (
+        <div className="flex flex-col gap-3">
+          <MetricGrid>
+            {model.headlines.map(headline => (
+              <MetricTile key={headline.label} size="md" label={headline.label} unit={headline.unit} polarity={headline.polarity}
+                figure={headline.figure} comparisons={headline.comparisons} qualification={headline.qualification} note={headline.note} />
+            ))}
+          </MetricGrid>
+          <Qualifications notices={model.notices.totals} />
+        </div>
+      ),
       chart: unsplit ? (
         <Notice tone="info">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -183,16 +192,16 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             <TabbedCard title="Where the wastage went" viewKey="waste" views={[
               {
                 value: "reasons", label: "Reasons", description: "Recorded wastage by reason, at cost.",
-                status: wastageStatus(model.reasons, "wastage by reason"),
+                status: wastageStatus(model.reasons, "wastage by reason"), notices: model.notices.wastage,
                 content: <RankedList caption="Wastage by reason" items={model.reasons.kind === "ok" ? rankedItems(model.reasons.value) : []} />,
               },
               {
                 value: "items", label: "Items", description: "Recorded wastage by item, at cost.",
-                status: wastageStatus(model.items, "wastage by item"),
+                status: wastageStatus(model.items, "wastage by item"), notices: model.notices.wastage,
                 content: <RankedList caption="Wastage by item" items={model.items.kind === "ok" ? rankedItems(model.items.value) : []} />,
               },
             ]} />
-            <SectionCard title="Purchases by supplier" description="Invoice lines ex GST. Purchases aren't COGS.">
+            <SectionCard title="Purchases by supplier" description="Invoice lines ex GST. Purchases aren't COGS." notices={model.notices.suppliers}>
               {suppliersStatus.kind === "ready" ? (
                 <RankedList caption="Purchases by supplier" items={(model.suppliers.kind === "ok" ? model.suppliers.value : []).slice(0, DRIVER_ROWS).map(row => ({
                   key: row.name, label: row.name, value: row.value, display: formatValue(row.value, "currency"),
@@ -200,7 +209,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
               ) : <SectionStatusView status={suppliersStatus} />}
             </SectionCard>
             <div className="@3xl:col-span-2">
-              <SectionCard title="May run out" description={`Items forecast to run short in the next ${COVER_DAYS} days, from the last count and forecast sales.`}>
+              <SectionCard title="May run out" description={`Items forecast to run short in the next ${COVER_DAYS} days, from the last count and forecast sales.`} notices={coverNotices}>
                 {runOutStatus.kind === "ready" && model.runOut ? <RunOutList check={model.runOut} days={COVER_DAYS} />
                   : <SectionStatusView status={runOutStatus as Exclude<SectionStatus, { kind: "ready" }>} />}
               </SectionCard>
@@ -229,7 +238,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           description={records.tab === "invoices" ? "Open checks first, then invoices newest first. Open an invoice to see its lines. Lines only on the PDF aren't counted as checks."
             : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value."
             : records.tab === "cover" ? `Next ${COVER_DAYS} days, from the last count and forecast sales.`
-            : undefined}>
+            : undefined} notices={recordNotices}>
           <div className="flex flex-col gap-4">
             <RecordTabs label="Stock records" value={records.tab} tabs={tabs} />
             {records.tab === "invoices" ? checksView : null}

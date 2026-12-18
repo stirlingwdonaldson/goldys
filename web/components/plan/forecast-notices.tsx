@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Notice } from "@/components/states/notice";
+import { Qualifications } from "@/components/states/qualifications";
 import { madeOn, type ForecastRuns } from "@/lib/plan/forecast";
 import type { ForecastResult } from "@/lib/url-state/parsers";
 
@@ -26,6 +27,7 @@ export function ForecastNotices({ runs, result }: { runs: ForecastRuns; result: 
         <Notice tone="caution">This forecast doesn&apos;t yet beat a simple average of recent weeks, so treat it as rough.{" "}
           <Link href="/data/forecast" className="underline underline-offset-4">Data › Forecast diagnostics</Link> has the detail.</Notice>
       ) : null}
+      <Qualifications notices={runs.shown?.notices} label="About this forecast" />
     </div>
   );
 }

@@ -18,6 +18,7 @@ import { coverCheck, type CoverCheck } from "@/lib/stock/cover";
 import { addDays, type Period } from "@/lib/url-state/period";
 import type { DocumentListState } from "@/components/tables/document-list";
 import { loadInvoicePdfs } from "./invoice-documents";
+import { stockNotices, type StockNotices } from "./notices";
 import type { Scope, StockTab } from "@/lib/url-state/parsers";
 import { flaggedInvoices, type FlaggedInvoice } from "./invoice-flags";
 
@@ -53,7 +54,7 @@ export interface ItemChange { key: string; name: string; unit: string | null; be
 export type StockSheet =
   | { kind: "wastage"; record: WastageRecord }
   | { kind: "invoice"; invoice: Loaded<InvoiceDetail>; flags: InvoiceIngestFlag[]; pdfs?: DocumentListState }
-  | { kind: "stocktake"; stocktake: CountedStocktake; lines: Loaded<StocktakeLine[]>; previous: CountedStocktake | null; changes: Loaded<ItemChange[]> }
+  | { kind: "stocktake"; stocktake: CountedStocktake; lines: Loaded<StocktakeLine[]>; notices: string[]; previous: CountedStocktake | null; changes: Loaded<ItemChange[]> }
   | { kind: "recipe"; recipe: RecipeCosting; composition: Loaded<RecipeComposition | null> }
   | null;
 
@@ -75,6 +76,7 @@ export interface StockModel {
   invoices: Loaded<DataPage<InvoiceSummary>> | null;
   stocktakes: Loaded<CountedStocktake[]>;
   stocktakesFrom: string;
+  notices: StockNotices;
   cover: Loaded<StockCoverForecast>;
   recipes: Loaded<RecipeCosting[]>;
   sheet: StockSheet;
@@ -307,13 +309,14 @@ async function loadSheet(api: ReportingApi, record: string | null, context: {
     const index = list.findIndex(candidate => String(candidate.stocktakeId) === take);
     if (index < 0) return null;
     const previous = list.slice(index + 1).find(candidate => candidate.complete) ?? null;
-    const [lines, before] = await Promise.all([
-      load(api.getStocktakeLines(list[index].stocktakeId).then(result => result.lines)),
+    const [counted, before] = await Promise.all([
+      load(api.getStocktakeLines(list[index].stocktakeId)),
       previous ? load(api.getStocktakeLines(previous.stocktakeId).then(result => result.lines)) : Promise.resolve(null),
     ]);
+    const lines = map(counted, value => value.lines);
     const changes: Loaded<ItemChange[]> = !before ? { kind: "ok", value: [] }
       : lines.kind !== "ok" ? lines : map(before, value => stocktakeChanges(lines.value, value));
-    return { kind: "stocktake", stocktake: list[index], lines, previous, changes };
+    return { kind: "stocktake", stocktake: list[index], lines, notices: counted.kind === "ok" ? counted.value.notices : [], previous, changes };
   }
   const recipe = sheetId(record, "r");
   if (recipe && context.recipes.kind === "ok") {
@@ -379,6 +382,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     invoices,
     stocktakes: counted,
     stocktakesFrom,
+    notices: stockNotices({ summary, lines, wastage, stocktakes }),
     cover,
     recipes,
     sheet: await loadSheet(api, record, { records, stocktakes: counted, recipes, flags: openFlags }),

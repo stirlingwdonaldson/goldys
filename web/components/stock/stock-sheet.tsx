@@ -2,6 +2,7 @@
 
 import { MissingValue } from "@/components/states/missing-value";
 import { Notice } from "@/components/states/notice";
+import { Qualifications } from "@/components/states/qualifications";
 import { SectionStatusView } from "@/components/states/section-status";
 import { StatusBadge } from "@/components/states/status-badge";
 import { RecordSheet, type RecordField } from "@/components/tables/record-sheet";
@@ -135,6 +136,7 @@ export function StockSheet({ sheet }: { sheet: Sheet }) {
           ))}
         </Lines>
         {sheet.pdfs ? <DocumentList title={sheet.pdfs.kind === "ok" && sheet.pdfs.documents.length > 1 ? "Supplier PDFs" : "Supplier PDF"} state={sheet.pdfs} /> : null}
+        <Qualifications notices={invoice.notices} />
       </RecordSheet>
     );
   }
@@ -155,6 +157,7 @@ export function StockSheet({ sheet }: { sheet: Sheet }) {
     return (
       <RecordSheet open onClose={closeRecord} title={stocktake.description ?? "Stocktake"} description={dayLabel(stocktake.date)} fields={fields}>
         {failed(sheet.lines, "this count's lines")}
+        <Qualifications notices={sheet.notices} />
         {areas.length ? (
           <Lines title="By area">
             {areas.map(area => (
