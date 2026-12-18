@@ -1,14 +1,20 @@
-# Production data: lose at most 15 minutes, recoverable off this VM
+# Production data needs backups that survive losing this VM
 
-**Status:** Accepted 2026-12-18.
+**Status:** Accepted 2026-12-18. Requirement only; implementation is deferred.
 
 The raw ledger is the system of record, and some of it, such as scraped history, cannot
 be fetched from its source again. Today the only backup is a manual `pg_dump` per
-release, written to the same VM that runs production; on 18 Dec 2026 the newest was from
-October, and no host cron job or timer takes one. Losing the VM's disk would lose every
-source that cannot be replayed.
+release, written to the same VM that runs production. On 18 Dec 2026 the newest one was
+from October, and no host cron job or timer takes backups. Losing this VM's disk would
+lose every source that cannot be replayed.
 
-The target is a recovery point of at most 15 minutes and a copy that survives loss of
-this VM: continuous WAL archiving plus a nightly base backup, both stored off the host,
-with a restore rehearsed every quarter against a scratch database. A backup that has
-never been restored does not count.
+The requirement:
+
+- **Recovery point:** lose at most 15 minutes of data. That means continuous WAL
+  archiving plus a nightly base backup, not periodic dumps alone.
+- **Location:** a separate VM on the Proxmox server, not the production VM.
+- **Restore test:** restore into a scratch database every quarter. A backup that has
+  never been restored does not count.
+
+The backup tooling, the target VM and their credentials will be chosen when this is
+implemented.

@@ -108,3 +108,13 @@ Targets and Forecast over 4 dates, 10 periods and 3 scopes on the demo data: ide
 - Area pages could stream per slot later by returning section promises from their loaders,
   as Home does.
 - Completion time is now bounded by the backend and the data lane, not by rendering.
+
+## Sections may show different moments; the page says so
+
+Decided 2026-12-18. Each streamed section reads its own database snapshot, so a section
+can reflect a source load that happened after the completeness note was read. We keep
+the streaming instead of one single-snapshot Home endpoint, which would make every
+section wait for the slowest one. Each response carries a `dataAsOf`: the latest load
+time of the sources it reads. The completeness note shows that time, and a section
+whose `dataAsOf` is later than the note's is marked as newer. "Updated HH:mm" stops
+showing render time.
