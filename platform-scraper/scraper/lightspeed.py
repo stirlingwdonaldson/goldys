@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 from scrapling.fetchers import FetcherSession
 from scrapling.parser import Selector
 
+from .cookies import keep_host_cookies_when_a_parent_domain_cookie_is_deleted
 from .model import Capture, ExtractionError, Figure, SourceError
 from .values import close, day, label, money, number
 
@@ -53,6 +54,7 @@ class LightspeedPortal:
         self._client = None
 
     def __enter__(self) -> "LightspeedPortal":
+        keep_host_cookies_when_a_parent_domain_cookie_is_deleted()
         self._session = FetcherSession(impersonate="chrome", timeout=60, retries=3, retry_delay=5)
         self._client = self._session.__enter__()
         self._login()

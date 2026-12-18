@@ -131,6 +131,14 @@ wants a sign-in code. The reason is in the scraper log and the retained `session
 response text itself is never logged. `CAPTCHA_REQUIRED` or a sign-in code means unattended sign-in
 cannot work for this account as it stands.
 
+The 17 and 18 December runs were `CSRF_REJECTED` because the scraper had lost its session cookie.
+Lightspeed's login page sets a host-only `PHPSESSID` and, in the same response, deletes `PHPSESSID`
+for `.my.kounta.com`, `.kounta.com` and `.test.kounta.com`. curl_cffi 0.17.1, which Scrapling 0.5.4
+requires, also clears the host-only cookie when it applies those deletions, so the CSRF token was
+posted without the session that issued it. `scraper/cookies.py` makes a deletion clear only the
+domain it names, as a browser does. Recheck it when curl_cffi is upgraded: it raises at sign-in if
+the method it replaces is gone.
+
 Configuration: `PLATFORM_SCRAPER_TOKEN` (backend and scraper), `CTB_EMAIL`/`CTB_PASSWORD`,
 `LIGHTSPEED_EMAIL`/`LIGHTSPEED_PASSWORD`, `LIGHTSPEED_SITE_ID` (96181), optional
 `LIGHTSPEED_COMPANY_ID`, `SCRAPER_RUN_AT`, `VENUE_TIMEZONE`.
