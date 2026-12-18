@@ -1,6 +1,7 @@
 import "server-only";
 import { addDays, venueToday } from "@/lib/url-state/period";
 import { demoGaps, demoNetSales } from "./demo-reporting";
+import { demoIngestionRun, demoRunHistory } from "./demo-runs";
 import { ApiError } from "./errors";
 import type {
   ConnectorFailureEvidence,
@@ -20,6 +21,15 @@ interface Decision { source: string; reason: string | null; by: string; at: stri
 const store = ((globalThis as { goldysDemoDecisions?: { decisions: Map<string, Decision>; audit: ReconciliationAuditEntry[] } })
   .goldysDemoDecisions ??= { decisions: new Map(), audit: [] });
 const decisions = store.decisions;
+
+const RUN_SECONDS = 20;
+
+const fetching = ((globalThis as { goldysDemoFetching?: Map<string, number> }).goldysDemoFetching ??= new Map());
+
+function withFetching(statuses: ConnectorStatus[]): ConnectorStatus[] {
+  const now = Date.now();
+  return statuses.map(connector => connector.runnable && (fetching.get(connector.source) ?? 0) > now ? { ...connector, status: "running" } : connector);
+}
 
 const at = (date: string, time: string) => `${date}T${time}Z`;
 
@@ -122,7 +132,7 @@ function baseAudit(): ReconciliationAuditEntry[] {
 export function createDemoDataApi(today = venueToday()): DataApi {
   return {
     async listConnectorStatuses() {
-      return demoConnectorStatuses(today);
+      return withFetching(demoConnectorStatuses(today));
     },
     async listConnectorFailures(page) {
       return { items: page ? [] : demoConnectorFailures(today), hasMore: false };
@@ -130,8 +140,18 @@ export function createDemoDataApi(today = venueToday()): DataApi {
     async runConnector(source) {
       const connector = demoConnectorStatuses(today).find(candidate => candidate.source === source && candidate.runnable);
       if (!connector) throw new ApiError("VALIDATION_FAILED", `${source} can't be run by hand.`, undefined, undefined, { status: 400, kind: "http" });
+      fetching.set(source, Date.now() + RUN_SECONDS * 1000);
       return { ...connector, status: "running" };
     },
+    async getConnectorRunHistory(days) {
+      return demoRunHistory(days, today);
+    },
+    async getIngestionRun(runId) {
+      const run = demoIngestionRun(runId, today);
+      if (!run) throw notFound(`run ${runId}`);
+      return run;
+    },
+    async retryInvoiceFiles() {},
     async listReconciliationExceptions(page, size) {
       return pageOf(dailyExceptions(today), page, size);
     },

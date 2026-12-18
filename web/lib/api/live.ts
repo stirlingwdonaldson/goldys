@@ -45,7 +45,9 @@ import type {
   WeeklyReportWorkbook,
   WeeklyTarget,
   ConnectorFailurePage,
+  ConnectorRunHistory,
   ConnectorStatus,
+  IngestionRunEvidence,
   ManagedUser,
   OverrideResult,
   RecomputeStatus,
@@ -251,6 +253,14 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     listConnectorFailures: page => getJson<ConnectorFailurePage>("/api/connectors/failures", { page: String(page) }),
 
     runConnector: source => postJson<ConnectorStatus>(`/api/connectors/${encodeURIComponent(source)}/run`, {}),
+
+    getConnectorRunHistory: days => getJson<ConnectorRunHistory>("/api/connectors/runs/history", { days: String(days) }),
+
+    getIngestionRun: runId => getJson<IngestionRunEvidence>(`/api/connectors/runs/${encodeURIComponent(runId)}`, {}),
+
+    async retryInvoiceFiles() {
+      await read(await writeJson("/api/connectors/CTB/sftp/run", {}, "POST"), { responseType: "void" });
+    },
 
     listReconciliationExceptions: (page, size) =>
       getJson<DataPage<ReconciliationException>>("/api/reconciliation/exceptions", { page: String(page), size: String(size) }),
