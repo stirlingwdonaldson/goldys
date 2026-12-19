@@ -6,6 +6,8 @@ import java.util.List;
 
 public interface ActualCogsQuery {
   int CLOSING_WINDOW_DAYS = 3;
+  String STOCKTAKE_OUTLET = "Goldy's Tavern - DTP";
+  int TYPICAL_VALUE_DAYS = 56;
 
   record Stocktake(int stocktakeId, LocalDate date, BigDecimal value) {}
 

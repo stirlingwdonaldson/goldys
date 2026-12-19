@@ -128,15 +128,48 @@ class ActualCogsQueryIntegrationTest {
         .isEqualTo("Invoices are recorded only through Sat 13 Dec");
   }
 
+  @Test
+  void onlyAFullCountOfTheVenueOutletOpensOrClosesAWeek() {
+    LocalDate week4 = WEEK3.plusWeeks(1);
+    stocktake(26, WEEK1, "45000.00", false);
+    stocktake(27, WEEK2, "1356.22", false, "Goldy's - CTB");
+    stocktake(28, WEEK2, "42725.01", false);
+    stocktake(35, WEEK3, "60857.59", false, null);
+    stocktake(36, WEEK3, "40438.88", false);
+    stocktake(41, week4.plusDays(2), "1279.74", false);
+
+    List<Week> weeks = query.weeks(WEEK1, WEEK3);
+
+    assertThat(weeks.get(0).closing().stocktakeId()).isEqualTo(28);
+    assertThat(weeks.get(1).opening().stocktakeId()).isEqualTo(28);
+    assertThat(weeks.get(1).closing().stocktakeId()).isEqualTo(36);
+    assertThat(weeks.get(2).opening().stocktakeId()).isEqualTo(36);
+    assertThat(weeks.get(2).cogs()).isNull();
+    assertThat(weeks.get(2).missingReason())
+        .isEqualTo(
+            "No usable stocktake to close the week: stocktake 41 on Wed 24 Dec is $1,280,"
+                + " under half the usual $42,725");
+
+    jdbc.update("delete from canonical_stocktake where stocktake_id = 28");
+    assertThat(query.weeks(WEEK1, WEEK1).getFirst().missingReason())
+        .isEqualTo(
+            "No usable stocktake to close the week: stocktake 27 on Mon 8 Dec is for Goldy's - CTB");
+  }
+
   private void stocktake(int id, LocalDate date, String value, boolean partial) {
+    stocktake(id, date, value, partial, ActualCogsQuery.STOCKTAKE_OUTLET);
+  }
+
+  private void stocktake(int id, LocalDate date, String value, boolean partial, String outlet) {
     jdbc.update(
-        "insert into canonical_stocktake (id, logical_entity_id, source_system, source_record_ref, raw_record_id, stocktake_id, stocktake_date, total_stock_value, is_partial, is_locked, valid_from, recorded_at) values (gen_random_uuid(), gen_random_uuid(), 'CTB', ?, ?, ?, ?, ?::numeric, ?, true, now(), now())",
+        "insert into canonical_stocktake (id, logical_entity_id, source_system, source_record_ref, raw_record_id, stocktake_id, stocktake_date, total_stock_value, is_partial, is_locked, outlet_name, valid_from, recorded_at) values (gen_random_uuid(), gen_random_uuid(), 'CTB', ?, ?, ?, ?, ?::numeric, ?, true, ?, now(), now())",
         "st-" + id,
         raw,
         id,
         date,
         value,
-        partial);
+        partial,
+        outlet);
   }
 
   private void invoice(String number, LocalDate date, String total, String exTax) {
