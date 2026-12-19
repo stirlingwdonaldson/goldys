@@ -39,11 +39,13 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
       BigDecimal packSize,
       String packUnit,
       BigDecimal costPerPack,
-      BigDecimal packsPerServe) {}
+      BigDecimal packsPerServe,
+      BigDecimal pouredPacksPerServe) {}
 
   private static final class Accumulator {
     final StockLine stock;
     final Map<LocalDate, BigDecimal> packs = new TreeMap<>();
+    final Map<LocalDate, BigDecimal> poured = new TreeMap<>();
     final Map<LocalDate, Map<String, BigDecimal>> serves = new TreeMap<>();
 
     Accumulator(StockLine stock) {
@@ -97,6 +99,7 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
           for (StockLine line : lines) {
             Accumulator acc = byCode.computeIfAbsent(line.stockCode(), c -> new Accumulator(line));
             acc.packs.merge(date, quantity.multiply(line.packsPerServe()), BigDecimal::add);
+            acc.poured.merge(date, quantity.multiply(line.pouredPacksPerServe()), BigDecimal::add);
             acc.serves
                 .computeIfAbsent(date, d -> new HashMap<>())
                 .merge(name, quantity, BigDecimal::add);
@@ -117,6 +120,7 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
               StockPackConversion.baseVolumePerPack(acc.stock.packSize(), acc.stock.packUnit()),
               StockPackConversion.baseUnit(acc.stock.packUnit()),
               acc.packs,
+              acc.poured,
               acc.serves));
     }
     return new StockUsage(tradingDates, items, serves, converted);
@@ -152,11 +156,21 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
                   rs.getBigDecimal("pack_size"),
                   rs.getString("pack_unit"),
                   rs.getBigDecimal("usable_percent"));
-          if (perRecipe == null) return;
+          BigDecimal pouredPerRecipe =
+              StockPackConversion.packsPerServe(
+                  rs.getBigDecimal("quantity"),
+                  rs.getString("unit"),
+                  rs.getBigDecimal("pack_size"),
+                  rs.getString("pack_unit"),
+                  null);
+          if (perRecipe == null || pouredPerRecipe == null) return;
+          boolean perPortion = portions == null || portions.signum() <= 0;
           BigDecimal perServe =
-              portions == null || portions.signum() <= 0
-                  ? perRecipe
-                  : perRecipe.divide(portions, java.math.MathContext.DECIMAL64);
+              perPortion ? perRecipe : perRecipe.divide(portions, java.math.MathContext.DECIMAL64);
+          BigDecimal pouredPerServe =
+              perPortion
+                  ? pouredPerRecipe
+                  : pouredPerRecipe.divide(portions, java.math.MathContext.DECIMAL64);
           StockLine line =
               new StockLine(
                   rs.getString("stock_code").trim(),
@@ -165,7 +179,8 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
                   rs.getBigDecimal("pack_size"),
                   rs.getString("pack_unit"),
                   rs.getBigDecimal("cost_per_pack"),
-                  perServe);
+                  perServe,
+                  pouredPerServe);
           byRecipe
               .computeIfAbsent(rs.getInt("recipe_id"), r -> new LinkedHashMap<>())
               .merge(
@@ -179,7 +194,8 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
                           a.packSize(),
                           a.packUnit(),
                           a.costPerPack(),
-                          a.packsPerServe().add(b.packsPerServe())));
+                          a.packsPerServe().add(b.packsPerServe()),
+                          a.pouredPacksPerServe().add(b.pouredPacksPerServe())));
         });
     Map<Integer, List<StockLine>> result = new HashMap<>();
     byRecipe.forEach((id, lines) -> result.put(id, List.copyOf(lines.values())));
@@ -189,8 +205,23 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
   @Override
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public Optional<CountSnapshot> latestCompleteCount(LocalDate onOrBefore) {
-    record Header(int id, LocalDate date, int lines, BigDecimal value) {}
-    List<Header> headers =
+    return completeCounts(onOrBefore.minusDays(TYPICAL_COUNT_WINDOW_DAYS), onOrBefore).stream()
+        .reduce((first, second) -> second)
+        .map(h -> new CountSnapshot(h.id(), h.date(), countLines(h.id())));
+  }
+
+  @Override
+  @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+  public Optional<CountSnapshot> earliestCompleteCount(LocalDate from, LocalDate onOrBefore) {
+    return completeCounts(from, onOrBefore).stream()
+        .findFirst()
+        .map(h -> new CountSnapshot(h.id(), h.date(), countLines(h.id())));
+  }
+
+  private record CountHeader(int id, LocalDate date, int lines, BigDecimal value) {}
+
+  private List<CountHeader> completeCounts(LocalDate from, LocalDate to) {
+    List<CountHeader> headers =
         jdbc.query(
             """
             select s.stocktake_id, s.stocktake_date, l.line_count, l.known_value
@@ -202,16 +233,16 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
                 and c.superseded_at is null
             ) l
             where s.superseded_at is null and s.stocktake_date between ? and ?
-            order by s.stocktake_date desc, s.stocktake_id desc
+            order by s.stocktake_date, s.stocktake_id
             """,
             (rs, n) ->
-                new Header(
+                new CountHeader(
                     rs.getInt("stocktake_id"),
                     rs.getObject("stocktake_date", LocalDate.class),
                     rs.getInt("line_count"),
                     rs.getBigDecimal("known_value")),
-            onOrBefore.minusDays(TYPICAL_COUNT_WINDOW_DAYS),
-            onOrBefore);
+            from,
+            to);
     Double typicalLines =
         median(headers.stream().filter(h -> h.lines() > 0).map(h -> (double) h.lines()).toList());
     Double typicalValue =
@@ -220,11 +251,9 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
                 .filter(h -> h.value() != null && h.value().signum() > 0)
                 .map(h -> h.value().doubleValue())
                 .toList());
-    for (Header h : headers) {
-      if (complete(h.lines(), h.value(), typicalLines, typicalValue))
-        return Optional.of(new CountSnapshot(h.id(), h.date(), countLines(h.id())));
-    }
-    return Optional.empty();
+    return headers.stream()
+        .filter(h -> complete(h.lines(), h.value(), typicalLines, typicalValue))
+        .toList();
   }
 
   static boolean complete(int lines, BigDecimal value, Double typicalLines, Double typicalValue) {

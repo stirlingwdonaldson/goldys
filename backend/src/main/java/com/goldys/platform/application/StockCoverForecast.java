@@ -41,7 +41,24 @@ public record StockCoverForecast(
       List<Day> days,
       LocalDate firstShortfallDate,
       Status status,
-      List<OpenOrder> openOrders) {}
+      List<OpenOrder> openOrders,
+      Loss loss) {}
+
+  public enum LossSource {
+    MEASURED,
+    RECIPE
+  }
+
+  public record Loss(
+      LossSource source,
+      BigDecimal lossPercent,
+      BigDecimal lossPerPack,
+      String lossUnit,
+      LocalDate measuredFrom,
+      LocalDate measuredTo,
+      BigDecimal countedUsePacks,
+      BigDecimal pouredPacks,
+      String note) {}
 
   public record SaleItem(String name, BigDecimal serves) {}
 

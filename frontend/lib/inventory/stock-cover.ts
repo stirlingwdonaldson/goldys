@@ -1,5 +1,5 @@
-import type { StockCoverItem, StockCoverSaleItem, StockCoverStatus } from "@/lib/api";
-import { formatNumber, toNumber } from "@/lib/format";
+import type { StockCoverItem, StockCoverLoss, StockCoverSaleItem, StockCoverStatus } from "@/lib/api";
+import { formatDay, formatNumber, toNumber } from "@/lib/format";
 
 export const STOCK_COVER_MAX_HORIZON_DAYS = 14;
 
@@ -53,6 +53,23 @@ export function packLabel(item: Pick<StockCoverItem, "packSize" | "packUnit">): 
 
 export function saleItemLabel(sale: StockCoverSaleItem) {
   return `${sale.name} (${formatNumber(sale.serves)} ${sale.serves === 1 ? "serve" : "serves"})`;
+}
+
+export function lossAmount(loss: StockCoverLoss): string | null {
+  if (loss.lossPercent === null) return null;
+  const perPack = loss.lossPerPack !== null && loss.lossUnit ? `${formatNumber(loss.lossPerPack, 2)} ${loss.lossUnit} per pack, ` : "";
+  return `${perPack}${formatNumber(loss.lossPercent, 1)}%`;
+}
+
+export function lossSummary(loss: StockCoverLoss): string {
+  const amount = lossAmount(loss) ?? "unknown";
+  if (loss.source === "MEASURED") {
+    const window = loss.measuredFrom && loss.measuredTo ? ` between the ${formatDay(loss.measuredFrom)} and ${formatDay(loss.measuredTo)} stocktakes` : "";
+    const evidence = loss.countedUsePacks !== null && loss.pouredPacks !== null
+      ? `: ${formatNumber(loss.countedUsePacks, 1)} packs used against ${formatNumber(loss.pouredPacks, 1)} poured` : "";
+    return `Loss ${amount}, measured${window}${evidence}.`;
+  }
+  return `Loss ${amount}, from the Cooking the Books recipe allowance${loss.note ? `. Not measured: ${loss.note}` : ""}.`;
 }
 
 export function shortfallCount(items: Pick<StockCoverItem, "status">[]) {

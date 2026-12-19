@@ -159,6 +159,85 @@ class StockCoverServiceTest {
   }
 
   @Test
+  void measuredLossFromTwoStocktakesScalesUsageAndTheForecastHistory() {
+    LocalDate closing = AS_OF.minusDays(4);
+    LocalDate opening = closing.minusDays(56);
+    when(query.earliestCompleteCount(AS_OF.minusDays(182), closing.minusDays(28)))
+        .thenReturn(
+            Optional.of(
+                new CountSnapshot(
+                    40,
+                    opening,
+                    Map.of(
+                        "87882",
+                        List.of(new CountedLine(BigDecimal.TEN, new BigDecimal("351.70")))))));
+    when(query.receipts(any(), any()))
+        .thenReturn(
+            List.of(
+                new Receipt(
+                    "87882",
+                    opening.plusDays(3),
+                    new BigDecimal("114.232"),
+                    new BigDecimal("351.70")),
+                new Receipt(
+                    "87882", AS_OF.plusDays(3), new BigDecimal("20"), new BigDecimal("351.70")),
+                new Receipt(
+                    "V700", AS_OF.minusDays(9), new BigDecimal("24"), new BigDecimal("24.53"))));
+
+    var result = service.topItems(role, null);
+
+    var keg = result.items().getFirst();
+    assertThat(keg.loss().source()).isEqualTo(StockCoverForecast.LossSource.MEASURED);
+    assertThat(keg.loss().countedUsePacks()).isEqualByComparingTo("117.6");
+    assertThat(keg.loss().pouredPacks()).isEqualByComparingTo("112");
+    assertThat(keg.loss().lossPercent()).isEqualByComparingTo("4.8");
+    assertThat(keg.loss().lossPerPack()).isEqualByComparingTo("2.381");
+    assertThat(keg.loss().lossUnit()).isEqualTo("l");
+    assertThat(keg.loss().measuredFrom()).isEqualTo(opening);
+    assertThat(keg.loss().measuredTo()).isEqualTo(closing);
+    assertThat(keg.usedSinceCountPacks()).isEqualByComparingTo("8.4");
+    assertThat(keg.onHandTodayPacks()).isEqualByComparingTo("-1.768");
+
+    var request = org.mockito.ArgumentCaptor.forClass(SeriesForecastClient.Request.class);
+    verify(model).forecast(request.capture());
+    var kegSeries =
+        request.getValue().series().stream().filter(x -> x.key().equals("87882")).findFirst();
+    assertThat(kegSeries.orElseThrow().values().getLast()).isEqualByComparingTo("2.1");
+
+    var vodka = result.items().get(1);
+    assertThat(vodka.loss().source()).isEqualTo(StockCoverForecast.LossSource.RECIPE);
+    assertThat(vodka.loss().note()).contains("Not counted under this stock code");
+  }
+
+  @Test
+  void implausibleMeasuredLossFallsBackToTheRecipeAllowance() {
+    LocalDate closing = AS_OF.minusDays(4);
+    when(query.earliestCompleteCount(any(), any()))
+        .thenReturn(
+            Optional.of(
+                new CountSnapshot(
+                    40,
+                    closing.minusDays(56),
+                    Map.of("87882", List.of(new CountedLine(new BigDecimal("200"), null))))));
+
+    var keg = service.topItems(role, null).items().getFirst();
+
+    assertThat(keg.loss().source()).isEqualTo(StockCoverForecast.LossSource.RECIPE);
+    assertThat(keg.loss().note()).contains("not plausible");
+    assertThat(keg.loss().lossPercent()).isEqualByComparingTo("0");
+    assertThat(keg.usedSinceCountPacks()).isEqualByComparingTo("8");
+  }
+
+  @Test
+  void withoutAnEarlierStocktakeTheRecipeAllowanceIsUsedAndExplained() {
+    var keg = service.topItems(role, null).items().getFirst();
+
+    assertThat(keg.loss().source()).isEqualTo(StockCoverForecast.LossSource.RECIPE);
+    assertThat(keg.loss().note()).contains("two complete stocktakes");
+    assertThat(keg.loss().measuredFrom()).isNull();
+  }
+
+  @Test
   void horizonBeyondTwoWeeksIsRejectedBeforeReadingData() {
     assertThatThrownBy(() -> service.topItems(role, 15))
         .isInstanceOf(IllegalArgumentException.class)
@@ -235,6 +314,7 @@ class StockCoverServiceTest {
         costPerPack == null ? null : new BigDecimal(costPerPack),
         volumePerPack == null ? null : new BigDecimal(volumePerPack),
         volumeUnit,
+        packs,
         packs,
         serves);
   }

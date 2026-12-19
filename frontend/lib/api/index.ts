@@ -104,6 +104,8 @@ export type {
   StockCoverDay,
   StockCoverForecast,
   StockCoverItem,
+  StockCoverLoss,
+  StockCoverLossSource,
   StockCoverOpenOrder,
   StockCoverSaleItem,
   StockCoverStatus,

@@ -14,6 +14,8 @@ const item = (overrides: Partial<StockCoverItem> = {}): StockCoverItem => ({
   countedPacks: 6, receivedSinceCountPacks: 8, usedSinceCountPacks: 5.4, onHandTodayPacks: 8.6,
   days: [day("2026-12-12", 2.5, 8.6), day("2026-12-13", 3, 6.1), day("2026-12-14", 4, 3.1, 0, true), day("2026-12-15", 2, -0.9, 4, false)],
   firstShortfallDate: "2026-12-14", status: "SHORTFALL", openOrders: [],
+  loss: { source: "MEASURED", lossPercent: 1.1, lossPerPack: 0.55, lossUnit: "l", measuredFrom: "2026-08-11", measuredTo: "2026-12-08",
+    countedUsePacks: 270.6, pouredPacks: 267.6, note: null },
   ...overrides,
 });
 
@@ -30,10 +32,12 @@ describe("stock cover flow graph", () => {
 
   it("carries the count, invoices and recipe use into stock on hand and the verdict", () => {
     const graph = buildStockCoverGraph(item(), 4, "2026-12-08");
-    expect(graph.columns.map(c => c.length)).toEqual([3, 3, 1, 2, 1]);
+    expect(graph.columns.map(c => c.length)).toEqual([3, 1, 3, 1, 2, 1]);
+    expect(node(graph, "loss").data).toMatchObject({ title: "Measured loss", subtitle: "0.55 l per pack, 1.1%", detail: "270.6 vs 267.6 poured" });
+    expect(edge(graph, "loss", "forecast").label).toBe("daily history");
     expect(edge(graph, "stocktake", "onHand").label).toBe("+6");
     expect(edge(graph, "received", "onHand").label).toBe("+8");
-    expect(edge(graph, "usage", "onHand").label).toBe("−5.4 since count");
+    expect(edge(graph, "loss", "onHand").label).toBe("−5.4 since count");
     expect(node(graph, "onHand").data.subtitle).toBe("8.6 packs");
     expect(node(graph, "forecast").data.subtitle).toBe("11.5 packs (median)");
     expect(node(graph, "deliveries").data.subtitle).toBe("4 packs");
@@ -48,8 +52,11 @@ describe("stock cover flow graph", () => {
       countedPacks: null, receivedSinceCountPacks: null, usedSinceCountPacks: null, onHandTodayPacks: null,
       days: [day("2026-12-12", 2, null)], firstShortfallDate: null, status: "NO_COUNT",
       openOrders: [{ orderNo: "PO-1", orderDate: "2026-12-09", status: "NONE", total: 6963.66 }],
+      loss: { source: "RECIPE", lossPercent: 3, lossPerPack: 1.5, lossUnit: "l", measuredFrom: null, measuredTo: null,
+        countedUsePacks: null, pouredPacks: null, note: "Not counted under this stock code in both stocktakes" },
     }), 1, "2026-12-08");
     expect(node(graph, "stocktake").data).toMatchObject({ tone: "missing", subtitle: "Not in the count" });
+    expect(node(graph, "loss").data).toMatchObject({ title: "Recipe allowance", subtitle: "1.5 l per pack, 3%", detail: "Not counted under this stock code in both stocktakes" });
     expect(node(graph, "onHand").data.subtitle).toBe("Unknown");
     expect(edge(graph, "onHand", "verdict")).toMatchObject({ label: "unknown", tone: "missing" });
     expect(edge(graph, "orders", "verdict")).toMatchObject({ label: "not added", tone: "missing" });
