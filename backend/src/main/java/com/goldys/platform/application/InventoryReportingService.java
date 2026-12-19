@@ -83,7 +83,7 @@ public class InventoryReportingService {
   static final List<String> COGS_BASIS =
       List.of(
           "Actual COGS = opening stock + invoice purchases ex GST − closing stock, for the whole venue (no Food/Bev split).",
-          "A Monday–Sunday week closes on the first valued, non-partial CTB stocktake taken one to three days after its Sunday; it opens on the previous week's closing stocktake. Without one, COGS is missing, never estimated.",
+          "A Monday–Sunday week closes on the first full count of Goldy's Tavern - DTP taken one to three days after its Sunday; it opens on the previous week's closing stocktake. Partial counts, other outlets and counts under half the usual stock value are skipped. Without one, COGS is missing, never estimated.",
           "Stock values are the stocktake header totals CTB reports, not the sum of counted lines. Purchases are CTB invoices ex GST by invoice date.",
           "COGS % is COGS over the week's net sales ex GST from every department.",
           "CTB's Food P&L COGS is shown as a cross-check only: it uses purchases including GST.");

@@ -24,12 +24,17 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
   private static final DateTimeFormatter DAY =
       DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
 
-  private record Count(int stocktakeId, LocalDate date, BigDecimal value, Boolean partial) {
+  private record Count(
+      int stocktakeId, LocalDate date, BigDecimal value, Boolean partial, String outlet) {
+    String label() {
+      return "stocktake " + stocktakeId + " on " + date.format(DAY);
+    }
+
     String unusable() {
-      if (value == null || value.signum() <= 0)
-        return "stocktake " + stocktakeId + " on " + date.format(DAY) + " has no stock value";
-      if (Boolean.TRUE.equals(partial))
-        return "stocktake " + stocktakeId + " on " + date.format(DAY) + " is partial";
+      if (value == null || value.signum() <= 0) return label() + " has no stock value";
+      if (Boolean.TRUE.equals(partial)) return label() + " is partial";
+      if (!STOCKTAKE_OUTLET.equals(outlet))
+        return label() + (outlet == null ? " has no outlet" : " is for " + outlet);
       return null;
     }
   }
@@ -54,7 +59,10 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
     LocalDate first = from.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     if (to.isBefore(first)) return List.of();
     LocalDate lastSunday = to.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusDays(6);
-    List<Count> counts = counts(first, lastSunday.plusDays(CLOSING_WINDOW_DAYS));
+    List<Count> counts =
+        counts(
+            first.minusDays(TYPICAL_VALUE_DAYS),
+            lastSunday.plusDays(CLOSING_WINDOW_DAYS + TYPICAL_VALUE_DAYS));
     Map<LocalDate, Purchases> purchases = purchases(first, lastSunday);
     Map<LocalDate, BigDecimal> ctb = ctbCogs(first, lastSunday);
     Optional<LocalDate> recordedThrough = inventory.purchasesRecordedThrough();
@@ -108,6 +116,7 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
     for (Count count : counts) {
       if (count.date().isBefore(start) || count.date().isAfter(end)) continue;
       String why = count.unusable();
+      if (why == null) why = shortOfTypical(count, counts);
       if (why == null)
         return new Side(new Stocktake(count.stocktakeId(), count.date(), count.value()), null);
       unusable.add(why);
@@ -121,10 +130,39 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
     return new Side(null, "No stocktake from " + window + " to " + verb + " the week");
   }
 
+  private static String shortOfTypical(Count count, List<Count> counts) {
+    List<BigDecimal> nearby =
+        counts.stream()
+            .filter(c -> c != count && c.unusable() == null)
+            .filter(
+                c ->
+                    Math.abs(c.date().toEpochDay() - count.date().toEpochDay())
+                        <= TYPICAL_VALUE_DAYS)
+            .map(Count::value)
+            .sorted()
+            .toList();
+    if (nearby.isEmpty()) return null;
+    int middle = nearby.size() / 2;
+    BigDecimal typical =
+        nearby.size() % 2 == 1
+            ? nearby.get(middle)
+            : nearby.get(middle - 1).add(nearby.get(middle)).divide(BigDecimal.TWO);
+    if (count.value().multiply(BigDecimal.TWO).compareTo(typical) >= 0) return null;
+    return count.label()
+        + " is "
+        + dollars(count.value())
+        + ", under half the usual "
+        + dollars(typical);
+  }
+
+  private static String dollars(BigDecimal value) {
+    return "$" + String.format(Locale.ENGLISH, "%,.0f", value);
+  }
+
   private List<Count> counts(LocalDate from, LocalDate to) {
     return jdbc.query(
         """
-        select stocktake_id, stocktake_date, total_stock_value, is_partial
+        select stocktake_id, stocktake_date, total_stock_value, is_partial, outlet_name
           from canonical_stocktake
          where source_system = 'CTB' and superseded_at is null and valid_to is null
            and stocktake_date between ? and ?
@@ -135,7 +173,8 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
                 rs.getInt(1),
                 rs.getObject(2, LocalDate.class),
                 rs.getBigDecimal(3),
-                rs.getObject(4, Boolean.class)),
+                rs.getObject(4, Boolean.class),
+                rs.getString(5)),
         from,
         to);
   }
