@@ -86,6 +86,14 @@ public class InventoryController {
     return reporting.summary(currentUser.roleOf(user), from, to);
   }
 
+  @GetMapping("/cogs")
+  InventoryReportingService.ActualCogs cogs(
+      @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return reporting.actualCogs(currentUser.roleOf(user), from, to);
+  }
+
   @GetMapping("/lines")
   InventoryReportingService.LineBreakdown lines(
       @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,

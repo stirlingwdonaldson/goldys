@@ -1,9 +1,12 @@
 import "server-only";
-import { addDays, venueToday, weekOf } from "@/lib/url-state/period";
-import { demoUncostedWastageDay, demoWastageValue } from "./demo-reporting";
+import { addDays, formatDay, venueToday, weekOf } from "@/lib/url-state/period";
+import { demoNetSales, demoUncostedWastageDay, demoWastageValue } from "./demo-reporting";
 import { demoPdf } from "./demo-pdf";
 import { ApiError } from "./errors";
 import type {
+  ActualCogs,
+  CogsStocktake,
+  CogsWeek,
   DataPage,
   InventoryLineBreakdown,
   InventorySummary,
@@ -108,12 +111,53 @@ export function demoStocktakeId(date: string): number {
 }
 
 function stocktakeDates(from: string, to: string, today: string): string[] {
-  const last = addDays(weekOf(today).start, -1);
   const dates: string[] = [];
-  for (let sunday = addDays(weekOf(from).start, 6); sunday <= to && sunday <= last; sunday = addDays(sunday, 7)) {
-    if (sunday >= from) dates.push(sunday);
+  for (let monday = weekOf(from).start; monday <= to && monday < today; monday = addDays(monday, 7)) {
+    if (monday >= from) dates.push(monday);
   }
   return dates;
+}
+
+const COGS_BASIS = [
+  "Actual COGS = opening stock + invoice purchases ex GST − closing stock, for the whole venue (no Food/Bev split).",
+  "A Monday–Sunday week closes on the first valued, non-partial CTB stocktake taken one to three days after its Sunday; it opens on the previous week's closing stocktake. Without one, COGS is missing, never estimated.",
+  "Stock values are the stocktake header totals CTB reports, not the sum of counted lines. Purchases are CTB invoices ex GST by invoice date.",
+  "COGS % is COGS over the week's net sales ex GST from every department.",
+  "CTB's Food P&L COGS is shown as a cross-check only: it uses purchases including GST.",
+];
+
+function demoStockValue(date: string, today: string): CogsStocktake | string {
+  if (date >= today) return `Waiting for a stocktake from ${formatDay(date, false)} to ${formatDay(addDays(date, 2), false)}`;
+  const id = demoStocktakeId(date);
+  if (date === addDays(weekOf(today).start, -35)) return `No usable stocktake: stocktake ${id} on ${formatDay(date, false)} has no stock value`;
+  return { stocktakeId: id, date, value: round(28000 + hash(`stock${date}`) * 4000) };
+}
+
+function demoCogsWeek(monday: string, today: string): CogsWeek {
+  const sunday = addDays(monday, 6);
+  const opening = demoStockValue(monday, today);
+  const closing = demoStockValue(addDays(sunday, 1), today);
+  const sales = datesOf(monday, sunday).map(date => demoNetSales(date, today));
+  const netSales = sales.every(value => value !== null) ? sales.reduce<number>((sum, value) => sum + (value ?? 0), 0) : null;
+  const missingReason = typeof opening === "string" ? opening.replace("No usable stocktake", "No usable stocktake to open the week")
+    : typeof closing === "string" ? closing.replace("No usable stocktake", "No usable stocktake to close the week") : null;
+  const consumed = round(sales.reduce<number>((sum, value) => sum + (value ?? 14000), 0) * (0.27 + hash(`cogs${monday}`) * 0.06));
+  const open = typeof opening === "string" ? null : opening, close = typeof closing === "string" ? null : closing;
+  const purchasesExGst = sunday < today ? round(consumed + (close?.value ?? 30000) - (open?.value ?? 30000)) : null;
+  const cogs = missingReason === null && open && close && purchasesExGst !== null ? round(open.value + purchasesExGst - close.value) : null;
+  const ctbCogs = cogs === null || hash(`ctb${monday}`) < 0.25 ? null : round(cogs + (purchasesExGst ?? 0) * 0.1);
+  return {
+    weekStart: monday, weekEnd: sunday, opening: open, closing: close,
+    purchasesExGst, invoices: sunday < today ? invoicesBetween(monday, sunday, today).length : 0, cogs, netSales,
+    cogsPercent: cogs === null || !netSales ? null : round((cogs / netSales) * 100),
+    missingReason, ctbCogs, ctbDifference: cogs === null || ctbCogs === null ? null : round(cogs - ctbCogs),
+  };
+}
+
+export function demoActualCogs(from: string, to: string, today = venueToday()): ActualCogs {
+  const weeks: CogsWeek[] = [];
+  for (let monday = weekOf(from).start; monday <= to; monday = addDays(monday, 7)) weeks.push(demoCogsWeek(monday, today));
+  return { from, to, weeks, basis: [NOTICE, ...COGS_BASIS] };
 }
 
 function isSpotCheck(date: string): boolean {
@@ -443,6 +487,9 @@ export function createDemoStockApi(today = venueToday()): StockApi {
     },
     async getStocktakes(from, to): Promise<StocktakeList> {
       return { from, to, stocktakes: stocktakeDates(from, to, today).map(date => stocktakeHeader(date, today)).reverse(), truncated: false, notices: [NOTICE] };
+    },
+    async getActualCogs(from, to): Promise<ActualCogs> {
+      return demoActualCogs(from, to, today);
     },
     async getStocktakeLines(stocktakeId): Promise<StocktakeLines> {
       return { stocktakeId, lines: demoStocktakeLines(stocktakeId), truncated: false, notices: [NOTICE] };

@@ -1,5 +1,6 @@
 import type { Figure } from "@/components/metrics/figure";
 import type {
+  ActualCogs,
   DataPage,
   InvoiceDetail,
   InvoiceIngestFlag,
@@ -16,7 +17,7 @@ import type {
 } from "@/lib/api/types";
 import { chartWeeks, datesOf, dayList, load, map, mondaysBetween, reportWeeks, salesWindow, type Loaded, type SalesWindow } from "@/lib/sales/sales";
 import { coverCheck, type CoverCheck } from "@/lib/stock/cover";
-import { addDays, formatDay, type Period } from "@/lib/url-state/period";
+import { addDays, formatDay, weekOf, type Period } from "@/lib/url-state/period";
 import type { DocumentListState } from "@/components/tables/document-list";
 import { loadInvoicePdfs } from "./invoice-documents";
 import { stockNotices, type StockNotices } from "./notices";
@@ -24,7 +25,7 @@ import type { Scope, StockTab, StocktakeChangeFilter } from "@/lib/url-state/par
 import { flaggedInvoices, type FlaggedInvoice } from "./invoice-flags";
 
 export const STOCK_SCOPE = "Stock isn't split by Food and Bev yet";
-export const COGS_NEEDS = "Needs valued opening and closing stock from Cooking the Books";
+export const COGS_SCOPE = "COGS is for the whole venue, not split by Food and Bev";
 export const INVOICE_PAGE_SIZE = 25;
 export const COVER_DAYS = 7;
 const DAILY_ROWS_UP_TO = 62;
@@ -87,6 +88,7 @@ export interface StockModel {
   invoices: Loaded<DataPage<InvoiceSummary>> | null;
   stocktakes: Loaded<CountedStocktake[]>;
   stocktakesFrom: string;
+  cogs: Loaded<ActualCogs> | null;
   notices: StockNotices;
   cover: Loaded<StockCoverForecast>;
   recipes: Loaded<RecipeCosting[]>;
@@ -144,10 +146,26 @@ export function purchasesHeadline(window: SalesWindow, purchases: Loaded<number 
   return { ...base, figure: purchases.value === null ? { kind: "missing", reason: "No invoices in this period" } : { kind: "value", value: purchases.value } };
 }
 
-export function cogsHeadline(scope: Scope): StockHeadline {
+export function cogsHeadline(window: SalesWindow, cogs: Loaded<ActualCogs> | null, scope: Scope): StockHeadline {
+  const base: StockHeadline = { label: "COGS %", unit: "percent", polarity: "lowerIsBetter", comparisons: [], qualification: "Whole venue", figure: { kind: "loading" } };
+  if (scope !== "both") return { ...base, figure: { kind: "missing", reason: COGS_SCOPE } };
+  const cutoff = window.cutoff;
+  if (!cogs || !cutoff) return { ...base, figure: { kind: "missing", reason: "No trading day has finished yet" } };
+  if (cogs.kind === "denied") return { ...base, figure: { kind: "denied", what: "COGS" } };
+  if (cogs.kind === "error") return { ...base, figure: { kind: "missing", reason: "COGS couldn't be loaded" } };
+  const weeks = cogs.value.weeks.filter(week => week.weekEnd <= cutoff);
+  if (!weeks.length) return { ...base, figure: { kind: "missing", reason: "COGS is weekly, and no whole week in this period has finished yet" } };
+  const complete = weeks.filter(week => week.cogs !== null && week.netSales !== null && week.cogsPercent !== null);
+  if (!complete.length) {
+    return { ...base, figure: { kind: "missing", reason: weeks[0].missingReason ?? "Net sales are incomplete for the week" } };
+  }
+  const total = complete.reduce((sum, week) => sum + (week.cogs ?? 0), 0);
+  const sales = complete.reduce((sum, week) => sum + (week.netSales ?? 0), 0);
+  const left = weeks.filter(week => !complete.includes(week));
   return {
-    label: "COGS %", unit: "percent", polarity: "lowerIsBetter", comparisons: [],
-    figure: scope === "both" ? { kind: "notYetAvailable", needs: COGS_NEEDS } : { kind: "missing", reason: STOCK_SCOPE },
+    ...base,
+    figure: { kind: "value", value: (total / sales) * 100, note: left.length ? { kind: "partial", text: `Without the week of ${left.map(week => formatDay(week.weekStart, false)).join(", ")}` } : undefined },
+    note: `${Math.round(total).toLocaleString("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 })} COGS over ${complete.length === 1 ? "1 week" : `${complete.length} weeks`}`,
   };
 }
 
@@ -433,7 +451,8 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
   const cutoff = window.cutoff;
   const stocktakesFrom = [window.start, addDays(window.end < today ? window.end : today, -STOCKTAKE_WEEKS * 7)].sort()[0];
   const before = cutoff ? previousRange(window.start, window.end, cutoff) : null;
-  const [weeksLoaded, summary, lines, wastage, flags, stocktakes, cover, recipes, invoices, previousWastage] = await Promise.all([
+  const firstMonday = weekOf(window.start).start === window.start ? window.start : addDays(weekOf(window.start).start, 7);
+  const [weeksLoaded, summary, lines, wastage, flags, stocktakes, cover, recipes, invoices, previousWastage, cogs] = await Promise.all([
     reportWeeks(api, reportMondays),
     cutoff ? load(api.getInventorySummary(window.start, cutoff)) : Promise.resolve(null),
     cutoff ? load(api.getInventoryLines(window.start, cutoff)) : Promise.resolve(null),
@@ -446,6 +465,9 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
       ? load(api.listInvoices({ from: window.start, to: cutoff, ...(search?.trim() ? { supplier: search.trim() } : {}) }, Math.max(0, page - 1), INVOICE_PAGE_SIZE))
       : Promise.resolve(null),
     before ? load(api.getWastage(before.from, before.to)) : Promise.resolve(null),
+    !cutoff ? Promise.resolve(null)
+      : firstMonday <= cutoff ? load(api.getActualCogs(firstMonday, cutoff))
+      : Promise.resolve({ kind: "ok" as const, value: { from: firstMonday, to: cutoff, weeks: [], basis: [] } }),
   ]);
   const weeks = weeksLoaded.kind === "ok" ? weeksLoaded.value : [];
   const wastageLines: Loaded<WastageLine[]> = wastage ? map(wastage, value => value.lines) : { kind: "ok", value: [] };
@@ -464,7 +486,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     window,
     headlines: [
       wastageHeadline(window, weeksLoaded.kind === "ok" ? weeks : [], scope),
-      cogsHeadline(scope),
+      cogsHeadline(window, cogs, scope),
       purchasesHeadline(window, summary ? map(summary, value => value.purchases) : { kind: "ok", value: null }, scope),
     ],
     chart: map(weeksLoaded, () => wastageWeeks(mondays, weeks)),
@@ -483,6 +505,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     invoices,
     stocktakes: counted,
     stocktakesFrom,
+    cogs,
     notices: stockNotices({ summary, lines, wastage, stocktakes }),
     cover,
     recipes,

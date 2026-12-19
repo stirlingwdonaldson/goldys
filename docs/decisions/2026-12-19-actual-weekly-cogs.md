@@ -1,0 +1,30 @@
+# Actual weekly COGS from our stocktakes and invoices
+
+**Status:** Accepted 2026-12-19. Implements issue #366 under the owner's 16 December
+decision in [platform portal figures](2026-12-16-platform-portal-figures.md).
+
+## Decision
+
+- `ActualCogsQuery` returns one venue-wide figure per Monday–Sunday week:
+  opening stock + CTB invoice purchases ex GST (by invoice date) − closing stock.
+- A week closes on the first usable CTB stocktake dated Monday to Wednesday after its
+  Sunday. Its opening stock is the stocktake that closed the week before (Monday to
+  Wednesday of the week itself). A Sunday count closes nothing.
+- A stocktake is usable when its header value is above zero and it isn't marked partial.
+  `is_partial` unknown (null) is accepted, so an unflagged count still closes a week.
+- Stock value is the header `total_stock_value`, not the sum of count lines. The header is
+  CTB's own stocktake total and the closer of the two to what CTB shows now; for stocktake
+  45 the lines ran about $500 higher (issue #366).
+- Purchases are missing, not partial, when the invoice pull hasn't passed the Sunday or any
+  invoice in the week has no ex-GST amount.
+- Any missing operand leaves COGS missing with a reason; nothing is estimated.
+- COGS % divides by net sales ex GST from every department, only when all seven days have
+  net sales. Stock covers every department too, so neither side is split.
+- CTB's Food P&L COGS for the same week is returned beside ours with the difference. It
+  stays a cross-check: CTB adds purchases including GST.
+
+## Not done
+
+- Food/Bev COGS and stock variance by category. Stock counts carry no Food/Bev tag and no
+  expected quantity, so the owner view keeps them under development.
+- Weekly report and Excel rows for actual COGS.

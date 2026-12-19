@@ -3,7 +3,7 @@
 import { MissingValue } from "@/components/states/missing-value";
 import { StatusBadge } from "@/components/states/status-badge";
 import { DataTable, type Column, type ServerPagination } from "@/components/tables/data-table";
-import type { InvoiceIngestFlag, InvoiceSummary, RecipeCosting, SalesNature, StockCoverItem, StocktakeLine, WastageLine } from "@/lib/api/types";
+import type { CogsStocktake, CogsWeek, InvoiceIngestFlag, InvoiceSummary, RecipeCosting, SalesNature, StockCoverItem, StocktakeLine, WastageLine } from "@/lib/api/types";
 import { formatValue, type Unit } from "@/lib/format";
 import { invoiceFlagDetail, invoiceFlagLabel } from "@/lib/stock/invoice-flags";
 import { costSourceLabel, sellingPrice, type SellingPrice } from "@/lib/stock/recipes";
@@ -130,6 +130,46 @@ export function StocktakesTable({ rows }: { rows: readonly CountedStocktake[] })
   return <DataTable columns={STOCKTAKE_COLUMNS} rows={rows} rowKey={row => String(row.stocktakeId)} caption="Stocktakes" density="compact"
     initialSort={{ column: "date", direction: "desc" }} pageSize={12} noun="counts"
     onOpenRow={row => openRecord(`s:${row.stocktakeId}`)} openLabel={row => `Open the count on ${dayLabel(row.date)}`} />;
+}
+
+function stockCell(count: CogsStocktake | null) {
+  if (!count) return <MissingValue reason="No usable stocktake" />;
+  return (
+    <span className="inline-flex flex-col items-end">
+      {formatValue(count.value, "currency", { cents: true })}
+      <span className="text-xs text-muted-foreground">Counted {dayLabel(count.date)}</span>
+    </span>
+  );
+}
+
+const COGS_COLUMNS: Column<CogsWeek>[] = [
+  { id: "week", header: "Week", value: row => row.weekStart, cell: row => (
+    <span className="inline-flex flex-col gap-1">
+      <span>{formatDay(row.weekStart, false)} – {formatDay(row.weekEnd, false)}</span>
+      {row.missingReason ? <span className="max-w-64 text-xs whitespace-normal text-muted-foreground">{row.missingReason}</span> : null}
+    </span>
+  ) },
+  { id: "opening", header: "Opening stock", numeric: true, value: row => row.opening?.value ?? null, cell: row => stockCell(row.opening) },
+  { id: "purchases", header: "Purchases ex GST", numeric: true, value: row => row.purchasesExGst, cell: row => row.purchasesExGst === null
+    ? <MissingValue reason="Purchases aren't complete for the week" />
+    : (
+      <span className="inline-flex flex-col items-end">
+        {formatValue(row.purchasesExGst, "currency", { cents: true })}
+        <span className="text-xs text-muted-foreground">{row.invoices} {row.invoices === 1 ? "invoice" : "invoices"}</span>
+      </span>
+    ) },
+  { id: "closing", header: "Closing stock", numeric: true, value: row => row.closing?.value ?? null, cell: row => stockCell(row.closing) },
+  { id: "cogs", header: "COGS", numeric: true, value: row => row.cogs, cell: row => row.cogs === null
+    ? <StatusBadge status="missing" label="Can't close" />
+    : formatValue(row.cogs, "currency", { cents: true }) },
+  { id: "percent", header: "COGS %", numeric: true, value: row => row.cogsPercent, cell: row => figure(row.cogsPercent, "percent", row.cogs === null ? "No COGS for the week" : "Net sales are incomplete for the week") },
+  { id: "ctb", header: "CTB Food P&L COGS", numeric: true, value: row => row.ctbCogs, cell: row => figure(row.ctbCogs, "currency", "No CTB figure for the week", true) },
+  { id: "difference", header: "Ours − CTB", numeric: true, value: row => row.ctbDifference, cell: row => signedMoney(row.ctbDifference, "Needs both figures") },
+];
+
+export function CogsWeeksTable({ rows }: { rows: readonly CogsWeek[] }) {
+  return <DataTable columns={COGS_COLUMNS} rows={rows} rowKey={row => row.weekStart} caption="COGS by week" density="compact"
+    initialSort={{ column: "week", direction: "desc" }} pageSize={12} noun="weeks" />;
 }
 
 const COVER_STATUS: Record<StockCoverItem["status"], { order: number; badge: React.ReactNode }> = {

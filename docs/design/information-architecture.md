@@ -126,7 +126,7 @@ report history, corrections or scheduled delivery have a UI.
 |---|---|---|
 | Sales & menu | Sales, category mix, top sellers; deleted orders, sale items and products as record tabs | Specials (parma/steak night counts) |
 | Labour | Labour %, wages and hours by department (FOH/BOH/Admin) and team, against the roster; days, team-days and the roster ahead as record tabs | Shifts and timesheets; a comparison with labour targets |
-| Stock & COGS | Wastage % against its limit, invoice purchases (not COGS), wastage by reason and item, purchases by supplier, items that may run out; wastage records, invoices, suppliers, stocktakes, stock cover and recipes as record tabs | COGS and stock variance by Food and Bev, once counts are valued and verified |
+| Stock & COGS | Wastage % against its limit, whole-venue COGS %, invoice purchases (not COGS), wastage by reason and item, purchases by supplier, items that may run out; COGS by week, wastage records, invoices, suppliers, stocktakes, stock cover and recipes as record tabs | COGS and stock variance by Food and Bev, once counts are tagged Food or Bev and carry an expected quantity |
 | Cash & takings | Takings variance and cash variance % from Lightspeed register closes, POS payments and tips, payments against sales rung; days, register closes and payments as record tabs | Cash to bank and card payouts, until a bank or processor source exists |
 | Guests | Booked covers and bookings against last year, the no-show rate, review rating, booked covers by day, what reviews mention and their stars; days and reviews as record tabs | Functions and events pipeline; Marketing |
 | Team | Staff happiness | Whole section. How happiness is captured is undecided. |
@@ -166,8 +166,12 @@ before super.
 **Stock & COGS** headlines are wastage %, COGS % and invoice purchases.
 - Wastage % is costed wastage ÷ net sales, against the limit set in Plan › Targets. A day
   with an uncosted wastage line or missing sales is left out and named, never counted as zero.
-- COGS % is not yet available: it needs valued opening and closing stock from Cooking the
-  Books. Invoice purchases are labelled "Not COGS".
+- COGS % is whole-venue actual COGS ÷ net sales ex GST over the whole weeks inside the
+  period ([decision](../decisions/2026-12-19-actual-weekly-cogs.md)). A week without a
+  usable stocktake, complete purchases or seven days of sales is left out and named. Under
+  Food or Bev the tile says COGS isn't split. Invoice purchases are labelled "Not COGS".
+- The COGS record tab lists each week's opening stock, purchases ex GST, closing stock,
+  COGS, COGS % and CTB's Food P&L COGS with the difference, and says why a week can't close.
 - Only total wastage exists, so under Food or Bev the tiles say so and one line replaces the
   chart and drivers, as on Labour.
 - A stocktake is complete when it has at least 80% of the usual line count and more than

@@ -60,6 +60,7 @@ export interface StockApi {
   getInventoryLines(from: string, to: string): Promise<InventoryLineBreakdown>;
   getWastage(from: string, to: string): Promise<WastagePage>;
   getStocktakes(from: string, to: string): Promise<StocktakeList>;
+  getActualCogs(from: string, to: string): Promise<ActualCogs>;
   getStocktakeLines(stocktakeId: number): Promise<StocktakeLines>;
   listInvoices(filter: InvoiceFilter, page: number, size: number): Promise<DataPage<InvoiceSummary>>;
   getInvoice(invoiceNumber: string): Promise<InvoiceDetail>;
@@ -616,6 +617,19 @@ export interface StocktakeHeader {
   sourceTotalValue: number | null; partial: boolean | null; locked: boolean | null;
   lineCount: number; linesWithoutValue: number; knownLineValue: number | null; areaCount: number;
 }
+
+export interface CogsStocktake { stocktakeId: number; date: string; value: number }
+
+export interface CogsWeek {
+  weekStart: string; weekEnd: string;
+  opening: CogsStocktake | null; closing: CogsStocktake | null;
+  purchasesExGst: number | null; invoices: number;
+  cogs: number | null; netSales: number | null; cogsPercent: number | null;
+  missingReason: string | null;
+  ctbCogs: number | null; ctbDifference: number | null;
+}
+
+export interface ActualCogs { from: string; to: string; weeks: CogsWeek[]; basis: string[] }
 
 export interface StocktakeList { from: string; to: string; stocktakes: StocktakeHeader[]; truncated: boolean; notices: string[] }
 

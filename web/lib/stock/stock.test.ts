@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { demoGaps, demoStockCover, demoUncostedWastageDay as demoUncostedDay, demoWeeklyReport } from "@/lib/api/demo-reporting";
 import { createDemoStockApi } from "@/lib/api/demo-stock";
-import type { StocktakeHeader, StocktakeLine, WastageLine } from "@/lib/api/types";
+import type { ActualCogs, CogsWeek, StocktakeHeader, StocktakeLine, WastageLine } from "@/lib/api/types";
 import type { SalesWindow } from "@/lib/sales/sales";
 import { addDays } from "@/lib/url-state/period";
-import { changeCounts, cogsHeadline, comparisonFor, countStocktakes, filterChanges, loadStock, previousRange, rank, STOCK_SCOPE, stocktakeChanges, wastageGroup, wastageHeadline, wastagePeriod } from "./stock";
+import { changeCounts, COGS_SCOPE, cogsHeadline, comparisonFor, countStocktakes, filterChanges, loadStock, previousRange, rank, STOCK_SCOPE, stocktakeChanges, wastageGroup, wastageHeadline, wastagePeriod } from "./stock";
 
 const TODAY = "2026-12-16";
 
@@ -38,8 +38,37 @@ describe("wastage headline", () => {
     expect(headline.figure).toMatchObject({ kind: "value", note: { kind: "partial" } });
   });
 
-  it("never shows COGS as a number", () => {
-    expect(cogsHeadline("both").figure.kind).toBe("notYetAvailable");
+});
+
+function cogsWeek(weekStart: string, cogs: number | null, netSales: number | null, missingReason: string | null = null): CogsWeek {
+  return {
+    weekStart, weekEnd: addDays(weekStart, 6), opening: null, closing: null, purchasesExGst: null, invoices: 0,
+    cogs, netSales, cogsPercent: cogs === null || netSales === null ? null : (cogs / netSales) * 100, missingReason, ctbCogs: null, ctbDifference: null,
+  };
+}
+
+function cogsOf(...weeks: CogsWeek[]): { kind: "ok"; value: ActualCogs } {
+  return { kind: "ok", value: { from: weeks[0].weekStart, to: weeks[weeks.length - 1].weekEnd, weeks, basis: [] } };
+}
+
+describe("COGS headline", () => {
+  const window: SalesWindow = { start: "2026-11-30", end: "2026-12-13", cutoff: "2026-12-13", complete: true };
+
+  it("is COGS over net sales across the closed weeks and names a week it can't close", () => {
+    const headline = cogsHeadline(window, cogsOf(cogsWeek("2026-11-30", 3000, 10000), cogsWeek("2026-12-07", null, 9000, "No stocktake")), "both");
+    expect(headline.figure).toEqual({ kind: "value", value: 30, note: { kind: "partial", text: "Without the week of 7 Dec" } });
+  });
+
+  it("shows the reason when no week closes, and never splits Food and Bev", () => {
+    const missing = cogsOf(cogsWeek("2026-11-30", null, 10000, "No stocktake from Mon 7 Dec to Wed 9 Dec to close the week"));
+    expect(cogsHeadline(window, missing, "both").figure).toEqual({ kind: "missing", reason: "No stocktake from Mon 7 Dec to Wed 9 Dec to close the week" });
+    expect(cogsHeadline(window, missing, "food").figure).toEqual({ kind: "missing", reason: COGS_SCOPE });
+    expect(cogsHeadline(window, { kind: "denied" }, "both").figure).toEqual({ kind: "denied", what: "COGS" });
+  });
+
+  it("waits for a week to finish", () => {
+    const open: SalesWindow = { start: "2026-12-14", end: "2026-12-20", cutoff: "2026-12-16", complete: false };
+    expect(cogsHeadline(open, cogsOf(cogsWeek("2026-12-14", null, null, "Waiting")), "both").figure.kind).toBe("missing");
   });
 });
 
