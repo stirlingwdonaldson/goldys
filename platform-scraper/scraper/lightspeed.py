@@ -130,7 +130,7 @@ class LightspeedPortal:
         return capture
 
     def taxes(self, start: date, end: date, venue_date: date) -> Capture:
-        request, page, body = self._report("taxes", start, end)
+        request, page, body = self._report("taxes", start, end, tab="week")
         capture = Capture(SOURCE, "taxes", venue_date, request, "text/html", body)
         _guard(capture, lambda: parse_taxes(page, start, end, f"site:{self._site_id}"))
         return capture
