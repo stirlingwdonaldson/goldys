@@ -30,15 +30,28 @@ def _source_failure(source: str, error: SourceError, venue_date: date) -> Captur
     return Capture(source, "session", venue_date, {}, "text/plain", b"", error=f"{error.kind}: {error}")
 
 
+def _each(source: str, venue_date: date, reports):
+    for report, fetch in reports:
+        try:
+            yield fetch()
+        except SourceError as e:
+            if e.kind == "SESSION_REJECTED":
+                raise
+            log.error("%s %s failed: %s %s", source, report, e.kind, e)
+            yield Capture(source, report, venue_date, {}, "text/plain", b"", error=f"{e.kind}: {e}")
+
+
 def collect(source: str, days: int, venue_date: date):
     end = venue_date - timedelta(days=1)
     start = end - timedelta(days=days - 1)
     if source in ("ctb", "all"):
         try:
             with CtbPortal(_env("CTB_EMAIL"), _env("CTB_PASSWORD")) as ctb:
-                yield ctb.live_food_cost(venue_date)
-                yield ctb.food_pl(venue_date)
-                yield ctb.missing_revenue(start, end, venue_date)
+                yield from _each("CTB_PORTAL", venue_date, [
+                    ("live-food-cost", lambda: ctb.live_food_cost(venue_date)),
+                    ("food-pl", lambda: ctb.food_pl(venue_date)),
+                    ("missing-revenue", lambda: ctb.missing_revenue(start, end, venue_date)),
+                ])
         except SourceError as e:
             yield _source_failure("CTB_PORTAL", e, venue_date)
     if source in ("lightspeed", "all"):
@@ -49,13 +62,15 @@ def collect(source: str, days: int, venue_date: date):
                 os.environ.get("LIGHTSPEED_SITE_ID", "96181"),
                 os.environ.get("LIGHTSPEED_COMPANY_ID") or None,
             ) as ls:
-                yield ls.sales_summary(start, end, venue_date)
-                yield ls.taxes(start, end, venue_date)
-                yield ls.reconciliation(start, end, venue_date)
-                yield ls.sales_by_category(start, end, venue_date)
-                yield ls.hourly_sales(start, end, venue_date)
-                yield ls.refunds(start, end, venue_date)
-                yield ls.wastage(start, end, venue_date)
+                yield from _each("LIGHTSPEED_PORTAL", venue_date, [
+                    ("sales-summary", lambda: ls.sales_summary(start, end, venue_date)),
+                    ("taxes", lambda: ls.taxes(start, end, venue_date)),
+                    ("reconciliation", lambda: ls.reconciliation(start, end, venue_date)),
+                    ("sales-by-category", lambda: ls.sales_by_category(start, end, venue_date)),
+                    ("hourly-sales", lambda: ls.hourly_sales(start, end, venue_date)),
+                    ("refunds", lambda: ls.refunds(start, end, venue_date)),
+                    ("wastage", lambda: ls.wastage(start, end, venue_date)),
+                ])
         except SourceError as e:
             yield _source_failure("LIGHTSPEED_PORTAL", e, venue_date)
 
