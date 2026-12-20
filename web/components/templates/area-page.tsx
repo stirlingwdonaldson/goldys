@@ -12,6 +12,7 @@ export interface AreaPageSlots {
   outOfTarget?: React.ReactNode;
   table?: React.ReactNode;
   underDevelopment?: React.ReactNode;
+  notes?: React.ReactNode;
 }
 
 export function AreaPage(slots: AreaPageSlots) {
@@ -29,6 +30,7 @@ export function AreaPage(slots: AreaPageSlots) {
       {slots.outOfTarget ? <TemplateSlot name="Out of target" fallback={null}>{slots.outOfTarget}</TemplateSlot> : null}
       <TemplateSlot name="Detail tables" fallback={<CardSkeleton title="Records" />}>{slots.table}</TemplateSlot>
       {slots.underDevelopment}
+      {slots.notes ? <TemplateSlot name="About these figures" fallback={null}>{slots.notes}</TemplateSlot> : null}
     </div>
   );
 }

@@ -5,11 +5,13 @@ import { MetricTile, type MetricTileProps } from "@/components/metrics/metric-ti
 import { ChartCard } from "@/components/charts/chart-card";
 import { SectionCard } from "@/components/layout/section-card";
 import { MissingValue } from "@/components/states/missing-value";
-import { Qualifications } from "@/components/states/qualifications";
+import { PageNotes } from "@/components/layout/page-notes";
 import { StatusBadge, type StatusKind } from "@/components/states/status-badge";
 import { TrustBadge } from "@/components/states/trust-badge";
 import { TrustNote } from "@/components/states/trust-note";
 import { UnderDevelopment } from "@/components/states/under-development";
+import { LABOUR_METRIC_LABELS } from "@/lib/labour/labour";
+import { noteGroups } from "@/lib/notes";
 import { GallerySection, Specimen, SpecimenGrid } from "./gallery-section";
 
 const BASE = { label: "Net sales", unit: "currency", polarity: "higherIsBetter", comparisons: [{ kind: "target", value: 31_500 }, { kind: "lastYear", value: 30_120 }] } as const;
@@ -70,11 +72,12 @@ export function TrustSection() {
             <TrustNote kind="partial">Wages: Thursday missing</TrustNote>
             <TrustNote kind="conflict">Lightspeed and Cooking the Books differ by $412</TrustNote>
           </Specimen>
-          <Specimen label="Qualifications · backend notices under the figures they qualify (also SectionCard and TabbedCard notices)">
-            <Qualifications notices={[
+          <Specimen label="PageNotes · every page's backend notices, collapsed at the foot of the page; a gap several metrics share is one line">
+            <PageNotes groups={noteGroups([{ title: "How these are measured", notes: [
+              "labour.actual_hours: Incomplete subtotal: 4 observed day(s), 2 unresolved day(s)",
+              "labour.cost: Incomplete subtotal: 4 observed day(s), 2 unresolved day(s)",
               "Wages only; super and other employment costs excluded.",
-              "Food cost % unavailable: needs valued opening and closing stock.",
-            ]} />
+            ] }], LABOUR_METRIC_LABELS)} />
           </Specimen>
           <Specimen label="MissingValue · inline">
             <p className="text-sm">Thursday beer sales <MissingValue reason="No data from Lightspeed for Thursday" /></p>

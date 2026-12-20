@@ -6,13 +6,13 @@ import { RankedList, type RankedItem } from "@/components/charts/ranked-list";
 import { VarianceBridgeChart } from "@/components/charts/lazy-charts";
 import { LabourAheadTable, LabourDaySheet, LabourDaysTable, TeamDaysTable } from "@/components/labour/labour-tables";
 import { LabourTrend } from "@/components/labour/labour-trend";
+import { PageNotes } from "@/components/layout/page-notes";
 import { SectionCard } from "@/components/layout/section-card";
 import { TabbedCard } from "@/components/layout/tabbed-card";
 import { MetricGrid } from "@/components/metrics/metric-grid";
 import { MetricTile } from "@/components/metrics/metric-tile";
 import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
-import { Qualifications } from "@/components/states/qualifications";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
 import { UnderDevelopment } from "@/components/states/under-development";
 import { RecordTabs } from "@/components/tables/record-tabs";
@@ -20,8 +20,9 @@ import { AreaPage } from "@/components/templates/area-page";
 import { buttonVariants } from "@/components/ui/button";
 import { getApi } from "@/lib/api/server";
 import { formatValue } from "@/lib/format";
-import { AHEAD_DAYS, LABOUR_SCOPE, loadLabour, teamName, type GroupRow, type LabourHeadline } from "@/lib/labour/labour";
+import { AHEAD_DAYS, LABOUR_METRIC_LABELS, LABOUR_SCOPE, loadLabour, teamName, type GroupRow, type LabourHeadline } from "@/lib/labour/labour";
 import { navItemFor } from "@/lib/nav";
+import { noteGroups } from "@/lib/notes";
 import { dayList, type Loaded } from "@/lib/sales/sales";
 import { loadLabourRecords, loadUrlState, withLabourState, withUrlState, type LabourTab } from "@/lib/url-state/parsers";
 import { venueToday, weekOf } from "@/lib/url-state/period";
@@ -83,6 +84,7 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
         underDevelopment={
           <UnderDevelopment title="Shifts and timesheets" description="Each shift with its start and end, breaks and who worked it." />
         }
+        notes={slot("notes")}
       />
       <Suspense>{slot("sheet")}</Suspense>
     </>
@@ -116,12 +118,8 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
     const sheetRows = [...(model.days.kind === "ok" ? model.days.value : []), ...(model.ahead.kind === "ok" ? model.ahead.value : [])];
 
     return {
-      verdict: (
-        <div className="flex flex-col gap-3">
-          <MetricGrid>{model.headlines.map(headline => tile(headline, "md"))}</MetricGrid>
-          <Qualifications notices={model.notices} />
-        </div>
-      ),
+      verdict: <MetricGrid>{model.headlines.map(headline => tile(headline, "md"))}</MetricGrid>,
+      notes: <PageNotes groups={noteGroups([{ title: "How these are measured", notes: model.notices }], LABOUR_METRIC_LABELS)} />,
       chart: unsplit ? (
         <Notice tone="info">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

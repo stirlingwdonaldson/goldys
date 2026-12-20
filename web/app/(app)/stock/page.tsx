@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { SearchParams } from "nuqs/server";
 import { RankedList, type RankedItem } from "@/components/charts/ranked-list";
+import { PageNotes } from "@/components/layout/page-notes";
 import { SectionCard } from "@/components/layout/section-card";
 import { TabbedCard } from "@/components/layout/tabbed-card";
 import { MetricGrid } from "@/components/metrics/metric-grid";
@@ -10,7 +11,6 @@ import { MetricTile } from "@/components/metrics/metric-tile";
 import { PeriodComparison } from "@/components/metrics/period-comparison";
 import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
-import { Qualifications } from "@/components/states/qualifications";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
 import { UnderDevelopment } from "@/components/states/under-development";
 import { RunOutList } from "@/components/stock/run-out-list";
@@ -23,6 +23,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { getApi } from "@/lib/api/server";
 import { formatValue } from "@/lib/format";
 import { navItemFor } from "@/lib/nav";
+import { noteGroups } from "@/lib/notes";
 import { dayList, type Loaded } from "@/lib/sales/sales";
 import { COVER_DAYS, INVOICE_PAGE_SIZE, loadStock, previousLabel, previousWastageFigure, STOCK_SCOPE, wastageFigure, type Ranked } from "@/lib/stock/stock";
 import { loadStockRecords, loadUrlState, withStockState, type StockTab } from "@/lib/url-state/parsers";
@@ -88,6 +89,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         underDevelopment={
           <UnderDevelopment title="COGS and stock variance by Food and Bev" description="Whole-venue COGS is in the COGS tab. Splitting it by Food and Bev, and stock variance by category, need counts tagged Food or Bev and an expected quantity for each item." />
         }
+        notes={slot("notes")}
       />
       <Suspense>{slot("sheet")}</Suspense>
     </>
@@ -180,16 +182,22 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
 
     return {
       verdict: (
-        <div className="flex flex-col gap-3">
-          <MetricGrid>
-            {model.headlines.map(headline => (
-              <MetricTile key={headline.label} size="md" label={headline.label} unit={headline.unit} polarity={headline.polarity}
-                figure={headline.figure} comparisons={headline.comparisons} qualification={headline.qualification} note={headline.note} />
-            ))}
-          </MetricGrid>
-          <Qualifications notices={model.notices.totals} />
-        </div>
+        <MetricGrid>
+          {model.headlines.map(headline => (
+            <MetricTile key={headline.label} size="md" label={headline.label} unit={headline.unit} polarity={headline.polarity}
+              figure={headline.figure} comparisons={headline.comparisons} qualification={headline.qualification} note={headline.note} />
+          ))}
+        </MetricGrid>
       ),
+      notes: <PageNotes groups={noteGroups([
+        { title: "Totals", notes: model.notices.totals },
+        ...(unsplit ? [] : [
+          { title: "Where the wastage went", notes: model.notices.wastage },
+          { title: "Purchases by supplier", notes: model.notices.suppliers },
+          { title: "May run out", notes: coverNotices },
+        ]),
+        { title: "Records", notes: recordNotices },
+      ])} />,
       chart: unsplit ? (
         <Notice tone="info">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -208,16 +216,16 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             <TabbedCard title="Where the wastage went" viewKey="waste" views={[
               {
                 value: "reasons", label: "Reasons", description: "Recorded wastage by reason, at cost. Open a reason to see its lines.",
-                status: wastageStatus(model.reasons, "wastage by reason"), notices: model.notices.wastage,
+                status: wastageStatus(model.reasons, "wastage by reason"),
                 content: <>{periodLine}<RankedList caption="Wastage by reason" items={model.reasons.kind === "ok" ? rankedItems(model.reasons.value, openGroup("wr", "reason")) : []} /></>,
               },
               {
                 value: "items", label: "Items", description: "Recorded wastage by item, at cost. Open an item to see every time it was wasted.",
-                status: wastageStatus(model.items, "wastage by item"), notices: model.notices.wastage,
+                status: wastageStatus(model.items, "wastage by item"),
                 content: <>{periodLine}<RankedList caption="Wastage by item" items={model.items.kind === "ok" ? rankedItems(model.items.value, openGroup("wi", "item")) : []} /></>,
               },
             ]} />
-            <SectionCard title="Purchases by supplier" description="Invoice lines ex GST. Purchases aren't COGS." notices={model.notices.suppliers}>
+            <SectionCard title="Purchases by supplier" description="Invoice lines ex GST. Purchases aren't COGS.">
               {suppliersStatus.kind === "ready" ? (
                 <RankedList caption="Purchases by supplier" items={(model.suppliers.kind === "ok" ? model.suppliers.value : []).slice(0, DRIVER_ROWS).map(row => ({
                   key: row.name, label: row.name, value: row.value, display: formatValue(row.value, "currency"),
@@ -225,7 +233,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
               ) : <SectionStatusView status={suppliersStatus} />}
             </SectionCard>
             <div className="@3xl:col-span-2">
-              <SectionCard title="May run out" description={`Items forecast to run short in the next ${COVER_DAYS} days, from the last count and forecast sales.`} notices={coverNotices}>
+              <SectionCard title="May run out" description={`Items forecast to run short in the next ${COVER_DAYS} days, from the last count and forecast sales.`}>
                 {runOutStatus.kind === "ready" && model.runOut ? <RunOutList check={model.runOut} days={COVER_DAYS} />
                   : <SectionStatusView status={runOutStatus as Exclude<SectionStatus, { kind: "ready" }>} />}
               </SectionCard>
@@ -255,7 +263,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value."
             : records.tab === "cover" ? `Next ${COVER_DAYS} days, from the last count and forecast sales.`
             : records.tab === "cogs" ? "Opening stock + purchases ex GST − closing stock, for each Monday–Sunday week, for the whole venue. A week without a usable stocktake says why."
-            : undefined} notices={recordNotices}>
+            : undefined}>
           <div className="flex flex-col gap-4">
             <RecordTabs label="Stock records" value={records.tab} tabs={tabs} />
             {records.tab === "invoices" ? checksView : null}

@@ -3,7 +3,6 @@
 import { SegmentedControl } from "@/components/controls/segmented-control";
 import { SeriesLegend } from "@/components/charts/series-legend";
 import type { Series } from "@/components/charts/series";
-import { Qualifications } from "@/components/states/qualifications";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCardView } from "@/lib/url-state/hooks";
@@ -15,7 +14,6 @@ export interface CardView<T extends string> {
   legend?: readonly Series[];
   status?: SectionStatus;
   chart?: boolean;
-  notices?: readonly string[];
   content: React.ReactNode;
 }
 
@@ -45,7 +43,6 @@ export function TabbedCard<T extends string>({ title, viewKey, views }: {
       <CardContent>
         {view.status && view.status.kind !== "ready" ? <SectionStatusView status={view.status} />
           : view.chart ? <div className="h-80 min-w-0">{view.content}</div> : view.content}
-        <Qualifications notices={view.notices} className="mt-4" />
       </CardContent>
     </Card>
   );
