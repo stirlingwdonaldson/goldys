@@ -3,6 +3,7 @@ package com.goldys.platform.reconciliation;
 import com.goldys.platform.canonical.CanonicalProductSalesQuery;
 import com.goldys.platform.canonical.ProductSalesView;
 import com.goldys.platform.canonical.ProductSalesWriteLock;
+import com.goldys.platform.config.VenueClock;
 import com.goldys.platform.metrics.OperationalMetrics;
 import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
@@ -30,6 +31,7 @@ public class ProductSalesProjector {
   private final ReconciliationExceptionRowRepository exceptions;
   private final OperationalMetrics metrics;
   private final ProductSalesWriteLock writeLock;
+  private final VenueClock venueClock;
 
   public ProductSalesProjector(
       CanonicalProductSalesQuery productSales,
@@ -38,7 +40,9 @@ public class ProductSalesProjector {
       ResolvedProductSalesRepository resolved,
       ReconciliationExceptionRowRepository exceptions,
       OperationalMetrics metrics,
-      ProductSalesWriteLock writeLock) {
+      ProductSalesWriteLock writeLock,
+      VenueClock venueClock) {
+    this.venueClock = venueClock;
     this.productSales = productSales;
     this.overrides = overrides;
     this.rules = rules;
@@ -87,6 +91,7 @@ public class ProductSalesProjector {
 
     Map<String, List<ProductSourceTotal>> byPair = new HashMap<>();
     for (ProductSalesView v : productSales.currentProductSales()) {
+      if (!finished(v)) continue;
       byPair
           .computeIfAbsent(v.tradingDate() + SEP + v.productNameKey(), k -> new ArrayList<>())
           .add(
@@ -145,11 +150,16 @@ public class ProductSalesProjector {
 
   private List<ProductSourceTotal> sourcesFor(LocalDate date, String productNameKey) {
     return productSales.currentProductSalesForDateAndProduct(date, productNameKey).stream()
+        .filter(this::finished)
         .map(
             v ->
                 new ProductSourceTotal(
                     v.sourceSystem(), v.quantitySold(), v.amount(), v.recordedAt()))
         .toList();
+  }
+
+  private boolean finished(ProductSalesView v) {
+    return TradingDayCapture.afterDayEnded(v.tradingDate(), v.recordedAt(), venueClock.zone());
   }
 
   private Optional<ResolutionRule> ruleFor(String productNameKey) {

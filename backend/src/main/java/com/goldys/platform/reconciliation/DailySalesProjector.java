@@ -3,6 +3,7 @@ package com.goldys.platform.reconciliation;
 import com.goldys.platform.canonical.CanonicalDailySalesQuery;
 import com.goldys.platform.canonical.DailySalesView;
 import com.goldys.platform.canonical.DailySalesWriteLock;
+import com.goldys.platform.config.VenueClock;
 import com.goldys.platform.metrics.OperationalMetrics;
 import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
@@ -33,6 +34,7 @@ public class DailySalesProjector {
   private final OperationalMetrics metrics;
   private final DailySalesWriteLock writeLock;
   private final ExcludedSaleCategoryTotals excluded;
+  private final VenueClock venueClock;
 
   public DailySalesProjector(
       CanonicalDailySalesQuery dailySales,
@@ -42,8 +44,10 @@ public class DailySalesProjector {
       ReconciliationExceptionRowRepository exceptions,
       OperationalMetrics metrics,
       DailySalesWriteLock writeLock,
-      ExcludedSaleCategoryTotals excluded) {
+      ExcludedSaleCategoryTotals excluded,
+      VenueClock venueClock) {
     this.excluded = excluded;
+    this.venueClock = venueClock;
     this.dailySales = dailySales;
     this.overrides = overrides;
     this.rules = rules;
@@ -86,6 +90,8 @@ public class DailySalesProjector {
     Map<LocalDate, List<SourceTotal>> byDate = new HashMap<>();
     Map<LocalDate, ExcludedSaleCategoryTotals.Excluded> excludedByDate = excluded.forDates(dates);
     for (DailySalesView v : dailySales.currentDailySalesForDates(dates)) {
+      if (!TradingDayCapture.afterDayEnded(v.tradingDate(), v.recordedAt(), venueClock.zone()))
+        continue;
       byDate
           .computeIfAbsent(v.tradingDate(), k -> new ArrayList<>())
           .add(
