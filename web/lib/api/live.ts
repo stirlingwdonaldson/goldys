@@ -26,6 +26,7 @@ import type {
   InvoiceDocument,
   InvoiceIngestFlag,
   InvoiceSummary,
+  LabourPercent,
   LabourSummary,
   RecipeComposition,
   RecipeCosting,
@@ -172,6 +173,8 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
       getJson<WeeklyReportDownload>("/api/reports/weekly/workbook", { from, weeks: String(weeks) }),
 
     getLabourSummary: (from, to) => getJson<LabourSummary>("/api/labour/summary", { from, to }),
+
+    getLabourPercent: (from, to) => getJson<LabourPercent>("/api/labour/percent", { from, to }),
 
     getDataCompleteness: (from, to) => getJson<DataCompleteness>("/api/data-completeness", { from, to }),
 

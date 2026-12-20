@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   demoDataCompleteness,
   demoGaps,
+  demoLabourPercent,
   demoLabourSummary,
   demoNetSales,
   demoStockCover,
@@ -26,6 +27,7 @@ const api: ReportingApi = {
   createWeeklyReportWorkbook: async () => { throw new Error("not used"); },
   downloadWeeklyReport: async () => { throw new Error("not used"); },
   getLabourSummary: async (from, to) => demoLabourSummary(from, to, TODAY),
+  getLabourPercent: async (from, to) => demoLabourPercent(from, to, TODAY),
   getDataCompleteness: async (from, to) => demoDataCompleteness(from, to, TODAY),
   getTopItemStockCover: async days => demoStockCover(days, TODAY),
   getReservationSummary: async date => demoReservationDay(date, TODAY),
@@ -82,7 +84,7 @@ describe("loadHomeBriefing", () => {
     const model = await loadHomeBriefing(api, { period: { grain: "week", start }, scope: "both", today: TODAY });
     const [sales, labour] = model.verdict;
     expect(sales.figure).toMatchObject({ kind: "value", note: { kind: "partial", text: "Sales: Wed missing" } });
-    expect(labour.figure).toEqual({ kind: "missing", reason: "Wages: Thu missing" });
+    expect(labour.figure).toMatchObject({ kind: "value", note: { kind: "partial", text: "Without Wed and Thu" } });
     expect(sales.comparisons.map(c => c.kind)).toEqual(["lastYear"]);
     expect(sales.note).toEqual({ text: "Target needs every day's sales" });
     expect(model.whatMoved).toMatchObject({ kind: "missing", reason: expect.stringContaining("missing, so the gap to target can't be explained yet") });

@@ -1,14 +1,22 @@
 import type { BridgeStep } from "@/components/charts/bridge";
 import type { Figure } from "@/components/metrics/figure";
 import { isApiError } from "@/lib/api/errors";
-import type { DataCompleteness, LabourDay, LabourSummary, ReportingApi } from "@/lib/api/types";
+import type { DataCompleteness, LabourDay, LabourPercent, LabourSummary, ReportingApi } from "@/lib/api/types";
 import { chartWeeks, dayList, salesWindow, type Loaded, type SalesWindow } from "@/lib/sales/sales";
 import { addDays, type Period } from "@/lib/url-state/period";
 import type { Scope } from "@/lib/url-state/parsers";
 
 export const LABOUR_SCOPE = "Labour isn't split by Food and Bev";
-export const LABOUR_PERCENT_NEEDS = "Needs Labour % from the labour report, which doesn't send it yet";
 export const AHEAD_DAYS = 14;
+export const LABOUR_METRIC_LABELS: Readonly<Record<string, string>> = {
+  "labour.actual_hours": "Hours worked",
+  "labour.scheduled_hours": "Rostered hours",
+  "labour.cost": "Wages",
+  "labour.hours_variance": "Hours vs roster",
+  "labour.hours_per_cover": "Hours per cover",
+  "labour.cost_per_cover": "Wages per cover",
+};
+const SUPERSEDED_NOTICES = ["labour.foh_percent:", "labour.boh_percent:"];
 
 export type Department = "FOH" | "BOH" | "Admin";
 export const DEPARTMENTS: readonly Department[] = ["FOH", "BOH", "Admin"];
@@ -105,15 +113,15 @@ export function groupRows(days: readonly LabourDay[], key: (day: LabourDay) => s
     .sort((a, b) => (b.wages ?? -1) - (a.wages ?? -1));
 }
 
-export function departmentRows(days: readonly LabourDay[], summary: LabourSummary): GroupRow[] {
+export function departmentRows(days: readonly LabourDay[], shares: LabourPercent | null): GroupRow[] {
   const percent = (value: number | null | undefined) => value == null ? null : value * 100;
-  const foh = percent(summary.fohLabourCostPercent);
-  const boh = percent(summary.bohLabourCostPercent);
-  const total = percent(summary.labourPercent);
+  const foh = percent(shares?.fohPercent);
+  const boh = percent(shares?.bohPercent);
+  const total = percent(shares?.labourPercent);
   const admin = total !== null && foh !== null && boh !== null ? total - foh - boh : null;
-  const shares: Record<Department, number | null> = { FOH: foh, BOH: boh, Admin: admin };
+  const byDepartment: Record<Department, number | null> = { FOH: foh, BOH: boh, Admin: admin };
   return groupRows(days, day => departmentOf(day.department), DEPARTMENTS)
-    .map(row => ({ ...row, percentOfSales: shares[row.name as Department] }));
+    .map(row => ({ ...row, percentOfSales: byDepartment[row.name as Department] }));
 }
 
 export function rosterBridge(days: readonly LabourDay[]) {
@@ -133,19 +141,28 @@ function partial(gaps: readonly string[]): { kind: "partial"; text: string } | u
   return gaps.length ? { kind: "partial", text: `Wages: ${dayList(gaps)} missing` } : undefined;
 }
 
-export function labourHeadlines({ window, scope, summary, gaps }: {
+export function labourPercentFigure(percent: Loaded<LabourPercent>): Figure {
+  if (percent.kind === "denied") return { kind: "denied", what: "Labour %" };
+  if (percent.kind === "error") return { kind: "missing", reason: "Labour % couldn't be loaded" };
+  const { labourPercent, excludedDays } = percent.value;
+  if (labourPercent === null) return { kind: "missing", reason: "No day has both wages and net sales" };
+  return { kind: "value", value: labourPercent * 100, note: excludedDays.length ? { kind: "partial", text: `Without ${dayList(excludedDays)}` } : undefined };
+}
+
+export function labourHeadlines({ window, scope, summary, percent, gaps }: {
   window: SalesWindow;
   scope: Scope;
   summary: Loaded<LabourSummary>;
+  percent: Loaded<LabourPercent>;
   gaps: readonly string[];
 }): LabourHeadline[] {
-  const percent: LabourHeadline = {
+  const percentTile: LabourHeadline = {
     label: "Labour %", unit: "percent", polarity: "lowerIsBetter", qualification: "Wages only",
     note: { text: "No target set", href: "/plan/targets" }, figure: { kind: "loading" },
   };
   const wages: LabourHeadline = { label: "Wages", unit: "currency", polarity: "neutral", qualification: "Before super", figure: { kind: "loading" } };
   const hours: LabourHeadline = { label: "Hours worked", unit: "hours", polarity: "neutral", figure: { kind: "loading" } };
-  const all = [percent, wages, hours];
+  const all = [percentTile, wages, hours];
   const each = (figure: Figure) => all.map(headline => ({ ...headline, figure }));
   if (scope !== "both") return all.map(headline => ({ ...headline, note: undefined, figure: { kind: "missing", reason: LABOUR_SCOPE } }));
   if (!window.cutoff) return each({ kind: "missing", reason: "No trading day has finished yet" });
@@ -155,14 +172,9 @@ export function labourHeadlines({ window, scope, summary, gaps }: {
   const note = partial(gaps);
   const allMissing = gaps.length > 0 && datesOf(window.start, window.cutoff).every(date => gaps.includes(date));
   const reason = allMissing ? `Wages: ${dayList(gaps)} missing` : "No wages recorded";
-  const percentFigure: Figure = value.labourPercent === undefined
-    ? { kind: "notYetAvailable", needs: LABOUR_PERCENT_NEEDS }
-    : value.labourPercent !== null ? { kind: "value", value: value.labourPercent * 100 }
-    : gaps.length ? { kind: "missing", reason: `Wages: ${dayList(gaps)} missing` }
-    : { kind: "missing", reason };
   const variance = value.variance;
   return [
-    { ...percent, figure: percentFigure },
+    { ...percentTile, figure: labourPercentFigure(percent) },
     { ...wages, figure: value.labourCost === null ? { kind: "missing", reason } : { kind: "value", value: value.labourCost, note } },
     {
       ...hours,
@@ -190,45 +202,23 @@ export function perCoverHeadlines(scope: Scope, summary: Loaded<LabourSummary>):
   }));
 }
 
-export function labourWeeksFromDays(mondays: readonly string[], span: LabourSummary, gaps: readonly string[]): LabourWeek[] {
+export function labourWeeks(mondays: readonly string[], span: LabourSummary, shares: LabourPercent | null, gaps: readonly string[]): LabourWeek[] {
   return mondays.map(week => {
     const end = addDays(week, 6);
-    const incomplete = gaps.some(date => date >= week && date <= end);
-    const sums = totals((span.days ?? []).filter(day => day.date >= week && day.date <= end));
+    const inWeek = (date: string) => date >= week && date <= end;
+    const incomplete = gaps.some(inWeek);
+    const sums = totals((span.days ?? []).filter(day => inWeek(day.date)));
+    const paired = (shares?.days ?? []).filter(day => inWeek(day.date) && day.wages !== null && day.netSales !== null);
+    const sales = paired.reduce((sum, day) => sum + (day.netSales ?? 0), 0);
     return {
       week,
-      labourPercent: null,
+      labourPercent: paired.length === 7 && sales > 0 ? (paired.reduce((sum, day) => sum + (day.wages ?? 0), 0) / sales) * 100 : null,
       rosteredHours: sums.rosteredHours,
       workedHours: incomplete ? null : sums.workedHours,
       rosteredWages: sums.rosteredWages,
       wages: incomplete ? null : sums.wages,
     };
   });
-}
-
-export function labourWeeks(mondays: readonly string[], summaries: readonly Loaded<LabourSummary>[], gaps: readonly string[]): Loaded<LabourWeek[]> {
-  const failed = summaries.find(result => result.kind !== "ok");
-  if (failed) return failed.kind === "denied" ? { kind: "denied" } : { kind: "error" };
-  return {
-    kind: "ok",
-    value: mondays.map((week, index) => {
-      const result = summaries[index];
-      if (!result || result.kind !== "ok") return { week, labourPercent: null, rosteredHours: null, workedHours: null, rosteredWages: null, wages: null };
-      const summary = result.value;
-      const end = addDays(week, 6);
-      const incomplete = gaps.some(date => date >= week && date <= end);
-      const days = (summary.days ?? []).filter(day => day.date >= week && day.date <= end);
-      const sums = totals(days);
-      return {
-        week,
-        labourPercent: summary.labourPercent == null ? null : summary.labourPercent * 100,
-        rosteredHours: sums.rosteredHours,
-        workedHours: incomplete ? null : summary.actualHours,
-        rosteredWages: sums.rosteredWages,
-        wages: incomplete ? null : summary.labourCost,
-      };
-    }),
-  };
 }
 
 async function load<T>(promise: Promise<T>): Promise<Loaded<T>> {
@@ -252,18 +242,19 @@ export async function loadLabour(api: ReportingApi, { period, scope, today }: { 
   const lastChartDay = mondays.length ? addDays(mondays.at(-1)!, 6) : null;
   const gapTo = [cutoff, lastChartDay].filter((date): date is string => date !== null).sort().at(-1) ?? null;
   const gapFrom = [window.start, chartFrom].sort()[0];
-  const [summary, completeness, span] = await Promise.all([
+  const [summary, percent, completeness, span, spanPercent] = await Promise.all([
     load(api.getLabourSummary(window.start, cutoff ?? addDays(today, -1))),
+    cutoff && scope === "both" ? load(api.getLabourPercent(window.start, cutoff)) : Promise.resolve<Loaded<LabourPercent>>({ kind: "error" }),
     gapTo ? load(api.getDataCompleteness(gapFrom, gapTo)) : Promise.resolve<Loaded<DataCompleteness>>({ kind: "error" }),
     mondays.length ? load(api.getLabourSummary(mondays[0], lastChartDay!)) : Promise.resolve(null),
+    mondays.length && scope === "both" ? load(api.getLabourPercent(mondays[0], lastChartDay!)) : Promise.resolve(null),
   ]);
   const report = completeness.kind === "ok" ? completeness.value : null;
   const gaps = cutoff ? tandaGaps(report, window.start, cutoff) : [];
   const chartGaps = gapTo ? tandaGaps(report, gapFrom, gapTo) : [];
   const chart: Loaded<LabourWeek[]> = !span ? { kind: "ok", value: [] }
     : span.kind !== "ok" ? span
-    : span.value.labourPercent === undefined ? { kind: "ok", value: labourWeeksFromDays(mondays, span.value, chartGaps) }
-    : labourWeeks(mondays, await Promise.all(mondays.map(monday => load(api.getLabourSummary(monday, addDays(monday, 6))))), chartGaps);
+    : { kind: "ok", value: labourWeeks(mondays, span.value, spanPercent?.kind === "ok" ? spanPercent.value : null, chartGaps) };
   const allDays = summary.kind === "ok" ? summary.value.days ?? [] : [];
   const inPeriod = cutoff ? allDays.filter(day => day.date >= window.start && day.date <= cutoff) : [];
   const aheadTo = addDays(today, AHEAD_DAYS - 1);
@@ -273,11 +264,11 @@ export async function loadLabour(api: ReportingApi, { period, scope, today }: { 
   return {
     window,
     scope,
-    headlines: labourHeadlines({ window, scope, summary, gaps }),
+    headlines: labourHeadlines({ window, scope, summary, percent, gaps }),
     perCover: perCoverHeadlines(scope, cutoff ? summary : { kind: "error" }),
     chart,
     chartFrom,
-    departments: map(summary, value => departmentRows(inPeriod, value)),
+    departments: map(summary, () => departmentRows(inPeriod, percent.kind === "ok" ? percent.value : null)),
     teams: map(summary, () => groupRows(inPeriod, day => day.department)),
     roster: map(ready, () => rosterBridge(inPeriod)),
     missing: gaps,
@@ -285,6 +276,8 @@ export async function loadLabour(api: ReportingApi, { period, scope, today }: { 
     days: map(summary, () => cutoff ? dayRows(inPeriod, window.start, cutoff) : []),
     teamDays: map(summary, () => inPeriod),
     ahead: map(summary, () => upcoming.length ? dayRows(upcoming, today, aheadTo).filter(row => row.teams.length) : []),
-    notices: summary.kind === "ok" ? [...new Set(summary.value.notices ?? [])] : [],
+    notices: summary.kind === "ok"
+      ? [...new Set(summary.value.notices ?? [])].filter(notice => !SUPERSEDED_NOTICES.some(prefix => notice.startsWith(prefix)))
+      : [],
   };
 }
