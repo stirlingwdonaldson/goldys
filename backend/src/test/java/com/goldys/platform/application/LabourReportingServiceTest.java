@@ -48,7 +48,8 @@ class LabourReportingServiceTest {
         new LabourReportingService(
             mock(MetricQueryService.class),
             permissions,
-            mock(com.goldys.platform.semantic.LabourMetricsQuery.class));
+            mock(com.goldys.platform.semantic.LabourMetricsQuery.class),
+            mock(com.goldys.platform.semantic.LabourPercentQuery.class));
 
     assertThatThrownBy(() -> service.summary(OWNER, FROM, TO))
         .isInstanceOf(AccessDeniedException.class);
@@ -91,7 +92,10 @@ class LabourReportingServiceTest {
     PermissionService permissions = mock(PermissionService.class);
     LabourReportingService service =
         new LabourReportingService(
-            metrics, permissions, mock(com.goldys.platform.semantic.LabourMetricsQuery.class));
+            metrics,
+            permissions,
+            mock(com.goldys.platform.semantic.LabourMetricsQuery.class),
+            mock(com.goldys.platform.semantic.LabourPercentQuery.class));
 
     LabourReportingService.LabourSummary summary = service.summary(OWNER, FROM, TO);
 
@@ -140,7 +144,8 @@ class LabourReportingServiceTest {
         new LabourReportingService(
             metrics,
             mock(PermissionService.class),
-            mock(com.goldys.platform.semantic.LabourMetricsQuery.class));
+            mock(com.goldys.platform.semantic.LabourMetricsQuery.class),
+            mock(com.goldys.platform.semantic.LabourPercentQuery.class));
 
     LabourReportingService.LabourSummary summary = service.summary(OWNER, FROM, TO);
 
@@ -167,7 +172,8 @@ class LabourReportingServiceTest {
         new LabourReportingService(
             metrics,
             mock(PermissionService.class),
-            mock(com.goldys.platform.semantic.LabourMetricsQuery.class));
+            mock(com.goldys.platform.semantic.LabourMetricsQuery.class),
+            mock(com.goldys.platform.semantic.LabourPercentQuery.class));
 
     LabourReportingService.LabourSummary summary = service.summary(OWNER, FROM, TO);
 
