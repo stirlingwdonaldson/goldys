@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { LabourDay, LabourSummary } from "@/lib/api/types";
+import type { LabourDay, LabourPercent, LabourSummary } from "@/lib/api/types";
 import type { SalesWindow } from "@/lib/sales/sales";
-import { dayRows, departmentOf, departmentRows, LABOUR_SCOPE, labourHeadlines, labourWeeks, labourWeeksFromDays, rosterBridge } from "./labour";
+import { dayRows, departmentOf, departmentRows, LABOUR_SCOPE, labourHeadlines, labourWeeks, rosterBridge } from "./labour";
 
 const WEEK: SalesWindow = { start: "2026-12-07", end: "2026-12-13", cutoff: "2026-12-13", complete: true };
 
@@ -12,31 +12,40 @@ function day(date: string, department: string, worked: number | null, rostered: 
 function summary(patch: Partial<LabourSummary> = {}): LabourSummary {
   return {
     from: WEEK.start, to: WEEK.end, scheduledHours: 100, actualHours: 102, labourCost: 3000, variance: 2,
-    hoursPerCover: 1, labourCostPerCover: 30, fohLabourCostPercent: 0.14, bohLabourCostPercent: 0.13, labourPercent: 0.3, ...patch,
+    hoursPerCover: 1, labourCostPerCover: 30, fohLabourCostPercent: 0.14, bohLabourCostPercent: 0.13, ...patch,
   };
 }
 
+function shares(patch: Partial<LabourPercent> = {}): LabourPercent {
+  return {
+    from: WEEK.start, to: WEEK.end, labourPercent: 0.3, fohPercent: 0.14, bohPercent: 0.13, wages: 3000, netSales: 10000,
+    excludedDays: [], days: [], ...patch,
+  };
+}
+
+const OK = { kind: "ok" as const, value: summary() };
+
 describe("labour headlines", () => {
   it("shows every figure as not split under Food or Bev, without the target link", () => {
-    const headlines = labourHeadlines({ window: WEEK, scope: "food", summary: { kind: "ok", value: summary() }, gaps: [] });
+    const headlines = labourHeadlines({ window: WEEK, scope: "food", summary: OK, percent: { kind: "ok", value: shares() }, gaps: [] });
     expect(headlines.map(headline => headline.figure)).toEqual(Array(3).fill({ kind: "missing", reason: LABOUR_SCOPE }));
     expect(headlines[0].note).toBeUndefined();
   });
 
-  it("says Labour % is not yet available when the summary doesn't send it", () => {
-    const [percent] = labourHeadlines({ window: WEEK, scope: "both", summary: { kind: "ok", value: summary({ labourPercent: undefined }) }, gaps: [] });
-    expect(percent.figure.kind).toBe("notYetAvailable");
+  it("shows Labour % from the labour-percent endpoint and names days left out of it", () => {
+    const [percent] = labourHeadlines({ window: WEEK, scope: "both", summary: OK, percent: { kind: "ok", value: shares({ excludedDays: ["2026-12-10"] }) }, gaps: [] });
+    expect(percent.figure).toEqual({ kind: "value", value: 30, note: { kind: "partial", text: "Without Thu 10 Dec" } });
     expect(percent.note).toEqual({ text: "No target set", href: "/plan/targets" });
   });
 
   it("marks wages partial and names the missing Tanda day, never a zero", () => {
-    const [percent, wages] = labourHeadlines({ window: WEEK, scope: "both", summary: { kind: "ok", value: summary({ labourPercent: null }) }, gaps: ["2026-12-10"] });
-    expect(percent.figure).toEqual({ kind: "missing", reason: "Wages: Thu 10 Dec missing" });
+    const [percent, wages] = labourHeadlines({ window: WEEK, scope: "both", summary: OK, percent: { kind: "ok", value: shares({ labourPercent: null }) }, gaps: ["2026-12-10"] });
+    expect(percent.figure).toEqual({ kind: "missing", reason: "No day has both wages and net sales" });
     expect(wages.figure).toEqual({ kind: "value", value: 3000, note: { kind: "partial", text: "Wages: Thu 10 Dec missing" } });
   });
 
   it("shows the denied state for a 403", () => {
-    const headlines = labourHeadlines({ window: WEEK, scope: "both", summary: { kind: "denied" }, gaps: [] });
+    const headlines = labourHeadlines({ window: WEEK, scope: "both", summary: { kind: "denied" }, percent: { kind: "denied" }, gaps: [] });
     expect(headlines.every(headline => headline.figure.kind === "denied")).toBe(true);
   });
 });
@@ -54,9 +63,9 @@ describe("labour breakdown", () => {
   });
 
   it("gives Admin the share of sales left after FOH and BOH", () => {
-    const rows = departmentRows(days, summary());
+    const rows = departmentRows(days, shares());
     expect(rows.find(row => row.name === "Admin")?.percentOfSales).toBeCloseTo(3);
-    expect(departmentRows(days, summary({ labourPercent: null })).find(row => row.name === "Admin")?.percentOfSales).toBeNull();
+    expect(departmentRows(days, shares({ labourPercent: null })).find(row => row.name === "Admin")?.percentOfSales).toBeNull();
   });
 
   it("bridges rostered to worked hours on team-days that have both", () => {
@@ -73,15 +82,18 @@ describe("labour breakdown", () => {
     expect(rows[2]).toMatchObject({ date: "2026-12-09", wages: null, workedHours: null, rosteredHours: null });
   });
 
-  it("blanks a week's wages and hours when Tanda missed a day in it", () => {
-    const weeks = labourWeeks(["2026-11-30", "2026-12-07"], [{ kind: "ok", value: summary() }, { kind: "ok", value: summary() }], ["2026-12-03"]);
-    expect(weeks.kind === "ok" && weeks.value.map(week => week.wages)).toEqual([null, 3000]);
+  it("builds each chart week from one summary's days and blanks a week Tanda missed a day of", () => {
+    const span = summary({ days: [...days, day("2026-12-01", "2. Bar", 5, 5, 150), day("2026-12-03", "2. Bar", 4, 4, 120)] });
+    const weeks = labourWeeks(["2026-11-30", "2026-12-07"], span, null, ["2026-12-03"]);
+    expect(weeks.map(week => [week.wages, week.workedHours, week.rosteredHours])).toEqual([[null, null, 9], [650, 20, 30]]);
   });
 
-  it("builds each chart week from one summary's days", () => {
-    const span = summary({ labourPercent: undefined, days: [...days, day("2026-12-01", "2. Bar", 5, 5, 150), day("2026-12-03", "2. Bar", 4, 4, 120)] });
-    const weeks = labourWeeksFromDays(["2026-11-30", "2026-12-07"], span, ["2026-12-03"]);
-    expect(weeks.map(week => [week.wages, week.workedHours, week.rosteredHours])).toEqual([[null, null, 9], [650, 20, 30]]);
-    expect(weeks.every(week => week.labourPercent === null)).toBe(true);
+  it("gives a week Labour % only when every day has both wages and net sales", () => {
+    const week = (from: string, missing: string | null) => Array.from({ length: 7 }, (_, index) => {
+      const date = `2026-12-${String(Number(from.slice(8)) + index).padStart(2, "0")}`;
+      return { date, wages: date === missing ? null : 300, fohWages: 150, bohWages: 120, netSales: 1000 };
+    });
+    const percent = shares({ days: [...week("2026-12-07", null), ...week("2026-12-14", "2026-12-16")] });
+    expect(labourWeeks(["2026-12-07", "2026-12-14"], summary(), percent, []).map(row => row.labourPercent)).toEqual([30, null]);
   });
 });

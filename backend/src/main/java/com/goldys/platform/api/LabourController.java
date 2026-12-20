@@ -1,5 +1,6 @@
 package com.goldys.platform.api;
 
+import com.goldys.platform.application.LabourPercent;
 import com.goldys.platform.application.LabourReportingService;
 import com.goldys.platform.auth.AccountUserDetails;
 import com.goldys.platform.auth.CurrentUserService;
@@ -28,5 +29,13 @@ public class LabourController {
       @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @AuthenticationPrincipal AccountUserDetails user) {
     return reporting.summary(currentUser.roleOf(user), from, to);
+  }
+
+  @GetMapping("/percent")
+  LabourPercent percent(
+      @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return reporting.percent(currentUser.roleOf(user), from, to);
   }
 }

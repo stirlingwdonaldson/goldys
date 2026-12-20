@@ -4,6 +4,7 @@ import com.goldys.platform.auth.PermissionAction;
 import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
+import com.goldys.platform.semantic.LabourPercentQuery;
 import com.goldys.platform.semantic.catalog.Calendar;
 import com.goldys.platform.semantic.catalog.MetricId;
 import com.goldys.platform.semantic.catalog.MetricQueryService;
@@ -21,14 +22,25 @@ public class LabourReportingService {
   private final MetricQueryService metrics;
   private final PermissionService permissions;
   private final com.goldys.platform.semantic.LabourMetricsQuery labour;
+  private final LabourPercentQuery percent;
 
   public LabourReportingService(
       MetricQueryService metrics,
       PermissionService permissions,
-      com.goldys.platform.semantic.LabourMetricsQuery labour) {
+      com.goldys.platform.semantic.LabourMetricsQuery labour,
+      LabourPercentQuery percent) {
     this.metrics = metrics;
     this.permissions = permissions;
     this.labour = labour;
+    this.percent = percent;
+  }
+
+  public LabourPercent percent(UserRole role, LocalDate from, LocalDate to) {
+    permissions.require(role, RESOURCE_COST, PermissionAction.READ);
+    permissions.require(role, new ResourceKey("reconciliation.sales"), PermissionAction.READ);
+    if (to.isBefore(from)) throw new IllegalArgumentException("to is before from");
+    if (from.plusYears(1).isBefore(to)) throw new IllegalArgumentException("range over a year");
+    return LabourPercent.of(from, to, percent.days(from, to));
   }
 
   public LabourSummary summary(UserRole role, LocalDate from, LocalDate to) {

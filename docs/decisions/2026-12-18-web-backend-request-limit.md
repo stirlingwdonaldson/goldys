@@ -31,8 +31,6 @@ timing out after 30 seconds, sign-in taking about a minute and a second tab not 
 
 These still send one request per week or day and rely on the cap:
 
-- **Labour chart:** weekly Labour % is a ratio Java computes per range. A single range
-  summary returns only the whole range's ratio.
 - **Targets and forecast:** `/api/reports/weekly/targets` takes one week.
 - **Sales trend top sellers:** `/api/dashboard/top-sellers` totals the whole range.
 

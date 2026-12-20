@@ -335,6 +335,7 @@ belong on the metric's analysis page, not in the verdict.
 | 4 | Drivers | What explains the gap: a small bridge or breakdown |
 | 5 | Out of target / out of band | Only when there is something |
 | 6 | Detail tables | Tabbed record tables. The first tab is always weekly or daily rows; further tabs hold the area's record kinds (e.g. Invoices, Stocktakes, Wastage). A tab with exceptions shows their count. Clicking a row opens its record sheet. The chosen tab is in the URL. |
+| 7 | About these figures | Collapsed by default, and absent when there is nothing to say. Every backend notice for the page, gathered from all its sections: first **Data gaps** (one line per gap, naming every metric it affects), then how the figures are measured, grouped by section. Notices never sit under the figures or inside cards. |
 
 ### Plan
 

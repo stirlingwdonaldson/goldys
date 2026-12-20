@@ -4,14 +4,14 @@ import type { Polarity } from "@/components/metrics/delta";
 import type { Figure } from "@/components/metrics/figure";
 import type {
   DataCompleteness,
-  LabourSummary,
+  LabourPercent,
   ReportingApi,
   ReservationSummary,
   StockCoverForecast,
   WeeklyReportWeek,
 } from "@/lib/api/types";
 import type { Unit } from "@/lib/format";
-import { LABOUR_PERCENT_NEEDS, LABOUR_SCOPE } from "@/lib/labour/labour";
+import { LABOUR_SCOPE } from "@/lib/labour/labour";
 import { coverCaveat, coverCheck } from "@/lib/stock/cover";
 import { datesOf, dayList, mondaysBetween, salesBridge, salesWindow, sumTargets, type SalesWindow } from "@/lib/sales/sales";
 import { wastageHeadline } from "@/lib/stock/stock";
@@ -171,7 +171,7 @@ function missingSourceDays(completeness: DataCompleteness | null, source: string
 }
 
 function labourTile({ labour, window, scope, completeness }: {
-  labour: LabourSummary | null;
+  labour: LabourPercent | null;
   window: HomeWindow;
   scope: Scope;
   completeness: DataCompleteness | null;
@@ -187,10 +187,12 @@ function labourTile({ labour, window, scope, completeness }: {
   };
   if (scope !== "both") return { ...base, note: undefined, figure: { kind: "missing", reason: LABOUR_SCOPE } };
   if (!window.cutoff) return { ...base, figure: { kind: "missing", reason: "No trading day has finished yet" } };
-  if (labour?.labourPercent != null) return { ...base, figure: { kind: "value", value: labour.labourPercent * 100 } };
-  if (labour && labour.labourPercent === undefined) return { ...base, figure: { kind: "notYetAvailable", needs: LABOUR_PERCENT_NEEDS } };
+  if (labour?.labourPercent != null) {
+    const without = labour.excludedDays;
+    return { ...base, figure: { kind: "value", value: labour.labourPercent * 100, note: without.length ? { kind: "partial", text: `Without ${listDays(without, window)}` } : undefined } };
+  }
   const gaps = missingSourceDays(completeness, "TANDA", window.start, window.cutoff);
-  const reason = gaps.length ? `Wages: ${listDays(gaps, window)} missing` : labour ? "No wages recorded" : "Wages couldn't be loaded";
+  const reason = gaps.length ? `Wages: ${listDays(gaps, window)} missing` : labour ? "No day has both wages and net sales" : "Labour % couldn't be loaded";
   return { ...base, figure: { kind: "missing", reason } };
 }
 
@@ -309,8 +311,8 @@ export function startHomeBriefing(api: ReportingApi, { period, scope, today }: {
   const thisYear = reportsFor(api, [...window.weeks, lastWeekStart]);
   const lastYearReports = reportsFor(api, [...lastYearWeeks, addDays(lastWeekStart, LAST_YEAR)]);
   const completeness = settle(api.getDataCompleteness(window.start, window.end));
-  const labour = window.cutoff && scope === "both" ? settle(api.getLabourSummary(window.start, window.cutoff)) : Promise.resolve(null);
-  const lastWeekLabour = settle(api.getLabourSummary(lastWeekStart, lastWeekWindow.end));
+  const labour = window.cutoff && scope === "both" ? settle(api.getLabourPercent(window.start, window.cutoff)) : Promise.resolve(null);
+  const lastWeekLabour = settle(api.getLabourPercent(lastWeekStart, lastWeekWindow.end));
   const bookings = bookingsByDay(api, bookingDates, 0);
   const bookingsLastYear = bookingsByDay(api, bookingDates, LAST_YEAR);
   const stock = window.current ? settle(api.getTopItemStockCover(7)) : Promise.resolve(null);
@@ -354,8 +356,8 @@ export function startHomeBriefing(api: ReportingApi, { period, scope, today }: {
         foodShare: shareOf(weeks, "food_sales", soFar),
         bevShare: shareOf(weeks, "beverage_sales", soFar),
         foodShareLastYear: shareOf(lastYear, "food_sales", soFar.map(date => addDays(date, LAST_YEAR))),
-        fohPercent: labour?.fohLabourCostPercent != null ? labour.fohLabourCostPercent * 100 : null,
-        bohPercent: labour?.bohLabourCostPercent != null ? labour.bohLabourCostPercent * 100 : null,
+        fohPercent: labour?.fohPercent != null ? labour.fohPercent * 100 : null,
+        bohPercent: labour?.bohPercent != null ? labour.bohPercent * 100 : null,
         wastagePercent: wastage.figure.kind === "value" ? wastage.figure.value : null,
         wastageLimit: limit?.value ?? null,
         bookedCovers: sumOrNull(bookings.map(summary => summary?.bookedCovers ?? null)),

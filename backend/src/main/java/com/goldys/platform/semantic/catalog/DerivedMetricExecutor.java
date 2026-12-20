@@ -2,6 +2,7 @@ package com.goldys.platform.semantic.catalog;
 
 import com.goldys.platform.semantic.LabourMetric;
 import com.goldys.platform.semantic.LabourMetricsQuery;
+import com.goldys.platform.semantic.LabourPercentQuery;
 import com.goldys.platform.semantic.MissingDataStatus;
 import com.goldys.platform.semantic.ProductMetricsQuery;
 import com.goldys.platform.semantic.ProductRanking;
@@ -20,8 +21,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class DerivedMetricExecutor implements MetricExecutor {
   private static final int SCALE = 4;
-  static final Set<String> FOH_TEAMS = Set.of("1. FOH Managers", "2. Bar", "3. Floor", "4. Bussy");
-  static final Set<String> BOH_TEAMS = Set.of("5. Kitchen Managers", "6. Kitchen", "7. KP");
+  static final Set<String> FOH_TEAMS = LabourPercentQuery.FOH_TEAMS;
+  static final Set<String> BOH_TEAMS = LabourPercentQuery.BOH_TEAMS;
 
   private final Map<MetricId, MetricExecutor> base;
   private final LabourMetricsQuery labour;

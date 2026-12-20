@@ -25,6 +25,7 @@ export interface ReportingApi extends SalesApi, StockApi, CashApi, GuestsApi {
   createWeeklyReportWorkbook(from: string, weeks: number): Promise<WeeklyReportWorkbook>;
   downloadWeeklyReport(from: string, weeks: number): Promise<WeeklyReportDownload>;
   getLabourSummary(from: string, to: string): Promise<LabourSummary>;
+  getLabourPercent(from: string, to: string): Promise<LabourPercent>;
   getDataCompleteness(from: string, to: string): Promise<DataCompleteness>;
   getTopItemStockCover(horizonDays: number): Promise<StockCoverForecast>;
   getReservationSummary(date: string): Promise<ReservationSummary | null>;
@@ -360,6 +361,26 @@ export interface LabourDay {
   hasConflict: boolean;
 }
 
+export interface LabourSalesDay {
+  date: string;
+  wages: number | null;
+  fohWages: number | null;
+  bohWages: number | null;
+  netSales: number | null;
+}
+
+export interface LabourPercent {
+  from: string;
+  to: string;
+  labourPercent: number | null;
+  fohPercent: number | null;
+  bohPercent: number | null;
+  wages: number | null;
+  netSales: number | null;
+  excludedDays: string[];
+  days: LabourSalesDay[];
+}
+
 export interface LabourSummary {
   from: string;
   to: string;
@@ -371,7 +392,6 @@ export interface LabourSummary {
   labourCostPerCover: number | null;
   fohLabourCostPercent: number | null;
   bohLabourCostPercent: number | null;
-  labourPercent?: number | null;
   notices?: string[];
   days?: LabourDay[];
 }

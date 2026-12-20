@@ -13,6 +13,7 @@ import type {
   ForecastRun,
   DataCompleteness,
   LabourDay,
+  LabourPercent,
   LabourSummary,
   ReportingApi,
   CashApi,
@@ -332,8 +333,35 @@ export function demoLabourSummary(from: string, to: string, today = venueToday()
     labourCostPerCover: totalWages !== null && covers ? totalWages / covers : null,
     fohLabourCostPercent: ratio(FOH_SHARE),
     bohLabourCostPercent: ratio(BOH_SHARE),
-    labourPercent: ratio(1),
     notices: ["DEMO data. Wages only; super and other employment costs excluded."],
+    days,
+  };
+}
+
+export function demoLabourPercent(from: string, to: string, today = venueToday()): LabourPercent {
+  const days = datesOf(from, to).map(date => {
+    const wages = demoWages(date, today);
+    return {
+      date,
+      wages,
+      fohWages: wages === null ? null : Math.round(wages * FOH_SHARE),
+      bohWages: wages === null ? null : Math.round(wages * BOH_SHARE),
+      netSales: demoNetSales(date, today),
+    };
+  });
+  const paired = days.filter(day => day.wages !== null && day.netSales !== null);
+  const total = (pick: (day: typeof days[number]) => number | null) => paired.length ? paired.reduce((sum, day) => sum + (pick(day) ?? 0), 0) : null;
+  const sales = total(day => day.netSales);
+  const share = (part: number | null) => part === null || !sales ? null : part / sales;
+  return {
+    from,
+    to,
+    labourPercent: share(total(day => day.wages)),
+    fohPercent: share(total(day => day.fohWages)),
+    bohPercent: share(total(day => day.bohWages)),
+    wages: total(day => day.wages),
+    netSales: sales,
+    excludedDays: days.filter(day => !paired.includes(day)).map(day => day.date),
     days,
   };
 }
@@ -571,6 +599,9 @@ export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | ke
     },
     async getLabourSummary(from, to) {
       return demoLabourSummary(from, to);
+    },
+    async getLabourPercent(from, to) {
+      return demoLabourPercent(from, to);
     },
     async getDataCompleteness(from, to) {
       return demoDataCompleteness(from, to);
