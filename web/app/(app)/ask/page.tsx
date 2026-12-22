@@ -38,18 +38,20 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
   };
 
   return (
-    <div className="@container flex h-[calc(100svh-5.5rem)] flex-col gap-6 sm:h-[calc(100svh-6.5rem)]">
-      <PageHeader title="Ask Goldy's" action={<NewConversationLink href={href({})} />} />
-      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-6 @3xl:grid-cols-[minmax(0,1fr)_18rem] @3xl:grid-rows-1">
-        <section aria-label="Conversation" className="flex min-h-0 min-w-0 flex-col gap-4">
-          {threadFailure === "denied" ? <PermissionDenied what="this conversation" className="items-start p-0 text-left" /> : null}
-          {threadFailure === "failed" ? <Notice tone="bad">This conversation couldn&apos;t be loaded.</Notice> : null}
-          {thread ? <ResumeThread thread={thread} /> : null}
-          <AskConversation variant="page" className="flex-1" />
-        </section>
-        <AskHistory className="max-h-56 @3xl:max-h-full" threads={threads} status={historyStatus} current={thread?.id ?? null}
-          hrefFor={id => href({ [ASK_THREAD_KEY]: id })} />
-      </div>
+    <div className="flex h-[calc(100svh-5.5rem)] flex-col gap-6 sm:h-[calc(100svh-6.5rem)]">
+      <PageHeader title="Ask Goldy's" action={
+        <div className="flex flex-wrap gap-2">
+          <AskHistory status={historyStatus} current={thread?.id ?? null}
+            threads={threads.map(item => ({ ...item, href: href({ [ASK_THREAD_KEY]: item.id }) }))} />
+          <NewConversationLink href={href({})} />
+        </div>
+      } />
+      <section aria-label="Conversation" className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+        {threadFailure === "denied" ? <PermissionDenied what="this conversation" className="items-start p-0 text-left" /> : null}
+        {threadFailure === "failed" ? <Notice tone="bad">This conversation couldn&apos;t be loaded.</Notice> : null}
+        {thread ? <ResumeThread thread={thread} /> : null}
+        <AskConversation variant="page" className="flex-1" />
+      </section>
     </div>
   );
 }

@@ -11,8 +11,25 @@ export default defineConfig({
     },
   },
   test: {
-    environment: "node",
-    include: ["**/*.test.{ts,tsx}"],
-    exclude: ["node_modules/**", ".next/**"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          include: ["**/*.test.{ts,tsx}"],
+          exclude: ["node_modules/**", ".next/**", "**/*.dom.test.tsx"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "dom",
+          environment: "jsdom",
+          include: ["**/*.dom.test.tsx"],
+          exclude: ["node_modules/**", ".next/**"],
+        },
+      },
+    ],
   },
 });
