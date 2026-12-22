@@ -19,8 +19,8 @@ import type {
 
 interface Decision { source: string; reason: string | null; by: string; at: string }
 
-const store = ((globalThis as { goldysDemoDecisions?: { decisions: Map<string, Decision>; audit: ReconciliationAuditEntry[] } })
-  .goldysDemoDecisions ??= { decisions: new Map(), audit: [] });
+const store = ((globalThis as { goldysDemoDecisions?: { decisions: Map<string, Decision>; audit: ReconciliationAuditEntry[]; globalRules: Map<string, ResolutionRule> } })
+  .goldysDemoDecisions ??= { decisions: new Map(), audit: [], globalRules: new Map() });
 const decisions = store.decisions;
 
 const RUN_SECONDS = 20;
@@ -75,6 +75,7 @@ export function demoConnectorFailures(today = venueToday()): ConnectorFailureEvi
 }
 
 function dailyExceptions(today: string): ReconciliationException[] {
+  if (store.globalRules.has("daily_sales")) return [];
   return dailyExceptionsUnfiltered(today).filter(row => !decisions.has(`daily:${row.recordId}`));
 }
 
@@ -89,6 +90,7 @@ const PRODUCTS = [
 ];
 
 function productExceptions(today: string): ReconciliationException[] {
+  if (store.globalRules.has("product_sales")) return [];
   return PRODUCTS.map(row => {
     const date = addDays(today, -row.days);
     return exception(row.product, row.product,
@@ -121,6 +123,14 @@ const RULES: ResolutionRule[] = [
   { id: "rule-1", entityType: "daily_sales", fieldKey: "daily_sales", strategy: "priority", sourcePriority: ["LIGHTSPEED", "CTB"], agreementTolerance: 5, updatedAt: "2026-11-29T07:00:00Z", updatedBy: "Demo Owner" },
   { id: "rule-2", entityType: "product_sales", fieldKey: "*", strategy: "manual", updatedAt: "2026-11-27T05:00:00Z", updatedBy: "Demo Owner" },
 ];
+
+function applyEverywhere(entityType: "daily_sales" | "product_sales", source: string) {
+  const base = RULES.find(rule => rule.entityType === entityType)!;
+  const updatedAt = new Date().toISOString();
+  store.globalRules.set(entityType, { ...base, strategy: "priority", sourcePriority: [source, ...["LIGHTSPEED", "CTB"].filter(other => other !== source)],
+    flagDifferences: false, updatedAt, updatedBy: "Demo Owner" });
+  store.audit = [{ kind: "rule", change: "updated", entityType, fieldKey: base.fieldKey, source: null, reason: null, by: "Demo Owner", at: updatedAt }, ...store.audit];
+}
 
 function baseAudit(): ReconciliationAuditEntry[] {
   return [
@@ -173,16 +183,18 @@ export function createDemoDataApi(today = venueToday()): DataApi {
         fields: [{ name: product, label: product, sources: [{ source: "LIGHTSPEED", value: row.lightspeed }, { source: "CTB", value: row.ctb }], overridden: false }] },
       `product:${date}:${product}`);
     },
-    async saveOverride({ recordId, field, source, reason }) {
+    async saveOverride({ recordId, field, source, reason, global }) {
+      if (global) applyEverywhere("daily_sales", source);
       decide(`daily:${recordId}`, "daily_sales", field, source, reason);
       return { ok: true, recordId, field };
     },
-    async saveProductOverride({ date, product, source, reason }) {
+    async saveProductOverride({ date, product, source, reason, global }) {
+      if (global) applyEverywhere("product_sales", source);
       decide(`product:${date}:${product}`, "product_sales", product, source, reason);
       return { ok: true, recordId: product, field: product };
     },
     async listResolutionRules() {
-      return RULES;
+      return RULES.map(rule => store.globalRules.get(rule.entityType) ?? rule);
     },
     async getRecomputeStatus(): Promise<RecomputeStatus> {
       return { state: "complete", lastChangedAt: "2026-11-29T07:02:00Z" };

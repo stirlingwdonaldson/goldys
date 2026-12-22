@@ -11,6 +11,7 @@ import com.goldys.platform.reconciliation.OverrideAuditService;
 import com.goldys.platform.reconciliation.ProductSalesExceptionQuery;
 import com.goldys.platform.reconciliation.ProductSalesOverrideService;
 import com.goldys.platform.reconciliation.ReconciliationExceptionQuery;
+import com.goldys.platform.reconciliation.ResolutionRuleService;
 import com.goldys.platform.reconciliation.RuleAuditService;
 import com.goldys.platform.semantic.DataPage;
 import java.math.BigDecimal;
@@ -21,6 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ReconciliationApplicationService {
@@ -33,6 +35,7 @@ public class ReconciliationApplicationService {
   private final CanonicalProductSalesQuery productSales;
   private final DailySalesOverrideService dailyOverrides;
   private final ProductSalesOverrideService productOverrides;
+  private final ResolutionRuleService rules;
   private final RuleAuditService ruleAudit;
   private final OverrideAuditService overrideAudit;
   private final PermissionService permissions;
@@ -44,6 +47,7 @@ public class ReconciliationApplicationService {
       CanonicalProductSalesQuery productSales,
       DailySalesOverrideService dailyOverrides,
       ProductSalesOverrideService productOverrides,
+      ResolutionRuleService rules,
       RuleAuditService ruleAudit,
       OverrideAuditService overrideAudit,
       PermissionService permissions) {
@@ -53,6 +57,7 @@ public class ReconciliationApplicationService {
     this.productSales = productSales;
     this.dailyOverrides = dailyOverrides;
     this.productOverrides = productOverrides;
+    this.rules = rules;
     this.ruleAudit = ruleAudit;
     this.overrideAudit = overrideAudit;
     this.permissions = permissions;
@@ -122,19 +127,33 @@ public class ReconciliationApplicationService {
     return new ProductRecord(product, product, "product", List.of(field));
   }
 
+  @Transactional
   public OverrideResult overrideDaily(
-      UserRole role, String actorEmail, LocalDate date, String source, String reason) {
+      UserRole role,
+      String actorEmail,
+      LocalDate date,
+      String source,
+      String reason,
+      boolean global) {
+    if (global) {
+      rules.useSourceEverywhere(role, actorEmail, "daily_sales", source);
+    }
     dailyOverrides.save(role, actorEmail, date, source, reason);
     return new OverrideResult(true, date.toString(), "daily_sales");
   }
 
+  @Transactional
   public OverrideResult overrideProduct(
       UserRole role,
       String actorEmail,
       LocalDate date,
       String product,
       String source,
-      String reason) {
+      String reason,
+      boolean global) {
+    if (global) {
+      rules.useSourceEverywhere(role, actorEmail, "product_sales", source);
+    }
     productOverrides.save(role, actorEmail, date, product, source, reason);
     return new OverrideResult(true, product, "product");
   }

@@ -32,7 +32,7 @@ export type ConflictTab = (typeof CONFLICT_TABS)[number];
 
 export const DECISION_RESULT_KEY = "saved";
 
-export const DECISION_RESULTS = ["saved", "denied", "failed", "invalid"] as const;
+export const DECISION_RESULTS = ["saved", "global", "denied", "failed", "invalid"] as const;
 
 export type DecisionResult = (typeof DECISION_RESULTS)[number];
 

@@ -60,7 +60,8 @@ public class ResolutionRuleController {
             body.strategy(),
             body.customLogic(),
             body.sourcePriority(),
-            body.agreementTolerance()));
+            body.agreementTolerance(),
+            body.flagDifferences()));
   }
 
   @DeleteMapping("/rules/{id}")
@@ -88,5 +89,6 @@ public class ResolutionRuleController {
       String strategy,
       String customLogic,
       List<String> sourcePriority,
-      java.math.BigDecimal agreementTolerance) {}
+      java.math.BigDecimal agreementTolerance,
+      Boolean flagDifferences) {}
 }

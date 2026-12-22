@@ -20,6 +20,7 @@ import { venueToday } from "@/lib/url-state/period";
 
 const RESULT: Record<DecisionResult, { tone: NoticeTone; text: string }> = {
   saved: { tone: "good", text: "Saved. Your reports now use that figure." },
+  global: { tone: "good", text: "Saved as a global rule. Your reports use that source every day, and differences are no longer flagged." },
   denied: { tone: "bad", text: "You can't decide this figure. An owner can give you access." },
   failed: { tone: "bad", text: "Your choice wasn't saved. Try again." },
   invalid: { tone: "bad", text: "Pick the figure to use, then save." },
@@ -64,17 +65,17 @@ export default async function ConflictsPage({ searchParams }: { searchParams: Pr
     if (local.tab === "rules") {
       const rules = model.rules ?? { kind: "error" as const };
       return (
-        <SectionCard title="Rules" description="How Goldy's picks a figure when sources disagree. Changing a rule is done in the current app for now."
+        <SectionCard title="Rules" description="How Goldy's picks a figure when sources disagree. Choose “Make this a global rule” on a conflict to set one. Other changes are done in the current app for now."
           status={rules.kind === "ok" && !rules.value.length ? { kind: "empty", message: "No rules set, so every disagreement is listed here" } : statusOf(rules, "rules")}>
           {rules.kind === "ok" ? <RuleList rules={rules.value.map(rule => ({ ...ruleLine(rule), changed: when(rule.updatedAt) }))} /> : null}
         </SectionCard>
       );
     }
     if (local.tab === "products") {
-      const view = exceptions("product", model.products, "Every item's sales agree across sources");
+      const view = exceptions("product", model.products, "No item's sales need a decision");
       return <SectionCard title="Items sold" description="These change top sellers and category mix." status={view.status} flush>{view.content}</SectionCard>;
     }
-    const view = exceptions("daily", model.daily, "Every day's sales agree across sources");
+    const view = exceptions("daily", model.daily, "No day's sales need a decision");
     return <SectionCard title="Daily sales" description="These change Net sales. Choose which source's figure to use." status={view.status} flush>{view.content}</SectionCard>;
   })();
 

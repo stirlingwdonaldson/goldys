@@ -10,6 +10,9 @@ Evidence (`docs/operations/data-pipeline-map.md` defects 1, 3 and 4, 11 December
 reconciliation-date Insights facts (26 Sep-31 Oct) stayed current, including 22 Oct at
 +$8,103.09; and April-October 2026 resolved from CTB alone although Lightspeed payments existed.
 
+**Superseded in part, 22 December 2026:** differences are
+[no longer flagged](2026-12-22-lightspeed-differences-not-flagged.md).
+
 ## Rule
 
 - V146 supersedes the current daily-sales rule with `priority` over

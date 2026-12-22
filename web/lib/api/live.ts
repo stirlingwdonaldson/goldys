@@ -363,11 +363,11 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     getProductRecord: (date, product) =>
       getJson<ReconciliationRecord>(`/api/reconciliation/products/${encodeURIComponent(date)}/${encodeURIComponent(product)}`, {}),
 
-    saveOverride: ({ recordId, source, reason }) =>
-      postJson<OverrideResult>(`/api/reconciliation/records/${encodeURIComponent(recordId)}/override`, { source, reason }),
+    saveOverride: ({ recordId, source, reason, global }) =>
+      postJson<OverrideResult>(`/api/reconciliation/records/${encodeURIComponent(recordId)}/override`, { source, reason, global }),
 
-    saveProductOverride: ({ date, product, source, reason }) =>
-      postJson<OverrideResult>(`/api/reconciliation/products/${encodeURIComponent(date)}/${encodeURIComponent(product)}/override`, { source, reason }),
+    saveProductOverride: ({ date, product, source, reason, global }) =>
+      postJson<OverrideResult>(`/api/reconciliation/products/${encodeURIComponent(date)}/${encodeURIComponent(product)}/override`, { source, reason, global }),
 
     listResolutionRules: () => getJson<ResolutionRule[]>("/api/reconciliation/rules", {}),
 

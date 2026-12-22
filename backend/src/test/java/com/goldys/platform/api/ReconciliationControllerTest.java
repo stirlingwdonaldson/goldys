@@ -1,6 +1,7 @@
 package com.goldys.platform.api;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
@@ -87,7 +88,7 @@ class ReconciliationControllerTest {
     when(currentUser.roleOf(any())).thenReturn(ownerRole());
     doThrow(AccessDeniedException.forResource("reconciliation.sales"))
         .when(reconciliation)
-        .overrideDaily(any(), any(), any(), any(), any());
+        .overrideDaily(any(), any(), any(), any(), any(), anyBoolean());
 
     mvc.perform(
             post("/api/reconciliation/records/2026-09-13/override")
@@ -102,7 +103,7 @@ class ReconciliationControllerTest {
   @Test
   void overrideReturnsOk() throws Exception {
     when(currentUser.roleOf(any())).thenReturn(ownerRole());
-    when(reconciliation.overrideDaily(any(), any(), any(), any(), any()))
+    when(reconciliation.overrideDaily(any(), any(), any(), any(), any(), anyBoolean()))
         .thenReturn(
             new ReconciliationApplicationService.OverrideResult(true, "2026-09-13", "daily_sales"));
 
@@ -115,6 +116,30 @@ class ReconciliationControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.ok").value(true))
         .andExpect(jsonPath("$.recordId").value("2026-09-13"));
+  }
+
+  @Test
+  void overrideAppliesEverywhereOnlyWhenAsked() throws Exception {
+    when(currentUser.roleOf(any())).thenReturn(ownerRole());
+    for (String body :
+        new String[] {
+          "{\"source\":\"LIGHTSPEED\"}", "{\"source\":\"LIGHTSPEED\",\"global\":true}"
+        }) {
+      mvc.perform(
+              post("/api/reconciliation/records/2026-09-13/override")
+                  .with(authenticated(owner()))
+                  .with(csrf())
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(body))
+          .andExpect(status().isOk());
+    }
+    var order = org.mockito.Mockito.inOrder(reconciliation);
+    order
+        .verify(reconciliation)
+        .overrideDaily(any(), any(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(false));
+    order
+        .verify(reconciliation)
+        .overrideDaily(any(), any(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(true));
   }
 
   @Test
