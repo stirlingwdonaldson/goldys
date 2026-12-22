@@ -87,7 +87,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         outOfTarget={slot("outOfTarget")}
         table={slot("table")}
         underDevelopment={
-          <UnderDevelopment title="COGS and stock variance by Food and Bev" description="Whole-venue COGS is in the COGS tab. Splitting it by Food and Bev, and stock variance by category, need counts tagged Food or Bev and an expected quantity for each item." />
+          <UnderDevelopment title="Stock variance by Food and Bev" description="Food and Bev COGS are in the COGS tab. Variance needs an expected quantity for each counted item, from sales and recipes, to set against what was counted." />
         }
         notes={slot("notes")}
       />
@@ -149,7 +149,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       }
       if (!finished) return <SectionStatusView status={{ kind: "empty", message: NOT_FINISHED }} />;
       if (records.tab === "cogs" && model.cogs) {
-        return view(model.cogs, "COGS", value => value.weeks.length ? null : "No whole week starts in this period", value => <CogsWeeksTable rows={value.weeks} />);
+        return view(model.cogs, "COGS", value => value.weeks.length ? null : "No whole week starts in this period", value => <CogsWeeksTable rows={value.weeks} scope={state.scope} />);
       }
       if (records.tab === "wastage") {
         return view(model.wastageRecords, "wastage records", rows => rows.length ? null : "No wastage recorded in this period", rows => <WastageRecordsTable rows={rows} />);

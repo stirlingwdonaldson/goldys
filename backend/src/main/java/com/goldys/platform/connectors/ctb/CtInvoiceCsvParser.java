@@ -99,7 +99,8 @@ public class CtInvoiceCsvParser {
               optionalMoney(columns, r, "LineTotal"),
               optionalMoney(columns, r, "LineTax"),
               optionalMoney(columns, r, "LineDiscount"),
-              optionalString(columns, r, "LineTaxFlag")));
+              optionalString(columns, r, "LineTaxFlag"),
+              optionalString(columns, r, "StockGLCode")));
     }
 
     List<CtInvoice> out = new ArrayList<>();
@@ -122,7 +123,8 @@ public class CtInvoiceCsvParser {
               g.invoiceTaxFlag,
               g.documentType,
               g.outletCode,
-              g.outletName));
+              g.outletName,
+              g.supplierGlCode));
     }
     for (CtInvoice invoice : out) {
       if (!validator.validateOutput(CONTRACT, OUTPUT_MAPPER.valueToTree(invoice)).isEmpty()) {
@@ -149,6 +151,7 @@ public class CtInvoiceCsvParser {
     final String documentType;
     final String outletCode;
     final String outletName;
+    final String supplierGlCode;
     final List<CtInvoiceLine> lines = new ArrayList<>();
     final LinkedHashSet<String> pdfFilenames = new LinkedHashSet<>();
 
@@ -168,6 +171,7 @@ public class CtInvoiceCsvParser {
       documentType = optionalString(columns, row, "DocumentType");
       outletCode = optionalString(columns, row, "OutletCode");
       outletName = optionalString(columns, row, "OutletName");
+      supplierGlCode = optionalString(columns, row, "SupplierGLCode");
     }
   }
 

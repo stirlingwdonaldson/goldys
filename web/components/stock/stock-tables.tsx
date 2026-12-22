@@ -3,13 +3,14 @@
 import { MissingValue } from "@/components/states/missing-value";
 import { StatusBadge } from "@/components/states/status-badge";
 import { DataTable, type Column, type ServerPagination } from "@/components/tables/data-table";
-import type { CogsStocktake, CogsWeek, InvoiceIngestFlag, InvoiceSummary, RecipeCosting, SalesNature, StockCoverItem, StocktakeLine, WastageLine } from "@/lib/api/types";
+import type { CogsSide, CogsStocktake, CogsWeek, InvoiceIngestFlag, InvoiceSummary, RecipeCosting, SalesNature, StockCoverItem, StocktakeLine, WastageLine } from "@/lib/api/types";
 import { formatValue, type Unit } from "@/lib/format";
 import { invoiceFlagDetail, invoiceFlagLabel } from "@/lib/stock/invoice-flags";
 import { costSourceLabel, sellingPrice, type SellingPrice } from "@/lib/stock/recipes";
-import { reasonOf, type CountedStocktake, type ItemChange, type StockRow, type WastageGroupKind, type WastageRecord } from "@/lib/stock/stock";
+import { cogsFor, reasonOf, type CountedStocktake, type ItemChange, type StockRow, type WastageGroupKind, type WastageRecord } from "@/lib/stock/stock";
 import { useSaleSearch, useServerRecord } from "@/lib/url-state/hooks";
 import { dayLabel, formatDay } from "@/lib/url-state/period";
+import type { Scope } from "@/lib/url-state/parsers";
 import { formatWhen } from "@/lib/data/sources";
 
 const amountOf = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 2 });
@@ -132,43 +133,92 @@ export function StocktakesTable({ rows }: { rows: readonly CountedStocktake[] })
     onOpenRow={row => openRecord(`s:${row.stocktakeId}`)} openLabel={row => `Open the count on ${dayLabel(row.date)}`} />;
 }
 
-function stockCell(count: CogsStocktake | null) {
+function countedFor(count: CogsStocktake, scope: Scope): number | null {
+  if (scope === "food") return count.food;
+  if (scope === "bev") return count.bev;
+  return count.food === null || count.bev === null ? count.value : count.food + count.bev;
+}
+
+function stockCell(count: CogsStocktake | null, scope: Scope) {
   if (!count) return <MissingValue reason="No usable stocktake" />;
+  const value = countedFor(count, scope);
   return (
     <span className="inline-flex flex-col items-end">
-      {formatValue(count.value, "currency", { cents: true })}
+      {value === null ? <MissingValue reason="The count isn't split by Food and Bev" /> : formatValue(value, "currency", { cents: true })}
       <span className="text-xs text-muted-foreground">Counted {dayLabel(count.date)}</span>
     </span>
   );
 }
 
-const COGS_COLUMNS: Column<CogsWeek>[] = [
-  { id: "week", header: "Week", value: row => row.weekStart, cell: row => (
-    <span className="inline-flex flex-col gap-1">
-      <span>{formatDay(row.weekStart, false)} – {formatDay(row.weekEnd, false)}</span>
-      {row.missingReason ? <span className="max-w-64 text-xs whitespace-normal text-muted-foreground">{row.missingReason}</span> : null}
+function sideOf(row: CogsWeek, scope: Scope): CogsSide | null {
+  return scope === "food" ? row.food : scope === "bev" ? row.bev : null;
+}
+
+function purchasesFor(row: CogsWeek, scope: Scope): number | null {
+  return scope === "both" ? row.purchasesExGst : sideOf(row, scope)?.purchasesExGst ?? null;
+}
+
+function leftOut(row: CogsWeek): string | null {
+  const parts = [
+    row.otherGlPurchasesExGst ? `${formatValue(row.otherGlPurchasesExGst, "currency")} other accounts` : null,
+    row.unclassifiedPurchasesExGst ? `${formatValue(row.unclassifiedPurchasesExGst, "currency")} no GL code` : null,
+  ].filter(Boolean);
+  return parts.length ? `Leaves out ${parts.join(", ")}` : null;
+}
+
+function sideCell(side: CogsSide | null, missing: string) {
+  if (!side) return <MissingValue reason={missing} />;
+  return (
+    <span className="inline-flex flex-col items-end">
+      {formatValue(side.cogs, "currency", { cents: true })}
+      <span className="text-xs text-muted-foreground">
+        {side.cogsPercent === null ? "No split sales" : `${formatValue(side.cogsPercent, "percent")} of sales`}
+      </span>
     </span>
-  ) },
-  { id: "opening", header: "Opening stock", numeric: true, value: row => row.opening?.value ?? null, cell: row => stockCell(row.opening) },
-  { id: "purchases", header: "Purchases ex GST", numeric: true, value: row => row.purchasesExGst, cell: row => row.purchasesExGst === null
-    ? <MissingValue reason="Purchases aren't complete for the week" />
-    : (
-      <span className="inline-flex flex-col items-end">
-        {formatValue(row.purchasesExGst, "currency", { cents: true })}
-        <span className="text-xs text-muted-foreground">{row.invoices} {row.invoices === 1 ? "invoice" : "invoices"}</span>
+  );
+}
+
+function cogsColumns(scope: Scope): Column<CogsWeek>[] {
+  const percent = (row: CogsWeek) => scope === "both" ? row.cogsPercent : sideOf(row, scope)?.cogsPercent ?? null;
+  return [
+    { id: "week", header: "Week", value: row => row.weekStart, cell: row => (
+      <span className="inline-flex flex-col gap-1">
+        <span>{formatDay(row.weekStart, false)} – {formatDay(row.weekEnd, false)}</span>
+        {row.missingReason ? <span className="max-w-64 text-xs whitespace-normal text-muted-foreground">{row.missingReason}</span> : null}
       </span>
     ) },
-  { id: "closing", header: "Closing stock", numeric: true, value: row => row.closing?.value ?? null, cell: row => stockCell(row.closing) },
-  { id: "cogs", header: "COGS", numeric: true, value: row => row.cogs, cell: row => row.cogs === null
-    ? <StatusBadge status="missing" label="Can't close" />
-    : formatValue(row.cogs, "currency", { cents: true }) },
-  { id: "percent", header: "COGS %", numeric: true, value: row => row.cogsPercent, cell: row => figure(row.cogsPercent, "percent", row.cogs === null ? "No COGS for the week" : "Net sales are incomplete for the week") },
-  { id: "ctb", header: "CTB Food P&L COGS", numeric: true, value: row => row.ctbCogs, cell: row => figure(row.ctbCogs, "currency", "No CTB figure for the week", true) },
-  { id: "difference", header: "Ours − CTB", numeric: true, value: row => row.ctbDifference, cell: row => signedMoney(row.ctbDifference, "Needs both figures") },
-];
+    { id: "opening", header: "Opening stock", numeric: true, value: row => row.opening ? countedFor(row.opening, scope) : null, cell: row => stockCell(row.opening, scope) },
+    { id: "purchases", header: "Purchases ex GST", numeric: true, value: row => purchasesFor(row, scope), cell: row => {
+      const value = purchasesFor(row, scope);
+      if (value === null) return <MissingValue reason={row.purchasesExGst === null ? "Purchases aren't complete for the week" : "No COGS for the week"} />;
+      const excluded = scope === "both" ? leftOut(row) : null;
+      return (
+        <span className="inline-flex flex-col items-end">
+          {formatValue(value, "currency", { cents: true })}
+          <span className="text-xs text-muted-foreground">{row.invoices} {row.invoices === 1 ? "invoice" : "invoices"}</span>
+          {excluded ? <span className="max-w-48 text-xs whitespace-normal text-muted-foreground">{excluded}</span> : null}
+        </span>
+      );
+    } },
+    { id: "closing", header: "Closing stock", numeric: true, value: row => row.closing ? countedFor(row.closing, scope) : null, cell: row => stockCell(row.closing, scope) },
+    { id: "cogs", header: "COGS", numeric: true, value: row => cogsFor(row, scope).cogs, cell: row => {
+      const value = cogsFor(row, scope).cogs;
+      return value === null ? <StatusBadge status="missing" label="Can't close" /> : formatValue(value, "currency", { cents: true });
+    } },
+    { id: "percent", header: "COGS %", numeric: true, value: percent, cell: row => figure(percent(row), "percent",
+      cogsFor(row, scope).cogs === null ? "No COGS for the week" : scope === "both" ? "Net sales are incomplete for the week" : "Sales aren't split for every day of the week") },
+    ...(scope === "both" ? [
+      { id: "food", header: "Food COGS", numeric: true, value: (row: CogsWeek) => row.food?.cogs ?? null, cell: (row: CogsWeek) => sideCell(row.food, "No COGS for the week") },
+      { id: "bev", header: "Bev COGS", numeric: true, value: (row: CogsWeek) => row.bev?.cogs ?? null, cell: (row: CogsWeek) => sideCell(row.bev, "No COGS for the week") },
+      { id: "ctb", header: "CTB Food P&L COGS", numeric: true, value: (row: CogsWeek) => row.ctbCogs, cell: (row: CogsWeek) => figure(row.ctbCogs, "currency", "No CTB figure for the week", true) },
+      { id: "difference", header: "Ours − CTB", numeric: true, value: (row: CogsWeek) => row.ctbDifference, cell: (row: CogsWeek) => signedMoney(row.ctbDifference, "Needs both figures") },
+    ] satisfies Column<CogsWeek>[] : []),
+  ];
+}
 
-export function CogsWeeksTable({ rows }: { rows: readonly CogsWeek[] }) {
-  return <DataTable columns={COGS_COLUMNS} rows={rows} rowKey={row => row.weekStart} caption="COGS by week" density="compact"
+export function CogsWeeksTable({ rows, scope }: { rows: readonly CogsWeek[]; scope: Scope }) {
+  const caption = scope === "food" ? "Food COGS by week" : scope === "bev" ? "Bev COGS by week" : "COGS by week";
+  return <DataTable columns={cogsColumns(scope)} rows={rows} rowKey={row => row.weekStart} caption={caption} density="compact"
     initialSort={{ column: "week", direction: "desc" }} pageSize={12} noun="weeks" />;
 }
 

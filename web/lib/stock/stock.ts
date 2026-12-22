@@ -1,6 +1,7 @@
 import type { Figure } from "@/components/metrics/figure";
 import type {
   ActualCogs,
+  CogsWeek,
   DataPage,
   InvoiceDetail,
   InvoiceIngestFlag,
@@ -25,7 +26,6 @@ import type { Scope, StockTab, StocktakeChangeFilter } from "@/lib/url-state/par
 import { flaggedInvoices, type FlaggedInvoice } from "./invoice-flags";
 
 export const STOCK_SCOPE = "Stock isn't split by Food and Bev yet";
-export const COGS_SCOPE = "COGS is for the whole venue, not split by Food and Bev";
 export const INVOICE_PAGE_SIZE = 25;
 export const COVER_DAYS = 7;
 const DAILY_ROWS_UP_TO = 62;
@@ -146,26 +146,36 @@ export function purchasesHeadline(window: SalesWindow, purchases: Loaded<number 
   return { ...base, figure: purchases.value === null ? { kind: "missing", reason: "No invoices in this period" } : { kind: "value", value: purchases.value } };
 }
 
+export function cogsFor(week: CogsWeek, scope: Scope): { cogs: number | null; netSales: number | null } {
+  if (scope === "both") return { cogs: week.cogs, netSales: week.netSales };
+  const side = scope === "food" ? week.food : week.bev;
+  return { cogs: side?.cogs ?? null, netSales: side?.netSales ?? null };
+}
+
 export function cogsHeadline(window: SalesWindow, cogs: Loaded<ActualCogs> | null, scope: Scope): StockHeadline {
-  const base: StockHeadline = { label: "COGS %", unit: "percent", polarity: "lowerIsBetter", comparisons: [], qualification: "Whole venue", figure: { kind: "loading" } };
-  if (scope !== "both") return { ...base, figure: { kind: "missing", reason: COGS_SCOPE } };
+  const qualification = scope === "food" ? "Food" : scope === "bev" ? "Bev" : "Whole venue";
+  const base: StockHeadline = { label: "COGS %", unit: "percent", polarity: "lowerIsBetter", comparisons: [], qualification, figure: { kind: "loading" } };
   const cutoff = window.cutoff;
   if (!cogs || !cutoff) return { ...base, figure: { kind: "missing", reason: "No trading day has finished yet" } };
   if (cogs.kind === "denied") return { ...base, figure: { kind: "denied", what: "COGS" } };
   if (cogs.kind === "error") return { ...base, figure: { kind: "missing", reason: "COGS couldn't be loaded" } };
   const weeks = cogs.value.weeks.filter(week => week.weekEnd <= cutoff);
   if (!weeks.length) return { ...base, figure: { kind: "missing", reason: "COGS is weekly, and no whole week in this period has finished yet" } };
-  const complete = weeks.filter(week => week.cogs !== null && week.netSales !== null && week.cogsPercent !== null);
+  const complete = weeks.filter(week => {
+    const { cogs: value, netSales } = cogsFor(week, scope);
+    return value !== null && netSales !== null && netSales > 0;
+  });
   if (!complete.length) {
-    return { ...base, figure: { kind: "missing", reason: weeks[0].missingReason ?? "Net sales are incomplete for the week" } };
+    const sales = scope === "both" ? "Net sales are incomplete for the week" : `${qualification} sales aren't split for every day of the week`;
+    return { ...base, figure: { kind: "missing", reason: weeks[0].missingReason ?? sales } };
   }
-  const total = complete.reduce((sum, week) => sum + (week.cogs ?? 0), 0);
-  const sales = complete.reduce((sum, week) => sum + (week.netSales ?? 0), 0);
+  const total = complete.reduce((sum, week) => sum + (cogsFor(week, scope).cogs ?? 0), 0);
+  const sales = complete.reduce((sum, week) => sum + (cogsFor(week, scope).netSales ?? 0), 0);
   const left = weeks.filter(week => !complete.includes(week));
   return {
     ...base,
     figure: { kind: "value", value: (total / sales) * 100, note: left.length ? { kind: "partial", text: `Without the week of ${left.map(week => formatDay(week.weekStart, false)).join(", ")}` } : undefined },
-    note: `${Math.round(total).toLocaleString("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 })} COGS over ${complete.length === 1 ? "1 week" : `${complete.length} weeks`}`,
+    note: `${Math.round(total).toLocaleString("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 })} COGS over ${complete.length === 1 ? "1 week" : `${complete.length} weeks`}${scope === "food" ? "; kitchen stock isn't counted" : ""}`,
   };
 }
 

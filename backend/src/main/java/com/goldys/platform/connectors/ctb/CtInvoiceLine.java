@@ -12,7 +12,8 @@ public record CtInvoiceLine(
     BigDecimal lineTotalIncTax,
     BigDecimal lineTax,
     BigDecimal lineDiscount,
-    String lineTaxFlag) {
+    String lineTaxFlag,
+    String stockGlCode) {
   boolean hasUnverifiedAmountBasis() {
     if (lineDiscount != null && lineDiscount.signum() != 0) return true;
     return lineTotalIncTax != null

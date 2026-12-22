@@ -4,7 +4,7 @@ import { createDemoStockApi } from "@/lib/api/demo-stock";
 import type { ActualCogs, CogsWeek, StocktakeHeader, StocktakeLine, WastageLine } from "@/lib/api/types";
 import type { SalesWindow } from "@/lib/sales/sales";
 import { addDays } from "@/lib/url-state/period";
-import { changeCounts, COGS_SCOPE, cogsHeadline, comparisonFor, countStocktakes, filterChanges, loadStock, previousRange, rank, STOCK_SCOPE, stocktakeChanges, wastageGroup, wastageHeadline, wastagePeriod } from "./stock";
+import { changeCounts, cogsHeadline, comparisonFor, countStocktakes, filterChanges, loadStock, previousRange, rank, STOCK_SCOPE, stocktakeChanges, wastageGroup, wastageHeadline, wastagePeriod } from "./stock";
 
 const TODAY = "2026-12-16";
 
@@ -40,11 +40,16 @@ describe("wastage headline", () => {
 
 });
 
-function cogsWeek(weekStart: string, cogs: number | null, netSales: number | null, missingReason: string | null = null): CogsWeek {
+function cogsWeek(weekStart: string, cogs: number | null, netSales: number | null, missingReason: string | null = null, food: CogsWeek["food"] = null): CogsWeek {
   return {
     weekStart, weekEnd: addDays(weekStart, 6), opening: null, closing: null, purchasesExGst: null, invoices: 0,
     cogs, netSales, cogsPercent: cogs === null || netSales === null ? null : (cogs / netSales) * 100, missingReason, ctbCogs: null, ctbDifference: null,
+    food, bev: null, otherGlPurchasesExGst: null, unclassifiedPurchasesExGst: null,
   };
+}
+
+function side(cogs: number, netSales: number | null): NonNullable<CogsWeek["food"]> {
+  return { openingStock: 0, purchasesExGst: cogs, closingStock: 0, cogs, netSales, cogsPercent: netSales ? (cogs / netSales) * 100 : null };
 }
 
 function cogsOf(...weeks: CogsWeek[]): { kind: "ok"; value: ActualCogs } {
@@ -59,10 +64,20 @@ describe("COGS headline", () => {
     expect(headline.figure).toEqual({ kind: "value", value: 30, note: { kind: "partial", text: "Without the week of 7 Dec" } });
   });
 
-  it("shows the reason when no week closes, and never splits Food and Bev", () => {
+  it("divides Food COGS by Food sales and needs every day's split", () => {
+    const weeks = cogsOf(cogsWeek("2026-11-30", 3000, 10000, null, side(1200, 4000)), cogsWeek("2026-12-07", 2800, 9000, null, side(900, null)));
+    const food = cogsHeadline(window, weeks, "food");
+    expect(food.qualification).toBe("Food");
+    expect(food.figure).toEqual({ kind: "value", value: 30, note: { kind: "partial", text: "Without the week of 7 Dec" } });
+    expect(food.note).toContain("kitchen stock isn't counted");
+    expect(cogsHeadline(window, cogsOf(cogsWeek("2026-11-30", 3000, 10000)), "bev").figure)
+      .toEqual({ kind: "missing", reason: "Bev sales aren't split for every day of the week" });
+  });
+
+  it("shows the reason when no week closes", () => {
     const missing = cogsOf(cogsWeek("2026-11-30", null, 10000, "No stocktake from Mon 7 Dec to Wed 9 Dec to close the week"));
     expect(cogsHeadline(window, missing, "both").figure).toEqual({ kind: "missing", reason: "No stocktake from Mon 7 Dec to Wed 9 Dec to close the week" });
-    expect(cogsHeadline(window, missing, "food").figure).toEqual({ kind: "missing", reason: COGS_SCOPE });
+    expect(cogsHeadline(window, missing, "food").figure).toEqual({ kind: "missing", reason: "No stocktake from Mon 7 Dec to Wed 9 Dec to close the week" });
     expect(cogsHeadline(window, { kind: "denied" }, "both").figure).toEqual({ kind: "denied", what: "COGS" });
   });
 

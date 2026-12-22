@@ -638,7 +638,12 @@ export interface StocktakeHeader {
   lineCount: number; linesWithoutValue: number; knownLineValue: number | null; areaCount: number;
 }
 
-export interface CogsStocktake { stocktakeId: number; date: string; value: number }
+export interface CogsStocktake { stocktakeId: number; date: string; value: number; food: number | null; bev: number | null }
+
+export interface CogsSide {
+  openingStock: number; purchasesExGst: number; closingStock: number; cogs: number;
+  netSales: number | null; cogsPercent: number | null;
+}
 
 export interface CogsWeek {
   weekStart: string; weekEnd: string;
@@ -647,6 +652,8 @@ export interface CogsWeek {
   cogs: number | null; netSales: number | null; cogsPercent: number | null;
   missingReason: string | null;
   ctbCogs: number | null; ctbDifference: number | null;
+  food: CogsSide | null; bev: CogsSide | null;
+  otherGlPurchasesExGst: number | null; unclassifiedPurchasesExGst: number | null;
 }
 
 export interface ActualCogs { from: string; to: string; weeks: CogsWeek[]; basis: string[] }

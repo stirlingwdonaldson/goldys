@@ -119,10 +119,12 @@ function stocktakeDates(from: string, to: string, today: string): string[] {
 }
 
 const COGS_BASIS = [
-  "Actual COGS = opening stock + invoice purchases ex GST − closing stock, for the whole venue (no Food/Bev split).",
+  "Actual COGS = opening stock + invoice purchases ex GST − closing stock, for Food (CTB GL 500) and Bev (GL 502). Whole-venue COGS is Food plus Bev.",
   "A Monday–Sunday week closes on the first full count of Goldy's Tavern - DTP taken one to three days after its Sunday; it opens on the previous week's closing stocktake. Partial counts, other outlets and counts under half the usual stock value are skipped. Without one, COGS is missing, never estimated.",
-  "Stock values are the stocktake header totals CTB reports, not the sum of counted lines. Purchases are CTB invoices ex GST by invoice date.",
-  "COGS % is COGS over the week's net sales ex GST from every department.",
+  "Each invoice line takes its stock item's GL code in CTB, else its supplier's. Invoices coded to other accounts (linen, gas, repairs, energy and the like) and lines with no GL code are left out and shown beside the week.",
+  "Stock values are the stocktake header totals CTB reports, split by Food and Bev in proportion to the counted lines' GL codes. Counted recipes (batched cocktails and syrups) are Bev.",
+  "The weekly count covers bar stock and a few dry goods, not the kitchen. Food COGS is therefore close to food purchases and assumes kitchen stock held steady.",
+  "COGS % is COGS over the week's net sales ex GST: Food and Bev over their own sales, whole venue over every department.",
   "CTB's Food P&L COGS is shown as a cross-check only: it uses purchases including GST.",
 ];
 
@@ -130,7 +132,9 @@ function demoStockValue(date: string, today: string): CogsStocktake | string {
   if (date >= today) return `Waiting for a stocktake from ${formatDay(date, false)} to ${formatDay(addDays(date, 2), false)}`;
   const id = demoStocktakeId(date);
   if (date === addDays(weekOf(today).start, -35)) return `No usable stocktake: stocktake ${id} on ${formatDay(date, false)} has no stock value`;
-  return { stocktakeId: id, date, value: round(28000 + hash(`stock${date}`) * 4000) };
+  const value = round(28000 + hash(`stock${date}`) * 4000);
+  const food = round(300 + hash(`food${date}`) * 400);
+  return { stocktakeId: id, date, value, food, bev: round(value * 0.96 - food) };
 }
 
 function demoCogsWeek(monday: string, today: string): CogsWeek {
@@ -144,13 +148,24 @@ function demoCogsWeek(monday: string, today: string): CogsWeek {
   const consumed = round(sales.reduce<number>((sum, value) => sum + (value ?? 14000), 0) * (0.27 + hash(`cogs${monday}`) * 0.06));
   const open = typeof opening === "string" ? null : opening, close = typeof closing === "string" ? null : closing;
   const purchasesExGst = sunday < today ? round(consumed + (close?.value ?? 30000) - (open?.value ?? 30000)) : null;
-  const cogs = missingReason === null && open && close && purchasesExGst !== null ? round(open.value + purchasesExGst - close.value) : null;
+  const counted = (count: CogsStocktake) => (count.food ?? 0) + (count.bev ?? 0);
+  const cogs = missingReason === null && open && close && purchasesExGst !== null ? round(counted(open) + purchasesExGst - counted(close)) : null;
   const ctbCogs = cogs === null || hash(`ctb${monday}`) < 0.25 ? null : round(cogs + (purchasesExGst ?? 0) * 0.1);
+  const split = cogs !== null && open && close && purchasesExGst !== null;
+  const foodPurchases = split ? round(purchasesExGst * 0.38) : 0;
+  const side = (opening: number, purchases: number, closing: number, sales: number | null) => {
+    const value = round(opening + purchases - closing);
+    return { openingStock: opening, purchasesExGst: purchases, closingStock: closing, cogs: value, netSales: sales, cogsPercent: sales ? round((value / sales) * 100) : null };
+  };
   return {
     weekStart: monday, weekEnd: sunday, opening: open, closing: close,
     purchasesExGst, invoices: sunday < today ? invoicesBetween(monday, sunday, today).length : 0, cogs, netSales,
     cogsPercent: cogs === null || !netSales ? null : round((cogs / netSales) * 100),
     missingReason, ctbCogs, ctbDifference: cogs === null || ctbCogs === null ? null : round(cogs - ctbCogs),
+    food: split ? side(open.food ?? 0, foodPurchases, close.food ?? 0, netSales === null ? null : round(netSales * 0.42)) : null,
+    bev: split ? side(open.bev ?? 0, round(purchasesExGst - foodPurchases), close.bev ?? 0, netSales === null ? null : round(netSales * 0.55)) : null,
+    otherGlPurchasesExGst: purchasesExGst === null ? null : round(800 + hash(`other${monday}`) * 3000),
+    unclassifiedPurchasesExGst: purchasesExGst === null ? null : round(hash(`uncoded${monday}`) * 600),
   };
 }
 

@@ -44,6 +44,7 @@ class CtInvoiceCsvIngestServiceTest {
   @Mock InvoiceIngestFlagService flags;
   @Mock CanonicalInvoiceQuery invoiceQuery;
   @Mock CanonicalInventoryQuery inventoryQuery;
+  @Mock com.goldys.platform.canonical.GlCodeIngest glCodes;
 
   private static final UUID INVOICE_ID = UUID.randomUUID();
 
@@ -62,7 +63,8 @@ class CtInvoiceCsvIngestServiceTest {
         stockItems,
         flags,
         invoiceQuery,
-        inventoryQuery);
+        inventoryQuery,
+        glCodes);
   }
 
   @Test

@@ -52,7 +52,8 @@ class InventoryReportingServiceTest {
             mock(InvoiceLineMetricsQuery.class),
             permissions,
             mock(ActualCogsQuery.class),
-            mock(SalesMetricsQuery.class));
+            mock(SalesMetricsQuery.class),
+            mock(com.goldys.platform.semantic.ProductCategoryMetricsQuery.class));
 
     assertThatThrownBy(() -> service.summary(OWNER, FROM, TO))
         .isInstanceOf(AccessDeniedException.class);
@@ -73,7 +74,8 @@ class InventoryReportingServiceTest {
             mock(InvoiceLineMetricsQuery.class),
             permissions,
             mock(ActualCogsQuery.class),
-            mock(SalesMetricsQuery.class));
+            mock(SalesMetricsQuery.class),
+            mock(com.goldys.platform.semantic.ProductCategoryMetricsQuery.class));
 
     InventoryReportingService.InventorySummary summary = service.summary(OWNER, FROM, TO);
 
@@ -97,7 +99,8 @@ class InventoryReportingServiceTest {
             mock(InvoiceLineMetricsQuery.class),
             mock(PermissionService.class),
             mock(ActualCogsQuery.class),
-            mock(SalesMetricsQuery.class));
+            mock(SalesMetricsQuery.class),
+            mock(com.goldys.platform.semantic.ProductCategoryMetricsQuery.class));
 
     InventoryReportingService.InventorySummary summary = service.summary(OWNER, FROM, TO);
 
@@ -111,14 +114,32 @@ class InventoryReportingServiceTest {
         new ActualCogsQuery.Week(
             monday,
             monday.plusDays(6),
-            new ActualCogsQuery.Stocktake(1, monday, new BigDecimal("1000")),
-            new ActualCogsQuery.Stocktake(2, monday.plusDays(8), new BigDecimal("900")),
+            new ActualCogsQuery.Stocktake(
+                1, monday, new BigDecimal("1000"), new BigDecimal("100"), new BigDecimal("900")),
+            new ActualCogsQuery.Stocktake(
+                2,
+                monday.plusDays(8),
+                new BigDecimal("900"),
+                new BigDecimal("100"),
+                new BigDecimal("800")),
             new BigDecimal("500"),
             3,
             new BigDecimal("600"),
             null,
             new BigDecimal("650"),
-            new BigDecimal("-50"));
+            new BigDecimal("-50"),
+            new ActualCogsQuery.Side(
+                new BigDecimal("100"),
+                new BigDecimal("200"),
+                new BigDecimal("100"),
+                new BigDecimal("200")),
+            new ActualCogsQuery.Side(
+                new BigDecimal("900"),
+                new BigDecimal("300"),
+                new BigDecimal("800"),
+                new BigDecimal("400")),
+            new BigDecimal("70"),
+            new BigDecimal("30"));
     List<DailySalesMetric> days =
         java.util.stream.IntStream.range(0, 7)
             .mapToObj(
@@ -132,14 +153,28 @@ class InventoryReportingServiceTest {
                         false))
             .toList();
 
-    var full = InventoryReportingService.view(week, days);
-    var partial = InventoryReportingService.view(week, days.subList(0, 6));
+    List<com.goldys.platform.semantic.FoodBevSplit> split =
+        java.util.stream.IntStream.range(0, 7)
+            .mapToObj(
+                i ->
+                    new com.goldys.platform.semantic.FoodBevSplit(
+                        monday.plusDays(i),
+                        new BigDecimal("100"),
+                        i == 3 ? null : new BigDecimal("200")))
+            .toList();
+
+    var full = InventoryReportingService.view(week, days, split);
+    var partial = InventoryReportingService.view(week, days.subList(0, 6), split);
 
     assertThat(full.netSales()).isEqualByComparingTo("2100");
     assertThat(full.cogsPercent()).isEqualByComparingTo("28.57");
     assertThat(partial.netSales()).isNull();
     assertThat(partial.cogsPercent()).isNull();
     assertThat(partial.cogs()).isEqualByComparingTo("600");
+    assertThat(full.food().netSales()).isEqualByComparingTo("700");
+    assertThat(full.food().cogsPercent()).isEqualByComparingTo("28.57");
+    assertThat(full.bev().cogs()).isEqualByComparingTo("400");
+    assertThat(full.bev().cogsPercent()).as("a day without a Bev split").isNull();
   }
 
   @Test
@@ -150,7 +185,8 @@ class InventoryReportingServiceTest {
             mock(InvoiceLineMetricsQuery.class),
             mock(PermissionService.class),
             mock(ActualCogsQuery.class),
-            mock(SalesMetricsQuery.class));
+            mock(SalesMetricsQuery.class),
+            mock(com.goldys.platform.semantic.ProductCategoryMetricsQuery.class));
 
     assertThatThrownBy(() -> service.actualCogs(OWNER, TO.plusDays(1), TO))
         .isInstanceOf(IllegalArgumentException.class);

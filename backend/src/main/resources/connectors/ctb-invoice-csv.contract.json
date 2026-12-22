@@ -7,7 +7,7 @@
     "fetchMethod": "FILE_EXPORT",
     "contentType": "text/csv"
   },
-  "schemaVersion": "2.1",
+  "schemaVersion": "2.2",
   "compatibility": {
     "policy": "semver",
     "breakingBumps": "MAJOR",
@@ -38,6 +38,7 @@
       "documentType": { "type": ["string", "null"] },
       "outletCode": { "type": ["string", "null"] },
       "outletName": { "type": ["string", "null"] },
+      "supplierGlCode": { "type": ["string", "null"] },
       "lines": {
         "type": "array",
         "items": {
@@ -54,7 +55,8 @@
             "lineTotalIncTax": { "type": ["number", "null"] },
             "lineTax": { "type": ["number", "null"] },
             "lineDiscount": { "type": ["number", "null"] },
-            "lineTaxFlag": { "type": ["string", "null"] }
+            "lineTaxFlag": { "type": ["string", "null"] },
+            "stockGlCode": { "type": ["string", "null"] }
           }
         }
       }
@@ -95,7 +97,11 @@
     { "name": "lines[].unitCostExTax", "type": "DECIMAL", "unit": "AUD", "precision": 4, "scale": 4,
       "nullMeans": "export omitted the value; canonical unit_cost defaults to zero (flagged, not fabricated as a real cost)" },
     { "name": "lines[].lineTotalExTax", "type": "DECIMAL", "unit": "AUD", "precision": 4, "scale": 4,
-      "nullMeans": "line without an amount — parser rejects the row" }
+      "nullMeans": "line without an amount — parser rejects the row" },
+    { "name": "supplierGlCode", "type": "TEXT", "unit": null, "timeSemantics": null,
+      "nullMeans": "supplier has no GL code in CTB" },
+    { "name": "lines[].stockGlCode", "type": "TEXT", "unit": null, "timeSemantics": null,
+      "nullMeans": "stock item has no GL code in CTB; the supplier's code applies" }
   ],
 
   "keys": {
@@ -125,12 +131,13 @@
     { "output": "amountExTax", "canonical": "canonical_invoice.amount_ex_tax" },
     { "output": "lines[].description", "canonical": "canonical_invoice_line.product_name_key (normalised name)" },
     { "output": "lines[].stockCode", "canonical": "canonical_invoice_line.stock_code" },
-    { "output": "lines[].lineTotalExTax", "canonical": "canonical_invoice_line.line_total (COGS driver)" }
+    { "output": "lines[].lineTotalExTax", "canonical": "canonical_invoice_line.line_total (COGS driver)" },
+    { "output": "supplierGlCode", "canonical": "canonical_gl_code (SUPPLIER, normalised supplier name)" },
+    { "output": "lines[].stockGlCode", "canonical": "canonical_gl_code (STOCK_ITEM, stock code)" }
   ],
 
   "unmapped": [
     { "rawColumn": "OutletCode / OutletName", "policy": "retained as parsed source context and in raw ledger; not canonicalised (venue identity deferred)" },
-    { "rawColumn": "SupplierGLCode / StockGLCode", "policy": "preserved in raw ledger; candidate category mapping, currently unused" },
     { "rawColumn": "LineTax / LineDiscount / LineTaxFlag", "policy": "retained as parsed source context and in raw ledger; source/PDF tax and discount bases remain independent" },
     { "rawColumn": "InvoiceCreatedDate / InvoiceUpdatedDate", "policy": "preserved in raw ledger; source correction times not yet modelled" },
     { "rawColumn": "LineUnitCost / LineTotal", "policy": "retained as parsed source context and in raw ledger; LineTotalExTax remains the source observation and may be before discounts, not a verified final purchase amount" }
