@@ -22,15 +22,17 @@ export function AskConversation({ variant, className }: { variant: "panel" | "pa
   const ask = (question: string) => session.ask(question, context);
   return (
     <div className={cn("flex min-h-0 flex-col", className)}>
-      <div className={cn("flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto", variant === "panel" ? "p-4" : "pr-2 pb-4")} role="log" aria-label="Conversation">
-        {session.turns.map(turn => (
-          <AskTurnView key={turn.id} turn={turn}
-            askedOn={turn.context ? contextDifference(turn.context, context, today) : []}
-            onRetry={session.working ? undefined : () => session.ask(turn.question, turn.context ?? context)} />
-        ))}
-        <div ref={end} />
+      <div className="min-h-0 flex-1 overflow-y-auto" role="log" aria-label="Conversation">
+        <div className={cn("flex flex-col gap-8", variant === "panel" ? "p-4" : "mx-auto w-full max-w-3xl px-3 pb-6")}>
+          {session.turns.map(turn => (
+            <AskTurnView key={turn.id} turn={turn}
+              askedOn={turn.context ? contextDifference(turn.context, context, today) : []}
+              onRetry={session.working ? undefined : () => session.ask(turn.question, turn.context ?? context)} />
+          ))}
+          <div ref={end} />
+        </div>
       </div>
-      <div className={cn(variant === "panel" ? "border-t p-4" : "border-t pt-4")}>
+      <div className={variant === "panel" ? "p-4 pt-2" : "mx-auto w-full max-w-3xl pt-2"}>
         <AskComposer working={session.working} followUp={session.turns.length > 0}
           about={variant === "page" ? pageLabel(context.page) : null} autoFocus={variant === "panel"}
           onAsk={ask} onStop={session.stop} />
