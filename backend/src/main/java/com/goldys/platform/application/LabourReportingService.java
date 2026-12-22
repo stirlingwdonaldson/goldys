@@ -5,7 +5,6 @@ import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.semantic.LabourPercentQuery;
-import com.goldys.platform.semantic.PendingLabour;
 import com.goldys.platform.semantic.StaffShift;
 import com.goldys.platform.semantic.StaffShiftQuery;
 import com.goldys.platform.semantic.catalog.Calendar;
@@ -55,11 +54,10 @@ public class LabourReportingService {
   }
 
   public LabourPercent percent(UserRole role, LocalDate from, LocalDate to) {
-    permissions.require(role, RESOURCE_HOURS, PermissionAction.READ);
     permissions.require(role, RESOURCE_COST, PermissionAction.READ);
     permissions.require(role, new ResourceKey("reconciliation.sales"), PermissionAction.READ);
     requireRange(from, to);
-    return LabourPercent.of(from, to, percent.days(from, to), labour.pendingLabour(from, to));
+    return LabourPercent.of(from, to, percent.days(from, to));
   }
 
   public LabourSummary summary(UserRole role, LocalDate from, LocalDate to) {
@@ -99,8 +97,7 @@ public class LabourReportingService {
         foh,
         boh,
         List.copyOf(notices),
-        labour.dailyLabour(from, to.plusDays(14)),
-        labour.pendingLabour(from, to));
+        labour.dailyLabour(from, to.plusDays(14)));
   }
 
   public record LabourSummary(
@@ -115,8 +112,7 @@ public class LabourReportingService {
       BigDecimal fohLabourCostPercent,
       BigDecimal bohLabourCostPercent,
       List<String> notices,
-      List<com.goldys.platform.semantic.LabourMetric> days,
-      List<PendingLabour> pending) {}
+      List<com.goldys.platform.semantic.LabourMetric> days) {}
 
   public record StaffShifts(String from, String to, List<StaffShift> shifts) {}
 }

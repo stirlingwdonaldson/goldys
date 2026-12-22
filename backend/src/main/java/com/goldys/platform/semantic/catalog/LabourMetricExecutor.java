@@ -2,15 +2,11 @@ package com.goldys.platform.semantic.catalog;
 
 import com.goldys.platform.semantic.LabourMetric;
 import com.goldys.platform.semantic.LabourMetricsQuery;
-import com.goldys.platform.semantic.PendingLabour;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import org.springframework.stereotype.Component;
@@ -74,29 +70,10 @@ public class LabourMetricExecutor implements MetricExecutor {
               + (rosters
                   ? " roster(s) with no finish time or cost are not included"
                   : " shift(s) with no start, clock-off or cost are not included"));
-    if (!rosters)
-      awaitingApproval(labour.pendingLabour(query.range().from(), query.range().to()))
-          .ifPresent(notices::add);
     return new TimeSeriesResult(
         query.metric(),
         List.of(new MetricSeries(null, bucket.points())),
         List.copyOf(notices),
         provenance);
-  }
-
-  private static Optional<String> awaitingApproval(List<PendingLabour> pending) {
-    int shifts = pending.stream().mapToInt(PendingLabour::shifts).sum();
-    if (shifts == 0) return Optional.empty();
-    BigDecimal hours =
-        pending.stream()
-            .map(PendingLabour::hours)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add)
-            .setScale(1, RoundingMode.HALF_UP);
-    return Optional.of(
-        shifts
-            + " shift(s) awaiting approval in Tanda ("
-            + hours.toPlainString()
-            + " h) are not included");
   }
 }

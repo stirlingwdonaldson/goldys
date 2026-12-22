@@ -8,8 +8,6 @@ public interface LabourMetricsQuery {
 
   List<LabourMetric> dailyLabour(LocalDate from, LocalDate to);
 
-  List<PendingLabour> pendingLabour(LocalDate from, LocalDate to);
-
   BigDecimal scheduledHours(LocalDate from, LocalDate to);
 
   BigDecimal actualHours(LocalDate from, LocalDate to);
