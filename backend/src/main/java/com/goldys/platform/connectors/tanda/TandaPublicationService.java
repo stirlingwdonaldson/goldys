@@ -2,6 +2,7 @@ package com.goldys.platform.connectors.tanda;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.goldys.platform.canonical.CanonicalLabourIngest;
+import com.goldys.platform.canonical.LabourInput;
 import com.goldys.platform.canonical.StaffShiftIngest;
 import com.goldys.platform.ingestion.RawLedgerQuery;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
@@ -126,7 +127,7 @@ public class TandaPublicationService {
       String held = transactions.execute(status -> verifyAndPublish(capture));
       if (held != null) throw invalid(held);
     } catch (ConnectorFetchException e) {
-      hold(capture, e.failureType());
+      hold(capture, reason(e));
       throw e;
     } catch (Exception e) {
       hold(capture, "TANDA_PROOF_FAILED");
@@ -206,6 +207,7 @@ public class TandaPublicationService {
     var inputs =
         mapper.map(pages, from, rosterTo, zone).stream()
             .filter(input -> !input.measure().timesheet() || !input.labourDate().isAfter(workedTo))
+            .filter(input -> !inProgress(input, workedTo))
             .toList();
     String scope = "tanda:location:" + pages.getFirst().rows().get(0).path("id").asText();
     jdbc.update(
@@ -217,6 +219,10 @@ public class TandaPublicationService {
       shifts.replaceWindow(
           "TANDA", from, workedTo, rosterTo, mapper.shifts(pages, from, workedTo, rosterTo, zone));
     return held;
+  }
+
+  private static boolean inProgress(LabourInput input, LocalDate today) {
+    return input.awaitingApproval() && input.shiftEnd() == null && input.labourDate().equals(today);
   }
 
   private static void requireCapturedAfterStart(
@@ -236,6 +242,11 @@ public class TandaPublicationService {
         + (request.paged()
             ? (request.endpoint().contains("?") ? "&" : "?") + "page=" + page + "&page_size=100"
             : "");
+  }
+
+  private static String reason(ConnectorFetchException e) {
+    String reason = e.failureType() + ": " + e.getMessage();
+    return reason.substring(0, Math.min(reason.length(), 255));
   }
 
   private static ConnectorFetchException invalid(String reason) {

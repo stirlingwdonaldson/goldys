@@ -89,8 +89,8 @@ so a second source can be added later without re-deriving these decisions.
   from verified source IDs, never names or pay-period array positions.
 - **Measures:** roster, worked and paid-leave (`LEAVE`, cost without hours) observations
   are separate. A missing counterpart does not contribute a fabricated zero. Department-days
-  hold known totals and count observations with unknown hours or cost. PENDING shifts
-  stay out and are counted from the named shifts below; unpublished draft rosters are not mapped. Team names remain Tanda's native names;
+  hold known totals and count observations with unknown hours or cost. Finished PENDING
+  shifts count and are marked as awaiting approval; unpublished draft rosters are not mapped. Team names remain Tanda's native names;
   FOH/BOH % group them by the owner's mapping (11 December 2026).
 - **Refresh:** the Tanda retained-page verifier binds request/window, raw hashes,
   source/run, capture-start generation and native location scope into durable V128

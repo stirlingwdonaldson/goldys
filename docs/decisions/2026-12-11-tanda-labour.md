@@ -28,7 +28,8 @@ Tanda feed. Evidence: `docs/operations/data-pipeline-map.md` defects 7, 8, 11, 1
 - **Coverage starts 23 Nov 2026** (`TANDA_COVERAGE_START`). The capture window never starts
   earlier, so earlier facts are neither refreshed nor withdrawn. The projector ignores Tanda
   facts before that date, so 9-22 Nov report no labour (not received) instead of $0.
-- **Only approved, published work counts.** Shifts with `status` `PENDING` and rosters with a
+- **Only approved, published work counts.** (Shifts: replaced on
+  [22 December](2026-12-22-tanda-unapproved-shifts.md).) Shifts with `status` `PENDING` and rosters with a
   null `last_published_at` are not mapped. Tanda documents only `PENDING` and `APPROVED`; any
   other or missing status, publication field or `leave_request_id` fails validation rather
   than being guessed.

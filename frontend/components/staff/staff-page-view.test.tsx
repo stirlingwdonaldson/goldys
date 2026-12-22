@@ -47,9 +47,9 @@ describe("StaffPageView", () => {
     expect(screen.getByText("Named shifts are restricted.")).toBeInTheDocument();
   });
 
-  it("says how many shifts wait for approval outside the totals", () => {
+  it("says how many counted shifts still wait for approval", () => {
     render(<StaffPageView seniority="MANAGER" labour={loaded({ ...summary,
-      pending: [{ date: "2026-09-12", department: "2. Bar", shifts: 16, hours: 106.1, openShifts: 0 }] })} />);
+      days: [{ date: "2026-09-12", department: "2. Bar", scheduledHours: 120, actualHours: 124.2, scheduledCost: 3600, actualCost: 3700, authoritativeSource: "TANDA", hasConflict: false, unapprovedShifts: 16, unapprovedHours: 106.1 }] })} />);
     expect(screen.getByRole("heading", { name: "16 shifts (106.1 h) awaiting approval in Tanda" })).toBeInTheDocument();
   });
 

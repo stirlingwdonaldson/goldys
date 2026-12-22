@@ -18,6 +18,39 @@ class LabourMetricExecutorTest {
   private static final LocalDate SEP_13 = LocalDate.of(2026, 9, 13);
 
   @Test
+  void labelsWagesFromShiftsNotYetApproved() {
+    LabourMetricsQuery q = mock(LabourMetricsQuery.class);
+    when(q.dailyLabour(SEP_13, SEP_13))
+        .thenReturn(
+            List.of(
+                new LabourMetric(
+                    SEP_13,
+                    "2. Bar",
+                    null,
+                    null,
+                    null,
+                    new BigDecimal("300.00"),
+                    "TANDA",
+                    false,
+                    0,
+                    0,
+                    3,
+                    null)));
+    TimeSeriesResult ts =
+        (TimeSeriesResult)
+            new LabourMetricExecutor(q, new MetricCatalog())
+                .evaluate(
+                    new MetricQuery(
+                        MetricId.LABOUR_COST,
+                        new TimeRange(SEP_13, SEP_13, Calendar.CALENDAR),
+                        TimeGrain.DAY,
+                        Set.of(),
+                        null));
+    assertThat(ts.series().get(0).points().get(0).value()).isEqualByComparingTo("300.00");
+    assertThat(ts.notices()).anySatisfy(n -> assertThat(n).contains("3 shift(s) not yet approved"));
+  }
+
+  @Test
   void sumsLabourCostAcrossTheRange() {
     LabourMetricsQuery q = mock(LabourMetricsQuery.class);
     when(q.dailyLabour(SEP_13, SEP_13))
@@ -111,7 +144,9 @@ class LabourMetricExecutorTest {
                     "agreed",
                     false,
                     2,
-                    0)));
+                    0,
+                    0,
+                    null)));
 
     LabourMetricExecutor executor = new LabourMetricExecutor(q, new MetricCatalog());
     MetricResult result =
@@ -134,7 +169,9 @@ class LabourMetricExecutorTest {
     LabourMetricsQuery q = mock(LabourMetricsQuery.class);
     when(q.dailyLabour(SEP_13, SEP_13))
         .thenReturn(
-            List.of(new LabourMetric(SEP_13, "BOH", null, null, null, null, "TANDA", false, 1, 0)));
+            List.of(
+                new LabourMetric(
+                    SEP_13, "BOH", null, null, null, null, "TANDA", false, 1, 0, 0, null)));
     TimeSeriesResult ts =
         (TimeSeriesResult)
             new LabourMetricExecutor(q, new MetricCatalog())

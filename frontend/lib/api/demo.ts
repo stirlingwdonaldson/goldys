@@ -1868,7 +1868,7 @@ export const demoApi: Api = {
     return {
       days: [
         { date: to, department: "Bar", scheduledHours: 24, actualHours: null, scheduledCost: 850, actualCost: null, authoritativeSource: "TANDA", hasConflict: false },
-        { date: from, department: "Kitchen", scheduledHours: 32, actualHours: 31.5, scheduledCost: 1100, actualCost: 1080, authoritativeSource: "TANDA", hasConflict: false },
+        { date: from, department: "Kitchen", scheduledHours: 32, actualHours: 31.5, scheduledCost: 1100, actualCost: 1080, authoritativeSource: "TANDA", hasConflict: false, unapprovedShifts: 1, unapprovedHours: 7.5 },
       ],
       from,
       to,
@@ -1880,7 +1880,6 @@ export const demoApi: Api = {
       labourCostPerCover: 9.86,
       fohLabourCostPercent: 0.1412,
       bohLabourCostPercent: 0.1637,
-      pending: [{ date: from, department: "Bar", shifts: 1, hours: 7.5, openShifts: 0 }],
     };
   },
 
@@ -1893,9 +1892,8 @@ export const demoApi: Api = {
       rosteredStart: `${from}T02:00:00Z`, rosteredEnd: `${from}T10:30:00Z`, rosteredHours: 8, ...patch,
     });
     return { from, to, shifts: [
-      shift("1", "Alex Demo", "Kitchen"), shift("2", "Bailey Demo", "Kitchen"), shift("3", "Casey Demo", "Kitchen"),
+      shift("1", null, "Kitchen", { status: "PENDING" }), shift("2", "Bailey Demo", "Kitchen"), shift("3", "Casey Demo", "Kitchen"),
       shift("4", "Drew Demo", "Kitchen", { hours: 9, end: `${from}T11:30:00Z` }),
-      shift("5", null, "Bar", { status: "PENDING" }),
     ] };
   },
 

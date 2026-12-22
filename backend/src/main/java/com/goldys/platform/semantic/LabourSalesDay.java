@@ -8,4 +8,5 @@ public record LabourSalesDay(
     BigDecimal wages,
     BigDecimal fohWages,
     BigDecimal bohWages,
-    BigDecimal netSales) {}
+    BigDecimal netSales,
+    int unapprovedShifts) {}

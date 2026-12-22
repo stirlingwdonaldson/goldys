@@ -150,7 +150,7 @@ class TandaLabourMapperTest {
   }
 
   @Test
-  void excludesDraftRostersAndPendingShifts() throws Exception {
+  void excludesDraftRostersAndCountsFinishedPendingShiftsAsAwaitingApproval() throws Exception {
     var pages = pages();
     var roster =
         (ObjectNode)
@@ -161,11 +161,127 @@ class TandaLabourMapperTest {
                 .rows()
                 .get(0);
     roster.putNull("last_published_at");
-    eachShift(pages, "276", s -> s.put("status", "PENDING"));
+    var finished = finishedShift(pages);
+    eachShift(pages, finished, s -> s.put("status", "PENDING"));
     var result = new TandaLabourMapper().map(pages, FROM, TO, ZONE);
-    assertThat(result).hasSize(227);
+    assertThat(result).hasSize(228);
     assertThat(result.stream().map(LabourInput::sourceRecordRef))
-        .doesNotContain("tanda:schedule:" + roster.path("id").asText(), "tanda:shift:276");
+        .doesNotContain("tanda:schedule:" + roster.path("id").asText());
+    assertThat(result.stream().filter(LabourInput::awaitingApproval))
+        .singleElement()
+        .satisfies(
+            r -> {
+              assertThat(r.sourceRecordRef()).isEqualTo("tanda:shift:" + finished);
+              assertThat(r.measure()).isEqualTo(LabourMeasure.WORKED);
+              assertThat(r.actualHours()).isPositive();
+              assertThat(r.actualCost()).isNotNull();
+            });
+  }
+
+  private static String finishedShift(List<TandaLabourMapper.Page> pages) {
+    return shifts(pages).stream()
+        .filter(s -> !LocalDate.parse(s.path("date").asText()).isBefore(FROM))
+        .filter(
+            s ->
+                s.hasNonNull("start")
+                    && s.hasNonNull("finish")
+                    && !s.hasNonNull("leave_request_id"))
+        .findFirst()
+        .orElseThrow()
+        .path("id")
+        .asText();
+  }
+
+  private static LabourInput mapped(List<TandaLabourMapper.Page> pages, String ref) {
+    return new TandaLabourMapper()
+        .map(pages, FROM, TO, ZONE).stream()
+            .filter(r -> r.sourceRecordRef().equals(ref))
+            .findFirst()
+            .orElseThrow();
+  }
+
+  @Test
+  void skipsPendingShiftsNobodyStartedAndPendingLeave() throws Exception {
+    var pages = pages();
+    var id = finishedShift(pages);
+    eachShift(
+        pages,
+        id,
+        s -> {
+          s.put("status", "PENDING");
+          s.putNull("start");
+          s.putNull("finish");
+        });
+    assertThat(new TandaLabourMapper().map(pages, FROM, TO, ZONE)).hasSize(228);
+    var leave = pages();
+    eachShift(
+        leave,
+        id,
+        s -> {
+          s.put("status", "PENDING");
+          s.put("leave_request_id", 12345);
+        });
+    assertThat(new TandaLabourMapper().map(leave, FROM, TO, ZONE)).hasSize(228);
+  }
+
+  @Test
+  void rostersWithoutAStartTimeDoNotBlockTheRestOfTheCapture() throws Exception {
+    var pages = pages();
+    var rows =
+        pages.stream()
+            .filter(p -> p.dataset().equals("schedules") && p.rows().size() > 1)
+            .findFirst()
+            .orElseThrow()
+            .rows();
+    for (int i = 0; i < 2; i++) {
+      ((ObjectNode) rows.get(i)).putNull("start");
+      ((ObjectNode) rows.get(i)).putNull("finish");
+    }
+    ((ObjectNode) rows.get(1)).putNull("last_published_at");
+    assertThat(new TandaLabourMapper().map(pages, FROM, TO, ZONE)).hasSize(227);
+  }
+
+  @Test
+  void repeatedEnvelopesMayDifferInCostingMetadataButNotInApprovedTimes() throws Exception {
+    var pages = pages();
+    var id = finishedShift(pages);
+    var source =
+        shifts(pages).stream()
+            .filter(s -> s.path("id").asText().equals(id))
+            .findFirst()
+            .orElseThrow();
+    var repeat = source.deepCopy();
+    repeat.put("last_costed_at", 1);
+    repeat.put("cost", source.path("cost").asDouble() + 1);
+    addTimesheet(pages, repeat);
+    assertThat(mapped(pages, "tanda:shift:" + id).actualCost())
+        .isEqualByComparingTo(repeat.path("cost").decimalValue());
+
+    repeat.put("finish", repeat.path("finish").asLong() + 900);
+    assertThatThrownBy(() -> new TandaLabourMapper().map(pages, FROM, TO, ZONE))
+        .hasMessageContaining("Equal source revisions");
+    repeat.put("status", "PENDING");
+    assertThat(mapped(pages, "tanda:shift:" + id).shiftEnd().getEpochSecond())
+        .isEqualTo(repeat.path("finish").asLong());
+  }
+
+  private static void addTimesheet(List<TandaLabourMapper.Page> pages, ObjectNode shift) {
+    var rows = new ObjectMapper().createArrayNode();
+    rows.addObject().put("id", 1).putArray("shifts").add(shift);
+    pages.add(new TandaLabourMapper.Page("timesheets", rows, UUID.randomUUID()));
+  }
+
+  @Test
+  void impossibleShiftTimesStayUnknownInsteadOfBlockingTheCapture() throws Exception {
+    var pages = pages();
+    var id = finishedShift(pages);
+    eachShift(pages, id, s -> s.put("finish", s.path("start").asLong() - 60));
+    assertThat(mapped(pages, "tanda:shift:" + id))
+        .satisfies(
+            r -> {
+              assertThat(r.actualHours()).isNull();
+              assertThat(r.actualCost()).isNull();
+            });
   }
 
   @Test
@@ -280,13 +396,34 @@ class TandaLabourMapperTest {
         "276",
         s -> {
           s.put("status", "PENDING");
-          s.put("department_id", 999999);
           s.put("finish", s.path("start").asLong() + 600);
           s.putArray("breaks").addObject().put("length", 60).put("paid", false);
         });
-    assertThat(new TandaLabourMapper().map(pages, FROM, TO, ZONE)).hasSize(228);
-    var detail = detail(pages, "tanda:shift:276");
-    assertThat(detail.hours()).isNull();
-    assertThat(detail.department()).isNull();
+    assertThat(new TandaLabourMapper().map(pages, FROM, TO, ZONE)).hasSize(229);
+    assertThat(detail(pages, "tanda:shift:276").hours()).isNull();
+  }
+
+  @Test
+  void rowsTheWageMappingSkipsNeverBreakShiftDetail() throws Exception {
+    var pages = pages();
+    eachShift(
+        pages,
+        "276",
+        s -> {
+          s.put("status", "PENDING");
+          s.putNull("start");
+          s.putNull("finish");
+          s.putNull("date");
+        });
+    int before = new TandaLabourMapper().shifts(pages, FROM, TO, TO, ZONE).size();
+    com.fasterxml.jackson.databind.JsonNode roster =
+        pages.stream()
+            .filter(page -> page.dataset().equals("schedules") && !page.rows().isEmpty())
+            .findFirst()
+            .orElseThrow()
+            .rows()
+            .get(0);
+    ((com.fasterxml.jackson.databind.node.ObjectNode) roster).putNull("start");
+    assertThat(new TandaLabourMapper().shifts(pages, FROM, TO, TO, ZONE)).hasSize(before - 1);
   }
 }

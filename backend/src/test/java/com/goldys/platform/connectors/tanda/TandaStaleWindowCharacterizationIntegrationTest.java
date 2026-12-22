@@ -225,6 +225,83 @@ class TandaStaleWindowCharacterizationIntegrationTest {
   }
 
   @Test
+  void unapprovedShiftIsProvisionalUntilApprovedEvenWhenTandaKeepsItsRevision() throws Exception {
+    ArrayNode rows = fixture();
+    var shift = worked(mapped(rows));
+    changeShift(rows, shift.sourceRecordRef(), r -> r.put("status", "PENDING"));
+    publication.publish(capture(rows, FROM, TO));
+    assertThat(unapproved(shift)).isEqualTo(1);
+    assertThat(currentCost(shift.sourceRecordRef())).isEqualByComparingTo(shift.actualCost());
+
+    changeShift(
+        rows, shift.sourceRecordRef(), r -> r.put("finish", r.path("finish").asLong() + 900));
+    publication.publish(capture(rows, FROM, TO));
+    assertThat(
+            jdbc.queryForObject(
+                "select actual_hours from canonical_labour_entry where source_record_ref=? and superseded_at is null",
+                BigDecimal.class,
+                shift.sourceRecordRef()))
+        .isEqualByComparingTo(shift.actualHours().add(new BigDecimal("0.25")));
+
+    changeShift(rows, shift.sourceRecordRef(), r -> r.put("status", "APPROVED"));
+    publication.publish(capture(rows, FROM, TO));
+    assertThat(unapproved(shift)).isZero();
+    assertThat(
+            count(
+                "select count(*) from canonical_labour_entry where source_record_ref=?",
+                shift.sourceRecordRef()))
+        .isEqualTo(3);
+
+    changeShift(
+        rows, shift.sourceRecordRef(), r -> r.put("finish", r.path("finish").asLong() + 900));
+    held(capture(rows, FROM, TO), "Equal source revisions conflict");
+  }
+
+  private int unapproved(LabourInput shift) {
+    return count(
+        "select unapproved_shift_count from resolved_labour_day where trading_date=? and department=?",
+        shift.labourDate(),
+        shift.department());
+  }
+
+  @Test
+  void pendingShiftWithoutClockOffIsSkippedTodayAndIncompleteOnAFinishedDay() throws Exception {
+    ArrayNode rows = fixture();
+    var shift = worked(mapped(rows));
+    changeShift(
+        rows,
+        shift.sourceRecordRef(),
+        r -> {
+          r.put("status", "PENDING");
+          r.putNull("finish");
+        });
+    publication.publish(capture(rows, FROM, shift.labourDate()));
+    String current =
+        "select count(*) from canonical_labour_entry where source_record_ref=? and superseded_at is null";
+    assertThat(count(current, shift.sourceRecordRef())).isZero();
+    publication.publish(capture(rows, FROM, TO));
+    assertThat(count(current, shift.sourceRecordRef())).isEqualTo(1);
+    assertThat(
+            count(
+                "select incomplete_shift_count from resolved_labour_day where trading_date=? and department=?",
+                shift.labourDate(),
+                shift.department()))
+        .isPositive();
+  }
+
+  @Test
+  void heldCaptureRecordsWhyItWasHeld() throws Exception {
+    ArrayNode rows = fixture();
+    changeShift(rows, worked(mapped(rows)).sourceRecordRef(), r -> r.put("status", "EXPORTED"));
+    UUID held = capture(rows, FROM, TO);
+    held(held, "approval status");
+    assertThat(
+            jdbc.queryForObject(
+                "select qualification from tanda_labour_capture where id=?", String.class, held))
+        .startsWith("TANDA_VALIDATION_FAILED: Shift approval status missing or unknown");
+  }
+
+  @Test
   void unchangedRecaptureOfFullPrecisionCostPublishes() throws Exception {
     ArrayNode rows = fixture();
     var original = worked(mapped(rows));
@@ -254,7 +331,7 @@ class TandaStaleWindowCharacterizationIntegrationTest {
     }
     ArrayNode conflict = rows.deepCopy();
     ObjectNode duplicate = ((ObjectNode) first(conflict, "schedules")).deepCopy();
-    duplicate.put("cost", duplicate.path("cost").asInt() + 1);
+    duplicate.put("finish", duplicate.path("finish").asLong() + 900);
     ((ArrayNode) conflict.get(2).path("rows")).add(duplicate);
     held(capture(conflict, FROM, TO), "Equal source revisions");
     assertThat(count("select count(*) from canonical_labour_entry")).isZero();

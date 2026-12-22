@@ -73,13 +73,13 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
   }
 
   @Test
-  void shiftDetailFollowsApprovalRenameAndWithdrawalWithoutTouchingWages() throws Exception {
+  void shiftDetailFollowsApprovalRenameAndWithdrawal() throws Exception {
     extraShifts =
         extra(23, "PENDING", "1795654800", "1795669200", 1795654400L)
             + extra(24, "PENDING", "null", "null", 1795654400L);
     assertThat(runCapture()).isEqualTo("SUCCESS");
     assertThat(count("select count(*) from canonical_staff_shift")).isEqualTo(5);
-    assertThat(count("select count(*) from canonical_labour_entry")).isEqualTo(3);
+    assertThat(count("select count(*) from canonical_labour_entry")).isEqualTo(4);
 
     var shifts = shifts(owner);
     assertThat(shifts).hasSize(5);
@@ -91,12 +91,13 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
     assertThat(cook.has("cost") || cook.has("actualCost")).isFalse();
     assertThat(shift(shifts, "tanda:shift:23").path("status").asText()).isEqualTo("PENDING");
 
-    JsonNode pending = summary().path("pending");
-    assertThat(pending).hasSize(1);
-    assertThat(pending.get(0).path("shifts").asInt()).isEqualTo(1);
-    assertThat(pending.get(0).path("hours").asDouble()).isEqualTo(3.5);
-    assertThat(summary().path("notices").toString())
-        .contains("1 shift(s) awaiting approval in Tanda (3.5 h) are not included");
+    assertThat(
+            count(
+                "select count(*) from resolved_labour_day"
+                    + " where unapproved_shift_count=1 and unapproved_hours=3.5"))
+        .isEqualTo(1);
+    assertThat(summary().path("days").toString()).contains("\"unapprovedHours\":3.5");
+    assertThat(percent().path("days").get(0).path("unapprovedShifts").asInt()).isEqualTo(1);
 
     assertThat(runCapture()).isEqualTo("SUCCESS");
     assertThat(count("select count(*) from canonical_staff_shift")).isEqualTo(5);
@@ -110,7 +111,11 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
         .isEqualTo(3);
     assertThat(shift(shifts(owner), "tanda:shift:21").path("staffName").asText())
         .isEqualTo("Renamed Cook");
-    assertThat(summary().path("pending")).isEmpty();
+    assertThat(
+            count(
+                "select count(*) from resolved_labour_day"
+                    + " where unapproved_shift_count>0 or unapproved_hours is not null"))
+        .isZero();
     assertThat(count("select count(*) from canonical_labour_entry where superseded_at is null"))
         .isEqualTo(4);
 
@@ -120,7 +125,7 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
   }
 
   @Test
-  void managersSeePendingTotalsButNotNamedShifts() throws Exception {
+  void managersSeeLabourTotalsButNotNamedShifts() throws Exception {
     extraShifts = extra(23, "PENDING", "1795654800", "1795669200", 1795654400L);
     assertThat(runCapture()).isEqualTo("SUCCESS");
     String email = "manager-" + UUID.randomUUID() + "@example.com";
@@ -163,6 +168,10 @@ class TandaIngestionPathIntegrationTest extends TandaIngestionPathSupport {
 
   private JsonNode shifts(MockHttpSession session) throws Exception {
     return json("/api/labour/shifts?from=2026-11-26&to=2026-11-26", session).path("shifts");
+  }
+
+  private JsonNode percent() throws Exception {
+    return json("/api/labour/percent?from=2026-11-26&to=2026-11-26", owner);
   }
 
   private JsonNode summary() throws Exception {

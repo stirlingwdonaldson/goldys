@@ -12,7 +12,7 @@ class LabourPercentTest {
   private static final LocalDate MON = LocalDate.of(2026, 12, 14);
 
   private static LabourSalesDay day(int offset, String wages, String foh, String boh, String net) {
-    return new LabourSalesDay(MON.plusDays(offset), big(wages), big(foh), big(boh), big(net));
+    return new LabourSalesDay(MON.plusDays(offset), big(wages), big(foh), big(boh), big(net), 0);
   }
 
   private static BigDecimal big(String value) {

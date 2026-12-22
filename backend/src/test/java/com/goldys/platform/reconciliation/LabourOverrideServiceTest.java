@@ -96,7 +96,8 @@ class LabourOverrideServiceTest {
                     BigDecimal.ONE,
                     null,
                     null,
-                    com.goldys.platform.canonical.LabourMeasure.WORKED)));
+                    com.goldys.platform.canonical.LabourMeasure.WORKED,
+                    false)));
     return query;
   }
 

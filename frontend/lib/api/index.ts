@@ -112,7 +112,6 @@ export type {
   InvoiceGraphNode,
   InvoiceIngestFlag,
   LabourSummary,
-  PendingLabour,
   StaffShift,
   StaffShifts,
   LineGraphNode,

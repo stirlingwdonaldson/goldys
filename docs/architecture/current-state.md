@@ -125,7 +125,7 @@ Resources in use: `reconciliation.sales`, `reconciliation.status`, `connectors`,
 `reservations.metrics`, `labour.hours`, `labour.cost`, `labour.wages`, `inventory.cost`,
 `inventory.stock`, `conversational.chat`, `conversational.threads`, `dashboards`, `users`,
 `connectors.completeness` (owner-only, V156: the per-source, per-day completeness view),
-`labour.shifts` (owner-only, V164: named shifts at `GET /api/labour/shifts`).
+`labour.shifts` (owner-only, V167: named shifts at `GET /api/labour/shifts`).
 Each metric in the catalogue names its required resource (`docs/metrics/catalog.md`). Owner grants are explicit. V84 also seeded approved aggregate manager reads and forecasting grants; later account management restricts the supported account flow to owners. Target scope now includes owners/managers, but new manager mappings remain undecided. Do not infer new grants from product scope or historical seeds.
 
 ### Conversation policy generations (V116–V120)

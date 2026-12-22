@@ -1,9 +1,10 @@
 import type { BridgeStep } from "@/components/charts/bridge";
 import type { Figure } from "@/components/metrics/figure";
 import { isApiError } from "@/lib/api/errors";
-import type { DataCompleteness, LabourDay, LabourPercent, LabourSummary, PendingLabour, ReportingApi, StaffShift } from "@/lib/api/types";
+import type { DataCompleteness, LabourDay, LabourPercent, LabourSummary, ReportingApi, StaffShift } from "@/lib/api/types";
+import { undelivered } from "@/lib/data/completeness";
 import { chartWeeks, dayList, salesWindow, type Loaded, type SalesWindow } from "@/lib/sales/sales";
-import { pendingNote, pendingTotals, type PendingTotals } from "./shifts";
+import { unapprovedNote } from "./shifts";
 import { addDays, type Period } from "@/lib/url-state/period";
 import type { Scope } from "@/lib/url-state/parsers";
 
@@ -17,7 +18,7 @@ export const LABOUR_METRIC_LABELS: Readonly<Record<string, string>> = {
   "labour.hours_per_cover": "Hours per cover",
   "labour.cost_per_cover": "Wages per cover",
 };
-const SUPERSEDED_NOTICES = [/^labour\.(foh|boh)_percent:/, /awaiting approval in Tanda/];
+const SUPERSEDED_NOTICES = [/^labour\.(foh|boh)_percent:/, /not yet approved in Tanda are included/];
 
 export type Department = "FOH" | "BOH" | "Admin";
 export const DEPARTMENTS: readonly Department[] = ["FOH", "BOH", "Admin"];
@@ -49,11 +50,15 @@ export interface LabourTotals {
   wages: number | null;
 }
 
-export interface DayRow extends LabourTotals { date: string; teams: LabourDay[]; pending: PendingTotals }
+export interface DayRow extends LabourTotals { date: string; teams: LabourDay[]; unapproved: number; unapprovedHours: number | null; incomplete: number }
+
+export interface ShiftIssue { shifts: number; dates: string[] }
+
+export interface UnapprovedShifts extends ShiftIssue { hours: number | null }
 
 export interface GroupRow extends LabourTotals { name: string; percentOfSales: number | null }
 
-export interface LabourWeek { week: string; labourPercent: number | null; rosteredHours: number | null; workedHours: number | null; rosteredWages: number | null; wages: number | null; pendingShifts: number }
+export interface LabourWeek { week: string; labourPercent: number | null; rosteredHours: number | null; workedHours: number | null; rosteredWages: number | null; wages: number | null; unapprovedShifts: number }
 
 export interface LabourModel {
   window: SalesWindow;
@@ -66,12 +71,13 @@ export interface LabourModel {
   teams: Loaded<GroupRow[]>;
   roster: Loaded<{ start: BridgeStep; steps: BridgeStep[]; paired: number; left: number } | null>;
   missing: string[];
+  unapproved: UnapprovedShifts;
+  incomplete: ShiftIssue;
   conflicts: string[];
   days: Loaded<DayRow[]>;
   teamDays: Loaded<LabourDay[]>;
   ahead: Loaded<DayRow[]>;
   notices: string[];
-  pending: PendingTotals;
   shifts: Loaded<StaffShift[]> | null;
   daySheet: { date: string; shifts: Loaded<StaffShift[]> } | null;
 }
@@ -98,15 +104,28 @@ function datesOf(from: string, to: string): string[] {
 
 export function tandaGaps(completeness: DataCompleteness | null, from: string, to: string): string[] {
   return (completeness?.days ?? [])
-    .filter(day => day.source === "TANDA" && day.date >= from && day.date <= to && (day.status === "MISSING" || day.status === "FAILED"))
+    .filter(day => day.source === "TANDA" && day.date >= from && day.date <= to && undelivered(day))
     .map(day => day.date);
 }
 
-export function dayRows(days: readonly LabourDay[], from: string, to: string, pending: readonly PendingLabour[] = []): DayRow[] {
+export function dayRows(days: readonly LabourDay[], from: string, to: string): DayRow[] {
   return datesOf(from, to).map(date => {
     const teams = days.filter(day => day.date === date);
-    return { date, teams, ...totals(teams), pending: pendingTotals(pending.filter(row => row.date === date)) };
+    return {
+      date, teams, ...totals(teams),
+      unapproved: teams.reduce((sum, team) => sum + team.unapprovedShifts, 0),
+      unapprovedHours: knownSum(teams.map(team => team.unapprovedHours)),
+      incomplete: teams.reduce((sum, team) => sum + team.incompleteShifts, 0),
+    };
   });
+}
+
+export function shiftIssue<T extends { date: string }>(days: readonly T[], count: (day: T) => number): ShiftIssue {
+  const affected = days.filter(day => count(day) > 0);
+  return {
+    shifts: affected.reduce((sum, day) => sum + count(day), 0),
+    dates: [...new Set(affected.map(day => day.date))].sort(),
+  };
 }
 
 export function groupRows(days: readonly LabourDay[], key: (day: LabourDay) => string, order?: readonly string[]): GroupRow[] {
@@ -141,17 +160,17 @@ export function rosterBridge(days: readonly LabourDay[]) {
   return { start: { label: "Rostered", value: rostered }, steps, paired: paired.length, left: days.length - paired.length };
 }
 
-function partial(gaps: string | null, pending: readonly PendingLabour[] | undefined): { kind: "partial"; text: string } | undefined {
-  const text = [gaps, pendingNote(pendingTotals(pending ?? []))].filter(Boolean).join(" · ");
+function partial(gaps: string | null, unapproved: number): { kind: "partial"; text: string } | undefined {
+  const text = [gaps, unapprovedNote(unapproved)].filter(Boolean).join(" · ");
   return text ? { kind: "partial", text } : undefined;
 }
 
 export function labourPercentFigure(percent: Loaded<LabourPercent>): Figure {
   if (percent.kind === "denied") return { kind: "denied", what: "Labour %" };
   if (percent.kind === "error") return { kind: "missing", reason: "Labour % couldn't be loaded" };
-  const { labourPercent, excludedDays, pending } = percent.value;
+  const { labourPercent, excludedDays, days } = percent.value;
   if (labourPercent === null) return { kind: "missing", reason: "No day has both wages and net sales" };
-  return { kind: "value", value: labourPercent * 100, note: partial(excludedDays.length ? `Without ${dayList(excludedDays)}` : null, pending) };
+  return { kind: "value", value: labourPercent * 100, note: partial(excludedDays.length ? `Without ${dayList(excludedDays)}` : null, shiftIssue(days, day => day.unapprovedShifts).shifts) };
 }
 
 export function labourHeadlines({ window, scope, summary, percent, gaps }: {
@@ -174,7 +193,8 @@ export function labourHeadlines({ window, scope, summary, percent, gaps }: {
   if (summary.kind === "denied") return each({ kind: "denied", what: "labour figures" });
   if (summary.kind === "error") return each({ kind: "missing", reason: "Labour couldn't be loaded" });
   const value = summary.value;
-  const note = partial(gaps.length ? `Wages: ${dayList(gaps)} missing` : null, value.pending);
+  const finished = (value.days ?? []).filter(day => day.date >= window.start && day.date <= window.cutoff!);
+  const note = partial(gaps.length ? `Wages: ${dayList(gaps)} missing` : null, shiftIssue(finished, day => day.unapprovedShifts).shifts);
   const allMissing = gaps.length > 0 && datesOf(window.start, window.cutoff).every(date => gaps.includes(date));
   const reason = allMissing ? `Wages: ${dayList(gaps)} missing` : "No wages recorded";
   const variance = value.actualHours !== null && value.scheduledHours !== null ? value.actualHours - value.scheduledHours : null;
@@ -222,7 +242,7 @@ export function labourWeeks(mondays: readonly string[], span: LabourSummary, sha
       workedHours: incomplete ? null : sums.workedHours,
       rosteredWages: sums.rosteredWages,
       wages: incomplete ? null : sums.wages,
-      pendingShifts: pendingTotals((span.pending ?? []).filter(row => inWeek(row.date))).shifts,
+      unapprovedShifts: shiftIssue((span.days ?? []).filter(day => inWeek(day.date)), day => day.unapprovedShifts).shifts,
     };
   });
 }
@@ -278,7 +298,6 @@ export async function loadLabour(api: ReportingApi, { period, scope, today, shif
     : { kind: "ok", value: labourWeeks(mondays, span.value, spanPercent?.kind === "ok" ? spanPercent.value : null, chartGaps) };
   const allDays = summary.kind === "ok" ? summary.value.days ?? [] : [];
   const inPeriod = cutoff ? allDays.filter(day => day.date >= window.start && day.date <= cutoff) : [];
-  const pending = cutoff && summary.kind === "ok" ? summary.value.pending ?? [] : [];
   const aheadTo = addDays(today, AHEAD_DAYS - 1);
   const upcoming = allDays.filter(day => day.date >= today && day.date <= aheadTo);
   const conflicts = [...new Set(inPeriod.filter(day => day.hasConflict).map(day => day.date))];
@@ -294,11 +313,12 @@ export async function loadLabour(api: ReportingApi, { period, scope, today, shif
     teams: map(summary, () => groupRows(inPeriod, day => day.department)),
     roster: map(ready, () => rosterBridge(inPeriod)),
     missing: gaps,
-    pending: pendingTotals(pending),
+    unapproved: { ...shiftIssue(inPeriod, day => day.unapprovedShifts), hours: knownSum(inPeriod.map(day => day.unapprovedHours)) },
+    incomplete: shiftIssue(inPeriod, day => day.incompleteShifts),
     shifts: shifts && map(shifts, rows => rows.filter(row => row.status !== "ROSTERED")),
     daySheet: recordDay && dayShifts ? { date: recordDay, shifts: dayShifts } : null,
     conflicts,
-    days: map(summary, () => cutoff ? dayRows(inPeriod, window.start, cutoff, pending) : []),
+    days: map(summary, () => cutoff ? dayRows(inPeriod, window.start, cutoff) : []),
     teamDays: map(summary, () => inPeriod),
     ahead: map(summary, () => upcoming.length ? dayRows(upcoming, today, aheadTo).filter(row => row.teams.length) : []),
     notices: summary.kind === "ok"

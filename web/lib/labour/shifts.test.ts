@@ -3,7 +3,7 @@ import { createDemoReportingApi, demoStaffShifts } from "@/lib/api/demo-reportin
 import { ApiError } from "@/lib/api/errors";
 import type { StaffShift } from "@/lib/api/types";
 import { loadLabour } from "./labour";
-import { breakSummary, matchesFilter, pendingSentence, pendingTotals, personName, shiftSpan, shiftState, versusRoster } from "./shifts";
+import { breakSummary, matchesFilter, personName, shiftSpan, shiftState, unapprovedSentence, versusRoster } from "./shifts";
 
 const TODAY = "2026-12-16";
 const PERIOD = { grain: "week" as const, start: "2026-12-14" };
@@ -30,7 +30,7 @@ describe("shift labels", () => {
 
   it("keeps blank Tanda rows apart from shifts awaiting approval", () => {
     const blank = shift({ status: "PENDING", start: null, end: null, hours: null });
-    expect(shiftState(blank)).toBe("No times");
+    expect(shiftState(blank)).toBe("No start time");
     expect(matchesFilter(blank, "pending")).toBe(false);
     expect(matchesFilter(shift({ status: "PENDING", end: null }), "pending")).toBe(true);
     expect(matchesFilter(shift({ onLeave: true }), "approved")).toBe(false);
@@ -43,12 +43,11 @@ describe("shift labels", () => {
     expect(versusRoster(shift({ rosteredHours: 8 }))).toBe(-2);
   });
 
-  it("states how many shifts wait, their hours and any without a finish", () => {
-    const pending = pendingTotals([
-      { date: "2026-12-15", department: "2. Bar", shifts: 15, hours: 106.1, openShifts: 0 },
-      { date: "2026-12-15", department: "7. KP", shifts: 1, hours: null, openShifts: 1 },
-    ]);
-    expect(pendingSentence(pending)).toBe("16 shifts (106.1 h, 1 without a finish time) are awaiting approval in Tanda, so wages and hours leave them out.");
+  it("states how many shifts wait, their hours and days, and that they count", () => {
+    expect(unapprovedSentence({ shifts: 16, hours: 106.1, dates: ["2026-12-21"] }))
+      .toBe("16 shifts (106.1 h) are awaiting approval in Tanda for Mon 21 Dec. They're counted here and may change.");
+    expect(unapprovedSentence({ shifts: 1, hours: null, dates: ["2026-12-21"] }))
+      .toBe("1 shift is awaiting approval in Tanda for Mon 21 Dec. It's counted here and may change.");
   });
 });
 

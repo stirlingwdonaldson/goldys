@@ -26,7 +26,7 @@ windows; the original wide request returned HTTP 400 against the real account.
 
 Since 22 December 2026 each published capture also stores every shift and rostered shift with
 its person, start, finish and breaks, including shifts awaiting approval. Owners see them on the
-Labour page; wages and hours still count approved shifts only
+Labour page
 ([decision](../decisions/2026-12-22-named-staff-shifts.md)). `include_names` comes from the
 public OpenAPI and has not been checked against the real account.
 
@@ -149,12 +149,13 @@ a disposable database and obtain exact production approval first.
   and the runner records a visible failed/partial ingestion with `TANDA_PUBLICATION_HELD`.
 - **Withdrawal (11 December 2026):** a prior fact inside the window of a complete,
   verified capture but absent from it is superseded and recorded in
-  `tanda_labour_capture_withdrawal`. Source deletions, unpublished rosters and shifts
-  returning to PENDING therefore stop counting on the next capture. Facts outside the
+  `tanda_labour_capture_withdrawal`. Source deletions and unpublished rosters therefore
+  stop counting on the next capture. Facts outside the
   window are untouched. Numeric `updated_at` orders observations conservatively, without
   claiming a globally monotonic vendor revision guarantee. Equal changed observations are
-  rejected, except a cost-only change against a published fact, including conflicts inside
-  repeated pay-period envelopes of one capture.
+  rejected, except a cost-only change or any change to a fact still awaiting approval.
+  The same rule applies to repeated pay-period envelopes of one capture, where the later
+  copy wins and fields that do not feed a fact are ignored.
 - Capture generations are allocated durably **before** requests. Retrying a receipt
   reuses its original identity and order. An older generation cannot publish after
   any newer generation, even for a disjoint window: this deliberately conservative
@@ -167,9 +168,11 @@ a disposable database and obtain exact production approval first.
   Pre-V128 facts (null revisions/native IDs) are an accepted baseline: a verified
   capture supersedes them without manufacturing ordering for the legacy rows. Direct
   Tanda `record` and unreceipted `synchronize` calls reject publication.
-- PENDING shifts are not mapped to labour facts. They are kept as named shifts and counted as
-  awaiting approval when they have a start or a finish. Unpublished draft rosters are not mapped; any other or missing
-  status/publication/leave field fails validation. Paid leave (`leave_request_id`) is a
+- Finished PENDING shifts count as worked and are marked as awaiting approval
+  ([decision](../decisions/2026-12-22-tanda-unapproved-shifts.md)). Empty PENDING shifts,
+  PENDING leave, shifts still open today, unpublished draft rosters and rosters without a
+  start time are not mapped. Any other or missing status/publication/leave field fails
+  validation. Paid leave (`leave_request_id`) is a
   `LEAVE` observation with its source cost and no worked hours. Explicit zero costs remain
   qualified; zero cost does not prove payroll completeness. Department-days report known
   totals plus counts of observations with unknown hours or cost, and Tanda facts before the

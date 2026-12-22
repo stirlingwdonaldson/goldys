@@ -19,7 +19,7 @@ const STATE_TONE: Record<ReturnType<typeof shiftState>, StatusKind> = {
   "Awaiting approval": "partial",
   Approved: "verified",
   Leave: "singleSource",
-  "No times": "missing",
+  "No start time": "missing",
   Rostered: "singleSource",
 };
 
@@ -144,7 +144,7 @@ function PeopleList({ title, shifts }: { title: string; shifts: readonly StaffSh
 export function DayPeople({ shifts, upcoming }: { shifts: Loaded<StaffShift[]> | null; upcoming: boolean }) {
   if (!shifts) return <SectionStatusView status={{ kind: "loading" }} />;
   if (shifts.kind !== "ok") return <SectionStatusView status={{ kind: shifts.kind, what: "who worked each shift" }} />;
-  const recorded = shifts.value.filter(shift => shift.status !== "ROSTERED" && shiftState(shift) !== "No times");
+  const recorded = shifts.value.filter(shift => shift.status !== "ROSTERED" && shiftState(shift) !== "No start time");
   const rostered = upcoming ? shifts.value.filter(shift => shift.status === "ROSTERED") : [];
   if (!recorded.length && !rostered.length) return null;
   return (

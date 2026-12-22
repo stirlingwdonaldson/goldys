@@ -21,7 +21,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { getApi } from "@/lib/api/server";
 import { formatValue } from "@/lib/format";
 import { AHEAD_DAYS, LABOUR_METRIC_LABELS, LABOUR_SCOPE, loadLabour, teamName, type GroupRow, type LabourHeadline } from "@/lib/labour/labour";
-import { pendingSentence } from "@/lib/labour/shifts";
+import { unapprovedSentence } from "@/lib/labour/shifts";
 import { navItemFor } from "@/lib/nav";
 import { noteGroups } from "@/lib/notes";
 import { dayList, type Loaded } from "@/lib/sales/sales";
@@ -31,7 +31,7 @@ import { venueToday, weekOf } from "@/lib/url-state/period";
 const RECORDS_DESCRIPTION: Record<LabourTab, string> = {
   days: "Open a day to see each team and who worked.",
   teams: "Open a day to see each team and who worked.",
-  shifts: "Timesheets from Tanda. Shifts awaiting approval aren't in wages or hours yet.",
+  shifts: "Timesheets from Tanda. Shifts awaiting approval are counted and may change.",
   ahead: `The next ${AHEAD_DAYS} days as rostered in Tanda.`,
 };
 
@@ -122,7 +122,7 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
           ? view(model.shifts, "who worked each shift", rows => rows.length ? null : "No shifts recorded in this period", rows => <ShiftsTable rows={rows} />)
           : view(model.days, "labour by day", () => null, rows => <LabourDaysTable rows={rows} />);
 
-    const { missing, conflicts, pending } = model;
+    const { missing, conflicts, unapproved, incomplete } = model;
     const sheetRows = [...(model.days.kind === "ok" ? model.days.value : []), ...(model.ahead.kind === "ok" ? model.ahead.value : [])];
 
     return {
@@ -174,23 +174,24 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
           </div>
         </div>
       ),
-      outOfTarget: !unsplit && (missing.length || conflicts.length || pending.shifts) ? (
+      outOfTarget: !unsplit && (missing.length || conflicts.length || unapproved.shifts || incomplete.shifts) ? (
         <div className="flex flex-col gap-3">
-        {pending.shifts ? (
+        {unapproved.shifts ? (
         <Notice tone="caution">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <span>{pendingSentence(pending)}</span>
+            <span>{unapprovedSentence(unapproved)}</span>
             <Link href={withLabourState("/labour", { ...state, ...records, tab: "shifts", show: "pending", record: null })} className={buttonVariants({ variant: "outline", size: "sm" })}>
               Show shifts<RiArrowRightLine aria-hidden />
             </Link>
           </span>
         </Notice>
         ) : null}
-        {missing.length || conflicts.length ? (
+        {missing.length || conflicts.length || incomplete.shifts ? (
         <Notice tone="caution">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <span>
               {missing.length ? `Tanda sent nothing for ${dayList(missing)}, so wages and hours leave ${missing.length === 1 ? "it" : "them"} out. ` : null}
+              {incomplete.shifts ? `${incomplete.shifts} ${incomplete.shifts === 1 ? "shift has" : "shifts have"} no clock-off or pay in Tanda (${dayList(incomplete.dates)}), so wages leave ${incomplete.shifts === 1 ? "it" : "them"} out. ` : null}
               {conflicts.length ? `Sources disagree on hours for ${dayList(conflicts)}.` : null}
             </span>
             <Link href={withUrlState(conflicts.length ? "/data/conflicts" : "/data/sources", state)} className={buttonVariants({ variant: "outline", size: "sm" })}>

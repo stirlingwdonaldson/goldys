@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ApiError, type StaffShift } from "@/lib/api";
 import { ShiftsTable } from "./shifts-table";
-import { pendingTitle, shiftState } from "./staff-shifts";
+import { shiftState, unapprovedTitle } from "./staff-shifts";
 
 const shift: StaffShift = {
   id: "1", date: "2026-12-21", status: "PENDING", onLeave: false, staffRef: "tanda:42", staffName: null, department: "2. Bar",
@@ -31,12 +31,14 @@ describe("ShiftsTable", () => {
   });
 
   it("does not call a blank Tanda row a pending shift", () => {
-    expect(shiftState({ ...shift, start: null, end: null, hours: null })).toBe("No times");
+    expect(shiftState({ ...shift, start: null, end: null, hours: null })).toBe("No start time");
   });
 
-  it("states pending shifts with their hours and any left open", () => {
-    expect(pendingTitle([])).toBeNull();
-    expect(pendingTitle([{ date: "2026-12-21", department: "2. Bar", shifts: 16, hours: 106.1, openShifts: 1 }]))
-      .toBe("16 shifts (106.1 h, 1 without a finish time) awaiting approval in Tanda");
+  it("counts unapproved shifts inside the period only", () => {
+    const day = { date: "2026-12-21", department: "2. Bar", scheduledHours: null, actualHours: 124.2, scheduledCost: null, actualCost: null,
+      authoritativeSource: "TANDA", hasConflict: false, unapprovedShifts: 16, unapprovedHours: 106.1 };
+    const range = { from: "2026-12-21", to: "2026-12-21" };
+    expect(unapprovedTitle({ ...range, days: [] })).toBeNull();
+    expect(unapprovedTitle({ ...range, days: [day, { ...day, date: "2026-12-22" }] })).toBe("16 shifts (106.1 h) awaiting approval in Tanda");
   });
 });

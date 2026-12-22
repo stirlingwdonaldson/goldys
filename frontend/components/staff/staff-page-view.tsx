@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { LabourExplorer } from "./labour-explorer";
 import { LabourDaysTable } from "./labour-days-table";
 import { ShiftsTable, type StaffShiftsState } from "./shifts-table";
-import { pendingTitle } from "./staff-shifts";
+import { unapprovedTitle } from "./staff-shifts";
 import { AttentionCallout } from "@/components/data-display/attention-callout";
 import { ErrorState } from "@/components/states/error-state";
 import { LoadingState } from "@/components/states/loading-state";
@@ -78,7 +78,7 @@ export function StaffPageView({ seniority, labour, shifts, periodControl }: Staf
   }
 
   const s = labour?.data && (!isEmpty(labour.data) || labour.data.days?.length) ? labour.data : null;
-  const pending = pendingTitle(s?.pending ?? []);
+  const unapproved = s ? unapprovedTitle(s) : null;
   const conflicts = (s?.days ?? []).filter(day => day.hasConflict && day.date >= s!.from && day.date <= s!.to).length;
 
   return (
@@ -95,7 +95,7 @@ export function StaffPageView({ seniority, labour, shifts, periodControl }: Staf
         </AttentionCallout>
       ) : null}
 
-      {pending ? <AttentionCallout title={pending}>Wages and hours leave them out until they&apos;re approved.</AttentionCallout> : null}
+      {unapproved ? <AttentionCallout title={unapproved}>They&apos;re counted in wages and hours here and may change.</AttentionCallout> : null}
 
       {s ? (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

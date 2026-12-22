@@ -22,7 +22,7 @@ function difference(worked: number | null, rostered: number | null) {
 
 const NO_RECORD = "No Tanda record";
 
-function pending({ pending: { shifts, hours }, teams }: DayRow) {
+function unapproved({ unapproved: shifts, unapprovedHours: hours, teams }: DayRow) {
   if (!shifts) return teams.length ? "None" : <MissingValue reason={NO_RECORD} />;
   const count = `${shifts} ${shifts === 1 ? "shift" : "shifts"}`;
   return hours === null ? count : `${count}, ${formatValue(hours, "hours")}`;
@@ -35,7 +35,7 @@ const DAY_COLUMNS: Column<DayRow>[] = [
   { id: "vsRoster", header: "vs roster", numeric: true, value: row => row.workedHours !== null && row.rosteredHours !== null ? row.workedHours - row.rosteredHours : null, cell: row => difference(row.workedHours, row.rosteredHours) },
   { id: "wages", header: "Wages", numeric: true, value: row => row.wages, cell: row => figure(row.wages, "currency", NO_RECORD) },
   { id: "rosteredWages", header: "Rostered wages", numeric: true, value: row => row.rosteredWages, cell: row => figure(row.rosteredWages, "currency", NO_RECORD) },
-  { id: "pending", header: "Awaiting approval", numeric: true, value: row => row.pending.shifts, cell: pending },
+  { id: "unapproved", header: "Awaiting approval", numeric: true, value: row => row.unapproved, cell: unapproved },
 ];
 
 const AHEAD_COLUMNS: Column<DayRow>[] = [
@@ -90,7 +90,8 @@ export function LabourDaySheet({ rows, people }: { rows: readonly DayRow[]; peop
     { label: "Rostered", value: figure(row.rosteredHours, "hours", NO_RECORD) },
     { label: "vs roster", value: difference(row.workedHours, row.rosteredHours) },
     { label: "Wages", value: figure(row.wages, "currency", NO_RECORD) },
-    ...(row.pending.shifts ? [{ label: "Awaiting approval", value: pending(row) }] : []),
+    ...(row.unapproved ? [{ label: "Awaiting approval", value: unapproved(row) }] : []),
+    ...(row.incomplete ? [{ label: "Shifts with no pay yet", value: row.incomplete }] : []),
   ];
   return (
     <RecordSheet open onClose={closeRecord} title={dayLabel(row.date)}

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { LabourDay, LabourPercent, LabourSummary } from "@/lib/api/types";
 import type { SalesWindow } from "@/lib/sales/sales";
-import { dayRows, departmentOf, departmentRows, LABOUR_SCOPE, labourHeadlines, labourWeeks, rosterBridge } from "./labour";
+import { dayRows, departmentOf, departmentRows, LABOUR_SCOPE, labourHeadlines, labourWeeks, rosterBridge, shiftIssue, tandaGaps } from "./labour";
 
 const WEEK: SalesWindow = { start: "2026-12-07", end: "2026-12-13", cutoff: "2026-12-13", complete: true };
 
 function day(date: string, department: string, worked: number | null, rostered: number | null, cost: number | null): LabourDay {
-  return { date, department, actualHours: worked, scheduledHours: rostered, actualCost: cost, scheduledCost: rostered === null ? null : rostered * 30, authoritativeSource: "TANDA", hasConflict: false };
+  return { date, department, actualHours: worked, scheduledHours: rostered, actualCost: cost, scheduledCost: rostered === null ? null : rostered * 30, authoritativeSource: "TANDA", hasConflict: false, incompleteShifts: 0, unapprovedShifts: 0, unapprovedHours: null };
 }
 
 function summary(patch: Partial<LabourSummary> = {}): LabourSummary {
@@ -52,10 +52,11 @@ describe("labour headlines", () => {
   });
 
   it("marks every headline partial while shifts await approval", () => {
-    const pending = [{ date: "2026-12-08", department: "2. Bar", shifts: 2, hours: 13.25, openShifts: 0 }];
+    const days = [{ ...day("2026-12-08", "2. Bar", 20, 20, 600), unapprovedShifts: 2 }, { ...day("2026-12-20", "2. Bar", 5, 5, 150), unapprovedShifts: 9 }];
+    const sold = [{ date: "2026-12-08", wages: 600, fohWages: 600, bohWages: 0, netSales: 2000, unapprovedShifts: 2 }];
     const headlines = labourHeadlines({
-      window: WEEK, scope: "both", summary: { kind: "ok", value: summary({ pending }) },
-      percent: { kind: "ok", value: shares({ pending }) }, gaps: ["2026-12-10"],
+      window: WEEK, scope: "both", summary: { kind: "ok", value: summary({ days }) },
+      percent: { kind: "ok", value: shares({ days: sold }) }, gaps: ["2026-12-10"],
     });
     expect(headlines.map(headline => headline.figure.kind === "value" && headline.figure.note?.text)).toEqual([
       "2 shifts awaiting approval",
@@ -67,6 +68,17 @@ describe("labour headlines", () => {
   it("shows the denied state for a 403", () => {
     const headlines = labourHeadlines({ window: WEEK, scope: "both", summary: { kind: "denied" }, percent: { kind: "denied" }, gaps: [] });
     expect(headlines.every(headline => headline.figure.kind === "denied")).toBe(true);
+  });
+});
+
+describe("tanda gaps", () => {
+  it("doesn't call a day missing because one of its syncs failed", () => {
+    const failed = (date: string, records: number) => ({
+      source: "TANDA", date, status: "FAILED" as const, reason: "Open failure: TANDA_VALIDATION_FAILED.",
+      datasets: [{ dataset: "labour", records, expected: true, missing: records === 0 }],
+    });
+    const report = { from: WEEK.start, to: WEEK.end, timezone: "Australia/Melbourne", generatedAt: "", sources: [], salesAgreement: [], days: [failed("2026-12-08", 41), failed("2026-12-09", 0)] };
+    expect(tandaGaps(report, WEEK.start, WEEK.end)).toEqual(["2026-12-09"]);
   });
 });
 
@@ -97,6 +109,13 @@ describe("labour breakdown", () => {
     });
   });
 
+  it("counts shifts awaiting approval and names their days once", () => {
+    const pending = [{ ...days[0], unapprovedShifts: 3, unapprovedHours: 12.5 }, { ...days[1], unapprovedShifts: 2 }, days[2]];
+    expect(shiftIssue(pending, row => row.unapprovedShifts)).toEqual({ shifts: 5, dates: ["2026-12-07"] });
+    expect(dayRows(pending, "2026-12-07", "2026-12-07")[0]).toMatchObject({ unapproved: 5, unapprovedHours: 12.5 });
+    expect(shiftIssue(days, row => row.unapprovedShifts)).toEqual({ shifts: 0, dates: [] });
+  });
+
   it("keeps a day with no Tanda record as missing, not zero", () => {
     const rows = dayRows(days, "2026-12-07", "2026-12-09");
     expect(rows[2]).toMatchObject({ date: "2026-12-09", wages: null, workedHours: null, rosteredHours: null });
@@ -111,7 +130,7 @@ describe("labour breakdown", () => {
   it("gives a week Labour % only when every day has both wages and net sales", () => {
     const week = (from: string, missing: string | null) => Array.from({ length: 7 }, (_, index) => {
       const date = `2026-12-${String(Number(from.slice(8)) + index).padStart(2, "0")}`;
-      return { date, wages: date === missing ? null : 300, fohWages: 150, bohWages: 120, netSales: 1000 };
+      return { date, wages: date === missing ? null : 300, fohWages: 150, bohWages: 120, netSales: 1000, unapprovedShifts: 0 };
     });
     const percent = shares({ days: [...week("2026-12-07", null), ...week("2026-12-14", "2026-12-16")] });
     expect(labourWeeks(["2026-12-07", "2026-12-14"], summary(), percent, []).map(row => row.labourPercent)).toEqual([30, null]);

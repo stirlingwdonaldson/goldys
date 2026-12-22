@@ -162,8 +162,8 @@ before super.
   name the day, and that week has no wages or hours in the chart.
 - The chart shows finished weeks only, at least eight, as Labour %, wages against roster,
   or hours against roster.
-- Shifts awaiting approval in Tanda are left out of wages and hours. The tiles are marked
-  partial, one line gives their number and hours, and it opens the Shifts tab filtered to them.
+- Shifts awaiting approval in Tanda count towards wages and hours but may change. The tiles
+  say how many, one line gives their hours and days, and it opens the Shifts tab filtered to them.
 - The Shifts tab and the people in a day's sheet name staff, so only owners see them; others
   see "No access" there and the rest of the page as usual
   ([decision](../decisions/2026-12-22-named-staff-shifts.md)).

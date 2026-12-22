@@ -47,5 +47,7 @@ CREATE TABLE resolved_staff_shift (
 );
 CREATE INDEX idx_resolved_staff_shift_date ON resolved_staff_shift (trading_date);
 
+ALTER TABLE resolved_labour_day ADD COLUMN unapproved_hours numeric(14,4);
+
 INSERT INTO permission (id, department, seniority, resource, can_read, can_write)
 VALUES (gen_random_uuid(), 'ALL', 'OWNER', 'labour.shifts', true, false);

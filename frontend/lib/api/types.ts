@@ -387,14 +387,8 @@ export interface LabourDay {
   actualCost: number | null;
   authoritativeSource: string;
   hasConflict: boolean;
-}
-
-export interface PendingLabour {
-  date: string;
-  department: string;
-  shifts: number;
-  hours: number | null;
-  openShifts: number;
+  unapprovedShifts?: number;
+  unapprovedHours?: number | null;
 }
 
 export interface StaffShiftBreak {
@@ -442,7 +436,6 @@ export interface LabourSummary {
   bohLabourCostPercent: number | null;
   notices?: string[];
   days?: LabourDay[];
-  pending?: PendingLabour[];
 }
 
 export interface InventorySummary {

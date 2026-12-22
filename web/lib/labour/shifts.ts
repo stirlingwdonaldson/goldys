@@ -1,39 +1,19 @@
-import type { PendingLabour, StaffShift } from "@/lib/api/types";
+import type { StaffShift } from "@/lib/api/types";
+import { dayList } from "@/lib/sales/sales";
 import type { ShiftFilter } from "@/lib/url-state/parsers";
 import { VENUE_TIME_ZONE } from "@/lib/url-state/period";
-
-export interface PendingTotals {
-  shifts: number;
-  hours: number | null;
-  openShifts: number;
-}
 
 const TIME = new Intl.DateTimeFormat("en-AU", { hour: "numeric", minute: "2-digit", timeZone: VENUE_TIME_ZONE });
 const HOURS = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 });
 
-export function pendingTotals(rows: readonly PendingLabour[]): PendingTotals {
-  const hours = rows.map(row => row.hours).filter((value): value is number => value !== null);
-  return {
-    shifts: rows.reduce((total, row) => total + row.shifts, 0),
-    hours: hours.length ? hours.reduce((total, value) => total + value, 0) : null,
-    openShifts: rows.reduce((total, row) => total + row.openShifts, 0),
-  };
+export function unapprovedNote(shifts: number): string | null {
+  return shifts ? `${shifts} ${shifts === 1 ? "shift" : "shifts"} awaiting approval` : null;
 }
 
-function count(shifts: number): string {
-  return `${shifts} ${shifts === 1 ? "shift" : "shifts"}`;
-}
-
-export function pendingNote(pending: PendingTotals): string | null {
-  return pending.shifts ? `${count(pending.shifts)} awaiting approval` : null;
-}
-
-export function pendingSentence(pending: PendingTotals): string {
-  const detail = [
-    pending.hours === null ? null : `${HOURS.format(pending.hours)} h`,
-    pending.openShifts ? `${pending.openShifts} without a finish time` : null,
-  ].filter(Boolean).join(", ");
-  return `${count(pending.shifts)}${detail ? ` (${detail})` : ""} ${pending.shifts === 1 ? "is" : "are"} awaiting approval in Tanda, so wages and hours leave ${pending.shifts === 1 ? "it" : "them"} out.`;
+export function unapprovedSentence({ shifts, hours, dates }: { shifts: number; hours: number | null; dates: readonly string[] }): string {
+  const one = shifts === 1;
+  const size = hours === null ? "" : ` (${HOURS.format(hours)} h)`;
+  return `${shifts} ${one ? "shift" : "shifts"}${size} ${one ? "is" : "are"} awaiting approval in Tanda for ${dayList(dates)}. ${one ? "It's" : "They're"} counted here and may change.`;
 }
 
 export function shiftTime(iso: string | null): string | null {
@@ -61,10 +41,10 @@ export function versusRoster(shift: Pick<StaffShift, "hours" | "rosteredHours">)
   return shift.hours === null || shift.rosteredHours === null ? null : shift.hours - shift.rosteredHours;
 }
 
-export function shiftState(shift: StaffShift): "Awaiting approval" | "No times" | "Leave" | "Approved" | "Rostered" {
+export function shiftState(shift: StaffShift): "Awaiting approval" | "No start time" | "Leave" | "Approved" | "Rostered" {
   if (shift.status === "ROSTERED") return "Rostered";
   if (shift.onLeave) return "Leave";
-  if (shift.start === null && shift.end === null) return "No times";
+  if (shift.start === null) return "No start time";
   return shift.status === "PENDING" ? "Awaiting approval" : "Approved";
 }
 

@@ -6,17 +6,16 @@ breaks and who worked it, seen by the owner only for now, without a wage cost pe
 ## What was missing
 
 Tanda already sent every shift with its times and breaks, but only team totals per day
-were published. Shifts nobody had approved in Tanda were skipped without a word: on
-21 December 4 approved shifts were counted and 16 (106 h) were not, so the day read
-17.5 h worked against 127.5 h rostered.
+were published.
 
 ## A separate record
 
-Shifts are stored in `canonical_staff_shift` and `resolved_staff_shift` (V164), not in
+Shifts are stored in `canonical_staff_shift` and `resolved_staff_shift` (V167), not in
 `canonical_labour_entry`.
 
-- Wages and hours keep counting approved shifts only. Pending shifts and names cannot
-  reach a total through a query that forgets to filter them.
+- Wages and hours come only from the labour entries, under
+  [the rule for unapproved shifts](2026-12-22-tanda-unapproved-shifts.md). Names cannot
+  reach a wage query or a total by accident.
 - Wage publication holds a whole capture on a conflicting revision. Breaks change in
   Tanda without a new `updated_at`, so shift detail follows the latest published capture
   and never holds one. Unreadable detail on a pending shift is stored as missing.
@@ -31,16 +30,18 @@ wide capture is held, the next one uses the normal window.
 `users` endpoint stays unread because it also returns bank, tax and birth details. A
 shift without a name shows its Tanda ID.
 
-Named shifts need `labour.shifts`, which V164 grants to owners only. They are left out of
+Named shifts need `labour.shifts`, which V167 grants to owners only. They are left out of
 the canonical and resolved explorers, workspace queries and Ask Goldy's tools, so names do
 not reach the AI provider. Retained Tanda pages now contain names; the raw explorer that
 shows them needs `connectors`, also owner-only.
 
-## Pending shifts
+## Shifts awaiting approval
 
-Counts and hours of pending shifts per team and day carry no names, so anyone who can read
-labour hours sees them. A pending row with neither a start nor a finish is a blank
-timesheet, not work: it is listed as "No times" and never counted as awaiting approval.
+They count towards wages and hours and are marked as awaiting approval. The number and
+hours come from the same daily labour totals as the wages, not from the named shifts, so the
+two cannot disagree. They carry no names, so anyone who can read labour hours sees them. A
+shift with no start time is listed as "No start time" and is not awaiting approval, matching
+what the totals leave out.
 
 A rostered person without a timesheet is not reported as absent, because Tanda does not
 match every timesheet to its roster.

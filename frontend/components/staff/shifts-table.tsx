@@ -41,7 +41,7 @@ function timeColumn(id: "start" | "end", title: string): ColumnDef<StaffShift> {
   };
 }
 
-const VARIANT = { "Awaiting approval": "conflict", Approved: "success", Leave: "info", "No times": "secondary", Rostered: "info" } as const;
+const VARIANT = { "Awaiting approval": "conflict", Approved: "success", Leave: "info", "No start time": "secondary", Rostered: "info" } as const;
 
 const COLUMNS: ColumnDef<StaffShift>[] = [
   textColumn("person", "Person", personName),
@@ -61,7 +61,7 @@ const COLUMNS: ColumnDef<StaffShift>[] = [
   },
 ];
 
-const STATES: ShiftState[] = ["Awaiting approval", "Approved", "Leave", "No times"];
+const STATES: ShiftState[] = ["Awaiting approval", "Approved", "Leave", "No start time"];
 
 export function ShiftsTable({ owner, state }: { owner: boolean; state?: StaffShiftsState }) {
   const [status, setStatus] = useState("all");
@@ -71,7 +71,7 @@ export function ShiftsTable({ owner, state }: { owner: boolean; state?: StaffShi
   if (!state) return null;
   const rows = (state.data?.shifts ?? []).filter(row => row.status !== "ROSTERED" && (status === "all" || shiftState(row) === status));
   return (
-    <Section title="Shifts" description="Timesheets from Tanda. Shifts awaiting approval aren't in wages or hours yet."
+    <Section title="Shifts" description="Timesheets from Tanda. Shifts awaiting approval are counted and may change."
       actions={<LabourSelect label="Status" value={status} onChange={setStatus}
         options={[{ value: "all", label: "All shifts" }, ...STATES.map(value => ({ value, label: value }))]} />}>
       {state.loading ? <LoadingState rows={3} />

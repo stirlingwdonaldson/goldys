@@ -360,6 +360,9 @@ export interface LabourDay {
   actualCost: number | null;
   authoritativeSource: string;
   hasConflict: boolean;
+  incompleteShifts: number;
+  unapprovedShifts: number;
+  unapprovedHours: number | null;
 }
 
 export interface LabourSalesDay {
@@ -368,6 +371,7 @@ export interface LabourSalesDay {
   fohWages: number | null;
   bohWages: number | null;
   netSales: number | null;
+  unapprovedShifts: number;
 }
 
 export interface LabourPercent {
@@ -380,15 +384,6 @@ export interface LabourPercent {
   netSales: number | null;
   excludedDays: string[];
   days: LabourSalesDay[];
-  pending?: PendingLabour[];
-}
-
-export interface PendingLabour {
-  date: string;
-  department: string;
-  shifts: number;
-  hours: number | null;
-  openShifts: number;
 }
 
 export interface StaffShiftBreak {
@@ -436,7 +431,6 @@ export interface LabourSummary {
   bohLabourCostPercent: number | null;
   notices?: string[];
   days?: LabourDay[];
-  pending?: PendingLabour[];
 }
 
 export type CompletenessDayStatus = "COMPLETE" | "EMPTY" | "NEEDS_REVIEW" | "FAILED" | "MISSING" | "IN_PROGRESS" | "NOT_EXPECTED";
@@ -446,6 +440,7 @@ export interface CompletenessSourceDay {
   date: string;
   status: CompletenessDayStatus;
   reason: string;
+  datasets?: { dataset: string; records: number; expected: boolean; missing: boolean }[];
 }
 
 export interface SourceFreshness {

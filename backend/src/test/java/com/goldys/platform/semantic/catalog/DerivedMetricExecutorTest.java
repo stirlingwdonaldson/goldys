@@ -592,8 +592,11 @@ class DerivedMetricExecutorTest {
                     "TANDA",
                     false,
                     1,
-                    0),
-                new LabourMetric(SEP_13, "2. Bar", null, null, null, null, "TANDA", false, 2, 0)));
+                    0,
+                    0,
+                    null),
+                new LabourMetric(
+                    SEP_13, "2. Bar", null, null, null, null, "TANDA", false, 2, 0, 0, null)));
 
     TimeSeriesResult ts =
         (TimeSeriesResult)

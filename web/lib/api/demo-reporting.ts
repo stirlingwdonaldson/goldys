@@ -15,7 +15,6 @@ import type {
   LabourDay,
   LabourPercent,
   LabourSummary,
-  PendingLabour,
   StaffShift,
   StaffShifts,
   ReportingApi,
@@ -288,12 +287,17 @@ const DEMO_TEAMS = [
 const FOH_SHARE = 0.47;
 const BOH_SHARE = 0.44;
 
+function demoPeople(hours: number): number {
+  return Math.max(1, Math.round(hours / 7));
+}
+
 export function demoLabourDays(date: string, today = venueToday()): LabourDay[] {
   if (demoGaps(today).wagesMissing.includes(date)) return [];
   const upcoming = date >= today;
   const wages = upcoming ? Math.round(WEEKDAY_SALES[weekday(date)] * 0.29 + 180) : demoWages(date, today);
   if (wages === null) return [];
   let left = wages;
+  const pending = date === addDays(today, -1);
   return DEMO_TEAMS.map((team, index) => {
     const cost = index === DEMO_TEAMS.length - 1 ? left : Math.round(wages * team.share);
     left -= cost;
@@ -308,6 +312,9 @@ export function demoLabourDays(date: string, today = venueToday()): LabourDay[] 
       actualCost: upcoming ? null : cost,
       authoritativeSource: "TANDA",
       hasConflict: false,
+      incompleteShifts: 0,
+      unapprovedShifts: pending ? 1 : 0,
+      unapprovedHours: pending ? worked / demoPeople(worked) : null,
     };
   });
 }
@@ -323,7 +330,7 @@ export function demoStaffShifts(from: string, to: string, today = venueToday()):
     const upcoming = date >= today;
     const total = upcoming ? team.scheduledHours : team.actualHours;
     if (!total) return [];
-    const people = Math.max(1, Math.round(total / 7));
+    const people = demoPeople(total);
     const shift = (index: number, patch: Partial<StaffShift> = {}): StaffShift => {
       const hours = total / people;
       const rosteredHours = (team.scheduledHours ?? 0) / people;
@@ -339,29 +346,10 @@ export function demoStaffShifts(from: string, to: string, today = venueToday()):
         rosteredHours: upcoming ? null : rosteredHours, ...patch,
       };
     };
-    const rows = Array.from({ length: people }, (_, index) => shift(index));
-    if (date !== addDays(today, -1) || !["3. Floor", "6. Kitchen"].includes(team.department)) return rows;
-    return [
-      ...rows,
-      shift(people, { status: "PENDING", staffName: null }),
-      ...(team.department === "3. Floor" ? [shift(people + 1, { status: "PENDING", end: null, hours: null, rosteredStart: null, rosteredEnd: null, rosteredHours: null })] : []),
-    ];
+    return Array.from({ length: people }, (_, index) => shift(index, index < team.unapprovedShifts
+      ? { status: "PENDING", ...(teamIndex === 0 ? { staffName: null } : {}) } : {}));
   }));
   return { from, to, shifts };
-}
-
-export function demoPendingLabour(from: string, to: string, today = venueToday()): PendingLabour[] {
-  const byTeam = new Map<string, PendingLabour>();
-  for (const shift of demoStaffShifts(from, to, today).shifts) {
-    if (shift.status !== "PENDING" || !shift.department) continue;
-    const key = `${shift.date} ${shift.department}`;
-    const row = byTeam.get(key) ?? { date: shift.date, department: shift.department, shifts: 0, hours: null, openShifts: 0 };
-    row.shifts += 1;
-    if (shift.hours === null) row.openShifts += 1;
-    else row.hours = (row.hours ?? 0) + shift.hours;
-    byTeam.set(key, row);
-  }
-  return [...byTeam.values()];
 }
 
 export function demoLabourSummary(from: string, to: string, today = venueToday()): LabourSummary {
@@ -390,7 +378,6 @@ export function demoLabourSummary(from: string, to: string, today = venueToday()
     bohLabourCostPercent: ratio(BOH_SHARE),
     notices: ["DEMO data. Wages only; super and other employment costs excluded."],
     days,
-    pending: demoPendingLabour(from, to, today),
   };
 }
 
@@ -403,6 +390,7 @@ export function demoLabourPercent(from: string, to: string, today = venueToday()
       fohWages: wages === null ? null : Math.round(wages * FOH_SHARE),
       bohWages: wages === null ? null : Math.round(wages * BOH_SHARE),
       netSales: demoNetSales(date, today),
+      unapprovedShifts: demoLabourDays(date, today).reduce((total, team) => total + team.unapprovedShifts, 0),
     };
   });
   const paired = days.filter(day => day.wages !== null && day.netSales !== null);
@@ -419,7 +407,6 @@ export function demoLabourPercent(from: string, to: string, today = venueToday()
     netSales: sales,
     excludedDays: days.filter(day => !paired.includes(day)).map(day => day.date),
     days,
-    pending: demoPendingLabour(from, to, today),
   };
 }
 

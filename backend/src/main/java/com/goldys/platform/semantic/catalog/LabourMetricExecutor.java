@@ -40,8 +40,10 @@ public class LabourMetricExecutor implements MetricExecutor {
     boolean rosters = query.metric() == MetricId.LABOUR_SCHEDULED_HOURS;
     Map<LocalDate, BigDecimal> byDay = new LinkedHashMap<>();
     int incomplete = 0;
+    int unapproved = 0;
     for (LabourMetric m : labour.dailyLabour(query.range().from(), query.range().to())) {
       incomplete += rosters ? m.incompleteRosters() : m.incompleteShifts();
+      if (!rosters) unapproved += m.unapprovedShifts();
       BigDecimal v = pick.apply(m);
       if (v == null) byDay.putIfAbsent(m.date(), null);
       else byDay.merge(m.date(), v, BigDecimal::add);
@@ -70,6 +72,7 @@ public class LabourMetricExecutor implements MetricExecutor {
               + (rosters
                   ? " roster(s) with no finish time or cost are not included"
                   : " shift(s) with no start, clock-off or cost are not included"));
+    if (unapproved > 0) notices.add(LabourMetric.unapprovedNotice(unapproved));
     return new TimeSeriesResult(
         query.metric(),
         List.of(new MetricSeries(null, bucket.points())),

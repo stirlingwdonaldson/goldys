@@ -52,6 +52,12 @@ class ResolvedLabourDay {
   @Column(name = "incomplete_roster_count", nullable = false)
   private int incompleteRosterCount;
 
+  @Column(name = "unapproved_shift_count", nullable = false)
+  private int unapprovedShiftCount;
+
+  @Column(name = "unapproved_hours")
+  private BigDecimal unapprovedHours;
+
   protected ResolvedLabourDay() {}
 
   ResolvedLabourDay(
@@ -81,6 +87,20 @@ class ResolvedLabourDay {
     this.incompleteShiftCount = shifts;
     this.incompleteRosterCount = rosters;
     return this;
+  }
+
+  ResolvedLabourDay unapproved(int shifts, BigDecimal hours) {
+    this.unapprovedShiftCount = shifts;
+    this.unapprovedHours = hours;
+    return this;
+  }
+
+  BigDecimal unapprovedHours() {
+    return unapprovedHours;
+  }
+
+  int unapprovedShiftCount() {
+    return unapprovedShiftCount;
   }
 
   int incompleteShiftCount() {

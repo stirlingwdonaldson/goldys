@@ -29,9 +29,9 @@ export function LabourTrend({ weeks, from, status }: {
   const wages = lines(weeks, ["wages", "rosteredWages"], ["Recorded wages", "Rostered wages"]);
   const hours = lines(weeks, ["workedHours", "rosteredHours"], ["Worked", "Rostered"]);
   const since = `Finished weeks from ${formatDay(from, false)}.`;
-  const pendingWeeks = weeks.filter(week => week.pendingShifts > 0).map(week => formatDay(week.week, false));
+  const pendingWeeks = weeks.filter(week => week.unapprovedShifts > 0).map(week => formatDay(week.week, false));
   const pending = pendingWeeks.length
-    ? ` ${pendingWeeks.length === 1 ? `The week of ${pendingWeeks[0]} has` : `${pendingWeeks.length} weeks have`} shifts awaiting approval, left out here.`
+    ? ` ${pendingWeeks.length === 1 ? `The week of ${pendingWeeks[0]} has` : `${pendingWeeks.length} weeks have`} shifts awaiting approval, so may change.`
     : "";
   const viewStatus = (keys: readonly Key[], empty: string): SectionStatus =>
     status.kind !== "ready" ? status
