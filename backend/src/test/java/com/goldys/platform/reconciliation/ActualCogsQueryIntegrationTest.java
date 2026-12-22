@@ -40,8 +40,9 @@ class ActualCogsQueryIntegrationTest {
   void clean() {
     jdbc.update(
         "truncate table canonical_platform_figure, canonical_invoice_line, canonical_invoice,"
-            + " canonical_stock_count, canonical_stocktake cascade");
+            + " canonical_stock_count, canonical_stocktake, canonical_gl_code cascade");
     raw = raw();
+    gl("SUPPLIER", "s", "502");
     when(inventory.purchasesRecordedThrough()).thenReturn(Optional.of(WEEK3.plusDays(10)));
   }
 
@@ -156,11 +157,95 @@ class ActualCogsQueryIntegrationTest {
             "No usable stocktake to close the week: stocktake 27 on Mon 8 Dec is for Goldy's - CTB");
   }
 
+  @Test
+  void splitsCogsByFoodAndBevGlCodesAndLeavesOtherAccountsOut() {
+    gl("STOCK_ITEM", "BEEF", "500");
+    gl("STOCK_ITEM", "GIN", "502");
+    gl("SUPPLIER", "grange meat co", "500");
+    gl("SUPPLIER", "momentum energy", "620");
+    stocktake(60, WEEK1.plusDays(1), "1000.00", false, ActualCogsQuery.STOCKTAKE_OUTLET, false);
+    count(60, 1, "BEEF", "Grange Meat Co", null, "100");
+    count(60, 2, "GIN", "Paramount", null, "800");
+    count(60, 3, "RP_1", "Countable Recipes", 1, "100");
+    stocktake(61, WEEK2.plusDays(1), "1100.00", false, ActualCogsQuery.STOCKTAKE_OUTLET, false);
+    count(61, 1, "BEEF", "Grange Meat Co", null, "200");
+    count(61, 2, "GIN", "Paramount", null, "900");
+    UUID meat = invoice("M1", WEEK1.plusDays(2), "330.00", "300.00", "Grange Meat Co");
+    line(meat, "M1", WEEK1.plusDays(2), "BEEF", "250.00");
+    line(meat, "M1", WEEK1.plusDays(2), null, "50.00");
+    UUID bar = invoice("B1", WEEK1.plusDays(3), "1100.00", "1000.00", "Paramount");
+    line(bar, "B1", WEEK1.plusDays(3), "GIN", "990.00");
+    invoice("E1", WEEK1.plusDays(4), "440.00", "400.00", "Momentum Energy");
+    invoice("X1", WEEK1.plusDays(4), "110.00", "100.00", "Nobody");
+
+    Week week = query.weeks(WEEK1, WEEK1).getFirst();
+
+    assertThat(week.missingReason()).isNull();
+    assertThat(week.opening().food()).isEqualByComparingTo("100");
+    assertThat(week.opening().bev()).isEqualByComparingTo("900");
+    assertThat(week.food().purchasesExGst()).isEqualByComparingTo("300");
+    assertThat(week.food().cogs()).isEqualByComparingTo("200");
+    assertThat(week.bev().purchasesExGst()).isEqualByComparingTo("1000");
+    assertThat(week.bev().cogs()).isEqualByComparingTo("1000");
+    assertThat(week.cogs()).isEqualByComparingTo("1200");
+    assertThat(week.purchasesExGst()).isEqualByComparingTo("1300");
+    assertThat(week.otherGlPurchasesExGst()).isEqualByComparingTo("400");
+    assertThat(week.unclassifiedPurchasesExGst()).isEqualByComparingTo("100");
+
+    jdbc.update("delete from canonical_gl_code");
+    assertThat(query.weeks(WEEK1, WEEK1).getFirst().missingReason())
+        .isEqualTo("Most of stocktake 60 on Tue 2 Dec has no GL code in CTB");
+  }
+
+  private void gl(String kind, String key, String code) {
+    jdbc.update(
+        "insert into canonical_gl_code (id, logical_entity_id, source_system, source_record_ref, raw_record_id, subject_kind, subject_key, gl_code, valid_from, recorded_at) values (gen_random_uuid(), gen_random_uuid(), 'CTB', ?, ?, ?, ?, ?, now(), now())",
+        kind + "::" + key,
+        raw,
+        kind,
+        key,
+        code);
+  }
+
+  private void count(
+      int stocktake, int line, String code, String supplier, Integer recipe, String value) {
+    jdbc.update(
+        "insert into canonical_stock_count (id, logical_entity_id, source_system, source_record_ref, raw_record_id, counted_date, product_name_key, valid_from, recorded_at, stocktake_id, line_id, stock_code, supplier_name, recipe_id, line_value) values (gen_random_uuid(), gen_random_uuid(), 'CTB', ?, ?, current_date, ?, now(), now(), ?, ?, ?, ?, ?, ?::numeric)",
+        "st-" + stocktake + "-" + line,
+        raw,
+        "item " + line,
+        stocktake,
+        line,
+        code,
+        supplier,
+        recipe,
+        value);
+  }
+
+  private void line(UUID invoice, String number, LocalDate date, String code, String total) {
+    jdbc.update(
+        "insert into canonical_invoice_line (id, logical_entity_id, source_system, source_record_ref, raw_record_id, invoice_number, invoice_date, product_name_key, line_total, valid_from, recorded_at, stock_code, invoice_logical_id) values (gen_random_uuid(), gen_random_uuid(), 'CTB', ?, ?, ?, ?, 'x', ?::numeric, now(), now(), ?, ?)",
+        number + "-" + code + "-" + total,
+        raw,
+        number,
+        date,
+        total,
+        code,
+        invoice);
+  }
+
   private void stocktake(int id, LocalDate date, String value, boolean partial) {
     stocktake(id, date, value, partial, ActualCogsQuery.STOCKTAKE_OUTLET);
   }
 
   private void stocktake(int id, LocalDate date, String value, boolean partial, String outlet) {
+    stocktake(id, date, value, partial, outlet, true);
+  }
+
+  /** With {@code counted}, one line holds the whole value from the default Bev supplier. */
+  private void stocktake(
+      int id, LocalDate date, String value, boolean partial, String outlet, boolean counted) {
+    if (counted) count(id, 1, null, "S", null, value);
     jdbc.update(
         "insert into canonical_stocktake (id, logical_entity_id, source_system, source_record_ref, raw_record_id, stocktake_id, stocktake_date, total_stock_value, is_partial, is_locked, outlet_name, valid_from, recorded_at) values (gen_random_uuid(), gen_random_uuid(), 'CTB', ?, ?, ?, ?, ?::numeric, ?, true, ?, now(), now())",
         "st-" + id,
@@ -173,14 +258,22 @@ class ActualCogsQueryIntegrationTest {
   }
 
   private void invoice(String number, LocalDate date, String total, String exTax) {
+    invoice(number, date, total, exTax, "S");
+  }
+
+  private UUID invoice(String number, LocalDate date, String total, String exTax, String supplier) {
+    UUID logical = UUID.randomUUID();
     jdbc.update(
-        "insert into canonical_invoice (id, logical_entity_id, source_system, source_record_ref, raw_record_id, supplier_name, invoice_number, invoice_date, total_amount, amount_ex_tax, valid_from, recorded_at) values (gen_random_uuid(), gen_random_uuid(), 'CTB', ?, ?, 'S', ?, ?, ?::numeric, ?::numeric, now(), now())",
+        "insert into canonical_invoice (id, logical_entity_id, source_system, source_record_ref, raw_record_id, supplier_name, invoice_number, invoice_date, total_amount, amount_ex_tax, valid_from, recorded_at) values (gen_random_uuid(), ?, 'CTB', ?, ?, ?, ?, ?, ?::numeric, ?::numeric, now(), now())",
+        logical,
         number,
         raw,
+        supplier,
         number,
         date,
         total,
         exTax);
+    return logical;
   }
 
   private UUID raw() {
