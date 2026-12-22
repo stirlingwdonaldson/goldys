@@ -11,7 +11,7 @@ function day(date: string, department: string, worked: number | null, rostered: 
 
 function summary(patch: Partial<LabourSummary> = {}): LabourSummary {
   return {
-    from: WEEK.start, to: WEEK.end, scheduledHours: 100, actualHours: 102, labourCost: 3000, variance: 2,
+    from: WEEK.start, to: WEEK.end, scheduledHours: 100, actualHours: 102, labourCost: 3000, variance: -2,
     hoursPerCover: 1, labourCostPerCover: 30, fohLabourCostPercent: 0.14, bohLabourCostPercent: 0.13, ...patch,
   };
 }
@@ -42,6 +42,26 @@ describe("labour headlines", () => {
     const [percent, wages] = labourHeadlines({ window: WEEK, scope: "both", summary: OK, percent: { kind: "ok", value: shares({ labourPercent: null }) }, gaps: ["2026-12-10"] });
     expect(percent.figure).toEqual({ kind: "missing", reason: "No day has both wages and net sales" });
     expect(wages.figure).toEqual({ kind: "value", value: 3000, note: { kind: "partial", text: "Wages: Thu 10 Dec missing" } });
+  });
+
+  it("says hours are over or under roster from worked less rostered", () => {
+    const hoursNote = (patch: Partial<LabourSummary>) =>
+      labourHeadlines({ window: WEEK, scope: "both", summary: { kind: "ok", value: summary(patch) }, percent: { kind: "ok", value: shares() }, gaps: [] })[2].note?.text;
+    expect(hoursNote({ actualHours: 17.5, scheduledHours: 127.5, variance: 110 })).toBe("110\u00a0h under roster");
+    expect(hoursNote({ actualHours: 102, scheduledHours: 100, variance: -2 })).toBe("2\u00a0h over roster");
+  });
+
+  it("marks every headline partial while shifts await approval", () => {
+    const pending = [{ date: "2026-12-08", department: "2. Bar", shifts: 2, hours: 13.25, openShifts: 0 }];
+    const headlines = labourHeadlines({
+      window: WEEK, scope: "both", summary: { kind: "ok", value: summary({ pending }) },
+      percent: { kind: "ok", value: shares({ pending }) }, gaps: ["2026-12-10"],
+    });
+    expect(headlines.map(headline => headline.figure.kind === "value" && headline.figure.note?.text)).toEqual([
+      "2 shifts awaiting approval",
+      "Wages: Thu 10 Dec missing · 2 shifts awaiting approval",
+      "Wages: Thu 10 Dec missing · 2 shifts awaiting approval",
+    ]);
   });
 
   it("shows the denied state for a 403", () => {

@@ -28,6 +28,7 @@ import type {
   InvoiceSummary,
   LabourPercent,
   LabourSummary,
+  StaffShifts,
   RecipeComposition,
   RecipeCosting,
   RecipeDetails,
@@ -175,6 +176,8 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     getLabourSummary: (from, to) => getJson<LabourSummary>("/api/labour/summary", { from, to }),
 
     getLabourPercent: (from, to) => getJson<LabourPercent>("/api/labour/percent", { from, to }),
+
+    getStaffShifts: (from, to) => getJson<StaffShifts>("/api/labour/shifts", { from, to }),
 
     getDataCompleteness: (from, to) => getJson<DataCompleteness>("/api/data-completeness", { from, to }),
 

@@ -26,6 +26,7 @@ export interface ReportingApi extends SalesApi, StockApi, CashApi, GuestsApi {
   downloadWeeklyReport(from: string, weeks: number): Promise<WeeklyReportDownload>;
   getLabourSummary(from: string, to: string): Promise<LabourSummary>;
   getLabourPercent(from: string, to: string): Promise<LabourPercent>;
+  getStaffShifts(from: string, to: string): Promise<StaffShifts>;
   getDataCompleteness(from: string, to: string): Promise<DataCompleteness>;
   getTopItemStockCover(horizonDays: number): Promise<StockCoverForecast>;
   getReservationSummary(date: string): Promise<ReservationSummary | null>;
@@ -379,6 +380,47 @@ export interface LabourPercent {
   netSales: number | null;
   excludedDays: string[];
   days: LabourSalesDay[];
+  pending?: PendingLabour[];
+}
+
+export interface PendingLabour {
+  date: string;
+  department: string;
+  shifts: number;
+  hours: number | null;
+  openShifts: number;
+}
+
+export interface StaffShiftBreak {
+  start: string | null;
+  end: string | null;
+  minutes: number;
+  paid: boolean;
+}
+
+export interface StaffShift {
+  id: string;
+  date: string;
+  status: "ROSTERED" | "PENDING" | "APPROVED";
+  onLeave: boolean;
+  staffRef: string | null;
+  staffName: string | null;
+  department: string | null;
+  start: string | null;
+  end: string | null;
+  hours: number | null;
+  paidBreakMinutes: number | null;
+  unpaidBreakMinutes: number | null;
+  breaks: StaffShiftBreak[];
+  rosteredStart: string | null;
+  rosteredEnd: string | null;
+  rosteredHours: number | null;
+}
+
+export interface StaffShifts {
+  from: string;
+  to: string;
+  shifts: StaffShift[];
 }
 
 export interface LabourSummary {
@@ -394,6 +436,7 @@ export interface LabourSummary {
   bohLabourCostPercent: number | null;
   notices?: string[];
   days?: LabourDay[];
+  pending?: PendingLabour[];
 }
 
 export type CompletenessDayStatus = "COMPLETE" | "EMPTY" | "NEEDS_REVIEW" | "FAILED" | "MISSING" | "IN_PROGRESS" | "NOT_EXPECTED";

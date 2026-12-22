@@ -28,6 +28,7 @@ const api: ReportingApi = {
   downloadWeeklyReport: async () => { throw new Error("not used"); },
   getLabourSummary: async (from, to) => demoLabourSummary(from, to, TODAY),
   getLabourPercent: async (from, to) => demoLabourPercent(from, to, TODAY),
+  getStaffShifts: async () => { throw new Error("unused"); },
   getDataCompleteness: async (from, to) => demoDataCompleteness(from, to, TODAY),
   getTopItemStockCover: async days => demoStockCover(days, TODAY),
   getReservationSummary: async date => demoReservationDay(date, TODAY),

@@ -15,6 +15,9 @@ import type {
   LabourDay,
   LabourPercent,
   LabourSummary,
+  PendingLabour,
+  StaffShift,
+  StaffShifts,
   ReportingApi,
   CashApi,
   GuestsApi,
@@ -309,6 +312,58 @@ export function demoLabourDays(date: string, today = venueToday()): LabourDay[] 
   });
 }
 
+const DEMO_STAFF = ["Alex Demo", "Bailey Demo", "Casey Demo", "Drew Demo", "Ellis Demo", "Frankie Demo", "Gray Demo", "Harper Demo"] as const;
+
+function demoTime(date: string, hour: number): string {
+  return new Date(Date.parse(`${date}T00:00:00+11:00`) + Math.round(hour * 60) * 60_000).toISOString();
+}
+
+export function demoStaffShifts(from: string, to: string, today = venueToday()): StaffShifts {
+  const shifts = datesOf(from, to).flatMap(date => demoLabourDays(date, today).flatMap((team, teamIndex) => {
+    const upcoming = date >= today;
+    const total = upcoming ? team.scheduledHours : team.actualHours;
+    if (!total) return [];
+    const people = Math.max(1, Math.round(total / 7));
+    const shift = (index: number, patch: Partial<StaffShift> = {}): StaffShift => {
+      const hours = total / people;
+      const rosteredHours = (team.scheduledHours ?? 0) / people;
+      const unpaid = hours > 5 ? 30 : 0;
+      const start = 10 + (index % 3) * 3;
+      const person = (teamIndex * 3 + index) % DEMO_STAFF.length;
+      return {
+        id: `demo:shift:${date}:${teamIndex}:${index}`, date, status: upcoming ? "ROSTERED" : "APPROVED", onLeave: false,
+        staffRef: `demo:${person}`, staffName: DEMO_STAFF[person], department: team.department,
+        start: demoTime(date, start), end: demoTime(date, start + hours + unpaid / 60), hours, paidBreakMinutes: 0, unpaidBreakMinutes: unpaid,
+        breaks: unpaid ? [{ start: demoTime(date, start + 3), end: demoTime(date, start + 3.5), minutes: 30, paid: false }] : [],
+        rosteredStart: upcoming ? null : demoTime(date, start), rosteredEnd: upcoming ? null : demoTime(date, start + rosteredHours + unpaid / 60),
+        rosteredHours: upcoming ? null : rosteredHours, ...patch,
+      };
+    };
+    const rows = Array.from({ length: people }, (_, index) => shift(index));
+    if (date !== addDays(today, -1) || !["3. Floor", "6. Kitchen"].includes(team.department)) return rows;
+    return [
+      ...rows,
+      shift(people, { status: "PENDING", staffName: null }),
+      ...(team.department === "3. Floor" ? [shift(people + 1, { status: "PENDING", end: null, hours: null, rosteredStart: null, rosteredEnd: null, rosteredHours: null })] : []),
+    ];
+  }));
+  return { from, to, shifts };
+}
+
+export function demoPendingLabour(from: string, to: string, today = venueToday()): PendingLabour[] {
+  const byTeam = new Map<string, PendingLabour>();
+  for (const shift of demoStaffShifts(from, to, today).shifts) {
+    if (shift.status !== "PENDING" || !shift.department) continue;
+    const key = `${shift.date} ${shift.department}`;
+    const row = byTeam.get(key) ?? { date: shift.date, department: shift.department, shifts: 0, hours: null, openShifts: 0 };
+    row.shifts += 1;
+    if (shift.hours === null) row.openShifts += 1;
+    else row.hours = (row.hours ?? 0) + shift.hours;
+    byTeam.set(key, row);
+  }
+  return [...byTeam.values()];
+}
+
 export function demoLabourSummary(from: string, to: string, today = venueToday()): LabourSummary {
   const dates = datesOf(from, to);
   const wages = dates.map(date => demoWages(date, today));
@@ -328,13 +383,14 @@ export function demoLabourSummary(from: string, to: string, today = venueToday()
     scheduledHours: rostered,
     actualHours: worked,
     labourCost: totalWages,
-    variance: worked !== null && rostered !== null ? worked - rostered : null,
+    variance: worked !== null && rostered !== null ? rostered - worked : null,
     hoursPerCover: worked !== null && covers ? worked / covers : null,
     labourCostPerCover: totalWages !== null && covers ? totalWages / covers : null,
     fohLabourCostPercent: ratio(FOH_SHARE),
     bohLabourCostPercent: ratio(BOH_SHARE),
     notices: ["DEMO data. Wages only; super and other employment costs excluded."],
     days,
+    pending: demoPendingLabour(from, to, today),
   };
 }
 
@@ -363,6 +419,7 @@ export function demoLabourPercent(from: string, to: string, today = venueToday()
     netSales: sales,
     excludedDays: days.filter(day => !paired.includes(day)).map(day => day.date),
     days,
+    pending: demoPendingLabour(from, to, today),
   };
 }
 
@@ -602,6 +659,9 @@ export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | ke
     },
     async getLabourPercent(from, to) {
       return demoLabourPercent(from, to);
+    },
+    async getStaffShifts(from, to) {
+      return demoStaffShifts(from, to);
     },
     async getDataCompleteness(from, to) {
       return demoDataCompleteness(from, to);
