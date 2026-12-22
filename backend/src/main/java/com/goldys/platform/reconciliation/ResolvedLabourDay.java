@@ -52,6 +52,9 @@ class ResolvedLabourDay {
   @Column(name = "incomplete_roster_count", nullable = false)
   private int incompleteRosterCount;
 
+  @Column(name = "unapproved_shift_count", nullable = false)
+  private int unapprovedShiftCount;
+
   protected ResolvedLabourDay() {}
 
   ResolvedLabourDay(
@@ -81,6 +84,15 @@ class ResolvedLabourDay {
     this.incompleteShiftCount = shifts;
     this.incompleteRosterCount = rosters;
     return this;
+  }
+
+  ResolvedLabourDay unapproved(int shifts) {
+    this.unapprovedShiftCount = shifts;
+    return this;
+  }
+
+  int unapprovedShiftCount() {
+    return unapprovedShiftCount;
   }
 
   int incompleteShiftCount() {

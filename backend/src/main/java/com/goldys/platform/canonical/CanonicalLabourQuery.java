@@ -39,6 +39,7 @@ public class CanonicalLabourQuery {
         e.actualHours(),
         e.scheduledCost(),
         e.actualCost(),
-        e.measure());
+        e.measure(),
+        e.awaitingApproval());
   }
 }

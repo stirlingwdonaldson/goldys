@@ -12,6 +12,19 @@ import java.time.ZoneId;
 import java.util.*;
 
 final class TandaLabourMapper {
+  private static final List<String> FACT_FIELDS =
+      List.of(
+          "date",
+          "start",
+          "finish",
+          "breaks",
+          "break_length",
+          "automatic_break_length",
+          "user_id",
+          "department_id",
+          "leave_request_id",
+          "last_published_at");
+
   record Page(String dataset, JsonNode rows, UUID rawId) {}
 
   private record Observation(JsonNode row, UUID rawId) {}
@@ -23,6 +36,7 @@ final class TandaLabourMapper {
     for (var entry : observations.entrySet()) {
       JsonNode row = entry.getValue().row();
       boolean roster = entry.getKey().startsWith("tanda:schedule:");
+      if (roster ? draftRoster(row) || !row.hasNonNull("start") : emptyPendingShift(row)) continue;
       Instant start = instant(row, "start"), finish = instant(row, "finish");
       LocalDate date;
       try {
@@ -34,7 +48,6 @@ final class TandaLabourMapper {
         throw invalid("Observation date missing or invalid");
       }
       if (date.isBefore(from) || date.isAfter(to)) continue;
-      if (roster ? draftRoster(row) : pendingShift(row)) continue;
       JsonNode team = teams.get(id(row, "department_id"));
       if (team == null) throw invalid("Observation references an unknown team");
       boolean leave = !roster && leave(row);
@@ -59,7 +72,8 @@ final class TandaLabourMapper {
               measure,
               revision(row),
               "tanda:team:" + id(team, "id"),
-              revision(team)));
+              revision(team),
+              !roster && pendingShift(row)));
     }
     return List.copyOf(inputs);
   }
@@ -75,6 +89,10 @@ final class TandaLabourMapper {
       case "PENDING" -> true;
       default -> throw invalid("Shift approval status missing or unknown");
     };
+  }
+
+  private static boolean emptyPendingShift(JsonNode row) {
+    return pendingShift(row) && (!row.hasNonNull("start") || leave(row));
   }
 
   private static boolean leave(JsonNode row) {
@@ -127,21 +145,27 @@ final class TandaLabourMapper {
     String key = "tanda:" + type + ":" + id(row, "id");
     Observation old = observations.get(key);
     Instant updated = revision(row);
-    if (old != null && updated.equals(revision(old.row())) && !row.equals(old.row()))
+    if (old != null
+        && updated.equals(revision(old.row()))
+        && !"PENDING".equals(row.path("status").asText())
+        && !sameFacts(old.row(), row))
       throw invalid("Equal source revisions contain conflicting observations");
-    if (old == null || updated.isAfter(revision(old.row())))
+    if (old == null || !updated.isBefore(revision(old.row())))
       observations.put(key, new Observation(row, rawId));
+  }
+
+  private static boolean sameFacts(JsonNode a, JsonNode b) {
+    return FACT_FIELDS.stream().allMatch(field -> a.path(field).equals(b.path(field)));
   }
 
   private BigDecimal hours(JsonNode row, Instant start, Instant finish, boolean roster) {
     if (start == null || finish == null) return null;
     long duration = finish.getEpochSecond() - start.getEpochSecond();
-    if (duration < 0 || duration > 48 * 3600)
-      throw invalid("Shift duration outside supported bounds");
+    if (duration < 0 || duration > 48 * 3600) return null;
     BigDecimal unpaid = unpaidBreakMinutes(row, roster);
     BigDecimal seconds =
         BigDecimal.valueOf(duration).subtract(unpaid.multiply(BigDecimal.valueOf(60)));
-    if (seconds.signum() < 0) throw invalid("Unpaid breaks exceed shift duration");
+    if (seconds.signum() < 0) return null;
     return seconds.divide(BigDecimal.valueOf(3600), 4, RoundingMode.HALF_UP);
   }
 

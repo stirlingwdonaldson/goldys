@@ -195,11 +195,13 @@ public class DerivedMetricExecutor implements MetricExecutor {
     LocalDate to = query.range().to();
     Map<LocalDate, BigDecimal> deptCost = new LinkedHashMap<>();
     int incomplete = 0;
+    int unapproved = 0;
     for (LabourMetric m : labour.dailyLabour(from, to)) {
       if (!teams.contains(m.department())) {
         continue;
       }
       incomplete += m.incompleteShifts();
+      unapproved += m.unapprovedShifts();
       if (m.actualCost() != null) deptCost.merge(m.date(), m.actualCost(), BigDecimal::add);
     }
     if (incomplete > 0)
@@ -207,6 +209,7 @@ public class DerivedMetricExecutor implements MetricExecutor {
           "Known totals: "
               + incomplete
               + " shift(s) with no start, clock-off or cost are not included");
+    if (unapproved > 0) notices.add(LabourMetric.unapprovedNotice(unapproved));
     List<Aligned> aligned =
         align(deptCost, daySeries(query, MetricId.SALES_GROSS, notices), from, to, query.grain());
     List<MetricPoint> points = new ArrayList<>();

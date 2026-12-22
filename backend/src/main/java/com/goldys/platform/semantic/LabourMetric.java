@@ -13,7 +13,14 @@ public record LabourMetric(
     String authoritativeSource,
     boolean hasConflict,
     int incompleteShifts,
-    int incompleteRosters) {
+    int incompleteRosters,
+    int unapprovedShifts) {
+  public static String unapprovedNotice(int shifts) {
+    return "Provisional: "
+        + shifts
+        + " shift(s) not yet approved in Tanda are included and may change";
+  }
+
   public LabourMetric(
       LocalDate date,
       String department,
@@ -32,6 +39,7 @@ public record LabourMetric(
         actualCost,
         authoritativeSource,
         hasConflict,
+        0,
         0,
         0);
   }

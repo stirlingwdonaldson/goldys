@@ -11,6 +11,7 @@ import type {
   WeeklyReportWeek,
 } from "@/lib/api/types";
 import type { Unit } from "@/lib/format";
+import { undelivered } from "@/lib/data/completeness";
 import { LABOUR_SCOPE } from "@/lib/labour/labour";
 import { coverCaveat, coverCheck } from "@/lib/stock/cover";
 import { datesOf, dayList, mondaysBetween, salesBridge, salesWindow, sumTargets, type SalesWindow } from "@/lib/sales/sales";
@@ -166,7 +167,7 @@ function salesTile({ weeks, lastYear, window, scope, completeness }: {
 
 function missingSourceDays(completeness: DataCompleteness | null, source: string, from: string, to: string): string[] {
   return (completeness?.days ?? [])
-    .filter(day => day.source === source && day.date >= from && day.date <= to && (day.status === "MISSING" || day.status === "FAILED"))
+    .filter(day => day.source === source && day.date >= from && day.date <= to && undelivered(day))
     .map(day => day.date);
 }
 

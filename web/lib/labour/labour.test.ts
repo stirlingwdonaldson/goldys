@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { LabourDay, LabourPercent, LabourSummary } from "@/lib/api/types";
 import type { SalesWindow } from "@/lib/sales/sales";
-import { dayRows, departmentOf, departmentRows, LABOUR_SCOPE, labourHeadlines, labourWeeks, rosterBridge } from "./labour";
+import { dayRows, departmentOf, departmentRows, LABOUR_SCOPE, labourHeadlines, labourWeeks, rosterBridge, shiftIssue, tandaGaps } from "./labour";
 
 const WEEK: SalesWindow = { start: "2026-12-07", end: "2026-12-13", cutoff: "2026-12-13", complete: true };
 
 function day(date: string, department: string, worked: number | null, rostered: number | null, cost: number | null): LabourDay {
-  return { date, department, actualHours: worked, scheduledHours: rostered, actualCost: cost, scheduledCost: rostered === null ? null : rostered * 30, authoritativeSource: "TANDA", hasConflict: false };
+  return { date, department, actualHours: worked, scheduledHours: rostered, actualCost: cost, scheduledCost: rostered === null ? null : rostered * 30, authoritativeSource: "TANDA", hasConflict: false, incompleteShifts: 0, unapprovedShifts: 0 };
 }
 
 function summary(patch: Partial<LabourSummary> = {}): LabourSummary {
@@ -50,6 +50,17 @@ describe("labour headlines", () => {
   });
 });
 
+describe("tanda gaps", () => {
+  it("doesn't call a day missing because one of its syncs failed", () => {
+    const failed = (date: string, records: number) => ({
+      source: "TANDA", date, status: "FAILED" as const, reason: "Open failure: TANDA_VALIDATION_FAILED.",
+      datasets: [{ dataset: "labour", records, expected: true, missing: records === 0 }],
+    });
+    const report = { from: WEEK.start, to: WEEK.end, timezone: "Australia/Melbourne", generatedAt: "", sources: [], salesAgreement: [], days: [failed("2026-12-08", 41), failed("2026-12-09", 0)] };
+    expect(tandaGaps(report, WEEK.start, WEEK.end)).toEqual(["2026-12-09"]);
+  });
+});
+
 describe("labour breakdown", () => {
   const days = [
     day("2026-12-07", "2. Bar", 10, 9, 300),
@@ -75,6 +86,13 @@ describe("labour breakdown", () => {
       paired: 3,
       left: 1,
     });
+  });
+
+  it("counts shifts awaiting approval and names their days once", () => {
+    const pending = [{ ...days[0], unapprovedShifts: 3 }, { ...days[1], unapprovedShifts: 2 }, days[2]];
+    expect(shiftIssue(pending, row => row.unapprovedShifts)).toEqual({ shifts: 5, dates: ["2026-12-07"] });
+    expect(dayRows(pending, "2026-12-07", "2026-12-07")[0].unapproved).toBe(5);
+    expect(shiftIssue(days, row => row.unapprovedShifts)).toEqual({ shifts: 0, dates: [] });
   });
 
   it("keeps a day with no Tanda record as missing, not zero", () => {
