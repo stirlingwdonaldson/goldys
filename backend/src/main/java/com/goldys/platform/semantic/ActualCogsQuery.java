@@ -20,6 +20,13 @@ public interface ActualCogsQuery {
       BigDecimal closingStock,
       BigDecimal cogs) {}
 
+  enum Status {
+    CLOSED,
+    WAITING_FOR_COUNT,
+    NO_COUNT,
+    INCOMPLETE
+  }
+
   record Week(
       LocalDate weekStart,
       LocalDate weekEnd,
@@ -28,6 +35,7 @@ public interface ActualCogsQuery {
       BigDecimal purchasesExGst,
       int invoices,
       BigDecimal cogs,
+      Status status,
       String missingReason,
       BigDecimal ctbCogs,
       BigDecimal ctbDifference,

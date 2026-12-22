@@ -5,13 +5,17 @@ import static org.mockito.Mockito.when;
 
 import com.goldys.platform.canonical.CanonicalPlatformFigureIngest;
 import com.goldys.platform.canonical.PlatformFigureInput;
+import com.goldys.platform.config.VenueClock;
 import com.goldys.platform.semantic.ActualCogsQuery;
+import com.goldys.platform.semantic.ActualCogsQuery.Status;
 import com.goldys.platform.semantic.ActualCogsQuery.Week;
 import com.goldys.platform.semantic.InventoryMetricsQuery;
 import com.goldys.platform.support.PostgresContainerConfiguration;
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,6 +37,7 @@ class ActualCogsQueryIntegrationTest {
   @Autowired JdbcTemplate jdbc;
   @Autowired CanonicalPlatformFigureIngest figures;
   @Autowired ActualCogsQuery query;
+  @Autowired VenueClock clock;
   @MockitoBean InventoryMetricsQuery inventory;
   UUID raw;
 
@@ -87,6 +92,7 @@ class ActualCogsQueryIntegrationTest {
     assertThat(closed.invoices()).isEqualTo(2);
     assertThat(closed.cogs()).isEqualByComparingTo("700");
     assertThat(closed.missingReason()).isNull();
+    assertThat(closed.status()).isEqualTo(Status.CLOSED);
     assertThat(closed.ctbCogs()).isEqualByComparingTo("760");
     assertThat(closed.ctbDifference()).isEqualByComparingTo("-60");
 
@@ -96,6 +102,7 @@ class ActualCogsQueryIntegrationTest {
     assertThat(late.cogs()).isNull();
     assertThat(late.missingReason())
         .isEqualTo("No stocktake from Mon 22 Dec to Wed 24 Dec to close the week");
+    assertThat(late.status()).isEqualTo(Status.NO_COUNT);
   }
 
   @Test
@@ -124,8 +131,11 @@ class ActualCogsQueryIntegrationTest {
     when(inventory.purchasesRecordedThrough()).thenReturn(Optional.of(WEEK2.plusDays(5)));
     Week unrecorded = query.weeks(WEEK2, WEEK2).getFirst();
     assertThat(unrecorded.purchasesExGst()).isNull();
-    assertThat(unrecorded.missingReason()).contains("No usable stocktake to open the week");
-    assertThat(query.weeks(WEEK3, WEEK3).getFirst().missingReason())
+    assertThat(unrecorded.missingReason())
+        .contains("No full stocktake from Mon 8 Dec to Wed 10 Dec to open the week");
+    Week uninvoiced = query.weeks(WEEK3, WEEK3).getFirst();
+    assertThat(uninvoiced.status()).isEqualTo(Status.INCOMPLETE);
+    assertThat(uninvoiced.missingReason())
         .isEqualTo("Invoices are recorded only through Sat 13 Dec");
   }
 
@@ -148,13 +158,35 @@ class ActualCogsQueryIntegrationTest {
     assertThat(weeks.get(2).cogs()).isNull();
     assertThat(weeks.get(2).missingReason())
         .isEqualTo(
-            "No usable stocktake to close the week: stocktake 41 on Wed 24 Dec is $1,280,"
+            "No full stocktake from Mon 22 Dec to Wed 24 Dec to close the week: stocktake 41 on Wed 24 Dec is $1,280,"
                 + " under half the usual $42,725");
 
     jdbc.update("delete from canonical_stocktake where stocktake_id = 28");
     assertThat(query.weeks(WEEK1, WEEK1).getFirst().missingReason())
         .isEqualTo(
-            "No usable stocktake to close the week: stocktake 27 on Mon 8 Dec is for Goldy's - CTB");
+            "No full stocktake from Mon 8 Dec to Wed 10 Dec to close the week: stocktake 27 on Mon 8 Dec is for Goldy's - CTB");
+  }
+
+  @Test
+  void aWeekWaitsWhileItsCountIsStillDueEvenOnceAnEmptyCountIsStarted() {
+    LocalDate today = clock.today();
+    LocalDate closes = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
+    LocalDate week = closes.minusWeeks(1);
+    stocktake(70, week, "1000.00", false);
+    when(inventory.purchasesRecordedThrough()).thenReturn(Optional.of(closes));
+
+    Week waiting = query.weeks(week, week).getFirst();
+    assertThat(waiting.status()).isEqualTo(Status.WAITING_FOR_COUNT);
+    assertThat(waiting.missingReason()).startsWith("Waiting for a stocktake from Mon ");
+
+    stocktake(71, closes, "0.00", false);
+    Week started = query.weeks(week, week).getFirst();
+    assertThat(started.status()).isEqualTo(Status.WAITING_FOR_COUNT);
+    assertThat(started.missingReason()).endsWith("has no stock value");
+    assertThat(started.cogs()).isNull();
+
+    stocktake(72, closes.plusDays(1), "1100.00", false);
+    assertThat(query.weeks(week, week).getFirst().status()).isEqualTo(Status.CLOSED);
   }
 
   @Test

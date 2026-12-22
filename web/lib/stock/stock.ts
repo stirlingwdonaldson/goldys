@@ -30,6 +30,11 @@ export const INVOICE_PAGE_SIZE = 25;
 export const COVER_DAYS = 7;
 const DAILY_ROWS_UP_TO = 62;
 const STOCKTAKE_WEEKS = 12;
+const COUNTED_WEEK_LOOKBACK = 8;
+
+function cogsTotalNote(total: number, weeks: number, scope: Scope): string {
+  return `${Math.round(total).toLocaleString("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 })} COGS over ${weeks === 1 ? "1 week" : `${weeks} weeks`}${scope === "food" ? "; kitchen stock isn't counted" : ""}`;
+}
 
 export interface StockHeadline {
   label: string;
@@ -89,6 +94,7 @@ export interface StockModel {
   stocktakes: Loaded<CountedStocktake[]>;
   stocktakesFrom: string;
   cogs: Loaded<ActualCogs> | null;
+  latestCounted: CogsWeek | null;
   notices: StockNotices;
   cover: Loaded<StockCoverForecast>;
   recipes: Loaded<RecipeCosting[]>;
@@ -152,7 +158,41 @@ export function cogsFor(week: CogsWeek, scope: Scope): { cogs: number | null; ne
   return { cogs: side?.cogs ?? null, netSales: side?.netSales ?? null };
 }
 
-export function cogsHeadline(window: SalesWindow, cogs: Loaded<ActualCogs> | null, scope: Scope): StockHeadline {
+function cogsPercentOf(week: CogsWeek, scope: Scope): number | null {
+  if (scope === "both") return week.cogsPercent;
+  return (scope === "food" ? week.food : week.bev)?.cogsPercent ?? null;
+}
+
+function hasCogsPercent(week: CogsWeek, scope: Scope): boolean {
+  const { cogs, netSales } = cogsFor(week, scope);
+  return cogs !== null && netSales !== null && netSales > 0;
+}
+
+export function cogsWeekLabel(week: CogsWeek): string {
+  return `${formatDay(week.weekStart, false)} – ${formatDay(week.weekEnd, false)}`;
+}
+
+function leftOutWeeks(weeks: readonly CogsWeek[]): string {
+  const named = (list: readonly CogsWeek[]) => `the ${list.length === 1 ? "week" : "weeks"} of ${list.map(week => formatDay(week.weekStart, false)).join(", ")}`;
+  const uncounted = weeks.filter(week => week.status === "NO_COUNT");
+  const waiting = weeks.filter(week => week.status === "WAITING_FOR_COUNT");
+  const others = weeks.filter(week => !uncounted.includes(week) && !waiting.includes(week));
+  return [
+    uncounted.length ? `No stock count for ${named(uncounted)}` : null,
+    waiting.length ? `Waiting for a stock count for ${named(waiting)}` : null,
+    others.length ? `Without ${named(others)}` : null,
+  ].filter(Boolean).join(". ");
+}
+
+export async function loadLatestCounted(api: Pick<ReportingApi, "getActualCogs">, cogs: Loaded<ActualCogs> | null, firstMonday: string, scope: Scope): Promise<CogsWeek | null> {
+  if (cogs?.kind !== "ok") return null;
+  const { weeks } = cogs.value;
+  if (weeks.some(week => week.cogs !== null) || !weeks.some(week => week.status === "WAITING_FOR_COUNT")) return null;
+  const earlier = await load(api.getActualCogs(addDays(firstMonday, -COUNTED_WEEK_LOOKBACK * 7), addDays(firstMonday, -1)));
+  return earlier.kind === "ok" ? earlier.value.weeks.filter(week => hasCogsPercent(week, scope)).at(-1) ?? null : null;
+}
+
+export function cogsHeadline(window: SalesWindow, cogs: Loaded<ActualCogs> | null, scope: Scope, latestCounted: CogsWeek | null = null): StockHeadline {
   const qualification = scope === "food" ? "Food" : scope === "bev" ? "Bev" : "Whole venue";
   const base: StockHeadline = { label: "COGS %", unit: "percent", polarity: "lowerIsBetter", comparisons: [], qualification, figure: { kind: "loading" } };
   const cutoff = window.cutoff;
@@ -160,11 +200,18 @@ export function cogsHeadline(window: SalesWindow, cogs: Loaded<ActualCogs> | nul
   if (cogs.kind === "denied") return { ...base, figure: { kind: "denied", what: "COGS" } };
   if (cogs.kind === "error") return { ...base, figure: { kind: "missing", reason: "COGS couldn't be loaded" } };
   const weeks = cogs.value.weeks.filter(week => week.weekEnd <= cutoff);
+  if (latestCounted) {
+    const waiting = cogs.value.weeks.filter(week => week.status === "WAITING_FOR_COUNT").at(-1);
+    const value = cogsFor(latestCounted, scope).cogs;
+    const percent = cogsPercentOf(latestCounted, scope);
+    if (waiting && value !== null && percent !== null) return {
+      ...base,
+      figure: { kind: "value", value: percent, note: { kind: "partial", text: `${cogsWeekLabel(latestCounted)}, the latest counted week. ${cogsWeekLabel(waiting)} is waiting for its stock count` } },
+      note: cogsTotalNote(value, 1, scope),
+    };
+  }
   if (!weeks.length) return { ...base, figure: { kind: "missing", reason: "COGS is weekly, and no whole week in this period has finished yet" } };
-  const complete = weeks.filter(week => {
-    const { cogs: value, netSales } = cogsFor(week, scope);
-    return value !== null && netSales !== null && netSales > 0;
-  });
+  const complete = weeks.filter(week => hasCogsPercent(week, scope));
   if (!complete.length) {
     const sales = scope === "both" ? "Net sales are incomplete for the week" : `${qualification} sales aren't split for every day of the week`;
     return { ...base, figure: { kind: "missing", reason: weeks[0].missingReason ?? sales } };
@@ -172,10 +219,11 @@ export function cogsHeadline(window: SalesWindow, cogs: Loaded<ActualCogs> | nul
   const total = complete.reduce((sum, week) => sum + (cogsFor(week, scope).cogs ?? 0), 0);
   const sales = complete.reduce((sum, week) => sum + (cogsFor(week, scope).netSales ?? 0), 0);
   const left = weeks.filter(week => !complete.includes(week));
+  const single = complete.length === 1 ? cogsPercentOf(complete[0], scope) : null;
   return {
     ...base,
-    figure: { kind: "value", value: (total / sales) * 100, note: left.length ? { kind: "partial", text: `Without the week of ${left.map(week => formatDay(week.weekStart, false)).join(", ")}` } : undefined },
-    note: `${Math.round(total).toLocaleString("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 })} COGS over ${complete.length === 1 ? "1 week" : `${complete.length} weeks`}${scope === "food" ? "; kitchen stock isn't counted" : ""}`,
+    figure: { kind: "value", value: single ?? (total / sales) * 100, note: left.length ? { kind: "partial", text: leftOutWeeks(left) } : undefined },
+    note: cogsTotalNote(total, complete.length, scope),
   };
 }
 
@@ -479,6 +527,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
       : firstMonday <= cutoff ? load(api.getActualCogs(firstMonday, cutoff))
       : Promise.resolve({ kind: "ok" as const, value: { from: firstMonday, to: cutoff, weeks: [], basis: [] } }),
   ]);
+  const latestCounted = await loadLatestCounted(api, cogs, firstMonday, scope);
   const weeks = weeksLoaded.kind === "ok" ? weeksLoaded.value : [];
   const wastageLines: Loaded<WastageLine[]> = wastage ? map(wastage, value => value.lines) : { kind: "ok", value: [] };
   const previousLines: Loaded<WastageLine[]> = previousWastage ? map(previousWastage, value => value.lines) : { kind: "ok", value: [] };
@@ -496,7 +545,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     window,
     headlines: [
       wastageHeadline(window, weeksLoaded.kind === "ok" ? weeks : [], scope),
-      cogsHeadline(window, cogs, scope),
+      cogsHeadline(window, cogs, scope, latestCounted),
       purchasesHeadline(window, summary ? map(summary, value => value.purchases) : { kind: "ok", value: null }, scope),
     ],
     chart: map(weeksLoaded, () => wastageWeeks(mondays, weeks)),
@@ -516,6 +565,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     stocktakes: counted,
     stocktakesFrom,
     cogs,
+    latestCounted,
     notices: stockNotices({ summary, lines, wastage, stocktakes }),
     cover,
     recipes,

@@ -25,7 +25,7 @@ const TILES: { name: string; tile: Omit<MetricTileProps, "size"> }[] = [
   { name: "loading", tile: { ...BASE, figure: { kind: "loading" } } },
 ];
 
-const STATUSES: StatusKind[] = ["onTarget", "offTarget", "inBand", "outOfBand", "partial", "conflict", "missing", "notYetAvailable", "underDevelopment", "denied", "verified", "singleSource", "resolvedByRule", "decidedByHand"];
+const STATUSES: StatusKind[] = ["onTarget", "offTarget", "inBand", "outOfBand", "partial", "conflict", "missing", "waiting", "notYetAvailable", "underDevelopment", "denied", "verified", "singleSource", "resolvedByRule", "decidedByHand"];
 
 const TRUST_STATES = ["VERIFIED", "SINGLE_SOURCE", "RESOLVED_BY_RULE", "MANUALLY_OVERRIDDEN", "CONFLICTED", "INCOMPLETE", "NOT_RECEIVED", null] as const;
 

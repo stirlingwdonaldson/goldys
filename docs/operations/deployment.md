@@ -386,6 +386,9 @@ What is reported, and what is deliberately not:
   error, including during login) and persisted no payloads, one `RETRY` admission runs
   after `app.scheduling.ctb.outage-retry-delay` (default 20 minutes), at most once per
   venue day per process. Credential rejection (`CONNECTOR_AUTH_FAILED`) never retries.
+- The 6pm CTB stocktake pull (`ctb-stocktakes`, `app.scheduling.ctb.stocktakes-cron`, `-` to
+  turn it off) has no cron monitor. Its failures report like any connector failure, and the
+  4am pull reads the same counts.
 - Request traces for both apps, linked browser → Next.js → Spring.
 - Every error response carries `X-Correlation-ID`, also tagged on the Sentry event.
 - Never sent: request/response bodies (uploads, webhooks), cookies, user details,

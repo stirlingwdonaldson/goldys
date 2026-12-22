@@ -645,12 +645,14 @@ export interface CogsSide {
   netSales: number | null; cogsPercent: number | null;
 }
 
+export type CogsWeekStatus = "CLOSED" | "WAITING_FOR_COUNT" | "NO_COUNT" | "INCOMPLETE";
+
 export interface CogsWeek {
   weekStart: string; weekEnd: string;
   opening: CogsStocktake | null; closing: CogsStocktake | null;
   purchasesExGst: number | null; invoices: number;
   cogs: number | null; netSales: number | null; cogsPercent: number | null;
-  missingReason: string | null;
+  status: CogsWeekStatus; missingReason: string | null;
   ctbCogs: number | null; ctbDifference: number | null;
   food: CogsSide | null; bev: CogsSide | null;
   otherGlPurchasesExGst: number | null; unclassifiedPurchasesExGst: number | null;

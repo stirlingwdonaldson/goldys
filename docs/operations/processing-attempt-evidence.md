@@ -10,7 +10,7 @@ until `hasMore=false`; one page is not a complete window total. Oversized reques
 fail explicitly.
 
 - `/api/processing-evidence/slots` additionally requires `schedule=CTB_PULL`,
-  `TANDA_PULL` or `CTB_SFTP`. It derives cron opportunities from configuration
+  `CTB_STOCKTAKES`, `TANDA_PULL` or `CTB_SFTP`. It derives cron opportunities from configuration
   observations, including disabled definitions.
 - `/api/processing-evidence/admissions` returns cron, startup and manual receipts
   linked to ingestion runs. Overlap links existing work, not a new attempt.

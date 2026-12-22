@@ -49,4 +49,15 @@ public class CtbConfig {
         stocktakes,
         stockOrders);
   }
+
+  @Bean(defaultCandidate = false)
+  CtbStocktakeConnector ctbStocktakeConnector(
+      @Value("${ctb.base-url:https://web.cookingthebooks.com.au}") String baseUrl,
+      @Value("${ctb.email:}") String email,
+      @Value("${ctb.password:}") String password,
+      CtbStocktakeRefresh stocktakes,
+      VenueClock venueClock) {
+    return new CtbStocktakeConnector(
+        new CtbClient(baseUrl), email, password, stocktakes, venueClock);
+  }
 }

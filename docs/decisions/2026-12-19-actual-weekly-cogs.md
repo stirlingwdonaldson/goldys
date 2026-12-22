@@ -27,6 +27,7 @@ decision in [platform portal figures](2026-12-16-platform-portal-figures.md).
 - Purchases are missing, not partial, when the invoice pull hasn't passed the Sunday or any
   invoice in the week has no ex-GST amount.
 - Any missing operand leaves COGS missing with a reason; nothing is estimated.
+  [Waiting weeks](2026-12-22-cogs-waiting-weeks.md) are told apart from uncounted ones.
 - COGS % divides by net sales ex GST from every department, only when all seven days have
   net sales. Stock covers every department too, so neither side is split.
 - CTB's Food P&L COGS for the same week is returned beside ours with the difference. It

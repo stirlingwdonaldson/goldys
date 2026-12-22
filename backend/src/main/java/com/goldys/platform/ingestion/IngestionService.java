@@ -171,6 +171,15 @@ public class IngestionService {
     return runConnector(source, null, onComplete, schedule, trigger);
   }
 
+  IngestionRunSummary runScheduledConnector(
+      SourceConnector connector,
+      ScheduledAdmissionAccounting.Schedule schedule,
+      ScheduledAdmissionAccounting.Trigger trigger) {
+    java.util.Objects.requireNonNull(schedule);
+    java.util.Objects.requireNonNull(trigger);
+    return runConnector(connector, null, null, schedule, trigger);
+  }
+
   private IngestionRunSummary runConnector(
       String source,
       String watermark,
@@ -181,6 +190,15 @@ public class IngestionService {
     if (connector == null) {
       throw new IllegalArgumentException("Unknown source: " + source);
     }
+    return runConnector(connector, watermark, onComplete, schedule, trigger);
+  }
+
+  private IngestionRunSummary runConnector(
+      SourceConnector connector,
+      String watermark,
+      Consumer<IngestionStatus> onComplete,
+      ScheduledAdmissionAccounting.Schedule schedule,
+      ScheduledAdmissionAccounting.Trigger trigger) {
     String sourceSystem = connector.sourceSystem();
     return transactionTemplate.execute(
         status -> {
