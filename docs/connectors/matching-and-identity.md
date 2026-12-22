@@ -89,8 +89,8 @@ so a second source can be added later without re-deriving these decisions.
   from verified source IDs, never names or pay-period array positions.
 - **Measures:** roster, worked and paid-leave (`LEAVE`, cost without hours) observations
   are separate. A missing counterpart does not contribute a fabricated zero. Department-days
-  hold known totals and count observations with unknown hours or cost. PENDING shifts and
-  unpublished draft rosters are not mapped. Team names remain Tanda's native names;
+  hold known totals and count observations with unknown hours or cost. PENDING shifts
+  stay out and are counted from the named shifts below; unpublished draft rosters are not mapped. Team names remain Tanda's native names;
   FOH/BOH % group them by the owner's mapping (11 December 2026).
 - **Refresh:** the Tanda retained-page verifier binds request/window, raw hashes,
   source/run, capture-start generation and native location scope into durable V128
@@ -116,6 +116,19 @@ so a second source can be added later without re-deriving these decisions.
 - **Manual resolution:** `LabourOverrideService.save(...)` replaces actual hours for
   `(trading_date, department)`; permissions remain unchanged.
 - **Validation/limits:** [Tanda reporting](tanda.md).
+
+## Named shift (`canonical_staff_shift`)
+
+- **Source and identity:** `TANDA`, with the same `tanda:shift:<id>` and
+  `tanda:schedule:<id>` identities as labour entries. The person is Tanda's user ID; the
+  name is a label and never an identity.
+- **Refresh:** each published capture replaces its window. Changed and absent shifts are
+  superseded, so earlier versions stay in the bitemporal history.
+- **Matching strategy:** a timesheet joins its roster by Tanda's `matched_schedule_id`.
+  Without one, the comparison with the roster is missing.
+- **Manual resolution:** none; Tanda is the only source.
+- **Access:** `labour.shifts`, owner only
+  ([decision](../decisions/2026-12-22-named-staff-shifts.md)).
 
 ## Invoice metadata (`canonical_invoice`)
 
