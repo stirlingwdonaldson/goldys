@@ -2,6 +2,7 @@ import type { BridgeStep } from "@/components/charts/bridge";
 import type { Figure } from "@/components/metrics/figure";
 import { isApiError } from "@/lib/api/errors";
 import type { DataCompleteness, LabourDay, LabourPercent, LabourSummary, ReportingApi } from "@/lib/api/types";
+import { undelivered } from "@/lib/data/completeness";
 import { chartWeeks, dayList, salesWindow, type Loaded, type SalesWindow } from "@/lib/sales/sales";
 import { addDays, type Period } from "@/lib/url-state/period";
 import type { Scope } from "@/lib/url-state/parsers";
@@ -48,7 +49,9 @@ export interface LabourTotals {
   wages: number | null;
 }
 
-export interface DayRow extends LabourTotals { date: string; teams: LabourDay[] }
+export interface DayRow extends LabourTotals { date: string; teams: LabourDay[]; unapproved: number; incomplete: number }
+
+export interface ShiftIssue { shifts: number; dates: string[] }
 
 export interface GroupRow extends LabourTotals { name: string; percentOfSales: number | null }
 
@@ -65,6 +68,8 @@ export interface LabourModel {
   teams: Loaded<GroupRow[]>;
   roster: Loaded<{ start: BridgeStep; steps: BridgeStep[]; paired: number; left: number } | null>;
   missing: string[];
+  unapproved: ShiftIssue;
+  incomplete: ShiftIssue;
   conflicts: string[];
   days: Loaded<DayRow[]>;
   teamDays: Loaded<LabourDay[]>;
@@ -94,15 +99,27 @@ function datesOf(from: string, to: string): string[] {
 
 export function tandaGaps(completeness: DataCompleteness | null, from: string, to: string): string[] {
   return (completeness?.days ?? [])
-    .filter(day => day.source === "TANDA" && day.date >= from && day.date <= to && (day.status === "MISSING" || day.status === "FAILED"))
+    .filter(day => day.source === "TANDA" && day.date >= from && day.date <= to && undelivered(day))
     .map(day => day.date);
 }
 
 export function dayRows(days: readonly LabourDay[], from: string, to: string): DayRow[] {
   return datesOf(from, to).map(date => {
     const teams = days.filter(day => day.date === date);
-    return { date, teams, ...totals(teams) };
+    return {
+      date, teams, ...totals(teams),
+      unapproved: teams.reduce((sum, team) => sum + team.unapprovedShifts, 0),
+      incomplete: teams.reduce((sum, team) => sum + team.incompleteShifts, 0),
+    };
   });
+}
+
+export function shiftIssue(days: readonly LabourDay[], count: (day: LabourDay) => number): ShiftIssue {
+  const affected = days.filter(day => count(day) > 0);
+  return {
+    shifts: affected.reduce((sum, day) => sum + count(day), 0),
+    dates: [...new Set(affected.map(day => day.date))].sort(),
+  };
 }
 
 export function groupRows(days: readonly LabourDay[], key: (day: LabourDay) => string, order?: readonly string[]): GroupRow[] {
@@ -272,6 +289,8 @@ export async function loadLabour(api: ReportingApi, { period, scope, today }: { 
     teams: map(summary, () => groupRows(inPeriod, day => day.department)),
     roster: map(ready, () => rosterBridge(inPeriod)),
     missing: gaps,
+    unapproved: shiftIssue(inPeriod, day => day.unapprovedShifts),
+    incomplete: shiftIssue(inPeriod, day => day.incompleteShifts),
     conflicts,
     days: map(summary, () => cutoff ? dayRows(inPeriod, window.start, cutoff) : []),
     teamDays: map(summary, () => inPeriod),

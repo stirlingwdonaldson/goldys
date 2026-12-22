@@ -28,6 +28,7 @@ const DAY_COLUMNS: Column<DayRow>[] = [
   { id: "vsRoster", header: "vs roster", numeric: true, value: row => row.workedHours !== null && row.rosteredHours !== null ? row.workedHours - row.rosteredHours : null, cell: row => difference(row.workedHours, row.rosteredHours) },
   { id: "wages", header: "Wages", numeric: true, value: row => row.wages, cell: row => figure(row.wages, "currency", NO_RECORD) },
   { id: "rosteredWages", header: "Rostered wages", numeric: true, value: row => row.rosteredWages, cell: row => figure(row.rosteredWages, "currency", NO_RECORD) },
+  { id: "unapproved", header: "To approve", numeric: true, value: row => row.unapproved, cell: row => row.unapproved },
 ];
 
 const AHEAD_COLUMNS: Column<DayRow>[] = [
@@ -82,6 +83,8 @@ export function LabourDaySheet({ rows }: { rows: readonly DayRow[] }) {
     { label: "Rostered", value: figure(row.rosteredHours, "hours", NO_RECORD) },
     { label: "vs roster", value: difference(row.workedHours, row.rosteredHours) },
     { label: "Wages", value: figure(row.wages, "currency", NO_RECORD) },
+    ...(row.unapproved ? [{ label: "Shifts to approve in Tanda", value: row.unapproved }] : []),
+    ...(row.incomplete ? [{ label: "Shifts with no pay yet", value: row.incomplete }] : []),
   ];
   return (
     <RecordSheet open onClose={closeRecord} title={dayLabel(row.date)}

@@ -1,4 +1,5 @@
 import type { CompletenessSourceDay, ConnectorFailureEvidence, ConnectorStatus, DataApi, DataCompleteness, ReportingApi, SourceFreshness } from "@/lib/api/types";
+import { undelivered } from "@/lib/data/completeness";
 import { dayList, load, type Loaded } from "@/lib/sales/sales";
 import { addDays, dayLabel } from "@/lib/url-state/period";
 
@@ -82,8 +83,6 @@ export interface SourceIssue {
   detail: string;
 }
 
-const UNDELIVERED = new Set(["MISSING", "FAILED"]);
-
 function latest(values: (string | null | undefined)[]): string | null {
   return values.filter((value): value is string => Boolean(value)).sort().at(-1) ?? null;
 }
@@ -99,7 +98,7 @@ export function summariseSources(connectors: readonly ConnectorStatus[], days: r
     const own = connectors.filter(connector => connector.source.toUpperCase() === code);
     const ownDays = days.filter(day => day.source.toUpperCase() === code).sort((a, b) => a.date.localeCompare(b.date));
     const fresh = freshness.find(row => row.source.toUpperCase() === code);
-    const missingDays = ownDays.filter(day => UNDELIVERED.has(day.status)).map(day => day.date);
+    const missingDays = ownDays.filter(undelivered).map(day => day.date);
     const heldDays = ownDays.filter(day => day.status === "NEEDS_REVIEW").map(day => ({ date: day.date, reason: heldReason(day.reason) }));
     const failing = own.filter(connector => connector.status === "failed");
     const held = heldDays.length > 0 || own.some(connector => connector.status === "partial");

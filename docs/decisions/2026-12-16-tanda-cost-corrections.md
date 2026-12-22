@@ -25,3 +25,6 @@ the same shift within one capture must be identical) is unchanged.
 **Consequence.** If Tanda alternates costs between captures without a revision change, each
 alternation records a new version. That history is visible rather than hidden, and the
 latest capture's cost is what reports show.
+
+**Amended 22 December 2026:** facts awaiting approval and repeated envelopes in one capture
+follow [a looser rule](2026-12-22-tanda-unapproved-shifts.md).

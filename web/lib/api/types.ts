@@ -359,6 +359,8 @@ export interface LabourDay {
   actualCost: number | null;
   authoritativeSource: string;
   hasConflict: boolean;
+  incompleteShifts: number;
+  unapprovedShifts: number;
 }
 
 export interface LabourSalesDay {
@@ -403,6 +405,7 @@ export interface CompletenessSourceDay {
   date: string;
   status: CompletenessDayStatus;
   reason: string;
+  datasets?: { dataset: string; records: number; expected: boolean; missing: boolean }[];
 }
 
 export interface SourceFreshness {

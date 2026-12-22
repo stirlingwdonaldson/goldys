@@ -291,6 +291,7 @@ export function demoLabourDays(date: string, today = venueToday()): LabourDay[] 
   const wages = upcoming ? Math.round(WEEKDAY_SALES[weekday(date)] * 0.29 + 180) : demoWages(date, today);
   if (wages === null) return [];
   let left = wages;
+  const pending = date === addDays(today, -1);
   return DEMO_TEAMS.map((team, index) => {
     const cost = index === DEMO_TEAMS.length - 1 ? left : Math.round(wages * team.share);
     left -= cost;
@@ -305,6 +306,8 @@ export function demoLabourDays(date: string, today = venueToday()): LabourDay[] 
       actualCost: upcoming ? null : cost,
       authoritativeSource: "TANDA",
       hasConflict: false,
+      incompleteShifts: 0,
+      unapprovedShifts: pending ? 1 : 0,
     };
   });
 }

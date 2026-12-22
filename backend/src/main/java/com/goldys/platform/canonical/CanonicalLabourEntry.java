@@ -60,10 +60,18 @@ class CanonicalLabourEntry extends BitemporalEntity {
   @Column(name = "team_updated_at", updatable = false)
   private Instant teamUpdatedAt;
 
+  @Column(name = "awaiting_approval", nullable = false, updatable = false)
+  private boolean awaitingApproval;
+
   void sourceEvidence(LabourInput input) {
     sourceUpdatedAt = input.sourceUpdatedAt();
     nativeTeamId = input.nativeTeamId();
     teamUpdatedAt = input.teamUpdatedAt();
+    awaitingApproval = input.awaitingApproval();
+  }
+
+  boolean awaitingApproval() {
+    return awaitingApproval;
   }
 
   Instant sourceUpdatedAt() {
@@ -148,6 +156,7 @@ class CanonicalLabourEntry extends BitemporalEntity {
 
   boolean sameObservation(LabourInput input) {
     return sameObservationExceptCost(input)
+        && awaitingApproval == input.awaitingApproval()
         && sameAmount(scheduledCost, input.scheduledCost())
         && sameAmount(actualCost, input.actualCost());
   }

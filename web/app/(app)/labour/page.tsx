@@ -114,7 +114,7 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
         ? view(model.teamDays, "team-days", rows => rows.length ? null : "No team-days recorded in this period", rows => <TeamDaysTable rows={rows} />)
         : view(model.days, "labour by day", () => null, rows => <LabourDaysTable rows={rows} />);
 
-    const { missing, conflicts } = model;
+    const { missing, conflicts, unapproved, incomplete } = model;
     const sheetRows = [...(model.days.kind === "ok" ? model.days.value : []), ...(model.ahead.kind === "ok" ? model.ahead.value : [])];
 
     return {
@@ -166,11 +166,13 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
           </div>
         </div>
       ),
-      outOfTarget: !unsplit && (missing.length || conflicts.length) ? (
+      outOfTarget: !unsplit && (missing.length || conflicts.length || unapproved.shifts || incomplete.shifts) ? (
         <Notice tone="caution">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <span>
               {missing.length ? `Tanda sent nothing for ${dayList(missing)}, so wages and hours leave ${missing.length === 1 ? "it" : "them"} out. ` : null}
+              {unapproved.shifts ? `${unapproved.shifts} ${unapproved.shifts === 1 ? "shift isn't" : "shifts aren't"} approved in Tanda yet (${dayList(unapproved.dates)}). They're counted here and may change. ` : null}
+              {incomplete.shifts ? `${incomplete.shifts} ${incomplete.shifts === 1 ? "shift has" : "shifts have"} no clock-off or pay in Tanda (${dayList(incomplete.dates)}), so wages leave ${incomplete.shifts === 1 ? "it" : "them"} out. ` : null}
               {conflicts.length ? `Sources disagree on hours for ${dayList(conflicts)}.` : null}
             </span>
             <Link href={withUrlState(conflicts.length ? "/data/conflicts" : "/data/sources", state)} className={buttonVariants({ variant: "outline", size: "sm" })}>

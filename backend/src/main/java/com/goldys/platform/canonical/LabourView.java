@@ -11,7 +11,8 @@ public record LabourView(
     BigDecimal actualHours,
     BigDecimal scheduledCost,
     BigDecimal actualCost,
-    LabourMeasure measure) {
+    LabourMeasure measure,
+    boolean awaitingApproval) {
   public LabourView(
       String sourceSystem,
       String department,
@@ -28,6 +29,7 @@ public record LabourView(
         actualHours,
         scheduledCost,
         actualCost,
-        LabourMeasure.COMBINED);
+        LabourMeasure.COMBINED,
+        false);
   }
 }

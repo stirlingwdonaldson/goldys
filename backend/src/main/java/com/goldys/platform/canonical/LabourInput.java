@@ -21,7 +21,8 @@ public record LabourInput(
     LabourMeasure measure,
     Instant sourceUpdatedAt,
     String nativeTeamId,
-    Instant teamUpdatedAt) {
+    Instant teamUpdatedAt,
+    boolean awaitingApproval) {
   public LabourInput(
       String sourceSystem,
       String sourceRecordRef,
@@ -52,7 +53,8 @@ public record LabourInput(
         measure,
         null,
         null,
-        null);
+        null,
+        false);
   }
 
   public LabourInput(
