@@ -2,17 +2,47 @@ package com.goldys.platform.reconciliation;
 
 import com.goldys.platform.semantic.LabourMetric;
 import com.goldys.platform.semantic.LabourMetricsQuery;
+import com.goldys.platform.semantic.PendingLabour;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ResolvedLabourQuery implements LabourMetricsQuery {
-  private final ResolvedLabourDayRepository repository;
+  private static final String PENDING =
+      """
+      select trading_date, coalesce(department, 'Unknown team'), count(*), sum(hours),
+             count(*) filter (where hours is null)
+      from resolved_staff_shift
+      where trading_date between ? and ? and status = 'PENDING' and not on_leave
+        and (shift_start is not null or shift_end is not null)
+      group by 1, 2
+      order by 1, 2
+      """;
 
-  public ResolvedLabourQuery(ResolvedLabourDayRepository repository) {
+  private final ResolvedLabourDayRepository repository;
+  private final JdbcTemplate jdbc;
+
+  public ResolvedLabourQuery(ResolvedLabourDayRepository repository, JdbcTemplate jdbc) {
     this.repository = repository;
+    this.jdbc = jdbc;
+  }
+
+  @Override
+  public List<PendingLabour> pendingLabour(LocalDate from, LocalDate to) {
+    return jdbc.query(
+        PENDING,
+        (rs, i) ->
+            new PendingLabour(
+                rs.getObject(1, LocalDate.class),
+                rs.getString(2),
+                rs.getInt(3),
+                rs.getBigDecimal(4),
+                rs.getInt(5)),
+        from,
+        to);
   }
 
   @Override

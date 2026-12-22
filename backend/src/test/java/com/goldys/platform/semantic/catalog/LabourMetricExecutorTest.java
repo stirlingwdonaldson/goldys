@@ -130,6 +130,38 @@ class LabourMetricExecutorTest {
   }
 
   @Test
+  void saysHowMuchWorkIsStillAwaitingApprovalOnWorkedFiguresOnly() {
+    LabourMetricsQuery q = mock(LabourMetricsQuery.class);
+    when(q.pendingLabour(SEP_13, SEP_13))
+        .thenReturn(
+            List.of(
+                new com.goldys.platform.semantic.PendingLabour(
+                    SEP_13, "BOH", 3, new BigDecimal("14.2500"), 1),
+                new com.goldys.platform.semantic.PendingLabour(SEP_13, "FOH", 1, null, 1)));
+    var executor = new LabourMetricExecutor(q, new MetricCatalog());
+    var range = new TimeRange(SEP_13, SEP_13, Calendar.CALENDAR);
+
+    for (MetricId metric : List.of(MetricId.LABOUR_COST, MetricId.LABOUR_ACTUAL_HOURS))
+      assertThat(
+              ((TimeSeriesResult)
+                      executor.evaluate(
+                          new MetricQuery(metric, range, TimeGrain.TOTAL, Set.of(), null)))
+                  .notices())
+          .contains("4 shift(s) awaiting approval in Tanda (14.3 h) are not included");
+    assertThat(
+            ((TimeSeriesResult)
+                    executor.evaluate(
+                        new MetricQuery(
+                            MetricId.LABOUR_SCHEDULED_HOURS,
+                            range,
+                            TimeGrain.TOTAL,
+                            Set.of(),
+                            null)))
+                .notices())
+        .noneMatch(note -> note.contains("awaiting approval"));
+  }
+
+  @Test
   void dayWithNoKnownValueStaysUnresolved() {
     LabourMetricsQuery q = mock(LabourMetricsQuery.class);
     when(q.dailyLabour(SEP_13, SEP_13))

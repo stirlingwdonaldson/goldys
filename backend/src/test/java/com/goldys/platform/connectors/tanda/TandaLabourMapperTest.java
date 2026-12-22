@@ -200,4 +200,93 @@ class TandaLabourMapperTest {
     assertThatThrownBy(() -> new TandaLabourMapper().map(other, FROM, TO, ZONE))
         .hasMessageContaining("leave reference");
   }
+
+  private static com.goldys.platform.canonical.StaffShiftInput detail(
+      List<TandaLabourMapper.Page> pages, String ref) {
+    return new TandaLabourMapper()
+        .shifts(pages, FROM, LocalDate.parse("2026-11-26"), TO, ZONE).stream()
+            .filter(s -> s.sourceRecordRef().equals(ref))
+            .findFirst()
+            .orElseThrow();
+  }
+
+  @Test
+  void shiftDetailCoversEveryPublishedObservationWithTheSameHoursAsReporting() throws Exception {
+    var pages = pages();
+    var workedTo = LocalDate.parse("2026-11-26");
+    var details = new TandaLabourMapper().shifts(pages, FROM, workedTo, TO, ZONE);
+    var reported =
+        new TandaLabourMapper()
+            .map(pages, FROM, TO, ZONE).stream()
+                .filter(r -> !r.measure().timesheet() || !r.labourDate().isAfter(workedTo))
+                .toList();
+    assertThat(details.stream().map(d -> d.sourceRecordRef()))
+        .containsExactlyInAnyOrderElementsOf(
+            reported.stream().map(LabourInput::sourceRecordRef).toList());
+    for (var fact : reported) {
+      var detail =
+          details.stream()
+              .filter(d -> d.sourceRecordRef().equals(fact.sourceRecordRef()))
+              .findFirst()
+              .orElseThrow();
+      assertThat(detail.hours())
+          .isEqualTo(
+              fact.measure() == LabourMeasure.ROSTER ? fact.scheduledHours() : fact.actualHours());
+      assertThat(detail.shiftDate()).isEqualTo(fact.labourDate());
+      assertThat(detail.staffRef()).isEqualTo(fact.staffRef());
+      assertThat(detail.staffName()).isNull();
+    }
+  }
+
+  @Test
+  void shiftDetailCarriesNameBreaksRosterMatchAndPendingState() throws Exception {
+    var pages = pages();
+    eachShift(
+        pages,
+        "276",
+        s -> {
+          s.put("status", "PENDING");
+          s.put("user_name", "  Sample Person ");
+          s.put("matched_schedule_id", 77);
+          long start = s.path("start").asLong();
+          s.put("finish", start + 8 * 3600);
+          var breaks = s.putArray("breaks");
+          breaks
+              .addObject()
+              .put("start", start + 7200)
+              .put("finish", start + 9000)
+              .put("length", 30)
+              .put("paid", false);
+          breaks.addObject().putNull("start").putNull("finish").put("length", 10).put("paid", true);
+        });
+    var detail = detail(pages, "tanda:shift:276");
+    assertThat(detail.status()).isEqualTo(com.goldys.platform.semantic.StaffShiftStatus.PENDING);
+    assertThat(detail.staffName()).isEqualTo("Sample Person");
+    assertThat(detail.rosterRef()).isEqualTo("tanda:schedule:77");
+    assertThat(detail.hours()).isEqualByComparingTo("7.5");
+    assertThat(detail.unpaidBreakMinutes()).isEqualByComparingTo("30");
+    assertThat(detail.paidBreakMinutes()).isEqualByComparingTo("10");
+    assertThat(detail.breaks()).hasSize(2);
+    assertThat(detail.breaks().get(0).end())
+        .isEqualTo(detail.breaks().get(0).start().plusSeconds(1800));
+    assertThat(detail.breaks().get(1).start()).isNull();
+  }
+
+  @Test
+  void malformedPendingShiftDetailStaysUnknownWithoutHoldingWages() throws Exception {
+    var pages = pages();
+    eachShift(
+        pages,
+        "276",
+        s -> {
+          s.put("status", "PENDING");
+          s.put("department_id", 999999);
+          s.put("finish", s.path("start").asLong() + 600);
+          s.putArray("breaks").addObject().put("length", 60).put("paid", false);
+        });
+    assertThat(new TandaLabourMapper().map(pages, FROM, TO, ZONE)).hasSize(228);
+    var detail = detail(pages, "tanda:shift:276");
+    assertThat(detail.hours()).isNull();
+    assertThat(detail.department()).isNull();
+  }
 }

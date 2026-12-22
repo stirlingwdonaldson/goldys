@@ -86,7 +86,10 @@ public class TandaConnector implements SourceConnector {
     String token = readToken();
     LocalDate today = clock.today();
     LocalDate from = today.minusDays(historyDays - 1L);
-    if (from.isBefore(coverageStart)) from = coverageStart.isAfter(today) ? today : coverageStart;
+    if (from.isBefore(coverageStart)
+        || (coverageStart.isAfter(today.minusDays(366))
+            && publication.needsShiftHistory(coverageStart)))
+      from = coverageStart.isAfter(today) ? today : coverageStart;
     var receipt = publication.begin(from, today, today.plusDays(14), clock.zone());
     try {
       var plan = TandaCapturePlan.publication(from, today, today.plusDays(14));

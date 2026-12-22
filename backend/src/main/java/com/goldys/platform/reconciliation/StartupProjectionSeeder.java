@@ -19,6 +19,7 @@ public class StartupProjectionSeeder implements ApplicationRunner {
   private final ProductSalesProjector productProjector;
   private final ReservationProjector reservationProjector;
   private final LabourProjector labourProjector;
+  private final StaffShiftProjector staffShiftProjector;
   private final InventoryProjector inventoryProjector;
   private final PaymentProjector paymentProjector;
   private final DeletedSaleProjector deletedSaleProjector;
@@ -32,6 +33,7 @@ public class StartupProjectionSeeder implements ApplicationRunner {
       ProductSalesProjector productProjector,
       ReservationProjector reservationProjector,
       LabourProjector labourProjector,
+      StaffShiftProjector staffShiftProjector,
       InventoryProjector inventoryProjector,
       PaymentProjector paymentProjector,
       DeletedSaleProjector deletedSaleProjector,
@@ -51,6 +53,7 @@ public class StartupProjectionSeeder implements ApplicationRunner {
     this.productProjector = productProjector;
     this.reservationProjector = reservationProjector;
     this.labourProjector = labourProjector;
+    this.staffShiftProjector = staffShiftProjector;
     this.inventoryProjector = inventoryProjector;
     this.paymentProjector = paymentProjector;
     this.deletedSaleProjector = deletedSaleProjector;
@@ -68,6 +71,7 @@ public class StartupProjectionSeeder implements ApplicationRunner {
     productProjector.recomputeAll();
     reservationProjector.recomputeAll();
     labourProjector.recomputeAll();
+    staffShiftProjector.recomputeAll();
     inventoryProjector.recomputeAll();
     paymentProjector.recomputeAll();
     deletedSaleProjector.recomputeAll();

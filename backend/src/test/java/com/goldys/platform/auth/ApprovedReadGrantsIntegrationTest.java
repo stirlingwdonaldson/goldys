@@ -27,7 +27,8 @@ class ApprovedReadGrantsIntegrationTest {
                     permissions.require(manager, new ResourceKey(resource), PermissionAction.READ))
             .doesNotThrowAnyException();
       }
-      for (String resource : new String[] {"labour.wages", "connectors", "inventory.cost"}) {
+      for (String resource :
+          new String[] {"labour.wages", "labour.shifts", "connectors", "inventory.cost"}) {
         assertThatThrownBy(
                 () ->
                     permissions.require(manager, new ResourceKey(resource), PermissionAction.READ))

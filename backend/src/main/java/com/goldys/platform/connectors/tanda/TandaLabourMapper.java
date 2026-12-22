@@ -3,7 +3,10 @@ package com.goldys.platform.connectors.tanda;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.goldys.platform.canonical.LabourInput;
 import com.goldys.platform.canonical.LabourMeasure;
+import com.goldys.platform.canonical.StaffShiftInput;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
+import com.goldys.platform.semantic.StaffShiftBreak;
+import com.goldys.platform.semantic.StaffShiftStatus;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
@@ -62,6 +65,94 @@ final class TandaLabourMapper {
               revision(team)));
     }
     return List.copyOf(inputs);
+  }
+
+  List<StaffShiftInput> shifts(
+      List<Page> pages, LocalDate from, LocalDate workedTo, LocalDate rosterTo, ZoneId zone) {
+    Map<Long, JsonNode> teams = teams(pages);
+    List<StaffShiftInput> shifts = new ArrayList<>();
+    for (var entry : observations(pages).entrySet()) {
+      JsonNode row = entry.getValue().row();
+      boolean roster = entry.getKey().startsWith("tanda:schedule:");
+      if (roster && draftRoster(row)) continue;
+      Instant start = instant(row, "start"), finish = instant(row, "finish");
+      LocalDate date =
+          roster ? start.atZone(zone).toLocalDate() : LocalDate.parse(row.path("date").asText());
+      if (date.isBefore(from) || date.isAfter(roster ? rosterTo : workedTo)) continue;
+      boolean onLeave = !roster && leave(row);
+      JsonNode team = teams.get(row.path("department_id").asLong());
+      Breaks breaks = breaks(row, roster);
+      shifts.add(
+          new StaffShiftInput(
+              "TANDA",
+              entry.getKey(),
+              entry.getValue().rawId(),
+              roster
+                  ? StaffShiftStatus.ROSTERED
+                  : pendingShift(row) ? StaffShiftStatus.PENDING : StaffShiftStatus.APPROVED,
+              onLeave,
+              row.path("user_id").isNumber() ? "tanda:" + row.path("user_id").asText() : null,
+              name(row),
+              team == null ? null : team.path("name").asText(),
+              date,
+              start,
+              finish,
+              onLeave ? null : knownHours(row, start, finish, roster),
+              breaks.paidMinutes(),
+              breaks.unpaidMinutes(),
+              breaks.items(),
+              !roster && row.path("matched_schedule_id").canConvertToLong()
+                  ? "tanda:schedule:" + row.path("matched_schedule_id").asLong()
+                  : null));
+    }
+    return List.copyOf(shifts);
+  }
+
+  private record Breaks(
+      List<StaffShiftBreak> items, BigDecimal paidMinutes, BigDecimal unpaidMinutes) {}
+
+  private static Breaks breaks(JsonNode row, boolean roster) {
+    List<StaffShiftBreak> items = new ArrayList<>();
+    BigDecimal paid = BigDecimal.ZERO, unpaid = BigDecimal.ZERO;
+    boolean known = row.path("breaks").isArray();
+    for (JsonNode item : row.path("breaks")) {
+      if (!item.path("paid").isBoolean() || !item.path("length").isNumber()) {
+        known = false;
+        continue;
+      }
+      BigDecimal minutes = item.path("length").decimalValue().setScale(2, RoundingMode.HALF_UP);
+      boolean isPaid = item.path("paid").asBoolean();
+      if (isPaid) paid = paid.add(minutes);
+      else unpaid = unpaid.add(minutes);
+      if (minutes.signum() > 0)
+        items.add(
+            new StaffShiftBreak(epoch(item, "start"), epoch(item, "finish"), minutes, isPaid));
+    }
+    if (!known) return new Breaks(items, null, null);
+    JsonNode total = row.path(roster ? "automatic_break_length" : "break_length");
+    if (row.path("breaks").isEmpty() && total.isNumber())
+      unpaid = total.decimalValue().setScale(2, RoundingMode.HALF_UP);
+    return new Breaks(items, paid, unpaid);
+  }
+
+  private static Instant epoch(JsonNode row, String field) {
+    return row.path(field).isIntegralNumber()
+        ? Instant.ofEpochSecond(row.path(field).asLong())
+        : null;
+  }
+
+  private static String name(JsonNode row) {
+    String name = row.path("user_name").asText("").strip();
+    if (!row.path("user_name").isTextual() || name.isEmpty()) return null;
+    return name.length() > 255 ? name.substring(0, 255) : name;
+  }
+
+  private BigDecimal knownHours(JsonNode row, Instant start, Instant finish, boolean roster) {
+    try {
+      return hours(row, start, finish, roster);
+    } catch (ConnectorFetchException e) {
+      return null;
+    }
   }
 
   private static boolean draftRoster(JsonNode row) {

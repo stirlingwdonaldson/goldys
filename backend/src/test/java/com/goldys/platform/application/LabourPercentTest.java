@@ -25,7 +25,8 @@ class LabourPercentTest {
         LabourPercent.of(
             MON,
             MON.plusDays(1),
-            List.of(day(0, "3000", "1500", "1200", "10000"), day(1, "1000", "500", "400", "5000")));
+            List.of(day(0, "3000", "1500", "1200", "10000"), day(1, "1000", "500", "400", "5000")),
+            List.of());
 
     assertThat(result.labourPercent()).isEqualByComparingTo("0.2667");
     assertThat(result.fohPercent()).isEqualByComparingTo("0.1333");
@@ -42,7 +43,8 @@ class LabourPercentTest {
             List.of(
                 day(0, "3000", "1500", "1200", "10000"),
                 day(1, null, null, null, "8000"),
-                day(2, "900", "400", "500", null)));
+                day(2, "900", "400", "500", null)),
+            List.of());
 
     assertThat(result.labourPercent()).isEqualByComparingTo("0.3000");
     assertThat(result.wages()).isEqualByComparingTo("3000");
@@ -51,7 +53,7 @@ class LabourPercentTest {
 
   @Test
   void noPairedDayLeavesEveryFigureMissingRatherThanZero() {
-    var result = LabourPercent.of(MON, MON, List.of(day(0, null, null, null, "8000")));
+    var result = LabourPercent.of(MON, MON, List.of(day(0, null, null, null, "8000")), List.of());
 
     assertThat(result.labourPercent()).isNull();
     assertThat(result.fohPercent()).isNull();

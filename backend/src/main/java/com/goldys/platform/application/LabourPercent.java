@@ -1,6 +1,7 @@
 package com.goldys.platform.application;
 
 import com.goldys.platform.semantic.LabourSalesDay;
+import com.goldys.platform.semantic.PendingLabour;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -17,9 +18,11 @@ public record LabourPercent(
     BigDecimal wages,
     BigDecimal netSales,
     List<String> excludedDays,
-    List<LabourSalesDay> days) {
+    List<LabourSalesDay> days,
+    List<PendingLabour> pending) {
 
-  static LabourPercent of(LocalDate from, LocalDate to, List<LabourSalesDay> days) {
+  static LabourPercent of(
+      LocalDate from, LocalDate to, List<LabourSalesDay> days, List<PendingLabour> pending) {
     List<LabourSalesDay> paired =
         days.stream().filter(d -> d.wages() != null && d.netSales() != null).toList();
     BigDecimal sales = sum(paired, LabourSalesDay::netSales);
@@ -33,7 +36,8 @@ public record LabourPercent(
         wages,
         sales,
         days.stream().filter(d -> !paired.contains(d)).map(d -> d.date().toString()).toList(),
-        days);
+        days,
+        pending);
   }
 
   private static BigDecimal sum(

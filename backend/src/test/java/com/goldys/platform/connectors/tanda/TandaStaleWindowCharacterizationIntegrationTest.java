@@ -58,6 +58,7 @@ class TandaStaleWindowCharacterizationIntegrationTest {
   @Autowired JdbcTemplate jdbc;
   @Autowired TandaPublicationService publication;
   @Autowired CanonicalLabourIngest ingest;
+  @Autowired com.goldys.platform.canonical.StaffShiftIngest shifts;
   @Autowired com.goldys.platform.ingestion.RawLedgerQuery raw;
   @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
 
@@ -516,7 +517,8 @@ class TandaStaleWindowCharacterizationIntegrationTest {
   @Test
   void publicationSwitchHoldsWithoutLosingCapturedPages() throws Exception {
     UUID capture = capture(fixture(), FROM, TO);
-    var disabled = new TandaPublicationService(jdbc, raw, ingest, false, transactionManager);
+    var disabled =
+        new TandaPublicationService(jdbc, raw, ingest, shifts, false, transactionManager);
     assertThatThrownBy(() -> disabled.publish(capture))
         .hasMessageContaining("Publication disabled");
     assertThat(status(capture)).isEqualTo("HELD");

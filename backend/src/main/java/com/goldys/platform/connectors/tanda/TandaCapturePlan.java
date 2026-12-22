@@ -45,7 +45,7 @@ public final class TandaCapturePlan {
                   + start
                   + "&to="
                   + end
-                  + "&show_costs=true&show_award_interpretation=true",
+                  + "&show_costs=true&show_award_interpretation=true&include_names=true",
               "schedules",
               true));
     }
@@ -58,7 +58,7 @@ public final class TandaCapturePlan {
               "timesheets/on/"
                   + day
                   + "?show_costs=true&include_oncosts=true"
-                  + "&show_award_interpretation=true&show_variance=true&skip_status_update=true",
+                  + "&show_award_interpretation=true&show_variance=true&skip_status_update=true&include_names=true",
               "timesheets",
               true));
     }

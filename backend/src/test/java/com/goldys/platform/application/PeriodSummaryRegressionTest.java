@@ -74,7 +74,8 @@ class PeriodSummaryRegressionTest {
             queries,
             mock(PermissionService.class),
             mock(com.goldys.platform.semantic.LabourMetricsQuery.class),
-            mock(com.goldys.platform.semantic.LabourPercentQuery.class));
+            mock(com.goldys.platform.semantic.LabourPercentQuery.class),
+            mock(com.goldys.platform.semantic.StaffShiftQuery.class));
     var owner = new UserRole(new DepartmentCode("ALL"), new SeniorityCode("OWNER"));
     var summary = service.summary(owner, first, last);
     var series =

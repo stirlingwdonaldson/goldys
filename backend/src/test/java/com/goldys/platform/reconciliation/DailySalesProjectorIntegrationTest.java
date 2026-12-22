@@ -53,6 +53,7 @@ class DailySalesProjectorIntegrationTest {
             org.mockito.Mockito.mock(ProductSalesProjector.class),
             org.mockito.Mockito.mock(ReservationProjector.class),
             org.mockito.Mockito.mock(LabourProjector.class),
+            org.mockito.Mockito.mock(StaffShiftProjector.class),
             org.mockito.Mockito.mock(InventoryProjector.class),
             org.mockito.Mockito.mock(PaymentProjector.class),
             org.mockito.Mockito.mock(DeletedSaleProjector.class),
