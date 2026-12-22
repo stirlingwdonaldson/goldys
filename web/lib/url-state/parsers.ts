@@ -101,14 +101,21 @@ export const loadSalesRecords = createLoader(salesRecordParsers);
 
 export const withSalesState = createSerializer({ ...urlStateParsers, ...salesRecordParsers });
 
-export const LABOUR_TABS = ["days", "teams", "ahead"] as const;
+export const LABOUR_TABS = ["days", "teams", "shifts", "ahead"] as const;
 
 export type LabourTab = (typeof LABOUR_TABS)[number];
+
+export const SHIFT_FILTERS = ["pending", "approved", "leave"] as const;
+
+export type ShiftFilter = (typeof SHIFT_FILTERS)[number];
+
+export const parseAsShiftFilter = parseAsStringLiteral(SHIFT_FILTERS);
 
 export const labourRecordParsers = {
   tab: parseAsStringLiteral(LABOUR_TABS).withDefault("days"),
   trend: parseAsString,
   split: parseAsString,
+  show: parseAsShiftFilter,
   [RECORD_KEY]: parseAsRecord,
 };
 

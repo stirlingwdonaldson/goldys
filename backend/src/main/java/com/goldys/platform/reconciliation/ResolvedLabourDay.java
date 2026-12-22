@@ -55,6 +55,9 @@ class ResolvedLabourDay {
   @Column(name = "unapproved_shift_count", nullable = false)
   private int unapprovedShiftCount;
 
+  @Column(name = "unapproved_hours")
+  private BigDecimal unapprovedHours;
+
   protected ResolvedLabourDay() {}
 
   ResolvedLabourDay(
@@ -86,9 +89,14 @@ class ResolvedLabourDay {
     return this;
   }
 
-  ResolvedLabourDay unapproved(int shifts) {
+  ResolvedLabourDay unapproved(int shifts, BigDecimal hours) {
     this.unapprovedShiftCount = shifts;
+    this.unapprovedHours = hours;
     return this;
+  }
+
+  BigDecimal unapprovedHours() {
+    return unapprovedHours;
   }
 
   int unapprovedShiftCount() {

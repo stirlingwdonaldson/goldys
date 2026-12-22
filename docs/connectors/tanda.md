@@ -24,6 +24,12 @@ The [public OpenAPI](https://my.tanda.co/api/v2/openapi) defines a maximum seven
 difference for schedule date filters. Capture uses non-overlapping seven-calendar-day
 windows; the original wide request returned HTTP 400 against the real account.
 
+Since 22 December 2026 each published capture also stores every shift and rostered shift with
+its person, start, finish and breaks, including shifts awaiting approval. Owners see them on the
+Labour page
+([decision](../decisions/2026-12-22-named-staff-shifts.md)). `include_names` comes from the
+public OpenAPI and has not been checked against the real account.
+
 ## Secure token entry
 
 Run interactively on the backend host, as the account that will own the mounted secret:
@@ -53,11 +59,13 @@ the configured path, but replacing a token at the same path is read on the next 
   and award interpretation; leave including inactive staff; timesheets with costs,
   oncosts, award interpretation and variance. Timesheet reads explicitly request
   `skip_status_update=true` to avoid Tanda's incidental status update behaviour.
+  Schedules and timesheets request `include_names=true` for the person's name.
 - No staff (`users`) request since 11 December 2026: nothing reads it and it carried
   bank, tax and date-of-birth fields. Copies retained before then are unchanged.
 - Default window: 30 calendar days ending today in Australia/Melbourne, never starting
   before `TANDA_COVERAGE_START` (default 2026-11-23). Rosters and
-  leave also include the next 14 days. `TANDA_HISTORY_DAYS` accepts 1–366. This is
+  leave also include the next 14 days. While no named shifts are stored, one capture starts at
+  the coverage start; if it is held, the next returns to the default window. `TANDA_HISTORY_DAYS` accepts 1–366. This is
   not an all-history backfill, incremental cursor, payroll export or live roster feed.
 - Pay-period timesheet envelopes are fetched for each date; repeated envelopes remain
   evidence and must never be added as daily figures. Source IDs/date metadata are retained.

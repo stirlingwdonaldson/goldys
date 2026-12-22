@@ -12,13 +12,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class ResolvedLabourPercentQuery implements LabourPercentQuery {
   private static final String SQL =
       """
-      select d.day::date, l.wages, l.foh, l.boh, s.net_sales
+      select d.day::date, l.wages, l.foh, l.boh, s.net_sales, coalesce(l.unapproved, 0)
       from generate_series(?::date, ?::date, interval '1 day') d(day)
       left join (
         select trading_date,
                sum(actual_cost) wages,
                sum(actual_cost) filter (where department = any(?::text[])) foh,
-               sum(actual_cost) filter (where department = any(?::text[])) boh
+               sum(actual_cost) filter (where department = any(?::text[])) boh,
+               sum(unapproved_shift_count) unapproved
         from resolved_labour_day
         where trading_date between ? and ?
         group by trading_date
@@ -44,7 +45,8 @@ public class ResolvedLabourPercentQuery implements LabourPercentQuery {
                 rs.getBigDecimal(2),
                 rs.getBigDecimal(3),
                 rs.getBigDecimal(4),
-                rs.getBigDecimal(5)),
+                rs.getBigDecimal(5),
+                rs.getInt(6)),
         from,
         to,
         FOH_TEAMS.toArray(String[]::new),

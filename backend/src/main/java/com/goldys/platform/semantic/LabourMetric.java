@@ -14,7 +14,8 @@ public record LabourMetric(
     boolean hasConflict,
     int incompleteShifts,
     int incompleteRosters,
-    int unapprovedShifts) {
+    int unapprovedShifts,
+    BigDecimal unapprovedHours) {
   public static String unapprovedNotice(int shifts) {
     return "Provisional: "
         + shifts
@@ -41,6 +42,7 @@ public record LabourMetric(
         hasConflict,
         0,
         0,
-        0);
+        0,
+        null);
   }
 }

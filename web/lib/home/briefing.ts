@@ -12,7 +12,8 @@ import type {
 } from "@/lib/api/types";
 import type { Unit } from "@/lib/format";
 import { undelivered } from "@/lib/data/completeness";
-import { LABOUR_SCOPE } from "@/lib/labour/labour";
+import { LABOUR_SCOPE, shiftIssue } from "@/lib/labour/labour";
+import { unapprovedNote } from "@/lib/labour/shifts";
 import { coverCaveat, coverCheck } from "@/lib/stock/cover";
 import { datesOf, dayList, mondaysBetween, salesBridge, salesWindow, sumTargets, type SalesWindow } from "@/lib/sales/sales";
 import { wastageHeadline } from "@/lib/stock/stock";
@@ -190,7 +191,8 @@ function labourTile({ labour, window, scope, completeness }: {
   if (!window.cutoff) return { ...base, figure: { kind: "missing", reason: "No trading day has finished yet" } };
   if (labour?.labourPercent != null) {
     const without = labour.excludedDays;
-    return { ...base, figure: { kind: "value", value: labour.labourPercent * 100, note: without.length ? { kind: "partial", text: `Without ${listDays(without, window)}` } : undefined } };
+    const text = [without.length ? `Without ${listDays(without, window)}` : null, unapprovedNote(shiftIssue(labour.days, day => day.unapprovedShifts).shifts)].filter(Boolean).join(" · ");
+    return { ...base, figure: { kind: "value", value: labour.labourPercent * 100, note: text ? { kind: "partial", text } : undefined } };
   }
   const gaps = missingSourceDays(completeness, "TANDA", window.start, window.cutoff);
   const reason = gaps.length ? `Wages: ${listDays(gaps, window)} missing` : labour ? "No day has both wages and net sales" : "Labour % couldn't be loaded";

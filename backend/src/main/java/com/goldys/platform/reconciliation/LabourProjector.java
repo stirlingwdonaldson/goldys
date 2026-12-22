@@ -91,7 +91,7 @@ public class LabourProjector {
                     false,
                     now)
                 .incomplete(m.incompleteShifts, m.incompleteRosters)
-                .unapproved(m.unapprovedShifts));
+                .unapproved(m.unapprovedShifts, m.unapprovedHours.value()));
       } else {
         rows.add(
             new ResolvedLabourDay(
@@ -106,7 +106,7 @@ public class LabourProjector {
                     false,
                     now)
                 .incomplete(m.incompleteShifts, m.incompleteRosters)
-                .unapproved(m.unapprovedShifts));
+                .unapproved(m.unapprovedShifts, m.unapprovedHours.value()));
       }
     }
     resolved.saveAll(rows);
@@ -123,10 +123,14 @@ public class LabourProjector {
     int incompleteShifts;
     int incompleteRosters;
     int unapprovedShifts;
+    final Amount unapprovedHours = new Amount();
 
     void add(LabourView v) {
       sources.add(v.sourceSystem());
-      if (v.awaitingApproval()) unapprovedShifts++;
+      if (v.awaitingApproval()) {
+        unapprovedShifts++;
+        unapprovedHours.add(v.actualHours());
+      }
       switch (v.measure()) {
         case ROSTER -> {
           if (v.scheduledHours() == null || v.scheduledCost() == null) incompleteRosters++;

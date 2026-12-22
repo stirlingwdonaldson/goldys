@@ -1,9 +1,10 @@
 import type { BridgeStep } from "@/components/charts/bridge";
 import type { Figure } from "@/components/metrics/figure";
 import { isApiError } from "@/lib/api/errors";
-import type { DataCompleteness, LabourDay, LabourPercent, LabourSummary, ReportingApi } from "@/lib/api/types";
+import type { DataCompleteness, LabourDay, LabourPercent, LabourSummary, ReportingApi, StaffShift } from "@/lib/api/types";
 import { undelivered } from "@/lib/data/completeness";
 import { chartWeeks, dayList, salesWindow, type Loaded, type SalesWindow } from "@/lib/sales/sales";
+import { unapprovedNote } from "./shifts";
 import { addDays, type Period } from "@/lib/url-state/period";
 import type { Scope } from "@/lib/url-state/parsers";
 
@@ -17,7 +18,7 @@ export const LABOUR_METRIC_LABELS: Readonly<Record<string, string>> = {
   "labour.hours_per_cover": "Hours per cover",
   "labour.cost_per_cover": "Wages per cover",
 };
-const SUPERSEDED_NOTICES = ["labour.foh_percent:", "labour.boh_percent:"];
+const SUPERSEDED_NOTICES = [/^labour\.(foh|boh)_percent:/, /not yet approved in Tanda are included/];
 
 export type Department = "FOH" | "BOH" | "Admin";
 export const DEPARTMENTS: readonly Department[] = ["FOH", "BOH", "Admin"];
@@ -49,13 +50,15 @@ export interface LabourTotals {
   wages: number | null;
 }
 
-export interface DayRow extends LabourTotals { date: string; teams: LabourDay[]; unapproved: number; incomplete: number }
+export interface DayRow extends LabourTotals { date: string; teams: LabourDay[]; unapproved: number; unapprovedHours: number | null; incomplete: number }
 
 export interface ShiftIssue { shifts: number; dates: string[] }
 
+export interface UnapprovedShifts extends ShiftIssue { hours: number | null }
+
 export interface GroupRow extends LabourTotals { name: string; percentOfSales: number | null }
 
-export interface LabourWeek { week: string; labourPercent: number | null; rosteredHours: number | null; workedHours: number | null; rosteredWages: number | null; wages: number | null }
+export interface LabourWeek { week: string; labourPercent: number | null; rosteredHours: number | null; workedHours: number | null; rosteredWages: number | null; wages: number | null; unapprovedShifts: number }
 
 export interface LabourModel {
   window: SalesWindow;
@@ -68,13 +71,15 @@ export interface LabourModel {
   teams: Loaded<GroupRow[]>;
   roster: Loaded<{ start: BridgeStep; steps: BridgeStep[]; paired: number; left: number } | null>;
   missing: string[];
-  unapproved: ShiftIssue;
+  unapproved: UnapprovedShifts;
   incomplete: ShiftIssue;
   conflicts: string[];
   days: Loaded<DayRow[]>;
   teamDays: Loaded<LabourDay[]>;
   ahead: Loaded<DayRow[]>;
   notices: string[];
+  shifts: Loaded<StaffShift[]> | null;
+  daySheet: { date: string; shifts: Loaded<StaffShift[]> } | null;
 }
 
 export function knownSum(values: readonly (number | null)[]): number | null {
@@ -109,12 +114,13 @@ export function dayRows(days: readonly LabourDay[], from: string, to: string): D
     return {
       date, teams, ...totals(teams),
       unapproved: teams.reduce((sum, team) => sum + team.unapprovedShifts, 0),
+      unapprovedHours: knownSum(teams.map(team => team.unapprovedHours)),
       incomplete: teams.reduce((sum, team) => sum + team.incompleteShifts, 0),
     };
   });
 }
 
-export function shiftIssue(days: readonly LabourDay[], count: (day: LabourDay) => number): ShiftIssue {
+export function shiftIssue<T extends { date: string }>(days: readonly T[], count: (day: T) => number): ShiftIssue {
   const affected = days.filter(day => count(day) > 0);
   return {
     shifts: affected.reduce((sum, day) => sum + count(day), 0),
@@ -154,16 +160,17 @@ export function rosterBridge(days: readonly LabourDay[]) {
   return { start: { label: "Rostered", value: rostered }, steps, paired: paired.length, left: days.length - paired.length };
 }
 
-function partial(gaps: readonly string[]): { kind: "partial"; text: string } | undefined {
-  return gaps.length ? { kind: "partial", text: `Wages: ${dayList(gaps)} missing` } : undefined;
+function partial(gaps: string | null, unapproved: number): { kind: "partial"; text: string } | undefined {
+  const text = [gaps, unapprovedNote(unapproved)].filter(Boolean).join(" · ");
+  return text ? { kind: "partial", text } : undefined;
 }
 
 export function labourPercentFigure(percent: Loaded<LabourPercent>): Figure {
   if (percent.kind === "denied") return { kind: "denied", what: "Labour %" };
   if (percent.kind === "error") return { kind: "missing", reason: "Labour % couldn't be loaded" };
-  const { labourPercent, excludedDays } = percent.value;
+  const { labourPercent, excludedDays, days } = percent.value;
   if (labourPercent === null) return { kind: "missing", reason: "No day has both wages and net sales" };
-  return { kind: "value", value: labourPercent * 100, note: excludedDays.length ? { kind: "partial", text: `Without ${dayList(excludedDays)}` } : undefined };
+  return { kind: "value", value: labourPercent * 100, note: partial(excludedDays.length ? `Without ${dayList(excludedDays)}` : null, shiftIssue(days, day => day.unapprovedShifts).shifts) };
 }
 
 export function labourHeadlines({ window, scope, summary, percent, gaps }: {
@@ -186,10 +193,11 @@ export function labourHeadlines({ window, scope, summary, percent, gaps }: {
   if (summary.kind === "denied") return each({ kind: "denied", what: "labour figures" });
   if (summary.kind === "error") return each({ kind: "missing", reason: "Labour couldn't be loaded" });
   const value = summary.value;
-  const note = partial(gaps);
+  const finished = (value.days ?? []).filter(day => day.date >= window.start && day.date <= window.cutoff!);
+  const note = partial(gaps.length ? `Wages: ${dayList(gaps)} missing` : null, shiftIssue(finished, day => day.unapprovedShifts).shifts);
   const allMissing = gaps.length > 0 && datesOf(window.start, window.cutoff).every(date => gaps.includes(date));
   const reason = allMissing ? `Wages: ${dayList(gaps)} missing` : "No wages recorded";
-  const variance = value.variance;
+  const variance = value.actualHours !== null && value.scheduledHours !== null ? value.actualHours - value.scheduledHours : null;
   return [
     { ...percentTile, figure: labourPercentFigure(percent) },
     { ...wages, figure: value.labourCost === null ? { kind: "missing", reason } : { kind: "value", value: value.labourCost, note } },
@@ -234,6 +242,7 @@ export function labourWeeks(mondays: readonly string[], span: LabourSummary, sha
       workedHours: incomplete ? null : sums.workedHours,
       rosteredWages: sums.rosteredWages,
       wages: incomplete ? null : sums.wages,
+      unapprovedShifts: shiftIssue((span.days ?? []).filter(day => inWeek(day.date)), day => day.unapprovedShifts).shifts,
     };
   });
 }
@@ -251,7 +260,19 @@ function map<T, U>(loaded: Loaded<T>, fn: (value: T) => U): Loaded<U> {
   return loaded.kind === "ok" ? { kind: "ok", value: fn(loaded.value) } : loaded;
 }
 
-export async function loadLabour(api: ReportingApi, { period, scope, today }: { period: Period; scope: Scope; today: string }): Promise<LabourModel> {
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+async function loadShifts(api: ReportingApi, from: string, to: string): Promise<Loaded<StaffShift[]>> {
+  return map(await load(api.getStaffShifts(from, to)), value => value.shifts);
+}
+
+export async function loadLabour(api: ReportingApi, { period, scope, today, shifts: wantShifts = false, record = null }: {
+  period: Period;
+  scope: Scope;
+  today: string;
+  shifts?: boolean;
+  record?: string | null;
+}): Promise<LabourModel> {
   const window = salesWindow(period, today);
   const mondays = chartWeeks(window, today).filter(monday => addDays(monday, 6) < today);
   const chartFrom = chartWeeks(window, today)[0];
@@ -259,12 +280,15 @@ export async function loadLabour(api: ReportingApi, { period, scope, today }: { 
   const lastChartDay = mondays.length ? addDays(mondays.at(-1)!, 6) : null;
   const gapTo = [cutoff, lastChartDay].filter((date): date is string => date !== null).sort().at(-1) ?? null;
   const gapFrom = [window.start, chartFrom].sort()[0];
-  const [summary, percent, completeness, span, spanPercent] = await Promise.all([
+  const recordDay = record && DAY.test(record) ? record : null;
+  const [summary, percent, completeness, span, spanPercent, shifts, dayShifts] = await Promise.all([
     load(api.getLabourSummary(window.start, cutoff ?? addDays(today, -1))),
     cutoff && scope === "both" ? load(api.getLabourPercent(window.start, cutoff)) : Promise.resolve<Loaded<LabourPercent>>({ kind: "error" }),
     gapTo ? load(api.getDataCompleteness(gapFrom, gapTo)) : Promise.resolve<Loaded<DataCompleteness>>({ kind: "error" }),
     mondays.length ? load(api.getLabourSummary(mondays[0], lastChartDay!)) : Promise.resolve(null),
     mondays.length && scope === "both" ? load(api.getLabourPercent(mondays[0], lastChartDay!)) : Promise.resolve(null),
+    wantShifts && cutoff ? loadShifts(api, window.start, cutoff) : Promise.resolve(null),
+    recordDay ? loadShifts(api, recordDay, recordDay) : Promise.resolve(null),
   ]);
   const report = completeness.kind === "ok" ? completeness.value : null;
   const gaps = cutoff ? tandaGaps(report, window.start, cutoff) : [];
@@ -289,14 +313,16 @@ export async function loadLabour(api: ReportingApi, { period, scope, today }: { 
     teams: map(summary, () => groupRows(inPeriod, day => day.department)),
     roster: map(ready, () => rosterBridge(inPeriod)),
     missing: gaps,
-    unapproved: shiftIssue(inPeriod, day => day.unapprovedShifts),
+    unapproved: { ...shiftIssue(inPeriod, day => day.unapprovedShifts), hours: knownSum(inPeriod.map(day => day.unapprovedHours)) },
     incomplete: shiftIssue(inPeriod, day => day.incompleteShifts),
+    shifts: shifts && map(shifts, rows => rows.filter(row => row.status !== "ROSTERED")),
+    daySheet: recordDay && dayShifts ? { date: recordDay, shifts: dayShifts } : null,
     conflicts,
     days: map(summary, () => cutoff ? dayRows(inPeriod, window.start, cutoff) : []),
     teamDays: map(summary, () => inPeriod),
     ahead: map(summary, () => upcoming.length ? dayRows(upcoming, today, aheadTo).filter(row => row.teams.length) : []),
     notices: summary.kind === "ok"
-      ? [...new Set(summary.value.notices ?? [])].filter(notice => !SUPERSEDED_NOTICES.some(prefix => notice.startsWith(prefix)))
+      ? [...new Set(summary.value.notices ?? [])].filter(notice => !SUPERSEDED_NOTICES.some(pattern => pattern.test(notice)))
       : [],
   };
 }

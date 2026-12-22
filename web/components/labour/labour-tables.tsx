@@ -5,9 +5,10 @@ import { DataTable, type Column } from "@/components/tables/data-table";
 import { RecordSheet, type RecordField } from "@/components/tables/record-sheet";
 import type { LabourDay } from "@/lib/api/types";
 import { formatValue, type Unit } from "@/lib/format";
-import { departmentOf, teamName, type DayRow } from "@/lib/labour/labour";
-import { useOpenRecord } from "@/lib/url-state/hooks";
+import { departmentOf, teamName, type DayRow, type LabourModel } from "@/lib/labour/labour";
+import { useOpenRecord, useServerRecord } from "@/lib/url-state/hooks";
 import { dayLabel } from "@/lib/url-state/period";
+import { DayPeople } from "./shift-tables";
 
 function figure(value: number | null, unit: Unit, reason?: string) {
   return value === null ? <MissingValue reason={reason} /> : formatValue(value, unit);
@@ -21,6 +22,12 @@ function difference(worked: number | null, rostered: number | null) {
 
 const NO_RECORD = "No Tanda record";
 
+function unapproved({ unapproved: shifts, unapprovedHours: hours, teams }: DayRow) {
+  if (!shifts) return teams.length ? "None" : <MissingValue reason={NO_RECORD} />;
+  const count = `${shifts} ${shifts === 1 ? "shift" : "shifts"}`;
+  return hours === null ? count : `${count}, ${formatValue(hours, "hours")}`;
+}
+
 const DAY_COLUMNS: Column<DayRow>[] = [
   { id: "date", header: "Day", value: row => row.date, cell: row => dayLabel(row.date) },
   { id: "worked", header: "Worked", numeric: true, value: row => row.workedHours, cell: row => figure(row.workedHours, "hours", NO_RECORD) },
@@ -28,7 +35,7 @@ const DAY_COLUMNS: Column<DayRow>[] = [
   { id: "vsRoster", header: "vs roster", numeric: true, value: row => row.workedHours !== null && row.rosteredHours !== null ? row.workedHours - row.rosteredHours : null, cell: row => difference(row.workedHours, row.rosteredHours) },
   { id: "wages", header: "Wages", numeric: true, value: row => row.wages, cell: row => figure(row.wages, "currency", NO_RECORD) },
   { id: "rosteredWages", header: "Rostered wages", numeric: true, value: row => row.rosteredWages, cell: row => figure(row.rosteredWages, "currency", NO_RECORD) },
-  { id: "unapproved", header: "To approve", numeric: true, value: row => row.unapproved, cell: row => row.unapproved },
+  { id: "unapproved", header: "Awaiting approval", numeric: true, value: row => row.unapproved, cell: unapproved },
 ];
 
 const AHEAD_COLUMNS: Column<DayRow>[] = [
@@ -49,28 +56,28 @@ const TEAM_COLUMNS: Column<LabourDay>[] = [
 ];
 
 export function LabourDaysTable({ rows }: { rows: readonly DayRow[] }) {
-  const { openRecord } = useOpenRecord();
+  const { openRecord } = useServerRecord();
   return <DataTable columns={DAY_COLUMNS} rows={rows} rowKey={row => row.date} caption="Labour by day" density="compact"
     initialSort={{ column: "date", direction: "desc" }} filter={{ placeholder: "Filter days, such as Sat", text: row => dayLabel(row.date) }}
     columnMenu pageSize={10} noun="days" onOpenRow={row => openRecord(row.date)} openLabel={row => `Open ${dayLabel(row.date)}`} />;
 }
 
 export function LabourAheadTable({ rows }: { rows: readonly DayRow[] }) {
-  const { openRecord } = useOpenRecord();
+  const { openRecord } = useServerRecord();
   return <DataTable columns={AHEAD_COLUMNS} rows={rows} rowKey={row => row.date} caption="Rostered ahead" density="compact"
     initialSort={{ column: "date", direction: "asc" }} pageSize={14} noun="days"
     onOpenRow={row => openRecord(row.date)} openLabel={row => `Open ${dayLabel(row.date)}`} />;
 }
 
 export function TeamDaysTable({ rows }: { rows: readonly LabourDay[] }) {
-  const { openRecord } = useOpenRecord();
+  const { openRecord } = useServerRecord();
   return <DataTable columns={TEAM_COLUMNS} rows={rows} rowKey={row => `${row.date}-${row.department}`} caption="Labour by team and day" density="compact"
     initialSort={{ column: "date", direction: "desc" }}
     filter={{ placeholder: "Filter teams or days, such as Bar", text: row => `${teamName(row.department)} ${departmentOf(row.department)} ${dayLabel(row.date)}` }}
     columnMenu pageSize={20} noun="team-days" onOpenRow={row => openRecord(row.date)} openLabel={row => `Open ${dayLabel(row.date)}`} />;
 }
 
-export function LabourDaySheet({ rows }: { rows: readonly DayRow[] }) {
+export function LabourDaySheet({ rows, people }: { rows: readonly DayRow[]; people: LabourModel["daySheet"] }) {
   const { record, closeRecord } = useOpenRecord();
   const row = rows.find(candidate => candidate.date === record) ?? null;
   if (!row) return <RecordSheet open={false} onClose={closeRecord} title="" fields={[]} />;
@@ -83,7 +90,7 @@ export function LabourDaySheet({ rows }: { rows: readonly DayRow[] }) {
     { label: "Rostered", value: figure(row.rosteredHours, "hours", NO_RECORD) },
     { label: "vs roster", value: difference(row.workedHours, row.rosteredHours) },
     { label: "Wages", value: figure(row.wages, "currency", NO_RECORD) },
-    ...(row.unapproved ? [{ label: "Shifts to approve in Tanda", value: row.unapproved }] : []),
+    ...(row.unapproved ? [{ label: "Awaiting approval", value: unapproved(row) }] : []),
     ...(row.incomplete ? [{ label: "Shifts with no pay yet", value: row.incomplete }] : []),
   ];
   return (
@@ -105,6 +112,7 @@ export function LabourDaySheet({ rows }: { rows: readonly DayRow[] }) {
           </ul>
         </section>
       ) : null}
+      <DayPeople shifts={people?.date === row.date ? people.shifts : null} upcoming={upcoming} />
     </RecordSheet>
   );
 }

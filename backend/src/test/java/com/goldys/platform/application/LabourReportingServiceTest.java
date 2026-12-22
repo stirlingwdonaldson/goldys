@@ -49,10 +49,39 @@ class LabourReportingServiceTest {
             mock(MetricQueryService.class),
             permissions,
             mock(com.goldys.platform.semantic.LabourMetricsQuery.class),
-            mock(com.goldys.platform.semantic.LabourPercentQuery.class));
+            mock(com.goldys.platform.semantic.LabourPercentQuery.class),
+            mock(com.goldys.platform.semantic.StaffShiftQuery.class));
 
     assertThatThrownBy(() -> service.summary(OWNER, FROM, TO))
         .isInstanceOf(AccessDeniedException.class);
+  }
+
+  @Test
+  void namedShiftsNeedTheirOwnPermissionAndABoundedRange() {
+    PermissionService permissions = mock(PermissionService.class);
+    var staffShifts = mock(com.goldys.platform.semantic.StaffShiftQuery.class);
+    LabourReportingService service =
+        new LabourReportingService(
+            mock(MetricQueryService.class),
+            permissions,
+            mock(LabourMetricsQuery.class),
+            mock(com.goldys.platform.semantic.LabourPercentQuery.class),
+            staffShifts);
+
+    assertThat(service.shifts(OWNER, FROM, TO).shifts()).isEmpty();
+    verify(permissions).require(OWNER, new ResourceKey("labour.shifts"), PermissionAction.READ);
+    assertThatThrownBy(() -> service.shifts(OWNER, TO, FROM.minusDays(1)))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> service.shifts(OWNER, FROM, FROM.plusYears(1).plusDays(1)))
+        .isInstanceOf(IllegalArgumentException.class);
+
+    org.mockito.Mockito.clearInvocations(staffShifts);
+    org.mockito.Mockito.doThrow(AccessDeniedException.forResource("labour.shifts"))
+        .when(permissions)
+        .require(OWNER, new ResourceKey("labour.shifts"), PermissionAction.READ);
+    assertThatThrownBy(() -> service.shifts(OWNER, FROM, TO))
+        .isInstanceOf(AccessDeniedException.class);
+    org.mockito.Mockito.verifyNoInteractions(staffShifts);
   }
 
   @Test
@@ -95,7 +124,8 @@ class LabourReportingServiceTest {
             metrics,
             permissions,
             mock(com.goldys.platform.semantic.LabourMetricsQuery.class),
-            mock(com.goldys.platform.semantic.LabourPercentQuery.class));
+            mock(com.goldys.platform.semantic.LabourPercentQuery.class),
+            mock(com.goldys.platform.semantic.StaffShiftQuery.class));
 
     LabourReportingService.LabourSummary summary = service.summary(OWNER, FROM, TO);
 
@@ -145,7 +175,8 @@ class LabourReportingServiceTest {
             metrics,
             mock(PermissionService.class),
             mock(com.goldys.platform.semantic.LabourMetricsQuery.class),
-            mock(com.goldys.platform.semantic.LabourPercentQuery.class));
+            mock(com.goldys.platform.semantic.LabourPercentQuery.class),
+            mock(com.goldys.platform.semantic.StaffShiftQuery.class));
 
     LabourReportingService.LabourSummary summary = service.summary(OWNER, FROM, TO);
 
@@ -173,7 +204,8 @@ class LabourReportingServiceTest {
             metrics,
             mock(PermissionService.class),
             mock(com.goldys.platform.semantic.LabourMetricsQuery.class),
-            mock(com.goldys.platform.semantic.LabourPercentQuery.class));
+            mock(com.goldys.platform.semantic.LabourPercentQuery.class),
+            mock(com.goldys.platform.semantic.StaffShiftQuery.class));
 
     LabourReportingService.LabourSummary summary = service.summary(OWNER, FROM, TO);
 

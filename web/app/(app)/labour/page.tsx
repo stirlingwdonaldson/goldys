@@ -5,6 +5,7 @@ import type { SearchParams } from "nuqs/server";
 import { RankedList, type RankedItem } from "@/components/charts/ranked-list";
 import { VarianceBridgeChart } from "@/components/charts/lazy-charts";
 import { LabourAheadTable, LabourDaySheet, LabourDaysTable, TeamDaysTable } from "@/components/labour/labour-tables";
+import { ShiftsTable } from "@/components/labour/shift-tables";
 import { LabourTrend } from "@/components/labour/labour-trend";
 import { PageNotes } from "@/components/layout/page-notes";
 import { SectionCard } from "@/components/layout/section-card";
@@ -14,18 +15,25 @@ import { MetricTile } from "@/components/metrics/metric-tile";
 import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
-import { UnderDevelopment } from "@/components/states/under-development";
 import { RecordTabs } from "@/components/tables/record-tabs";
 import { AreaPage } from "@/components/templates/area-page";
 import { buttonVariants } from "@/components/ui/button";
 import { getApi } from "@/lib/api/server";
 import { formatValue } from "@/lib/format";
 import { AHEAD_DAYS, LABOUR_METRIC_LABELS, LABOUR_SCOPE, loadLabour, teamName, type GroupRow, type LabourHeadline } from "@/lib/labour/labour";
+import { unapprovedSentence } from "@/lib/labour/shifts";
 import { navItemFor } from "@/lib/nav";
 import { noteGroups } from "@/lib/notes";
 import { dayList, type Loaded } from "@/lib/sales/sales";
 import { loadLabourRecords, loadUrlState, withLabourState, withUrlState, type LabourTab } from "@/lib/url-state/parsers";
 import { venueToday, weekOf } from "@/lib/url-state/period";
+
+const RECORDS_DESCRIPTION: Record<LabourTab, string> = {
+  days: "Open a day to see each team and who worked.",
+  teams: "Open a day to see each team and who worked.",
+  shifts: "Timesheets from Tanda. Shifts awaiting approval are counted and may change.",
+  ahead: `The next ${AHEAD_DAYS} days as rostered in Tanda.`,
+};
 
 const NOT_FINISHED = "No trading day in this period has finished yet";
 
@@ -69,7 +77,7 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
   const today = venueToday();
   const period = state.period ?? weekOf(today);
   const unsplit = state.scope === "both" ? undefined : LABOUR_SCOPE;
-  const sections = loadLabour(await getApi(), { period, scope: state.scope, today }).then(labourSections);
+  const sections = loadLabour(await getApi(), { period, scope: state.scope, today, shifts: records.tab === "shifts", record: records.record }).then(labourSections);
   const slot = (key: keyof Awaited<typeof sections>) => <Await promise={sections}>{section => section[key]}</Await>;
 
   return (
@@ -81,9 +89,6 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
         drivers={unsplit ? false : slot("drivers")}
         outOfTarget={slot("outOfTarget")}
         table={slot("table")}
-        underDevelopment={
-          <UnderDevelopment title="Shifts and timesheets" description="Each shift with its start and end, breaks and who worked it." />
-        }
         notes={slot("notes")}
       />
       <Suspense>{slot("sheet")}</Suspense>
@@ -92,7 +97,7 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
 
   function labourSections(model: Awaited<ReturnType<typeof loadLabour>>) {
     const finished = model.window.cutoff;
-    const hrefFor = (tab: LabourTab) => withLabourState("/labour", { ...state, ...records, tab, record: null });
+    const hrefFor = (tab: LabourTab) => withLabourState("/labour", { ...state, ...records, tab, show: null, record: null });
 
     const split = (loaded: Loaded<GroupRow[]>, what: string): SectionStatus => !finished ? { kind: "empty", message: NOT_FINISHED }
       : status(loaded, what, rows => rows.some(row => row.wages !== null || row.workedHours !== null) ? null : "No wages recorded in this period");
@@ -104,6 +109,7 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
     const tabs = [
       { value: "days", label: "Days", href: hrefFor("days") },
       { value: "teams", label: "Teams by day", href: hrefFor("teams") },
+      { value: "shifts", label: "Shifts", href: hrefFor("shifts") },
       { value: "ahead", label: "Rostered ahead", href: hrefFor("ahead") },
     ];
 
@@ -112,7 +118,9 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
       : !finished ? <SectionStatusView status={{ kind: "empty", message: NOT_FINISHED }} />
       : records.tab === "teams"
         ? view(model.teamDays, "team-days", rows => rows.length ? null : "No team-days recorded in this period", rows => <TeamDaysTable rows={rows} />)
-        : view(model.days, "labour by day", () => null, rows => <LabourDaysTable rows={rows} />);
+        : records.tab === "shifts" && model.shifts
+          ? view(model.shifts, "who worked each shift", rows => rows.length ? null : "No shifts recorded in this period", rows => <ShiftsTable rows={rows} />)
+          : view(model.days, "labour by day", () => null, rows => <LabourDaysTable rows={rows} />);
 
     const { missing, conflicts, unapproved, incomplete } = model;
     const sheetRows = [...(model.days.kind === "ok" ? model.days.value : []), ...(model.ahead.kind === "ok" ? model.ahead.value : [])];
@@ -167,11 +175,22 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
         </div>
       ),
       outOfTarget: !unsplit && (missing.length || conflicts.length || unapproved.shifts || incomplete.shifts) ? (
+        <div className="flex flex-col gap-3">
+        {unapproved.shifts ? (
+        <Notice tone="caution">
+          <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <span>{unapprovedSentence(unapproved)}</span>
+            <Link href={withLabourState("/labour", { ...state, ...records, tab: "shifts", show: "pending", record: null })} className={buttonVariants({ variant: "outline", size: "sm" })}>
+              Show shifts<RiArrowRightLine aria-hidden />
+            </Link>
+          </span>
+        </Notice>
+        ) : null}
+        {missing.length || conflicts.length || incomplete.shifts ? (
         <Notice tone="caution">
           <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <span>
               {missing.length ? `Tanda sent nothing for ${dayList(missing)}, so wages and hours leave ${missing.length === 1 ? "it" : "them"} out. ` : null}
-              {unapproved.shifts ? `${unapproved.shifts} ${unapproved.shifts === 1 ? "shift isn't" : "shifts aren't"} approved in Tanda yet (${dayList(unapproved.dates)}). They're counted here and may change. ` : null}
               {incomplete.shifts ? `${incomplete.shifts} ${incomplete.shifts === 1 ? "shift has" : "shifts have"} no clock-off or pay in Tanda (${dayList(incomplete.dates)}), so wages leave ${incomplete.shifts === 1 ? "it" : "them"} out. ` : null}
               {conflicts.length ? `Sources disagree on hours for ${dayList(conflicts)}.` : null}
             </span>
@@ -180,16 +199,18 @@ export default async function LabourPage({ searchParams }: { searchParams: Promi
             </Link>
           </span>
         </Notice>
+        ) : null}
+        </div>
       ) : null,
-      table: 
-        <SectionCard title="Records" description={records.tab === "ahead" ? `The next ${AHEAD_DAYS} days as rostered in Tanda.` : "Open a day to see each team."}>
+      table:
+        <SectionCard title="Records" description={RECORDS_DESCRIPTION[records.tab]}>
           <div className="flex flex-col gap-4">
             <RecordTabs label="Labour records" value={records.tab} tabs={tabs} />
             {recordsView}
           </div>
         </SectionCard>
       ,
-      sheet: <LabourDaySheet rows={sheetRows} />,
+      sheet: <LabourDaySheet rows={sheetRows} people={model.daySheet} />,
     };
   }
 }

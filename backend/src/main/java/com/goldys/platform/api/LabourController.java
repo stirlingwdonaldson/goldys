@@ -38,4 +38,12 @@ public class LabourController {
       @AuthenticationPrincipal AccountUserDetails user) {
     return reporting.percent(currentUser.roleOf(user), from, to);
   }
+
+  @GetMapping("/shifts")
+  LabourReportingService.StaffShifts shifts(
+      @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+      @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+      @AuthenticationPrincipal AccountUserDetails user) {
+    return reporting.shifts(currentUser.roleOf(user), from, to);
+  }
 }

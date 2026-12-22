@@ -17,9 +17,9 @@ class TandaCapturePlanTest {
         .containsExactly(
             "locations",
             "departments",
-            "schedules?from=2026-11-26&to=2026-12-02&show_costs=true&show_award_interpretation=true",
-            "schedules?from=2026-12-03&to=2026-12-09&show_costs=true&show_award_interpretation=true",
-            "schedules?from=2026-12-10&to=2026-12-10&show_costs=true&show_award_interpretation=true",
+            "schedules?from=2026-11-26&to=2026-12-02&show_costs=true&show_award_interpretation=true&include_names=true",
+            "schedules?from=2026-12-03&to=2026-12-09&show_costs=true&show_award_interpretation=true&include_names=true",
+            "schedules?from=2026-12-10&to=2026-12-10&show_costs=true&show_award_interpretation=true&include_names=true",
             "leave?from=2026-11-26&to=2026-12-10&include_inactive=true",
             timesheet(LocalDate.parse("2026-11-26")));
     assertThat(plan.getFirst().paged()).isFalse();
@@ -92,7 +92,7 @@ class TandaCapturePlanTest {
   private static String timesheet(LocalDate day) {
     return "timesheets/on/"
         + day
-        + "?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true";
+        + "?show_costs=true&include_oncosts=true&show_award_interpretation=true&show_variance=true&skip_status_update=true&include_names=true";
   }
 
   @org.junit.jupiter.api.Test

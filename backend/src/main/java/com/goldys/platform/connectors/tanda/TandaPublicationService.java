@@ -3,6 +3,7 @@ package com.goldys.platform.connectors.tanda;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.goldys.platform.canonical.CanonicalLabourIngest;
 import com.goldys.platform.canonical.LabourInput;
+import com.goldys.platform.canonical.StaffShiftIngest;
 import com.goldys.platform.ingestion.RawLedgerQuery;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
 import java.time.LocalDate;
@@ -22,6 +23,7 @@ public class TandaPublicationService {
   private final JdbcTemplate jdbc;
   private final RawLedgerQuery raw;
   private final CanonicalLabourIngest labour;
+  private final StaffShiftIngest shifts;
   private final boolean enabled;
   private final org.springframework.transaction.support.TransactionTemplate transactions;
   private final org.springframework.transaction.support.TransactionTemplate receiptTransactions;
@@ -30,11 +32,13 @@ public class TandaPublicationService {
       JdbcTemplate jdbc,
       RawLedgerQuery raw,
       CanonicalLabourIngest labour,
+      StaffShiftIngest shifts,
       @Value("${tanda.publication-enabled:true}") boolean enabled,
       org.springframework.transaction.PlatformTransactionManager transactionManager) {
     this.jdbc = jdbc;
     this.raw = raw;
     this.labour = labour;
+    this.shifts = shifts;
     this.enabled = enabled;
     this.transactions =
         new org.springframework.transaction.support.TransactionTemplate(transactionManager);
@@ -56,6 +60,22 @@ public class TandaPublicationService {
         rosterTo,
         zone.getId());
     return id;
+  }
+
+  @Transactional(readOnly = true, timeout = 30)
+  public boolean needsShiftHistory(LocalDate coverageStart) {
+    if (!enabled || shifts.hasAny("TANDA")) return false;
+    return Boolean.TRUE.equals(
+        jdbc.queryForObject(
+            """
+            select not exists (
+              select 1 from (
+                select from_date, status from tanda_labour_capture order by generation desc limit 1
+              ) latest
+              where status <> 'PUBLISHED' and from_date <= ?)
+            """,
+            Boolean.class,
+            coverageStart));
   }
 
   @Transactional(timeout = 30)
@@ -182,19 +202,23 @@ public class TandaPublicationService {
                 state.get("ingestion_run_id"));
     if (!java.util.Set.of("RUNNING", "SUCCESS").contains(runStatus))
       throw invalid("Capture run is failed, partial or missing");
+    ZoneId zone = ZoneId.of((String) state.get("venue_zone"));
+    var mapper = new TandaLabourMapper();
     var inputs =
-        new TandaLabourMapper()
-            .map(pages, from, rosterTo, ZoneId.of((String) state.get("venue_zone"))).stream()
-                .filter(
-                    input -> !input.measure().timesheet() || !input.labourDate().isAfter(workedTo))
-                .filter(input -> !inProgress(input, workedTo))
-                .toList();
+        mapper.map(pages, from, rosterTo, zone).stream()
+            .filter(input -> !input.measure().timesheet() || !input.labourDate().isAfter(workedTo))
+            .filter(input -> !inProgress(input, workedTo))
+            .toList();
     String scope = "tanda:location:" + pages.getFirst().rows().get(0).path("id").asText();
     jdbc.update(
         "update tanda_labour_capture set status='READY',installation_scope=? where id=? and status='CAPTURING'",
         scope,
         capture);
-    return labour.publishTanda(capture, inputs);
+    String held = labour.publishTanda(capture, inputs);
+    if (held == null && !"PUBLISHED".equals(state.get("status")))
+      shifts.replaceWindow(
+          "TANDA", from, workedTo, rosterTo, mapper.shifts(pages, from, workedTo, rosterTo, zone));
+    return held;
   }
 
   private static boolean inProgress(LabourInput input, LocalDate today) {

@@ -18,8 +18,8 @@ data is unresolved ("display + note": a figure always shows when any resolved da
 | `reservations.booked_covers` | Booked covers | Resolved booked covers (party size excluding cancelled and walk-ins) | bookedCovers | count | resolved_reservation_day | service_period | day, week, month | reservations.metrics | sum |
 | `reservations.no_shows` | No-shows | Resolved no-shows | noShows | count | resolved_reservation_day | service_period | day, week, month | reservations.metrics | sum |
 | `labour.scheduled_hours` | Scheduled hours | Resolved scheduled hours | scheduledHours | hours | resolved_labour_day | department | day, week, month | labour.hours | sum of non-null |
-| `labour.actual_hours` | Actual hours | Resolved actual hours | actualHours | hours | resolved_labour_day | department | day, week, month | labour.hours | sum of non-null |
-| `labour.cost` | Labour cost | Resolved actual cost | actualCost | AUD | resolved_labour_day | department | day, week, month | labour.cost | known total; shifts with unknown cost counted in a notice |
+| `labour.actual_hours` | Actual hours | Resolved actual hours | actualHours | hours | resolved_labour_day | department | day, week, month | labour.hours | sum of non-null; shifts awaiting approval counted in a notice |
+| `labour.cost` | Labour cost | Resolved actual cost | actualCost | AUD | resolved_labour_day | department | day, week, month | labour.cost | known total; shifts with unknown cost and shifts awaiting approval counted in notices |
 | `inventory.purchases` | Invoice purchases | Resolved purchases | purchases | AUD | resolved_inventory_day | — | day, week, month | inventory.cost | sum of non-null |
 | `inventory.wastage` | Wastage | Resolved wastage | wastage | AUD | resolved_inventory_day | — | day, week, month | inventory.cost | null when no wastage data at all |
 | `inventory.stock_on_hand` | Closing stock | Resolved stock-on-hand | stockOnHand | AUD | resolved_inventory_day | — | day | inventory.cost | daily snapshot; period summaries unsupported |

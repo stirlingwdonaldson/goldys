@@ -58,7 +58,8 @@ public class ResolvedLabourQuery implements LabourMetricsQuery {
         r.hasConflict(),
         r.incompleteShiftCount(),
         r.incompleteRosterCount(),
-        r.unapprovedShiftCount());
+        r.unapprovedShiftCount(),
+        r.unapprovedHours());
   }
 
   private static BigDecimal sumKnown(List<BigDecimal> values) {

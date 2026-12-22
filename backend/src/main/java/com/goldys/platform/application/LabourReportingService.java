@@ -5,6 +5,8 @@ import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.semantic.LabourPercentQuery;
+import com.goldys.platform.semantic.StaffShift;
+import com.goldys.platform.semantic.StaffShiftQuery;
 import com.goldys.platform.semantic.catalog.Calendar;
 import com.goldys.platform.semantic.catalog.MetricId;
 import com.goldys.platform.semantic.catalog.MetricQueryService;
@@ -19,27 +21,42 @@ public class LabourReportingService {
   private static final ResourceKey RESOURCE_HOURS = new ResourceKey("labour.hours");
   private static final ResourceKey RESOURCE_COST = new ResourceKey("labour.cost");
 
+  private static final ResourceKey RESOURCE_SHIFTS = new ResourceKey("labour.shifts");
+
   private final MetricQueryService metrics;
   private final PermissionService permissions;
   private final com.goldys.platform.semantic.LabourMetricsQuery labour;
   private final LabourPercentQuery percent;
+  private final StaffShiftQuery staffShifts;
 
   public LabourReportingService(
       MetricQueryService metrics,
       PermissionService permissions,
       com.goldys.platform.semantic.LabourMetricsQuery labour,
-      LabourPercentQuery percent) {
+      LabourPercentQuery percent,
+      StaffShiftQuery staffShifts) {
     this.metrics = metrics;
     this.permissions = permissions;
     this.labour = labour;
     this.percent = percent;
+    this.staffShifts = staffShifts;
+  }
+
+  public StaffShifts shifts(UserRole role, LocalDate from, LocalDate to) {
+    permissions.require(role, RESOURCE_SHIFTS, PermissionAction.READ);
+    requireRange(from, to);
+    return new StaffShifts(from.toString(), to.toString(), staffShifts.shifts(from, to));
+  }
+
+  private static void requireRange(LocalDate from, LocalDate to) {
+    if (to.isBefore(from)) throw new IllegalArgumentException("to is before from");
+    if (from.plusYears(1).isBefore(to)) throw new IllegalArgumentException("range over a year");
   }
 
   public LabourPercent percent(UserRole role, LocalDate from, LocalDate to) {
     permissions.require(role, RESOURCE_COST, PermissionAction.READ);
     permissions.require(role, new ResourceKey("reconciliation.sales"), PermissionAction.READ);
-    if (to.isBefore(from)) throw new IllegalArgumentException("to is before from");
-    if (from.plusYears(1).isBefore(to)) throw new IllegalArgumentException("range over a year");
+    requireRange(from, to);
     return LabourPercent.of(from, to, percent.days(from, to));
   }
 
@@ -96,4 +113,6 @@ public class LabourReportingService {
       BigDecimal bohLabourCostPercent,
       List<String> notices,
       List<com.goldys.platform.semantic.LabourMetric> days) {}
+
+  public record StaffShifts(String from, String to, List<StaffShift> shifts) {}
 }

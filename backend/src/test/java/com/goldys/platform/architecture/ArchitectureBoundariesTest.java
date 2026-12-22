@@ -249,6 +249,24 @@ class ArchitectureBoundariesTest {
           .resideInAPackage("..reconciliation..");
 
   @ArchTest
+  static final ArchRule staffShiftsImplementedInReconciliation =
+      classes()
+          .that()
+          .implement(com.goldys.platform.semantic.StaffShiftQuery.class)
+          .should()
+          .resideInAPackage("..reconciliation..");
+
+  @ArchTest
+  static final ArchRule namedStaffShiftsStayOutOfAiAndExports =
+      noClasses()
+          .that()
+          .resideInAnyPackage(
+              "..reporting..", "..conversational..", "..workspace..", "..query..", "..dashboard..")
+          .should()
+          .dependOnClassesThat()
+          .haveFullyQualifiedName("com.goldys.platform.semantic.StaffShiftQuery");
+
+  @ArchTest
   static final ArchRule inventoryControllerDoesNotReadCanonical =
       noClasses()
           .that()

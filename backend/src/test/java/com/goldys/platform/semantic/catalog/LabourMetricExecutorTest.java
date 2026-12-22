@@ -34,7 +34,8 @@ class LabourMetricExecutorTest {
                     false,
                     0,
                     0,
-                    3)));
+                    3,
+                    null)));
     TimeSeriesResult ts =
         (TimeSeriesResult)
             new LabourMetricExecutor(q, new MetricCatalog())
@@ -144,7 +145,8 @@ class LabourMetricExecutorTest {
                     false,
                     2,
                     0,
-                    0)));
+                    0,
+                    null)));
 
     LabourMetricExecutor executor = new LabourMetricExecutor(q, new MetricCatalog());
     MetricResult result =
@@ -168,7 +170,8 @@ class LabourMetricExecutorTest {
     when(q.dailyLabour(SEP_13, SEP_13))
         .thenReturn(
             List.of(
-                new LabourMetric(SEP_13, "BOH", null, null, null, null, "TANDA", false, 1, 0, 0)));
+                new LabourMetric(
+                    SEP_13, "BOH", null, null, null, null, "TANDA", false, 1, 0, 0, null)));
     TimeSeriesResult ts =
         (TimeSeriesResult)
             new LabourMetricExecutor(q, new MetricCatalog())

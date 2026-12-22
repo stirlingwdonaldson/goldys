@@ -4,7 +4,7 @@ import { parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useMemo } from "react";
 import { samePeriod, venueToday, weekOf, type Period } from "./period";
 import type { Scenario } from "@/lib/plan/scenario";
-import { NEEDS_YOU_KEY, REVIEW_SENTIMENTS, SORT_DIRECTIONS, type ReviewSentimentFilter, parseAsAskFrom, parseAsNeedsYou, parseAsRecord, RECORD_KEY, SCENARIO_URL_KEYS, scenarioParsers, stockSheetParsers, urlStateParsers, withUrlState, type Scope, type StocktakeChangeFilter } from "./parsers";
+import { NEEDS_YOU_KEY, REVIEW_SENTIMENTS, SORT_DIRECTIONS, type ReviewSentimentFilter, type ShiftFilter, parseAsAskFrom, parseAsNeedsYou, parseAsRecord, parseAsShiftFilter, RECORD_KEY, SCENARIO_URL_KEYS, scenarioParsers, stockSheetParsers, urlStateParsers, withUrlState, type Scope, type StocktakeChangeFilter } from "./parsers";
 
 export function useUrlState() {
   const [state, setState] = useQueryStates(urlStateParsers, { shallow: false });
@@ -129,5 +129,10 @@ export function useStockSheet() {
 
 export function useReviewSentiment(): [ReviewSentimentFilter | null, (value: ReviewSentimentFilter | null) => void] {
   const [value, setValue] = useQueryState("sentiment", parseAsStringLiteral(REVIEW_SENTIMENTS).withOptions({ shallow: false, scroll: false }));
+  return [value, next => void setValue(next)];
+}
+
+export function useShiftFilter(): [ShiftFilter | null, (value: ShiftFilter | null) => void] {
+  const [value, setValue] = useQueryState("show", parseAsShiftFilter.withOptions({ scroll: false }));
   return [value, next => void setValue(next)];
 }

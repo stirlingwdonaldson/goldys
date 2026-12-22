@@ -112,6 +112,8 @@ export type {
   InvoiceGraphNode,
   InvoiceIngestFlag,
   LabourSummary,
+  StaffShift,
+  StaffShifts,
   LineGraphNode,
   ManagedUser,
   NetworkEdgeDto,

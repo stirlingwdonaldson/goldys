@@ -125,7 +125,7 @@ report history, corrections or scheduled delivery have a UI.
 | Area | Contents | Under development |
 |---|---|---|
 | Sales & menu | Sales, category mix, top sellers; deleted orders, sale items and products as record tabs | Specials (parma/steak night counts) |
-| Labour | Labour %, wages and hours by department (FOH/BOH/Admin) and team, against the roster; days, team-days and the roster ahead as record tabs | Shifts and timesheets; a comparison with labour targets |
+| Labour | Labour %, wages and hours by department (FOH/BOH/Admin) and team, against the roster; days, team-days, shifts (owner only) and the roster ahead as record tabs | A comparison with labour targets |
 | Stock & COGS | Wastage % against its limit, COGS % (Food, Bev or whole venue), invoice purchases (not COGS), wastage by reason and item, purchases by supplier, items that may run out; COGS by week, wastage records, invoices, suppliers, stocktakes, stock cover and recipes as record tabs | Stock variance by Food and Bev, once each counted item carries an expected quantity |
 | Cash & takings | Takings variance and cash variance % from Lightspeed register closes, POS payments and tips, payments against sales rung; days, register closes and payments as record tabs | Cash to bank and card payouts, until a bank or processor source exists |
 | Guests | Booked covers and bookings against last year, the no-show rate, review rating, booked covers by day, what reviews mention and their stars; days and reviews as record tabs | Functions and events pipeline; Marketing |
@@ -162,6 +162,11 @@ before super.
   name the day, and that week has no wages or hours in the chart.
 - The chart shows finished weeks only, at least eight, as Labour %, wages against roster,
   or hours against roster.
+- Shifts awaiting approval in Tanda count towards wages and hours but may change. The tiles
+  say how many, one line gives their hours and days, and it opens the Shifts tab filtered to them.
+- The Shifts tab and the people in a day's sheet name staff, so only owners see them; others
+  see "No access" there and the rest of the page as usual
+  ([decision](../decisions/2026-12-22-named-staff-shifts.md)).
 
 **Stock & COGS** headlines are wastage %, COGS % and invoice purchases.
 - Wastage % is costed wastage ÷ net sales, against the limit set in Plan › Targets. A day

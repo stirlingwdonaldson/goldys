@@ -15,6 +15,8 @@ import type {
   LabourDay,
   LabourPercent,
   LabourSummary,
+  StaffShift,
+  StaffShifts,
   ReportingApi,
   CashApi,
   GuestsApi,
@@ -285,6 +287,10 @@ const DEMO_TEAMS = [
 const FOH_SHARE = 0.47;
 const BOH_SHARE = 0.44;
 
+function demoPeople(hours: number): number {
+  return Math.max(1, Math.round(hours / 7));
+}
+
 export function demoLabourDays(date: string, today = venueToday()): LabourDay[] {
   if (demoGaps(today).wagesMissing.includes(date)) return [];
   const upcoming = date >= today;
@@ -308,8 +314,42 @@ export function demoLabourDays(date: string, today = venueToday()): LabourDay[] 
       hasConflict: false,
       incompleteShifts: 0,
       unapprovedShifts: pending ? 1 : 0,
+      unapprovedHours: pending ? worked / demoPeople(worked) : null,
     };
   });
+}
+
+const DEMO_STAFF = ["Alex Demo", "Bailey Demo", "Casey Demo", "Drew Demo", "Ellis Demo", "Frankie Demo", "Gray Demo", "Harper Demo"] as const;
+
+function demoTime(date: string, hour: number): string {
+  return new Date(Date.parse(`${date}T00:00:00+11:00`) + Math.round(hour * 60) * 60_000).toISOString();
+}
+
+export function demoStaffShifts(from: string, to: string, today = venueToday()): StaffShifts {
+  const shifts = datesOf(from, to).flatMap(date => demoLabourDays(date, today).flatMap((team, teamIndex) => {
+    const upcoming = date >= today;
+    const total = upcoming ? team.scheduledHours : team.actualHours;
+    if (!total) return [];
+    const people = demoPeople(total);
+    const shift = (index: number, patch: Partial<StaffShift> = {}): StaffShift => {
+      const hours = total / people;
+      const rosteredHours = (team.scheduledHours ?? 0) / people;
+      const unpaid = hours > 5 ? 30 : 0;
+      const start = 10 + (index % 3) * 3;
+      const person = (teamIndex * 3 + index) % DEMO_STAFF.length;
+      return {
+        id: `demo:shift:${date}:${teamIndex}:${index}`, date, status: upcoming ? "ROSTERED" : "APPROVED", onLeave: false,
+        staffRef: `demo:${person}`, staffName: DEMO_STAFF[person], department: team.department,
+        start: demoTime(date, start), end: demoTime(date, start + hours + unpaid / 60), hours, paidBreakMinutes: 0, unpaidBreakMinutes: unpaid,
+        breaks: unpaid ? [{ start: demoTime(date, start + 3), end: demoTime(date, start + 3.5), minutes: 30, paid: false }] : [],
+        rosteredStart: upcoming ? null : demoTime(date, start), rosteredEnd: upcoming ? null : demoTime(date, start + rosteredHours + unpaid / 60),
+        rosteredHours: upcoming ? null : rosteredHours, ...patch,
+      };
+    };
+    return Array.from({ length: people }, (_, index) => shift(index, index < team.unapprovedShifts
+      ? { status: "PENDING", ...(teamIndex === 0 ? { staffName: null } : {}) } : {}));
+  }));
+  return { from, to, shifts };
 }
 
 export function demoLabourSummary(from: string, to: string, today = venueToday()): LabourSummary {
@@ -331,7 +371,7 @@ export function demoLabourSummary(from: string, to: string, today = venueToday()
     scheduledHours: rostered,
     actualHours: worked,
     labourCost: totalWages,
-    variance: worked !== null && rostered !== null ? worked - rostered : null,
+    variance: worked !== null && rostered !== null ? rostered - worked : null,
     hoursPerCover: worked !== null && covers ? worked / covers : null,
     labourCostPerCover: totalWages !== null && covers ? totalWages / covers : null,
     fohLabourCostPercent: ratio(FOH_SHARE),
@@ -350,6 +390,7 @@ export function demoLabourPercent(from: string, to: string, today = venueToday()
       fohWages: wages === null ? null : Math.round(wages * FOH_SHARE),
       bohWages: wages === null ? null : Math.round(wages * BOH_SHARE),
       netSales: demoNetSales(date, today),
+      unapprovedShifts: demoLabourDays(date, today).reduce((total, team) => total + team.unapprovedShifts, 0),
     };
   });
   const paired = days.filter(day => day.wages !== null && day.netSales !== null);
@@ -605,6 +646,9 @@ export function createDemoReportingApi(): Omit<ReportingApi, keyof SalesApi | ke
     },
     async getLabourPercent(from, to) {
       return demoLabourPercent(from, to);
+    },
+    async getStaffShifts(from, to) {
+      return demoStaffShifts(from, to);
     },
     async getDataCompleteness(from, to) {
       return demoDataCompleteness(from, to);
