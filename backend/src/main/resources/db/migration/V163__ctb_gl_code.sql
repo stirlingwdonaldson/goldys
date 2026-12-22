@@ -1,7 +1,3 @@
--- CTB general-ledger codes for stock items and suppliers, read from the invoice CSV's StockGLCode
--- and SupplierGLCode columns. They split purchases and counted stock into Food (500) and Bev (502)
--- COGS. A stock item's code wins; a supplier's code covers lines and counted items without one.
--- Kept apart from canonical_invoice_line so a new code never revises an invoice.
 CREATE TABLE canonical_gl_code (
     id                uuid                     NOT NULL,
     logical_entity_id uuid                     NOT NULL,

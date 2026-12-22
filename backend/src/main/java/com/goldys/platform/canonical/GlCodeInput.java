@@ -3,7 +3,6 @@ package com.goldys.platform.canonical;
 import java.util.Locale;
 import java.util.UUID;
 
-/** A CTB general-ledger code for one stock item (by stock code) or one supplier (by name). */
 public record GlCodeInput(Kind kind, String subjectKey, String glCode, UUID rawRecordId) {
   public enum Kind {
     STOCK_ITEM,
@@ -18,7 +17,6 @@ public record GlCodeInput(Kind kind, String subjectKey, String glCode, UUID rawR
     return new GlCodeInput(Kind.SUPPLIER, supplierKey(supplierName), glCode.trim(), rawRecordId);
   }
 
-  /** Count lines carry the supplier's name only, so suppliers are keyed by normalised name. */
   public static String supplierKey(String supplierName) {
     return supplierName.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
   }

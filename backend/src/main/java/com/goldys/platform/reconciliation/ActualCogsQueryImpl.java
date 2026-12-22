@@ -57,7 +57,6 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
     }
   }
 
-  /** Counted value by resolved GL code; null holds lines with no code. */
   private record CountedLines(Map<String, BigDecimal> byGl, BigDecimal total) {}
 
   private static final Set<String> COGS_GLS = Set.of(FOOD_GL, BEV_GL);
@@ -166,7 +165,6 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
     return new Side(opening, purchases, closing, opening.add(purchases).subtract(closing));
   }
 
-  /** Splits the header value by the counted lines' Food and Bev share. */
   private static Stocktake split(Stocktake stocktake, Map<Integer, CountedLines> lines) {
     if (stocktake == null) return null;
     CountedLines counted = lines.get(stocktake.stocktakeId());
@@ -275,12 +273,6 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
         .formatted(alias);
   }
 
-  /**
-   * Each invoice's ex-GST header amount is spread over its lines' GL codes in proportion to the
-   * line totals, so freight and rounding follow the goods. A line takes its stock item's code, else
-   * its supplier's. An invoice with no lines, or whose lines net to zero, takes its supplier's
-   * code.
-   */
   private Map<LocalDate, Purchases> purchases(LocalDate from, LocalDate to) {
     record Invoice(LocalDate week, BigDecimal exGst, String supplierGl) {}
     Map<java.util.UUID, Invoice> invoices = new java.util.LinkedHashMap<>();
@@ -375,10 +367,6 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
     return out;
   }
 
-  /**
-   * Counted value per stocktake by GL code: the stock item's code, else its supplier's. Counted
-   * recipes (the bar's batched cocktails and syrups) are Bev.
-   */
   private Map<Integer, CountedLines> countedLines(Set<Integer> stocktakeIds) {
     Map<Integer, Map<String, BigDecimal>> byGl = new HashMap<>();
     if (stocktakeIds.isEmpty()) return Map.of();

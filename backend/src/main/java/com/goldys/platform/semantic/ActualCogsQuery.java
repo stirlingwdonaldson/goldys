@@ -11,7 +11,6 @@ public interface ActualCogsQuery {
   String FOOD_GL = "500";
   String BEV_GL = "502";
 
-  /** Header value, and its Food and Bev shares in proportion to the counted lines' GL codes. */
   record Stocktake(
       int stocktakeId, LocalDate date, BigDecimal value, BigDecimal food, BigDecimal bev) {}
 
@@ -21,10 +20,6 @@ public interface ActualCogsQuery {
       BigDecimal closingStock,
       BigDecimal cogs) {}
 
-  /**
-   * COGS is Food plus Bev. Purchases coded to other GL accounts, and those with no GL code, are
-   * left out and returned so the page can name them.
-   */
   record Week(
       LocalDate weekStart,
       LocalDate weekEnd,

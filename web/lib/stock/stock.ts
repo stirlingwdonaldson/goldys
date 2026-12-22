@@ -146,7 +146,6 @@ export function purchasesHeadline(window: SalesWindow, purchases: Loaded<number 
   return { ...base, figure: purchases.value === null ? { kind: "missing", reason: "No invoices in this period" } : { kind: "value", value: purchases.value } };
 }
 
-/** COGS and the net sales it divides by for the scope: Food, Bev, or the whole venue (Food plus Bev). */
 export function cogsFor(week: CogsWeek, scope: Scope): { cogs: number | null; netSales: number | null } {
   if (scope === "both") return { cogs: week.cogs, netSales: week.netSales };
   const side = scope === "food" ? week.food : week.bev;

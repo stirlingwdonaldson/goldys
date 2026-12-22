@@ -6,7 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** The supplier and stock-item GL codes an invoice export carries; a later row wins. */
 final class CtbGlCodes {
   private final Map<String, GlCodeInput> byKey = new LinkedHashMap<>();
 

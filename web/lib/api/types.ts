@@ -638,7 +638,6 @@ export interface StocktakeHeader {
   lineCount: number; linesWithoutValue: number; knownLineValue: number | null; areaCount: number;
 }
 
-/** `value` is CTB's header total; `food` and `bev` are its shares by the counted lines' GL codes. */
 export interface CogsStocktake { stocktakeId: number; date: string; value: number; food: number | null; bev: number | null }
 
 export interface CogsSide {
@@ -646,7 +645,6 @@ export interface CogsSide {
   netSales: number | null; cogsPercent: number | null;
 }
 
-/** Whole-venue COGS is Food plus Bev; purchases on other GL accounts or with no GL code are left out. */
 export interface CogsWeek {
   weekStart: string; weekEnd: string;
   opening: CogsStocktake | null; closing: CogsStocktake | null;

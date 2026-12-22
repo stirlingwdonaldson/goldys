@@ -242,7 +242,6 @@ class ActualCogsQueryIntegrationTest {
     stocktake(id, date, value, partial, outlet, true);
   }
 
-  /** With {@code counted}, one line holds the whole value from the default Bev supplier. */
   private void stocktake(
       int id, LocalDate date, String value, boolean partial, String outlet, boolean counted) {
     if (counted) count(id, 1, null, "S", null, value);

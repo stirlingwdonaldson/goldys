@@ -133,7 +133,6 @@ export function StocktakesTable({ rows }: { rows: readonly CountedStocktake[] })
     onOpenRow={row => openRecord(`s:${row.stocktakeId}`)} openLabel={row => `Open the count on ${dayLabel(row.date)}`} />;
 }
 
-/** Stock that COGS uses for the scope: Food, Bev, or both (CTB's header total when it couldn't be split). */
 function countedFor(count: CogsStocktake, scope: Scope): number | null {
   if (scope === "food") return count.food;
   if (scope === "bev") return count.bev;
