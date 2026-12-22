@@ -9,7 +9,7 @@ const summary: LabourSummary = {
   scheduledHours: 1184,
   actualHours: 1231.5,
   labourCost: 41872.4,
-  variance: 47.5,
+  variance: -47.5,
   hoursPerCover: 0.29,
   labourCostPerCover: 9.86,
   fohLabourCostPercent: 0.1412,
@@ -36,20 +36,27 @@ describe("StaffPageView", () => {
     expect(screen.getByText("Rostering & hours")).toBeInTheDocument();
     expect(screen.getByText("No wages recorded for this period.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /incomplete/i })).not.toBeInTheDocument();
-    expect(screen.queryByText(/owner only/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/wage and labour-cost figures are restricted/i)).not.toBeInTheDocument();
   });
 
   it("offers aggregate wages to managers without individual pay", () => {
     render(<StaffPageView seniority="MANAGER" />);
     expect(screen.getByText("Rostering & hours")).toBeInTheDocument();
-    expect(screen.queryByText(/owner only/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/wage and labour-cost figures are restricted/i)).not.toBeInTheDocument();
     expect(screen.getByText(/super and other employment costs excluded/i)).toBeInTheDocument();
+    expect(screen.getByText("Named shifts are restricted.")).toBeInTheDocument();
+  });
+
+  it("says how many shifts wait for approval outside the totals", () => {
+    render(<StaffPageView seniority="MANAGER" labour={loaded({ ...summary,
+      pending: [{ date: "2026-09-12", department: "2. Bar", shifts: 16, hours: 106.1, openShifts: 0 }] })} />);
+    expect(screen.getByRole("heading", { name: "16 shifts (106.1 h) awaiting approval in Tanda" })).toBeInTheDocument();
   });
 
   it("fails closed (locks labor cost) when seniority is absent", () => {
     render(<StaffPageView />);
     expect(screen.getByText("Rostering & hours")).toBeInTheDocument();
-    expect(screen.getByText(/owner only/i)).toBeInTheDocument();
+    expect(screen.getByText(/wage and labour-cost figures are restricted/i)).toBeInTheDocument();
   });
 
   it("shows resolved hours and, for an Owner, labour cost", () => {
@@ -63,7 +70,7 @@ describe("StaffPageView", () => {
     render(<StaffPageView seniority="MANAGER" labour={loaded(summary)} />);
     expect(screen.getByText("1,231.5 h")).toBeInTheDocument();
     expect(screen.getByText("$41,872.40")).toBeInTheDocument();
-    expect(screen.queryByText(/owner only/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/wage and labour-cost figures are restricted/i)).not.toBeInTheDocument();
   });
 
   it("treats an all-null summary as awaiting data, not zero", () => {
@@ -98,7 +105,7 @@ it("shows upcoming team rosters even when period totals are missing", () => {
 
 it("keeps recorded figures visible when dates and ratio inputs are unavailable", () => {
   const notice = "labour.actual_hours: Partial coverage: 8 of 30 days";
-  render(<StaffPageView seniority="OWNER" labour={loaded({ ...summary, variance: null,
+  render(<StaffPageView seniority="OWNER" labour={loaded({ ...summary,
     notices: [notice, "labour.foh_percent: Ratio unavailable: missing inputs"],
   })} />);
   expect(screen.getByText("1,231.5 h")).toBeVisible();
@@ -116,12 +123,12 @@ it("retains request failures instead of treating them as no records", () => {
   expect(screen.queryByText("No wages recorded for this period.")).not.toBeInTheDocument();
 });
 
-it("states worked hours against roster in words and keeps a missing variance silent", async () => {
+it("states worked hours against roster in words and keeps missing hours silent", async () => {
   const { rosterDelta } = await import("./staff-page-view");
-  expect(rosterDelta(47.5)).toEqual({ label: "47.5 h over roster", direction: "up", tone: "neutral" });
-  expect(rosterDelta(-3)).toMatchObject({ label: "3 h under roster", direction: "down" });
-  expect(rosterDelta(0)).toMatchObject({ label: "On roster" });
-  expect(rosterDelta(null)).toBeUndefined();
+  expect(rosterDelta(summary)).toEqual({ label: "47.5 h over roster", direction: "up", tone: "neutral" });
+  expect(rosterDelta({ actualHours: 5, scheduledHours: 8 })).toMatchObject({ label: "3 h under roster", direction: "down" });
+  expect(rosterDelta({ actualHours: 8, scheduledHours: 8 })).toMatchObject({ label: "On roster" });
+  expect(rosterDelta({ actualHours: null, scheduledHours: 8 })).toBeUndefined();
 });
 
 it("points conflicting team-days to Reconciliation", () => {

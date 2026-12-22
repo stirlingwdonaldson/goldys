@@ -389,6 +389,46 @@ export interface LabourDay {
   hasConflict: boolean;
 }
 
+export interface PendingLabour {
+  date: string;
+  department: string;
+  shifts: number;
+  hours: number | null;
+  openShifts: number;
+}
+
+export interface StaffShiftBreak {
+  start: string | null;
+  end: string | null;
+  minutes: number;
+  paid: boolean;
+}
+
+export interface StaffShift {
+  id: string;
+  date: string;
+  status: "ROSTERED" | "PENDING" | "APPROVED";
+  onLeave: boolean;
+  staffRef: string | null;
+  staffName: string | null;
+  department: string | null;
+  start: string | null;
+  end: string | null;
+  hours: number | null;
+  paidBreakMinutes: number | null;
+  unpaidBreakMinutes: number | null;
+  breaks: StaffShiftBreak[];
+  rosteredStart: string | null;
+  rosteredEnd: string | null;
+  rosteredHours: number | null;
+}
+
+export interface StaffShifts {
+  from: string;
+  to: string;
+  shifts: StaffShift[];
+}
+
 export interface LabourSummary {
   from: string;
   to: string;
@@ -402,6 +442,7 @@ export interface LabourSummary {
   bohLabourCostPercent: number | null;
   notices?: string[];
   days?: LabourDay[];
+  pending?: PendingLabour[];
 }
 
 export interface InventorySummary {
@@ -1507,6 +1548,7 @@ export interface Api extends WorkspaceApi {
 
   getPlatformMap(options?: { signal?: AbortSignal }): Promise<NetworkGraphDto>;
   getLabourSummary(from: string, to: string, options?: { signal?: AbortSignal }): Promise<LabourSummary>;
+  getStaffShifts(from: string, to: string, options?: { signal?: AbortSignal }): Promise<StaffShifts>;
   listDailyCovers(from: string, to: string, options?: { signal?: AbortSignal }): Promise<DailyCovers[]>;
   getProvenance(metricId: string, date: string, options?: { signal?: AbortSignal }): Promise<Provenance>;
   getProductRankings(selection: ProductRankingSelection, options?: { signal?: AbortSignal; export?: boolean }): Promise<SourceProductRanking>;

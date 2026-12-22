@@ -268,6 +268,8 @@ export const liveApi: Api = {
     fetchApi<import("./types").StockCoverForecast>(`/api/stock-cover/top-items${horizonDays === undefined ? "" : `?${new URLSearchParams({ horizonDays: String(horizonDays) })}`}`, { signal: options?.signal }),
   getLabourSummary: (from: string, to: string, options?: { signal?: AbortSignal }) =>
     fetchApi<import("./types").LabourSummary>(`/api/labour/summary?from=${from}&to=${to}`, { signal: options?.signal }),
+  getStaffShifts: (from: string, to: string, options?: { signal?: AbortSignal }) =>
+    fetchApi<import("./types").StaffShifts>(`/api/labour/shifts?${new URLSearchParams({ from, to })}`, { signal: options?.signal }),
   listDailyCovers: (from: string, to: string, options?: { signal?: AbortSignal }) =>
     fetchApi<import("./types").DailyCovers[]>(`/api/reservations/covers?from=${from}&to=${to}`, { signal: options?.signal }),
   getProvenance,

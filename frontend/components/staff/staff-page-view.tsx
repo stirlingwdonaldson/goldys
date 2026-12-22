@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { LabourExplorer } from "./labour-explorer";
 import { LabourDaysTable } from "./labour-days-table";
+import { ShiftsTable, type StaffShiftsState } from "./shifts-table";
+import { pendingTitle } from "./staff-shifts";
 import { AttentionCallout } from "@/components/data-display/attention-callout";
 import { ErrorState } from "@/components/states/error-state";
 import { LoadingState } from "@/components/states/loading-state";
@@ -24,6 +26,8 @@ interface StaffPageViewProps {
     error: ApiError | null;
     reload: () => void;
   };
+
+  shifts?: StaffShiftsState;
 }
 
 function isEmpty(s: LabourSummary): boolean {
@@ -39,8 +43,9 @@ function isEmpty(s: LabourSummary): boolean {
   ].every((v) => v == null);
 }
 
-export function rosterDelta(variance: number | null): StatDelta | undefined {
-  if (variance == null) return undefined;
+export function rosterDelta({ actualHours, scheduledHours }: Pick<LabourSummary, "actualHours" | "scheduledHours">): StatDelta | undefined {
+  if (actualHours == null || scheduledHours == null) return undefined;
+  const variance = actualHours - scheduledHours;
   if (Math.abs(variance) < 0.05) return { label: "On roster", direction: "flat", tone: "neutral" };
   return { label: `${formatHours(Math.abs(variance))} ${variance > 0 ? "over" : "under"} roster`, direction: variance > 0 ? "up" : "down", tone: "neutral" };
 }
@@ -50,7 +55,7 @@ const HELP = <>
   <p>Per-cover figures use booking sizes as a stand-in for guest numbers.</p>
 </>;
 
-export function StaffPageView({ seniority, labour, periodControl }: StaffPageViewProps) {
+export function StaffPageView({ seniority, labour, shifts, periodControl }: StaffPageViewProps) {
   const canSeeWageTotals = isOwner(seniority) || seniority?.trim().toUpperCase() === "MANAGER";
   const header = <PageHeader title="Staff and labour" description="What wages and hours cost this period, against the roster." help={HELP} actions={periodControl} />;
 
@@ -73,6 +78,7 @@ export function StaffPageView({ seniority, labour, periodControl }: StaffPageVie
   }
 
   const s = labour?.data && (!isEmpty(labour.data) || labour.data.days?.length) ? labour.data : null;
+  const pending = pendingTitle(s?.pending ?? []);
   const conflicts = (s?.days ?? []).filter(day => day.hasConflict && day.date >= s!.from && day.date <= s!.to).length;
 
   return (
@@ -89,12 +95,14 @@ export function StaffPageView({ seniority, labour, periodControl }: StaffPageVie
         </AttentionCallout>
       ) : null}
 
+      {pending ? <AttentionCallout title={pending}>Wages and hours leave them out until they&apos;re approved.</AttentionCallout> : null}
+
       {s ? (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {canSeeWageTotals
             ? <StatCard label="Wages" value={formatCurrency(s.labourCost)} hint="Recorded wages, before super" />
             : <OwnerOnlyTile label="Labour cost" />}
-          <StatCard label="Hours worked" value={formatHours(s.actualHours)} delta={rosterDelta(s.variance)} hint={s.hoursPerCover == null ? undefined : `${formatNumber(s.hoursPerCover, 2)} h per cover`} />
+          <StatCard label="Hours worked" value={formatHours(s.actualHours)} delta={rosterDelta(s)} hint={s.hoursPerCover == null ? undefined : `${formatNumber(s.hoursPerCover, 2)} h per cover`} />
           <StatCard label="Hours rostered" value={formatHours(s.scheduledHours)} />
           {canSeeWageTotals
             ? <StatCard label="Wages per cover" value={formatCurrency(s.labourCostPerCover)} help="Covers are estimated from booking sizes." />
@@ -113,6 +121,7 @@ export function StaffPageView({ seniority, labour, periodControl }: StaffPageVie
 
       {s ? <LabourExplorer key={`${s.from}:${s.to}`} summary={s} showWages={canSeeWageTotals} /> : null}
       <LabourDaysTable summary={s} showWages={canSeeWageTotals} />
+      <ShiftsTable owner={isOwner(seniority)} state={shifts} />
       <LabourFinePrint summary={labour?.data} />
     </div>
   );

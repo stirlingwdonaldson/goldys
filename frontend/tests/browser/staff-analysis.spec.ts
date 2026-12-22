@@ -11,7 +11,7 @@ for (const width of [1440, 390]) {
         ranges.push(url.search);
         const from = url.searchParams.get("from")!;
         const to = url.searchParams.get("to")!;
-        return route.fulfill({ json: { from, to, scheduledHours: 24, actualHours: 23, labourCost: 800, variance: -1,
+        return route.fulfill({ json: { from, to, scheduledHours: 24, actualHours: 23, labourCost: 800, variance: 1,
           hoursPerCover: null, labourCostPerCover: null, fohLabourCostPercent: null, bohLabourCostPercent: null,
           days: [{ date: from, department: "Bar", scheduledHours: 16, actualHours: 18, scheduledCost: 500, actualCost: 600, hasConflict: false, authoritativeSource: "TANDA" },
             { date: to, department: "Kitchen", scheduledHours: 8, actualHours: 5, scheduledCost: 300, actualCost: 200, hasConflict: false, authoritativeSource: "TANDA" }] } });

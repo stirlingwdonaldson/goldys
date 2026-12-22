@@ -64,8 +64,8 @@ export function LabourExplorer({ summary, showWages }: { summary: LabourSummary;
           <DataTable data={bridge.points} columns={[{ accessorKey: "label", header: "Step" }, numberColumn<(typeof bridge.points)[number]>("hours", "Hours / change", row => row.hours, 2)]} pageSize={false} />
         </> : <p className="text-sm text-muted-foreground">A waterfall needs rostered and worked hours for the same team-days. No comparable records are available.</p>}
       </Section></TabsContent>
-      <TabsContent value="coverage"><Section card title="Hourly coverage isn't available yet" help="Reporting supplies daily team totals, without shift start and end times or breaks, so it can't tell how many people were working at a particular time.">
-        <p className="text-sm text-muted-foreground">Use Over time for daily coverage and Roster to worked to explain changes in hours.</p>
+      <TabsContent value="coverage"><Section card title="Hourly coverage isn't available yet" help="This view is built from daily team totals, so it can't tell how many people were working at a particular time.">
+        <p className="text-sm text-muted-foreground">Start and finish times for each shift are under Shifts, for owners.</p>
       </Section></TabsContent>
     </Tabs>}
   </Section>;

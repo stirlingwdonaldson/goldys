@@ -60,6 +60,8 @@ import type {
   InvoiceDetail,
   InvoiceFilter,
   LabourSummary,
+  StaffShift,
+  StaffShifts,
   LineGraphNode,
   Provenance,
   MetricQuery,
@@ -1873,12 +1875,28 @@ export const demoApi: Api = {
       scheduledHours: 1184,
       actualHours: 1231.5,
       labourCost: 41872.4,
-      variance: 47.5,
+      variance: -47.5,
       hoursPerCover: 0.29,
       labourCostPerCover: 9.86,
       fohLabourCostPercent: 0.1412,
       bohLabourCostPercent: 0.1637,
+      pending: [{ date: from, department: "Bar", shifts: 1, hours: 7.5, openShifts: 0 }],
     };
+  },
+
+  async getStaffShifts(from: string, to: string, options?: { signal?: AbortSignal }): Promise<StaffShifts> {
+    await delay(300, options?.signal);
+    const shift = (id: string, staffName: string | null, department: string, patch: Partial<StaffShift> = {}): StaffShift => ({
+      id, date: from, status: "APPROVED", onLeave: false, staffRef: `demo:${id}`, staffName, department,
+      start: `${from}T02:00:00Z`, end: `${from}T10:00:00Z`, hours: 7.5, paidBreakMinutes: 0, unpaidBreakMinutes: 30,
+      breaks: [{ start: `${from}T05:00:00Z`, end: `${from}T05:30:00Z`, minutes: 30, paid: false }],
+      rosteredStart: `${from}T02:00:00Z`, rosteredEnd: `${from}T10:30:00Z`, rosteredHours: 8, ...patch,
+    });
+    return { from, to, shifts: [
+      shift("1", "Alex Demo", "Kitchen"), shift("2", "Bailey Demo", "Kitchen"), shift("3", "Casey Demo", "Kitchen"),
+      shift("4", "Drew Demo", "Kitchen", { hours: 9, end: `${from}T11:30:00Z` }),
+      shift("5", null, "Bar", { status: "PENDING" }),
+    ] };
   },
 
   async listDailyCovers(from: string, to: string, options?: { signal?: AbortSignal }): Promise<DailyCovers[]> {
