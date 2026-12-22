@@ -70,7 +70,7 @@ export function subjectOf(entityType: string, fieldKey: string): string {
 export function ruleLine(rule: ResolutionRule): RuleLine {
   const subject = subjectOf(rule.entityType, rule.fieldKey);
   const order = rule.sourcePriority?.map(sourceName) ?? [];
-  const tolerance = rule.agreementTolerance ? `; differences up to $${rule.agreementTolerance} count as agreeing` : "";
+  const tolerance = rule.flagDifferences === false ? "; differences aren't flagged" : rule.agreementTolerance ? `; differences up to $${rule.agreementTolerance} count as agreeing` : "";
   const text = rule.strategy === "priority" && order.length
     ? `Use ${order[0]}${order.length > 1 ? `, then ${order.slice(1).join(", then ")}` : ""}${tolerance}`
     : rule.strategy === "manual" ? "Ask every time" : CUSTOM[rule.customLogic ?? "flag"];

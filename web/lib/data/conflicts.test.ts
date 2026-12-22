@@ -32,5 +32,7 @@ describe("ruleLine", () => {
       .toMatchObject({ subject: "Daily sales", rule: "Use Lightspeed, then Cooking the Books" });
     expect(ruleLine({ id: "2", entityType: "product_sales", fieldKey: "*", strategy: "manual", updatedAt: "", updatedBy: "" }))
       .toMatchObject({ subject: "Product sales, every item", rule: "Ask every time" });
+    expect(ruleLine({ id: "3", entityType: "daily_sales", fieldKey: "daily_sales", strategy: "priority", sourcePriority: ["LIGHTSPEED", "CTB"], agreementTolerance: 50, flagDifferences: false, updatedAt: "", updatedBy: "" }).rule)
+      .toBe("Use Lightspeed, then Cooking the Books; differences aren't flagged");
   });
 });

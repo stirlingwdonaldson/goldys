@@ -4,7 +4,8 @@ import { Notice } from "@/components/states/notice";
 import { SectionStatusView } from "@/components/states/section-status";
 import { RecordSheet } from "@/components/tables/record-sheet";
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import type { SourceFigure } from "@/lib/data/conflicts";
@@ -65,6 +66,15 @@ export function ConflictSheet({ view }: { view: ConflictSheetView | null }) {
           <Field>
             <FieldLabel htmlFor="decision-reason">Why (optional)</FieldLabel>
             <Textarea id="decision-reason" name="reason" maxLength={500} placeholder="e.g. Till count matched the bank deposit" />
+          </Field>
+          <Field orientation="horizontal">
+            <Checkbox id="decision-global" name="global" aria-describedby="decision-global-detail" />
+            <FieldContent>
+              <FieldLabel htmlFor="decision-global" className="font-normal">Make this a global rule</FieldLabel>
+              <FieldDescription id="decision-global-detail">
+                Use this source for {view.kind === "daily" ? "every day's sales" : "every item, every day"} and stop flagging differences. If it has no figure, the next source is used. Figures already chosen by hand stay.
+              </FieldDescription>
+            </FieldContent>
           </Field>
           <Button type="submit" className="self-start">Use this figure</Button>
         </form>

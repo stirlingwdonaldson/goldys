@@ -1143,9 +1143,9 @@ export interface ReconciliationField {
 
 export interface ReconciliationRecord { id: string; entity: string; entityType: string; fields: ReconciliationField[] }
 
-export interface SaveOverrideInput { recordId: string; field: string; source: string; reason?: string }
+export interface SaveOverrideInput { recordId: string; field: string; source: string; reason?: string; global?: boolean }
 
-export interface ProductOverrideInput { date: string; product: string; source: string; reason?: string }
+export interface ProductOverrideInput { date: string; product: string; source: string; reason?: string; global?: boolean }
 
 export interface OverrideResult { ok: boolean; recordId: string; field: string }
 
@@ -1160,6 +1160,7 @@ export interface ResolutionRule {
   strategy: RuleStrategy;
   sourcePriority?: string[];
   agreementTolerance?: number | null;
+  flagDifferences?: boolean;
   customLogic?: CustomLogic;
   updatedAt: string;
   updatedBy: string;

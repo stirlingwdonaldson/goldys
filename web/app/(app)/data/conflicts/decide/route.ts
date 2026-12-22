@@ -11,7 +11,7 @@ function back(form: FormData, result: DecisionResult): string {
   const safe = typeof raw === "string" && RETURN_PATHS.some(path => raw === path || raw.startsWith(`${path}?`)) ? raw : "/data/conflicts";
   const url = new URL(safe, "http://local");
   url.searchParams.set(DECISION_RESULT_KEY, result);
-  if (result === "saved") url.searchParams.delete("record");
+  if (result === "saved" || result === "global") url.searchParams.delete("record");
   return `${url.pathname}?${url.searchParams}`;
 }
 
@@ -28,14 +28,15 @@ export async function POST(request: Request) {
   const source = text(form, "source");
   const product = text(form, "product");
   const reason = text(form, "reason").slice(0, 500) || undefined;
+  const global = text(form, "global") === "on";
   if (!isIsoDate(date) || !/^[A-Z_]{2,32}$/.test(source) || (kind === "product" ? !product : kind !== "daily")) {
     return seeOther(back(form, "invalid"));
   }
   try {
     const api = await getApi();
-    if (kind === "daily") await api.saveOverride({ recordId: date, field: text(form, "field") || "daily_sales", source, reason });
-    else await api.saveProductOverride({ date, product, source, reason });
-    return seeOther(back(form, "saved"));
+    if (kind === "daily") await api.saveOverride({ recordId: date, field: text(form, "field") || "daily_sales", source, reason, global });
+    else await api.saveProductOverride({ date, product, source, reason, global });
+    return seeOther(back(form, global ? "global" : "saved"));
   } catch (error) {
     return seeOther(back(form, isApiError(error) && error.status === 403 ? "denied" : "failed"));
   }

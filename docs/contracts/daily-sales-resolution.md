@@ -32,6 +32,10 @@ rule save/delete recomputes daily projections. This provides a future threshold-
 boundary. A UI editor is not implemented by this change; it must preserve permissions,
 validate this contract and explain the effect on historical recomputation.
 
+A priority rule with `flagDifferences: false` keeps the first listed source with a known total
+and flags nothing, except when a preferred source's total is unknown
+([decision](../decisions/2026-12-22-lightspeed-differences-not-flagged.md)).
+
 A tolerance-selected resolved row persists its applied threshold and selected source.
 Provenance displays the retained source observations, the actual persisted resolved
 amount, selected source and applied threshold, even while a later rule change awaits

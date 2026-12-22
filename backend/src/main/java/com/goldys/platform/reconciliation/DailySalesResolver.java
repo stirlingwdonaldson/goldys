@@ -99,7 +99,7 @@ final class DailySalesResolver {
 
   private static boolean authoritative(ResolutionRule rule) {
     return "priority".equals(rule.strategy())
-        && rule.agreementTolerancePercent() != null
+        && (rule.agreementTolerancePercent() != null || !rule.flagDifferences())
         && rule.sourcePriority() != null;
   }
 
@@ -115,6 +115,16 @@ final class DailySalesResolver {
       return new Result("conflict", null, null, null, null);
     }
     SourceTotal c = chosen.get();
+    if (!rule.flagDifferences()) {
+      return new Result(
+          "rule",
+          c.sourceSystem(),
+          c.totalSales(),
+          c.gstTotal(),
+          c.netTotal(),
+          null,
+          preferredTotalUnknown(sources, rule, c));
+    }
     BigDecimal tolerance = gapTolerance(rule, c.totalSales());
     boolean flagged =
         sources.stream()
@@ -125,6 +135,13 @@ final class DailySalesResolver {
                         || s.totalSales().subtract(c.totalSales()).abs().compareTo(tolerance) > 0);
     return new Result(
         "rule", c.sourceSystem(), c.totalSales(), c.gstTotal(), c.netTotal(), null, flagged);
+  }
+
+  private static boolean preferredTotalUnknown(
+      List<SourceTotal> sources, ResolutionRule rule, SourceTotal chosen) {
+    return rule.sourcePriority().stream()
+        .takeWhile(name -> !name.equals(chosen.sourceSystem()))
+        .anyMatch(name -> sources.stream().anyMatch(s -> s.sourceSystem().equals(name)));
   }
 
   static BigDecimal gapTolerance(ResolutionRule rule, BigDecimal authoritativeTotal) {

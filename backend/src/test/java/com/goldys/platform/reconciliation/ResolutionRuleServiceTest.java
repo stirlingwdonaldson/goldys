@@ -154,6 +154,56 @@ class ResolutionRuleServiceTest {
   }
 
   @Test
+  void flaggingChoiceSurvivesEditsThatOmitItButOnlyForASourceOrder() {
+    var repository = mock(ResolutionRuleRepository.class);
+    var quiet =
+        ResolutionRule.create(
+                "daily_sales",
+                "daily_sales",
+                "priority",
+                null,
+                List.of("LIGHTSPEED"),
+                "a@b.com",
+                Instant.now())
+            .withoutFlaggingDifferences();
+    when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+    var service =
+        new ResolutionRuleService(
+            repository,
+            mock(PermissionService.class),
+            mock(DailySalesProjector.class),
+            mock(ProductSalesProjector.class),
+            mock(com.goldys.platform.canonical.DailySalesWriteLock.class),
+            mock(com.goldys.platform.canonical.ProductSalesWriteLock.class));
+
+    when(repository.lockCurrent("daily_sales", "daily_sales")).thenReturn(Optional.of(quiet));
+    var edited =
+        service.save(
+            OWNER,
+            "a@b.com",
+            new ResolutionRuleService.RuleInput(
+                "daily_sales", "daily_sales", "priority", null, List.of("CTB")));
+    assertThat(edited.flagDifferences()).isFalse();
+
+    when(repository.lockCurrent("daily_sales", "daily_sales")).thenReturn(Optional.empty());
+    var manual =
+        service.save(
+            OWNER,
+            "a@b.com",
+            new ResolutionRuleService.RuleInput(
+                "daily_sales", "daily_sales", "manual", null, null));
+    assertThat(manual.flagDifferences()).isTrue();
+    assertThatThrownBy(
+            () ->
+                service.save(
+                    OWNER,
+                    "a@b.com",
+                    new ResolutionRuleService.RuleInput(
+                        "daily_sales", "daily_sales", "manual", null, null, null, false)))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
   void rejectsUnknownEntityType() {
     ResolutionRuleService service =
         new ResolutionRuleService(

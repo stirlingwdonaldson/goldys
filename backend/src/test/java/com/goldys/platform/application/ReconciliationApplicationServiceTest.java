@@ -20,6 +20,7 @@ import com.goldys.platform.reconciliation.OverrideAuditService;
 import com.goldys.platform.reconciliation.ProductSalesExceptionQuery;
 import com.goldys.platform.reconciliation.ProductSalesOverrideService;
 import com.goldys.platform.reconciliation.ReconciliationExceptionQuery;
+import com.goldys.platform.reconciliation.ResolutionRuleService;
 import com.goldys.platform.reconciliation.RuleAuditService;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -43,6 +44,7 @@ class ReconciliationApplicationServiceTest {
   private final DailySalesOverrideService dailyOverrides = mock(DailySalesOverrideService.class);
   private final ProductSalesOverrideService productOverrides =
       mock(ProductSalesOverrideService.class);
+  private final ResolutionRuleService rules = mock(ResolutionRuleService.class);
   private final RuleAuditService ruleAudit = mock(RuleAuditService.class);
   private final OverrideAuditService overrideAudit = mock(OverrideAuditService.class);
   private final ReconciliationApplicationService service =
@@ -53,6 +55,7 @@ class ReconciliationApplicationServiceTest {
           productSales,
           dailyOverrides,
           productOverrides,
+          rules,
           ruleAudit,
           overrideAudit,
           permissions);
@@ -69,16 +72,17 @@ class ReconciliationApplicationServiceTest {
 
   @Test
   void overrideDailyDelegatesToTheOverrideService() {
-    var result = service.overrideDaily(OWNER, "a@b.com", SEP_13, "LIGHTSPEED", "typo");
+    var result = service.overrideDaily(OWNER, "a@b.com", SEP_13, "LIGHTSPEED", "typo", false);
 
     verify(dailyOverrides).save(OWNER, "a@b.com", SEP_13, "LIGHTSPEED", "typo");
     assertThat(result.ok()).isTrue();
     assertThat(result.recordId()).isEqualTo("2026-09-13");
+    org.mockito.Mockito.verifyNoInteractions(rules);
   }
 
   @Test
   void overrideProductDelegatesToTheOverrideService() {
-    var result = service.overrideProduct(OWNER, "a@b.com", SEP_13, "chips", "CTB", "typo");
+    var result = service.overrideProduct(OWNER, "a@b.com", SEP_13, "chips", "CTB", "typo", false);
 
     verify(productOverrides).save(OWNER, "a@b.com", SEP_13, "chips", "CTB", "typo");
     assertThat(result.recordId()).isEqualTo("chips");
