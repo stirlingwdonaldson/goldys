@@ -40,6 +40,28 @@ class CtbStocktakeRefreshTest {
   }
 
   @Test
+  void aRecentPullKeepsEveryHeaderRawButOnlyReadsCountsFromTheStartDate() throws Exception {
+    when(client.searchStocktakes(0, 200))
+        .thenReturn(
+            new CtbClient.CtbPage(
+                "{\"data\":["
+                    + "{\"stocktakeId\":38,\"stocktakeDate\":\"Tuesday, 15 December 2026\"},"
+                    + "{\"stocktakeId\":37,\"stocktakeDate\":\"Monday, 14 December 2026\"}]}",
+                2));
+    when(client.getStocktakeDetail(38, 0, 200))
+        .thenReturn(new CtbClient.CtbPage(fixture("weekly-stocktake-lines.json"), 3));
+    IngestionSink sink = mock(IngestionSink.class);
+    when(sink.accept(any())).thenAnswer(i -> UUID.randomUUID());
+
+    refresh.fetchSince(client, sink, java.time.LocalDate.of(2026, 12, 15));
+
+    verify(sink).accept(argThat(p -> p.fetcherIdentity().equals("ctb-stocktakes")));
+    verify(client, never()).getStocktakeDetail(eq(37), anyInt(), anyInt());
+    verify(counts).publishStocktake(argThat(h -> h.stocktakeId() == 38), anyList(), anyList());
+    verifyNoMoreInteractions(counts);
+  }
+
+  @Test
   void truncatedDetailIsRetainedRawButNeverPublishedAsComplete() throws Exception {
     when(client.searchStocktakes(0, 200))
         .thenReturn(new CtbClient.CtbPage(fixture("weekly-stocktake-header.json"), 1));

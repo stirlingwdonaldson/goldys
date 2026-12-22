@@ -3,11 +3,11 @@
 import { MissingValue } from "@/components/states/missing-value";
 import { StatusBadge } from "@/components/states/status-badge";
 import { DataTable, type Column, type ServerPagination } from "@/components/tables/data-table";
-import type { CogsSide, CogsStocktake, CogsWeek, InvoiceIngestFlag, InvoiceSummary, RecipeCosting, SalesNature, StockCoverItem, StocktakeLine, WastageLine } from "@/lib/api/types";
+import type { CogsSide, CogsStocktake, CogsWeek, CogsWeekStatus, InvoiceIngestFlag, InvoiceSummary, RecipeCosting, SalesNature, StockCoverItem, StocktakeLine, WastageLine } from "@/lib/api/types";
 import { formatValue, type Unit } from "@/lib/format";
 import { invoiceFlagDetail, invoiceFlagLabel } from "@/lib/stock/invoice-flags";
 import { costSourceLabel, sellingPrice, type SellingPrice } from "@/lib/stock/recipes";
-import { cogsFor, reasonOf, type CountedStocktake, type ItemChange, type StockRow, type WastageGroupKind, type WastageRecord } from "@/lib/stock/stock";
+import { cogsFor, cogsWeekLabel, reasonOf, type CountedStocktake, type ItemChange, type StockRow, type WastageGroupKind, type WastageRecord } from "@/lib/stock/stock";
 import { useSaleSearch, useServerRecord } from "@/lib/url-state/hooks";
 import { dayLabel, formatDay } from "@/lib/url-state/period";
 import type { Scope } from "@/lib/url-state/parsers";
@@ -139,13 +139,19 @@ function countedFor(count: CogsStocktake, scope: Scope): number | null {
   return count.food === null || count.bev === null ? count.value : count.food + count.bev;
 }
 
-function stockCell(count: CogsStocktake | null, scope: Scope) {
-  if (!count) return <MissingValue reason="No usable stocktake" />;
+const COGS_STATUS: Record<Exclude<CogsWeekStatus, "CLOSED">, { badge: React.ReactNode; count: string }> = {
+  WAITING_FOR_COUNT: { badge: <StatusBadge status="waiting" label="Waiting for count" />, count: "Waiting for the stock count" },
+  NO_COUNT: { badge: <StatusBadge status="missing" label="No stock count" />, count: "No full stock count" },
+  INCOMPLETE: { badge: <StatusBadge status="missing" label="Can't close" />, count: "No full stock count" },
+};
+
+function stockCell(count: CogsStocktake | null, row: CogsWeek, scope: Scope, today: string) {
+  if (!count) return <MissingValue reason={row.status === "CLOSED" ? undefined : COGS_STATUS[row.status].count} />;
   const value = countedFor(count, scope);
   return (
     <span className="inline-flex flex-col items-end">
       {value === null ? <MissingValue reason="The count isn't split by Food and Bev" /> : formatValue(value, "currency", { cents: true })}
-      <span className="text-xs text-muted-foreground">Counted {dayLabel(count.date)}</span>
+      <span className="text-xs text-muted-foreground">{count.date === today ? "Counted today, may still change" : `Counted ${dayLabel(count.date)}`}</span>
     </span>
   );
 }
@@ -178,16 +184,17 @@ function sideCell(side: CogsSide | null, missing: string) {
   );
 }
 
-function cogsColumns(scope: Scope): Column<CogsWeek>[] {
+function cogsColumns(scope: Scope, today: string, latestCounted: string | null): Column<CogsWeek>[] {
   const percent = (row: CogsWeek) => scope === "both" ? row.cogsPercent : sideOf(row, scope)?.cogsPercent ?? null;
   return [
     { id: "week", header: "Week", value: row => row.weekStart, cell: row => (
       <span className="inline-flex flex-col gap-1">
-        <span>{formatDay(row.weekStart, false)} – {formatDay(row.weekEnd, false)}</span>
+        <span>{cogsWeekLabel(row)}</span>
+        {row.weekStart === latestCounted ? <span className="text-xs text-muted-foreground">Latest counted week</span> : null}
         {row.missingReason ? <span className="max-w-64 text-xs whitespace-normal text-muted-foreground">{row.missingReason}</span> : null}
       </span>
     ) },
-    { id: "opening", header: "Opening stock", numeric: true, value: row => row.opening ? countedFor(row.opening, scope) : null, cell: row => stockCell(row.opening, scope) },
+    { id: "opening", header: "Opening stock", numeric: true, value: row => row.opening ? countedFor(row.opening, scope) : null, cell: row => stockCell(row.opening, row, scope, today) },
     { id: "purchases", header: "Purchases ex GST", numeric: true, value: row => purchasesFor(row, scope), cell: row => {
       const value = purchasesFor(row, scope);
       if (value === null) return <MissingValue reason={row.purchasesExGst === null ? "Purchases aren't complete for the week" : "No COGS for the week"} />;
@@ -200,10 +207,10 @@ function cogsColumns(scope: Scope): Column<CogsWeek>[] {
         </span>
       );
     } },
-    { id: "closing", header: "Closing stock", numeric: true, value: row => row.closing ? countedFor(row.closing, scope) : null, cell: row => stockCell(row.closing, scope) },
+    { id: "closing", header: "Closing stock", numeric: true, value: row => row.closing ? countedFor(row.closing, scope) : null, cell: row => stockCell(row.closing, row, scope, today) },
     { id: "cogs", header: "COGS", numeric: true, value: row => cogsFor(row, scope).cogs, cell: row => {
       const value = cogsFor(row, scope).cogs;
-      return value === null ? <StatusBadge status="missing" label="Can't close" /> : formatValue(value, "currency", { cents: true });
+      return value === null ? COGS_STATUS[row.status === "CLOSED" ? "INCOMPLETE" : row.status].badge : formatValue(value, "currency", { cents: true });
     } },
     { id: "percent", header: "COGS %", numeric: true, value: percent, cell: row => figure(percent(row), "percent",
       cogsFor(row, scope).cogs === null ? "No COGS for the week" : scope === "both" ? "Net sales are incomplete for the week" : "Sales aren't split for every day of the week") },
@@ -216,9 +223,9 @@ function cogsColumns(scope: Scope): Column<CogsWeek>[] {
   ];
 }
 
-export function CogsWeeksTable({ rows, scope }: { rows: readonly CogsWeek[]; scope: Scope }) {
+export function CogsWeeksTable({ rows, scope, today, latestCounted }: { rows: readonly CogsWeek[]; scope: Scope; today: string; latestCounted: CogsWeek | null }) {
   const caption = scope === "food" ? "Food COGS by week" : scope === "bev" ? "Bev COGS by week" : "COGS by week";
-  return <DataTable columns={cogsColumns(scope)} rows={rows} rowKey={row => row.weekStart} caption={caption} density="compact"
+  return <DataTable columns={cogsColumns(scope, today, latestCounted?.weekStart ?? null)} rows={latestCounted ? [...rows, latestCounted] : rows} rowKey={row => row.weekStart} caption={caption} density="compact"
     initialSort={{ column: "week", direction: "desc" }} pageSize={12} noun="weeks" />;
 }
 

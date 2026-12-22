@@ -7,6 +7,7 @@ import type {
   ActualCogs,
   CogsStocktake,
   CogsWeek,
+  CogsWeekStatus,
   DataPage,
   InventoryLineBreakdown,
   InventorySummary,
@@ -120,7 +121,7 @@ function stocktakeDates(from: string, to: string, today: string): string[] {
 
 const COGS_BASIS = [
   "Actual COGS = opening stock + invoice purchases ex GST − closing stock, for Food (CTB GL 500) and Bev (GL 502). Whole-venue COGS is Food plus Bev.",
-  "A Monday–Sunday week closes on the first full count of Goldy's Tavern - DTP taken one to three days after its Sunday; it opens on the previous week's closing stocktake. Partial counts, other outlets and counts under half the usual stock value are skipped. Without one, COGS is missing, never estimated.",
+  "A Monday–Sunday week closes on the first full count of Goldy's Tavern - DTP taken one to three days after its Sunday; it opens on the previous week's closing stocktake. Partial counts, other outlets and counts under half the usual stock value are skipped. Until that count arrives the week waits; without one, COGS is missing, never estimated.",
   "Each invoice line takes its stock item's GL code in CTB, else its supplier's. Invoices coded to other accounts (linen, gas, repairs, energy and the like) and lines with no GL code are left out and shown beside the week.",
   "Stock values are the stocktake header totals CTB reports, split by Food and Bev in proportion to the counted lines' GL codes. Counted recipes (batched cocktails and syrups) are Bev.",
   "The weekly count covers bar stock and a few dry goods, not the kitchen. Food COGS is therefore close to food purchases and assumes kitchen stock held steady.",
@@ -128,10 +129,15 @@ const COGS_BASIS = [
   "CTB's Food P&L COGS is shown as a cross-check only: it uses purchases including GST.",
 ];
 
-function demoStockValue(date: string, today: string): CogsStocktake | string {
-  if (date >= today) return `Waiting for a stocktake from ${formatDay(date, false)} to ${formatDay(addDays(date, 2), false)}`;
+interface DemoMissingCount { status: CogsWeekStatus; reason: (verb: "open" | "close") => string }
+
+function demoStockValue(date: string, today: string): CogsStocktake | DemoMissingCount {
+  const window = `${formatDay(date, false)} to ${formatDay(addDays(date, 2), false)}`;
+  if (date >= today) return { status: "WAITING_FOR_COUNT", reason: verb => `Waiting for a stocktake from ${window} to ${verb} the week` };
   const id = demoStocktakeId(date);
-  if (date === addDays(weekOf(today).start, -35)) return `No usable stocktake: stocktake ${id} on ${formatDay(date, false)} has no stock value`;
+  if (date === addDays(weekOf(today).start, -35)) {
+    return { status: "NO_COUNT", reason: verb => `No full stocktake from ${window} to ${verb} the week: stocktake ${id} on ${formatDay(date, false)} has no stock value` };
+  }
   const value = round(28000 + hash(`stock${date}`) * 4000);
   const food = round(300 + hash(`food${date}`) * 400);
   return { stocktakeId: id, date, value, food, bev: round(value * 0.96 - food) };
@@ -143,10 +149,10 @@ function demoCogsWeek(monday: string, today: string): CogsWeek {
   const closing = demoStockValue(addDays(sunday, 1), today);
   const sales = datesOf(monday, sunday).map(date => demoNetSales(date, today));
   const netSales = sales.every(value => value !== null) ? sales.reduce<number>((sum, value) => sum + (value ?? 0), 0) : null;
-  const missingReason = typeof opening === "string" ? opening.replace("No usable stocktake", "No usable stocktake to open the week")
-    : typeof closing === "string" ? closing.replace("No usable stocktake", "No usable stocktake to close the week") : null;
+  const [status, missingReason]: [CogsWeekStatus, string | null] = "reason" in opening ? [opening.status, opening.reason("open")]
+    : "reason" in closing ? [closing.status, closing.reason("close")] : ["CLOSED", null];
   const consumed = round(sales.reduce<number>((sum, value) => sum + (value ?? 14000), 0) * (0.27 + hash(`cogs${monday}`) * 0.06));
-  const open = typeof opening === "string" ? null : opening, close = typeof closing === "string" ? null : closing;
+  const open = "reason" in opening ? null : opening, close = "reason" in closing ? null : closing;
   const purchasesExGst = sunday < today ? round(consumed + (close?.value ?? 30000) - (open?.value ?? 30000)) : null;
   const counted = (count: CogsStocktake) => (count.food ?? 0) + (count.bev ?? 0);
   const cogs = missingReason === null && open && close && purchasesExGst !== null ? round(counted(open) + purchasesExGst - counted(close)) : null;
@@ -161,7 +167,7 @@ function demoCogsWeek(monday: string, today: string): CogsWeek {
     weekStart: monday, weekEnd: sunday, opening: open, closing: close,
     purchasesExGst, invoices: sunday < today ? invoicesBetween(monday, sunday, today).length : 0, cogs, netSales,
     cogsPercent: cogs === null || !netSales ? null : round((cogs / netSales) * 100),
-    missingReason, ctbCogs, ctbDifference: cogs === null || ctbCogs === null ? null : round(cogs - ctbCogs),
+    status, missingReason, ctbCogs, ctbDifference: cogs === null || ctbCogs === null ? null : round(cogs - ctbCogs),
     food: split ? side(open.food ?? 0, foodPurchases, close.food ?? 0, netSales === null ? null : round(netSales * 0.42)) : null,
     bev: split ? side(open.bev ?? 0, round(purchasesExGst - foodPurchases), close.bev ?? 0, netSales === null ? null : round(netSales * 0.55)) : null,
     otherGlPurchasesExGst: purchasesExGst === null ? null : round(800 + hash(`other${monday}`) * 3000),

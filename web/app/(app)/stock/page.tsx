@@ -149,7 +149,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       }
       if (!finished) return <SectionStatusView status={{ kind: "empty", message: NOT_FINISHED }} />;
       if (records.tab === "cogs" && model.cogs) {
-        return view(model.cogs, "COGS", value => value.weeks.length ? null : "No whole week starts in this period", value => <CogsWeeksTable rows={value.weeks} scope={state.scope} />);
+        return view(model.cogs, "COGS", value => value.weeks.length ? null : "No whole week starts in this period", value => <CogsWeeksTable rows={value.weeks} scope={state.scope} today={today} latestCounted={model.latestCounted} />);
       }
       if (records.tab === "wastage") {
         return view(model.wastageRecords, "wastage records", rows => rows.length ? null : "No wastage recorded in this period", rows => <WastageRecordsTable rows={rows} />);
@@ -262,7 +262,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           description={records.tab === "invoices" ? "Open checks first, then invoices newest first. Open an invoice to see its lines. Lines only on the PDF aren't counted as checks."
             : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value."
             : records.tab === "cover" ? `Next ${COVER_DAYS} days, from the last count and forecast sales.`
-            : records.tab === "cogs" ? "Opening stock + purchases ex GST − closing stock, for each Monday–Sunday week, for the whole venue. A week without a usable stocktake says why."
+            : records.tab === "cogs" ? "Opening stock + purchases ex GST − closing stock, for each Monday–Sunday week, for the whole venue. Each week needs the count taken after its Sunday, so the newest week waits for it."
             : undefined}>
           <div className="flex flex-col gap-4">
             <RecordTabs label="Stock records" value={records.tab} tabs={tabs} />

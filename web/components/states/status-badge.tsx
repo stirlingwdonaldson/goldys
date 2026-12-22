@@ -9,6 +9,7 @@ import {
   RiPlugLine,
   RiShieldCheckLine,
   RiSubtractLine,
+  RiTimeLine,
   RiUserLine,
   RiFileList2Line,
   type RemixiconComponentType,
@@ -23,6 +24,7 @@ export type StatusKind =
   | "partial"
   | "conflict"
   | "missing"
+  | "waiting"
   | "notYetAvailable"
   | "underDevelopment"
   | "denied"
@@ -39,6 +41,7 @@ const STATUS: Record<StatusKind, { label: string; icon: RemixiconComponentType; 
   partial: { label: "Partial", icon: RiErrorWarningLine, tone: "bg-caution/12 text-caution" },
   conflict: { label: "Conflict", icon: RiAlertLine, tone: "bg-caution/12 text-caution" },
   missing: { label: "No data", icon: RiSubtractLine, tone: "bg-muted text-muted-foreground" },
+  waiting: { label: "Waiting", icon: RiTimeLine, tone: "bg-muted text-muted-foreground" },
   notYetAvailable: { label: "Not yet available", icon: RiPlugLine, tone: "bg-muted text-muted-foreground" },
   underDevelopment: { label: "Under development", icon: RiHammerLine, tone: "bg-muted text-muted-foreground" },
   denied: { label: "No access", icon: RiLockLine, tone: "bg-muted text-muted-foreground" },
