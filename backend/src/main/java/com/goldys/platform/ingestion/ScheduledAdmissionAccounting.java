@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ScheduledAdmissionAccounting {
   public enum Schedule {
     CTB_PULL,
+    CTB_STOCKTAKES,
     TANDA_PULL,
     CTB_SFTP
   }
@@ -59,6 +60,12 @@ public class ScheduledAdmissionAccounting {
         enabledKey = "app.scheduling.ctb.enabled";
         cronKey = "app.scheduling.ctb.cron";
         defaultCron = "0 0 4 * * *";
+        defaultEnabled = true;
+      }
+      case CTB_STOCKTAKES -> {
+        enabledKey = "app.scheduling.ctb.enabled";
+        cronKey = "app.scheduling.ctb.stocktakes-cron";
+        defaultCron = "0 0 18 * * *";
         defaultEnabled = true;
       }
       case TANDA_PULL -> {

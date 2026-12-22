@@ -14,7 +14,8 @@ public record ResolutionRuleView(
     Instant updatedAt,
     String updatedBy,
     java.math.BigDecimal agreementTolerance,
-    java.math.BigDecimal agreementTolerancePercent) {
+    java.math.BigDecimal agreementTolerancePercent,
+    boolean flagDifferences) {
   public ResolutionRuleView(
       UUID id,
       String entityType,
@@ -35,7 +36,8 @@ public record ResolutionRuleView(
         updatedAt,
         updatedBy,
         agreementTolerance,
-        null);
+        null,
+        true);
   }
 
   public ResolutionRuleView(
@@ -57,6 +59,7 @@ public record ResolutionRuleView(
         updatedAt,
         updatedBy,
         new java.math.BigDecimal("0.01"),
-        null);
+        null,
+        true);
   }
 }

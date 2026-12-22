@@ -38,6 +38,9 @@ class ResolutionRule {
   @Column(name = "agreement_tolerance_percent", updatable = false, precision = 7, scale = 4)
   private java.math.BigDecimal agreementTolerancePercent;
 
+  @Column(name = "flag_differences", nullable = false, updatable = false)
+  private boolean flagDifferences = true;
+
   @Column(name = "actor_email", nullable = false, updatable = false)
   private String actorEmail;
 
@@ -119,6 +122,15 @@ class ResolutionRule {
             agreementTolerance);
     rule.agreementTolerancePercent = agreementTolerancePercent;
     return rule;
+  }
+
+  ResolutionRule withoutFlaggingDifferences() {
+    this.flagDifferences = false;
+    return this;
+  }
+
+  boolean flagDifferences() {
+    return flagDifferences;
   }
 
   java.math.BigDecimal agreementTolerancePercent() {

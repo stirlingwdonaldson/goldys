@@ -8,7 +8,9 @@ import com.goldys.platform.canonical.DailySalesWriteLock;
 import com.goldys.platform.canonical.ProductSalesWriteLock;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -22,6 +24,10 @@ public class ResolutionRuleService {
 
   private static final Set<String> ENTITY_TYPES = Set.of("daily_sales", "product_sales");
   private static final Set<String> STRATEGIES = Set.of("priority", "manual", "custom");
+  private static final Map<String, List<String>> DEFAULT_ORDER =
+      Map.of(
+          "daily_sales", List.of("LIGHTSPEED", "LIGHTSPEED_PAYMENTS", "CTB"),
+          "product_sales", List.of("LIGHTSPEED", "CTB"));
   private static final Set<String> CUSTOM_LOGIC = Set.of("flag", "highest", "lowest", "newest");
 
   private final ResolutionRuleRepository repository;
@@ -63,20 +69,27 @@ public class ResolutionRuleService {
       current.get().supersede(now, actorEmail);
       repository.saveAndFlush(current.get());
     }
-    ResolutionRule saved =
-        repository.save(
-            ResolutionRule.create(
-                input.entityType(),
-                input.fieldKey(),
-                input.strategy(),
-                input.customLogic(),
-                input.sourcePriority(),
-                actorEmail,
-                now,
-                input.agreementTolerance() != null
-                    ? input.agreementTolerance()
-                    : current.map(ResolutionRule::agreementTolerance).orElse(null),
-                current.map(ResolutionRule::agreementTolerancePercent).orElse(null)));
+    ResolutionRule next =
+        ResolutionRule.create(
+            input.entityType(),
+            input.fieldKey(),
+            input.strategy(),
+            input.customLogic(),
+            input.sourcePriority(),
+            actorEmail,
+            now,
+            input.agreementTolerance() != null
+                ? input.agreementTolerance()
+                : current.map(ResolutionRule::agreementTolerance).orElse(null),
+            current.map(ResolutionRule::agreementTolerancePercent).orElse(null));
+    boolean flagDifferences =
+        input.flagDifferences() != null
+            ? input.flagDifferences()
+            : current.map(ResolutionRule::flagDifferences).orElse(true);
+    if (!flagDifferences && "priority".equals(input.strategy())) {
+      next.withoutFlaggingDifferences();
+    }
+    ResolutionRule saved = repository.save(next);
     if ("daily_sales".equals(input.entityType())) {
       projector.recomputeAll();
     }
@@ -84,6 +97,28 @@ public class ResolutionRuleService {
       productProjector.recomputeAll();
     }
     return toView(saved);
+  }
+
+  @Transactional
+  public ResolutionRuleView useSourceEverywhere(
+      UserRole actor, String actorEmail, String entityType, String source) {
+    permissions.require(actor, RESOURCE, PermissionAction.WRITE);
+    if (!DEFAULT_ORDER.containsKey(entityType)) {
+      throw new IllegalArgumentException("Unknown entity type: " + entityType);
+    }
+    acquireWriteLock(entityType);
+    String fieldKey = "daily_sales".equals(entityType) ? "daily_sales" : "*";
+    Set<String> order = new LinkedHashSet<>();
+    order.add(source);
+    repository
+        .findCurrent(entityType, fieldKey)
+        .map(ResolutionRule::sourcePriority)
+        .ifPresent(order::addAll);
+    order.addAll(DEFAULT_ORDER.get(entityType));
+    return save(
+        actor,
+        actorEmail,
+        new RuleInput(entityType, fieldKey, "priority", null, List.copyOf(order), null, false));
   }
 
   @Transactional
@@ -159,6 +194,9 @@ public class ResolutionRuleService {
         && (input.customLogic() == null || !CUSTOM_LOGIC.contains(input.customLogic()))) {
       throw new IllegalArgumentException("Unknown custom logic: " + input.customLogic());
     }
+    if (Boolean.FALSE.equals(input.flagDifferences()) && !"priority".equals(input.strategy())) {
+      throw new IllegalArgumentException("Only a source order can stop flagging differences.");
+    }
     if ("priority".equals(input.strategy())
         && (input.sourcePriority() == null || input.sourcePriority().isEmpty())) {
       throw new IllegalArgumentException("Priority strategy requires a source order.");
@@ -176,7 +214,8 @@ public class ResolutionRuleService {
         r.recordedAt(),
         r.actorEmail(),
         r.agreementTolerance(),
-        r.agreementTolerancePercent());
+        r.agreementTolerancePercent(),
+        r.flagDifferences());
   }
 
   public record RuleInput(
@@ -185,14 +224,25 @@ public class ResolutionRuleService {
       String strategy,
       String customLogic,
       List<String> sourcePriority,
-      java.math.BigDecimal agreementTolerance) {
+      java.math.BigDecimal agreementTolerance,
+      Boolean flagDifferences) {
+    public RuleInput(
+        String entityType,
+        String fieldKey,
+        String strategy,
+        String customLogic,
+        List<String> sourcePriority,
+        java.math.BigDecimal agreementTolerance) {
+      this(entityType, fieldKey, strategy, customLogic, sourcePriority, agreementTolerance, null);
+    }
+
     public RuleInput(
         String entityType,
         String fieldKey,
         String strategy,
         String customLogic,
         List<String> sourcePriority) {
-      this(entityType, fieldKey, strategy, customLogic, sourcePriority, null);
+      this(entityType, fieldKey, strategy, customLogic, sourcePriority, null, null);
     }
   }
 }

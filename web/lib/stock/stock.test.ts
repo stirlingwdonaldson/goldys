@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { demoGaps, demoStockCover, demoUncostedWastageDay as demoUncostedDay, demoWeeklyReport } from "@/lib/api/demo-reporting";
 import { createDemoStockApi } from "@/lib/api/demo-stock";
 import type { ActualCogs, CogsWeek, StocktakeHeader, StocktakeLine, WastageLine } from "@/lib/api/types";
 import type { SalesWindow } from "@/lib/sales/sales";
 import { addDays } from "@/lib/url-state/period";
-import { changeCounts, cogsHeadline, comparisonFor, countStocktakes, filterChanges, loadStock, previousRange, rank, STOCK_SCOPE, stocktakeChanges, wastageGroup, wastageHeadline, wastagePeriod } from "./stock";
+import { changeCounts, cogsHeadline, loadLatestCounted, comparisonFor, countStocktakes, filterChanges, loadStock, previousRange, rank, STOCK_SCOPE, stocktakeChanges, wastageGroup, wastageHeadline, wastagePeriod } from "./stock";
 
 const TODAY = "2026-12-16";
 
@@ -40,10 +40,10 @@ describe("wastage headline", () => {
 
 });
 
-function cogsWeek(weekStart: string, cogs: number | null, netSales: number | null, missingReason: string | null = null, food: CogsWeek["food"] = null): CogsWeek {
+function cogsWeek(weekStart: string, cogs: number | null, netSales: number | null, missingReason: string | null = null, food: CogsWeek["food"] = null, status: CogsWeek["status"] = cogs === null ? "NO_COUNT" : "CLOSED"): CogsWeek {
   return {
     weekStart, weekEnd: addDays(weekStart, 6), opening: null, closing: null, purchasesExGst: null, invoices: 0,
-    cogs, netSales, cogsPercent: cogs === null || netSales === null ? null : (cogs / netSales) * 100, missingReason, ctbCogs: null, ctbDifference: null,
+    cogs, netSales, cogsPercent: cogs === null || netSales === null ? null : (cogs / netSales) * 100, status, missingReason, ctbCogs: null, ctbDifference: null,
     food, bev: null, otherGlPurchasesExGst: null, unclassifiedPurchasesExGst: null,
   };
 }
@@ -61,7 +61,12 @@ describe("COGS headline", () => {
 
   it("is COGS over net sales across the closed weeks and names a week it can't close", () => {
     const headline = cogsHeadline(window, cogsOf(cogsWeek("2026-11-30", 3000, 10000), cogsWeek("2026-12-07", null, 9000, "No stocktake")), "both");
-    expect(headline.figure).toEqual({ kind: "value", value: 30, note: { kind: "partial", text: "Without the week of 7 Dec" } });
+    expect(headline.figure).toEqual({ kind: "value", value: 30, note: { kind: "partial", text: "No stock count for the week of 7 Dec" } });
+  });
+
+  it("gives one week the same percentage as its table row", () => {
+    const week = { ...cogsWeek("2026-12-07", 31049.9, 100000), cogsPercent: 31.05 };
+    expect(cogsHeadline(window, cogsOf(week), "both").figure).toMatchObject({ kind: "value", value: 31.05 });
   });
 
   it("divides Food COGS by Food sales and needs every day's split", () => {
@@ -79,6 +84,47 @@ describe("COGS headline", () => {
     expect(cogsHeadline(window, missing, "both").figure).toEqual({ kind: "missing", reason: "No stocktake from Mon 7 Dec to Wed 9 Dec to close the week" });
     expect(cogsHeadline(window, missing, "food").figure).toEqual({ kind: "missing", reason: "No stocktake from Mon 7 Dec to Wed 9 Dec to close the week" });
     expect(cogsHeadline(window, { kind: "denied" }, "both").figure).toEqual({ kind: "denied", what: "COGS" });
+  });
+
+  it("separates uncounted weeks from ones still waiting", () => {
+    const month: SalesWindow = { start: "2026-11-30", end: "2026-12-27", cutoff: "2026-12-27", complete: true };
+    const weeks = cogsOf(cogsWeek("2026-11-30", null, 9000, "No stocktake"), cogsWeek("2026-12-07", null, 9000, "No stocktake"),
+      cogsWeek("2026-12-14", 3000, 10000), cogsWeek("2026-12-21", null, 9000, "Waiting", null, "WAITING_FOR_COUNT"));
+    expect(cogsHeadline(month, weeks, "both").figure).toEqual({ kind: "value", value: 30, note: { kind: "partial",
+      text: "No stock count for the weeks of 30 Nov, 7 Dec. Waiting for a stock count for the week of 21 Dec" } });
+  });
+
+  describe("while the newest week waits for its count", () => {
+    const lastWeek: SalesWindow = { start: "2026-12-14", end: "2026-12-20", cutoff: "2026-12-20", complete: true };
+    const waiting = cogsOf(cogsWeek("2026-12-14", null, 9000, "Waiting", null, "WAITING_FOR_COUNT"));
+    const history = [cogsWeek("2026-11-30", 2500, 10000), cogsWeek("2026-12-07", 3000, 10000, null, side(1200, null))];
+    const apiWith = (...weeks: CogsWeek[]) => ({ getActualCogs: vi.fn(async () => cogsOf(...weeks).value) });
+
+    it("shows the latest counted week and names both weeks", async () => {
+      const api = apiWith(...history);
+      const latest = await loadLatestCounted(api, waiting, "2026-12-14", "both");
+      expect(api.getActualCogs).toHaveBeenCalledWith("2026-10-19", "2026-12-13");
+      expect(latest?.weekStart).toBe("2026-12-07");
+      expect(cogsHeadline(lastWeek, waiting, "both", latest).figure).toEqual({ kind: "value", value: 30, note: { kind: "partial",
+        text: "7 Dec – 13 Dec, the latest counted week. 14 Dec – 20 Dec is waiting for its stock count" } });
+    });
+
+    it("skips a week without the scope's sales and stays missing when there is none", async () => {
+      expect(await loadLatestCounted(apiWith(...history), waiting, "2026-12-14", "food")).toBeNull();
+      expect(cogsHeadline(lastWeek, waiting, "food", null).figure).toEqual({ kind: "missing", reason: "Waiting" });
+    });
+
+    it("never stands in for a week that had no count, or when the period has its own COGS", async () => {
+      const api = apiWith(...history);
+      expect(await loadLatestCounted(api, cogsOf(cogsWeek("2026-12-14", null, 9000, "No stocktake")), "2026-12-14", "both")).toBeNull();
+      expect(await loadLatestCounted(api, cogsOf(history[1], waiting.value.weeks[0]), "2026-12-07", "both")).toBeNull();
+      expect(api.getActualCogs).not.toHaveBeenCalled();
+    });
+
+    it("keeps the waiting reason when earlier weeks can't be loaded", async () => {
+      const api = { getActualCogs: vi.fn(async () => { throw new Error("down"); }) };
+      expect(await loadLatestCounted(api, waiting, "2026-12-14", "both")).toBeNull();
+    });
   });
 
   it("waits for a week to finish", () => {

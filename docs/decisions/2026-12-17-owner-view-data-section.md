@@ -32,8 +32,9 @@ gaps for now.
   whatever period is selected in the header.
 - **No count on the collapsed Data menu:** showing how many items are to review needs a
   change to the shared sidebar.
-- **Rules are read-only:** editing them is still done in the classic app, although the
-  backend endpoints exist.
+- **Rules are mostly read-only:** a conflict can set
+  [a global rule](2026-12-22-lightspeed-differences-not-flagged.md); other editing is still done
+  in the classic app, although the backend endpoints exist.
 - **Not ported:** CSV uploads, OpenTable sync and the Lightspeed CSV import.
 - **Overrides in live mode:** after a figure is chosen by hand, the real backend may keep
   listing that conflict; in demo the row disappears. Unchecked.

@@ -179,8 +179,10 @@ before super.
   out and named. Invoice purchases are labelled "Not COGS".
 - The COGS record tab lists each week's opening stock, purchases ex GST, closing stock,
   COGS and COGS % for the scope. Under Both it adds Food and Bev COGS, CTB's Food P&L COGS
-  with the difference, and the purchases left out for other GL accounts or no GL code. It
-  says why a week can't close.
+  with the difference, and the purchases left out for other GL accounts or no GL code. Each
+  week without COGS says whether it is waiting for its count, had no stock count or can't
+  close. While a period's week is waiting, the tile and table also show the latest counted
+  week, named as such ([decision](../decisions/2026-12-22-cogs-waiting-weeks.md)).
 - Only total wastage exists, so under Food or Bev the tiles say so and one line replaces the
   chart and drivers, as on Labour.
 - A stocktake is complete when it has at least 80% of the usual line count and more than

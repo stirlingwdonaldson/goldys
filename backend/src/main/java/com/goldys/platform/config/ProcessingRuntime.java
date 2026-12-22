@@ -45,6 +45,7 @@ public class ProcessingRuntime {
             "app.venue.timezone",
             "app.scheduling.ctb.enabled",
             "app.scheduling.ctb.cron",
+            "app.scheduling.ctb.stocktakes-cron",
             "ctb.sftp.enabled",
             "ctb.sftp.cron",
             "ctb.recipes.enabled",

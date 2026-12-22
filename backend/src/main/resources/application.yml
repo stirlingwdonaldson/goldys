@@ -120,6 +120,7 @@ app:
     ctb:
       enabled: true
       cron: "0 0 4 * * *"
+      stocktakes-cron: "0 0 18 * * *"
 forecasting:
   timesfm:
     enabled: ${FORECASTING_TIMESFM_ENABLED:false}

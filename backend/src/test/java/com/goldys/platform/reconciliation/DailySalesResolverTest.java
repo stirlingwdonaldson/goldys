@@ -239,6 +239,43 @@ class DailySalesResolverTest {
     assertThat(ctbOnly.hasConflict()).isFalse();
   }
 
+  @Test
+  void aRuleThatDoesNotFlagDifferencesStaysQuietUnlessItsPreferredTotalIsUnknown() {
+    var rule = lightspeedAuthoritative().withoutFlaggingDifferences();
+    var gap =
+        DailySalesResolver.resolve(
+                List.of(st("CTB", "43110.92"), st("LIGHTSPEED", "43836.40")),
+                Optional.empty(),
+                Optional.of(rule))
+            .orElseThrow();
+    assertThat(gap.authoritativeSource()).isEqualTo("LIGHTSPEED");
+    assertThat(gap.totalSales()).isEqualByComparingTo("43836.40");
+    assertThat(gap.appliedTolerance()).isNull();
+    assertThat(gap.hasConflict()).isFalse();
+
+    var unknownOther =
+        DailySalesResolver.resolve(
+                List.of(
+                    new SourceTotal("CTB", null, null, null, Instant.EPOCH),
+                    st("LIGHTSPEED_PAYMENTS", "100.00")),
+                Optional.empty(),
+                Optional.of(rule))
+            .orElseThrow();
+    assertThat(unknownOther.authoritativeSource()).isEqualTo("LIGHTSPEED_PAYMENTS");
+    assertThat(unknownOther.hasConflict()).isFalse();
+
+    var unknownPreferred =
+        DailySalesResolver.resolve(
+                List.of(
+                    new SourceTotal("LIGHTSPEED", null, null, null, Instant.EPOCH),
+                    st("CTB", "100.00")),
+                Optional.empty(),
+                Optional.of(rule))
+            .orElseThrow();
+    assertThat(unknownPreferred.authoritativeSource()).isEqualTo("CTB");
+    assertThat(unknownPreferred.hasConflict()).isTrue();
+  }
+
   private static ResolutionRule lightspeedAuthoritative() {
     return ResolutionRule.create(
         "daily_sales",

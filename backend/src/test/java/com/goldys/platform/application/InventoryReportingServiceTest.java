@@ -125,6 +125,7 @@ class InventoryReportingServiceTest {
             new BigDecimal("500"),
             3,
             new BigDecimal("600"),
+            ActualCogsQuery.Status.CLOSED,
             null,
             new BigDecimal("650"),
             new BigDecimal("-50"),
@@ -166,6 +167,7 @@ class InventoryReportingServiceTest {
     var full = InventoryReportingService.view(week, days, split);
     var partial = InventoryReportingService.view(week, days.subList(0, 6), split);
 
+    assertThat(full.status()).isEqualTo(ActualCogsQuery.Status.CLOSED);
     assertThat(full.netSales()).isEqualByComparingTo("2100");
     assertThat(full.cogsPercent()).isEqualByComparingTo("28.57");
     assertThat(partial.netSales()).isNull();

@@ -41,7 +41,7 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
     }
   }
 
-  private record Opening(Stocktake stocktake, String missing) {}
+  private record Opening(Stocktake stocktake, String missing, Status status) {}
 
   private record Purchases(
       BigDecimal exGst, int invoices, int withoutExGst, Map<String, BigDecimal> byGl) {
@@ -133,6 +133,12 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
                               : unclassified.compareTo(food.add(bev)) > 0
                                   ? "Most of this week's invoice lines have no GL code in CTB"
                                   : null;
+      Status status =
+          opening.missing() != null
+              ? opening.status()
+              : closing.missing() != null
+                  ? closing.status()
+                  : missing != null ? Status.INCOMPLETE : Status.CLOSED;
       Side foodSide = null, bevSide = null;
       BigDecimal cogs = null;
       if (missing == null) {
@@ -150,6 +156,7 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
               purchasesMissing == null ? food.add(bev) : null,
               bought.invoices(),
               cogs,
+              status,
               missing,
               theirs,
               cogs == null || theirs == null ? null : cogs.subtract(theirs),
@@ -206,17 +213,27 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
       if (why == null) why = shortOfTypical(count, counts);
       if (why == null)
         return new Opening(
-            new Stocktake(count.stocktakeId(), count.date(), count.value(), null, null), null);
+            new Stocktake(count.stocktakeId(), count.date(), count.value(), null, null),
+            null,
+            Status.CLOSED);
       unusable.add(why);
     }
     String window = start.format(DAY) + " to " + end.format(DAY);
-    if (!unusable.isEmpty())
-      return new Opening(
-          null, "No usable stocktake to " + verb + " the week: " + String.join("; ", unusable));
+    String found = unusable.isEmpty() ? "" : ": " + String.join("; ", unusable);
     if (!end.isBefore(today))
       return new Opening(
-          null, "Waiting for a stocktake from " + window + " to " + verb + " the week");
-    return new Opening(null, "No stocktake from " + window + " to " + verb + " the week");
+          null,
+          "Waiting for a stocktake from " + window + " to " + verb + " the week" + found,
+          Status.WAITING_FOR_COUNT);
+    return new Opening(
+        null,
+        (unusable.isEmpty() ? "No stocktake from " : "No full stocktake from ")
+            + window
+            + " to "
+            + verb
+            + " the week"
+            + found,
+        Status.NO_COUNT);
   }
 
   private static String shortOfTypical(Count count, List<Count> counts) {

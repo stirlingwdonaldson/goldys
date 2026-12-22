@@ -2,6 +2,7 @@ package com.goldys.platform.connectors.ctb;
 
 import com.goldys.platform.canonical.*;
 import com.goldys.platform.ingestion.port.*;
+import java.time.LocalDate;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +19,10 @@ public class CtbStocktakeRefresh {
   }
 
   public void fetch(CtbClient client, IngestionSink sink) {
+    fetchSince(client, sink, LocalDate.MIN);
+  }
+
+  void fetchSince(CtbClient client, IngestionSink sink, LocalDate since) {
     Map<Integer, StocktakeInput> stocktakes = new LinkedHashMap<>();
     int total = -1;
     for (int pageIndex = 0; pageIndex < MAX_PAGES; pageIndex++) {
@@ -39,6 +44,7 @@ public class CtbStocktakeRefresh {
           "CONNECTOR_TRUNCATED", "Stocktake header population is incomplete");
     List<ConnectorFetchException> failures = new ArrayList<>();
     for (var header : stocktakes.values()) {
+      if (header.stocktakeDate().isBefore(since)) continue;
       try {
         detail(client, sink, header);
       } catch (ConnectorFetchException e) {

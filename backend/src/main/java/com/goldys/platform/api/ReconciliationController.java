@@ -48,7 +48,8 @@ public class ReconciliationController {
       @RequestBody OverrideRequestDto body,
       @AuthenticationPrincipal AccountUserDetails user) {
     UserRole role = currentUser.roleOf(user);
-    return reconciliation.overrideDaily(role, user.email(), date, body.source(), body.reason());
+    return reconciliation.overrideDaily(
+        role, user.email(), date, body.source(), body.reason(), body.appliesEverywhere());
   }
 
   @GetMapping("/products/exceptions")
@@ -88,8 +89,12 @@ public class ReconciliationController {
       @AuthenticationPrincipal AccountUserDetails user) {
     UserRole role = currentUser.roleOf(user);
     return reconciliation.overrideProduct(
-        role, user.email(), date, product, body.source(), body.reason());
+        role, user.email(), date, product, body.source(), body.reason(), body.appliesEverywhere());
   }
 
-  record OverrideRequestDto(String source, String reason) {}
+  record OverrideRequestDto(String source, String reason, Boolean global) {
+    boolean appliesEverywhere() {
+      return Boolean.TRUE.equals(global);
+    }
+  }
 }
