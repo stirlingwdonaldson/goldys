@@ -21,4 +21,5 @@ public record CtInvoice(
     String invoiceTaxFlag,
     String documentType,
     String outletCode,
-    String outletName) {}
+    String outletName,
+    String supplierGlCode) {}

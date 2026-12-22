@@ -4,6 +4,7 @@ import com.goldys.platform.canonical.CanonicalInventoryQuery;
 import com.goldys.platform.canonical.CanonicalInvoiceIngest;
 import com.goldys.platform.canonical.CanonicalInvoiceLineIngest;
 import com.goldys.platform.canonical.CanonicalInvoiceQuery;
+import com.goldys.platform.canonical.GlCodeIngest;
 import com.goldys.platform.canonical.InvoiceIdentity;
 import com.goldys.platform.canonical.InvoiceRevisionWithheldException;
 import com.goldys.platform.canonical.ProductNameKey;
@@ -37,6 +38,7 @@ public class CtInvoiceCsvIngestService {
   private final InvoiceIngestFlagService flags;
   private final CanonicalInvoiceQuery invoiceQuery;
   private final CanonicalInventoryQuery inventoryQuery;
+  private final GlCodeIngest glCodes;
 
   public CtInvoiceCsvIngestService(
       IngestionService ingestion,
@@ -46,7 +48,8 @@ public class CtInvoiceCsvIngestService {
       StockItemIngest stockItems,
       InvoiceIngestFlagService flags,
       CanonicalInvoiceQuery invoiceQuery,
-      CanonicalInventoryQuery inventoryQuery) {
+      CanonicalInventoryQuery inventoryQuery,
+      GlCodeIngest glCodes) {
     this.ingestion = ingestion;
     this.parser = parser;
     this.canonical = canonical;
@@ -55,6 +58,7 @@ public class CtInvoiceCsvIngestService {
     this.flags = flags;
     this.invoiceQuery = invoiceQuery;
     this.inventoryQuery = inventoryQuery;
+    this.glCodes = glCodes;
   }
 
   public void ingest(byte[] csv) {
@@ -174,6 +178,9 @@ public class CtInvoiceCsvIngestService {
         for (CtInvoiceLine line : invoice.lines())
           recordStockItem(
               identity, line.stockCode(), ProductNameKey.normalize(line.description()), rawId);
+        CtbGlCodes codes = new CtbGlCodes();
+        codes.add(invoice, rawId);
+        glCodes.recordAll(codes.inputs());
         boolean unverifiedBasis =
             invoice.lines().stream().anyMatch(CtInvoiceLine::hasUnverifiedAmountBasis);
         if (unverifiedBasis)
