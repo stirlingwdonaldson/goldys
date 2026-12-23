@@ -1,5 +1,6 @@
 package com.goldys.platform.reconciliation;
 
+import com.goldys.platform.semantic.ActualCogsQuery;
 import com.goldys.platform.semantic.RecipeMetricsQuery;
 import com.goldys.platform.semantic.StockCoverQuery;
 import java.math.BigDecimal;
@@ -232,7 +233,7 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
               where c.source_system=s.source_system and c.stocktake_id=s.stocktake_id
                 and c.superseded_at is null
             ) l
-            where s.superseded_at is null and s.stocktake_date between ? and ?
+            where s.superseded_at is null and s.outlet_name = ? and s.stocktake_date between ? and ?
             order by s.stocktake_date, s.stocktake_id
             """,
             (rs, n) ->
@@ -241,6 +242,7 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
                     rs.getObject("stocktake_date", LocalDate.class),
                     rs.getInt("line_count"),
                     rs.getBigDecimal("known_value")),
+            ActualCogsQuery.STOCKTAKE_OUTLET,
             from,
             to);
     Double typicalLines =

@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -91,5 +92,67 @@ class CtbStocktakeDuplicateIntegrationTest {
                   parent))
           .isEqualByComparingTo("12.50");
     }
+  }
+
+  @Test
+  void aStoredShortCountFillsInAndARepeatPullAddsNothing() throws Exception {
+    int parent = 9503;
+    var client = mock(CtbClient.class);
+    String header =
+        "{\"data\":[{\"stocktakeId\":"
+            + parent
+            + ",\"stocktakeDate\":\"2026-09-29\",\"totalStockValue\":212.50}]}";
+    String counted = "{\"id\":-241,\"stockDesc\":\"Batch\",\"qtyCount\":5,\"subTotal\":12.50}";
+    String blank = "{\"id\":7,\"stockDesc\":\"Oil\",\"qtyCount\":0,\"subTotal\":0}";
+    String beef = "{\"id\":8,\"stockDesc\":\"Beef\",\"qtyCount\":4,\"subTotal\":200}";
+    when(client.searchStocktakes(0, 200)).thenReturn(new CtbClient.CtbPage(header, 1));
+    when(client.getStocktakeDetail(parent, 0, 200))
+        .thenReturn(
+            new CtbClient.CtbPage("{\"data\":[" + counted + "," + blank + "]}", 2),
+            new CtbClient.CtbPage("{\"data\":[" + beef + "," + blank + "," + counted + "]}", 3));
+
+    pull(client);
+    assertThat(currentValue(parent)).isEqualByComparingTo("12.50");
+    pull(client);
+    assertThat(currentValue(parent)).isEqualByComparingTo("212.50");
+    int versions = versions(parent);
+    pull(client);
+
+    assertThat(currentValue(parent)).isEqualByComparingTo("212.50");
+    assertThat(versions(parent)).isEqualTo(versions).isEqualTo(3);
+  }
+
+  private void pull(CtbClient client) throws Exception {
+    var refresh = new CtbStocktakeRefresh(new CtbStocktakeParser(), counts);
+    var completed = new CompletableFuture<IngestionStatus>();
+    runner.run(
+        new SourceConnector() {
+          public String sourceSystem() {
+            return "CTB";
+          }
+
+          public String connectorName() {
+            return "stocktake-refill-test";
+          }
+
+          public void fetch(String watermark, IngestionSink sink) {
+            refresh.fetch(client, sink);
+          }
+        },
+        null,
+        completed::complete);
+    assertThat(completed.get(30, TimeUnit.SECONDS)).isEqualTo(IngestionStatus.SUCCESS);
+  }
+
+  private BigDecimal currentValue(int parent) {
+    return jdbc.queryForObject(
+        "select sum(line_value) from canonical_stock_count where stocktake_id=? and superseded_at is null",
+        BigDecimal.class,
+        parent);
+  }
+
+  private int versions(int parent) {
+    return jdbc.queryForObject(
+        "select count(*) from canonical_stock_count where stocktake_id=?", Integer.class, parent);
   }
 }

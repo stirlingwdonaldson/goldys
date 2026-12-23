@@ -194,6 +194,37 @@ class CtbClientTest {
   }
 
   @Test
+  void stocktakeDetailAsksForEveryLineNotTheDefaultList() throws Exception {
+    var server =
+        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+    var sent = new java.util.concurrent.atomic.AtomicReference<String>();
+    server.createContext(
+        "/Stocktake/GetStocktakeDetailByStocktakeId",
+        exchange -> {
+          sent.set(
+              new String(
+                  exchange.getRequestBody().readAllBytes(),
+                  java.nio.charset.StandardCharsets.UTF_8));
+          byte[] response =
+              "{\"data\":[],\"totalCount\":0}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().set("Content-Type", "application/json");
+          exchange.sendResponseHeaders(200, response.length);
+          try (var out = exchange.getResponseBody()) {
+            out.write(response);
+          }
+        });
+    server.start();
+    try {
+      new CtbClient("http://127.0.0.1:" + server.getAddress().getPort())
+          .getStocktakeDetail(35, 200, 200);
+    } finally {
+      server.stop(0);
+    }
+    assertThat(sent.get().split("&"))
+        .containsExactlyInAnyOrder("stocktakeId=35", "start=200", "limit=200", "isDisplayAll=true");
+  }
+
+  @Test
   void nonJsonDetailIsBoundedForALargeBody() {
     String detail = CtbClient.nonJsonDetail("X", 500, "text/html", "a".repeat(10_000));
     assertThat(detail.length()).isLessThan(400);
