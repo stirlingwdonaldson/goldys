@@ -5,6 +5,14 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface StockWastageQuery {
+  BigDecimal MIN_SHARE_OF_TOTAL_IN_LINES = new BigDecimal("0.98");
+
+  static boolean linesMissing(BigDecimal sourceTotal, BigDecimal lineValue) {
+    if (sourceTotal == null || sourceTotal.signum() <= 0) return false;
+    BigDecimal received = lineValue == null ? BigDecimal.ZERO : lineValue;
+    return received.compareTo(sourceTotal.multiply(MIN_SHARE_OF_TOTAL_IN_LINES)) < 0;
+  }
+
   List<WastageLine> wastageLines(LocalDate from, LocalDate to, int limit);
 
   List<StocktakeHeader> stocktakes(LocalDate from, LocalDate to, int limit);

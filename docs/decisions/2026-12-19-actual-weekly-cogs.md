@@ -35,7 +35,9 @@ decision in [platform portal figures](2026-12-16-platform-portal-figures.md).
 
 ## Not done
 
-- Stock variance by category: counts carry no expected quantity. Food/Bev COGS followed on
+- Stock variance by category: CTB's variance report supplies expected stock but isn't ingested
+  ([issue 457](https://github.com/stirlingwdonaldson/goldys/issues/457)). An earlier note here said no expected quantity existed; that was wrong.
+- Food/Bev COGS followed on
   22 December ([decision](2026-12-22-food-bev-cogs-by-gl-code.md)), which also narrows
   whole-venue COGS to GL 500 and 502.
 - Weekly report and Excel rows for actual COGS.

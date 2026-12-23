@@ -218,7 +218,9 @@ public class CtbClient {
                 "start",
                 String.valueOf(start),
                 "limit",
-                String.valueOf(limit))));
+                String.valueOf(limit),
+                "isDisplayAll",
+                "true")));
   }
 
   public CtbPage getWastageRecordDetail(int wastageRecordId, int start, int limit) {

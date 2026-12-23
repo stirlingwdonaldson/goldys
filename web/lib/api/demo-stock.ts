@@ -121,7 +121,7 @@ function stocktakeDates(from: string, to: string, today: string): string[] {
 
 const COGS_BASIS = [
   "Actual COGS = opening stock + invoice purchases ex GST − closing stock, for Food (CTB GL 500) and Bev (GL 502). Whole-venue COGS is Food plus Bev.",
-  "A Monday–Sunday week closes on the first full count of Goldy's Tavern - DTP taken one to three days after its Sunday; it opens on the previous week's closing stocktake. Partial counts, other outlets and counts under half the usual stock value are skipped. Until that count arrives the week waits; without one, COGS is missing, never estimated.",
+  "A Monday–Sunday week closes on the first full count of Goldy's Tavern - DTP taken one to three days after its Sunday; it opens on the previous week's closing stocktake. Partial counts, other outlets, counts under half the usual stock value, counts missing lines and counts that leave out 15% or more of the previous count's value are skipped. Until that count arrives the week waits; without one, COGS is missing, never estimated.",
   "Each invoice line takes its stock item's GL code in CTB, else its supplier's. Invoices coded to other accounts (linen, gas, repairs, energy and the like) and lines with no GL code are left out and shown beside the week.",
   "Stock values are the stocktake header totals CTB reports, split by Food and Bev in proportion to the counted lines' GL codes. Counted recipes (batched cocktails and syrups) are Bev.",
   "The weekly count covers bar stock and a few dry goods, not the kitchen. Food COGS is therefore close to food purchases and assumes kitchen stock held steady.",

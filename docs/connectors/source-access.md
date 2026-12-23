@@ -188,7 +188,7 @@ with raw evidence retained. The legacy `app.stock-wastage-canonicalize=true` ind
 
 | Domain | Endpoint | Params | Returns |
 |---|---|---|---|
-| Stocktake lines | `Stocktake/GetStocktakeDetailByStocktakeId` | `stocktakeId`,`start`,`limit` | counted lines (`qtyCount`/`qtyCount1-4`, custom UOM, `stocktakeDetailCost`, `subTotal`, `stocktakeAreaName`, `stockCode`/`stockDesc`, `recipeId`, `supplierName`) — paged, one raw record per page |
+| Stocktake lines | `Stocktake/GetStocktakeDetailByStocktakeId` | `stocktakeId`,`start`,`limit`,`isDisplayAll=true` | counted lines (`qtyCount`/`qtyCount1-4`, custom UOM, `stocktakeDetailCost`, `subTotal`, `stocktakeAreaName`, `stockCode`/`stockDesc`, `recipeId`, `supplierName`) — paged, one raw record per page |
 | Wastage lines | `WastageRecord/GetWastageRecordDetailByWastageRecordId` | `wastageRecordId`,`start`,`limit` | per-item line (`quantity`,`cost`,`reason`,`recipeId`,`unitSize`,…) — paged by `totalCount`, one raw record per page |
 | Recipe ingredients | `RecipeBook/GetIngredientsIncludingSubRecipeIngredients` | `recipeId` | ingredient line (`costPerQty`,`costPerUnit`,`portionWeight`,`isSubRecipeIngredient`,`isBrokenLink`,…) — one request per id |
 | Recipe cost (batched) | `RecipeBook/GetSelectedRecipeFullRecords` | `recipeIds` (JSON array), `recipeFolderIds=[]` | CTB derived cost per recipe (`costPerPortion`,`costPerPortionIncludingLabour`,`totalCost`,`portionSize`) — one batched call |
@@ -252,9 +252,11 @@ Notes:
   stocktakes 18→27, wastage 58→112, stock orders 219→452, statements 152→251).
 - `ProformaInvoice/SearchStatement` ignores `start`/`limit` and returns the full
   date-range list in one response — it must not be paged.
-- `Sale/GetVarianceReportData` returns a **server error** (`IsSuccess: false`,
-  server-error HTML) for both a date range and an empty body — not ingested;
-  params are unconfirmed and the endpoint may be broken for this account.
+- `Sale/GetVarianceReportData` works with `stocktakeStartDate` and `stocktakeEndDate` (ISO, both
+  real stocktake dates), verified 4 November 2026: 407 rows for 19–26 October in `data.items`.
+  It failed earlier because `fromDate`/`toDate` were sent. `tsoh` is expected stock and
+  `variance` is `endCount − tsoh`. Not ingested yet; the full request and its limits are in
+  [issue 457](https://github.com/stirlingwdonaldson/goldys/issues/457).
 - `Report/MissingRevenueReport` (`startDate`, `endDate` ISO; other parameter names are ignored
   and give today only) returns a **report token** (a hex id in `Info`). The workbook is
   `GET /aspx/DisplayReportXLS.aspx?r_id=<token>`, one block of missing dates per outlet. Read by the
@@ -508,8 +510,8 @@ matched to retained date/code/quantity/gross/tax observations. Zero cost frequen
 coincides with `recipeName=None`; it cannot establish zero consumption cost. The new
 report uses only supported source cost estimates, with partial subtotals and coverage;
 it does not replace missing costs with current recipes. Historical cost effectiveness,
-yields and complete capture remain unverified. The variance endpoint still returns
-an explicit unsuccessful envelope. See the [audit](../audits/ctb-stock-cogs-2026-11-03/README.md).
+yields and complete capture remain unverified. The variance endpoint
+failed with the parameters sent then; it works with stocktake dates (see above). See the [audit](../audits/ctb-stock-cogs-2026-11-03/README.md).
 
 ## Sales/payment comparison safeguards (12 November 2026)
 

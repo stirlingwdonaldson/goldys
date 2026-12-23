@@ -8,14 +8,19 @@ import com.goldys.platform.semantic.StockWastageQuery;
 import com.goldys.platform.semantic.StockWastageQuery.StocktakeHeader;
 import com.goldys.platform.semantic.StockWastageQuery.StocktakeLine;
 import com.goldys.platform.semantic.StockWastageQuery.WastageLine;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.stereotype.Service;
 
 @Service
 public class StockWastageService {
+  private static final DateTimeFormatter DAY =
+      DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
   static final int MAX_RANGE_DAYS = 400;
   static final int MAX_WASTAGE_LINES = 5000;
   static final int MAX_STOCKTAKES = 500;
@@ -60,6 +65,11 @@ public class StockWastageService {
                 VALUE_NOTICE));
     if (truncated)
       notices.add("Incomplete: more than " + MAX_STOCKTAKES + " stocktakes; narrow the range");
+    rows.stream()
+        .limit(MAX_STOCKTAKES)
+        .filter(r -> StockWastageQuery.linesMissing(r.sourceTotalValue(), r.knownLineValue()))
+        .map(StockWastageService::linesMissingNotice)
+        .forEach(notices::add);
     return new StocktakeList(
         from, to, rows.stream().limit(MAX_STOCKTAKES).toList(), truncated, notices);
   }
@@ -73,6 +83,16 @@ public class StockWastageService {
     if (truncated) notices.add("Incomplete: more than " + MAX_STOCKTAKE_LINES + " count lines");
     return new StocktakeLines(
         stocktakeId, rows.stream().limit(MAX_STOCKTAKE_LINES).toList(), truncated, notices);
+  }
+
+  private static String linesMissingNotice(StocktakeHeader row) {
+    return String.format(
+        Locale.ENGLISH,
+        "Incomplete: stocktake %d on %s totals $%,.0f in CTB, but the lines CTB sent add up to $%,.0f",
+        row.stocktakeId(),
+        row.date().format(DAY),
+        row.sourceTotalValue(),
+        row.knownLineValue() == null ? BigDecimal.ZERO : row.knownLineValue());
   }
 
   private void authorize(UserRole role) {

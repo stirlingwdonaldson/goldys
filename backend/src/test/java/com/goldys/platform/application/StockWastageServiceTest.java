@@ -72,4 +72,31 @@ class StockWastageServiceTest {
     assertThat(service.wastage(role, date, date).notices())
         .noneMatch(n -> n.startsWith("Incomplete"));
   }
+
+  @Test
+  void aStocktakeWhoseLinesFallShortOfItsCtbTotalIsNamed() {
+    when(query.stocktakes(date, date, StockWastageService.MAX_STOCKTAKES + 1))
+        .thenReturn(
+            List.of(header(1, "1000", "980"), header(2, "10856.07", null), header(3, "0", null)));
+    assertThat(service.stocktakes(role, date, date).notices())
+        .filteredOn(n -> n.startsWith("Incomplete"))
+        .containsExactly(
+            "Incomplete: stocktake 2 on 1 Dec 2026 totals $10,856 in CTB, but the lines CTB sent add up to $0");
+  }
+
+  private StockWastageQuery.StocktakeHeader header(int id, String total, String lines) {
+    return new StockWastageQuery.StocktakeHeader(
+        "CTB",
+        id,
+        date,
+        null,
+        null,
+        new BigDecimal(total),
+        false,
+        false,
+        1,
+        0,
+        lines == null ? null : new BigDecimal(lines),
+        0);
+  }
 }

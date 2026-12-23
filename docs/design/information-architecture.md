@@ -186,7 +186,8 @@ before super.
 - Only total wastage exists, so under Food or Bev the tiles say so and one line replaces the
   chart and drivers, as on Labour.
 - A stocktake is complete when it has at least 80% of the usual line count and more than
-  half the usual counted value. Only complete counts are compared, item by item, matched by
+  half the usual counted value, and its lines add up to CTB's total within 2%
+  ([decision](../decisions/2026-12-23-short-stocktakes.md)). Only complete counts are compared, item by item, matched by
   stock item and unit; a count in a different unit is listed, not compared.
 - The Suppliers record tab lists each supplier's invoice purchases, its WET (or "WET
   applicability unknown") and its invoice count. Opening a supplier filters the Invoices tab;

@@ -3,6 +3,7 @@ package com.goldys.platform.reconciliation;
 import com.goldys.platform.config.VenueClock;
 import com.goldys.platform.semantic.ActualCogsQuery;
 import com.goldys.platform.semantic.InventoryMetricsQuery;
+import com.goldys.platform.semantic.StockWastageQuery;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -27,7 +28,12 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
       DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
 
   private record Count(
-      int stocktakeId, LocalDate date, BigDecimal value, Boolean partial, String outlet) {
+      int stocktakeId,
+      LocalDate date,
+      BigDecimal value,
+      Boolean partial,
+      String outlet,
+      BigDecimal lineValue) {
     String label() {
       return "stocktake " + stocktakeId + " on " + date.format(DAY);
     }
@@ -37,6 +43,12 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
       if (Boolean.TRUE.equals(partial)) return label() + " is partial";
       if (!STOCKTAKE_OUTLET.equals(outlet))
         return label() + (outlet == null ? " has no outlet" : " is for " + outlet);
+      if (StockWastageQuery.linesMissing(value, lineValue))
+        return label()
+            + " has lines for only "
+            + dollars(lineValue == null ? BigDecimal.ZERO : lineValue)
+            + " of its "
+            + dollars(value);
       return null;
     }
   }
@@ -85,12 +97,13 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
     Map<LocalDate, BigDecimal> ctb = ctbCogs(first, lastSunday);
     Optional<LocalDate> recordedThrough = inventory.purchasesRecordedThrough();
     LocalDate today = LocalDate.now(clock.clock());
+    Map<Integer, String> unusable = unusableReasons(counts);
 
     List<Opening[]> sides = new ArrayList<>();
     Set<Integer> chosen = new HashSet<>();
     for (LocalDate monday = first; !monday.isAfter(to); monday = monday.plusWeeks(1)) {
-      Opening opening = stockAfter(counts, monday.minusDays(1), today, "open");
-      Opening closing = stockAfter(counts, monday.plusDays(6), today, "close");
+      Opening opening = stockAfter(counts, unusable, monday.minusDays(1), today, "open");
+      Opening closing = stockAfter(counts, unusable, monday.plusDays(6), today, "close");
       sides.add(new Opening[] {opening, closing});
       for (Opening side : sides.getLast())
         if (side.stocktake() != null) chosen.add(side.stocktake().stocktakeId());
@@ -203,14 +216,61 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
     return null;
   }
 
+  private Map<Integer, String> unusableReasons(List<Count> counts) {
+    Map<Integer, String> reasons = new HashMap<>();
+    Map<Integer, Map<String, BigDecimal>> items = countedItems(counts);
+    List<Count> usable = new ArrayList<>();
+    for (Count count : counts) {
+      String why = count.unusable();
+      if (why == null) why = shortOfTypical(count, counts);
+      if (why == null) why = itemsLeftOut(count, usable, items);
+      if (why == null) usable.add(count);
+      else reasons.put(count.stocktakeId(), why);
+    }
+    return reasons;
+  }
+
+  private static String itemsLeftOut(
+      Count count, List<Count> usable, Map<Integer, Map<String, BigDecimal>> items) {
+    Count previous =
+        usable.reversed().stream()
+            .filter(c -> c.date().isBefore(count.date()))
+            .findFirst()
+            .orElse(null);
+    if (previous == null || previous.date().plusDays(PREVIOUS_COUNT_DAYS).isBefore(count.date()))
+      return null;
+    Map<String, BigDecimal> before = items.getOrDefault(previous.stocktakeId(), Map.of());
+    Set<String> counted = items.getOrDefault(count.stocktakeId(), Map.of()).keySet();
+    BigDecimal total = before.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+    List<BigDecimal> gone =
+        before.entrySet().stream()
+            .filter(e -> !counted.contains(e.getKey()))
+            .map(Map.Entry::getValue)
+            .toList();
+    BigDecimal value = gone.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+    if (value.signum() <= 0 || value.compareTo(total.multiply(MAX_UNCOUNTED_SHARE)) < 0)
+      return null;
+    return count.label()
+        + " counts none of "
+        + gone.size()
+        + (gone.size() == 1 ? " item" : " items")
+        + " worth "
+        + dollars(value)
+        + " in "
+        + previous.label();
+  }
+
   private static Opening stockAfter(
-      List<Count> counts, LocalDate sunday, LocalDate today, String verb) {
+      List<Count> counts,
+      Map<Integer, String> reasons,
+      LocalDate sunday,
+      LocalDate today,
+      String verb) {
     LocalDate start = sunday.plusDays(1), end = sunday.plusDays(CLOSING_WINDOW_DAYS);
     List<String> unusable = new ArrayList<>();
     for (Count count : counts) {
       if (count.date().isBefore(start) || count.date().isAfter(end)) continue;
-      String why = count.unusable();
-      if (why == null) why = shortOfTypical(count, counts);
+      String why = reasons.get(count.stocktakeId());
       if (why == null)
         return new Opening(
             new Stocktake(count.stocktakeId(), count.date(), count.value(), null, null),
@@ -268,21 +328,51 @@ public class ActualCogsQueryImpl implements ActualCogsQuery {
   private List<Count> counts(LocalDate from, LocalDate to) {
     return jdbc.query(
         """
-        select stocktake_id, stocktake_date, total_stock_value, is_partial, outlet_name
-          from canonical_stocktake
+        select s.stocktake_id, s.stocktake_date, s.total_stock_value, s.is_partial, s.outlet_name,
+               (select sum(c.line_value) from canonical_stock_count c
+                 where c.stocktake_id = s.stocktake_id and %s)
+          from canonical_stocktake s
          where source_system = 'CTB' and superseded_at is null and valid_to is null
            and stocktake_date between ? and ?
          order by stocktake_date, stocktake_id
-        """,
+        """
+            .formatted(current("c")),
         (rs, i) ->
             new Count(
                 rs.getInt(1),
                 rs.getObject(2, LocalDate.class),
                 rs.getBigDecimal(3),
                 rs.getObject(4, Boolean.class),
-                rs.getString(5)),
+                rs.getString(5),
+                rs.getBigDecimal(6)),
         from,
         to);
+  }
+
+  private Map<Integer, Map<String, BigDecimal>> countedItems(List<Count> counts) {
+    Map<Integer, Map<String, BigDecimal>> out = new HashMap<>();
+    Integer[] ids =
+        counts.stream()
+            .filter(c -> c.unusable() == null)
+            .map(Count::stocktakeId)
+            .toArray(Integer[]::new);
+    if (ids.length == 0) return out;
+    jdbc.query(
+        """
+        select c.stocktake_id, coalesce(nullif(btrim(c.stock_code), ''), c.product_name_key),
+               coalesce(sum(c.line_value), 0)
+          from canonical_stock_count c
+         where %s and c.stocktake_id = any(?)
+           and (c.quantity_on_hand > 0 or c.line_value > 0)
+         group by 1, 2
+        """
+            .formatted(current("c")),
+        rs -> {
+          out.computeIfAbsent(rs.getInt(1), k -> new HashMap<>())
+              .put(rs.getString(2), rs.getBigDecimal(3));
+        },
+        (Object) ids);
+    return out;
   }
 
   private static String current(String alias) {

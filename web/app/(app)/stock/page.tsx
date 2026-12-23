@@ -87,7 +87,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         outOfTarget={slot("outOfTarget")}
         table={slot("table")}
         underDevelopment={
-          <UnderDevelopment title="Stock variance by Food and Bev" description="Food and Bev COGS are in the COGS tab. Variance needs an expected quantity for each counted item, from sales and recipes, to set against what was counted." />
+          <UnderDevelopment title="Stock variance by Food and Bev" description="Food and Bev COGS are in the COGS tab. Cooking the Books compares expected stock with each count in its own variance report. That report isn't brought in here yet." />
         }
         notes={slot("notes")}
       />
@@ -260,7 +260,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       table: 
         <SectionCard title="Records"
           description={records.tab === "invoices" ? "Open checks first, then invoices newest first. Open an invoice to see its lines. Lines only on the PDF aren't counted as checks."
-            : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value."
+            : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value, and its lines add up to CTB's total."
             : records.tab === "cover" ? `Next ${COVER_DAYS} days, from the last count and forecast sales.`
             : records.tab === "cogs" ? "Opening stock + purchases ex GST − closing stock, for each Monday–Sunday week, for the whole venue. Each week needs the count taken after its Sunday, so the newest week waits for it."
             : undefined}>

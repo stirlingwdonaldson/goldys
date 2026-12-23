@@ -11,6 +11,7 @@ import com.goldys.platform.canonical.InvoiceLineInput;
 import com.goldys.platform.canonical.SaleItemInput;
 import com.goldys.platform.canonical.StockCountInput;
 import com.goldys.platform.canonical.StocktakeInput;
+import com.goldys.platform.semantic.ActualCogsQuery;
 import com.goldys.platform.semantic.RecipeCosting;
 import com.goldys.platform.semantic.RecipeMetricsQuery;
 import com.goldys.platform.semantic.StockCoverQuery;
@@ -125,6 +126,27 @@ class StockCoverQueryIntegrationTest {
     assertThat(query.earliestCompleteCount(DAY.minusDays(6), DAY.plusDays(3)))
         .map(StockCoverQuery.CountSnapshot::stocktakeId)
         .contains(3);
+  }
+
+  @Test
+  void aFullCountFromAnotherOutletIsNotUsedForStockCover() {
+    UUID raw = raw();
+    header(1, DAY.minusDays(7), "", raw);
+    header(2, DAY, raw);
+    header(3, DAY.plusDays(1), "Goldy's - CTB", raw);
+    for (int line = 1; line <= 10; line++) {
+      count(1, line, DAY.minusDays(7), "C" + line, "3", "100", raw);
+      count(2, line, DAY, "C" + line, "2", "100", raw);
+      count(3, line, DAY.plusDays(1), "C" + line, "3", "100", raw);
+    }
+
+    assertThat(query.latestCompleteCount(DAY.plusDays(3)).orElseThrow().stocktakeId()).isEqualTo(2);
+    assertThat(
+            query
+                .earliestCompleteCount(DAY.minusDays(30), DAY.plusDays(3))
+                .orElseThrow()
+                .stocktakeId())
+        .isEqualTo(2);
   }
 
   @Test
@@ -245,7 +267,11 @@ class StockCoverQueryIntegrationTest {
   }
 
   private void header(int id, LocalDate date, UUID raw) {
-    stocktakes.record(new StocktakeInput("CTB", id, date, "Week", "Pub", null, false, false, raw));
+    header(id, date, ActualCogsQuery.STOCKTAKE_OUTLET, raw);
+  }
+
+  private void header(int id, LocalDate date, String outlet, UUID raw) {
+    stocktakes.record(new StocktakeInput("CTB", id, date, "Week", outlet, null, false, false, raw));
   }
 
   private void count(

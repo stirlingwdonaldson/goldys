@@ -8,6 +8,8 @@ public interface ActualCogsQuery {
   int CLOSING_WINDOW_DAYS = 3;
   String STOCKTAKE_OUTLET = "Goldy's Tavern - DTP";
   int TYPICAL_VALUE_DAYS = 56;
+  int PREVIOUS_COUNT_DAYS = 14;
+  BigDecimal MAX_UNCOUNTED_SHARE = new BigDecimal("0.15");
   String FOOD_GL = "500";
   String BEV_GL = "502";
 
