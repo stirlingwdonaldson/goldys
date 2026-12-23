@@ -1,5 +1,6 @@
 package com.goldys.platform.canonical;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.goldys.platform.ingestion.port.ConnectorFetchException;
@@ -11,9 +12,11 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -28,6 +31,10 @@ class InventoryParentPublication {
       "Publication failed; retained parent capture can be retried";
   private static final String OBSERVED =
       "Observed members only; source completeness and absence semantics remain unverified";
+  private static final String MISSING_OR_MOVED =
+      "Prior native inventory member is missing or moved; absence authority is unverified";
+  private static final BigDecimal MAX_DIFFERENCE_FROM_TOTAL = new BigDecimal("0.05");
+  private static final int LINES_NAMED = 5;
   private final JdbcTemplate jdbc;
   private final CanonicalStocktakeService headers;
   private final CanonicalStockCountService counts;
@@ -70,6 +77,7 @@ class InventoryParentPublication {
             header.stocktakeDate(),
             headerContent(header),
             members,
+            differenceFromTotal(header, lines),
             fingerprint(List.of(header, lines, rawPages)));
     publish(
         plan,
@@ -99,8 +107,20 @@ class InventoryParentPublication {
             null,
             null,
             members,
+            null,
             fingerprint(List.of(parent, lines, rawPages)));
     publish(plan, () -> waste.recordAll(lines));
+  }
+
+  private static BigDecimal differenceFromTotal(
+      StocktakeInput header, List<StockCountInput> lines) {
+    if (header.totalStockValue() == null
+        || lines.stream().anyMatch(line -> line.lineValue() == null)) return null;
+    return lines.stream()
+        .map(StockCountInput::lineValue)
+        .reduce(BigDecimal.ZERO, BigDecimal::add)
+        .subtract(header.totalStockValue())
+        .abs();
   }
 
   private static void member(Map<Integer, LocalDate> members, int id, LocalDate date) {
@@ -232,7 +252,7 @@ class InventoryParentPublication {
   private UUID unchangedHold(Plan plan, String content, Instant observedFrom) {
     var latest =
         jdbc.query(
-            "select id,captured_to,held_at from inventory_parent_capture where source_system='CTB' and observation_kind=? and parent_id=? and status='HELD' and held_at is not null and content_sha256=? and qualification is distinct from ? and not exists(select 1 from inventory_parent_capture newer where newer.source_system='CTB' and newer.observation_kind=? and newer.parent_id=? and newer.captured_to>inventory_parent_capture.captured_to) order by captured_to desc limit 1",
+            "select id,captured_to,held_at from inventory_parent_capture where source_system='CTB' and observation_kind=? and parent_id=? and status='HELD' and held_at is not null and content_sha256=? and qualification is distinct from ? and not (observation_kind='COUNT' and qualification=?) and not exists(select 1 from inventory_parent_capture newer where newer.source_system='CTB' and newer.observation_kind=? and newer.parent_id=? and newer.captured_to>inventory_parent_capture.captured_to) order by captured_to desc limit 1",
             (rs, n) ->
                 new HeldCapture(
                     rs.getObject(1, UUID.class),
@@ -242,6 +262,7 @@ class InventoryParentPublication {
             plan.parent(),
             content,
             RETRYABLE,
+            MISSING_OR_MOVED,
             plan.kind(),
             plan.parent());
     if (latest.isEmpty() || !latest.getFirst().capturedTo().isBefore(observedFrom)) return null;
@@ -327,27 +348,89 @@ class InventoryParentPublication {
                     rs.getBigDecimal(4)),
             plan.parent());
     int absentZero = 0;
+    List<Integer> removed = new ArrayList<>();
     for (var member : current) {
       var observedDate = plan.members().get(member.line());
-      if (observedDate == null && count && member.zeroValued()) {
-        absentZero++;
+      if (observedDate == null && count) {
+        if (member.zeroValued()) absentZero++;
+        else removed.add(member.line());
         continue;
       }
       if (!member.date().equals(observedDate))
         return hold(
             id,
-            "Prior native inventory member is missing or moved; absence authority is unverified");
+            count ? "Prior stocktake line changed date; its move is unverified" : MISSING_OR_MOVED);
+    }
+    if (!removed.isEmpty()) {
+      String unproven = unprovenRemoval(plan);
+      if (unproven != null) return hold(id, "A line with a value is missing and " + unproven);
     }
     write.run();
+    counts.retire(plan.parent(), removed);
     jdbc.update(
         "update inventory_parent_capture set status='PUBLISHED',qualification=? where id=?",
-        absentZero == 0
-            ? OBSERVED
-            : "Observed members only; "
-                + absentZero
-                + " absent zero-valued prior members left current; absence semantics remain unverified",
+        publishedAs(absentZero, removed),
         id);
     return "PUBLISHED";
+  }
+
+  private static String publishedAs(int absentZero, List<Integer> removed) {
+    if (removed.isEmpty())
+      return absentZero == 0
+          ? OBSERVED
+          : "Observed members only; "
+              + absentZero
+              + " absent zero-valued prior members left current; absence semantics remain unverified";
+    String named =
+        removed.stream()
+            .sorted()
+            .limit(LINES_NAMED)
+            .map(String::valueOf)
+            .collect(java.util.stream.Collectors.joining(", "));
+    return "Complete capture agrees with CTB's total; retired lines CTB removed ("
+        + removed.size()
+        + "): "
+        + named
+        + (removed.size() > LINES_NAMED ? ", ..." : "")
+        + "; "
+        + absentZero
+        + " absent zero-valued prior members left current";
+  }
+
+  private String unprovenRemoval(Plan plan) {
+    if (plan.members().isEmpty()) return "CTB returned no lines";
+    if (!everyAdvertisedRowReceived(plan)) return "the capture lacks rows CTB advertised";
+    if (plan.differenceFromTotal() == null) return "CTB's total or a line value is missing";
+    if (plan.differenceFromTotal().compareTo(MAX_DIFFERENCE_FROM_TOTAL) > 0)
+      return "the lines do not add up to CTB's total";
+    return null;
+  }
+
+  private boolean everyAdvertisedRowReceived(Plan plan) {
+    int received = 0;
+    Integer advertised = null;
+    Set<Integer> lines = new HashSet<>();
+    for (UUID page : plan.pages()) {
+      JsonNode root;
+      try {
+        root =
+            JSON.readTree(
+                jdbc.queryForObject(
+                    "select payload_bytes from raw_record where id=?", byte[].class, page));
+      } catch (java.io.IOException failure) {
+        return false;
+      }
+      JsonNode total = root.path("totalCount");
+      if (!total.isIntegralNumber()
+          || !root.path("data").isArray()
+          || (advertised != null && advertised != total.intValue())) return false;
+      advertised = total.intValue();
+      for (JsonNode row : root.path("data")) {
+        received++;
+        lines.add(row.path("id").asInt());
+      }
+    }
+    return advertised != null && received == advertised && lines.equals(plan.members().keySet());
   }
 
   private String hold(UUID id, String reason) {
@@ -401,6 +484,7 @@ class InventoryParentPublication {
       LocalDate date,
       ObjectNode headerContent,
       Map<Integer, LocalDate> members,
+      BigDecimal differenceFromTotal,
       String digest) {}
 
   private record Retained(UUID id, boolean knownHold) {}

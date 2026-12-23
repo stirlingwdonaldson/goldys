@@ -5,12 +5,15 @@ are published. One transaction publishes the header, its present native members 
 parent receipt. Wastage uses the same bounded parent receipt and atomic present-line
 publication. Raw bytes are retained before interpretation and survive publication failure.
 
-A missing valued prior stock member, a missing wastage line, a changed member date or a
-moved stocktake header date holds the whole parent. This includes partial omissions and
-empty captures after valued members. An absent stock member whose quantity and line value
+A missing wastage line, a changed member date or a moved stocktake header date holds the
+whole parent. A missing valued prior stock member also holds it unless the capture is
+provably complete: every advertised row is in the retained pages and the lines agree with
+CTB's new total within 5 cents. Then the member is superseded, never deleted
+([decision](../decisions/2026-12-24-removed-stocktake-lines.md)). Short captures, totals that
+disagree and empty captures after valued members still hold. An absent stock member whose quantity and line value
 are both null or zero stays current and is counted in the capture qualification
 ([decision](../decisions/2026-12-11-ctb-zero-valued-stock-absence.md)). No omission
-retires a fact or creates zero. A first empty capture records delivery evidence and
+creates zero. A first empty capture records delivery evidence and
 creates no count/waste facts. Native signed stock line IDs, including recipe IDs,
 remain unchanged; wastage retains its existing positive line identity contract.
 

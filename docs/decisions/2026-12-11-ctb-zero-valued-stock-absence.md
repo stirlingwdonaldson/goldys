@@ -1,5 +1,8 @@
 # CTB zero-valued stocktake absence and unchanged holds
 
+A missing line with a value can now be retired when the capture is provably complete:
+[removed stocktake lines](2026-12-24-removed-stocktake-lines.md).
+
 CTB re-renders historical stocktakes from its current catalogue, so zero-count
 placeholder rows appear and disappear between captures. The 9 December comparison
 ([stock-comparison.json](../audits/failed-run-recovery-followup-2026-12-09/stock-comparison.json))

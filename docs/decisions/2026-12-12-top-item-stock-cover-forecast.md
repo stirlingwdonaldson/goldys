@@ -73,11 +73,10 @@ unreliable, and the owner asked for this limit.
   - Series with fewer than 28 known days get no forecast.
   - Negative quantiles are clipped to zero.
   - Trailing missing days are forecast through, so forecast dates never shift.
-- **Expected on hand** is the latest complete stocktake, plus invoice quantities dated on
+- **Expected on hand** is the latest stocktake COGS would also use
+  ([rule](2026-12-23-short-stocktakes.md)), plus invoice quantities dated on
   or after the count, minus recipe usage from the count date to yesterday.
   - The count is treated as opening stock on its date.
-  - Stocktake completeness uses the same rule as the Stocktakes screen (see
-    [stock and wastage previews](2026-12-12-stock-wastage-previews.md)).
   - From today, each day adds that day's invoiced deliveries and subtracts the median
     forecast.
   - A day is a **shortfall** when its median forecast is more than the expected stock

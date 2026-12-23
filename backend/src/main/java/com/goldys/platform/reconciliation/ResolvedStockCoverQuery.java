@@ -1,6 +1,5 @@
 package com.goldys.platform.reconciliation;
 
-import com.goldys.platform.semantic.ActualCogsQuery;
 import com.goldys.platform.semantic.RecipeMetricsQuery;
 import com.goldys.platform.semantic.StockCoverQuery;
 import java.math.BigDecimal;
@@ -13,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -20,16 +20,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ResolvedStockCoverQuery implements StockCoverQuery {
-  static final double MIN_LINE_SHARE = 0.8;
-  static final double MIN_VALUE_SHARE = 0.5;
-  private static final int TYPICAL_COUNT_WINDOW_DAYS = 120;
+  private static final int LATEST_COUNT_DAYS = 120;
   static final BigDecimal MAX_SERVE_BASE_VOLUME = new BigDecimal("3");
 
   private final JdbcTemplate jdbc;
+  private final UsableStocktakes stocktakes;
   private final RecipeMetricsQuery recipes;
 
-  public ResolvedStockCoverQuery(JdbcTemplate jdbc, RecipeMetricsQuery recipes) {
+  public ResolvedStockCoverQuery(
+      JdbcTemplate jdbc, UsableStocktakes stocktakes, RecipeMetricsQuery recipes) {
     this.jdbc = jdbc;
+    this.stocktakes = stocktakes;
     this.recipes = recipes;
   }
 
@@ -206,62 +207,23 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
   @Override
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public Optional<CountSnapshot> latestCompleteCount(LocalDate onOrBefore) {
-    return completeCounts(onOrBefore.minusDays(TYPICAL_COUNT_WINDOW_DAYS), onOrBefore).stream()
+    return usableCounts(onOrBefore.minusDays(LATEST_COUNT_DAYS), onOrBefore)
         .reduce((first, second) -> second)
-        .map(h -> new CountSnapshot(h.id(), h.date(), countLines(h.id())));
+        .map(this::snapshot);
   }
 
   @Override
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public Optional<CountSnapshot> earliestCompleteCount(LocalDate from, LocalDate onOrBefore) {
-    return completeCounts(from, onOrBefore).stream()
-        .findFirst()
-        .map(h -> new CountSnapshot(h.id(), h.date(), countLines(h.id())));
+    return usableCounts(from, onOrBefore).findFirst().map(this::snapshot);
   }
 
-  private record CountHeader(int id, LocalDate date, int lines, BigDecimal value) {}
-
-  private List<CountHeader> completeCounts(LocalDate from, LocalDate to) {
-    List<CountHeader> headers =
-        jdbc.query(
-            """
-            select s.stocktake_id, s.stocktake_date, l.line_count, l.known_value
-            from canonical_stocktake s
-            cross join lateral (
-              select count(*) as line_count, sum(c.line_value) as known_value
-              from canonical_stock_count c
-              where c.source_system=s.source_system and c.stocktake_id=s.stocktake_id
-                and c.superseded_at is null
-            ) l
-            where s.superseded_at is null and s.outlet_name = ? and s.stocktake_date between ? and ?
-            order by s.stocktake_date, s.stocktake_id
-            """,
-            (rs, n) ->
-                new CountHeader(
-                    rs.getInt("stocktake_id"),
-                    rs.getObject("stocktake_date", LocalDate.class),
-                    rs.getInt("line_count"),
-                    rs.getBigDecimal("known_value")),
-            ActualCogsQuery.STOCKTAKE_OUTLET,
-            from,
-            to);
-    Double typicalLines =
-        median(headers.stream().filter(h -> h.lines() > 0).map(h -> (double) h.lines()).toList());
-    Double typicalValue =
-        median(
-            headers.stream()
-                .filter(h -> h.value() != null && h.value().signum() > 0)
-                .map(h -> h.value().doubleValue())
-                .toList());
-    return headers.stream()
-        .filter(h -> complete(h.lines(), h.value(), typicalLines, typicalValue))
-        .toList();
+  private Stream<UsableStocktakes.Count> usableCounts(LocalDate from, LocalDate to) {
+    return stocktakes.between(from, to).stream().filter(count -> count.unusable() == null);
   }
 
-  static boolean complete(int lines, BigDecimal value, Double typicalLines, Double typicalValue) {
-    if (lines == 0 || value == null || value.signum() <= 0) return false;
-    if (typicalLines != null && lines < typicalLines * MIN_LINE_SHARE) return false;
-    return typicalValue == null || value.doubleValue() >= typicalValue * MIN_VALUE_SHARE;
+  private CountSnapshot snapshot(UsableStocktakes.Count count) {
+    return new CountSnapshot(count.stocktakeId(), count.date(), countLines(count.stocktakeId()));
   }
 
   private Map<String, List<CountedLine>> countLines(int stocktakeId) {
@@ -304,12 +266,5 @@ public class ResolvedStockCoverQuery implements StockCoverQuery {
                 rs.getBigDecimal("unit_cost")),
         from,
         to);
-  }
-
-  private static Double median(List<Double> values) {
-    if (values.isEmpty()) return null;
-    List<Double> sorted = values.stream().sorted().toList();
-    int mid = sorted.size() / 2;
-    return sorted.size() % 2 == 1 ? sorted.get(mid) : (sorted.get(mid - 1) + sorted.get(mid)) / 2;
   }
 }
