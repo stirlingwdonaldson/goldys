@@ -15,6 +15,9 @@ Data flows raw ledger → bitemporal canonical → reconciliation → resolved p
 - Source work: read the relevant `docs/connectors/source-access.md` and
   `matching-and-identity.md` sections. Prove real sample/schema access before design;
   stop dependent work if unavailable. Parsers need measured hit rates on real samples.
+- Portal checks: agents on this VM can sign in to CTB and Lightspeed in a browser, look-only,
+  with `ops/agents/portals.py`. Read `docs/agents/portal-access.md` first; do not report
+  these portals as inaccessible without trying it.
 - UI work: read `DESIGN.md` and follow its component-first workflow before writing
   markup. Reuse or extend Goldy's components; create missing shared controls rather
   than assembling primitives in pages. Keep the visual style,
@@ -88,7 +91,8 @@ scope grants no access. Manager mapping and customer-balance scope remain open.
 - Never operate the production Compose stack (`docker-compose.prod.yml`, `.env.prod`,
   project `goldys-prod`) unless the user asks for that exact operation. Never run
   `down -v` on it or delete its volumes.
-- Never read, print or copy real environment files or credentials.
+- Never read, print or copy real environment files or credentials. Signing in to portals
+  through `ops/agents/portals.py` is allowed; opening its login files is not.
 - Work in a separate checkout/worktree. Do not switch/reset production's checkout.
 - Production database sessions are read-only with `default_transaction_read_only=on`.
 - Keep tool-level destructive-command/secret denies. Historical runbooks and skill
