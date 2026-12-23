@@ -40,6 +40,8 @@ export function datasetLabel(dataset: string): string {
       return "Suppliers";
     case "ctb-stock-orders":
       return "Stock orders";
+    case "ctb-stock-variance":
+      return "Stock variance";
     case "ctb-statements":
       return "Statements";
     case "ctb-reference-data":

@@ -255,8 +255,12 @@ Notes:
 - `Sale/GetVarianceReportData` works with `stocktakeStartDate` and `stocktakeEndDate` (ISO, both
   real stocktake dates), verified 4 November 2026: 407 rows for 19–26 October in `data.items`.
   It failed earlier because `fromDate`/`toDate` were sent. `tsoh` is expected stock and
-  `variance` is `endCount − tsoh`. Not ingested yet; the full request and its limits are in
+  `variance` is `endCount − tsoh`. The full request and its limits are in
   [issue 457](https://github.com/stirlingwdonaldson/goldys/issues/457).
+  Since December 2026 the full CTB pull fetches it (`ctb-stock-variance`, reference
+  `stock-variance:<start>:<end>`) between consecutive usable stocktakes that closed in the last
+  35 days. Pages hold 1,000 rows; `requestNewDataset` is true only on the first page. See the
+  [decision](../decisions/2026-12-23-stock-variance-food-bev.md).
 - `Report/MissingRevenueReport` (`startDate`, `endDate` ISO; other parameter names are ignored
   and give today only) returns a **report token** (a hex id in `Info`). The workbook is
   `GET /aspx/DisplayReportXLS.aspx?r_id=<token>`, one block of missing dates per outlet. Read by the

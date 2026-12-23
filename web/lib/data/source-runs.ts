@@ -83,6 +83,7 @@ const DATASETS: Record<string, string> = {
   "sftp": "Invoice files",
   "ctb-suppliers": "Suppliers",
   "ctb-stock-orders": "Stock orders",
+  "ctb-stock-variance": "Stock variance",
   "ctb-statements": "Statements",
   "ctb-reference-data": "Reference data",
   "ctb-recipes": "Recipes",

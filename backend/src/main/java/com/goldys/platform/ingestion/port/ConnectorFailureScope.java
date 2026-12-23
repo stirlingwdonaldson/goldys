@@ -18,6 +18,7 @@ public record ConnectorFailureScope(String scope, String failureType, List<UUID>
           "ctb-invoices-ajax",
           "ctb-suppliers",
           "ctb-stock-orders",
+          "ctb-stock-variance",
           "ctb-statements",
           "ctb-reference-data",
           "ctb-recipe-refresh",

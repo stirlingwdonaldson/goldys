@@ -223,6 +223,42 @@ public class CtbClient {
                 "true")));
   }
 
+  public CtbPage getVarianceReport(
+      java.time.LocalDate openingStocktake,
+      java.time.LocalDate closingStocktake,
+      int start,
+      int limit) {
+    return page(
+        "Sale/GetVarianceReportData",
+        post(
+            "/Sale/GetVarianceReportData",
+            form(
+                "stocktakeStartDate",
+                openingStocktake.toString(),
+                "stocktakeEndDate",
+                closingStocktake.toString(),
+                "stockSupplierGroupNames",
+                "[]",
+                "varianceValueType",
+                "NONE",
+                "stockCategoryId",
+                "",
+                "isNotIncludingSubRecipeIngredient",
+                "false",
+                "isNotIncludingNonFoodItem",
+                "false",
+                "isIncludeRecipeIngredientWastage",
+                "true",
+                "isGroupByBaseProduct",
+                "true",
+                "requestNewDataset",
+                String.valueOf(start == 0),
+                "start",
+                String.valueOf(start),
+                "limit",
+                String.valueOf(limit))));
+  }
+
   public CtbPage getWastageRecordDetail(int wastageRecordId, int start, int limit) {
     return page(
         "WastageRecord/GetWastageRecordDetailByWastageRecordId",
@@ -315,6 +351,7 @@ public class CtbClient {
     if ((action.equals("Sale/SearchDistinctSaleItemsForLinkingWithRecipes")
             || action.equals("Sale/SearchSaleItemsByDateRange")
             || action.equals("Stocktake/SearchStocktakes")
+            || action.equals("Sale/GetVarianceReportData")
             || action.equals("StockOrder/SearchStockOrders")
             || action.equals("Stocktake/GetStocktakeDetailByStocktakeId")
             || action.equals("WastageRecord/SearchWastageRecords")

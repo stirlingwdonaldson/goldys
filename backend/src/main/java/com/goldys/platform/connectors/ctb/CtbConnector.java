@@ -60,6 +60,7 @@ public class CtbConnector implements SourceConnector {
   private final CanonicalWastageIngest wastageIngest;
   private final VenueClock venueClock;
   private CtbRecipeRefresh recipeRefresh;
+  private CtbStockVarianceRefresh stockVariance;
 
   public CtbConnector(
       CtbClient client,
@@ -101,6 +102,11 @@ public class CtbConnector implements SourceConnector {
     this.recipeRefresh = recipeRefresh;
   }
 
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  void setStockVariance(CtbStockVarianceRefresh stockVariance) {
+    this.stockVariance = stockVariance;
+  }
+
   @Override
   public String sourceSystem() {
     return "CTB";
@@ -133,6 +139,8 @@ public class CtbConnector implements SourceConnector {
         failures,
         () -> pullSingle("ctb-suppliers", client::getAllSuppliers, sink));
     pull("ctb-stocktakes", failures, () -> stocktakes.fetch(client, sink));
+    if (stockVariance != null)
+      pull(CtbStockVarianceRefresh.FETCHER, failures, () -> stockVariance.fetch(client, sink));
     pull("ctb-wastage", failures, () -> pullWastage(sink, failures));
     pull("ctb-stock-orders", failures, () -> stockOrders.fetch(client, sink));
     pull("ctb-statements", failures, () -> pullStatements(sink));
