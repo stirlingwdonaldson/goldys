@@ -18,7 +18,9 @@ Paths below are relative to `backend/src/main/java/com/goldys/platform/`.
 2. Read `docs/connectors/matching-and-identity.md` for the canonical entity the
    source feeds. If it's a new entity, follow `docs/architecture/adding-a-domain.md`
    and add a section to the matching doc.
-3. Look at what already exists for the source in `connectors/<source>/` and
+3. For CTB or Lightspeed, check the live portal through the agent browser sign-in
+   (`docs/agents/portal-access.md`), look-only.
+4. Look at what already exists for the source in `connectors/<source>/` and
    `api/*IngestController.java`. Most sources already have an ingestion path.
 
 | Source | Current path | Code |
