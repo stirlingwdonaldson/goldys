@@ -229,6 +229,36 @@ class ActualCogsQueryIntegrationTest {
         .isEqualTo("Most of stocktake 60 on Tue 2 Dec has no GL code in CTB");
   }
 
+  @Test
+  void aCountMissingLinesOrLeavingOutMuchOfThePreviousCountNeverClosesAWeek() {
+    gl("SUPPLIER", "bar", "502");
+    String outlet = ActualCogsQuery.STOCKTAKE_OUTLET;
+    stocktake(80, WEEK1, "1000.00", false, outlet, false);
+    count(80, 1, "GIN", "Bar", null, "860");
+    count(80, 2, "KEG", "Bar", null, "140");
+    stocktake(81, WEEK2, "900.00", false, outlet, false);
+    count(81, 1, "GIN", "Bar", null, "900");
+    count(81, 2, "KEG", "Bar", null, "0");
+    assertThat(query.weeks(WEEK1, WEEK1).getFirst().closing().stocktakeId()).isEqualTo(81);
+
+    jdbc.update(
+        "update canonical_stock_count set line_value = case stock_code when 'KEG' then 150 else 850 end where stocktake_id = 80");
+    Week kegless = query.weeks(WEEK1, WEEK1).getFirst();
+    assertThat(kegless.cogs()).isNull();
+    assertThat(kegless.missingReason())
+        .endsWith(
+            "stocktake 81 on Mon 8 Dec counts none of 1 item worth $150 in stocktake 80 on Mon 1 Dec");
+
+    stocktake(82, WEEK3.plusDays(1), "900.00", false, outlet, false);
+    count(82, 1, "GIN", "Bar", null, "900");
+    assertThat(query.weeks(WEEK2, WEEK2).getFirst().closing().stocktakeId()).isEqualTo(82);
+
+    jdbc.update("update canonical_stock_count set line_value = 881 where stocktake_id = 82");
+    assertThat(query.weeks(WEEK2, WEEK2).getFirst().closing()).isNull();
+    assertThat(query.weeks(WEEK3, WEEK3).getFirst().missingReason())
+        .endsWith("stocktake 82 on Tue 16 Dec has lines for only $881 of its $900");
+  }
+
   private void gl(String kind, String key, String code) {
     jdbc.update(
         "insert into canonical_gl_code (id, logical_entity_id, source_system, source_record_ref, raw_record_id, subject_kind, subject_key, gl_code, valid_from, recorded_at) values (gen_random_uuid(), gen_random_uuid(), 'CTB', ?, ?, ?, ?, ?, now(), now())",

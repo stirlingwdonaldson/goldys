@@ -41,6 +41,7 @@ invoice exports; later exports record them as they arrive.
 
 ## Not done
 
-- Stock variance by category: counts carry no expected quantity.
+- Stock variance by category: CTB's variance report supplies expected stock but isn't ingested
+  ([issue 457](https://github.com/stirlingwdonaldson/goldys/issues/457)). An earlier note here said no expected quantity existed; that was wrong.
 - Weekly report and Excel rows for Food and Bev COGS.
 - A code for Oceanmade (seafood) in CTB, which the owner can set there.

@@ -144,6 +144,11 @@ describe("stocktakes", () => {
     ]);
   });
 
+  it("never calls a count complete when its lines fall short of CTB's total", () => {
+    const counted = countStocktakes([take("2026-11-01", 400, 40000), { ...take("2026-11-08", 400, 39000), sourceTotalValue: 60000 }, take("2026-11-15", 400, 41000)]);
+    expect(counted.map(item => [item.complete, item.change])).toEqual([[true, 1000], [false, null], [true, null]]);
+  });
+
   it("matches items by stock id and unit, never adding across units", () => {
     const changes = stocktakeChanges(
       [line(1, "kg", 6, 60), line(2, "kg", 3, 30), line(3, "each", 1, 5), line(null, "kg", 9, 9)],

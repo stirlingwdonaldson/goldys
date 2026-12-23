@@ -320,13 +320,16 @@ function median(values: readonly number[]): number {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
+const MIN_SHARE_OF_TOTAL_IN_LINES = 0.98;
+
 export function countStocktakes(stocktakes: readonly StocktakeHeader[]): CountedStocktake[] {
   const lines = median(stocktakes.map(take => take.lineCount));
   const values = median(stocktakes.flatMap(take => take.knownLineValue !== null && take.knownLineValue > 0 ? [take.knownLineValue] : []));
   const ordered = [...stocktakes].sort((a, b) => a.date.localeCompare(b.date));
   let previous: number | null = null;
   const counted = ordered.map(take => {
-    const complete = take.knownLineValue !== null && take.knownLineValue > 0 && take.lineCount >= lines * 0.8 && take.knownLineValue > values / 2;
+    const complete = take.knownLineValue !== null && take.knownLineValue > 0 && take.lineCount >= lines * 0.8 && take.knownLineValue > values / 2
+      && take.knownLineValue >= (take.sourceTotalValue ?? 0) * MIN_SHARE_OF_TOTAL_IN_LINES;
     const change = complete && previous !== null && take.knownLineValue !== null ? take.knownLineValue - previous : null;
     if (complete) previous = take.knownLineValue;
     return { ...take, complete, change };
