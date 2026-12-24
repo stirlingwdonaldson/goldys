@@ -1,94 +1,26 @@
 from __future__ import annotations
 
-import logging
-
 import numpy as np
 import pandas as pd
 
-from external import Config, build_external_features
-from features import (
-    TARGET_NET,
-    TARGET_SHARE,
-    add_calendar_features,
-    add_lag_features,
-    prepare_matrix,
-)
-from model import TrainedModels, score
+from external import WEATHER_COLUMNS, Config, build_external_features
 
-LOGGER = logging.getLogger(__name__)
+TARGET_NET = "net_revenue"
+TARGET_SHARE = "food_share"
 
+PUBLIC_HOLIDAY_FEATURE_COLUMNS = [
+    "public_holiday",
+    "public_holiday_eve",
+    "day_after_public_holiday",
+]
 
-MATURING_COLUMNS = ["booked_covers"]
+WEATHER_FEATURE_COLUMNS = [c for c in WEATHER_COLUMNS if c != "weather_source"]
 
+MIN_SHARE_DAYS = 28
+MIN_SHARE_COVERAGE = 0.8
 
-def _exponential_maturity(lead: np.ndarray, floor: float, tau: float) -> np.ndarray:
-
-    return floor + (1.0 - floor) * np.exp(-lead / tau)
-
-
-def estimate_pickup_curve(
-    daily: pd.DataFrame,
-    snapshot_date: pd.Timestamp,
-    *,
-    max_lead: int = 60,
-    column: str = "booked_covers",
-) -> pd.Series:
-
-
-    flat = pd.Series(1.0, index=range(max_lead + 1))
-    history = daily[daily["date"] < snapshot_date]
-    future = daily[daily["date"] >= snapshot_date].copy()
-
-    if history.empty or future.empty:
-        LOGGER.warning(
-            "Cannot estimate a pickup curve without both settled history and "
-            "future bookings — assuming the book is always complete, which "
-            "will bias longer-horizon forecasts low."
-        )
-        return flat
-
-    settled_by_dow = history.groupby(history["date"].dt.dayofweek)[column].mean()
-    future["lead"] = (future["date"] - snapshot_date).dt.days
-    future["expected_final"] = future["date"].dt.dayofweek.map(settled_by_dow)
-    future = future[
-        (future["expected_final"] > 0) & future["lead"].between(0, max_lead)
-    ]
-    if len(future) < 5:
-        LOGGER.warning(
-            "Only %d future dates with bookings — too few to estimate a pickup "
-            "curve. Falling back to the same-weekday average for future days.",
-            len(future),
-        )
-        return flat
-
-    ratio = (future[column] / future["expected_final"]).clip(0, 1.2).to_numpy()
-    lead = future["lead"].to_numpy(dtype="float64")
-
-    try:
-        from scipy.optimize import curve_fit
-
-        params, _ = curve_fit(
-            _exponential_maturity,
-            lead,
-            ratio,
-            p0=[0.05, 7.0],
-            bounds=([0.0, 0.5], [0.6, 60.0]),
-            maxfev=20000,
-        )
-        floor, tau = float(params[0]), float(params[1])
-    except Exception as exc:
-        LOGGER.warning(
-            "Pickup-curve fit failed (%s) — falling back to a fixed 7-day "
-            "half-life, which is the shape usually seen in casual dining.",
-            exc,
-        )
-        floor, tau = 0.15, 7.0
-
-    index = np.arange(max_lead + 1)
-    curve = pd.Series(
-        _exponential_maturity(index.astype("float64"), floor, tau), index=index
-    )
-    return curve.clip(lower=0.02, upper=1.0)
+_FALLBACK_FLOOR, _FALLBACK_DAYS = 0.15, 7.0
+_HOLIDAY_SUNDAY_WEIGHT = 0.8
 
 
 def weekday_curve_frame(pickup_curve: list[list[float] | None] | None) -> pd.DataFrame | None:
@@ -106,291 +38,139 @@ def weekday_curve_frame(pickup_curve: list[list[float] | None] | None) -> pd.Dat
     return pd.DataFrame(columns).clip(lower=0.02, upper=1.0)
 
 
-def apply_maturity(
-    daily: pd.DataFrame,
-    snapshot_date: pd.Timestamp | None,
-    curve: pd.Series | None = None,
-    *,
-    columns: list[str] | None = None,
-    weekday_curve: pd.DataFrame | None = None,
+def _usual_covers(history: pd.DataFrame, dates: pd.Series) -> pd.Series:
+    usual = history.groupby(history["date"].dt.day_of_week)["booked_covers"].mean()
+    return dates.dt.day_of_week.map(usual).astype("float64")
+
+
+def top_up_bookings(
+    daily: pd.DataFrame, today: pd.Timestamp, weekday_curve: pd.DataFrame | None = None
 ) -> pd.DataFrame:
-
-
-    if snapshot_date is None or daily.empty:
-        return daily
-
-    columns = columns or [c for c in MATURING_COLUMNS if c in daily.columns]
-    if curve is None:
-        curve = estimate_pickup_curve(daily, snapshot_date)
-
     out = daily.copy()
-    future_mask = out["date"] >= snapshot_date
-    if not future_mask.any():
+    out["booked_covers"] = out["booked_covers"].astype("float64")
+    future = out["date"] >= today
+    if not future.any():
         return out
-
-    history = out[~future_mask]
-    lead = (out.loc[future_mask, "date"] - snapshot_date).dt.days
-    maturity = lead.clip(0, curve.index.max()).map(curve).astype("float64")
-    dow = out.loc[future_mask, "date"].dt.dayofweek
+    lead = (out.loc[future, "date"] - today).dt.days.to_numpy() + 1
+    dow = out.loc[future, "date"].dt.day_of_week.to_numpy()
+    share = _FALLBACK_FLOOR + (1 - _FALLBACK_FLOOR) * np.exp(-lead / _FALLBACK_DAYS)
     if weekday_curve is not None:
-        capped = lead.clip(0, len(weekday_curve) - 1).to_numpy()
-        learned = np.array(
-            [weekday_curve.at[l, d] for l, d in zip(capped, dow.to_numpy())], dtype="float64"
-        )
-        maturity = maturity.where(np.isnan(learned), pd.Series(learned, index=maturity.index))
-
-    for column in columns:
-
-
-        out[column] = out[column].astype("float64")
-        settled_by_dow = history.groupby(history["date"].dt.dayofweek)[column].mean()
-        fallback = dow.map(settled_by_dow).astype("float64")
-        observed = out.loc[future_mask, column].astype("float64")
-        expected_remaining = (1.0 - maturity) * fallback
-        out.loc[future_mask, column] = (observed + expected_remaining).fillna(fallback)
-
-    out["book_maturity"] = np.nan
-    out.loc[future_mask, "book_maturity"] = maturity.to_numpy()
-    out["book_maturity"] = out["book_maturity"].fillna(1.0)
+        capped = np.minimum(lead, len(weekday_curve) - 1)
+        learned = np.array([weekday_curve.at[n, d] for n, d in zip(capped, dow)])
+        share = np.where(np.isnan(learned), share, learned)
+    usual = _usual_covers(out[~future], out.loc[future, "date"])
+    observed = out.loc[future, "booked_covers"]
+    out.loc[future, "booked_covers"] = (observed + (1.0 - share) * usual).fillna(usual)
     return out
-
-
-def simulate_book_maturity(
-    daily: pd.DataFrame, cutoff: pd.Timestamp, curve: pd.Series
-) -> pd.DataFrame:
-
-
-    if daily.empty:
-        return daily
-
-    out = daily.copy()
-    future_mask = out["date"] > cutoff
-    if not future_mask.any():
-        return out
-
-    lead = (out.loc[future_mask, "date"] - cutoff).dt.days
-    maturity = lead.clip(0, curve.index.max()).map(curve).astype("float64")
-
-    for column in MATURING_COLUMNS:
-        if column in out.columns:
-            out[column] = out[column].astype("float64")
-            out.loc[future_mask, column] = out.loc[future_mask, column] * maturity
-
-    return apply_maturity(out, cutoff + pd.Timedelta(days=1), curve=curve)
-
-
-def _estimate_future_bookings(frame: pd.DataFrame, cutoff: pd.Timestamp) -> pd.Series:
-
-
-    history = frame[(frame["date"] <= cutoff) & frame["booked_covers"].notna()]
-    if history.empty:
-        return frame["booked_covers"]
-
-    recent = history[history["date"] > cutoff - pd.Timedelta(days=56)]
-    recent = recent if not recent.empty else history
-    by_dow = recent.groupby(recent["date"].dt.dayofweek)["booked_covers"].mean()
-
-    filled = frame["booked_covers"].copy()
-    missing = filled.isna() & (frame["date"] > cutoff)
-    filled.loc[missing] = frame.loc[missing, "date"].dt.dayofweek.map(by_dow)
-    return filled
 
 
 def build_future_frame(
     internal: pd.DataFrame,
     config: Config,
     *,
-    horizon: int | None = None,
-    force_refresh: bool = False,
-    simulate_maturity: bool = False,
+    horizon: int,
     pickup_curve: list[list[float] | None] | None = None,
 ) -> tuple[pd.DataFrame, pd.Timestamp, tuple[str, ...]]:
-
-
-    horizon = int(horizon or config.get("forecast.horizon_days", 14))
-
-
     labelled = internal.loc[internal[TARGET_NET].notna(), "date"]
     if labelled.empty:
         raise ValueError("Internal data has no actual revenue — nothing to model")
     cutoff = labelled.max()
-
-    history_start = pd.Timestamp(config.get("data.history_start", "2025-01-01"))
-    start = min(history_start, internal["date"].min())
-
-
-    end = cutoff + pd.Timedelta(days=horizon)
-
-    spine = pd.DataFrame({"date": pd.date_range(start, end, freq="D")})
-    frame = spine.merge(internal, on="date", how="left")
-
-    external = build_external_features(config, start, end, force_refresh=force_refresh)
+    start, end = internal["date"].min(), cutoff + pd.Timedelta(days=horizon)
+    frame = pd.DataFrame({"date": pd.date_range(start, end, freq="D")}).merge(
+        internal, on="date", how="left"
+    )
+    external = build_external_features(config, start, end)
     frame = frame.merge(external.frame, on="date", how="left")
-
-    frame = add_calendar_features(frame)
-
-
     frame["observed_booked_covers"] = frame["booked_covers"]
-
-
-    today = pd.Timestamp.now(
-        tz=config.get("venue.timezone", "Australia/Melbourne")
-    ).normalize().tz_localize(None)
-    snapshot = max(today, cutoff + pd.Timedelta(days=1))
-    curve = estimate_pickup_curve(frame, snapshot)
-    if simulate_maturity:
-        frame = simulate_book_maturity(frame, cutoff, curve)
-    else:
-        frame = apply_maturity(
-            frame, snapshot, curve=curve, weekday_curve=weekday_curve_frame(pickup_curve)
-        )
-
-
-    frame["booked_covers"] = _estimate_future_bookings(frame, cutoff)
-    frame = frame[frame["date"] >= internal["date"].min()].reset_index(drop=True)
+    today = (
+        pd.Timestamp.now(tz=config.require("venue.timezone")).normalize().tz_localize(None)
+    )
+    frame = top_up_bookings(
+        frame, max(today, cutoff + pd.Timedelta(days=1)), weekday_curve_frame(pickup_curve)
+    )
+    unbooked = frame["booked_covers"].isna() & (frame["date"] > cutoff)
+    frame.loc[unbooked, "booked_covers"] = _usual_covers(
+        frame[frame["date"] <= cutoff], frame.loc[unbooked, "date"]
+    )
     return frame, cutoff, external.warnings
 
 
-def forecast(
-    internal: pd.DataFrame,
-    models: TrainedModels,
-    config: Config,
-    *,
-    horizon: int | None = None,
-    force_refresh: bool = False,
-    feature_sink: list[dict] | None = None,
-    simulate_maturity: bool = False,
-) -> pd.DataFrame:
+def weekday_baseline(history: pd.Series, dates: pd.Series) -> list[float | None]:
+    recent = history.groupby(history.index.day_of_week).apply(lambda s: s.iloc[-4:].mean())
+    return [recent.get(day.day_of_week) for day in dates]
 
 
-    frame, cutoff, _warnings = build_future_frame(
-        internal,
-        config,
-        horizon=horizon,
-        force_refresh=force_refresh,
-        simulate_maturity=simulate_maturity,
-    )
+def apply_holidays(
+    history: pd.Series,
+    names: pd.Series,
+    dates: list[pd.Timestamp],
+    quantiles: list[list[float]],
+) -> tuple[list[str], list[str]]:
+    applied: list[str] = []
+    unknown: list[str] = []
 
-    future_dates = frame.loc[frame["date"] > cutoff, "date"].sort_values()
-    if future_dates.empty:
-        LOGGER.warning("No future dates to forecast")
-        return pd.DataFrame()
+    def recent(dow: int) -> pd.Series:
+        return history[history.index.day_of_week == dow].iloc[-4:]
 
-    working = frame.copy()
-    predictions: list[dict] = []
-
-    for target_date in future_dates:
-        featured = add_lag_features(working, config)
-        row = featured[featured["date"] == target_date]
-
-        net = float(
-            np.expm1(models.net_model.predict(prepare_matrix(row, models.features))[0])
-        )
-        net = max(net, 0.0)
-
-        share = float(
-            models.share_model.predict(prepare_matrix(row, models.share_features))[0]
-        )
-        share = float(np.clip(share, 0.05, 0.95))
-
-
-        mask = working["date"] == target_date
-        working.loc[mask, TARGET_NET] = net
-        working.loc[mask, TARGET_SHARE] = share
-        working.loc[mask, "food_revenue"] = net * share
-        working.loc[mask, "bev_revenue"] = net * (1 - share)
-
-        if feature_sink is not None:
-            vector = prepare_matrix(row, models.features).iloc[0]
-            feature_sink.append(
-                {
-                    "date": target_date.strftime("%Y-%m-%d"),
-                    "features": {
-                        name: (None if pd.isna(value) else float(value))
-                        for name, value in vector.items()
-                    },
-                }
+    for i, day in enumerate(dates):
+        name = names.get(day, "")
+        median = quantiles[0][i]
+        if not name or not np.isfinite(median) or median <= 0:
+            continue
+        same_weekday = recent(day.day_of_week)
+        if day.day_of_week < 4:
+            sundays = recent(6)
+            if len(same_weekday) < 2 or len(sundays) < 2:
+                unknown.append(f"{name} {day.date()}")
+                continue
+            level = (
+                _HOLIDAY_SUNDAY_WEIGHT * sundays.mean()
+                + (1 - _HOLIDAY_SUNDAY_WEIGHT) * same_weekday.mean()
             )
-
-        baseline = row["net_revenue_dow_mean_4"].to_numpy(dtype=float)
-        predictions.append(
-            {
-                "date": target_date,
-                "day": target_date.day_name(),
-                "forecast_net_revenue": net,
-                "forecast_food_revenue": net * share,
-                "forecast_bev_revenue": net * (1 - share),
-                "forecast_food_share": share,
-                "baseline_net_revenue": (
-                    float(baseline[0]) if baseline.size and not np.isnan(baseline[0])
-                    else np.nan
-                ),
-                "bookings_used": row["booked_covers"].to_numpy(dtype=float)[0]
-                if row["booked_covers"].notna().any()
-                else np.nan,
-                "public_holiday": row["public_holiday"].to_numpy()[0],
-                "public_holiday_name": row["public_holiday_name"].to_numpy()[0],
-                "school_holiday": row["school_holiday"].to_numpy()[0],
-                "uni_in_session": row["uni_in_session"].to_numpy()[0],
-                "service_temp_max_c": row["service_temp_max_c"].to_numpy()[0],
-                "service_rain_mm": row["service_rain_mm"].to_numpy()[0],
-                "weather_source": row["weather_source"].to_numpy()[0],
-            }
-        )
-
-    return pd.DataFrame(predictions)
+            applied.append(f"{name} {day.date()} close to a usual Sunday")
+        else:
+            lift = _last_year_lift(history, names, day, name)
+            if lift is None or len(same_weekday) < 2:
+                unknown.append(f"{name} {day.date()}")
+                continue
+            level = lift * same_weekday.mean()
+            applied.append(f"{name} {day.date()} x{lift:.2f} from last year")
+        for values in quantiles:
+            values[i] = float(values[i] * level / median)
+    return applied, unknown
 
 
-def backtest(frame: pd.DataFrame, models: TrainedModels) -> pd.DataFrame:
+def _last_year_lift(
+    history: pd.Series, names: pd.Series, day: pd.Timestamp, name: str
+) -> float | None:
+    window = names[day - pd.Timedelta(days=399) : day - pd.Timedelta(days=301)]
+    for previous in window.index[window == name]:
+        if previous.day_of_week < 4 or not history.get(previous, 0) > 0:
+            continue
+        before = history.reindex([previous - pd.Timedelta(weeks=k) for k in range(1, 5)]).dropna()
+        if len(before) >= 2 and before.mean() > 0:
+            return float(history[previous] / before.mean())
+    return None
 
-    return models.validation_rows.copy()
 
-
-def backtest_summary(backtest: pd.DataFrame) -> dict:
-
-    if backtest.empty:
-        return {}
-
-    actual = backtest["actual_net_revenue"].astype(float)
-    predicted = backtest["predicted_net_revenue"].astype(float)
-    baseline = backtest["baseline_net_revenue"].astype(float)
-
-    def _score(values: pd.Series) -> dict[str, float]:
-        return score(actual, values).as_dict()
-
-    by_day = (
-        backtest.assign(abs_error=(predicted - actual).abs())
-        .groupby("day", dropna=False)
-        .agg(
-            n=("actual_net_revenue", "size"),
-            mae=("abs_error", "mean"),
-            mape=("abs_pct_error", "mean"),
-            mean_actual=("actual_net_revenue", "mean"),
-            mean_predicted=("predicted_net_revenue", "mean"),
-        )
-        .reset_index()
+def food_shares(frame: pd.DataFrame, cutoff: pd.Timestamp) -> list[float | None]:
+    future = frame.loc[frame["date"] > cutoff, "date"]
+    trading = frame[(frame["date"] <= cutoff) & frame[TARGET_NET].notna()]
+    labelled = trading[trading[TARGET_SHARE].notna()]
+    since_first = (
+        trading["date"] >= labelled["date"].min() if len(labelled) else pd.Series(dtype=bool)
     )
-
-    order = [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday",
-    ]
-    by_day["sort"] = by_day["day"].map({name: i for i, name in enumerate(order)})
-    by_day = by_day.sort_values("sort").drop(columns="sort")
-
-    residuals = (predicted - actual).dropna()
-    return {
-        "fitted": _score(predicted),
-        "baseline": _score(baseline),
-        "by_weekday": by_day,
-        "residual_mean": float(residuals.mean()) if len(residuals) else None,
-        "residual_std": float(residuals.std()) if len(residuals) else None,
-        "worst_days": backtest.reindex(
-            backtest["abs_pct_error"].sort_values(ascending=False).index
-        ).head(10),
-    }
+    if len(labelled) < MIN_SHARE_DAYS or len(labelled) < since_first.sum() * MIN_SHARE_COVERAGE:
+        return [None] * len(future)
+    weekday_mean = labelled.groupby(labelled["date"].dt.day_of_week)[TARGET_SHARE].mean()
+    recent = labelled[labelled["date"] > cutoff - pd.Timedelta(days=28)]
+    level = (
+        float((recent[TARGET_SHARE] - recent["date"].dt.day_of_week.map(weekday_mean)).mean())
+        if len(recent)
+        else 0.0
+    )
+    shares: list[float | None] = []
+    for day in future:
+        usual = weekday_mean.get(day.day_of_week)
+        shares.append(None if usual is None else float(np.clip(usual + level, 0.05, 0.95)))
+    return shares
