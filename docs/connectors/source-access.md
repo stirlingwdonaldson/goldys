@@ -24,7 +24,7 @@ read-only: the platform never writes back to a source system (per
 | Cooking the Books (CTB) | Authenticated internal AJAX endpoints (ASP.NET MVC + ExtJS; no public API) | `POST /Account/Login` → session cookie | `CtbConnector` pull (daily 4am + "run now"), Custom Invoice Export CSV + invoice PDFs via the SFTP drop (`CtbSftpPull`), or CSV upload to `POST /api/ingest/ctb-invoices` |
 | OpenTable | GuestCenter only; partner-gated API. GuestCenter's own JSON endpoints back its reports | Human sign-in (GuestCenter → Okta → password + hCaptcha) in a live view of the VM's browser | Assisted session (primary): owner signs in from Data health, then the backend pulls reservations, reviews and menu items from the JSON endpoints (off unless `OPENTABLE_API_ENABLED`). Fallback: rich CSV exports posted to `POST /api/ingest/opentable-reservations`, `/opentable-reviews`, or `/opentable-menu-items` (token-gated webhooks, or in-app multipart upload); the thin `POST /api/ingest/opentable` is deprecated (raw-only). See [`opentable.md`](opentable.md) |
 | Tanda | Official v2 REST API; public OpenAPI verified 26 November 2026 | Personal bearer token in a private mounted file | GET-only `tanda-api` capture; V128 raw-page receipts guard present roster/worked publication; unproven absence/revisions and legacy state hold the entire refresh. Native team IDs remain separate from labels. Optional startup/hourly refresh; see [Tanda setup](tanda.md). Deputy is retired |
-| CTB and Lightspeed portals (reported figures) | Same web apps, read by the separate `platform-scraper` service (Scrapling) | CTB and Lightspeed back-office sign-in (the owner's own Lightspeed login) | Daily capture bundles to `POST /api/ingest/platform-figures` as `CTB_PORTAL` / `LIGHTSPEED_PORTAL`; cross-check and fallback only. CTB: Live Food Cost, Food P&L with stocktakes, Missing Revenue dates. Lightspeed: Sales Summary, Taxes, Reconciliation, Sales by Category, Hourly Sales, Refunds, Wastage (layouts proven 16 December 2026 in the owner's browser; the scraper's own Lightspeed sign-in not yet run live). See [`platform-scraper.md`](platform-scraper.md) |
+| CTB and Lightspeed portals (reported figures) | Same web apps, read by the separate `platform-scraper` service (Scrapling) | CTB and Lightspeed back-office sign-in (the owner's own Lightspeed login) | Daily capture bundles to `POST /api/ingest/platform-figures` as `CTB_PORTAL` / `LIGHTSPEED_PORTAL`; cross-check and fallback only. CTB: Live Food Cost, Food P&L with stocktakes, Missing Revenue dates. Lightspeed: Sales Summary, Taxes, Reconciliation, Sales by Category, Hourly Sales, Refunds, Wastage (layouts proven 16 December 2026 in the owner's browser; the scraper's own Lightspeed sign-in first ran live 17 December 2026). See [`platform-scraper.md`](platform-scraper.md) |
 | MarketMan (history only) | Buyer-portal internal API + official API v3 (`api.marketman.com/v3`) | Session cookie (buyer portal) or `AUTH_TOKEN` header (v3) | Not built. One-time historical pull of pre-CTB numbers, see [`../decisions/marketman-history-only.md`](../decisions/marketman-history-only.md) |
 
 ## Lightspeed (O-Series / Kounta)
@@ -329,7 +329,9 @@ determine when the business migrated from MarketMan to CTB (CTB was adopted
   `MARKETMAN_COOKIE`, `MARKETMAN_API_KEY`/`MARKETMAN_API_PASSWORD`) and are never
   committed.
 - Access is read-only; no connector writes to a source system.
-- Session cookies/state are ephemeral and never logged.
+- Connector session cookies/state are ephemeral and never logged.
+- Agents can look at CTB and Lightspeed in a signed-in browser on the VM, using separately
+  stored logins: see [portal access](../agents/portal-access.md).
 
 ### Complete recipe observations (2026-10-23)
 
