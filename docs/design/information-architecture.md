@@ -105,7 +105,7 @@ the only one that does well on information scent, frequency ordering and growth 
 2. **Areas:** Sales & menu · Labour · Stock & COGS · Cash & takings · Guests · Team
 3. **Data** (collapsed, showing the To review count): To review · Sources · Conflicts and
    rules · Products and categories · Issued reports · Explorer · Saved views · Forecast
-   diagnostics · Audit
+   accuracy · Audit
 4. Settings stays outside the groups.
 
 **Ask Goldy's** opens as a right-hand panel on any page (⌘J). It knows the page, period and
@@ -245,7 +245,7 @@ the old app.
 |---|---|
 | `/dashboard` | Home. Its stat cards become Areas at a glance; top sellers go to Sales & menu; source delivery goes to Data › Sources. |
 | `/weekly-report` | Week and range: the period switcher. Download: Home and every page's Download, a plain export. Targets: Plan › Targets. Week and day tables: the metric analysis pages. Prepare issue, issue, corrections and the issued-report archive: Data › Issued reports. |
-| `/forecasting` | Plan › Forecast; model, backtest and runs go to Data › Forecast diagnostics. |
+| `/forecasting` | Plan › Forecast; accuracy and runs go to Data › Forecast accuracy. |
 | `/my-work` | Data › To review: every open exception in one queue, each row opening where it is fixed. Headline exceptions also show in Home's Needs you. |
 | `/ask-goldys` | The Ask Goldy's panel and its full page. |
 | `/conversations` | The Ask Goldy's full page, as its history. |

@@ -1,5 +1,9 @@
 # Net-sales forecast: weekday pickup curve and bias correction
 
+**Changed 2026-12-24** by [the daily forecast decision](2026-12-24-daily-forecast-and-trial-model.md):
+the pickup lead, which runs the bias correction learns from, and the end of the XGBoost
+diagnostics.
+
 The TimesFM net-sales forecast uses booked covers for future days, but those days are not
 fully booked yet. Before this change it topped up each future day's book with one exponential
 pickup curve. That curve was fitted to the current partial book and pooled across all

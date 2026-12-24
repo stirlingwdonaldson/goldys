@@ -12,7 +12,7 @@ when forecast usage exceeds the stock expected on hand. Endpoint:
 places:
 
 - the API, where any value above 14 is rejected;
-- the TimesFM `/forecast/series` endpoint, where `horizon` is capped at 14;
+- the forecast service's `/forecast/series` endpoint, where `horizon` is capped at 14;
 - the screen, which shows the limit next to the forecast.
 
 Stock cover is an ordering question, and supplier ordering cycles are a week or shorter.
@@ -66,12 +66,16 @@ unreliable, and the owner asked for this limit.
   the last 56 days, as the owner chose. Only stock invoiced in the last 90 days is
   ranked, which excludes water and postmix. Stock counted as "each" is not ranked,
   because it has no volume.
-- **The forecast model is TimesFM, one series per item.** Each item's series is its daily
-  pack usage for the last 182 days.
+- **Each item's forecast follows the net sales forecast.** It is the item's recent use per
+  dollar of net sales, by weekday, applied to the latest net sales forecast
+  ([decision](2026-12-24-daily-forecast-and-trial-model.md)). It replaced one TimesFM series
+  per item on 24 December 2026. With no sales forecast from the last few days, typical sales
+  for each weekday are used and the screen says so. History is the item's daily pack usage for
+  the last 182 days.
   - A trading day with no sale of the item counts as zero.
   - A day with no sales evidence at all stays missing.
   - Series with fewer than 28 known days get no forecast.
-  - Negative quantiles are clipped to zero.
+  - Forecasts are never below zero.
   - Trailing missing days are forecast through, so forecast dates never shift.
 - **Expected on hand** is the latest stocktake COGS would also use
   ([rule](2026-12-23-short-stocktakes.md)), plus invoice quantities dated on
