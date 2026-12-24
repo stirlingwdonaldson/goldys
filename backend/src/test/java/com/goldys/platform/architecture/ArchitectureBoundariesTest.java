@@ -293,6 +293,16 @@ class ArchitectureBoundariesTest {
           .resideInAPackage("..reconciliation..");
 
   @ArchTest
+  static final ArchRule stockVarianceImplementedInReconciliation =
+      classes()
+          .that()
+          .implement(com.goldys.platform.semantic.StockVarianceQuery.class)
+          .or()
+          .implement(com.goldys.platform.semantic.StocktakeIntervalsQuery.class)
+          .should()
+          .resideInAPackage("..reconciliation..");
+
+  @ArchTest
   static final ArchRule inventoryMetricsImplementedInReconciliation =
       classes()
           .that()

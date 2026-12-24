@@ -63,6 +63,7 @@ export interface StockApi {
   getWastage(from: string, to: string): Promise<WastagePage>;
   getStocktakes(from: string, to: string): Promise<StocktakeList>;
   getActualCogs(from: string, to: string): Promise<ActualCogs>;
+  getStockVariance(from: string, to: string): Promise<StockVariance>;
   getStocktakeLines(stocktakeId: number): Promise<StocktakeLines>;
   listInvoices(filter: InvoiceFilter, page: number, size: number): Promise<DataPage<InvoiceSummary>>;
   getInvoice(invoiceNumber: string): Promise<InvoiceDetail>;
@@ -695,6 +696,29 @@ export interface CogsWeek {
   food: CogsSide | null; bev: CogsSide | null;
   otherGlPurchasesExGst: number | null; unclassifiedPurchasesExGst: number | null;
 }
+
+export type StockVarianceKey = "FOOD" | "BEV" | "KEGS" | "OTHER";
+
+export interface StockVarianceItem {
+  stockCode: string | null; description: string | null; category: string | null;
+  variance: number; salesRecorded: boolean; countedOnce: boolean;
+}
+
+export interface StockVarianceGroup {
+  key: StockVarianceKey;
+  variance: number | null; under: number | null; over: number | null;
+  openingValue: number | null; closingValue: number | null;
+  itemsCounted: number; itemsNotCounted: number; itemsCountedOnce: number; itemsWithoutSales: number;
+  varianceWithoutSales: number | null; missingReason: string | null;
+  largest: StockVarianceItem[];
+}
+
+export interface StockVariancePeriod {
+  openingStocktakeId: number; openingDate: string; closingStocktakeId: number; closingDate: string;
+  recordedAt: string | null; missingReason: string | null; groups: StockVarianceGroup[];
+}
+
+export interface StockVariance { from: string; to: string; periods: StockVariancePeriod[]; skippedStocktakes: string[]; basis: string[] }
 
 export interface ActualCogs { from: string; to: string; weeks: CogsWeek[]; basis: string[] }
 

@@ -220,6 +220,16 @@ so a second source can be added later without re-deriving these decisions.
 - The header carries the stocktake's `stocktakeDate`; the detail payload does not, so
   `canonical_stock_count.counted_date` is resolved from this entity.
 
+## Stock variance report (`canonical_stock_variance_report`)
+
+- **Source:** `CTB` (`ctb-stock-variance`, pulled by the full `CtbConnector` run).
+- **Logical identity:** `UUID.nameUUIDFromBytes("stock-variance:" + openingDate + ":" + closingDate)`.
+- **Source identity:** `(source_system = CTB, source_record_ref = "stock-variance:<opening>:<closing>")`.
+- **Lines:** `canonical_stock_variance_line`, one per `stockSupplierId`, owned by one report
+  version. An unchanged report writes nothing. A changed one supersedes the whole report.
+- **Food/Bev match:** `supplierStockCode` to the item's GL code, else through the supplier named on
+  the two stocktakes' count lines to the supplier's GL code.
+
 ## Stock order header (`canonical_stock_order`)
 
 - **Source:** `CTB` (`ctb-stock-orders`, `StockOrder/SearchStockOrders`, every page re-fetched and

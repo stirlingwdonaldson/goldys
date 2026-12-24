@@ -6,6 +6,7 @@ import static com.goldys.platform.semantic.ActualCogsQuery.STOCKTAKE_OUTLET;
 import static com.goldys.platform.semantic.ActualCogsQuery.TYPICAL_VALUE_DAYS;
 
 import com.goldys.platform.semantic.StockWastageQuery;
+import com.goldys.platform.semantic.StocktakeIntervalsQuery;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -17,9 +18,11 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
-class UsableStocktakes {
+class UsableStocktakes implements StocktakeIntervalsQuery {
+  private static final int LONGEST_INTERVAL_DAYS = 56;
   private static final DateTimeFormatter DAY =
       DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
 
@@ -55,6 +58,27 @@ class UsableStocktakes {
 
   UsableStocktakes(JdbcTemplate jdbc) {
     this.jdbc = jdbc;
+  }
+
+  @Override
+  @Transactional(readOnly = true, timeout = 30)
+  public List<Interval> usableIntervals(LocalDate closingFrom, LocalDate closingTo) {
+    return intervals(between(closingFrom.minusDays(LONGEST_INTERVAL_DAYS), closingTo)).stream()
+        .filter(interval -> !interval.closingDate().isBefore(closingFrom))
+        .toList();
+  }
+
+  static List<Interval> intervals(List<Count> counts) {
+    List<Interval> intervals = new ArrayList<>();
+    Count opening = null;
+    for (Count count : counts) {
+      if (count.unusable() != null) continue;
+      if (opening != null && opening.date().isBefore(count.date()))
+        intervals.add(
+            new Interval(opening.stocktakeId(), opening.date(), count.stocktakeId(), count.date()));
+      opening = count;
+    }
+    return intervals;
   }
 
   List<Count> between(LocalDate from, LocalDate to) {
