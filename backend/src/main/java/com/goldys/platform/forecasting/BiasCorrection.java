@@ -4,12 +4,14 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 final class BiasCorrection {
   static final int WINDOW_DAYS = 56;
-  static final int MIN_PAIRS = 20;
+  static final int MIN_DAYS = 21;
   static final double STRENGTH = 0.75;
   static final BigDecimal BAND_WIDENING = new BigDecimal("1.2");
   static final double MIN_FACTOR = 0.8;
@@ -17,7 +19,7 @@ final class BiasCorrection {
 
   private BiasCorrection() {}
 
-  record Factors(double week1, double week2, double later, int pairs) {
+  record Factors(double week1, double week2, double later, int days) {
     static final Factors NONE = new Factors(1, 1, 1, 0);
 
     double forLead(long lead) {
@@ -30,12 +32,12 @@ final class BiasCorrection {
   }
 
   static Factors from(
-      List<ForecastRun> priorRuns, Map<LocalDate, BigDecimal> actuals, LocalDate today) {
+      List<ForecastOutcome> priorRuns, Map<LocalDate, BigDecimal> actuals, LocalDate today) {
     double[] actual = new double[3];
     double[] predicted = new double[3];
-    int[] n = new int[3];
+    List<Set<LocalDate>> days = List.of(new HashSet<>(), new HashSet<>(), new HashSet<>());
     LocalDate windowStart = today.minusDays(WINDOW_DAYS);
-    for (ForecastRun run : priorRuns) {
+    for (ForecastOutcome run : priorRuns) {
       if (run.series() == null || !run.historyTo().isBefore(today)) continue;
       for (ForecastDay day : run.series()) {
         LocalDate date = day.date();
@@ -47,14 +49,14 @@ final class BiasCorrection {
         int bucket = bucket(ChronoUnit.DAYS.between(run.historyTo(), date));
         actual[bucket] += value.doubleValue();
         predicted[bucket] += median.doubleValue();
-        n[bucket]++;
+        days.get(bucket).add(date);
       }
     }
     return new Factors(
-        factor(actual[0], predicted[0], n[0]),
-        factor(actual[1], predicted[1], n[1]),
-        factor(actual[2], predicted[2], n[2]),
-        n[0] + n[1] + n[2]);
+        factor(actual[0], predicted[0], days.get(0).size()),
+        factor(actual[1], predicted[1], days.get(1).size()),
+        factor(actual[2], predicted[2], days.get(2).size()),
+        (int) days.stream().flatMap(Set::stream).distinct().count());
   }
 
   static BigDecimal apply(BigDecimal value, double factor) {
@@ -75,8 +77,8 @@ final class BiasCorrection {
     return lead <= 7 ? 0 : lead <= 14 ? 1 : 2;
   }
 
-  private static double factor(double actual, double predicted, int n) {
-    if (n < MIN_PAIRS || predicted <= 0) return 1;
+  private static double factor(double actual, double predicted, int days) {
+    if (days < MIN_DAYS || predicted <= 0) return 1;
     double k = 1 + STRENGTH * (actual / predicted - 1);
     return Math.round(Math.clamp(k, MIN_FACTOR, MAX_FACTOR) * 10_000) / 10_000.0;
   }

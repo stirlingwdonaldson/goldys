@@ -29,7 +29,7 @@ class SeriesForecastHttpClientTest {
     HttpServer server =
         server(
             200,
-            "{\"modelVersion\":\"timesfm-3.0\",\"series\":["
+            "{\"modelVersion\":\"sales-share-1\",\"series\":["
                 + "{\"key\":\"87882\",\"dates\":[\"2026-12-12\"],"
                 + "\"quantiles\":{\"0.1\":[1.5],\"0.5\":[2.25],\"0.9\":[3.0]},\"warning\":null},"
                 + "{\"key\":\"NEW\",\"dates\":[],\"quantiles\":{},"
@@ -40,19 +40,24 @@ class SeriesForecastHttpClientTest {
       var response =
           client.forecast(
               new SeriesForecastClient.Request(
+                  List.of(LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 11)),
+                  Arrays.asList(new BigDecimal("9000"), null),
+                  List.of(
+                      new SeriesForecastClient.SalesDay(
+                          LocalDate.of(2026, 12, 12), new BigDecimal("48000"))),
                   List.of(
                       new SeriesForecastClient.Series(
-                          "87882",
-                          List.of(LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 11)),
-                          Arrays.asList(new BigDecimal("2.5"), null))),
-                  1,
-                  List.of("0.1", "0.5", "0.9")));
+                          "87882", Arrays.asList(new BigDecimal("2.5"), null))),
+                  1));
 
       JsonNode sent = MAPPER.readTree(body.get());
-      assertThat(sent.at("/series/0/dates/0").asText()).isEqualTo("2026-12-10");
+      assertThat(sent.at("/dates/0").asText()).isEqualTo("2026-12-10");
+      assertThat(sent.at("/net/1").isNull()).isTrue();
+      assertThat(sent.at("/salesForecast/0/date").asText()).isEqualTo("2026-12-12");
+      assertThat(sent.at("/salesForecast/0/median").asInt()).isEqualTo(48000);
       assertThat(sent.at("/series/0/values/1").isNull()).isTrue();
       assertThat(sent.get("horizon").asInt()).isEqualTo(1);
-      assertThat(response.modelVersion()).isEqualTo("timesfm-3.0");
+      assertThat(response.modelVersion()).isEqualTo("sales-share-1");
       var keg = response.series().getFirst();
       assertThat(keg.dates()).containsExactly(LocalDate.of(2026, 12, 12));
       assertThat(keg.quantiles().get("0.5").getFirst()).isEqualByComparingTo("2.25");
@@ -69,7 +74,9 @@ class SeriesForecastHttpClientTest {
       var client = client(server);
       assertThatThrownBy(
               () ->
-                  client.forecast(new SeriesForecastClient.Request(List.of(), 15, List.of("0.5"))))
+                  client.forecast(
+                      new SeriesForecastClient.Request(
+                          List.of(), List.of(), List.of(), List.of(), 15)))
           .isInstanceOf(ForecastModelException.class)
           .hasMessageContaining("HTTP 422");
     } finally {

@@ -17,6 +17,7 @@ import type {
   DataPage,
   DeletedSaleDay,
   DeletedSaleRow,
+  ForecastAccuracy,
   ForecastComparison,
   ForecastMetric,
   ForecastRun,
@@ -220,6 +221,8 @@ export function createLiveApi(jar: CookieJar, origin: string): Api {
     getForecastComparison: id => getJson<ForecastComparison>(`/api/forecasting/runs/${encodeURIComponent(id)}/comparison`, {}),
 
     listForecastMetrics: () => getJson<ForecastMetric[]>("/api/forecasting/metrics", {}),
+
+    getForecastAccuracy: () => getJson<ForecastAccuracy>("/api/forecasting/accuracy", {}),
 
     getTopSellers: (from, to, limit) =>
       getJson<TopSellersResult>("/api/dashboard/top-sellers", { from, to, limit: String(limit) }),

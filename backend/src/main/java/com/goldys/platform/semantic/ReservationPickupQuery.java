@@ -5,5 +5,5 @@ import java.util.List;
 
 public interface ReservationPickupQuery {
 
-  List<BookingPickupPoint> pickup(LocalDate from, LocalDate to);
+  List<BookingPickupPoint> pickup(LocalDate from, LocalDate to, int maxLeadDays);
 }

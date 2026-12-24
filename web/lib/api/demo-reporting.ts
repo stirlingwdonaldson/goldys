@@ -3,7 +3,7 @@ import { addDays, venueToday, weekOf } from "@/lib/url-state/period";
 import { weeklyReportWorkbook } from "@/lib/reports/weekly-report-export";
 import { ApiError } from "./errors";
 import { demoGuestGaps, demoReservationDay } from "./demo-guests";
-import { DEMO_FORECAST_METRICS, demoForecastComparison, demoForecastDiagnostics } from "./demo-forecast";
+import { DEMO_FORECAST_METRICS, demoForecastAccuracy, demoForecastComparison } from "./demo-forecast";
 import fields from "./weekly-report-fields.json";
 import type {
   CompletenessSourceDay,
@@ -532,7 +532,7 @@ const DEMO_FORECAST_MODEL_NOTES = [
   "Bookings and weather after the next few days aren't known yet, so later weeks lean on past trading alone.",
 ];
 
-function demoForecastRun(id: string, input: CreateForecastInput, today: string, createdAt: string, beatsBaseline = true): ForecastRun {
+function demoForecastRun(id: string, input: CreateForecastInput, today: string, createdAt: string): ForecastRun {
   const historyTo = addDays(today, -1);
   return {
     id,
@@ -547,7 +547,6 @@ function demoForecastRun(id: string, input: CreateForecastInput, today: string, 
     createdAt,
     series: demoForecastSeries(historyTo, input.horizonDays),
     errorMessage: null,
-    diagnostics: demoForecastDiagnostics(historyTo, date => demoNetSales(date, today), beatsBaseline),
     covariates: input.covariates,
     modelVersion: "timesfm-2.5",
   };
@@ -557,12 +556,12 @@ function demoPastForecastRuns(today: string): ForecastRun[] {
   const input = (madeOn: string): CreateForecastInput => ({ target: "sales.net", covariates: [], historyFrom: addDays(madeOn, -365), horizonDays: FORECAST_HORIZON });
   const older = addDays(today, -21);
   const failed = addDays(today, -35);
-  const bare = addDays(today, -49);
+  const oldest = addDays(today, -49);
   return [
-    demoForecastRun("demo-forecast-past-1", input(older), older, `${addDays(older, -1)}T19:00:00Z`, false),
+    demoForecastRun("demo-forecast-past-1", input(older), older, `${addDays(older, -1)}T19:00:00Z`),
     { ...demoForecastRun("demo-forecast-past-2", input(failed), failed, `${addDays(failed, -1)}T19:00:00Z`),
-      status: "FAILED", series: null, diagnostics: null, modelVersion: null, errorMessage: "The forecasting service didn't answer in time." },
-    { ...demoForecastRun("demo-forecast-past-3", input(bare), bare, `${addDays(bare, -1)}T19:00:00Z`), diagnostics: null },
+      status: "FAILED", series: null, modelVersion: null, errorMessage: "The forecasting service didn't answer in time." },
+    demoForecastRun("demo-forecast-past-3", input(oldest), oldest, `${addDays(oldest, -1)}T19:00:00Z`),
   ];
 }
 
@@ -605,6 +604,9 @@ export function createDemoForecastApi(today = venueToday()): ForecastDiagnostics
     },
     async listForecastMetrics() {
       return DEMO_FORECAST_METRICS;
+    },
+    async getForecastAccuracy() {
+      return demoForecastAccuracy(today);
     },
   };
 }

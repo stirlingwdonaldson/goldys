@@ -1,37 +1,28 @@
 import type {
-  BacktestRow,
   ForecastAccuracy,
+  ForecastAccuracyBand,
   ForecastComparison,
-  ForecastDiagnostics,
   ForecastDiagnosticsApi,
   ForecastMetric,
   ForecastRun,
+  ForecastScore,
   ReportingApi,
-  WeekdayError,
 } from "@/lib/api/types";
 import { pickRuns } from "@/lib/plan/forecast";
 import { load, type Loaded } from "@/lib/sales/sales";
 import type { ForecastTab } from "@/lib/url-state/forecast";
 
-export const HELD_OUT = "recursive-holdout-v1";
-
 const RUN_ID = /^[\w-]{1,64}$/;
-
-const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
-export type BaselineVerdict = "beats" | "behind" | "unknown" | "fitted";
 
 export interface AccuracyRow {
   key: string;
-  set: string;
-  modelMae: number | null;
-  baselineMae: number | null;
-  modelMape: number | null;
-  baselineMape: number | null;
-  days: number | null;
+  ahead: string;
+  days: number;
+  liveMiss: number | null;
+  trialMiss: number | null;
+  liveWithin2000: number | null;
+  trialWithin2000: number | null;
 }
-
-export interface ImportanceItem { feature: string; label: string; share: number }
 
 export interface ComparisonSummary {
   mapePercent: number | null;
@@ -47,7 +38,6 @@ export interface RunRow {
   metric: string;
   historyTo: string;
   horizonDays: number;
-  verdict: BaselineVerdict | null;
   selected: boolean;
   href: string;
 }
@@ -58,75 +48,27 @@ export interface ForecastDiagnosticsModel {
   selected: Loaded<ForecastRun | null>;
   latestId: string | null;
   comparison: Loaded<ForecastComparison> | null;
+  accuracy: Loaded<ForecastAccuracy> | null;
 }
 
 export function isRunId(id: string | null): id is string {
   return id !== null && RUN_ID.test(id);
 }
 
-export function baselineVerdict(diagnostics: ForecastDiagnostics | null): BaselineVerdict | null {
-  if (!diagnostics) return null;
-  if (diagnostics.validationMethod !== HELD_OUT) return "fitted";
-  if (diagnostics.beatsBaseline === true) return "beats";
-  if (diagnostics.beatsBaseline === false) return "behind";
-  return "unknown";
+function withinPercent(band: ForecastAccuracyBand, score: ForecastScore | null): number | null {
+  return score && band.days ? (score.within2000 / band.days) * 100 : null;
 }
 
-function accuracyRow(key: string, set: string, model: ForecastAccuracy | null | undefined, baseline: ForecastAccuracy | null | undefined): AccuracyRow {
-  return {
-    key,
-    set,
-    modelMae: model?.mae ?? null,
-    baselineMae: baseline?.mae ?? null,
-    modelMape: model?.mape ?? null,
-    baselineMape: baseline?.mape ?? null,
-    days: model?.n ?? baseline?.n ?? null,
-  };
-}
-
-export function accuracyRows(diagnostics: ForecastDiagnostics): AccuracyRow[] {
-  return [
-    accuracyRow("holdout", "Held-out weeks", diagnostics.holdoutNetXgboost, diagnostics.holdoutNetBaseline),
-    accuracyRow("cv", "Cross-validation", diagnostics.cvNetXgboost, diagnostics.cvNetBaseline),
-  ];
-}
-
-export function featureLabel(feature: string): string {
-  const words = feature.replace(/_/g, " ").trim();
-  return words ? words[0].toUpperCase() + words.slice(1) : feature;
-}
-
-export function importanceItems(diagnostics: ForecastDiagnostics): { items: ImportanceItem[]; unscored: string[] } {
-  const rows = (diagnostics.importance ?? []).filter((row): row is { feature: string; importance: number | null } => Boolean(row.feature));
-  const scored = rows.filter((row): row is { feature: string; importance: number } => row.importance !== null && Number.isFinite(row.importance));
-  const total = scored.reduce((sum, row) => sum + row.importance, 0);
-  return {
-    items: scored
-      .toSorted((a, b) => b.importance - a.importance)
-      .map(row => ({ feature: row.feature, label: featureLabel(row.feature), share: total > 0 ? (row.importance / total) * 100 : 0 })),
-    unscored: rows.filter(row => row.importance === null || !Number.isFinite(row.importance)).map(row => featureLabel(row.feature)),
-  };
-}
-
-export function residual(row: BacktestRow): number | null {
-  if (row.error !== null) return row.error;
-  return row.actualNet !== null && row.predictedNet !== null ? row.actualNet - row.predictedNet : null;
-}
-
-export function datedRows(rows: readonly BacktestRow[] | null | undefined): (BacktestRow & { date: string })[] {
-  return (rows ?? [])
-    .filter((row): row is BacktestRow & { date: string } => row.date !== null)
-    .toSorted((a, b) => a.date.localeCompare(b.date));
-}
-
-export function weekdayRows(rows: readonly WeekdayError[] | null | undefined): (WeekdayError & { day: string })[] {
-  const order = (day: string) => {
-    const index = WEEKDAYS.indexOf(day);
-    return index === -1 ? WEEKDAYS.length : index;
-  };
-  return (rows ?? [])
-    .filter((row): row is WeekdayError & { day: string } => row.day !== null)
-    .toSorted((a, b) => order(a.day) - order(b.day));
+export function accuracyRows(accuracy: ForecastAccuracy): AccuracyRow[] {
+  return accuracy.bands.filter(band => band.days > 0).map(band => ({
+    key: `${band.fromDay}`,
+    ahead: `${band.fromDay} to ${band.toDay} days`,
+    days: band.days,
+    liveMiss: band.live?.averageMiss ?? null,
+    trialMiss: band.trial?.averageMiss ?? null,
+    liveWithin2000: withinPercent(band, band.live),
+    trialWithin2000: withinPercent(band, band.trial),
+  }));
 }
 
 export function comparisonSummary(comparison: ForecastComparison): ComparisonSummary {
@@ -157,7 +99,6 @@ export function runRows(runs: readonly ForecastRun[], metrics: Loaded<ForecastMe
       metric: metricName(metrics, run.targetMetric),
       historyTo: run.historyTo,
       horizonDays: run.horizonDays,
-      verdict: run.status === "SUCCEEDED" ? baselineVerdict(run.diagnostics) : null,
       selected: run.id === selectedId,
       href: hrefFor(run.id),
     }));
@@ -176,6 +117,9 @@ export async function loadForecastDiagnostics(
   const latest = runs.kind === "ok" ? pickRuns(runs.value).shown : null;
   const selected: Loaded<ForecastRun | null> = requestedRun ?? (runs.kind === "ok" ? { kind: "ok", value: latest } : runs);
   const run = selected.kind === "ok" ? selected.value : null;
-  const comparison = tab === "accuracy" && run?.status === "SUCCEEDED" ? await load(api.getForecastComparison(run.id)) : null;
-  return { runs, metrics, selected, latestId: latest?.id ?? null, comparison };
+  const [comparison, accuracy] = await Promise.all([
+    tab === "accuracy" && run?.status === "SUCCEEDED" ? load(api.getForecastComparison(run.id)) : null,
+    tab === "accuracy" ? load(api.getForecastAccuracy()) : null,
+  ]);
+  return { runs, metrics, selected, latestId: latest?.id ?? null, comparison, accuracy };
 }

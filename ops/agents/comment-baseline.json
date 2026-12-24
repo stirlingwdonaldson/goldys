@@ -1722,12 +1722,6 @@
     "reason": "Retained historical evidence; reviewed or hash-bound bytes"
   },
   {
-    "path": "forecast-service/app.py",
-    "id": "2a83bfe9f5f7a8af219a4617f4c7469903614e101f54816299387527dff9890e",
-    "text": "# noqa: BLE001 - the twin is a diagnostic, not the forecast",
-    "reason": "Functional interpreter, parser, type, lint or test directive"
-  },
-  {
     "path": "forecast-service/external.py",
     "id": "030fde1fa1decb19a0b31f944a57f873d07d39a694c871ed29a2d102c9e5b730",
     "text": "# noqa: BLE001 - retried and re-raised below",

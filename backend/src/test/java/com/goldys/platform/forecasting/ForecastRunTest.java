@@ -99,7 +99,9 @@ class ForecastRunTest {
                 new BigDecimal("22.5"),
                 new BigDecimal("0.0"),
                 "open-meteo",
-                new BigDecimal("60")));
+                new BigDecimal("60"),
+                null,
+                null));
     String diagnosticsJson = "{\"modelVersion\":\"timesfm-3.0\",\"beatsBaseline\":true}";
 
     run.markSucceeded(series, diagnosticsJson, "timesfm-3.0", 42L);

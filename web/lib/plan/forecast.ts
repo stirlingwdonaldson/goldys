@@ -7,6 +7,7 @@ import { fyMondays } from "./targets";
 export const FORECAST_METRIC = "sales.net";
 export const FORECAST_HORIZON_DAYS = 90;
 export const NEXT_DAYS = 14;
+export const STALE_AFTER_DAYS = 2;
 
 export interface WeekTargets { sales: number | null; food: number | null; bev: number | null }
 
@@ -137,8 +138,26 @@ export function weekFigures(week: ForecastWeek, scope: Scope): WeekFigures {
     coveredDays: days?.length ?? 0,
     target: scopeTarget(week.targets, scope),
     forecast: days ? total(days.map(day => dayValue(day, scope))) : null,
-    low: days && scope === "both" ? total(days.map(day => day.p10)) : null,
-    high: days && scope === "both" ? total(days.map(day => day.p90)) : null,
+    ...(days && scope === "both" ? weekRange(days) : { low: null, high: null }),
+  };
+}
+
+const WEEK_RANGE_SCALE = 1.5;
+
+function weekRange(days: readonly ForecastDay[]): Pick<WeekFigures, "low" | "high"> {
+  const forecast = total(days.map(day => day.median));
+  const spread = (gap: (day: ForecastDay) => number | null) => {
+    const squares = total(days.map(day => {
+      const value = gap(day);
+      return value === null ? null : value ** 2;
+    }));
+    return squares === null ? null : WEEK_RANGE_SCALE * Math.sqrt(squares);
+  };
+  const below = spread(day => day.median === null || day.p10 === null ? null : day.median - day.p10);
+  const above = spread(day => day.median === null || day.p90 === null ? null : day.p90 - day.median);
+  return {
+    low: forecast === null || below === null ? null : Math.max(0, forecast - below),
+    high: forecast === null || above === null ? null : forecast + above,
   };
 }
 
@@ -175,6 +194,10 @@ export async function loadForecastView(api: Pick<Api, "listForecastRuns" | "getW
 
 export function newForecastInput(today: string): CreateForecastInput {
   return { target: FORECAST_METRIC, covariates: [], historyFrom: addDays(today, -365), horizonDays: FORECAST_HORIZON_DAYS };
+}
+
+export function isStale(run: ForecastRun, today: string): boolean {
+  return run.historyTo < addDays(today, -1 - STALE_AFTER_DAYS);
 }
 
 export function madeOn(run: ForecastRun): string {

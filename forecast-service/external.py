@@ -7,7 +7,6 @@ import os
 import re
 import time
 from dataclasses import dataclass
-from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -65,23 +64,6 @@ def _as_bool(value: str) -> bool:
     return value.strip().lower() in ("1", "true", "yes", "on")
 
 
-def _as_include_booked_covers(value: str) -> bool | str:
-
-
-    stripped = value.strip().lower()
-    if stripped == "force":
-        return "force"
-    return stripped in ("1", "true", "yes", "on")
-
-
-def _as_int_list(value: str) -> list[int]:
-    return [int(part) for part in value.split(",") if part.strip()]
-
-
-def _as_str_list(value: str) -> list[str]:
-    return [part.strip() for part in value.split(",") if part.strip()]
-
-
 _CONFIG_DEFAULTS: dict[str, Any] = {
     "venue.latitude": -37.79653,
     "venue.longitude": 144.98986,
@@ -104,12 +86,6 @@ _ENV_MAP: dict[str, tuple[str, Any]] = {
     "FORECAST_INCLUDE_WEATHER": ("features.include_weather", _as_bool),
     "FORECAST_INCLUDE_SCHOOL": ("features.include_school", _as_bool),
     "FORECAST_INCLUDE_UNIVERSITY": ("features.include_university", _as_bool),
-    "FORECAST_INCLUDE_BOOKED_COVERS": ("features.include_booked_covers", _as_include_booked_covers),
-    "FORECAST_BOOKED_COVERS_MIN_COVERAGE": ("features.booked_covers_min_coverage", float),
-    "FORECAST_REVENUE_LAGS": ("features.revenue_lags", _as_int_list),
-    "FORECAST_REVENUE_ROLLING_WINDOWS": ("features.revenue_rolling_windows", _as_int_list),
-    "FORECAST_FEATURE_EXCLUDE": ("features.exclude", _as_str_list),
-    "FORECAST_HISTORY_START": ("data.history_start", str),
 }
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -294,7 +270,7 @@ def melbourne_cup_day(year: int) -> pd.Timestamp:
 
 
     first = pd.Timestamp(year=year, month=11, day=1)
-    return first + pd.Timedelta(days=(1 - first.dayofweek) % 7)
+    return first + pd.Timedelta(days=(1 - first.day_of_week) % 7)
 
 
 def load_manual_events(config: Config, years: list[int]) -> dict[pd.Timestamp, str]:
@@ -557,7 +533,7 @@ def fetch_weather_hourly(
     longitude = config.require("venue.longitude")
     timezone = config.require("venue.timezone")
 
-    today = pd.Timestamp(date.today())
+    today = pd.Timestamp.now(tz=timezone).normalize().tz_localize(None)
     pieces: list[pd.DataFrame] = []
 
 
@@ -648,7 +624,7 @@ def aggregate_service_weather(config: Config, hourly: pd.DataFrame) -> pd.DataFr
     rows: list[dict[str, Any]] = []
     for day, group in hourly.groupby("date"):
 
-        opening = weekend_open if day.dayofweek >= 4 else weekday_open
+        opening = weekend_open if day.day_of_week >= 4 else weekday_open
         service = group[(group["hour"] >= opening) & (group["hour"] <= closing)]
         if service.empty:
             continue
@@ -694,6 +670,16 @@ class ExternalFeatures:
 
     frame: pd.DataFrame
     warnings: tuple[str, ...] = ()
+
+
+def public_holiday_names(config: Config, start: pd.Timestamp, end: pd.Timestamp) -> pd.Series:
+    frame = pd.DataFrame({"date": pd.date_range(start, end, freq="D")})
+    try:
+        dates = fetch_datavic_dates(config, force_refresh=False)
+    except Exception as exc:
+        LOGGER.warning("DataVic dates unavailable: %s", exc)
+        dates = pd.DataFrame(columns=["_type", "_date", "_name"], dtype="object")
+    return build_public_holidays(dates, frame, config).set_index("date")["public_holiday_name"]
 
 
 def build_external_features(

@@ -11,17 +11,25 @@ public interface SeriesForecastClient {
 
   Response forecast(Request request);
 
-  record Series(String key, List<LocalDate> dates, List<BigDecimal> values) {
+  record Series(String key, List<BigDecimal> values) {
     public Series {
-      dates = List.copyOf(dates);
       values = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(values));
     }
   }
 
-  record Request(List<Series> series, int horizon, List<String> quantiles) {
+  record SalesDay(LocalDate date, BigDecimal median) {}
+
+  record Request(
+      List<LocalDate> dates,
+      List<BigDecimal> net,
+      List<SalesDay> salesForecast,
+      List<Series> series,
+      int horizon) {
     public Request {
+      dates = List.copyOf(dates);
+      net = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(net));
+      salesForecast = List.copyOf(salesForecast);
       series = List.copyOf(series);
-      quantiles = List.copyOf(quantiles);
     }
   }
 

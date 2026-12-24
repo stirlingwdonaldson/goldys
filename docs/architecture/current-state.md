@@ -232,6 +232,8 @@ Forecast submission freezes the exact internal model request and its qualificati
 queueing. Execution uses that snapshot; legacy queued work without one requires resubmission.
 Forecasting receives a qualified `Clock` bean backed by `VenueClock`, keeping its package independent
 of configuration classes. Snapshotting does not freeze external weather or model artefacts.
+`ForecastSchedule` submits one run a day from yesterday's sales
+([decision](../decisions/2026-12-24-daily-forecast-and-trial-model.md)).
 
 
 ### Integrated data foundation (16 October 2026)

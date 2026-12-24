@@ -1,6 +1,9 @@
 # TimesFM inference service (second runtime)
 
-**Status:** Accepted 2026-10-12; ownership clarified 2026-11-12
+**Status:** Accepted 2026-10-12; ownership clarified 2026-11-12. The XGBoost diagnostics
+described below were removed on 2026-12-24, when
+[a trial sales model and a new item model](2026-12-24-daily-forecast-and-trial-model.md) joined
+the runtime.
 
 Goldy's runs forecasting in a separate Python runtime because its TimesFM predictor depends on
 Python/PyTorch. Java retains authorization, resolved semantic reads, the immutable internal-input

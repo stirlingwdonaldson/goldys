@@ -5,6 +5,7 @@ import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.forecasting.ForecastDay;
+import com.goldys.platform.forecasting.ForecastOutcome;
 import com.goldys.platform.forecasting.ForecastRun;
 import com.goldys.platform.forecasting.ForecastRunRepository;
 import com.goldys.platform.forecasting.ForecastRunStatus;
@@ -40,6 +41,7 @@ import org.springframework.stereotype.Service;
 public class ForecastingApplicationService {
 
   static final ResourceKey RESOURCE = new ResourceKey("forecasting");
+  static final int ACCURACY_DAYS = 120;
 
   private final PermissionService permissions;
   private final MetricCatalog catalog;
@@ -86,7 +88,6 @@ public class ForecastingApplicationService {
       requireMetricRead(role, covariate);
     }
     requireMetricRead(role, MetricId.RESERVATIONS_BOOKED_COVERS.value());
-    requireMetricRead(role, MetricId.RESERVATIONS_BOOKINGS.value());
     requireMetricRead(role, MetricId.SALES_FOOD.value());
     requireMetricRead(role, MetricId.SALES_BEV.value());
     ForecastRun run =
@@ -108,7 +109,7 @@ public class ForecastingApplicationService {
 
   public List<ForecastRunDto> list(UserRole role) {
     permissions.require(role, RESOURCE, PermissionAction.READ);
-    List<ForecastRun> all = runs.findAllByOrderByCreatedAtDesc();
+    List<ForecastRun> all = runs.findTop30ByOrderByCreatedAtDesc();
     all.forEach(run -> requireRunRead(role, run));
     return all.stream().map(this::toRunDto).toList();
   }
@@ -127,7 +128,7 @@ public class ForecastingApplicationService {
       if (day.date().isBefore(today)) {
         past.add(day);
       } else {
-        futurePoints.add(new ForecastComparisonPointDto(day.date(), predicted, null));
+        futurePoints.add(new ForecastComparisonPointDto(day.date(), predicted, null, trial(day)));
       }
     }
 
@@ -137,15 +138,7 @@ public class ForecastingApplicationService {
 
     LocalDate firstForecastDate = past.get(0).date();
     MetricId target = MetricId.fromValue(run.targetMetric());
-    MetricResult result =
-        queries.query(
-            new MetricQuery(
-                target,
-                new TimeRange(firstForecastDate, today, Calendar.CALENDAR),
-                TimeGrain.DAY,
-                Set.of(),
-                null));
-    Map<LocalDate, BigDecimal> actualByDate = actualsByDate(singleSeries(result));
+    Map<LocalDate, BigDecimal> actualByDate = actuals(target, firstForecastDate, today);
 
     BigDecimal maeSum = BigDecimal.ZERO;
     int maeCount = 0;
@@ -155,7 +148,7 @@ public class ForecastingApplicationService {
     for (ForecastDay day : past) {
       BigDecimal predicted = day.quantiles().get("0.5");
       BigDecimal actual = actualByDate.get(day.date());
-      points.add(new ForecastComparisonPointDto(day.date(), predicted, actual));
+      points.add(new ForecastComparisonPointDto(day.date(), predicted, actual, trial(day)));
       if (actual != null && predicted != null) {
         BigDecimal error = actual.subtract(predicted).abs();
         maeSum = maeSum.add(error);
@@ -177,6 +170,32 @@ public class ForecastingApplicationService {
             ? null
             : mapeSum.divide(BigDecimal.valueOf(mapeCount), MathContext.DECIMAL64).doubleValue();
     return new ForecastComparisonDto(run.id(), mape, mae, points);
+  }
+
+  public ForecastAccuracyDto accuracy(UserRole role) {
+    permissions.require(role, RESOURCE, PermissionAction.READ);
+    requireMetricRead(role, MetricId.SALES_NET.value());
+    LocalDate yesterday = LocalDate.now(clock).minusDays(1);
+    LocalDate from = yesterday.minusDays(ACCURACY_DAYS);
+    List<ForecastOutcome> outcomes = runs.latestOutcomes(MetricId.SALES_NET.value(), from);
+    return ForecastAccuracy.of(
+        outcomes, outcomes.isEmpty() ? Map.of() : actuals(MetricId.SALES_NET, from, yesterday));
+  }
+
+  private Map<LocalDate, BigDecimal> actuals(MetricId target, LocalDate from, LocalDate to) {
+    return actualsByDate(
+        singleSeries(
+            queries.query(
+                new MetricQuery(
+                    target,
+                    new TimeRange(from, to, Calendar.CALENDAR),
+                    TimeGrain.DAY,
+                    Set.of(),
+                    null))));
+  }
+
+  private static BigDecimal trial(ForecastDay day) {
+    return day.trial() == null ? null : day.trial().median();
   }
 
   private ForecastMetricDto toMetricDto(MetricId id) {

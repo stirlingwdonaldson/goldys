@@ -4,7 +4,7 @@ WORKDIR /app
 
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git ca-certificates \
+    && apt-get install -y --no-install-recommends git ca-certificates libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 
@@ -12,7 +12,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r requirements.txt
 
-COPY predictor.py app.py external.py features.py model.py forecast.py ./
+COPY predictor.py app.py external.py forecast.py sales_model.py item_usage.py ./
 COPY data/ data/
 
 

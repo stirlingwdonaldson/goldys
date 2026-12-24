@@ -4,7 +4,7 @@ numpy
 pandas
 pyyaml
 scipy
-xgboost
+lightgbm==4.6.0
 scikit-learn
 httpx
 pytest

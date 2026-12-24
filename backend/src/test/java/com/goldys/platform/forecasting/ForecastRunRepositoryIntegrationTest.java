@@ -126,7 +126,7 @@ class ForecastRunRepositoryIntegrationTest {
   }
 
   @Test
-  void findAllByOrderByCreatedAtDescOrdersNewestFirst() {
+  void findTop30ByOrderByCreatedAtDescOrdersNewestFirst() {
     ForecastRun oldest = run("sales.gross", NOW);
     ForecastRun middle = run("labour.cost", NOW.plusSeconds(1));
     ForecastRun newest = run("reservations.covers", NOW.plusSeconds(2));
@@ -135,9 +135,53 @@ class ForecastRunRepositoryIntegrationTest {
     repository.save(newest);
     repository.save(oldest);
 
-    assertThat(repository.findAllByOrderByCreatedAtDesc())
+    assertThat(repository.findTop30ByOrderByCreatedAtDesc())
         .extracting(ForecastRun::id)
         .containsExactly(newest.id(), middle.id(), oldest.id());
+  }
+
+  @Test
+  void latestOutcomesKeepTheNewestSucceededRunForEachHistoryDate() {
+    ForecastRun early = run("sales.net", NOW);
+    early.markSucceeded(List.of(day("100")), "timesfm-3.0-r2", 1);
+    ForecastRun late = run("sales.net", NOW.plusSeconds(60));
+    late.markSucceeded(List.of(day("120")), "timesfm-3.0-r2", 1);
+    ForecastRun failed = run("sales.net", NOW.plusSeconds(120));
+    failed.markFailed("down");
+    ForecastRun other = run("sales.gross", NOW.plusSeconds(180));
+    other.markSucceeded(List.of(day("999")), "timesfm-3.0-r2", 1);
+    repository.saveAll(List.of(late, early, failed, other));
+
+    var outcomes = repository.latestOutcomes("sales.net", LocalDate.of(2026, 10, 1));
+
+    assertThat(outcomes)
+        .containsExactly(
+            new ForecastOutcome(LocalDate.of(2026, 10, 11), "timesfm-3.0-r2", late.series()));
+    assertThat(repository.latestOutcomes("sales.net", LocalDate.of(2026, 10, 12))).isEmpty();
+  }
+
+  @Test
+  void runsStoredBeforeFieldsWereRemovedOrAddedStillLoad() {
+    ForecastRun old = run("sales.net", NOW);
+    repository.save(old);
+    jdbc.update(
+        "update forecast_run set status = 'SUCCEEDED', forecast_series = ?::jsonb,"
+            + " input_snapshot = ?::jsonb where id = ?",
+        "[{\"date\":\"2026-10-12\",\"quantiles\":{\"0.5\":100},\"retiredField\":1}]",
+        "{\"request\":{\"dates\":[\"2026-10-11\"],\"net\":[5],\"bookedCovers\":[1],"
+            + "\"bookings\":[1],\"food\":null,\"bev\":null,\"horizon\":1,"
+            + "\"quantiles\":[\"0.5\"],\"pickupCurve\":null},\"provenance\":{},\"notices\":[],"
+            + "\"capturedAt\":null}",
+        old.id());
+
+    var loaded = repository.findById(old.id()).orElseThrow();
+
+    assertThat(loaded.series().getFirst().trial()).isNull();
+    assertThat(loaded.inputSnapshot().request().history()).isNull();
+  }
+
+  private static ForecastDay day(String median) {
+    return new ForecastDay(LocalDate.of(2026, 10, 12), Map.of("0.5", new BigDecimal(median)));
   }
 
   @Test
@@ -179,15 +223,18 @@ class ForecastRunRepositoryIntegrationTest {
             null,
             null,
             null,
-            null,
             1,
-            List.of("0.5"));
+            List.of("0.5"),
+            null,
+            new SalesHistory(
+                date, java.util.Arrays.asList((BigDecimal) null), List.of(List.of(4, 2))));
     ForecastRun run = ForecastRun.create("sales.net", List.of(), date, date, 1, CREATED_BY, NOW);
     run.captureInput(
         new ForecastInputSnapshot(request, Map.of(), List.of("Incomplete: one missing day"), NOW));
     repository.save(run);
     var loaded = repository.findById(run.id()).orElseThrow();
     assertThat(loaded.inputSnapshot().request().net()).containsExactly(new BigDecimal("100"), null);
+    assertThat(loaded.inputSnapshot().request().history()).isEqualTo(request.history());
     assertThat(loaded.inputSnapshot().notices()).containsExactly("Incomplete: one missing day");
     assertThat(loaded.inputSnapshot().capturedAt()).isEqualTo(NOW);
   }

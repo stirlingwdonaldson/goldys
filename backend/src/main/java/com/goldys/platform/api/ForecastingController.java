@@ -1,6 +1,7 @@
 package com.goldys.platform.api;
 
 import com.goldys.platform.application.CreateForecastRequest;
+import com.goldys.platform.application.ForecastAccuracyDto;
 import com.goldys.platform.application.ForecastComparisonDto;
 import com.goldys.platform.application.ForecastMetricDto;
 import com.goldys.platform.application.ForecastRunDto;
@@ -45,6 +46,11 @@ public class ForecastingController {
   @GetMapping("/runs")
   List<ForecastRunDto> list(@AuthenticationPrincipal AccountUserDetails user) {
     return forecasting.list(currentUser.roleOf(user));
+  }
+
+  @GetMapping("/accuracy")
+  ForecastAccuracyDto accuracy(@AuthenticationPrincipal AccountUserDetails user) {
+    return forecasting.accuracy(currentUser.roleOf(user));
   }
 
   @GetMapping("/runs/{id}")

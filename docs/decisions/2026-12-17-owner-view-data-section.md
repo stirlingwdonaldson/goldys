@@ -16,9 +16,10 @@ gaps for now.
 - **Conflicts and rules** (`/data/conflicts`): daily and item conflicts between Lightspeed
   and Cooking the Books, each resolved in a sheet by choosing the figure Goldy's uses, with
   an optional reason. Rules are listed in words.
-- **Forecast diagnostics** (`/data/forecast`, built 2026-12-18): Model (model vs baseline
-  miss, whether it beats the baseline, what drives it, warnings), Backtest (actual vs
-  predicted, residuals, error by weekday, worst misses), Accuracy against actuals and Runs.
+- **Forecast accuracy** (`/data/forecast`, built 2026-12-18 as Forecast diagnostics): the shown
+  forecast against the trial model, one run against actual sales, and the 30 newest runs. The
+  Model and Backtest tabs went on 2026-12-24 with
+  [the model they scored](2026-12-24-daily-forecast-and-trial-model.md).
   It opens the latest finished forecast; any past run opens from Runs and stays in the URL.
   Old `/forecasting` links go to Plan › Forecast.
 - **Audit** (`/data/audit`): who chose which figure, when and why, and rule changes.
