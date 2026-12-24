@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ForecastDay, ForecastRun } from "@/lib/api/types";
 import { addDays } from "@/lib/url-state/period";
-import { forecastDrivers, forecastWeeks, loadForecastView, nextDays, pickRuns, upcomingWeeks, weekFigures } from "./forecast";
+import { forecastDrivers, forecastWeeks, isStale, loadForecastView, nextDays, pickRuns, upcomingWeeks, weekFigures } from "./forecast";
 import { applyScenario, NO_CHANGE, scenarioDay, scenarioTotals } from "./scenario";
 
 const day = (date: string, median = 1000): ForecastDay => ({ date, median, p10: median - 100, p90: median + 100, food: 400, bev: 500 });
 
 function run(id: string, status: ForecastRun["status"], createdAt: string, series: ForecastDay[] | null = null): ForecastRun {
-  return { id, status, targetMetric: "sales.net", historyFrom: "2025-12-01", historyTo: "2026-12-16", horizonDays: 90, createdAt, series, errorMessage: null, diagnostics: null };
+  return { id, status, targetMetric: "sales.net", historyFrom: "2025-12-01", historyTo: "2026-12-16", horizonDays: 90, createdAt, series, errorMessage: null };
 }
 
 const WEEK = "2026-12-21";
@@ -48,10 +48,21 @@ describe("forecast weeks", () => {
   it("totals the days a partly covered week has and says how many", () => {
     const weeks = forecastWeeks(run("r", "SUCCEEDED", "x", [...fullWeek, day("2026-12-28"), day("2026-12-29")]), [WEEK, "2026-12-28", "2027-01-04"],
       [[{ id: "sales_target", value: 7500, effectiveFrom: WEEK, source: "s" }], [], []]);
-    expect(weekFigures(weeks[0], "both")).toEqual({ week: WEEK, coveredDays: 7, target: 7500, forecast: 7000, low: 6300, high: 7700 });
+    const { low, high, ...figures } = weekFigures(weeks[0], "both");
+    expect(figures).toEqual({ week: WEEK, coveredDays: 7, target: 7500, forecast: 7000 });
+    expect(low).toBeCloseTo(7000 - 1.5 * 100 * Math.sqrt(7));
+    expect(high).toBeCloseTo(7000 + 1.5 * 100 * Math.sqrt(7));
     expect(weekFigures(weeks[1], "both")).toMatchObject({ coveredDays: 2, forecast: 2000, target: null });
     expect(weekFigures(weeks[2], "both")).toMatchObject({ coveredDays: 0, forecast: null });
     expect(weekFigures(weeks[0], "food")).toMatchObject({ forecast: 2800, low: null, high: null });
+  });
+});
+
+describe("stale forecasts", () => {
+  it("allows a missed morning but not two", () => {
+    const shown = run("r", "SUCCEEDED", "x");
+    expect(isStale(shown, "2026-12-19")).toBe(false);
+    expect(isStale(shown, "2026-12-20")).toBe(true);
   });
 });
 

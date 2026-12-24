@@ -3,7 +3,7 @@ import type { Api } from "./types";
 export const MEMOIZED_READS = new Set<keyof Api>([
   "currentUser", "getVenueSettings", "listUsers",
   "getWeeklyReport", "getLabourSummary", "getLabourPercent", "getStaffShifts", "getDataCompleteness", "getTopItemStockCover", "getReservationSummary",
-  "getWeeklyTargets", "listForecastRuns", "getForecastRun", "getForecastComparison", "listForecastMetrics",
+  "getWeeklyTargets", "listForecastRuns", "getForecastRun", "getForecastComparison", "listForecastMetrics", "getForecastAccuracy",
   "getReservationDays", "getReservationCovers", "getReviewOverview", "getReviewRatings", "getReviewAspects", "listReviews",
   "getPaymentMix", "getPlatformFigures",
   "getInventorySummary", "getInventoryLines", "getWastage", "getStocktakes", "getStocktakeLines", "getActualCogs", "getStockVariance",

@@ -47,7 +47,7 @@ export default async function PlanForecastPage({ searchParams }: { searchParams:
         { value: "weeks", label: "Week by week", href: hrefFor("weeks") },
         { value: "days", label: `Next ${NEXT_DAYS} days`, href: hrefFor("days") },
       ]} />
-      <ForecastNotices runs={view.runs} result={result} coveredTo={view.coveredTo} reachTo={view.reachTo} />
+      <ForecastNotices runs={view.runs} result={result} coveredTo={view.coveredTo} reachTo={view.reachTo} today={today} />
       {shown ? mode === "days" ? <ForecastDays days={view.days} madeOn={madeOn(shown)} /> : <ForecastView weeks={view.weeks} coveredTo={view.coveredTo} horizonDays={shown.horizonDays} /> : (
         <SectionCard title="No forecast yet" status={{ kind: "empty", message: "Update the forecast to see the coming weeks against target." }}>{null}</SectionCard>
       )}

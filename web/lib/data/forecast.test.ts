@@ -1,82 +1,35 @@
 import { describe, expect, it } from "vitest";
-import type { BacktestRow, ForecastDiagnostics, ForecastRun } from "@/lib/api/types";
+import type { ForecastRun } from "@/lib/api/types";
 import {
   accuracyRows,
-  baselineVerdict,
   comparisonSummary,
-  datedRows,
-  importanceItems,
   isRunId,
   loadForecastDiagnostics,
-  residual,
   runRows,
-  weekdayRows,
 } from "./forecast";
 
-const DIAGNOSTICS: ForecastDiagnostics = { reliable: true, beatsBaseline: true, warnings: [], validationMethod: "recursive-holdout-v1" };
-
-function row(patch: Partial<BacktestRow>): BacktestRow {
-  return {
-    date: "2026-12-01", day: "Tuesday", actualNet: null, predictedNet: null, error: null, absPctError: null,
-    actualFood: null, predictedFood: null, actualBev: null, predictedBev: null, baselineNet: null, ...patch,
-  };
-}
-
-function run(id: string, createdAt: string, status: ForecastRun["status"] = "SUCCEEDED", diagnostics: ForecastDiagnostics | null = DIAGNOSTICS): ForecastRun {
+function run(id: string, createdAt: string, status: ForecastRun["status"] = "SUCCEEDED"): ForecastRun {
   return {
     id, status, targetMetric: "sales.net", historyFrom: "2025-12-01", historyTo: "2026-12-16", horizonDays: 90, createdAt,
     series: status === "SUCCEEDED" ? [{ date: "2026-12-17", median: 9000, p10: 8000, p90: 10000, food: null, bev: null }] : null,
-    errorMessage: null, diagnostics,
+    errorMessage: null,
   };
 }
 
-describe("baselineVerdict", () => {
-  it("never reads an unreported check as a pass", () => {
-    expect(baselineVerdict(DIAGNOSTICS)).toBe("beats");
-    expect(baselineVerdict({ ...DIAGNOSTICS, beatsBaseline: false })).toBe("behind");
-    expect(baselineVerdict({ ...DIAGNOSTICS, beatsBaseline: null })).toBe("unknown");
-    expect(baselineVerdict({ ...DIAGNOSTICS, validationMethod: null })).toBe("fitted");
-    expect(baselineVerdict(null)).toBeNull();
-  });
-});
-
 describe("accuracyRows", () => {
-  it("keeps a missing score missing", () => {
-    const rows = accuracyRows({ ...DIAGNOSTICS, holdoutNetXgboost: { mae: 600, rmse: 800, mape: 4.6, n: 72 }, cvNetBaseline: { mae: 900, rmse: null, mape: null, n: 215 } });
-    expect(rows[0]).toMatchObject({ modelMae: 600, modelMape: 4.6, baselineMae: null, baselineMape: null, days: 72 });
-    expect(rows[1]).toMatchObject({ modelMae: null, baselineMae: 900, baselineMape: null, days: 215 });
-  });
-});
-
-describe("importanceItems", () => {
-  it("ranks scored features by share and lists unscored ones apart", () => {
-    const { items, unscored } = importanceItems({ ...DIAGNOSTICS, importance: [
-      { feature: "is_friday", importance: 1 }, { feature: "booked_covers", importance: 3 }, { feature: "service_rain_mm", importance: null }, { feature: null, importance: 2 },
+  it("turns counts within $2,000 into a share and leaves out bands with nothing scored", () => {
+    const rows = accuracyRows({ from: "2026-12-24", to: "2026-12-27", bands: [
+      { fromDay: 1, toDay: 7, days: 8, live: { averageMiss: 2100, within1000: 2, within2000: 4 }, trial: { averageMiss: 1800, within1000: 3, within2000: 6 } },
+      { fromDay: 8, toDay: 14, days: 0, live: null, trial: null },
     ] });
-    expect(items.map(item => [item.label, item.share])).toEqual([["Booked covers", 75], ["Is friday", 25]]);
-    expect(unscored).toEqual(["Service rain mm"]);
-  });
-});
-
-describe("backtest rows", () => {
-  it("derive a residual only when both figures exist", () => {
-    expect(residual(row({ error: -120 }))).toBe(-120);
-    expect(residual(row({ actualNet: 1000, predictedNet: 900 }))).toBe(100);
-    expect(residual(row({ predictedNet: 900 }))).toBeNull();
-  });
-  it("drop undated rows and sort by date", () => {
-    expect(datedRows([row({ date: "2026-12-03" }), row({ date: null }), row({ date: "2026-12-02" })]).map(r => r.date)).toEqual(["2026-12-02", "2026-12-03"]);
-  });
-  it("order weekdays Monday first", () => {
-    const rows = ["Sunday", "Monday", "Friday"].map(day => ({ day, n: 1, mae: 1, mape: 1, meanActual: 1, meanPredicted: 1 }));
-    expect(weekdayRows([...rows, { ...rows[0], day: null }]).map(r => r.day)).toEqual(["Monday", "Friday", "Sunday"]);
+    expect(rows).toEqual([{ key: "1", ahead: "1 to 7 days", days: 8, liveMiss: 2100, trialMiss: 1800, liveWithin2000: 50, trialWithin2000: 75 }]);
   });
 });
 
 describe("comparisonSummary", () => {
   it("turns the fraction MAPE into a percent and counts days still to come", () => {
     expect(comparisonSummary({ runId: "a", mape: 0.0412, mae: 512, points: [
-      { date: "2026-12-01", predictedMedian: 1, actual: 2 }, { date: "2026-12-02", predictedMedian: 1, actual: null },
+      { date: "2026-12-01", predictedMedian: 1, actual: 2, trialMedian: 1 }, { date: "2026-12-02", predictedMedian: 1, actual: null, trialMedian: null },
     ] })).toEqual({ mapePercent: 4.12, mae: 512, compared: 1, awaiting: 1 });
   });
   it("leaves accuracy missing before any actual arrives", () => {
@@ -85,9 +38,9 @@ describe("comparisonSummary", () => {
 });
 
 describe("runRows", () => {
-  it("lists newest first, marks the open run and gives no verdict to unfinished runs", () => {
+  it("lists newest first, and marks the open run", () => {
     const rows = runRows([run("old", "2026-11-01T00:00:00Z"), run("new", "2026-12-01T00:00:00Z", "FAILED")], { kind: "error" }, "old", id => `/x?forecast=${id}`);
-    expect(rows.map(r => [r.id, r.selected, r.verdict, r.metric])).toEqual([["new", false, null, "sales.net"], ["old", true, "beats", "sales.net"]]);
+    expect(rows.map(r => [r.id, r.selected, r.metric])).toEqual([["new", false, "sales.net"], ["old", true, "sales.net"]]);
   });
 });
 
@@ -98,9 +51,10 @@ describe("loadForecastDiagnostics", () => {
     listForecastMetrics: async () => [],
     getForecastRun: async (id: string) => runs.find(r => r.id === id)!,
     getForecastComparison: async (id: string) => ({ runId: id, mape: null, mae: null, points: [] }),
+    getForecastAccuracy: async () => ({ from: null, to: null, bands: [] }),
   };
   it("opens the latest finished run by default and a past run by id", async () => {
-    expect((await loadForecastDiagnostics(api, "model", null)).selected).toEqual({ kind: "ok", value: runs[0] });
+    expect((await loadForecastDiagnostics(api, "runs", null)).selected).toEqual({ kind: "ok", value: runs[0] });
     const past = await loadForecastDiagnostics(api, "accuracy", "older");
     expect(past.selected).toEqual({ kind: "ok", value: runs[1] });
     expect(past.latestId).toBe("latest");
@@ -108,8 +62,8 @@ describe("loadForecastDiagnostics", () => {
   });
   it("ignores a malformed id and only compares on the accuracy tab", async () => {
     expect(isRunId("../etc")).toBe(false);
-    const model = await loadForecastDiagnostics(api, "model", "../etc");
-    expect(model.selected).toEqual({ kind: "ok", value: runs[0] });
-    expect(model.comparison).toBeNull();
+    const loaded = await loadForecastDiagnostics(api, "runs", "../etc");
+    expect(loaded.selected).toEqual({ kind: "ok", value: runs[0] });
+    expect(loaded.comparison).toBeNull();
   });
 });

@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { Notice } from "@/components/states/notice";
-import { madeOn, type ForecastRuns } from "@/lib/plan/forecast";
+import { isStale, madeOn, type ForecastRuns } from "@/lib/plan/forecast";
 import type { ForecastResult } from "@/lib/url-state/parsers";
 import { formatDay } from "@/lib/url-state/period";
 
@@ -10,15 +9,15 @@ const RESULTS: Record<ForecastResult, { tone: "good" | "bad"; text: string }> = 
   failed: { tone: "bad", text: "Not updated. The server couldn't start a forecast; try again." },
 };
 
-export function ForecastNotices({ runs, result, coveredTo, reachTo }: {
+export function ForecastNotices({ runs, result, coveredTo, reachTo, today }: {
   runs: ForecastRuns;
   result: ForecastResult | null;
   coveredTo: string | null;
   reachTo: string;
+  today: string;
 }) {
   const made = runs.shown ? madeOn(runs.shown) : null;
-  const diagnostics = runs.shown?.diagnostics;
-  const rough = diagnostics && (diagnostics.reliable === false || diagnostics.beatsBaseline === false);
+  const stale = runs.shown !== null && runs.pending === null && runs.failed === null && isStale(runs.shown, today);
   return (
     <div className="flex flex-col gap-1.5 empty:hidden">
       {result ? <Notice tone={RESULTS[result].tone}>{RESULTS[result].text}</Notice> : null}
@@ -28,10 +27,7 @@ export function ForecastNotices({ runs, result, coveredTo, reachTo }: {
           The latest update failed{runs.failed.errorMessage ? `: ${runs.failed.errorMessage}` : ""}.{made ? ` This is the one from ${made}.` : ""}
         </Notice>
       ) : null}
-      {rough ? (
-        <Notice tone="caution">This forecast doesn&apos;t yet beat a simple average of recent weeks, so treat it as rough.{" "}
-          <Link href="/data/forecast" className="underline underline-offset-4">Data › Forecast diagnostics</Link> has the detail.</Notice>
-      ) : null}
+      {stale ? <Notice tone="caution">The forecast normally updates every morning, but this one is from {made}. Update it to include newer sales and bookings.</Notice> : null}
       {coveredTo && coveredTo < reachTo ? (
         <Notice tone="caution">The newest forecast only reaches {formatDay(coveredTo, false)}. Update the forecast to see the weeks ahead.</Notice>
       ) : null}
