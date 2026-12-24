@@ -108,10 +108,10 @@ class StockCoverQueryIntegrationTest {
       header(id, date, raw);
       for (int line = 1; line <= 10; line++) count(id, line, date, "C" + line, "2", "100", raw);
     }
-    header(4, DAY.plusDays(1), raw);
+    header(4, DAY.plusDays(1), ActualCogsQuery.STOCKTAKE_OUTLET, "0", raw);
     for (int line = 1; line <= 10; line++)
       count(4, line, DAY.plusDays(1), "C" + line, "0", "0", raw);
-    header(5, DAY.plusDays(2), raw);
+    header(5, DAY.plusDays(2), ActualCogsQuery.STOCKTAKE_OUTLET, "1800", raw);
     count(5, 1, DAY.plusDays(2), "C1", "9", "100", raw);
     count(5, 2, DAY.plusDays(2), "C2", "9", "100", raw);
 
@@ -129,11 +129,27 @@ class StockCoverQueryIntegrationTest {
   }
 
   @Test
+  void aCountThatLeavesOutTheKegsIsNotReadAsZeroKegs() {
+    UUID raw = raw();
+    header(1, DAY.minusDays(7), raw);
+    header(2, DAY, ActualCogsQuery.STOCKTAKE_OUTLET, "1600", raw);
+    for (int line = 1; line <= 10; line++) {
+      count(1, line, DAY.minusDays(7), "C" + line, "2", "100", raw);
+      count(2, line, DAY, "C" + line, line <= 2 ? "0" : "2", "100", raw);
+    }
+
+    var snapshot = query.latestCompleteCount(DAY).orElseThrow();
+
+    assertThat(snapshot.stocktakeId()).isEqualTo(1);
+    assertThat(snapshot.lines().get("C1").getFirst().quantity()).isEqualByComparingTo("2");
+  }
+
+  @Test
   void aFullCountFromAnotherOutletIsNotUsedForStockCover() {
     UUID raw = raw();
-    header(1, DAY.minusDays(7), "", raw);
+    header(1, DAY.minusDays(7), "", "3000", raw);
     header(2, DAY, raw);
-    header(3, DAY.plusDays(1), "Goldy's - CTB", raw);
+    header(3, DAY.plusDays(1), "Goldy's - CTB", "3000", raw);
     for (int line = 1; line <= 10; line++) {
       count(1, line, DAY.minusDays(7), "C" + line, "3", "100", raw);
       count(2, line, DAY, "C" + line, "2", "100", raw);
@@ -267,11 +283,21 @@ class StockCoverQueryIntegrationTest {
   }
 
   private void header(int id, LocalDate date, UUID raw) {
-    header(id, date, ActualCogsQuery.STOCKTAKE_OUTLET, raw);
+    header(id, date, ActualCogsQuery.STOCKTAKE_OUTLET, "2000", raw);
   }
 
-  private void header(int id, LocalDate date, String outlet, UUID raw) {
-    stocktakes.record(new StocktakeInput("CTB", id, date, "Week", outlet, null, false, false, raw));
+  private void header(int id, LocalDate date, String outlet, String total, UUID raw) {
+    stocktakes.record(
+        new StocktakeInput(
+            "CTB",
+            id,
+            date,
+            "Week",
+            outlet,
+            total == null ? null : new BigDecimal(total),
+            false,
+            false,
+            raw));
   }
 
   private void count(

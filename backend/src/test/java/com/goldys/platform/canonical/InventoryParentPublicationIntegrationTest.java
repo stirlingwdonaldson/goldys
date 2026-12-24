@@ -143,6 +143,74 @@ class InventoryParentPublicationIntegrationTest {
   }
 
   @Test
+  void aRemovedLineIsRetiredAndItsHistoryKeptWhenTheCaptureAgreesWithTheTotal() throws Exception {
+    publish(valued(38, 1, "60.00", 10, 20, 30));
+    var without = valued(38, 3, "40.02", 10, null, 30);
+    publish(without);
+
+    assertThat(currentLines()).containsExactly(1, 3);
+    assertThat(
+            jdbc.queryForObject(
+                "select total_stock_value from canonical_stocktake where superseded_at is null",
+                java.math.BigDecimal.class))
+        .isEqualByComparingTo("40.02");
+    assertThat(
+            jdbc.queryForObject(
+                "select line_value from canonical_stock_count where line_id=2 and superseded_at is not null",
+                java.math.BigDecimal.class))
+        .isEqualByComparingTo("20");
+    assertThat(qualification(without)).contains("retired lines CTB removed (1): 2");
+
+    long versions = total("canonical_stock_count");
+    publish(without);
+    publish(valued(38, 5, "40.02", 10, null, 30));
+    assertThat(total("canonical_stock_count")).isEqualTo(versions);
+    assertThat(currentLines()).containsExactly(1, 3);
+
+    publish(valued(38, 7, "65.00", 10, 25, 30));
+    assertThat(currentLines()).containsExactly(1, 2, 3);
+    assertThat(
+            jdbc.queryForObject(
+                "select count(distinct logical_entity_id) from canonical_stock_count where line_id=2",
+                Integer.class))
+        .isEqualTo(1);
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from canonical_stock_count where line_id=2", Integer.class))
+        .isEqualTo(2);
+  }
+
+  @Test
+  void aRemovedLineIsHeldWhenTheCaptureIsShortOrDisagreesWithTheTotal() throws Exception {
+    publish(valued(38, 1, "60.00", 10, 20, 30));
+
+    var shortCapture = valued(38, 3, 1, "40.00", 10, null, 30);
+    assertHeld(shortCapture, "lacks rows CTB advertised");
+    assertHeld(valued(38, 5, "40.06", 10, null, 30), "do not add up to CTB's total");
+    assertHeld(valued(38, 7, "60.00", 10, null, 30), "do not add up to CTB's total");
+    assertHeld(valued(38, 9, null, 10, null, 30), "total or a line value is missing");
+    assertHeld(valued(38, 11, "0.00"), "CTB returned no lines");
+    var older = valued(38, 2, "40.00", 10, null, 30);
+    publish(valued(38, 13, "60.00", 10, 20, 30));
+    assertHeld(older, "Older or overlapping retained capture");
+
+    assertThat(currentLines()).containsExactly(1, 2, 3);
+    assertThat(total("canonical_stock_count")).isEqualTo(3);
+  }
+
+  @Test
+  void aHoldFromBeforeRemovedLinesCouldBeRetiredIsDecidedAgain() throws Exception {
+    publish(valued(38, 1, "60.00", 10, 20, 30));
+    assertHeld(valued(38, 3, "41.00", 10, null, 30), "do not add up to CTB's total");
+    assertThatThrownBy(() -> publish(valued(38, 5, "41.00", 10, null, 30)))
+        .hasMessageContaining("unchanged and still held");
+    jdbc.update(
+        "update inventory_parent_capture set qualification='Prior native inventory member is missing or moved; absence authority is unverified' where status='HELD'");
+    assertHeld(valued(38, 7, "41.00", 10, null, 30), "do not add up to CTB's total");
+    assertThat(currentLines()).containsExactly(1, 2, 3);
+  }
+
+  @Test
   void movedStockDateHoldsTheWholeParent() throws Exception {
     var prior = stock(38, 1, 3, 0);
     publication.stocktake(prior.header(), prior.lines(), prior.pages());
@@ -515,6 +583,63 @@ class InventoryParentPublicationIntegrationTest {
         "select id,manifest_sha256 from inventory_parent_capture",
         (row, n) ->
             new CtbInventoryParentRecovery.Request(row.getObject(1, UUID.class), row.getString(2)));
+  }
+
+  private void publish(StockCapture capture) {
+    publication.stocktake(capture.header(), capture.lines(), capture.pages());
+  }
+
+  private void assertHeld(StockCapture capture, String reason) {
+    assertThatThrownBy(() -> publish(capture)).hasMessageContaining("capture held");
+    assertThat(qualification(capture)).contains(reason);
+  }
+
+  private String qualification(StockCapture capture) {
+    return jdbc.queryForObject(
+        "select qualification from inventory_parent_capture where first_raw_id=?",
+        String.class,
+        capture.pages().getFirst());
+  }
+
+  private List<Integer> currentLines() {
+    return jdbc.queryForList(
+        "select line_id from canonical_stock_count where superseded_at is null order by line_id",
+        Integer.class);
+  }
+
+  private StockCapture valued(int parent, int hour, String total, Integer... values)
+      throws Exception {
+    return valued(parent, hour, 0, total, values);
+  }
+
+  private StockCapture valued(int parent, int hour, int unreceived, String total, Integer... values)
+      throws Exception {
+    UUID run = run(hour);
+    var root = (ObjectNode) JSON.readTree(resource("/ctb/weekly-stocktake-header.json"));
+    var header = (ObjectNode) root.path("data").get(0);
+    header.put("stocktakeId", parent);
+    if (total != null) header.put("totalStockValue", new java.math.BigDecimal(total));
+    byte[] headerBytes = JSON.writeValueAsBytes(root);
+    UUID headerRaw = raw(run, hour, 1, "ctb-stocktakes", null, headerBytes);
+    var input = stockParser.parseStocktakes(headerBytes, headerRaw).getFirst();
+    var data = JSON.createArrayNode();
+    for (int i = 0; i < values.length; i++)
+      if (values[i] != null)
+        data.addObject()
+            .put("id", i + 1)
+            .put("stockCode", "MADE-UP-" + (i + 1))
+            .put("stockDesc", "Made up item " + (i + 1))
+            .put("qtyCount", 1)
+            .put("stocktakeDetailCost", values[i])
+            .put("subTotal", values[i]);
+    var envelope = JSON.createObjectNode().put("totalCount", data.size() + unreceived);
+    envelope.set("data", data);
+    byte[] bytes = JSON.writeValueAsBytes(envelope);
+    UUID page = raw(run, hour, 2, "ctb-stocktake-detail", "stocktake:" + parent, bytes);
+    return new StockCapture(
+        input,
+        stockParser.parseStocktakeLines(bytes, page, parent, input.stocktakeDate()),
+        List.of(page));
   }
 
   private long total(String table) {

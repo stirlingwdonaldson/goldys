@@ -40,6 +40,18 @@ class CanonicalStockCountService {
   }
 
   @Transactional
+  void retire(int stocktakeId, List<Integer> lineIds) {
+    for (int lineId : lineIds) {
+      CanonicalStockCount line =
+          repository
+              .lockCurrentSourceFact("CTB", sourceRef(stocktakeId, lineId))
+              .orElseThrow(() -> new IllegalStateException("Retired line has no current fact"));
+      line.supersede(CLOCK.instant());
+      repository.saveAndFlush(line);
+    }
+  }
+
+  @Transactional
   CanonicalStockCount recordAt(StockCountInput input, Instant recordedAt) {
     Optional<CanonicalStocktake> header =
         headers.lockCurrentSourceFact(input.sourceSystem(), "stocktake:" + input.stocktakeId());

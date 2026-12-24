@@ -7,7 +7,8 @@
 
 - A stocktake is missing lines when its lines add up to less than 98% of CTB's total. The
   Stocktakes tab names it and doesn't call it complete, and COGS doesn't use it. Lines above
-  the total don't count as missing: stocktakes 41 and 45 keep lines CTB later removed.
+  the total don't count as missing. Stocktake 45 kept a line CTB later removed, and CTB's own
+  lines for 41 exceed its total ([removed lines](2026-12-24-removed-stocktake-lines.md)).
 - COGS doesn't use a count when items worth 15% or more of the previous usable count have no
   quantity in it. The previous count must be at most 14 days older; after a longer gap the
   range may simply have changed.
