@@ -13,6 +13,7 @@ import type {
   StockCoverForecast,
   StocktakeHeader,
   StocktakeLine,
+  StockVariance,
   WastageLine,
   WeeklyReportWeek,
 } from "@/lib/api/types";
@@ -21,6 +22,7 @@ import { coverCheck, type CoverCheck } from "@/lib/stock/cover";
 import { addDays, formatDay, weekOf, type Period } from "@/lib/url-state/period";
 import type { DocumentListState } from "@/components/tables/document-list";
 import { loadInvoicePdfs } from "./invoice-documents";
+import { varianceRange } from "./variance";
 import { stockNotices, type StockNotices } from "./notices";
 import type { Scope, StockTab, StocktakeChangeFilter } from "@/lib/url-state/parsers";
 import { flaggedInvoices, type FlaggedInvoice } from "./invoice-flags";
@@ -95,6 +97,7 @@ export interface StockModel {
   stocktakesFrom: string;
   cogs: Loaded<ActualCogs> | null;
   latestCounted: CogsWeek | null;
+  variance: Loaded<StockVariance>;
   notices: StockNotices;
   cover: Loaded<StockCoverForecast>;
   recipes: Loaded<RecipeCosting[]>;
@@ -513,7 +516,8 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
   const stocktakesFrom = [window.start, addDays(window.end < today ? window.end : today, -STOCKTAKE_WEEKS * 7)].sort()[0];
   const before = cutoff ? previousRange(window.start, window.end, cutoff) : null;
   const firstMonday = weekOf(window.start).start === window.start ? window.start : addDays(weekOf(window.start).start, 7);
-  const [weeksLoaded, summary, lines, wastage, flags, stocktakes, cover, recipes, invoices, previousWastage, cogs] = await Promise.all([
+  const varianceDates = varianceRange(window.start, window.end, today);
+  const [weeksLoaded, summary, lines, wastage, flags, stocktakes, cover, recipes, invoices, previousWastage, cogs, variance] = await Promise.all([
     reportWeeks(api, reportMondays),
     cutoff ? load(api.getInventorySummary(window.start, cutoff)) : Promise.resolve(null),
     cutoff ? load(api.getInventoryLines(window.start, cutoff)) : Promise.resolve(null),
@@ -529,6 +533,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     !cutoff ? Promise.resolve(null)
       : firstMonday <= cutoff ? load(api.getActualCogs(firstMonday, cutoff))
       : Promise.resolve({ kind: "ok" as const, value: { from: firstMonday, to: cutoff, weeks: [], basis: [] } }),
+    load(api.getStockVariance(varianceDates.from, varianceDates.to)),
   ]);
   const latestCounted = await loadLatestCounted(api, cogs, firstMonday, scope);
   const weeks = weeksLoaded.kind === "ok" ? weeksLoaded.value : [];
@@ -569,6 +574,7 @@ export async function loadStock(api: ReportingApi, { period, scope, today, tab, 
     stocktakesFrom,
     cogs,
     latestCounted,
+    variance,
     notices: stockNotices({ summary, lines, wastage, stocktakes }),
     cover,
     recipes,

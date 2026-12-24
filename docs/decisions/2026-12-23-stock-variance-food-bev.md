@@ -1,7 +1,7 @@
 # Stock variance by Food and Bev
 
-**Status:** Source, storage and API implemented 2026-12-23. The page waits for the owner's
-review of the first figures.
+**Status:** Implemented 2026-12-24. The owner reviewed the first figures and chose to show Bev
+without kegs and kegs as two figures, not one Bev total.
 
 ## Decision
 
@@ -33,6 +33,9 @@ review of the first figures.
   reason until the kitchen is counted. Missing is never shown as $0.
 - The report takes dates, not an outlet. If another stocktake with a value shares either date,
   the period is missing. Every figure names its two stocktakes and their dates.
+- Stock & COGS shows the newest pair of counts in or before the chosen period, looking back 35
+  days, with the biggest differences by item and the earlier pairs below. Kegs carry a warning
+  that the figure isn't loss while CTB has no sales for them.
 - Only dollars are totalled. Items are counted in different units.
 - The API uses the existing `inventory.cost` permission.
 

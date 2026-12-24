@@ -25,6 +25,11 @@ import type {
   RecipeSection,
   SalesNature,
   StockApi,
+  StockVariance,
+  StockVarianceGroup,
+  StockVarianceItem,
+  StockVarianceKey,
+  StockVariancePeriod,
   StocktakeHeader,
   StocktakeLine,
   StocktakeLines,
@@ -173,6 +178,63 @@ function demoCogsWeek(monday: string, today: string): CogsWeek {
     otherGlPurchasesExGst: purchasesExGst === null ? null : round(800 + hash(`other${monday}`) * 3000),
     unclassifiedPurchasesExGst: purchasesExGst === null ? null : round(hash(`uncoded${monday}`) * 600),
   };
+}
+
+const VARIANCE_BASIS = [
+  "Figures come from Cooking the Books' own variance report, between two usable counts of Goldy's Tavern - DTP. Each figure covers those stocktake dates, not the calendar week.",
+  "Variance = counted stock − the stock CTB expected, times CTB's supplier cost. Minus means less stock than expected.",
+];
+
+const DEMO_VARIANCE_ITEMS: { key: StockVarianceKey; name: string; category: string; size: number; sold: boolean; once: boolean }[] = [
+  { key: "KEGS", name: "Demo Draught Keg", category: "Kegs", size: -2400, sold: false, once: false },
+  { key: "KEGS", name: "Demo Pale Ale Keg", category: "Kegs", size: -900, sold: false, once: true },
+  { key: "KEGS", name: "Demo Pinot Gris Keg", category: "Wine - Kegs", size: -300, sold: true, once: false },
+  { key: "BEV", name: "Demo House Vodka 700ml", category: "Spirits", size: -210, sold: true, once: false },
+  { key: "BEV", name: "Demo Sparkling Water", category: "Non Alcoholic", size: 340, sold: true, once: false },
+  { key: "BEV", name: "Demo Shiraz", category: "Wine", size: -120, sold: false, once: true },
+];
+
+function demoVarianceGroup(key: StockVarianceKey, closing: string): StockVarianceGroup {
+  const largest: StockVarianceItem[] = DEMO_VARIANCE_ITEMS.filter(item => item.key === key).map(item => ({
+    stockCode: null, description: item.name, category: item.category, salesRecorded: item.sold, countedOnce: item.once,
+    variance: round(item.size * (0.6 + hash(`${item.name}${closing}`) * 0.8)),
+  })).sort((a, b) => Math.abs(b.variance) - Math.abs(a.variance));
+  const sum = (items: readonly StockVarianceItem[]) => round(items.reduce((total, item) => total + item.variance, 0));
+  if (!largest.length) return {
+    key, variance: null, under: null, over: null, openingValue: null, closingValue: null, itemsCounted: key === "FOOD" ? 6 : 0, itemsNotCounted: key === "FOOD" ? 48 : 0,
+    itemsCountedOnce: 0, itemsWithoutSales: 0, varianceWithoutSales: null, largest: [],
+    missingReason: key === "FOOD" ? "Only 6 of 54 items were counted: the kitchen has no current count" : "No items were counted",
+  };
+  const unsold = largest.filter(item => !item.salesRecorded);
+  return {
+    key, variance: sum(largest), under: sum(largest.filter(item => item.variance < 0)), over: sum(largest.filter(item => item.variance > 0)),
+    openingValue: 9000, closingValue: 8600, itemsCounted: largest.length, itemsNotCounted: 1, itemsCountedOnce: largest.filter(item => item.countedOnce).length,
+    itemsWithoutSales: unsold.length, varianceWithoutSales: sum(unsold), missingReason: null, largest,
+  };
+}
+
+export function demoStockVariance(from: string, to: string, today = venueToday()): StockVariance {
+  const periods: StockVariancePeriod[] = [];
+  const skippedStocktakes: string[] = [];
+  let opening: CogsStocktake | null = null;
+  for (let monday = weekOf(addDays(from, -14)).start; monday <= addDays(to, 7) && monday < today; monday = addDays(monday, 7)) {
+    const count = demoStockValue(monday, today);
+    if ("reason" in count) {
+      if (monday >= from) skippedStocktakes.push(`stocktake ${demoStocktakeId(monday)} on ${formatDay(monday, false)} has no stock value`);
+      continue;
+    }
+    if (opening && opening.date <= to && count.date > from) {
+      const fetched = periods.length > 0 || addDays(count.date, 35) >= today;
+      periods.push({
+        openingStocktakeId: opening.stocktakeId, openingDate: opening.date, closingStocktakeId: count.stocktakeId, closingDate: count.date,
+        recordedAt: fetched ? `${count.date}T18:00:00Z` : null,
+        missingReason: fetched ? null : "CTB's variance report for these stocktakes has not been brought in yet",
+        groups: fetched ? (["FOOD", "BEV", "KEGS", "OTHER"] as const).map(key => demoVarianceGroup(key, count.date)) : [],
+      });
+    }
+    opening = count;
+  }
+  return { from, to, periods, skippedStocktakes, basis: [NOTICE, ...VARIANCE_BASIS] };
 }
 
 export function demoActualCogs(from: string, to: string, today = venueToday()): ActualCogs {
@@ -511,6 +573,9 @@ export function createDemoStockApi(today = venueToday()): StockApi {
     },
     async getActualCogs(from, to): Promise<ActualCogs> {
       return demoActualCogs(from, to, today);
+    },
+    async getStockVariance(from, to): Promise<StockVariance> {
+      return demoStockVariance(from, to, today);
     },
     async getStocktakeLines(stocktakeId): Promise<StocktakeLines> {
       return { stocktakeId, lines: demoStocktakeLines(stocktakeId), truncated: false, notices: [NOTICE] };

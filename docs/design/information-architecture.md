@@ -126,7 +126,7 @@ report history, corrections or scheduled delivery have a UI.
 |---|---|---|
 | Sales & menu | Sales, category mix, top sellers; deleted orders, sale items and products as record tabs | Specials (parma/steak night counts) |
 | Labour | Labour %, wages and hours by department (FOH/BOH/Admin) and team, against the roster; days, team-days, shifts (owner only) and the roster ahead as record tabs | A comparison with labour targets |
-| Stock & COGS | Wastage % against its limit, COGS % (Food, Bev or whole venue), invoice purchases (not COGS), wastage by reason and item, purchases by supplier, items that may run out; COGS by week, wastage records, invoices, suppliers, stocktakes, stock cover and recipes as record tabs | Stock variance by Food and Bev, once each counted item carries an expected quantity |
+| Stock & COGS | Wastage % against its limit, COGS % (Food, Bev or whole venue), invoice purchases (not COGS), wastage by reason and item, purchases by supplier, items that may run out; COGS by week, wastage records, invoices, suppliers, stocktakes, stock cover and recipes as record tabs; stock variance between counts for Bev without kegs, kegs and Food | |
 | Cash & takings | Takings variance and cash variance % from Lightspeed register closes, POS payments and tips, payments against sales rung; days, register closes and payments as record tabs | Cash to bank and card payouts, until a bank or processor source exists |
 | Guests | Booked covers and bookings against last year, the no-show rate, review rating, booked covers by day, what reviews mention and their stars; days and reviews as record tabs | Functions and events pipeline; Marketing |
 | Team | Staff happiness | Whole section. How happiness is captured is undecided. |

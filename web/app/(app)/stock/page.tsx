@@ -12,11 +12,11 @@ import { PeriodComparison } from "@/components/metrics/period-comparison";
 import { Await } from "@/components/states/await";
 import { Notice } from "@/components/states/notice";
 import { SectionStatusView, type SectionStatus } from "@/components/states/section-status";
-import { UnderDevelopment } from "@/components/states/under-development";
 import { RunOutList } from "@/components/stock/run-out-list";
 import { StockSheet } from "@/components/stock/stock-sheet";
 import { CogsWeeksTable, InvoiceChecksTable, InvoicesTable, RecipesTable, StockCoverTable, StockRowsTable, StocktakesTable, WastageRecordsTable } from "@/components/stock/stock-tables";
 import { StockTrend } from "@/components/stock/stock-trend";
+import { StockVarianceCard } from "@/components/stock/stock-variance";
 import { RecordTabs } from "@/components/tables/record-tabs";
 import { AreaPage } from "@/components/templates/area-page";
 import { buttonVariants } from "@/components/ui/button";
@@ -86,9 +86,6 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         drivers={unsplit ? false : slot("drivers")}
         outOfTarget={slot("outOfTarget")}
         table={slot("table")}
-        underDevelopment={
-          <UnderDevelopment title="Stock variance by Food and Bev" description="Food and Bev COGS are in the COGS tab. Cooking the Books compares expected stock with each count in its own variance report. That report isn't brought in here yet." />
-        }
         notes={slot("notes")}
       />
       <Suspense>{slot("sheet")}</Suspense>
@@ -196,6 +193,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           { title: "Purchases by supplier", notes: model.notices.suppliers },
           { title: "May run out", notes: coverNotices },
         ]),
+        { title: "Stock variance", notes: model.variance.kind === "ok" ? model.variance.value.basis : [] },
         { title: "Records", notes: recordNotices },
       ])} />,
       chart: unsplit ? (
@@ -257,20 +255,24 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           </span>
         </Notice>
       ) : null,
-      table: 
-        <SectionCard title="Records"
-          description={records.tab === "invoices" ? "Open checks first, then invoices newest first. Open an invoice to see its lines. Lines only on the PDF aren't counted as checks."
-            : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value, and its lines add up to CTB's total."
-            : records.tab === "cover" ? `Next ${COVER_DAYS} days, from the last count and forecast sales.`
-            : records.tab === "cogs" ? "Opening stock + purchases ex GST − closing stock, for each Monday–Sunday week, for the whole venue. Each week needs the count taken after its Sunday, so the newest week waits for it."
-            : undefined}>
-          <div className="flex flex-col gap-4">
-            <RecordTabs label="Stock records" value={records.tab} tabs={tabs} />
-            {records.tab === "invoices" ? checksView : null}
-            {recordsView}
-          </div>
-        </SectionCard>
-      ,
+      table: (
+        <div className="flex flex-col gap-6">
+          {model.variance.kind === "ok" ? <StockVarianceCard variance={model.variance.value} scope={state.scope} />
+            : <SectionCard title="Stock variance" status={{ kind: model.variance.kind, what: "stock variance" }}>{null}</SectionCard>}
+          <SectionCard title="Records"
+            description={records.tab === "invoices" ? "Open checks first, then invoices newest first. Open an invoice to see its lines. Lines only on the PDF aren't counted as checks."
+              : records.tab === "stocktakes" ? "This period and the 12 weeks before. A count is complete when it has most of the usual lines and value, and its lines add up to CTB's total."
+              : records.tab === "cover" ? `Next ${COVER_DAYS} days, from the last count and forecast sales.`
+              : records.tab === "cogs" ? "Opening stock + purchases ex GST − closing stock, for each Monday–Sunday week, for the whole venue. Each week needs the count taken after its Sunday, so the newest week waits for it."
+              : undefined}>
+            <div className="flex flex-col gap-4">
+              <RecordTabs label="Stock records" value={records.tab} tabs={tabs} />
+              {records.tab === "invoices" ? checksView : null}
+              {recordsView}
+            </div>
+          </SectionCard>
+        </div>
+      ),
       sheet: <StockSheet sheet={model.sheet} />,
     };
   }
