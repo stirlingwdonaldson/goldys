@@ -5,11 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record ForecastModelResponse(
-    List<Day> forecast, String diagnostics, List<String> warnings, String modelVersion) {
-
-  public ForecastModelResponse(List<Day> forecast, String diagnostics, List<String> warnings) {
-    this(forecast, diagnostics, warnings, null);
-  }
+    List<Day> forecast, List<String> warnings, String modelVersion) {
 
   public record Day(
       LocalDate date,
@@ -29,7 +25,8 @@ public record ForecastModelResponse(
       BigDecimal serviceTempMaxC,
       BigDecimal serviceRainMm,
       String weatherSource,
-      BigDecimal observedBookedCovers) {
+      BigDecimal observedBookedCovers,
+      TrialForecast trial) {
     public Day(
         LocalDate date,
         BigDecimal median,
@@ -66,6 +63,7 @@ public record ForecastModelResponse(
           serviceTempMaxC,
           serviceRainMm,
           weatherSource,
+          null,
           null);
     }
   }

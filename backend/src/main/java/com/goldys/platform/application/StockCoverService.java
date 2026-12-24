@@ -12,6 +12,9 @@ import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.forecasting.ForecastModelException;
+import com.goldys.platform.forecasting.ForecastOutcome;
+import com.goldys.platform.forecasting.ForecastRunRepository;
+import com.goldys.platform.forecasting.ForecastSeriesAssembler;
 import com.goldys.platform.forecasting.SeriesForecastClient;
 import com.goldys.platform.forecasting.TimesFmProperties;
 import com.goldys.platform.semantic.StockCoverQuery;
@@ -22,6 +25,14 @@ import com.goldys.platform.semantic.StockCoverQuery.StockItemUsage;
 import com.goldys.platform.semantic.StockCoverQuery.StockUsage;
 import com.goldys.platform.semantic.StockOrderQuery;
 import com.goldys.platform.semantic.StockOrderQuery.StockOrderHeader;
+import com.goldys.platform.semantic.catalog.Calendar;
+import com.goldys.platform.semantic.catalog.MetricId;
+import com.goldys.platform.semantic.catalog.MetricQuery;
+import com.goldys.platform.semantic.catalog.MetricQueryService;
+import com.goldys.platform.semantic.catalog.MetricResult;
+import com.goldys.platform.semantic.catalog.TimeGrain;
+import com.goldys.platform.semantic.catalog.TimeRange;
+import com.goldys.platform.semantic.catalog.TimeSeriesResult;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -56,12 +67,14 @@ public class StockCoverService {
   static final BigDecimal MAX_PLAUSIBLE_USE_RATIO = new BigDecimal("1.30");
   private static final BigDecimal MIN_COST_RATIO = new BigDecimal("0.5");
   private static final BigDecimal MAX_COST_RATIO = new BigDecimal("2");
-  private static final List<String> QUANTILES = List.of("0.1", "0.5", "0.9");
+  static final int SALES_FORECAST_MAX_AGE_DAYS = 3;
   private static final MathContext MC = MathContext.DECIMAL64;
 
   private final StockCoverQuery query;
   private final StockOrderQuery orders;
   private final SeriesForecastClient model;
+  private final MetricQueryService metrics;
+  private final ForecastRunRepository salesForecasts;
   private final TimesFmProperties timesFm;
   private final PermissionService permissions;
   private final Clock clock;
@@ -78,12 +91,16 @@ public class StockCoverService {
       StockCoverQuery query,
       StockOrderQuery orders,
       SeriesForecastClient model,
+      MetricQueryService metrics,
+      ForecastRunRepository salesForecasts,
       TimesFmProperties timesFm,
       PermissionService permissions,
       @Qualifier("venueCalendarClock") Clock clock) {
     this.query = query;
     this.orders = orders;
     this.model = model;
+    this.metrics = metrics;
+    this.salesForecasts = salesForecasts;
     this.timesFm = timesFm;
     this.permissions = permissions;
     this.clock = clock;
@@ -324,9 +341,12 @@ public class StockCoverService {
       List<BigDecimal> values = new ArrayList<>(dates.size());
       for (LocalDate d : dates)
         values.add(tradingDates.contains(d) ? round(packs.getOrDefault(d, BigDecimal.ZERO)) : null);
-      series.add(new SeriesForecastClient.Series(r.usage().stockCode(), dates, values));
+      series.add(new SeriesForecastClient.Series(r.usage().stockCode(), values));
     }
-    var request = new SeriesForecastClient.Request(series, horizon, QUANTILES);
+    List<SeriesForecastClient.SalesDay> sales = salesForecast(to);
+    if (sales.isEmpty())
+      notices.add("No current sales forecast, so typical sales for each weekday are used instead");
+    var request = new SeriesForecastClient.Request(dates, netSales(dates), sales, series, horizon);
     synchronized (cache) {
       var cached = cache.get(request);
       if (cached != null) return Optional.of(cached);
@@ -341,6 +361,33 @@ public class StockCoverService {
       notices.add("The forecasting service is unavailable; usage forecasts are not shown");
       return Optional.empty();
     }
+  }
+
+  private List<BigDecimal> netSales(List<LocalDate> dates) {
+    MetricResult result =
+        metrics.query(
+            new MetricQuery(
+                MetricId.SALES_NET,
+                new TimeRange(dates.getFirst(), dates.getLast(), Calendar.CALENDAR),
+                TimeGrain.DAY,
+                Set.of(),
+                null));
+    if (!(result instanceof TimeSeriesResult net) || net.series().size() != 1)
+      throw new IllegalStateException("Net sales must return exactly one time series");
+    return ForecastSeriesAssembler.align(dates, net.series().getFirst().points());
+  }
+
+  private List<SeriesForecastClient.SalesDay> salesForecast(LocalDate yesterday) {
+    List<ForecastOutcome> recent =
+        salesForecasts.latestOutcomes(
+            MetricId.SALES_NET.value(), yesterday.minusDays(SALES_FORECAST_MAX_AGE_DAYS));
+    if (recent.isEmpty()) return List.of();
+    LocalDate lastDay = yesterday.plusDays(MAX_HORIZON_DAYS);
+    return recent.getLast().series().stream()
+        .filter(d -> d.date().isAfter(yesterday) && !d.date().isAfter(lastDay))
+        .filter(d -> d.quantiles().get("0.5") != null)
+        .map(d -> new SeriesForecastClient.SalesDay(d.date(), d.quantiles().get("0.5")))
+        .toList();
   }
 
   private Item item(
@@ -522,6 +569,8 @@ public class StockCoverService {
   private static List<String> baseNotices() {
     return List.of(
         "Forecasts are limited to " + MAX_HORIZON_DAYS + " days (2 weeks) ahead",
+        "Each item's forecast is its recent use per dollar of net sales, adjusted for the weekday,"
+            + " applied to the net sales forecast",
         "Sizes are combined through CTB recipes: each pint, pot or jug is converted into the stock"
             + " item it draws on; quantities are stock packs (kegs, bottles, bags)",
         "Top items are the purchased stock items with the most volume used (litres or kg) in the"

@@ -31,38 +31,4 @@ public final class ForecastSeriesAssembler {
     }
     return aligned;
   }
-
-  public static ForecastModelRequest request(
-      List<LocalDate> axis,
-      List<MetricPoint> net,
-      List<MetricPoint> bookedCovers,
-      List<MetricPoint> bookings,
-      List<MetricPoint> food,
-      List<MetricPoint> bev,
-      int horizon,
-      List<String> quantiles) {
-    return request(axis, net, bookedCovers, bookings, food, bev, horizon, quantiles, null);
-  }
-
-  public static ForecastModelRequest request(
-      List<LocalDate> axis,
-      List<MetricPoint> net,
-      List<MetricPoint> bookedCovers,
-      List<MetricPoint> bookings,
-      List<MetricPoint> food,
-      List<MetricPoint> bev,
-      int horizon,
-      List<String> quantiles,
-      List<List<BigDecimal>> pickupCurve) {
-    return new ForecastModelRequest(
-        axis,
-        align(axis, net),
-        align(axis, bookedCovers),
-        align(axis, bookings),
-        align(axis, food),
-        align(axis, bev),
-        horizon,
-        quantiles,
-        pickupCurve);
-  }
 }

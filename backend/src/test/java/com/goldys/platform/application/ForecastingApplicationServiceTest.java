@@ -21,9 +21,11 @@ import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.SeniorityCode;
 import com.goldys.platform.auth.UserRole;
 import com.goldys.platform.forecasting.ForecastDay;
+import com.goldys.platform.forecasting.ForecastOutcome;
 import com.goldys.platform.forecasting.ForecastRun;
 import com.goldys.platform.forecasting.ForecastRunRepository;
 import com.goldys.platform.forecasting.ForecastService;
+import com.goldys.platform.forecasting.TrialForecast;
 import com.goldys.platform.semantic.catalog.Calendar;
 import com.goldys.platform.semantic.catalog.MetricCatalog;
 import com.goldys.platform.semantic.catalog.MetricId;
@@ -162,6 +164,70 @@ class ForecastingApplicationServiceTest {
     assertThat(comparison.points().get(1).actual()).isEqualByComparingTo("100");
     assertThat(comparison.points().get(2).actual()).isNull();
     assertThat(comparison.points().get(3).actual()).isNull();
+  }
+
+  @Test
+  void accuracyScoresBothForecastsOnTheSameDaysByHowFarAhead() {
+    LocalDate first = LocalDate.of(2026, 10, 10);
+    when(runs.latestOutcomes(any(), any()))
+        .thenReturn(
+            List.of(
+                new ForecastOutcome(first.minusDays(1), "v", List.of(day(first, "1700", "900"))),
+                new ForecastOutcome(
+                    first.minusDays(8),
+                    "v",
+                    List.of(
+                        day(first.plusDays(1), "100", null),
+                        day(first, "3200", "100"),
+                        day(first.plusDays(5), "1", "1")))));
+    when(queries.query(any())).thenReturn(actuals());
+
+    ForecastAccuracyDto accuracy = service().accuracy(role());
+
+    assertThat(accuracy.from()).isEqualTo(first);
+    assertThat(accuracy.to()).isEqualTo(first);
+    var near = accuracy.bands().get(0);
+    assertThat(near.days()).isEqualTo(1);
+    assertThat(near.live().averageMiss()).isEqualByComparingTo("1500");
+    assertThat(near.live().within1000()).isZero();
+    assertThat(near.live().within2000()).isEqualTo(1);
+    assertThat(near.trial().averageMiss()).isEqualByComparingTo("700");
+    assertThat(near.trial().within1000()).isEqualTo(1);
+    var far = accuracy.bands().get(1);
+    assertThat(far.days()).isEqualTo(1);
+    assertThat(far.live().averageMiss()).isEqualByComparingTo("3000");
+    assertThat(far.live().within2000()).isZero();
+  }
+
+  @Test
+  void accuracyIsEmptyBeforeAnyTrialRunHasBeenScored() {
+    ForecastAccuracyDto accuracy = service().accuracy(role());
+
+    assertThat(accuracy.from()).isNull();
+    assertThat(accuracy.bands()).allSatisfy(b -> assertThat(b.live()).isNull());
+    verify(queries, never()).query(any());
+  }
+
+  private static ForecastDay day(LocalDate date, String live, String trial) {
+    return new ForecastDay(
+        date,
+        Map.of("0.5", new BigDecimal(live)),
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        trial == null ? null : new TrialForecast(new BigDecimal(trial), null, null));
   }
 
   @Test
@@ -408,7 +474,7 @@ class ForecastingApplicationServiceTest {
   @Test
   void listRechecksLegacyTargetAndCovariatePermissionsBeforeReturningPayload() {
     ForecastRun run = queuedRun("labour.cost", List.of());
-    when(runs.findAllByOrderByCreatedAtDesc()).thenReturn(List.of(run));
+    when(runs.findTop30ByOrderByCreatedAtDesc()).thenReturn(List.of(run));
     doThrow(AccessDeniedException.forResource("labour.cost"))
         .when(permissions)
         .require(role(), new ResourceKey("labour.cost"), PermissionAction.READ);

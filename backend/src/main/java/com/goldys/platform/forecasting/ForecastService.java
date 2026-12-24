@@ -36,7 +36,7 @@ public class ForecastService {
 
   static final List<String> QUANTILES = List.of("0.1", "0.5", "0.9");
 
-  private static final String MODEL_VERSION = "timesfm-3.0";
+  private static final String MODEL_VERSION = "timesfm-3.0-r2";
   private static final String INTERRUPTED_MESSAGE = "service restarted before completion";
 
   private final Set<UUID> executing = ConcurrentHashMap.newKeySet();
@@ -93,7 +93,7 @@ public class ForecastService {
       throw new IllegalArgumentException(
           "The net-revenue model uses fixed supporting inputs; custom covariates are not supported");
     }
-    LocalDate historyTo = LocalDate.now(clock);
+    LocalDate historyTo = LocalDate.now(clock).minusDays(1);
     if (historyFrom.isAfter(historyTo)) {
       throw new IllegalArgumentException(
           "historyFrom must not be after historyTo (" + historyTo + ")");
@@ -159,21 +159,23 @@ public class ForecastService {
       }
       ForecastModelRequest request = run.inputSnapshot().request();
       ForecastModelResponse response = client.forecast(request);
-      BiasCorrection.Factors bias = biasFactors(run);
+      String modelVersion =
+          response.modelVersion() == null ? MODEL_VERSION : response.modelVersion();
+      BiasCorrection.Factors bias = biasFactors(run, modelVersion);
       List<String> warnings =
           new ArrayList<>(response.warnings() == null ? List.of() : response.warnings());
       if (!bias.isIdentity()) {
         warnings.add(
             String.format(
-                "Adjusted three-quarters toward recent accuracy (%d past forecast days): "
+                "Adjusted three-quarters toward recent accuracy (%d past days): "
                     + "next 7 days x%.3f, days 8-14 x%.3f, later x%.3f",
-                bias.pairs(), bias.week1(), bias.week2(), bias.later()));
+                bias.days(), bias.week1(), bias.week2(), bias.later()));
       }
       run.markSucceeded(
           toForecastDays(response, run.historyTo(), bias),
-          response.diagnostics(),
+          null,
           warnings,
-          response.modelVersion() == null ? MODEL_VERSION : response.modelVersion(),
+          modelVersion,
           elapsedMs(startNanos));
     } catch (RuntimeException e) {
       run.markFailed(failureMessage(e));
@@ -205,29 +207,37 @@ public class ForecastService {
     List<MetricPoint> bev = captureSeries(MetricId.SALES_BEV, history, provenance, notices);
     List<MetricPoint> covers =
         captureSeries(MetricId.RESERVATIONS_BOOKED_COVERS, future, provenance, notices);
-    List<MetricPoint> bookings =
-        captureSeries(MetricId.RESERVATIONS_BOOKINGS, future, provenance, notices);
     List<List<BigDecimal>> pickupCurve =
-        PickupCurve.from(pickup.pickup(history.to().minusDays(365), history.to().minusDays(1)));
+        PickupCurve.from(
+            pickup.pickup(history.to().minusDays(364), history.to(), PickupCurve.MAX_LEAD));
     if (pickupCurve == null) {
       notices.add("No booking pickup history; the model estimates late bookings on its own");
     }
     notices.add(
         "Forecast uses an immutable input snapshot; incomplete inputs remain gaps, not zero");
+    List<LocalDate> axis = ForecastSeriesAssembler.axis(history.from(), future.to());
     return new ForecastInputSnapshot(
-        ForecastSeriesAssembler.request(
-            ForecastSeriesAssembler.axis(history.from(), future.to()),
-            net,
-            covers,
-            bookings,
-            food,
-            bev,
+        new ForecastModelRequest(
+            axis,
+            ForecastSeriesAssembler.align(axis, net),
+            ForecastSeriesAssembler.align(axis, covers),
+            ForecastSeriesAssembler.align(axis, food),
+            ForecastSeriesAssembler.align(axis, bev),
             horizon,
             QUANTILES,
-            pickupCurve),
+            pickupCurve,
+            salesHistory(target, history.to())),
         provenance,
         notices,
         clock.instant());
+  }
+
+  private SalesHistory salesHistory(MetricId target, LocalDate historyTo) {
+    LocalDate from = SalesHistory.from(historyTo);
+    return SalesHistory.of(
+        historyTo,
+        series(target, new TimeRange(from, historyTo, Calendar.CALENDAR)).points(),
+        pickup.pickup(from, historyTo.plusDays(SalesHistory.LEAD_DAYS), SalesHistory.LEAD_DAYS));
   }
 
   private List<MetricPoint> captureSeries(
@@ -260,12 +270,13 @@ public class ForecastService {
     return id;
   }
 
-  private BiasCorrection.Factors biasFactors(ForecastRun run) {
-    LocalDate today = run.historyTo();
+  private BiasCorrection.Factors biasFactors(ForecastRun run, String modelVersion) {
+    LocalDate today = run.historyTo().plusDays(1);
     LocalDate windowStart = today.minusDays(BiasCorrection.WINDOW_DAYS);
-    List<ForecastRun> prior =
-        runs.findByStatusAndTargetMetricAndHistoryToGreaterThanEqual(
-            ForecastRunStatus.SUCCEEDED, run.targetMetric(), windowStart.minusDays(90));
+    List<ForecastOutcome> prior =
+        runs.latestOutcomes(run.targetMetric(), windowStart.minusDays(90)).stream()
+            .filter(past -> modelVersion.equals(past.modelVersion()))
+            .toList();
     if (prior.isEmpty()) return BiasCorrection.Factors.NONE;
     Map<LocalDate, BigDecimal> actuals = new LinkedHashMap<>();
     for (MetricPoint point :
@@ -306,7 +317,8 @@ public class ForecastService {
               day.serviceRainMm(),
               day.weatherSource(),
               day.observedBookedCovers(),
-              day.median()));
+              day.median(),
+              day.trial()));
     }
     return days;
   }

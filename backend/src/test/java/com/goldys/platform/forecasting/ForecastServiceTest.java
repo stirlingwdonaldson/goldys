@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.goldys.platform.semantic.BookingPickupPoint;
 import com.goldys.platform.semantic.catalog.Calendar;
 import com.goldys.platform.semantic.catalog.MetricCatalog;
 import com.goldys.platform.semantic.catalog.MetricId;
@@ -52,7 +53,7 @@ class ForecastServiceTest {
           queries,
           catalog,
           client,
-          (from, to) -> List.of(),
+          (from, to, maxLead) -> List.of(),
           executor,
           new TimesFmProperties(true, "http://localhost:8001"),
           Clock.fixed(NOW, ZoneOffset.UTC));
@@ -75,13 +76,13 @@ class ForecastServiceTest {
   }
 
   @Test
-  void submitPersistsQueuedWithHistoryToToday() {
+  void submitPersistsQueuedWithHistoryToYesterday() {
     when(queries.query(any())).thenReturn(timeSeries(MetricId.SALES_NET, 20, SEP_01));
 
     ForecastRun run = service.submit("sales.net", List.of(), SEP_01, 7, EMAIL);
 
     assertThat(run.status()).isEqualTo(ForecastRunStatus.QUEUED);
-    assertThat(run.historyTo()).isEqualTo(TODAY);
+    assertThat(run.historyTo()).isEqualTo(TODAY.minusDays(1));
     assertThat(run.historyFrom()).isEqualTo(SEP_01);
     assertThat(run.horizonDays()).isEqualTo(7);
     assertThat(run.targetMetric()).isEqualTo("sales.net");
@@ -123,8 +124,8 @@ class ForecastServiceTest {
   }
 
   @Test
-  void submitRejectsHistoryAfterToday() {
-    assertThatThrownBy(() -> service.submit("sales.net", List.of(), TODAY.plusDays(1), 7, EMAIL))
+  void submitRejectsHistoryStartingAfterYesterday() {
+    assertThatThrownBy(() -> service.submit("sales.net", List.of(), TODAY, 7, EMAIL))
         .isInstanceOf(IllegalArgumentException.class);
   }
 
@@ -171,15 +172,15 @@ class ForecastServiceTest {
                         null,
                         null,
                         null)),
-                "{\"modelVersion\":\"timesfm-3.0\"}",
-                List.of()));
+                List.of(),
+                null));
 
     ForecastRun run = service.submit("sales.net", List.of(), SEP_01, 7, EMAIL);
     service.execute(run.id());
 
     assertThat(run.status()).isEqualTo(ForecastRunStatus.SUCCEEDED);
-    assertThat(run.modelVersion()).isEqualTo("timesfm-3.0");
-    assertThat(run.diagnostics()).isEqualTo("{\"modelVersion\":\"timesfm-3.0\"}");
+    assertThat(run.modelVersion()).isEqualTo("timesfm-3.0-r2");
+    assertThat(run.diagnostics()).isNull();
     assertThat(run.series()).hasSize(2);
 
     ForecastDay first = run.series().get(0);
@@ -234,21 +235,10 @@ class ForecastServiceTest {
                   new MetricProvenance(
                       q.metric(), "1", q.range(), TimeGrain.DAY, "t", NOW, List.of(), "1"));
             });
-    List<ForecastRun> prior = new ArrayList<>();
-    for (int i = 9; i <= 40; i++) {
-      LocalDate historyTo = TODAY.minusDays(i);
-      ForecastRun past =
-          ForecastRun.create("sales.net", List.of(), SEP_01, historyTo, 7, EMAIL, NOW);
-      List<ForecastDay> days = new ArrayList<>();
-      for (int d = 1; d <= 7; d++) {
-        days.add(new ForecastDay(historyTo.plusDays(d), Map.of("0.5", new BigDecimal("1000"))));
-      }
-      past.markRunning();
-      past.markSucceeded(days, "model", 1);
-      prior.add(past);
-    }
-    when(runs.findByStatusAndTargetMetricAndHistoryToGreaterThanEqual(any(), any(), any()))
-        .thenReturn(prior);
+    List<ForecastOutcome> prior = new ArrayList<>();
+    for (int i = 9; i <= 40; i++) prior.add(pastRun(TODAY.minusDays(i), "timesfm-3.0-r2", "1000"));
+    for (int i = 9; i <= 40; i++) prior.add(pastRun(TODAY.minusDays(i), "timesfm-3.0", "9000"));
+    when(runs.latestOutcomes(any(), any())).thenReturn(prior);
     when(client.forecast(any()))
         .thenReturn(
             new ForecastModelResponse(
@@ -271,8 +261,8 @@ class ForecastServiceTest {
                         null,
                         null,
                         null)),
-                null,
-                List.of()));
+                List.of(),
+                null));
 
     ForecastRun run = service.submit("sales.net", List.of(), SEP_01, 7, EMAIL);
     service.execute(run.id());
@@ -282,6 +272,52 @@ class ForecastServiceTest {
     assertThat(day.quantiles().get("0.1")).isEqualByComparingTo("11.528");
     assertThat(day.modelMedian()).isEqualByComparingTo("10.5");
     assertThat(run.runtimeWarnings()).anyMatch(w -> w.contains("next 7 days x1.150"));
+  }
+
+  private static ForecastOutcome pastRun(LocalDate historyTo, String version, String median) {
+    List<ForecastDay> days = new ArrayList<>();
+    for (int d = 1; d <= 7; d++)
+      days.add(new ForecastDay(historyTo.plusDays(d), Map.of("0.5", new BigDecimal(median))));
+    return new ForecastOutcome(historyTo, version, days);
+  }
+
+  @Test
+  void sendsLongSalesAndBookingHistoryAndKeepsTheTrialForecastUncorrected() {
+    LocalDate yesterday = TODAY.minusDays(1);
+    when(queries.query(any())).thenReturn(timeSeries(MetricId.SALES_NET, 20, SEP_01));
+    var trial = new TrialForecast(new BigDecimal("20"), new BigDecimal("15"), new BigDecimal("26"));
+    when(client.forecast(any()))
+        .thenReturn(
+            new ForecastModelResponse(
+                List.of(
+                    new ForecastModelResponse.Day(
+                        TODAY, null, null, null, null, null, null, null, 0, null, 0, 0, 0, 0, null,
+                        null, null, null, trial)),
+                List.of(),
+                null));
+    ForecastService withBookings =
+        new ForecastService(
+            runs,
+            queries,
+            catalog,
+            client,
+            (from, to, maxLead) ->
+                List.of(
+                    new BookingPickupPoint(yesterday, 0, 80), new BookingPickupPoint(to, 14, 12)),
+            executor,
+            new TimesFmProperties(true, "http://localhost:8001"),
+            Clock.fixed(NOW, ZoneOffset.UTC));
+
+    ForecastRun run = withBookings.submit("sales.net", List.of(), SEP_01, 7, EMAIL);
+    withBookings.execute(run.id());
+
+    SalesHistory history = run.inputSnapshot().request().history();
+    assertThat(history.start().plusDays(history.net().size() - 1)).isEqualTo(yesterday);
+    assertThat(history.net().getLast()).isNull();
+    assertThat(history.bookedByLead()).hasSize(history.net().size() + 14);
+    assertThat(history.bookedByLead().get(history.net().size() - 1).getFirst()).isEqualTo(80);
+    assertThat(history.bookedByLead().getLast().getLast()).isEqualTo(12);
+    assertThat(run.series().getFirst().trial()).isEqualTo(trial);
   }
 
   @Test
@@ -321,7 +357,7 @@ class ForecastServiceTest {
             queries,
             catalog,
             client,
-            (from, to) -> List.of(),
+            (from, to, maxLead) -> List.of(),
             task -> {
               throw new java.util.concurrent.RejectedExecutionException("private detail");
             },
@@ -357,15 +393,14 @@ class ForecastServiceTest {
     when(queries.query(any())).thenReturn(timeSeries(MetricId.SALES_NET, 20, SEP_01));
     when(client.forecast(any()))
         .thenReturn(
-            new ForecastModelResponse(
-                List.of(), null, List.of("Diagnostics unavailable"), "reported-model"));
+            new ForecastModelResponse(List.of(), List.of("Weather unavailable"), "reported-model"));
     ForecastRun run = service.submit("sales.net", List.of(), SEP_01, 7, EMAIL);
     service.execute(run.id());
     service.execute(run.id());
     verify(client, org.mockito.Mockito.times(1)).forecast(any());
     assertThat(run.status()).isEqualTo(ForecastRunStatus.SUCCEEDED);
     assertThat(run.diagnostics()).isNull();
-    assertThat(run.runtimeWarnings()).containsExactly("Diagnostics unavailable");
+    assertThat(run.runtimeWarnings()).containsExactly("Weather unavailable");
     assertThat(run.modelVersion()).isEqualTo("reported-model");
   }
 
@@ -380,7 +415,7 @@ class ForecastServiceTest {
               entered.countDown();
               if (!release.await(5, java.util.concurrent.TimeUnit.SECONDS))
                 throw new AssertionError("timeout");
-              return new ForecastModelResponse(List.of(), null, List.of());
+              return new ForecastModelResponse(List.of(), List.of(), null);
             });
     ForecastRun run = service.submit("sales.net", List.of(), SEP_01, 7, EMAIL);
     try (var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
@@ -422,7 +457,7 @@ class ForecastServiceTest {
   @Test
   void executeUsesOriginalCheckedSnapshotEvenAfterResolvedInputsChange() {
     when(queries.query(any())).thenReturn(timeSeries(MetricId.SALES_NET, 20, SEP_01));
-    when(client.forecast(any())).thenReturn(new ForecastModelResponse(List.of(), null, List.of()));
+    when(client.forecast(any())).thenReturn(new ForecastModelResponse(List.of(), List.of(), null));
     ForecastRun run = service.submit("sales.net", List.of(), SEP_01, 7, EMAIL);
     ForecastModelRequest original = run.inputSnapshot().request();
     org.mockito.Mockito.clearInvocations(queries);

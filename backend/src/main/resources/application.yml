@@ -125,6 +125,8 @@ forecasting:
   timesfm:
     enabled: ${FORECASTING_TIMESFM_ENABLED:false}
     base-url: ${FORECASTING_TIMESFM_BASE_URL:http://localhost:8001}
+  daily-run:
+    cron: "0 0 7,10,13 * * *"
 classification:
   embedding:
     enabled: ${CLASSIFICATION_EMBEDDING_ENABLED:false}

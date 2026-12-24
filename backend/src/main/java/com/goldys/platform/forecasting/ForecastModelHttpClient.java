@@ -58,12 +58,9 @@ public class ForecastModelHttpClient implements ForecastModelClient {
       List<ForecastModelResponse.Day> forecast =
           mapper.treeToValue(
               root.get("forecast"), new TypeReference<List<ForecastModelResponse.Day>>() {});
-      String diagnostics =
-          root.hasNonNull("diagnostics") ? root.get("diagnostics").toString() : null;
       List<String> warnings =
           mapper.treeToValue(root.get("warnings"), new TypeReference<List<String>>() {});
-      return new ForecastModelResponse(
-          forecast, diagnostics, warnings, root.path("modelVersion").asText(null));
+      return new ForecastModelResponse(forecast, warnings, root.path("modelVersion").asText(null));
     } catch (IOException | IllegalArgumentException e) {
       throw new ForecastModelException("forecasting service returned an unparseable response", e);
     }
@@ -75,13 +72,18 @@ public class ForecastModelHttpClient implements ForecastModelClient {
       body.set("dates", mapper.valueToTree(request.dates()));
       body.set("net", mapper.valueToTree(request.net()));
       body.set("booked_covers", mapper.valueToTree(request.bookedCovers()));
-      body.set("bookings", mapper.valueToTree(request.bookings()));
       body.set("food", mapper.valueToTree(request.food()));
       body.set("bev", mapper.valueToTree(request.bev()));
       body.put("horizon", request.horizon());
       body.set("quantiles", mapper.valueToTree(request.quantiles()));
       if (request.pickupCurve() != null) {
         body.set("pickup_curve", mapper.valueToTree(request.pickupCurve()));
+      }
+      if (request.history() != null) {
+        ObjectNode history = body.putObject("history");
+        history.set("start", mapper.valueToTree(request.history().start()));
+        history.set("net", mapper.valueToTree(request.history().net()));
+        history.set("booked_by_lead", mapper.valueToTree(request.history().bookedByLead()));
       }
       return mapper.writeValueAsString(body);
     } catch (IOException e) {

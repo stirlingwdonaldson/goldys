@@ -17,7 +17,10 @@ import com.goldys.platform.auth.PermissionService;
 import com.goldys.platform.auth.ResourceKey;
 import com.goldys.platform.auth.SeniorityCode;
 import com.goldys.platform.auth.UserRole;
+import com.goldys.platform.forecasting.ForecastDay;
 import com.goldys.platform.forecasting.ForecastModelException;
+import com.goldys.platform.forecasting.ForecastOutcome;
+import com.goldys.platform.forecasting.ForecastRunRepository;
 import com.goldys.platform.forecasting.SeriesForecastClient;
 import com.goldys.platform.forecasting.TimesFmProperties;
 import com.goldys.platform.semantic.StockCoverQuery;
@@ -28,6 +31,15 @@ import com.goldys.platform.semantic.StockCoverQuery.StockItemUsage;
 import com.goldys.platform.semantic.StockCoverQuery.StockUsage;
 import com.goldys.platform.semantic.StockOrderQuery;
 import com.goldys.platform.semantic.StockOrderQuery.StockOrderHeader;
+import com.goldys.platform.semantic.catalog.Calendar;
+import com.goldys.platform.semantic.catalog.MetricId;
+import com.goldys.platform.semantic.catalog.MetricPoint;
+import com.goldys.platform.semantic.catalog.MetricProvenance;
+import com.goldys.platform.semantic.catalog.MetricQueryService;
+import com.goldys.platform.semantic.catalog.MetricSeries;
+import com.goldys.platform.semantic.catalog.TimeGrain;
+import com.goldys.platform.semantic.catalog.TimeRange;
+import com.goldys.platform.semantic.catalog.TimeSeriesResult;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -48,12 +60,21 @@ class StockCoverServiceTest {
   final StockCoverQuery query = mock(StockCoverQuery.class);
   final StockOrderQuery orders = mock(StockOrderQuery.class);
   final SeriesForecastClient model = mock(SeriesForecastClient.class);
+  final MetricQueryService metrics = mock(MetricQueryService.class);
+  final ForecastRunRepository salesForecasts = mock(ForecastRunRepository.class);
   final PermissionService permissions = mock(PermissionService.class);
   final UserRole role = new UserRole(new DepartmentCode("ALL"), new SeniorityCode("OWNER"));
   final Clock clock = Clock.fixed(AS_OF.atTime(10, 0).atZone(ZONE).toInstant(), ZONE);
   StockCoverService service =
       new StockCoverService(
-          query, orders, model, new TimesFmProperties(true, "http://x"), permissions, clock);
+          query,
+          orders,
+          model,
+          metrics,
+          salesForecasts,
+          new TimesFmProperties(true, "http://x"),
+          permissions,
+          clock);
 
   @BeforeEach
   void evidence() {
@@ -64,6 +85,24 @@ class StockCoverServiceTest {
     StockItemUsage neverBought = usage("BP_1", "Water", null, "1", "l", null, "1", "l", "100");
     StockItemUsage eggs = usage("EGG", "Eggs", "Farm", "1", "each", "0.50", null, null, "30");
     Set<LocalDate> trading = new java.util.TreeSet<>(keg.packsByDate().keySet());
+    when(metrics.query(any()))
+        .thenReturn(
+            new TimeSeriesResult(
+                MetricId.SALES_NET,
+                List.of(
+                    new MetricSeries(
+                        null,
+                        List.of(new MetricPoint(AS_OF.minusDays(1), new BigDecimal("9000"))))),
+                List.of(),
+                new MetricProvenance(
+                    MetricId.SALES_NET,
+                    "1",
+                    new TimeRange(AS_OF.minusDays(182), AS_OF.minusDays(1), Calendar.CALENDAR),
+                    TimeGrain.DAY,
+                    "resolved_daily_sales",
+                    clock.instant(),
+                    List.of(),
+                    "1")));
     when(query.usage(any(), any()))
         .thenReturn(
             new StockUsage(
@@ -114,7 +153,7 @@ class StockCoverServiceTest {
                     new SeriesForecastClient.Forecast(
                         s.key(), dates, Map.of("0.1", mid, "0.5", mid, "0.9", mid), null));
               }
-              return new SeriesForecastClient.Response("timesfm-3.0", out);
+              return new SeriesForecastClient.Response("sales-share-1", out);
             });
   }
 
@@ -207,6 +246,43 @@ class StockCoverServiceTest {
     var vodka = result.items().get(1);
     assertThat(vodka.loss().source()).isEqualTo(StockCoverForecast.LossSource.RECIPE);
     assertThat(vodka.loss().note()).contains("Not counted under this stock code");
+  }
+
+  @Test
+  void theLatestSalesForecastDrivesItemUseForTheDaysAhead() {
+    when(salesForecasts.latestOutcomes("sales.net", AS_OF.minusDays(4)))
+        .thenReturn(
+            List.of(outcome(AS_OF.minusDays(2), "11000"), outcome(AS_OF.minusDays(1), "12000")));
+
+    var result = service.topItems(role, null);
+
+    var request = org.mockito.ArgumentCaptor.forClass(SeriesForecastClient.Request.class);
+    verify(model).forecast(request.capture());
+    var sent = request.getValue();
+    assertThat(sent.net()).hasSameSizeAs(sent.dates());
+    assertThat(sent.net().getLast()).isEqualByComparingTo("9000");
+    assertThat(sent.net().getFirst()).isNull();
+    assertThat(sent.salesForecast()).hasSize(14);
+    assertThat(sent.salesForecast().getFirst().date()).isEqualTo(AS_OF);
+    assertThat(sent.salesForecast())
+        .allSatisfy(d -> assertThat(d.median()).isEqualByComparingTo("12000"));
+    assertThat(result.notices()).noneMatch(n -> n.startsWith("No current sales forecast"));
+  }
+
+  @Test
+  void saysWhenThereIsNoCurrentSalesForecastToWorkFrom() {
+    assertThat(service.topItems(role, null).notices())
+        .anyMatch(n -> n.startsWith("No current sales forecast"));
+  }
+
+  private static ForecastOutcome outcome(LocalDate historyTo, String median) {
+    List<ForecastDay> days =
+        historyTo
+            .plusDays(1)
+            .datesUntil(historyTo.plusDays(91))
+            .map(d -> new ForecastDay(d, Map.of("0.5", new BigDecimal(median))))
+            .toList();
+    return new ForecastOutcome(historyTo, "timesfm-3.0-r2", days);
   }
 
   @Test

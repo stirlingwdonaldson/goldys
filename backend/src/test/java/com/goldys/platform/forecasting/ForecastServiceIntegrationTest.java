@@ -96,8 +96,7 @@ class ForecastServiceIntegrationTest {
                         null,
                         null,
                         null)),
-                null,
-                List.of("XGBoost diagnostics unavailable; headline forecast retained"),
+                List.of("Weather unavailable"),
                 "runtime-reported-model"));
 
     ForecastRun run = service.submit("sales.net", List.of(), SEP_01, 7, "owner@example.com");
@@ -112,8 +111,7 @@ class ForecastServiceIntegrationTest {
         .containsEntry("0.9", new BigDecimal("10.98"));
     assertThat(reloaded.errorMessage()).isNull();
     assertThat(reloaded.diagnostics()).isNull();
-    assertThat(reloaded.runtimeWarnings())
-        .containsExactly("XGBoost diagnostics unavailable; headline forecast retained");
+    assertThat(reloaded.runtimeWarnings()).containsExactly("Weather unavailable");
     var owner =
         new com.goldys.platform.auth.UserRole(
             new com.goldys.platform.auth.DepartmentCode("ALL"),
@@ -121,10 +119,9 @@ class ForecastServiceIntegrationTest {
     var dto = application.get(owner, run.id());
     assertThat(dto.diagnostics()).isNull();
     assertThat(dto.modelVersion()).isEqualTo("runtime-reported-model");
-    assertThat(dto.modelNotes())
-        .containsExactly("XGBoost diagnostics unavailable; headline forecast retained");
+    assertThat(dto.modelNotes()).containsExactly("Weather unavailable");
     assertThat(dto.notices())
-        .contains("XGBoost diagnostics unavailable; headline forecast retained")
+        .contains("Weather unavailable")
         .noneMatch(notice -> notice.startsWith("Forecast uses an immutable input snapshot"));
   }
 
@@ -156,7 +153,7 @@ class ForecastServiceIntegrationTest {
             queries,
             new com.goldys.platform.semantic.catalog.MetricCatalog(),
             client,
-            (from, to) -> List.of(),
+            (from, to, maxLead) -> List.of(),
             task -> {
               throw new java.util.concurrent.RejectedExecutionException();
             },
@@ -173,7 +170,7 @@ class ForecastServiceIntegrationTest {
     when(client.forecast(any()))
         .thenReturn(
             new ForecastModelResponse(
-                List.of(), null, java.util.Collections.singletonList(null), "runtime-model"));
+                List.of(), java.util.Collections.singletonList(null), "runtime-model"));
     ForecastRun run = service.submit("sales.net", List.of(), SEP_01, 7, "owner@example.com");
     ForecastRun loaded = repository.findById(run.id()).orElseThrow();
     assertThat(loaded.status()).isEqualTo(ForecastRunStatus.FAILED);
